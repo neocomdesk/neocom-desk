@@ -27,13 +27,13 @@ User goal by tab:
 
 ## Purpose and user goal
 
-"Is anyone selling this on contract for less?" Courier hauls are a distant second (owner, 2026-10-11). The per-tab goals at the top of this file stand. Search was the landing tab because "the public corpus is the thing pilots open Contracts _to use_", while History is "a look-up-what-happened list consulted occasionally" (`20260912-200030`), but the owner later made My contracts the landing tab (2026-11-22, see decision `Contracts opens on My contracts`). Items opens on a search prompt, not a table (`20261007-161833`, #2921).
+"Is anyone selling this on contract for less?" Courier hauls are a distant second (owner, 2026-10-11). The per-tab goals at the top of this file stand. My contracts is the landing tab (`20261122-142548`). Items opens on a search prompt, not a table (`20261007-161833`, #2921).
 
 - **Top jobs (ranked):** 1. "Where is the cheapest public listing of this item?" (Item search; used far more than Courier, owner, 2026-10-11) 2. "What happened to my contract, and when must I deliver?" (History) 3. "Which courier contracts pay best per jump without a trap?" (Courier, `20260912-141100`, `20260912-172628`). Courier ranks low: the owner knows nobody using it and opens it only to verify features (owner, 2026-10-11).
 - **Device and cadence:** desktop primary, with the EVE client open beside it (owner, 2026-10-11); the contract detail copies a contract id for the client. Phone parity: not a default phone tab (`DEFAULT_MOBILE_TABS`, `src/lib/mobileTabs.ts:46`); search tabs have dense phone cards and a filter sheet (Mobile vs desktop summary below). Alerts land on History: `contractAccepted`, `courierDeliveryDue` → `/contracts/history` (`notificationOptions.ts`).
 - **Above the fold:** Items: search box and filter bar, then cheapest offers with price, location and jumps, with the snapshot's Data Age (up to 30 min old). History: own contracts with status and deadline. Courier: hauls ranked by ISK/jump with risk markers; it should not compete with Item search for space or entry points.
 - **Not for:** blueprint copies (Industry › BPC Sourcing reads the same snapshot); live order-book prices (Market › Browser); moving own stock (Assets › Move); hub-to-hub trade runs (Travel › Hauling).
-- **Sources:** owner, 2026-10-11 (Item search far above Courier, desktop use); `20260912-200030`, `20261007-161833`, `20260912-141100`, `20260912-172628`, `20260912-200442`, ADR 0013; #908, #2921.
+- **Sources:** owner, 2026-10-11 (Item search far above Courier, desktop use); `20261122-142548`, `20261007-161833`, `20260912-141100`, `20260912-172628`, `20260912-200442`, ADR 0013; #908, #2921.
 - **Unconfirmed:** search cadence (assumed on demand, not routine); that History is mostly reached from alerts and the wallet journal link.
 
 ### Mobbin brief
@@ -86,7 +86,7 @@ User goal by tab:
 
 - Shared `r2Snapshot.ts`: cache-through read of an R2 snapshot (courier here, LP Store elsewhere), cached under `GLOBAL_CACHE_CHARACTER_ID`, `allowStaleServe: true` so a lapsed row renders while the new read runs (issue #963). `fromCache` marks a failed revalidation (warning copy); `revalidating` shows "Refreshing in the background…" (`role=status`). Manual Refresh cannot beat the 30-min window by design (nothing newer exists); decision `20260912-160012-each-contract-search-board-loads-on-its-own`.
 - R2 path (ADR 0019, #3746): Items reads `index.json`, then only the type objects a search names (`useEarlyOffers`); `loadPublicContractOffers` returns no rows, just `lastSyncedAt`. A search naming no type reads every listed type. R2 is the only store (#4270): R2 unreachable or index invalid with nothing cached → "couldn't reach the contract index"; a type object failing → the search reports the read failed. No Firestore read, no Firebase session.
-- Offer rows carry `requestedPlex` (PLEX asked in return) and `requestsItems: true` (any non-PLEX item asked in return, #3986) on every row of that contract; both absent otherwise. The requested items themselves are not stored. No surface reads `requestsItems` yet.
+- Offer rows carry `requestedPlex` (PLEX asked in return) and `requestsItems: true` (any non-PLEX item asked in return, #3986) on every row of that contract; both absent otherwise. The requested items themselves are not stored. A contract with `requestsItems` is left out of Below market, price flags, buy-now asks, ask estimates and every blueprint price, copy value and sourcing pick. The Items board's own Cheapest and Median still count it; BPC Sourcing still lists it, marked "Asking for goods".
 - Each board has its own `useRouteSnapshot` so Courier never waits for ~370k offer rows (#963).
 - Rate limiting: no ESI call per row on any search surface (local snapshots), by design to stay under the 100-errors/min budget; structure name probes are per modal open.
 
@@ -152,7 +152,7 @@ Opened by an Items row (title = item name). Header `StatChips`: Price (full sent
 
 - Lines merged per item (`mergeContractItemLines`), icon, name → Show info, ×qty, ME/TE/runs on copies.
 - Two-sided item_exchange: "What you hand over" (requested) first, then "What you get" (included); one-sided shows "Everything on this contract" or "What you hand over" when only requested (decision `20260912-190109`).
-- Price check (`useContractPriceCheck`): live, opens on Sell orders; ISK ask against the items' value at the reader's Trade Hub, or Included against Requested for items for items (PLEX at global price), with "(N items unpriced)"; a "Your search" / "Other items" split when a search is active; the last row is the buyer's Saving (ask under the hub = `+`), green at 0.0% or above, red below, with a short note ("You save" / "You overpay"); an own contract stays neutral "Difference" (no side known). A blueprint copy is never valued from the hub book (it shares its type with the original, which trades) and is held per run against similar copies instead (`bpcPerRunCheck`), in Contract Search as well as BPC Sourcing. Priced live since every public row is standing.
+- Price check (`useContractPriceCheck`): live, opens on Sell orders; ISK ask against the items' value at the reader's Trade Hub, or Included against Requested for items for items (PLEX at global price), with "(N items unpriced)"; a "Your search" / "Other items" split when a search is active; the last row is the buyer's Saving (ask under the hub = `+`), green at 0.0% or above, red below, with a short note ("You save" / "You overpay"); an own contract stays neutral "Difference" (no side known). A blueprint copy is never valued from the hub book (it shares its type with the original, which trades) and is held per run against similar copies instead (`bpcPerRunCheck`), in Contract Search as well as BPC Sourcing; a copy whose contract asks for items (`requestsItems`) gets no such check. Priced live since every public row is standing.
 - States: spinner; load fail "Couldn't load"; ESI 404 → "Contract no longer listed — may have expired, been fulfilled, or withdrawn" (ordinary after a 30-min-old snapshot); no lines "No item data".
 - Each line has the Build Plan context menu (seeded at that line's own ME/TE/runs).
 
@@ -259,3 +259,15 @@ Dense cards and mobile sort on both search tabs; filters in a funnel sheet; pane
 - **Market**: `docs/features/market.md` section 6 covers Contract search from the Market side; this file is the Contracts-page spec. BPC Sourcing (Industry) reads the same Public Contract Offers snapshot narrowed to blueprint copies (`docs/features/industry-records-sourcing.md`).
 - **Notifications**: `contractAccepted` and `courierDeliveryDue` (default both channels), `contractCompleted` and `contractFailed` (feed only), all need `esi-contracts.read_character_contracts.v1` (`features/notifications/events.ts:165-190`); `contractAccepted` alerts deep-link to `/contracts/history?highlight=<id>`. Courier Delivery Due fires when the accepted courier's deliver-by (`courierDeliveryDeadlineMs`) is within the lead time (default 6 h, `courierDeliveryDueLeadHours`), never off `date_expired`.
 - **Calendar/Overview** read the same contract list for deadlines (`engine/contracts/courierDeadline.ts` shared with the History table; decision `20260925-203743-overview-contracts-row-feeds-next-deadline`).
+
+## What viewers ask
+
+### How do I search contracts?
+
+Contracts, then **Item search**, finds public contracts for an item with price and distance. **Courier** ranks delivery jobs by ISK per jump and marks risky ones.
+
+- Why: Couriers that start at a player structure are marked, because you may not be able to dock and would lose your collateral.
+- Page: `/contracts/search/items`
+- Login: not needed
+- Also asked as: contracts, contract search, courier, delivery
+- Answer id: `contracts-search`

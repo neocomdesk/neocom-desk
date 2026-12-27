@@ -1,4 +1,4 @@
-# Scope decisions — one plan row per skill level
+# Scope decisions — one plan entry per skill level
 
 _Recorded 2026-09-06._
 
@@ -9,7 +9,7 @@ _Recorded 2026-09-06._
   neither separate nor train anything between. `entryId` is now
   `skillTypeID-targetLevel`, so a skill can own several rows, and the entry
   list matches both the shape ESI sends (one queue row per level) and the
-  shape the scheduler already expanded to internally.
+  shape the scheduler already expanded to internally. The list joins neighbouring levels of one skill into one row (`20261223-191735`).
 - **Promotion and adding are additive, never a level raise.** Promoting a
   prereq row, or picking a skill the plan already trains lower, appends the
   new level as its own row instead of raising an existing row's target. The
@@ -33,7 +33,3 @@ _Recorded 2026-09-06._
 - **Priority stays a property of the skill.** Setting a band on one row sets
   it on every row of that skill, because `effectivePriority` resolves per
   skill; per-row pills would display a value the band ignores.
-- **The per-level disclosure caret retires with the ranges it explained.** A
-  row that trains exactly one level has nothing to disclose, so the caret,
-  its breakdown list and their strings are gone rather than left as an
-  always-empty affordance.

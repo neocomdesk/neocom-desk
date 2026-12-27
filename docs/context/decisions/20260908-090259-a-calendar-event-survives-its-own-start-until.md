@@ -1,18 +1,14 @@
-# Scope decisions — A calendar event survives its own start until local midnight
+# Scope decisions — A calendar event survives its own start
 
 _Recorded 2026-09-08._
 
-> **Superseded in part by `20261111-175951-calendar-keeps-started-events-for-two-weeks.md`:**
-> retention is now 14 days after start, not end of day / six hours, and the
-> "run-out, never a look-back" bullet no longer holds. The rest stands.
-
-- **A started calendar event stays on the board until its local day is over.**
+- **A started calendar event stays on the board, for 14 days (`20261111-175951`).**
   `GET /characters/{id}/calendar` returns the next 50 events _from now_, so an
   event leaves the response the moment it begins, and the cache replaces its row
   wholesale. A fleet op that runs for four hours therefore disappeared from
   `/calendar` at exactly the hour it was happening. Events read by
   `features/character/calendar.ts` are now the union of ESI's answer and the
-  events it dropped only because they have already started today. This rules out
+  events it dropped only because they have already started. This rules out
   reading the calendar cache as "what ESI last said" — for this one endpoint it
   is "what ESI last said, plus what it stopped saying for a reason that is not
   about the pilot".
@@ -20,26 +16,10 @@ _Recorded 2026-09-08._
   fresh read _and already started_ means ESI trimmed it; gone _and still
   upcoming_ means it was deleted or the invite withdrawn in game, because ESI
   would have returned it. So absence is only ever forgiven on the started side.
-  This rules out retaining by age, by a grace period, or by "keep whatever we
-  last saw" — each of which would leave a cancelled event on the board with
+  This rules out retaining by "keep whatever we
+  last saw" — which would leave a cancelled event on the board with
   nothing to remove it.
-- **The end of its own local day, or six hours after it started, whichever is
-  later.** End-of-day alone was the first rule and it was wrong at one hour of
-  the clock: a 22:00 op is still going at 01:00, and midnight is not evidence
-  that it ended. `ASSUMED_RUN_MS` stands in for a duration the calendar summary
-  does not carry — `GET /calendar/{event_id}` returns `duration`, but fetching
-  it for fifty events on every poll buys a sharper edge on a handful of late
-  ops at a lot of traffic. Local days for `engine/localDay.ts`'s reason: a
-  pilot reading "Today" means their own. This rules out a rolling 24-hour
-  window, which would file last night's op under _Today_.
-- **This is a run-out, never a look-back.** A longer tail was considered — keep
-  two calendar days so the pilot can see yesterday — and rejected. The device
-  only ever retains what it _saw_ before an event started, and ESI has no past-
-  events endpoint to fill the gaps from, so "yesterday" would hold the events
-  the app happened to be open for and silently omit the rest. A partial history
-  that reads as a complete one is worse than the hatched blank, which at least
-  says "I cannot know this". This rules out extending the window to make the
-  board a record of what happened.
+
 - **Retention lives in the calendar data layer, not in either consumer.** The
   `/calendar` map, rail and ticker and the Foreground Poller's calendar domain
   read the same function, so a board that lists a running op while the poller's

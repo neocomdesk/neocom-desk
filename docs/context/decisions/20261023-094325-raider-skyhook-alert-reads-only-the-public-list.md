@@ -9,8 +9,7 @@ _Recorded 2026-10-23 · issue #4784._
 - **No silo size on the raider side.** The public list carries only system,
   planet and the theft window, so the `routeSafety` rows show jumps and time
   left only. The silo fill belongs to the defender half (role-gated).
-- **Once per skyhook per window.** The Occurrence Key is character, system,
-  planet and window start, so a window leaving range and returning does not
+- **Once per skyhook per window.** The Occurrence Key is system, planet and window start, shared by every Character (`20261023-212249`), so a window leaving range and returning does not
   re-alert, and the skyhook's next window does. A listing with no readable
   window is not alerted: there is no window to be once-per.
 - **`routeSafety` rows are for the saved route's systems.** That widget is

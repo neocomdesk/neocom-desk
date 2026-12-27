@@ -10,15 +10,11 @@ _Recorded 2026-09-26._
   (`linesOwnedBy`), not its stale snapshot. The kept side re-opens as
   Outstanding with the diff and any `paidAt` cleared — the same outcome as
   accepting the growth, so it never under-counts.
-- **Growth on an Outstanding, ungrouped Assignment is absorbed at once
+- **Growth on an Outstanding Assignment, combined or not, is absorbed at once
   instead of flagged.** An unsettled obligation has no paid history for
   needs-review to protect; the flag only added a click. `reconcileAssignments`
   calls `resolveNeedsReview` for these (re-snapshot, re-price at the Payee's
-  hub, stay Outstanding), and falls back to flagging if that fails. Paid,
-  dismissed and joined-group (`groupId`) Assignments still flip to
-  `needs-review`: a paid one would otherwise silently re-open, a dismissed one
-  would silently start owing, and a group's shared terms are not ours to
-  re-price per member. Rows already `needs-review` before this change stay so
+  hub, stay Outstanding), and falls back to flagging if that fails. A dismissed one still flips to `needs-review`, since it would otherwise silently start owing; a paid one stays paid (`20261018-134401`). Rows already `needs-review` before this change stay so
   until the pilot resolves them. Supersedes the "flips to needs-review" rule
   in `20260905-170644-moon-mining-tax-ledger.md` for the Outstanding case only.
 - **Known trade-off: absorbing re-prices the whole Assignment, so a hand-edited

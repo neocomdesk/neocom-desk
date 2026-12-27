@@ -119,7 +119,6 @@ const TRUE_FOR_ANY_NUMBER = [
   'mail.deleteBody',
   'settings.deviceDeleteLeaveFailed',
   'settings.deviceDeleteUnpurged',
-  'travel.pilot.dscan.danger.sub.newThreats',
   'travel.pilot.recent.lossSummary.unpriced',
   'srp.officer.mail.approvedIntro',
   'srp.officer.mail.rejectedIntro',

@@ -46,6 +46,7 @@ import {
 } from './loyaltyStoreColumns';
 import {
   DEFAULT_LP_LANDING_FILTERS,
+  AGENT_DIVISION_KEYS,
   MIN_SELLS_PER_DAY_OPTIONS,
   lpLandingBestOffers,
   lpLandingHoldings,
@@ -56,7 +57,10 @@ import {
   type LpLandingOffer,
   type LpLandingStore,
   type MinSellsPerDay,
+  filtersByAgent,
 } from './lpLanding';
+import { asAgentLevel } from '@/engine/standings';
+import { SECURITY_BANDS } from '@/engine/securityStatus';
 import {
   LpLandingFilterBar,
   type LpLandingFilterValue,
@@ -87,6 +91,13 @@ function minSellsParam(): UrlParamCodec<MinSellsPerDay> {
   };
 }
 
+function agentLevelParam(): UrlParamCodec<LpLandingFilters['agentLevel']> {
+  return {
+    parse: (raw) => asAgentLevel(Number(raw)) ?? 'any',
+    serialize: (value) => (value === 'any' ? null : String(value)),
+  };
+}
+
 const VIEW_PARAMS = {
   view: enumParam<LpLandingView>(['stores', 'offers'], 'stores'),
   q: textParam(),
@@ -101,6 +112,15 @@ const FILTER = defineUrlFilter<LpLandingFilters>({
   noTurnIns: { key: 'noTurnIns', codec: boolParam() },
   affordableOnly: { key: 'affordable', codec: boolParam() },
   categories: { key: 'cat', codec: idListParam() },
+  agentLevel: { key: 'agentLevel', codec: agentLevelParam() },
+  agentDivision: {
+    key: 'agentDivision',
+    codec: enumParam(['any', ...AGENT_DIVISION_KEYS], 'any'),
+  },
+  agentSecurity: {
+    key: 'agentSec',
+    codec: enumParam<LpLandingFilters['agentSecurity']>(['any', ...SECURITY_BANDS], 'any'),
+  },
 });
 
 const OFFERS_SORT = { columnId: 'iskPerLp', direction: 'desc' } as const;
@@ -226,8 +246,10 @@ export function LoyaltyStoreLanding({ active = true }: { active?: boolean }) {
       !data.balancesSettled &&
       !new URLSearchParams(location.search).has(STORE_SORT_KEY));
 
+  const agentsStatus = filtersByAgent(filters) ? data.agentsStatus : 'ready';
+
   let body;
-  if (data.status === 'loading' || offersPending || balancesPending) {
+  if (data.status === 'loading' || offersPending || balancesPending || agentsStatus === 'loading') {
     body = (
       <div className="flex flex-col items-center gap-2 p-6 text-xs text-text-dim">
         <Spinner />
@@ -240,6 +262,14 @@ export function LoyaltyStoreLanding({ active = true }: { active?: boolean }) {
         title={t('loyaltyStore.landing.unavailableTitle')}
         hint={t('loyaltyStore.landing.unavailableHint')}
         onRetry={data.retry}
+      />
+    );
+  } else if (agentsStatus === 'failed') {
+    body = (
+      <LoadFailedState
+        title={t('loyaltyStore.landing.unavailableTitle')}
+        hint={t('loyaltyStore.landing.unavailableHint')}
+        onRetry={data.retryAgents}
       />
     );
   } else if (shown === 0) {

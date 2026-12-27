@@ -39,22 +39,14 @@ _Recorded 2026-09-06 · issue #523._
   Tax %/Estimated value/Tax owed linkage (this ticket's prior round) applies
   to one Assignment; a join spans two, and a single hand-typed total has no
   obvious way to apportion across two independently-priced dates. Joining
-  only picks a Payee and tax % (or adopts an already-assigned side's); a
-  value correction afterward goes through the ordinary single-Assignment
-  editor for that one member.
+  only picks a Payee and tax % (or adopts an already-assigned side's); a value correction afterward uses the combined entry's one form (`20261004-135551`).
 - **`AssignDialog.tsx` is untouched.** A `members[]` generalization was
   considered and rejected — it would have made the single-row path (the
   overwhelming common case, and the linked-fields editor just shipped)
   carry complexity for the join path. `JoinAssignDialog.tsx` is a separate
   component that reuses `IskField`-adjacent pieces where it can but owns its
   own state and submit.
-- **Clicking a joined row opens a read-only `GroupSummaryModal`** (date
-  range title, one line per member — date, ore, value, tax owed, status —
-  plus a combined total and a "Mark all as paid" shortcut), not the ordinary
-  editable `RowDetailModal`. Per-member "Edit" opens the standard
-  `RowDetailModal` for that one Assignment, so editing a joined group's
-  figures is never a special case — it is exactly the same single-Assignment
-  edit as any other row.
+
 - **Combined-row bookkeeping in `MoonMiningTax.tsx`**: the totals cards,
   Payee filter, and bulk-pay flow all iterate `allMembers(dr)` rather than
   reading `dr.assignment` alone, so a joined group's `estimatedValue`/

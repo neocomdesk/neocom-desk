@@ -20,8 +20,7 @@ _Recorded 2026-11-25._
   right. The glyph (`Icon.Succeeded`, a new semantic alias for `CheckCircle` so `Toast` does not
   borrow a severity-ladder name, and `Icon.Warn`) is `aria-hidden`, and the word "Success" or
   "Error" is spoken ahead of the message in the existing `LiveStatus` region (DESIGN.md §7).
-- **Nothing else about the toast changed.** The 200ms `toast-in` rise, the absent exit
-  animation, the 8s clock and its hover/focus pause, the Alt+Z undo and the portal into a
+- **Nothing else about the toast changed.** The 200ms `toast-in` rise, the 8s clock and its hover/focus pause, the Alt+Z undo and the portal into a
   `Modal`'s own container all stay as they were. In particular, toasts raised by different
   features still render at the same fixed coordinates and overlap: there is no global host or
   queue, `ToastStack` fixes it only within one call site, and that remains open work.

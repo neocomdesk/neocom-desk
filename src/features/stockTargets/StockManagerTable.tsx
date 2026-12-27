@@ -25,6 +25,7 @@ import { StockFillBar, StockStatusPill } from './StockStatus';
 import { formatNumber } from '@/lib/numberLocale';
 import { formatDuration } from '@/lib/duration';
 import { useNow } from '@/lib/useNow';
+import { CopyStockMultibuy } from './CopyStockMultibuy';
 import { StockHolders } from './StockHolders';
 import { stockCsvColumns } from './stockCsv';
 import { TableActionsMenu } from '@/components/ui/TableExport';
@@ -467,6 +468,7 @@ export function StockManagerTable({
           </Button>
         )}
         <span className="ml-auto flex items-center gap-2">
+          <CopyStockMultibuy rows={rows} selected={selection.selected} nameOf={nameOf} />
           <ColumnPickerMenu
             rows={rows}
             size="sm"

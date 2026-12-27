@@ -84,14 +84,7 @@ all reached from the app now, through `engine/pi/stopTier.ts`.
   other, so it is the first place the asymmetry is visible; it is recorded here
   rather than fixed inside this ticket, since changing it would move every Plan
   tab figure too.
-- **The customs rate is derived from the system, not asked for.** The Advisor
-  knows exactly which system it is showing, so it reads that system's security
-  band and the character's Customs Code Expertise and states the result in a
-  header chip with its provenance — the same treatment round 53 gave the
-  extraction rate and round 51 gave the Command Center ceiling. The Plan tab
-  keeps its own control because it answers for no particular system. An
-  unresolved security status falls back to highsec, the only assumption that
-  cannot understate what a customs office will charge.
+
 - **Every fit input is read off the colony.** The extraction rate is the mean
   of that colony's own extractor programs off the decay curve — per extractor,
   not per resource, since `chainBlockPins` sizes one ECU against it. The head

@@ -4,8 +4,7 @@ _Recorded 2026-12-02 · follows issue #6899 (owner request in session)._
 
 - **Place Info has a solar system view.** It shows security, region, planets by type (the
   baked PI planet counts) and the system's NPC stations as Place links, with Set destination,
-  View route and Open in EVE. No ESI call: baked data only. Moons, belts, neighbours, the
-  star and the constellation are left out.
+  View route and Open in EVE. Live activity and neighbours came later (`20261206-003826`).
 - **A station's Place Info adds its owner, services and agents** from baked data (stations,
   station services, NPC corporations, agents). Office rent, docking size and reprocessing
   figures (ESI only) are left out.

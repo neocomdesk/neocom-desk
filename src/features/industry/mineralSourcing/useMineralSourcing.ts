@@ -4,10 +4,12 @@ import type { OreStack } from '@/engine/industry/oreDecision';
 import type { BuyableOre, OreOrdering, OrePurchase } from '@/engine/industry/oreBuyPlan';
 import {
   oreHaveChanges,
+  sideToBuyDirect,
   sourceMinerals,
   splitHaveForOre,
   summarizeSourcing,
 } from '@/engine/industry/mineralSourcing';
+import { isIce } from '@/engine/industry/reprocessingPlan';
 import { filterStockByScope } from '@/engine/industry/ownedStock';
 import { offerableStock, type OwnedQuantityFor } from '@/engine/industry/ownedStockOffer';
 import type { GroupStockClaims } from '@/engine/industry/groupStockClaims';
@@ -169,33 +171,35 @@ export function useMineralSourcing({
     offerableStock(id, claimsFor, detection.scopedQuantityFor)
   );
   const splitKey = JSON.stringify(split);
-  const sourcing = useMemo(
-    () =>
-      market
-        ? sourceMinerals({
-            needs: split.oreNeeds,
-            stillToBuy: needs,
-            owned: market.stacks.filter((s) => !excluded.has(s.typeId)),
-            ores: market.buyable,
-            ordering,
-            mineralPrices: market.sellNow,
-          })
-        : null,
+  const source = useCallback(
+    (ores: readonly BuyableOre[]) =>
+      sourceMinerals({
+        needs: split.oreNeeds,
+        stillToBuy: needs,
+        owned: market?.stacks.filter((s) => !excluded.has(s.typeId)) ?? [],
+        ores,
+        ordering,
+        mineralPrices: market?.sellNow,
+        directPrices: market?.listed,
+        directVolumes: data?.mineralVolume,
+        reprocessingTaxRate: taxRate,
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [market, needsKey, splitKey, excluded, ordering]
+    [market, needsKey, splitKey, excluded, ordering, taxRate]
   );
+  const compressed = useMemo(() => (market ? source(market.buyable) : null), [market, source]);
 
   const wanted = useMemo(
     () =>
       new Map<number, number>(
-        sourcing
+        compressed
           ? [
-              ...sourcing.route.purchases.map((p) => [p.typeId, p.units] as const),
-              ...Object.entries(sourcing.remaining).map(([id, q]) => [Number(id), q] as const),
+              ...compressed.route.purchases.map((p) => [p.typeId, p.units] as const),
+              ...Object.entries(compressed.remaining).map(([id, q]) => [Number(id), q] as const),
             ]
           : []
       ),
-    [sourcing]
+    [compressed]
   );
   const wantedKey = [...wanted].map(([id, q]) => `${id}:${q}`).join(',');
   const depthLoader = useCallback(
@@ -229,17 +233,33 @@ export function useMineralSourcing({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [needsKey, depth, market]);
 
-  const summary =
-    sourcing && market && data
-      ? summarizeSourcing({
-          sourcing,
-          mineralCost,
-          mineralSellNow: market.sellNow,
-          mineralVolume: data.mineralVolume,
-          oreCost: (p) => unitCost(p) * p.units,
-          reprocessingTaxRate: taxRate,
-        })
-      : null;
+  const shortage = useCallback(
+    (typeId: number) => {
+      const walk = depth?.get(typeId);
+      return walk && !walk.covered ? { listed: walk.listed, need: walk.need } : null;
+    },
+    [depth]
+  );
+
+  const { direct, sourcing, summary } = useMemo(() => {
+    if (!compressed || !market || !data) return { direct: null, sourcing: null, summary: null };
+    const pricesNow = {
+      mineralCost,
+      mineralSellNow: market.sellNow,
+      mineralVolume: data.mineralVolume,
+      oreCost: (p: OrePurchase) => unitCost(p) * p.units,
+      reprocessingTaxRate: taxRate,
+    };
+    const direct = sideToBuyDirect({
+      ...pricesNow,
+      sourcing: compressed,
+      ordering,
+      isShort: (typeId) => shortage(typeId) !== null,
+    });
+    const ores = direct ? market.buyable.filter((o) => isIce(o) !== direct.ice) : market.buyable;
+    const sourcing = direct ? source(ores) : compressed;
+    return { direct, sourcing, summary: summarizeSourcing({ ...pricesNow, sourcing }) };
+  }, [compressed, market, data, mineralCost, unitCost, taxRate, ordering, shortage, source]);
 
   const ownedOres: OwnedOre[] = useMemo(() => {
     if (!market || !sourcing) return [];
@@ -270,9 +290,11 @@ export function useMineralSourcing({
             ores: market.buyable,
             ids: data.ids,
             mineralVolume: data.mineralVolume,
+            reprocessingTaxRate: taxRate,
+            direct: direct && { hubId: hub.id, ice: direct.ice },
           }
         : null,
-    [data, market, sourcing]
+    [data, market, sourcing, taxRate, direct, hub.id]
   );
 
   return {
@@ -288,10 +310,8 @@ export function useMineralSourcing({
     ownedOres,
     haveChanges: sourcing ? oreHaveChanges(sourcing.coverage, split.inAssets, haveFor) : [],
     pricing,
-    shortage: (typeId: number) => {
-      const walk = depth?.get(typeId);
-      return walk && !walk.covered ? { listed: walk.listed, need: walk.need } : null;
-    },
+    direct,
+    shortage,
     incompleteCharacters: detection.incompleteCharacters,
     name: (id: number) => data?.names.get(id) ?? `#${id}`,
   };

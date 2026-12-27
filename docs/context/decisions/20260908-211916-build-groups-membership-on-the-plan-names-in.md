@@ -45,12 +45,6 @@ deploy --only firestore`, and CI deploys nothing and tests that file with
   keeps the whole 30-day tombstone-expiry path — and its resurrection edge —
   out of this feature entirely.
 
-- **Deleting a Build Group orphans its members; it never cascades.** Members
-  get `buildGroupId` cleared and reappear in the ungrouped list. The repo made
-  this exact call once before and _reversed_ a cascade to reach it:
-  `markBuildPlanDeleted` deliberately does not cascade to a Build Plan's own
-  Production Runs. A Build Plan is worth more than its membership.
-
 - **Deleting the last member leaves the group empty and visible**, and a
   dangling `buildGroupId` renders as an ordinary ungrouped plan — the rule
   reused verbatim from `MiningTaxAssignmentRecord.groupId` rather than phrased

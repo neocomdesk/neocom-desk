@@ -40,10 +40,3 @@ _Recorded 2026-10-03 · issue #2479._
   set, and the message says so. A pilot who isn't in the start system then
   gets no waypoint to it, because the page cannot tell where they actually
   are.
-
-- **A hop's kind is read from the plain stargate graph**
-  (`stargateHopKind`). Neighbours count as a gate, and anything else counts
-  as a wormhole. That graph must stay stargates only: if hole edges are ever
-  merged into `loadJumpGraph()` itself, a hole hop would read as a gate and
-  the cut-off would silently stop working. A bridge needs its hop kind from
-  the leg that plans it, once bridges exist.

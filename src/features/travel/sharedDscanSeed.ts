@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { parseDscanSnapshot } from '@/engine/pilotList/dscanSnapshot';
+import { parseDscanSnapshot, type ReadSnapshot } from '@/engine/pilotList/dscanSnapshot';
 import { SHARE_PARAM } from '@/features/market/sharedAppraisalSeed';
 import type { OpenInApp } from '@/features/share/ShareShell';
 import { loadShare } from '@/features/share/shareStore';
@@ -9,7 +9,7 @@ export function sharedDscanOpenInApp(shareId: string): OpenInApp {
   return { path: `/travel/pilot?${new URLSearchParams({ [SHARE_PARAM]: shareId }).toString()}` };
 }
 
-export function useSharedDscanSeed(onSeed: (text: string) => void): void {
+export function useSharedDscanSeed(onSeed: (snapshot: ReadSnapshot) => void): void {
   const [searchParams, setSearchParams] = useSearchParams();
   const shareId = searchParams.get(SHARE_PARAM);
   const latestOnSeed = useRef(onSeed);
@@ -32,7 +32,7 @@ export function useSharedDscanSeed(onSeed: (text: string) => void): void {
     void loadShare(shareId).then((result) => {
       if (!result.ok || result.share.type !== 'dscan') return;
       const scan = parseDscanSnapshot(result.share.payload);
-      if (scan !== null) latestOnSeed.current(scan.text);
+      if (scan !== null) latestOnSeed.current(scan);
     });
   }, [shareId, setSearchParams]);
 }

@@ -67,7 +67,7 @@ Section order/grouping: `src/features/settings/sections.ts:15`. A section added 
 | Legacy hash redirects: `#shortcuts` -> `/help/shortcuts`; `#corp-access` -> `/settings/permissions` | `LEGACY_HASH_TARGETS` `Settings.tsx:917` |
 | Every defaults form waits for its store to hydrate (Spinner) so a click can never write a default over a stored value | `useHydratedStore.ts` |
 | Page settings modal: Industry header, BPC Sourcing, PI header, LP Store, Mining tax Tax tab open the SAME forms in a modal (sheet on phone) with "All settings" link to the section. Gear `IconButton` where a page has no menu | `PageSettingsModal.tsx`; used in `IndustryHeader.tsx`, `TaxTab.tsx`, `LoyaltyStore.tsx`, `PlanetaryIndustry.tsx` |
-| Industry modal can show assumed ME only (`onlyAssumedMe`) for Build Opportunities | `IndustrySettingsForm.tsx` |
+| Industry modal shows only assumed ME and hauling (`forRankings`) for Build Opportunities | `IndustrySettingsForm.tsx` |
 
 ## Storage model
 
@@ -113,6 +113,8 @@ Default / storage / sync for every control. "Local" = device-only.
 | --- | --- | --- | --- | --- | --- |
 | Assumed ME for blueprints you don't own | number | 0 | 0-10 (clamped) | `sync.industryAssumedMe` (legacy `industryAssumedMe`) | Yes |
 | Assumed TE | number | 0 | 0-20 (clamped); invented copy still TE 4 per hint | `sync.industryAssumedTe` | Yes |
+| Hauling cost (ISK per m3) | number, blank = off | blank | above 0 | `sync.industryHauling` | Yes |
+| Haul the product too | checkbox, disabled until a rate is set | off | - | `sync.industryHauling` | Yes |
 | BPC Sourcing: Hide auctions | checkbox | off | - | `sync.bpcHideAuctions` | Yes |
 | BPC Sourcing: Hide PLEX contracts | checkbox | off | - | `sync.bpcHidePlex` | Yes |
 | PI: Sell at (only in Settings; on the page, the price line) | hub picker: app setting or PI only; Closest or one of the 5 Trade Hubs; sell percent (above or below 100 is treated as buyback) | hub from `piSettings`, percent 100 | percent 0-1000 | `piSettings.hub` / `buybackPct`, plus the page hub and percent stores | Local |
@@ -381,3 +383,24 @@ Rate limits: Settings makes no ESI calls except corp roles (cached 1 h) and Upda
 - Sync jump-bridge enable and Ansiblex gate ids (they are pilot-level knowledge) or label them "this device" in the UI.
 - Expose the notification Projection state (next scheduled pushes) in the panel so users can verify what will fire while the app is closed.
 - Surface a "Permissions needed" summary at the top of Notifications listing every disabled event's missing Permission with one Grant selected action.
+
+## What viewers ask
+
+### Does it work on my phone?
+
+Yes, in any phone browser, or installed to your home screen. It is designed for desktop beside the game first, so big tables are easier on a PC. On iPhone, install it to get notifications.
+
+- Why: Most people use it next to the EVE client and copy and paste between the two, so desktop came first.
+- Page: `/settings/app`
+- Login: not needed
+- Also asked as: phone, mobile, android, iphone, ios, tablet
+- Answer id: `phone`
+
+### How do I install it?
+
+Open Settings, then **App & backup**, and look for **Install this app**. It shows a button or the steps for your browser.
+
+- Page: `/settings/app`
+- Login: not needed
+- Also asked as: install, download, desktop app, home screen
+- Answer id: `install`

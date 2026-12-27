@@ -104,6 +104,8 @@ jobs:
       - if: ${{ !cancelled() }}
         run: npm run check:case
       - if: ${{ !cancelled() }}
+        run: npm run check:answers
+      - if: ${{ !cancelled() }}
         run: npm run lint
       - if: ${{ !cancelled() }}
         run: npm run format:check

@@ -61,8 +61,7 @@ _Recorded 2026-11-20. Issue #6523._
     keeps its hub `Select`, because the box applies its drafts together on Apply. An Applied hub
     writes through `pickHubFor('lpStore', …)`.
   - **Corp SRP** covers Doctrine coverage.
-- **Market and Appraisal join (slice 4). This supersedes `20260923-174003`'s device-local
-  Market Browser hub.** It was device-local so browsing a hub on a phone never moved every other
+- **Market and Appraisal join (slice 4). The Market Browser's hub is no longer device-local.** It was, so browsing a hub on a phone never moved every other
   page's hub. A Market entry gives the same separation, and it syncs (the owner agreed).
   - **Migration:** on a device's first Market visit, its old `marketBrowserHub` becomes the Market
     and Appraisal entries, where those have none yet, after the first sync pull, so the map it
@@ -92,9 +91,7 @@ _Recorded 2026-11-20. Issue #6523._
     fact about the colonies, so it never moves Global.
   - **Mining** covers the Survey and its Overview widget. The Survey's device-local hub
     (`miningSurveyPriceHub`) seeds the entry once, the way the Market Browser's did. A Survey that
-    never had a hub picked now prices at Global, not Jita. **Mining Yield stays on Jita**: its
-    mined-date prices come from a snapshot published for Jita only, and live prices at another hub
-    would mix two hubs in one figure.
+    never had a hub picked now prices at Global, not Jita. **Mining Yield** prices at the Mining page's hub too (`20261205-104503`).
   - **Assets** covers Move plan cargo value (Jita before) and the ore decision.
   - **Overview** covers a Market Trend widget with no hubs of its own. Price alerts on the board
     stay Market's.

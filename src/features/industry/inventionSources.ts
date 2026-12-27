@@ -24,6 +24,7 @@ import { DEFAULT_PRICE_PERCENT } from '@/features/market/pricePercent';
 import { loadInvention, loadSkills } from '@/sde/loadSde';
 import type { InventionData, SkillType } from '@/sde/types';
 import { SCIENCE_SKILL_GROUP_ID } from '@/engine/industry/alphaIndustrySkills';
+import { sum } from '@/engine/math';
 import type { BlueprintCatalog } from './blueprintCatalog';
 
 const ENCRYPTION_SKILL_SUFFIX = 'Encryption Methods';
@@ -135,6 +136,13 @@ async function loadMarket(
   };
 }
 
+export function ownedCopyRuns(
+  owned: readonly Pick<CharacterBlueprint, 'type_id' | 'runs'>[],
+  blueprintTypeID: number
+): number {
+  return sum(owned.filter((b) => b.type_id === blueprintTypeID && b.runs > 0).map((b) => b.runs));
+}
+
 export interface InventionPricingContext {
   market: InventionMarket;
   catalog: Pick<BlueprintCatalog, 'byBlueprintTypeID'>;
@@ -147,6 +155,7 @@ export interface InventionPricingContext {
   adjustedPrices: AdjustedPrices;
   copyingCostIndex: number;
   inventionCostIndex: number;
+  inventFromOriginalsOnly?: boolean;
 }
 
 export interface InventionQuoteResult {
@@ -186,6 +195,10 @@ export function inventionQuoteFor(
   const ownsT1Original = ctx.ownedBlueprints.some(
     (b) => b.type_id === recipe.t1BlueprintTypeID && b.runs === -1
   );
+  const t1CopyRuns =
+    ownsT1Original || ctx.inventFromOriginalsOnly
+      ? 0
+      : ownedCopyRuns(ctx.ownedBlueprints, recipe.t1BlueprintTypeID);
   const fee = (builtBy: typeof t1.blueprint, index: number, job: ScienceJob) =>
     researchJobFee(builtBy, ctx.adjustedPrices, index, ctx.facility, ctx.facilityTaxPct, {
       rigCostBonusPct: scienceRigCostBonusPct(job, ctx),
@@ -199,7 +212,11 @@ export function inventionQuoteFor(
       ...d,
       unitPrice: ctx.market.unitPriceFor(d.typeID),
     })),
-    copyJobFee: ownsT1Original ? fee(t1.blueprint, ctx.copyingCostIndex, 'copying') : null,
+    ...(t1CopyRuns > 0
+      ? { copyJobFee: 0, t1CopyRuns }
+      : {
+          copyJobFee: ownsT1Original ? fee(t1.blueprint, ctx.copyingCostIndex, 'copying') : null,
+        }),
     inventionJobFee: fee(t2.blueprint, ctx.inventionCostIndex, 'invention'),
     decryptors: ctx.market.decryptors.map((d) => ({
       ...d,

@@ -31,7 +31,7 @@ _Recorded 2026-09-29._
   auction (buyout or not) and never a contract asking for PLEX. Multi-type
   bundles and zero-price barters stay excluded as before.
 
-- **An LP redemption costs ISK + LP × LP Value (default 0) + the turn-in
+- **An LP redemption costs ISK + LP × LP Value (default: `20261002-222635`) + the turn-in
   items the pilot doesn't already hold, at hub sell price.** Turn-ins in the
   pilot's assets cost nothing; a remainder with no hub price makes the offer
   unpriceable rather than cheaper than it is. The tier modal's LP rows carry

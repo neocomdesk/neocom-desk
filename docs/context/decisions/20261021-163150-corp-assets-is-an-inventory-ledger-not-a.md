@@ -2,9 +2,7 @@
 
 _Recorded 2026-10-21 · issue #4671._
 
-- **Reverses `20260910-152158-corp-assets-rejoin-the-shared-tree-engine-via.md`** (and with it
-  rounds 41/44). `/corp/assets` is no longer a division-first drill-down over the shared tree
-  engine. Directors and asset managers come to it to ask "do we have enough of X, where is it,
+- **`/corp/assets` is an inventory ledger, not a division-first drill-down over the shared tree engine.** Directors and asset managers come to it to ask "do we have enough of X, where is it,
   and what is stuck in Impounded or Asset safety", which a station › division › container browser
   answers badly; the third-party corp tools surveyed (jEveAssets stockpiles, SeAT market seeding)
   all centre on stock against a target. The page is now a ledger: state tabs mirroring the

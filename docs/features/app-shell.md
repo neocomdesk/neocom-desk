@@ -105,7 +105,7 @@ Characters page features (cards/table, groups, filters, Add split button): `docs
 
 ## Keyboard shortcuts and paste
 
-`G` then a letter, plus `?` and `Esc`; the Settings › Display "Single-key shortcuts" switch (device-local, default on) turns the `G` sequences and `?` off (decision `20261016-121137-shortcuts-become-g-sequences-with-an-off-switch.md`, which re-supersedes the always-on decision `20261002-165816`). Dispatched by `src/app/useKeyboardShortcuts.ts` from `Layout`; the sequence state machine is the pure `src/lib/shortcutSequence.ts` (1.5 s window, any other key cancels):
+`G` then a letter, plus `?` and `Esc`; the Settings › Display "Single-key shortcuts" switch (device-local, default on) turns the `G` sequences and `?` off (decision `20261016-121137-shortcuts-become-g-sequences-with-an-off-switch.md`). Dispatched by `src/app/useKeyboardShortcuts.ts` from `Layout`; the sequence state machine is the pure `src/lib/shortcutSequence.ts` (1.5 s window, any other key cancels):
 
 | Key        | Action                                                                             |
 | ---------- | ---------------------------------------------------------------------------------- |
@@ -126,7 +126,7 @@ Guards: ignored with Ctrl/Meta/Alt held; ignored while typing in input/textarea/
 
 Help › Shortcuts also lists page-level chords: Save the fitting `⌘/Ctrl S`, Save as new copy `⇧⌘/Ctrl Shift S`, Submit a pasted list or fit (any paste box) `⌘/Ctrl Enter` (hard-coded rows in `src/features/help/ShortcutsPanel.tsx:36`, not from `SHORTCUTS`; "These work inside text boxes too. Every fitting edit is in the address bar, so your browser's Back button is undo.").
 
-**Global paste router** (`src/app/GlobalPasteRouter.tsx`, decision `20261002-133425-page-level-paste-opens-fittings-or-the-appraisal.md`): on `paste` outside a field and with no overlay and non-empty text, classify (parsers + market catalogue + hull names load lazily on the first paste, `:30`): an EFT fit -> Fittings (router state `fittingLoadText`); a skill plan (every line a real skill at level 1-5, in-game or EVEMon text; ahead of the item list so "Gunnery 5" is a plan, while `x2`/quantities/other names stay an item list) -> `/skills/plans` (`skillPlanImportText`), where `routes/SkillPlans.tsx` makes a new plan and replaces to its editor, which opens the Import dialog already parsed; an item list (inventory, cargo, contract) -> Market › Appraisal (`appraiseText`); a blueprint list (most lines are blueprints or reaction formulas, ahead of the item list) -> Market › Appraisal like an item list (`appraiseText`), which prices each line from its cheapest public contract (decision `20261217-224659`, superseding `20261008-050524-blueprint-list-paste-creates-a-build-group-a`); two or more pilot names (Local) or D-Scan lines -> Pilot Lookup (`pilotListText`); a lone zKillboard kill or related-kills link -> Travel › Battles (`battleLinkText`); a lone EVEShip.fit, EVE Workbench or Neocom Desk fitting link, or ship DNA -> Fittings; links skip the catalogue load; otherwise nothing. No confirm step; Back returns. Only the latest paste may navigate (`latestPaste` ref, `:53`). Offline with no catalogue -> no jump (silent).
+**Global paste router** (`src/app/GlobalPasteRouter.tsx`, decision `20261002-133425-page-level-paste-opens-fittings-or-the-appraisal.md`): on `paste` outside a field and with no overlay and non-empty text, classify (parsers + market catalogue + hull names load lazily on the first paste, `:30`): an EFT fit -> Fittings (router state `fittingLoadText`); a skill plan (every line a real skill at level 1-5, in-game or EVEMon text; ahead of the item list so "Gunnery 5" is a plan, while `x2`/quantities/other names stay an item list) -> `/skills/plans` (`skillPlanImportText`), where `routes/SkillPlans.tsx` makes a new plan and replaces to its editor, which opens the Import dialog already parsed; an item list (inventory, cargo, contract) -> Market › Appraisal (`appraiseText`); a blueprint list (most lines are blueprints or reaction formulas, ahead of the item list) -> Market › Appraisal like an item list (`appraiseText`), which prices each line from its cheapest public contract (decision `20261217-224659`); two or more pilot names (Local) or D-Scan lines -> Pilot Lookup (`pilotListText`); a lone zKillboard kill or related-kills link -> Travel › Battles (`battleLinkText`); a lone EVEShip.fit, EVE Workbench or Neocom Desk fitting link, or ship DNA -> Fittings; links skip the catalogue load; otherwise nothing. No confirm step; Back returns. Only the latest paste may navigate (`latestPaste` ref, `:53`). Offline with no catalogue -> no jump (silent).
 
 ## Scope gating and Grant UI
 
@@ -263,3 +263,41 @@ Footer page (not a setting: FAQ and Support left Settings, decision `20261002-14
 - Link Settings › Activity Log from Help › Support ("copy diagnostics").
 - Surface per-Character sync health and phone sync state in the shell (see `sync-backup.md`).
 - Android install fallback instructions after a timeout when the native event never arrives.
+
+## What viewers ask
+
+### Can I hide pages I do not use?
+
+Yes. Press **Customize** in the menu to hide pages or give them a color. Hidden pages can still be found with Ctrl K.
+
+- Page: `/overview`
+- Login: needed
+- Also asked as: hide pages, menu, sidebar, too many pages, customize menu
+- Answer id: `hide-pages`
+
+### Where are the extra actions in a table?
+
+Right-click the row, press the three dots at the end, or touch and hold on a phone.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: right click, three dots, more actions, row menu
+- Answer id: `row-menu`
+
+### Why don't my numbers match the game?
+
+EVE does not send live data to apps. Some of it is minutes old, and corporation data about an hour. The badge by the page title shows the age, and Refresh asks EVE again.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: wrong numbers, out of date, lag, old data, refresh, not updating
+- Answer id: `data-lag`
+
+### Does it work offline?
+
+Partly. Character data and skill plans you have already loaded still open. Market prices need a connection.
+
+- Page: `/settings/offline`
+- Login: not needed
+- Also asked as: offline, no internet, connection
+- Answer id: `offline`

@@ -2,13 +2,6 @@
 
 _Recorded 2026-10-11._
 
-- **The Undo toast is persistent, not 8 seconds.** _Superseded by `20261027-195313-undo-toasts-expire-after-8-seconds.md`: it now expires after 8 s._ Remove, add, resize,
-  duplicate, reset and a role replacing the layout each raise one `Toast` with
-  Undo, and it stays until dismissed (close button, Escape, the next toast or a
-  route change). The design record said 8 s, but the repo's `Toast` makes any
-  toast carrying an action persistent on purpose (WCAG 2.2.1: a timer must not
-  remove a control the pilot may be about to use). Cancel drops the toast, since
-  its Undo would point at a layout older than the Customize snapshot.
 - **Acknowledge is Dismiss for the danger type.** Acknowledging a danger Alert
   dismisses that type's feed entries (the synced `dismissedAt`), and Mark all
   read dismisses every non-danger entry. No new synced field: the panel and the
@@ -17,11 +10,8 @@ _Recorded 2026-10-11._
   an until-time, offered only for types that can be snoozed (price alerts).
   Another device keeps showing the alert; that is the price of not syncing a
   timer.
-- **Coming-soon kinds are listed, not addable.** Survey, Route safety, Hauling,
-  Kills and Jump timers have no data source in the app yet (no standalone loader,
-  or no ESI endpoint for jump fatigue). The Gallery shows them as "Coming soon"
-  with no Add, and the Role chooser leaves them out of the layouts it builds, so
-  a role never produces a widget that cannot draw. Each needs a follow-up ticket.
+- **Coming-soon kinds are listed, not addable.** A kind with no data source in the app yet (no standalone loader) stays "Coming soon". The Gallery shows it with no Add, and the Role chooser leaves it out of the layouts it builds, so
+  a role never produces a widget that cannot draw.
 - **A first run waits for the first sync pull.** A second device holds no
   layout row until its first pull lands, and a choice made before then would be
   stamped now and overwrite the layout built on the first device. The Role

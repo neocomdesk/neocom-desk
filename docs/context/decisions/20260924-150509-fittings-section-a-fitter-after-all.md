@@ -14,8 +14,7 @@ _Recorded 2026-09-24._
   game fitting window's own collapsible sections. Applied DPS is graphed
   against range and against target speed, under a chosen damage profile
   (four pure types plus the common NPC factions) and target profile. Custom
-  profiles are user-authored and sync with settings. Fleet boosts and command
-  bursts are out of v1. The Reactive Armor Hardener adapts to the selected damage profile — the
+  profiles are user-authored and sync with settings. The Reactive Armor Hardener adapts to the selected damage profile — the
   engine models this (ADR 0016).
 - **A Fitting's numbers follow the active Character.** Switching Character
   re-states the open Fitting live, with over-budget CPU/powergrid flashing.
@@ -36,7 +35,7 @@ updatedAt}` — the same code the URL carries. In-game Fittings are read
   versioned compact type-ID encoding (module state, charges, drones, cargo,
   implants), deflated and base64url'd — about 150–300 characters. This keeps
   the Appraisal share decision's rule against compression libraries
-  (`20260911-110045`). Abyssal module rolls are not encoded in v1.
+  (`20260911-110045`).
 - **Share links open without login, at All V.** The only place skill level V
   is assumed, stated in a banner. Everywhere inside the app there is always
   an active Character.

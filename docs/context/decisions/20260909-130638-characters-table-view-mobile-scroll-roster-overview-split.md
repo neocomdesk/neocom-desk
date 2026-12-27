@@ -1,4 +1,4 @@
-# Scope decisions — characters table view — mobile scroll, roster/overview split, open-jobs slot math
+# Scope decisions — characters table view: roster/overview split, open-jobs slot math
 
 _Recorded 2026-09-09._
 
@@ -11,17 +11,6 @@ _Recorded 2026-09-09._
   to Overview should read this first: the roster fan-out already lives in
   `features/character/roster.ts` / `rosterAttention.ts`, and Characters is
   where it's rendered.
-
-- **The table view scrolls horizontally on mobile instead of collapsing to
-  stacked cards — a deliberate deviation from `DataTable`'s own guidance.**
-  `components/ui/DataTable.tsx`'s `responsive` prop doc says `'table'` is
-  "only right for a table narrow enough to fit a 390px screen unaided," which
-  this table (up to 10 columns) is not. The user asked for it anyway, by
-  name, aware of the tradeoff: a literal, comparable table matters more here
-  than the stacked-card layout every other `DataTable` in the app uses below
-  `sm`. Do not "fix" this back to `responsive="stack"` — it's the ask, not an
-  oversight. Card view (the default) is unaffected; only the table view
-  deviates, wrapped in `overflow-x-auto`.
 
 - **Card/table view and the column picker are device-local, not synced.** A
   phone and a desktop reasonably want different defaults (screen width), so

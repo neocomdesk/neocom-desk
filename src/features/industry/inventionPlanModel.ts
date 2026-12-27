@@ -25,6 +25,7 @@ import type { BlueprintCatalog } from './blueprintCatalog';
 import type { InventionPlanRecord } from './inventionPlan';
 import {
   inventionSkillLevels,
+  ownedCopyRuns,
   scienceRigCostBonusPct,
   type InventionMarket,
   type InventionRecipeInfo,
@@ -306,11 +307,7 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
     : null;
   const copying = settings.copyFirst || pickedOriginal !== null;
   const copyPrice = copying || ownsT1Original ? null : (input.t1CopyPricePerRun ?? null);
-  const ownedCopyRuns = sum(
-    input.ownedBlueprints
-      .filter((b) => b.type_id === recipe.t1BlueprintTypeID && b.runs > 0)
-      .map((b) => b.runs)
-  );
+  const t1CopyRuns = ownedCopyRuns(input.ownedBlueprints, recipe.t1BlueprintTypeID);
   const inventionFeeEach = fee('invention', indexOverride ?? snapshot.inventionCostIndex);
 
   const quoteWith = (copyCostEach: number | null) =>
@@ -334,7 +331,7 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
     if (copyPrice === null) return tier;
     const needed = sum(attemptsFor(plan, inventors, chancesAt(tier)));
     if (needed <= 0) return tier;
-    const bought = Math.max(0, needed - ownedCopyRuns);
+    const bought = Math.max(0, needed - t1CopyRuns);
     return quoteWith((copyPrice * bought) / needed).tiers.find(sameDecryptor(tier))!;
   };
   const tiers =
@@ -381,7 +378,7 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
   const usingChances = chancesAt(usingTier);
   const attempts = attemptsFor(plan, inventors, usingChances);
   const totalAttempts = sum(attempts);
-  const boughtCopies = copying || ownsT1Original ? 0 : Math.max(0, totalAttempts - ownedCopyRuns);
+  const boughtCopies = copying || ownsT1Original ? 0 : Math.max(0, totalAttempts - t1CopyRuns);
   const ranking = rankInventionTiers(rowsWith(attempts), rankFor, (r) => valuePerRun(r.tier));
   const decryptors = ranking.map(({ tier: row, score }): InventionDecryptorRow => {
     const typeID = row.tier.decryptor?.typeID ?? null;

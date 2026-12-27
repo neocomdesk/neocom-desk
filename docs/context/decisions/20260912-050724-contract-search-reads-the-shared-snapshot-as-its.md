@@ -69,15 +69,7 @@ _Recorded 2026-09-12 · issue #908._
   region rides along on every row for free. Rules out nothing permanent —
   adding the column later is the same `loadContractLocationInfo` call BPC
   Search already makes.
-- **The row cap takes the cheapest offers, not the first ones the snapshot
-  lists.** `DataTable` sorts only the rows it is handed, so capping the
-  snapshot's own contract-then-type order would leave the table claiming a
-  price-ascending default sort over an arbitrary 50 — and the Cheapest chip
-  above it naming a price no visible row carries. Sorting before the cap is
-  what makes the default view honestly "the 50 cheapest offers". The residue
-  is that re-sorting by another column re-orders those 50 rather than the
-  whole result set; Show all lifts that, and the alternative (handing
-  `DataTable` the full corpus) is what the cap exists to prevent.
+
 - **No column picker and no detail modal on this table.** Five columns is a
   picker with nothing to hide, and `BpcContractModal` speaks `BpcContractRow`,
   not a general offer. Both are additive later; neither is in the acceptance

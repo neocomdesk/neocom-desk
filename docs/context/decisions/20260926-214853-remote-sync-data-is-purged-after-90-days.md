@@ -5,7 +5,7 @@ _Recorded 2026-09-26 · issue #2065._
 - **Remote sync data is retained by inactivity, not by Character removal.** A daily
   `purgeStaleAccounts` Cloud Function deletes every subcollection under
   `characters/{uid}` (and the parent doc) once the account's last successful sync
-  is more than 90 days old. The client's purge on Character removal stays for now.
+  is more than 90 days old.
 - **"Last synced" is a heartbeat, not document `updatedAt`.** Each successful
   `syncCharacter` stamps `lastSyncedAt` on the `characters/{uid}` parent doc; the
   rules let only the owner write that single field. An account that syncs daily

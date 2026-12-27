@@ -1,4 +1,5 @@
 import type { BuildPlanRecord } from '@/db';
+import { haulingRateFor, type HaulingSetting } from './haulingSetting';
 import type { ProfitBasis } from '@/engine/industry/profitBasis';
 import { startingLocation } from './newBuildPlan';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -54,6 +55,7 @@ export interface UseOpportunitiesArgs {
   ownedByCharacter: ReadonlyMap<number, readonly CharacterBlueprint[]>;
   assumedMe: number;
   profitBasis: ProfitBasis;
+  hauling?: HaulingSetting;
   pricePercent?: number;
 }
 
@@ -93,6 +95,7 @@ export function useOpportunities({
   ownedByCharacter,
   assumedMe,
   profitBasis,
+  hauling,
   pricePercent,
 }: UseOpportunitiesArgs): UseOpportunitiesResult {
   const [state, setState] = useState<OpportunitiesState>(EMPTY_STATE);
@@ -121,6 +124,7 @@ export function useOpportunities({
       opportunitiesInputsKey({
         assumedMe,
         profitBasis,
+        hauling,
         modifiersByCharacter,
         standingsByCharacter,
         facilityDefaults,
@@ -133,6 +137,7 @@ export function useOpportunities({
     [
       assumedMe,
       profitBasis,
+      hauling,
       modifiersByCharacter,
       standingsByCharacter,
       facilityDefaults,
@@ -209,6 +214,7 @@ export function useOpportunities({
       );
 
       const stock = detectOpportunityStock(ownedStockSnapshot.sources, currentCandidates);
+      const haulingRate = haulingRateFor(hauling, catalog);
       const unranked: UnrankedOpportunityRow[] = [];
       const rankProgress = throttledRanker(rankOpportunityRows, PROGRESS_RANK_INTERVAL_MS);
 
@@ -237,7 +243,8 @@ export function useOpportunities({
             hub,
             tradeHubStanding(standingsByCharacter.get(candidate.characterId) ?? new Map(), hub.id),
             defaultsRef.current(candidate.characterId),
-            profitBasis
+            profitBasis,
+            haulingRate
           );
           if (row) unranked.push(row);
         }
@@ -283,6 +290,7 @@ export function useOpportunities({
     ownedByCharacter,
     assumedMe,
     profitBasis,
+    hauling,
     pricePercent,
     refreshToken,
     manualRefreshOnly,

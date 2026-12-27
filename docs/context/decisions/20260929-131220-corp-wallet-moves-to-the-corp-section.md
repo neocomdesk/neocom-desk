@@ -11,11 +11,10 @@ _Recorded 2026-09-29._
   `20260912-131802-corp-industry-jobs-live-only-on-the-corporation.md`; with
   Wallet gone, nothing uses `OwnerSwitch` or `useCorpOwner`, and both are
   deleted.
-- **The corporation's wallet is `/corp/wallet`, a Corp sub-nav entry.** Gated
-  like `/corp/members`: `useCorpRouteGate` with `canReadWallet`, and the
-  `CorpSubNav` entry is hidden (not locked) for a Character without it.
-- **One level of tabs, so the page has none of its own.** The Corp sub-nav is
-  the tab bar; a second tab bar under it is ruled out app-wide. The page is a
+- **The corporation's wallet is `/corp/wallet`, a page in the Corporation group (`20261021-160721`).** Gated
+  like `/corp/members`: `useCorpRouteGate` with `canReadWallet`; it is hidden
+  (not locked) for a Character without it.
+- **The page has no tabs of its own.** It is a
   strip of every division's balance — each a button that selects the division
   — above one table, switched between Journal (default) and Transactions by a
   `SegmentedControl` (`?view=`). That replaces the old Balance tab and the

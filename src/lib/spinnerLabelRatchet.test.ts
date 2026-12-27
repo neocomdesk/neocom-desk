@@ -102,7 +102,6 @@ const ALLOWED = new Set<string>([
   'src/features/survey/SurveyLocationPicker.tsx',
   'src/features/survey/SurveyShareScreen.tsx',
   'src/features/travel/AvoidSystemDialog.tsx',
-  'src/features/travel/FleetBoard.tsx',
   'src/features/travel/PilotKillActivity.tsx',
   'src/features/travel/PilotListView.tsx',
   'src/features/travel/PilotLookupPanel.tsx',

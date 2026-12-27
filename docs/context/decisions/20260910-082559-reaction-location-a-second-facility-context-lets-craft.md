@@ -12,7 +12,7 @@ implementation. No code exists yet — this records what was decided._
   facility-nesting problem is no longer unsolved, so the boundary it caused
   no longer needs to hold. Everything else that 2026-09-05 decision recorded
   (reaction formulas share the blueprint catalog, always run at ME0/TE0,
-  reactor rigs use their own security-multiplier table, no skill carve-out)
+  reactor rigs use their own security-multiplier table)
   is unaffected and stays in force.
 
 - **A manufacturing-activity Build Plan gets a new "Include Reactions"
@@ -36,16 +36,6 @@ implementation. No code exists yet — this records what was decided._
   already reaction-capable by construction, and asking it to configure a
   _second_, independent reactor for the rare case of a nested sub-reaction
   was rejected as solving a corner of a corner case.
-
-- **A new, explicit Settings-level default preference pre-fills a fresh
-  plan's Reaction Location**, the first time Include Reactions is switched
-  on for it — not the "carry forward the most-recently-edited plan's own
-  facility" precedent issue #456 already established for the primary Build
-  Location. A pilot's manufacturing location changes plan to plan far more
-  often than their one dedicated reactor; carry-forward alone would only get
-  the reactor right by accident of edit order, so this gets its own real
-  default instead, the same way assumed-ME/assumed-TE preferences already do
-  for Fit Import.
 
 - **`resolveMaterial` gains a `method === 'reaction'` recursion branch,
   mirroring the existing `method === 'manufacturing'` one exactly** — a

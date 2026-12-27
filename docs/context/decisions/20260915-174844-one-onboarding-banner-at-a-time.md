@@ -4,11 +4,7 @@ _Recorded 2026-09-15 · issue #1124._
 
 - **The three fixed onboarding banners share one slot, arbitrated by a
   module-level store (`src/app/onboardingBannerSlot.ts`) rather than a React
-  context.** `InstallPrompt` is mounted in `App` as a sibling of `Layout`
-  while `NotificationPermissionPrompt` and `CorpGrantPrompt` are inside it,
-  so the banners share no subtree a provider could wrap without restructuring
-  the app shell. This rules out a `Layout`-only wrapper, which cannot reach
-  the install banner at all.
+  context.** All three mount inside `Layout` (`20261013-082344`).
 - **Priority order is corp grant > notifications > install.** Corp grant is
   the rarest and most perishable — offered at the moment a Character becomes
   a Director and, by design (round 42), never again for that scope set.

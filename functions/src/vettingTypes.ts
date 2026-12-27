@@ -35,7 +35,6 @@ export const VETTING_LOG_MAX = 100;
 export const VETTING_MAX_READS = 30;
 export const VETTING_DAILY_DRAFTS = 10;
 export const VETTING_MAX_DEALINGS = 5000;
-export const VETTING_WATCH_ADD_MAX = 50;
 
 export const VETTING_REVIEWER_DAYS = 30;
 export const VETTING_NOTIFY_MAX = 50;

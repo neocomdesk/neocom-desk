@@ -6,12 +6,12 @@ import {
 import { reprocessingYield } from './reprocessing';
 import { allocateOreToNeeds, type OreStack } from './oreDecision';
 import {
-  planOreBuy,
+  ICE_PRODUCT_TYPE_IDS,
   type BuyableOre,
   type OreOrdering,
   type OrePurchase,
-  type OreRoute,
 } from './oreBuyPlan';
+import { pickSide, planReprocessing, type ReprocessingRoute } from './reprocessingPlan';
 import { reprocessingTaxOn } from './refiningSetup';
 
 export interface OwnedOreUse {
@@ -33,7 +33,7 @@ export interface MineralSource {
 export interface MineralSourcing {
   owned: OwnedOreUse[];
   remaining: Record<number, number>;
-  route: OreRoute;
+  route: ReprocessingRoute;
   coverage: MineralSource[];
 }
 
@@ -43,6 +43,9 @@ export function sourceMinerals(input: {
   ores: readonly BuyableOre[];
   ordering: OreOrdering;
   mineralPrices?: Readonly<Record<number, number>>;
+  directPrices?: Readonly<Record<number, number>>;
+  directVolumes?: Readonly<Record<number, number>>;
+  reprocessingTaxRate?: number;
   stillToBuy?: Readonly<Record<number, number>>;
 }): MineralSourcing {
   const { needs, ores, ordering, mineralPrices, stillToBuy } = input;
@@ -67,7 +70,15 @@ export function sourceMinerals(input: {
     const left = leftAfterOre(Number(id), need, allocation.covered[Number(id)] ?? 0);
     if (left > 0) remaining[Number(id)] = left;
   }
-  const route = planOreBuy({ needs: remaining, ores, ordering, mineralPrices });
+  const route = planReprocessing({
+    needs: remaining,
+    ores,
+    ordering,
+    mineralPrices,
+    directPrices: input.directPrices,
+    directVolumes: input.directVolumes,
+    reprocessingTaxRate: input.reprocessingTaxRate,
+  });
 
   const coverage = Object.entries(needs)
     .filter(([, need]) => need > 0)
@@ -114,22 +125,25 @@ export interface SourcingSummary {
   ownValue: number;
 }
 
-export function summarizeSourcing(input: {
-  sourcing: MineralSourcing;
+interface SourcingPrices {
   mineralCost: Readonly<Record<number, number>>;
   mineralSellNow: Readonly<Record<number, number>>;
   mineralVolume: Readonly<Record<number, number>>;
   oreCost: (purchase: OrePurchase) => number;
   reprocessingTaxRate: number;
-}): SourcingSummary {
+}
+
+export function summarizeSourcing(
+  input: SourcingPrices & { sourcing: MineralSourcing }
+): SourcingSummary {
   const { sourcing, mineralCost, mineralSellNow, mineralVolume, reprocessingTaxRate } = input;
   const { route, owned, remaining, coverage } = sourcing;
   const tax = (outputs: Readonly<Record<number, number>>) =>
     reprocessingTaxOn(outputs, mineralSellNow, reprocessingTaxRate);
   const ownTax = owned.reduce((sum, use) => sum + tax(use.outputs), 0);
 
-  const mineralLine = (typeId: number): BuyLine => {
-    const units = remaining[typeId]!;
+  const mineralLine = ([key, units]: [string, number]): BuyLine => {
+    const typeId = Number(key);
     const price = mineralCost[typeId];
     return {
       typeId,
@@ -155,13 +169,13 @@ export function summarizeSourcing(input: {
   const ore = option(
     [
       ...route.purchases.map((p) => ({ ...p, cost: input.oreCost(p) })),
-      ...route.uncovered.map(mineralLine),
+      ...Object.entries(route.topUp).map(mineralLine),
     ],
     tax(route.refined),
     coverage
   );
   const minerals = option(
-    Object.keys(remaining).map((id) => mineralLine(Number(id))),
+    Object.entries(remaining).map(mineralLine),
     0,
     coverage.map((c) => ({
       ...c,
@@ -185,6 +199,58 @@ export function summarizeSourcing(input: {
         : null,
     ownValue: coverage.reduce((sum, c) => sum + c.own * (mineralCost[c.typeId] ?? 0), 0),
   };
+}
+
+export interface DirectSide {
+  ice: boolean;
+  reason: 'cheaper' | 'short';
+  typeIds: number[];
+}
+
+function sideOf(sourcing: MineralSourcing, ice: boolean): MineralSourcing {
+  const onSide = (typeId: number) => ICE_PRODUCT_TYPE_IDS.has(typeId) === ice;
+  const { route } = sourcing;
+  return {
+    owned: [],
+    remaining: pickSide(sourcing.remaining, ice),
+    coverage: [],
+    route: {
+      ...route,
+      purchases: route.purchases.filter((p) => Object.keys(p.outputs).map(Number).some(onSide)),
+      refined: pickSide(route.refined, ice),
+      leftovers: pickSide(route.leftovers, ice),
+      topUp: pickSide(route.topUp, ice),
+      uncovered: route.uncovered.filter(onSide),
+    },
+  };
+}
+
+export function sideToBuyDirect(
+  input: SourcingPrices & {
+    sourcing: MineralSourcing;
+    ordering: OreOrdering;
+    isShort: (typeId: number) => boolean;
+  }
+): DirectSide | null {
+  const sides = [false, true].map((ice) => {
+    const side = sideOf(input.sourcing, ice);
+    const { purchases, uncovered } = side.route;
+    const { saving } = summarizeSourcing({ ...input, sourcing: side });
+    const reason: DirectSide['reason'] | null = purchases.some((p) => input.isShort(p.typeId))
+      ? 'short'
+      : input.ordering === 'cost' && saving !== null && saving < 0
+        ? 'cheaper'
+        : null;
+    const typeIds = Object.keys(side.remaining)
+      .map(Number)
+      .filter((id) => !uncovered.includes(id));
+    return { ice, reason, typeIds, buys: purchases.length > 0 };
+  });
+  if (!sides.every((side) => side.buys)) return null;
+  const direct = sides.filter((side) => side.reason !== null);
+  if (direct.length !== 1) return null;
+  const { ice, reason, typeIds } = direct[0]!;
+  return { ice, reason: reason!, typeIds };
 }
 
 export function splitHaveForOre(

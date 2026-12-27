@@ -31,7 +31,7 @@ Code: `src/routes/Calendar.tsx`; `src/features/character/{calendarBoardData,cale
 - **Device and cadence:** desktop primary (owner, 2026-10-11). Phone parity: the phone gets its own 14-day Day Ticker (`Calendar.tsx:102`), and the `newCalendarEvent` and `calendarEventStarting` events route here. Cadence: a check before planning a session.
 - **Above the fold:** the Coming Up Rail's Today and Tomorrow items, the Calendar Map with today marked; on a phone the Day Ticker then the rail.
 - **Not for:** a source's full state (Overview tiles, or that source's page); past events (ESI returns upcoming only).
-- **Sources:** owner, 2026-10-11 (desktop primary, phone for one-off lookups); `20260907-123312`, `20260927-070249`, `20260923-213632`, `20260925-142253`; #1715, #1762 (#157, a side-by-side list and detail layout, was declined).
+- **Sources:** owner, 2026-10-11 (desktop primary, phone for one-off lookups); `20260907-123312`, `20260927-070249`, `20260925-142253`; #1715, #1762 (#157, a side-by-side list and detail layout, was declined).
 - **Unconfirmed:** cadence; that the rail, not the map, is what pilots read first.
 
 ### Mobbin brief
@@ -189,3 +189,14 @@ Corp kinds follow the same rules as every non-event kind: nothing is retained pa
 - Arrow-key grid navigation; keyboard shortcuts for prev/next/today.
 - Put week start and density in one popover on the page.
 - Show invitee/owner info when ESI detail provides it; add reminder lead time per kind.
+
+## What viewers ask
+
+### What is in the calendar?
+
+Your in-game events, plus skills, jobs, extractors, contracts and orders on the same timeline. You can answer invites there.
+
+- Page: `/calendar`
+- Login: needed
+- Also asked as: calendar, events, schedule
+- Answer id: `calendar`

@@ -4,8 +4,6 @@ _Recorded 2026-10-16._
 
 - **The editor is Tiptap, not hand-rolled.** The user asked for a library over a hand-built contenteditable; ProseMirror's Android/iOS soft-keyboard and IME handling is the reason. ADR `0022`. `eveMarkup.ts` stays the wire authority: nothing the editor holds is sent without going back through parse/serialize.
 
-- **The Preview ⇄ Source switch sits directly above the writing surface, not in the keyboard-docked bar.** The bar stays a pure formatting row; the switch is always visible and not scrolled out of reach. It is inside the body editor (the seam owns it), so the composer's label and counter row is unchanged.
-
 - **Source view keeps the bar for wrapping, minus Clear formatting.** Bold, italic, underline, colour, size and link wrap the selection in tags, Table inserts empty pipe rows; Clear is disabled with a tooltip because it would have to untangle tags around the selection.
 
 - **Size steps are Small 10px, Normal (no tag), Large 16px, Huge 24px**, relative to the reader's 12px default. A guess until the test mail confirms how the game scales `<font size>`; the values live in `MAIL_SIZE_PRESETS`.

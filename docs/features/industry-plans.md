@@ -59,8 +59,8 @@ Prior docs this expands: ADR 0006 (`docs/adr/0006-build-plan-dual-verdict-and-pr
 - **Top jobs (ranked):** 1. "Is this build profitable, and should I build or buy it?" (verdict hero, Acquisition Verdict vs Sale Profitability, ADR 0006) 2. "What do I buy, what do I build, what do I already have?" (Materials errands, Copy shopping list) 3. "Which of my plans is best?" (plan list Profit / ISK/h / Margin, Compare).
 - **Device and cadence:** desktop primary, with the EVE client open beside it (owner, 2026-10-11): Copy shopping list goes into the client's multibuy; fits and blueprint lists are pasted in to make a group. Phone parity: Industry is a default phone tab (`DEFAULT_MOBILE_TABS`); the Materials phone ledger and folded Costs exist so "a phone reaches the materials" (`20260906-091110`). Setup is "edited once and read many times" (same decision).
 - **Above the fold:** the Jobs summary bar (`industry-records-sourcing.md`) sits above the Plans tab too: folded to one line, expanding on demand, so it never pushes the plan list down (owner, 2026-10-11). Plan page: net profit with margin, ISK/h, duration and break-even, the verdict pills, then the To buy section. Plans tab: plan list with Profit and Verdict per row, and blueprint search to start one.
-- **Not for:** finding what to build (Opportunities); finished-job profit (Logs); buying copies (BPC Sourcing); refining (reprocessing lives elsewhere, Q16).
-- **Sources:** owner, 2026-10-11 (desktop use; Jobs summary bar stays out of the way); `20260906-091110`, `20261003-144713`, `20260911-150427`, `20260905-000835`, `20261008-050524`, ADR 0006; #2843, #2920, #2982.
+- **Not for:** finding what to build (Opportunities); finished-job profit (Logs); buying copies (BPC Sourcing); selling refined ore (Appraisal and Open Orders).
+- **Sources:** owner, 2026-10-11 (desktop use; Jobs summary bar stays out of the way); `20260906-091110`, `20261003-144713`, `20260911-150427`, `20260905-000835`, `20261217-224659`, ADR 0006; #2843, #2920, #2982.
 - **Unconfirmed:** cadence (per build session, plans re-read while shopping); the order of jobs 2 and 3; that the plan list is used to compare plans rather than only to navigate; how often pilots edit Setup after creation.
 
 ### Mobbin brief
@@ -157,7 +157,7 @@ dnd-kit `DndContext` (`BuildPlanList.tsx:953`): PointerSensor distance 4, `touch
 Not a route: replaces the list in `Industry.tsx:626` while `comparing`. Panel "Compare" with `TableActionsMenu` (CSV, surface `build-plan-compare`) and Done.
 
 - Prices each plan independently via `useComparedBuildResults` (own blueprint/ME/TE/facility/hub/snapshot, one batched `loadMarketSnapshots`, same `resolveBuildPlan` as the plan page).
-- Columns (all sortable), in order: Plan (sticky link to plan page, `onPlanLinkClick`; InfoTooltip when unresolved/unpriceable), Product, Runs, Time, Material cost, Job fee, Total cost, Cost to buy (the plan's **Sale price** when set), Saves vs buying, Revenue, Profit (tone), Margin, ISK/h, Break-even price, Orders per day, hub buy/sell orders and units. Default: Product, Runs, Time, Total cost, Cost to buy, Saves vs buying, Profit, Margin, ISK/h, Break-even price, Orders per day, Buy orders. The column picker's choice is saved per device; a saved choice is kept as is.
+- Columns (all sortable), in order: Plan (sticky link to plan page, `onPlanLinkClick`; InfoTooltip when unresolved/unpriceable), Product, Runs, Time, Material cost, Job fee, Hauling (needs a **Hauling Rate**), Total cost, Cost to buy (the plan's **Sale price** when set), Saves vs buying, Revenue, Profit (tone), Margin, ISK/h, Break-even price, Orders per day, hub buy/sell orders and units. Default: Product, Runs, Time, Total cost, Cost to buy, Saves vs buying, Profit, Margin, ISK/h, Break-even price, Orders per day, Buy orders. The column picker's choice is saved per device; a saved choice is kept as is.
 - Saves vs buying = Cost to buy minus Total cost (tone by sign; tooltip on the header explains it, on the cell gives the gap as a percent of the buy price). Unknown when loading, unresolved, unpriceable or with no buy price. It is the **Acquisition Verdict**'s gap, so no sales tax or broker fee.
 - Desktop is a table (scrolls sideways, plan pinned); phone is `CompareMatrix` (plans as columns, metrics as rows). Default sort plan asc. "…" while loading, "—" when unknown.
 - CSV columns `buildPlanCompareCsv.ts`: plan, then every compare column above whatever the picker shows, then the unresolved reason.
@@ -199,6 +199,7 @@ Modal "Import a list of items" (`industry.fitImportTitle`; an EFT fit, or any it
 - Each member re-resolved with owned-stock deduction off (`computeGroupResult: true`), member trees flattened two ways (`shoppingListMaterials` leaves for the buy list, `materialTableRows` for the display table), merged by type via `mergeCostLines` (per-job rounding kept; first real unit price wins; unpriced sticky).
 - Group Owned Overlay (`group.ownedStock`, `group.ownedStockScope`) nets once against both lists; display only, never writes to a member's `materialSourcing`. A member's own page can disagree with group totals (documented): `GroupOwnedDiffersHint` shows one amber line under Owned Material Source naming the biggest gap, with an "Open the group" link.
 - Mixed hubs: totals still sum in ISK; multibuy split per hub (`shoppingByHub`); header copy disabled.
+- With a **Hauling Rate** set, the cost panel adds a Hauling line: what the group still has to buy for the members it builds, plus their products when product hauling is on. Members the group buys carry none.
 - Verdict/profit unknown while any member loading/failed or any unpriced leaf (`computeGroupRollup.complete`).
 - List-row Profit (`computeGroupIndexStats`) = summed sale profit; page headline = Acquisition Verdict savings. Two different measures for one group.
 
@@ -287,6 +288,7 @@ Opened by "Change tier" / "Find blueprint" on a Blueprint row (top-level plan or
 
 - Trade hub select (modal-local; does not change the plan hub).
 - Sections: **Owned** (tiers by ME/TE with run counts, unlimited for BPO, corp copies when plan's Corp Assets on; "Use automatic selection instead" clears the override), **Contracts** (public BPC/BPO from Public Contract Offers snapshot; hub region by default or all regions; starting bid / bundle / barter flags; "See all in BPC Sourcing"), **Market** (region sell orders; Global Market Region handling; "NPC-seeded not told apart; market originals unresearched"), **LP Store** (offers from the Character's LP corps; ISK + LP + required items, turn-in cost or "turn-ins not priced"), **Manual** (ME, TE, price).
+- **Invent** (T2 only): one row per decryptor choice at expected cost. With a T1 original, an attempt includes a 1-run copy job. With only T1 copies, the copy fee is zero and the row compares runs on hand with the attempts needed; short rows warn, stay pickable, and are never the automatic choice or a quick pick (decision `20261226-162354`).
 - Each row: ME/TE, runs, price, per-run price, "Cheapest" tag, "Use this blueprint" (selected tag on current pick); sections truncate with "Showing X of Y".
 - Pick writes `acquisitionTierOverride` (+ `overridePrice` unless owned) on the blueprint's own `materialSourcing`; on the top-level plan also sets plan runs to the pick's coverage (`runsForPickedRow`, `onPickRuns`).
 - Loading spinners delayed 200 ms; each section has loading / unavailable / empty copy.
@@ -297,7 +299,7 @@ Opened by "Change tier" / "Find blueprint" on a Blueprint row (top-level plan or
 Folded summary: Total cost, Revenue, Net profit (full-precision `formatIsk`, #948). Header ⓘ ("Calculations?", `breakdownTrigger`) opens Calculation Breakdown. Open:
 
 - Warnings: unpriced materials count; product unpriced (Market link).
-- Cost stack: Material cost; "Buying the N parts built here instead" (only when the plan builds parts and every one has a price: how much more or less buying them ready-made would cost than building them, `builtParts`); Job fee disclosure (EIV, Cost index fee, SCC surcharge 4%, Facility tax; tooltip "can be off by up to +/- X ISK" from 4-decimal index rounding); Total cost; Total volume (m3, "at least" when unknown); Time; Cost index at <system> (tooltip).
+- Cost stack: Material cost; "Buying the N parts built here instead" (only when the plan builds parts and every one has a price: how much more or less buying them ready-made would cost than building them, `builtParts`); Job fee disclosure (EIV, Cost index fee, SCC surcharge 4%, Facility tax; tooltip "can be off by up to +/- X ISK" from 4-decimal index rounding); Hauling (volume bought, for a built part only the share of its runs the plan uses, x **Hauling Rate**, only with a rate set; "at least" when a volume is unknown); Total cost; Total volume (m3, "at least" when unknown); Time; Cost index at <system> (tooltip).
 - Revenue table (product, quantity, unit price, total) + Sales tax, Broker fee (negative), Net revenue.
 - Net / Gross toggle (FilterChips, local state, default Net; ADR 0006): Profit, Margin, ISK/h (tooltip). Hero always shows net.
 - Break-even price (net, ⓘ opens breakdown) and current market price.
@@ -306,7 +308,7 @@ Folded summary: Total cost, Revenue, Net profit (full-precision `formatIsk`, #94
 
 ### 6.9 Calculation Breakdown modal (`CalculationBreakdown.tsx`)
 
-Sections: Prices (materials basis, ore/owned/built rules, product), Materials (ME formula, reaction has none, formula with live material cost), Job fee (cost index + system, formula lines, total cost formula), Revenue (qty x price, assumption, tax/broker % from Accounting, Broker Relations, standings, formula), Profit (net/gross/ISK per hour, plus a line saying plan time is wall-clock, sub-jobs side by side, and differs from the job time ISK/h uses on purpose), Break-even (formula, 100 ISK floor), Use or sell, Verdicts (Acquisition vs Sale). Tax/broker % read from `engine/industry/fees` (same source as result). `Section`/`Formula` also reused by `RealizedProfitBreakdown.tsx` for Production Runs.
+Sections: Prices (materials basis, ore/owned/built rules, product), Materials (ME formula, reaction has none, formula with live material cost), Job fee (cost index + system, formula lines, total cost formula), Hauling (materials and product split, what is charged, where the rate is set; only with a rate), Revenue (qty x price, assumption, tax/broker % from Accounting, Broker Relations, standings, formula), Profit (net/gross/ISK per hour, plus a line saying plan time is wall-clock, sub-jobs side by side, and differs from the job time ISK/h uses on purpose), Break-even (formula, 100 ISK floor), Use or sell, Verdicts (Acquisition vs Sale). Tax/broker % read from `engine/industry/fees` (same source as result). `Section`/`Formula` also reused by `RealizedProfitBreakdown.tsx` for Production Runs.
 
 ### 6.10 Production Runs panel (`ProductionRunsPanel.tsx`, `productionRunColumns.tsx`, `productionRunSummary.ts`, `SaleLinkingControls.tsx`)
 
@@ -374,14 +376,16 @@ Two steps in one Modal "Retarget <group>".
 - Plans sync as Editable Data (`sync/planSync.ts`).
 - Groups: names/order/existence in synced setting `sync.industryBuildGroups` (`Record<characterId, {id,name,order,snapshot?,ownedStock?,ownedStockScope?,autoBuildDefault?}[]>`, `buildGroups.ts`); membership only on the plan; write order: group outlives its members.
 - Device-local: expanded group ids (`expandedGroups.ts`), compare mode URL param, sort state (none persisted).
-- Synced preferences: `sync.industryAssumedMe`, `sync.industryAssumedTe`, remembered facility defaults per activity (`facilityDefaults.ts` manufacturing, `reactionFacilityDefaults.ts` reaction; `adoptRefineryDefault.ts` one-time migration of a refinery left in the old manufacturing default).
+- Synced preferences: `sync.industryAssumedMe`, `sync.industryAssumedTe`, `sync.industryHauling`, remembered facility defaults per activity (`facilityDefaults.ts` manufacturing, `reactionFacilityDefaults.ts` reaction; `adoptRefineryDefault.ts` one-time migration of a refinery left in the old manufacturing default).
 
 ## 11. Settings that drive plans
 
 | Setting | Where | Effect |
 | --- | --- | --- |
-| Assumed ME for blueprints you don't own | Settings > Industry; gear on Plans and (ME only) Opportunities tabs (`IndustrySettingsForm.tsx`, `assumedMe.ts`) | 0-10, default 0. New plans and every unowned sub-build quoted at it; owned copy always wins |
+| Assumed ME for blueprints you don't own | Settings > Industry; gear on Plans and Opportunities tabs (`IndustrySettingsForm.tsx`, `assumedMe.ts`) | 0-10, default 0. New plans and every unowned sub-build quoted at it; owned copy always wins |
 | Assumed TE | same, Plans only (`assumedTe.ts`) | 0-20, default 0. Seeds a new plan's own TE; sub-builds stay TE 0 |
+| Hauling cost (ISK per m3) | Settings > Industry; gear on Plans and Opportunities tabs (`haulingSetting.ts`) | Blank = off (default). One rate for every plan, group, Compare, Ranked and Market-Wide. Charges the packaged volume of what is bought, not owned units or parts built here |
+| Haul the product too | same, disabled until a rate is set | Off by default. Adds the product's packaged volume |
 | Remembered Location (manufacturing / reaction) | no control; written by plan-page edits | New plan's facility, rigs, tax, band, system, place |
 | Corp Assets | per plan chip | Needs corp Director role (`canReadAssets`, `corpOwnedStock.ts`) |
 | BPC Sourcing settings | Sourcing tab | Feeds Blueprint Acquisition offers |
@@ -456,13 +460,14 @@ Verdicts (`buildVsBuy.ts:107-154`)
 - Depth Price (#3993, `engine/industry/depthPrice.ts`, `depthPrices.ts`): sell basis only, plan page + group page only (list/Compare/Market-Wide stay lowest sell). Lowest-sell pass first; a leaf whose still-to-buy need (`shoppingListMaterials`, no override) is >= 1% of the hub aggregate's `sellVolume` loads its region Order Book (`getOrderBook`, 300 s), walks the hub station's sells cheapest first, and the plan resolves once more with `depthPrices` layered over `materialPrices` (override still wins; `hubPrices`/revenue untouched). Book short: avg of what is listed, Price cell warns "only N listed". Group: need summed per (hub, type) over members' group passes (ledger not netted, so a Have edit never restarts every member), walked once, every member re-resolved; rows held until then (any failure falls back to lowest sells); walk shown under Still to buy. Price cell second line + Calculation Breakdown "Order book depth" section (walks only for materials the final pass still buys). Break Even trials re-walk the loaded books at their own run count. `depthPriceLoader.ts` keeps held books pricing while a changed type set loads.
 - Unpriceable: any unpriced leaf (at any depth) OR product unpriced -> profit, margin, ISK/h, gross*, recommendation all null/'unknown'; `breakEvenPrice` still computed. A built material whose subtree is poisoned reports its blocking leaf typeIDs via `unpricedLeafTypeIds`.
 - Dual verdict (ADR 0006): Acquisition Verdict = `recommendation` (gross, "no market-selling fees apply since nothing is sold"); Sale Profitability = `profit` sign (net). They can disagree: totalCost <= revenue (build) while net profit < 0 when tax+broker exceed the margin. Gross/net toggle covers Profit, Margin, ISK/h; Break-even stays net.
-- Per-material make-or-buy (`makeOrBuy.ts:307`): `build` iff `makeUnitPrice < buyUnitPrice` (strict; tie = buy). Quote = one job sized to what is left to buy (`sizeRuns`: `runs = max(1, ceil(needed/outputPerRun))`), TE 0, inputs priced at the plan's material price basis, inputs NOT recursively built, blueprint purchase cost (Acquisition tier) added to unit cost. `savings = |buy - make| x remainingQuantity`. Null (no advice) when no recipe, material unpriced, or any input unpriced. Skill-gated (no account Character can install) forces `buy`. Planetary: inputs at hub / cycle output, no ISK fee. Reaction with no Reaction Location and a manufacturing parent: falls back to an unfitted Athanor at the parent's security/index/tax.
+- Per-material make-or-buy (`makeOrBuy.ts:307`): `build` iff `makeUnitPrice < buyUnitPrice` (strict; tie = buy). Quote = one job sized to what is left to buy (`sizeRuns`: `runs = max(1, ceil(needed/outputPerRun))`), TE 0, inputs priced at the plan's material price basis, inputs NOT recursively built, blueprint purchase cost (Acquisition tier) added to unit cost. `savings = |buy - make| x remainingQuantity`. With a **Hauling Rate**, both unit prices include it: the buy price the material's own volume, the make price its inputs' volume. Null (no advice) when no recipe, material unpriced, or any input unpriced. Skill-gated (no account Character can install) forces `buy`. Planetary: inputs at hub / cycle output, no ISK fee. Reaction with no Reaction Location and a manufacturing parent: falls back to an unfitted Athanor at the parent's security/index/tax.
 - Recursive resolution (`materialResolution.ts`): a material builds only if remaining > 0, in `buildHere`, depth < 10, not its own ancestor, and a recipe exists. Owned units are claimed from one shared pool first (first branch wins, `claimOwned`), blueprint acquisition row bypasses the pool. Sub-build cost: `lineCost = remaining x (totalCost / unitsMade)`; spare units are not charged (cost is amortized over everything the job makes, only `remaining` billed). A material whose override price is set, or unpriced with no recipe, prices as a purchase. Bad recipe data never throws (falls back to buy).
 - Auto Build `cost-effective`: same `makeOrBuy` compare per node, runs sized as above, whole tree down to depth 10; `build` strategy forces every in-scope node; `buy` forces none; skill-gated nodes forced buy and keep the gate marker.
 - Break-even runs (`breakEvenRuns.ts`): start at current runs; if profit >= 0 returns start; else doubles (capped at `MAX_JOB_RUNS` 1,000,000) until profit >= 0, then bisects the (lo, hi] gap for the smallest profitable count; null when any probe is unknown or the cap is hit. Profit is not monotonic (ME rounding, blueprint bought once), so a profitable pocket between doublings can be missed; result is "a" break-even, not necessarily the minimum. Only offered when profit < 0.
 - Blueprint Acquisition (`blueprintAcquisition.ts`): candidates = each owned ME/TE tier (runs summed, any BPO = infinite) + each purchasable tier (cheapest offer covering whole need) + hub BPO sell price as ME0 original. Cost per tier = material cost at that ME + shortfall purchase (`ceil(shortfall / (offer.runs x quantity))` whole copies x price). Tiers never mix within one node; an offer extends an owned tier only if ME/TE match. Rejected offers: runs 0 or negative (not -1), quantity <= 0, multi-type contract, price <= 0 (barter) unless an LP/extra source (free allowed). Last-resort offers (other regions) only when nothing else prices it. No options -> assumed ME, TE 0, unpriced line. Winner is the strictly cheapest priced option (first wins ties). Purchased runs beyond need go back to a per-tier pool for later nodes with the same blueprint. Owned copy that cannot be topped up -> `coverage` warning (#1775, `BpcCoverageWarning`). The line carries per-copy price and the whole copies bought (`quantity`), so the row counts copies from runs; a Build Group pools the same blueprint across members (`groupRollup.ts` `poolBlueprints`): needed runs summed per ME/TE tier, owned runs counted once.
 - Use-or-sell (`ownedStockSale.ts`): instant = owned qty x hub buy-side price, sales tax only; order = sell side, tax + broker, 100 ISK min per stack. Compared to build profit (always net). Blueprint row excluded (`sellableMaterials`).
-- Reprocessing/refine is NOT part of Build Plans or Group Rollup. It lives in `engine/industry/reprocessing.ts` and is consumed by Market Open Orders exits (`features/market/orderExits.ts`), Appraisal and mining-tax valuation. Formula there: `eff = stationRate (0.5) x (1+0.03 Reprocessing) x (1+0.02 Efficiency) x (1+0.02 specialisation) x (1+implant%)`; scrap = `rate x (1 + 0.02 Scrapmetal)` only; per-material `floor(qty x batches x eff)`, `batches = floor(units/portionSize)`, remainder yields nothing, unpriced outputs make the total a floor (`pricedAll=false`). No structure rate, rig or station tax (decision `20260906-180034`). Cross-ref the Market/Appraisal docs.
+- Get from ore or ice (To buy table and group page; `mineralSourcing/`, `engine/industry/reprocessingPlan.ts`, `mineralSourcing.ts`): takes the minerals and ice products still to buy, uses owned ore and ice first, then compares a compressed basket against buying direct at the hub. Leftovers are credited at the sell-now price. Ice yield uses Ice Processing. Ice products that cost less direct are topped up direct; in a mixed plan a losing side (ore or ice) is bought direct. Decision `20261226-172432`. It does not change the plan's cost.
+- The yield formula lives in `engine/industry/reprocessing.ts` and is also consumed by Market Open Orders exits (`features/market/orderExits.ts`), Appraisal and mining-tax valuation. Formula there: `eff = stationRate (0.5) x (1+0.03 Reprocessing) x (1+0.02 Efficiency) x (1+0.02 specialisation) x (1+implant%)`; scrap = `rate x (1 + 0.02 Scrapmetal)` only; per-material `floor(qty x batches x eff)`, `batches = floor(units/portionSize)`, remainder yields nothing, unpriced outputs make the total a floor (`pricedAll=false`). No structure rate, rig or station tax (decision `20260906-180034`). Cross-ref the Market/Appraisal docs.
 
 ### 13.2 Why-decisions (rationale index)
 
@@ -471,7 +476,7 @@ Verdicts (`buildVsBuy.ts:107-154`)
 | Two verdicts + gross/net toggle | `docs/adr/0006-build-plan-dual-verdict-and-profit-toggle.md` | Build-vs-buy is an acquisition question (no fees); sell profitability is a market question (net). They can disagree. Break-even stays net |
 | Verdict-first page, Setup fold, ledger beside materials | `20260906-091110-industry-page-reads-verdict-first.md` | A plan is edited once, read many times |
 | Job fee uses build system not hub | `20260905-000835-*` | Hub-priced fee overstated 3x for builders away from their hub |
-| One-level sub-builds -> recursive | `20260904-235527-*` (superseded), `20260906-205900-*` | Component trees need depth; owned pool shared; unpriced leaf poisons ancestors |
+| One-level sub-builds -> recursive | `20260904-235527-*` (run sizing still holds), `20260906-205900-*` | Component trees need depth; owned pool shared; unpriced leaf poisons ancestors |
 | Blueprint cost is a material row, tier = cost-minimization | `20260911-073307-*` | Free-blueprint assumption understated cost; row inherits `overridePrice` for free |
 | Blueprint cost counts by default, everywhere | `20260911-150427-*` | Was only wired to plan page (a bug); toggle zeroes cost, never reverts tier |
 | Assumed ME reaches sub-jobs; assumed TE seeds the plan only | `20260909-090113-*` | Cost compounds down the tree; sub-job TE hardcoded 0 per sub-builds decision |
@@ -557,7 +562,7 @@ Plan page
 13. What is the break-even price and why is it always net? `cost / (1 - tax% - broker%)/qty` with a 100 ISK broker floor re-solve (`fees.ts:133-150`). ADR 0006: it answers "at what price do I stop losing ISK", true only after sale fees.
 14. Does Auto Build overwrite hand picks, and is it undoable? Yes, and it says so: a hand pick turns the Build Strategy select to "Custom" (`buildStrategy: 'custom'`), and picking a strategy replaces every pick (decision `20261218-214928`). It rewrites `buildHere` for the whole tree (single: immediately, with an Undo toast; group: confirm via "Apply...") and saves `autoBuildDefault` (`autoBuildGroup.ts`, decisions `20260910-225348`, `20260910-220447`). Group has no undo and no preview (gap). Skill-gated materials always become buy.
 15. How is job time computed and what is missing? `base x runs x (1-TE) x (1-facility) x (1-rig) x Industry(4%/lvl) x AdvIndustry(3%/lvl) x science(1%/lvl) x BX-80x` (reactions: Reactions 4%/lvl only) (`time.ts:13-47`, `characterModifiers.ts:112-136`). Sub-jobs TE 0; the hero's wall-clock comes from `scheduleJobsAcrossCharacters` (parallel on free slots per pool); implants unknown without clones scope (`ImplantsAssumedNote`).
-16. Does a Build Plan model refining? No. Reprocessing is a separate engine (Open Orders exits, Appraisal, mining-tax valuation); formula and rules in section 13.1 (`reprocessing.ts:68-127`; decision `20260906-180034`).
+16. Does a Build Plan model refining? Only in the Get from ore or ice dialog, which compares compressed ore and ice against buying direct. The plan's own cost never includes it; formula and rules in section 13.1 (`reprocessing.ts:68-127`; decision `20260906-180034`).
 17. What persists where? Plans in Dexie `buildPlans`, synced as Editable Data; group names/order/snapshot/overlay/autoBuildDefault in synced setting `sync.industryBuildGroups`; membership on the plan; expanded groups, sort, ticks, gross/net, use-or-sell basis are local (device or component state); refresh tokens Dexie only (`db/index.ts:240`, `buildPlanStore.ts`, `buildGroups.ts`).
 18. What happens when ESI scopes are missing? Blueprints scope: reauth banner, no owned tiers (assumed ME); assets: no owned detection; standings: base-standing note, broker at 0 standing; implants: note; search/structures scope: picker hint + "Log in again", typed Override still works; corp assets need Director role (chip disabled with tooltip). All routes ungated (`routeScopes.ts:97,118,119`).
 19. Why do groups sum two different "profit" figures? List row Profit = summed Sale Profitability (`computeGroupIndexStats`); group page headline = Acquisition Verdict savings (`groupRollupView.ts`). Gap, not a bug; documented under Gaps.
@@ -579,3 +584,92 @@ Plan page
 - Extend assumed TE and make-or-buy to nest recursively so the glyph matches the engine; reconcile one-level advice vs recursive plan.
 - Reprocess-vs-build: expose the refine engine as an owned-stock exit in Use-or-sell (it currently lists only instant/order sell).
 - Keyboard: reorder groups, plan reorder, Industry shortcuts beyond `go-to-industry`.
+
+## What viewers ask
+
+### How do I plan a build?
+
+Go to Industry, choose **Add Build Plan** and pick a blueprint. It shows materials, fees, job time and profit, and whether to build or buy each part. **Copy shopping list** goes straight into the in-game multibuy.
+
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: build plan, manufacturing, industry, craft, blueprint, build ship, reactions
+- Answer id: `build-plan`
+
+### Can I invent from the T1 copies I already have?
+
+Yes, no original needed. Open your Tech two Build Plan and press **Change tier** on the blueprint. The Invent rows show the expected cost, and how many of your T1 runs the plan uses. If you are short, the row says so. You can still pick it.
+
+- Why: Each invention attempt uses one run of a copy, so runs decide how many tries you get.
+- Page: `/industry/plans`
+- Login: needed
+- Also asked as: invention, invent, T1 copies, blueprint copy, no original, T2 blueprint, BPC invention
+- Answer id: `invent-from-copies`
+
+### Should I buy compressed ore or ice instead of the materials?
+
+Open a Build Plan, go to **To buy** and choose **Get from ore or ice**. It works out a compressed basket for your minerals and ice products using your reprocessing skills when you are logged in, shows the cost and what is left over, and says when buying direct is cheaper.
+
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: compressed ice, compressed ore, fuel blocks, isotopes, liquid ozone, heavy water, buy ore or minerals
+- Answer id: `compressed-ore-ice`
+
+### How do I read the industry plan page?
+
+Start at the top: the big number is your profit after fees, and next to it is whether building beats buying. Then go to Materials and look at **To buy**, which is your shopping list. You can leave the rest until you need it.
+
+- Why: The page puts the answer first and the settings after it, because most people want to know if it is worth building.
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: industry page confusing, confusing, industry plan page, understand industry, read build plan, complicated, how does industry work, easier to understand
+- Answer id: `build-plan-read`
+
+### How do I make the industry page simpler?
+
+Set **Build Strategy** to **Buy**, so you only buy parts and run one job. Keep the Materials view on **Sections**, and fold away **Costs & revenue**. For the basics, press **New to Industry?** at the top.
+
+- Why: Building every part yourself is where it gets complicated, so buying the parts is the easiest place to begin.
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: simplify, industry confusing, easier, simple view, make it easier, too much information, overwhelming, new to industry
+- Answer id: `build-plan-simple`
+
+### Why does it say build when I lose money?
+
+Those are two different answers. Build means making it costs less than buying it. Profit is what is left if you sell it, after tax and broker fees. Something can be cheaper to build for yourself and still lose money when sold.
+
+- Why: Some people build to use and some to sell, so it answers both.
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: build but loss, build or buy, not profitable, verdict
+- Answer id: `build-loss`
+
+### Can a build plan include hauling?
+
+Yes. Open the gear on the Industry page and set **Hauling cost (ISK per m³)**. Every plan and ranking then adds the volume of the materials you buy, times your rate. Tick **Haul the product too** to add the trip to market. Leave the rate blank to count no hauling.
+
+- Why: Hauling prices differ for every pilot, so you type your own.
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: hauling cost, freight, courier, shipping, isk per m3, transport
+- Answer id: `build-hauling`
+
+### What is Auto Build?
+
+It decides, for every part of a build, whether to make it or buy it. On a plan, set **Build Strategy** to **Cost-effective**, **Build** or **Buy**. You can still change any part by hand.
+
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: auto build, make or buy parts, components
+- Answer id: `build-auto`
+
+### What should I build?
+
+Go to Industry, then **Opportunities**. It ranks what you can build from your own blueprints by profit, and can scan the wider market for ideas.
+
+- Why: It checks that the market is deep enough, so one silly listing does not top the list.
+- Page: `/industry/opportunities`
+- Login: needed
+- Also asked as: what should i build, profitable, opportunities, best item to build
+- Answer id: `build-ideas`

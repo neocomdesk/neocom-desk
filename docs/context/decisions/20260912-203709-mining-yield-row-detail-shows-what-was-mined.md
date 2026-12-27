@@ -29,10 +29,6 @@ _Recorded 2026-09-12._
   The entry-level Full/Partial badge on the table row keeps its existing
   meaning.
 
-- **Part-batch leftovers are shown, never rounded up.** Ore short of a whole
-  `portionSize` refines into nothing, so the modal names the leftover units
-  instead of quietly implying the whole pile refines.
-
 - **The Overview tab's Volume column now reads real m³.** It formatted the bare
   unit count through `formatVolume` and headed it "Volume" — units presented as
   a volume. The detail modal shows quantity × the type's own unit volume, and a

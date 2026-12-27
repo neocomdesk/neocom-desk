@@ -25,6 +25,6 @@ _Recorded 2026-12-20._
 - **A server is connected with a code, not a Discord login.** A Director starts it in the app (the app shows a code for 15 minutes), adds the bot, and a server manager runs `/neocomdesk connect` with the code. Discord signs that command, so it proves the server and that the caller has Manage Server. One corporation per server and one server per corporation.
 - **Bot commands are registered by `scripts/register-discord-commands.mjs`,** fed the `DISCORD_APPS` secret on stdin, whenever the command definitions change.
 
-_Superseded in part by "Moon pop Discord posts include the ore's ISK value" (2026-12-21): with `popOre` on, a pop post shows an estimated ISK value._
+_See also "Moon pop Discord posts include the ore's ISK value" (2026-12-21): with `popOre` on, a pop post shows an estimated ISK value._
 
 _The kill and loss feed now posts losses only, see `20261221-120746-the-discord-kill-feed-posts-only-the-corporations.md`._

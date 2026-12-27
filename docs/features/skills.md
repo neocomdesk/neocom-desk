@@ -340,3 +340,42 @@ Tests assert (concrete behaviors):
 - Per-tab page titles/h1 (all four views read "Skills").
 - Surface rate-limit / retry state for the multi-character Compare fan-out instead of silently dropping a failed Character.
 - Skill milestones by fit (owner wish, 2026-10-11): show which saved Fittings (or hulls) the pilot can fly and on what date each becomes flyable, from the plan or queue. Plan Milestones (#1406, `skillPlanMilestones.ts`) cover this only by hand, one named goal pinned to one skill level; nothing derives fit-ready dates from Fittings. Related closed issues: #1366, #1754, #2325. No open issue as of 2026-10-11.
+
+## What viewers ask
+
+### How do I make a skill plan?
+
+Go to Skills, then **Plans**, and start a new plan. Add skills by name, import your current queue, paste a list or a fit, or start from one of the official career paths under From a Certified Plan.
+
+- Page: `/skills/plans`
+- Login: not needed
+- Also asked as: skill plan, plan skills, train, skill queue, career path, new player skills
+- Answer id: `skill-plan`
+
+### How do I train faster?
+
+Open a plan and choose **Optimize for me**. It works out the fastest order and where to remap, then shows the time saved before you accept. Implants and accelerators are counted too. Or press **Optimize queue** to check your current queue.
+
+- Why: Nothing changes until you accept, because a remap is hard to take back.
+- Page: `/skills/plans`
+- Login: needed
+- Also asked as: remap, optimize, train faster, attributes, implants, accelerator, booster
+- Answer id: `skill-optimize`
+
+### Can I compare characters?
+
+Yes. Open Skills, then **Trained**, and use Compare to see skills side by side. The Characters page also has a table of all of them.
+
+- Page: `/skills/trained`
+- Login: needed
+- Also asked as: compare characters, compare skills
+- Answer id: `skill-compare`
+
+### What are certificates?
+
+Skills, then **Certificates**, shows how ready a character is in each combat area, level by level, and adds the missing skills to your plan.
+
+- Page: `/skills/certificates`
+- Login: needed
+- Also asked as: certificates, readiness
+- Answer id: `certificates`

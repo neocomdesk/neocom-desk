@@ -2,7 +2,7 @@
 
 _Recorded 2026-11-12 · issue #6094._
 
-- **The Calendar reads its corp events from Due soon's own deadline rows** (`loadCorpDeadlinesAll` → `buildCorpBoard` → `mergeCorpBoards`), for every corporation `corpReadersFor` returns, each source gated on that corporation's capability before any fetch. `engine/character/corpCalendar.ts` only sorts those rows into Calendar kinds; there is no second mapper. Personal events stay on the active Character.
+- **The Calendar reads its corp events from Due soon's own deadline rows** (`loadCorpDeadlinesAll` → `buildCorpBoard` → `mergeCorpBoards`), for every corporation `corpReadersFor` returns, each source gated on that corporation's capability before any fetch. `engine/character/corpCalendar.ts` only sorts those rows into Calendar kinds; there is no second mapper. Personal events follow the page's Character filter (`20261204-002227`).
 - **Three new Clock Kinds: `structureFuel`, `structureTimer`, `corpJob`.** `moonChunk` moves onto the same path and widens from the active Character's corporation to every readable one, superseding the "Character's own" reading in `20260925-142253-calendar-gains-a-moon-chunk-kind.md`. Skyhook raids stay on the active Character; starbases and sovereignty windows are not read (out of scope, same rows later).
 - **A clock with no instant has no day.** A structure already dry (ESI drops `fuel_expires`) and an offline service are left off the Calendar; Due soon still lists them.
 - **Corp jobs show while they run.** The corp board lists a job only once it can be delivered; the Calendar asks it for running jobs too (`includeRunningJobs`), dated at their finish. A job row names its product and corporation, not a structure: the board's job rows carry none.

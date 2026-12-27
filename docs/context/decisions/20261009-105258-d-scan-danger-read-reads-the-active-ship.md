@@ -1,9 +1,9 @@
-# Scope decisions — D-Scan danger read reads the active ship via esi-location.read_ship_type
+# Scope decisions — The Scan report reads the active ship via esi-location.read_ship_type
 
 _Recorded 2026-10-09._
 
 - **A new read scope, `esi-location.read_ship_type.v1`, joins the Base Grant
-  as its own default-on Permission, Current ship.** The D-Scan danger read
+  as its own default-on Permission, Current ship.** The Scan report
   defaults "Your ship" to the hull the active Character is flying
   (`GET /characters/{id}/ship`), so the pilot does not pick it by hand.
   Folding it into Character details was rejected for the same reason as the

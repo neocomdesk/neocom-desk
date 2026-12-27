@@ -32,7 +32,10 @@ export async function loadLoyaltyStoreOffersStatus(
     fetchLive,
     { staleAfterMs: STALE_AFTER.static, conditional, reportFetchFailure: true }
   );
-  return { result: cached, failed: fetchFailed === true };
+  return {
+    result: cached && { ...cached, data: cached.data.filter((offer) => !offer.ak_cost) },
+    failed: fetchFailed === true,
+  };
 }
 
 export async function loadLoyaltyStoreOffers(

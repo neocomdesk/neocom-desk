@@ -281,7 +281,7 @@ Phone: the Map stacks the product list over the detail and draws the chain as a 
 - ADR 0012 (`docs/adr/0012-pi-advisor-advises-across-colonies.md`): `network.ts`, material is shared supply, greedy and says so.
 - Research: `docs/research/pi-cpu-power-mechanics.md` (base CC 1,675 tf / 6,000 MW identical on all 8 planet types; per-level table from EVE Uni; ECU 400/2,600; head 110/550).
 - `20261222-202333` (one question per page; replaces the Plan-first tab order, Plan listing quick wins, colony status filters, row links and the Map drawer and board), `20261222-202334` (one shared planned factory), `20261222-202335` (figures with no source are left out).
-- Earlier decisions (`docs/context/decisions/`), some replaced in part by the above: `20261004-231402-pi-plan-tab-becomes-a-goal-planner-measured` (Lift over Baseline), `20261005-114103-pi-section-becomes-plan-map-and-colonies-tabs`, `20261005-123211-pi-recommendation-model-stoptier-scorer-absolute-income-stalled`, `20261005-183720-retire-the-pi-advisor-accepted-feature-drops`, `20261005-210502-pi-route-is-ungated-one-banner-above-the`, `20261005-220209-pi-map-follows-plan-preference-plan-filters-not`, `20261005-235706-pi-hubchosen-flag-gates-nearest-hub-suggestion`, `20261006-001359-planet-richness-override-narrows-a-colonys-advice`, `20261006-085250-pi-fit-has-one-source-the-rankings-own`, `20261006-093301-colonies-row-click-expands-despite-inner-links`, `20261006-094549-pi-quick-wins-spend-a-colonys-room-once`, `20261006-095530-pi-p3-and-p4-get-a-multi-planet`, `20261006-154532-pi-plan-bigger-chains-p3-and-p4-recommended`, `20261006-170236-pi-find-best-lists-p3-and-p4-chains`, `20261006-181246-find-best-ranks-what-the-pilot-can-make`, `20261006-194428-pi-find-best-plans-the-whole-account-chains`.
+- Earlier decisions (`docs/context/decisions/`), some replaced in part by the above: `20261004-231402-pi-plan-tab-becomes-a-goal-planner-measured` (Lift over Baseline), `20261005-114103-pi-section-becomes-plan-map-and-colonies-tabs`, `20261005-123211-pi-recommendation-model-stoptier-scorer-absolute-income-stalled`, `20261005-183720-retire-the-pi-advisor-accepted-feature-drops`, `20261005-210502-pi-route-is-ungated-one-banner-above-the`, `20261005-220209-pi-map-follows-plan-preference-plan-filters-not`, `20261005-235706-pi-hubchosen-flag-gates-nearest-hub-suggestion`, `20261006-001359-planet-richness-override-narrows-a-colonys-advice`, `20261006-085250-pi-fit-has-one-source-the-rankings-own`, `20261006-094549-pi-quick-wins-spend-a-colonys-room-once`, `20261006-095530-pi-p3-and-p4-get-a-multi-planet`, `20261006-154532-pi-plan-bigger-chains-p3-and-p4-recommended`, `20261006-170236-pi-find-best-lists-p3-and-p4-chains`, `20261006-181246-find-best-ranks-what-the-pilot-can-make`, `20261006-194428-pi-find-best-plans-the-whole-account-chains`.
 
 ## Interview Q&A
 
@@ -325,3 +325,24 @@ Phone: the Map stacks the product list over the detail and draws the chain as a 
 - `EXTRACTOR_HEADS_MAX = 10` and the 12,000 / 10,000 m3 storage figures come from a secondary source / SDE dump.
 - Make a product's solver is greedy; a P1 rationed by a scarcer input is not reported as a gap.
 - A sale with no buy order is valued at the ask.
+
+## What viewers ask
+
+### How do I keep track of my PI?
+
+Go to PI, then **Colonies**. It shows what needs doing now, which extractors are ending, and quick wins on the planets you already have.
+
+- Page: `/planetary-industry/colonies`
+- Login: needed
+- Also asked as: pi, planetary, planets, colonies, extractor
+- Answer id: `pi-colonies`
+
+### What should I make with PI?
+
+Go to PI, then **Plan**. Choose to improve your planets, see what is best to build, or start from a product. The **Map** tab shows which planets and materials each product needs.
+
+- Why: It compares everything with simply selling your raw output, so it only suggests a change that beats what you do today.
+- Page: `/planetary-industry/plan`
+- Login: not needed
+- Also asked as: pi plan, what pi to make, best pi, p4, p2, new to pi
+- Answer id: `pi-plan`

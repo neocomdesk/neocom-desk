@@ -71,6 +71,17 @@ describe('bpcRowsFromContractOffers', () => {
     );
   });
 
+  it('carries requestsItems through, on copies and originals, only when the offer has it', () => {
+    const original = { ...copy, isBlueprintCopy: undefined };
+    expect(bpcRowsFromContractOffers([copy])[0]).not.toHaveProperty('requestsItems');
+    expect(bpcRowsFromContractOffers([{ ...copy, requestsItems: true }])[0].requestsItems).toBe(
+      true
+    );
+    expect(bpoRowsFromContractOffers([{ ...original, requestsItems: true }])[0].requestsItems).toBe(
+      true
+    );
+  });
+
   describe('isMultiType (issue #1076)', () => {
     it('is false for a contract selling a single distinct type, however many lines/quantity it has', () => {
       const secondLine: PublicContractOfferRow = { ...copy, me: 8, quantity: 2 };

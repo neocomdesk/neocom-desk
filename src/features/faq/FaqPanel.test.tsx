@@ -61,6 +61,7 @@ const SETTING_KEY_TO_PHRASE: Readonly<Record<string, RegExp>> = {
   'sync.industryReactionFacilityDefaults': /reaction facility/i,
   'sync.industryAssumedMe': /assumed ME\/TE/,
   'sync.industryAssumedTe': /assumed ME\/TE/,
+  'sync.industryHauling': /hauling cost/i,
   'sync.industryBuildGroups': /build groups/i,
   'sync.piExpiringSoonHours': /expiring-soon window/i,
   'sync.moonsHiddenCorps': /corporations you hid/i,

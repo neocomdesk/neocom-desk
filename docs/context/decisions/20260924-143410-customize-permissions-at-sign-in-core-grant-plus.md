@@ -21,9 +21,7 @@ _Recorded 2026-09-24._
   notifications, Character details (implants, clones, location, contacts,
   standings, loyalty), Corporation, and Structure markets. Each scope sits in
   exactly one Permission. Each checkbox is labelled with the pages it unlocks.
-- **Corporation and Structure markets stay opt-in.** They start unchecked in
-  Customize and are not part of the plain button's request, which is
-  unchanged from before.
+
 - **A declined Permission is asked for through the existing re-login
   banner.** Only pages missing the Permission show it. It asks for the Core
   Grant, plus what the Character already holds, plus that page's Permission,
@@ -49,8 +47,7 @@ _Recorded 2026-09-24._
   link. Rules out hiding them, which hides the reason, and leaving them on
   but never firing, which looks like a bug.
 - **The Settings Corporation row stays role-aware.** It is hidden for a
-  Character with no Corp Role and offers Grant only for
-  `roles-without-grant`. A line member is never offered a grant that unlocks
+  Character with no Corp Role and offers Grant for `roles-without-grant` and `not-granted` (`20260924-174340`). A line member is never offered a grant that unlocks
   nothing.
 - **The Customize dialog is a modal.** The Core Grant sits at the top,
   checked and locked, with a one-line reason. Below it are the thirteen

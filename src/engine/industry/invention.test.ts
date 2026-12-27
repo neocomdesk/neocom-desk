@@ -6,6 +6,7 @@ import {
   expectedCopies,
   INVENTED_BASE_ME,
   INVENTED_BASE_TE,
+  expectedAttempts,
   inventionChance,
   inventionOffers,
   inventionQuote,
@@ -144,6 +145,18 @@ describe('inventionQuote', () => {
     const quote = inventionQuote(inputs({ copyJobFee: null }));
     expect(quote.attemptCost).toBeNull();
     expect(quote.tiers.every((tier) => tier.expectedCostPerCopy === null)).toBe(true);
+  });
+
+  it('caps the copies owned T1 runs can be expected to yield, per decryptor', () => {
+    const quote = inventionQuote(inputs({ copyJobFee: 0, t1CopyRuns: 5 }));
+    expect(inventionOffers(quote).map((offer) => offer.maxCopies)).toEqual([2, 4, 4]);
+    expect(inventionOffers(inventionQuote(inputs()))[0]!.maxCopies).toBeUndefined();
+  });
+
+  it('counts the attempts a number of copies is expected to take', () => {
+    expect(expectedAttempts(1, 0.4)).toBe(3);
+    expect(expectedAttempts(2, 0.5)).toBe(4);
+    expect(expectedAttempts(3, 0.1)).toBe(30);
   });
 
   it('floors an invented copy at ME 0, TE 0 and one run', () => {

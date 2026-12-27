@@ -5,6 +5,7 @@ import {
   openPricePoints,
   seriesShows,
   summarizeOpenPrices,
+  sellAtDayEnd,
   PRICE_SERIES_CHOICES,
 } from './priceHistoryOpen';
 import type { MarketHistoryPoint } from './priceHistory';
@@ -98,5 +99,31 @@ describe('seriesShows', () => {
     expect(PRICE_SERIES_CHOICES).toEqual(['both', 'buy', 'sell', 'average']);
     expect(seriesShows('average', 'buy')).toBe(false);
     expect(seriesShows('average', 'sell')).toBe(false);
+  });
+});
+
+describe('sellAtDayEnd', () => {
+  const series = {
+    dates: ['2026-12-22', '2026-12-24', '2026-12-23', '2026-10-01'],
+    buy: [1, 1, 1, 1],
+    sell: [90, 120, 100, 50],
+  };
+
+  it('reads the lowest sell of that day, whatever the stored order', () => {
+    expect(sellAtDayEnd(series, '2026-12-23')).toEqual({ date: '2026-12-23', price: 100 });
+  });
+
+  it('takes the latest earlier day when that day is not stored yet or had no seller', () => {
+    expect(sellAtDayEnd(series, '2026-12-26')).toEqual({ date: '2026-12-24', price: 120 });
+    expect(sellAtDayEnd({ ...series, sell: [90, 120, null, 50] }, '2026-12-23')).toEqual({
+      date: '2026-12-22',
+      price: 90,
+    });
+  });
+
+  it('never uses a later day, nor one more than 30 days old', () => {
+    expect(sellAtDayEnd(series, '2026-09-30')).toBeNull();
+    expect(sellAtDayEnd(series, '2026-10-31')).toEqual({ date: '2026-10-01', price: 50 });
+    expect(sellAtDayEnd(series, '2026-11-01')).toBeNull();
   });
 });

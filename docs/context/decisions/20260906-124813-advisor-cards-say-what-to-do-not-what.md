@@ -31,14 +31,6 @@ _Recorded 2026-09-06._
   material stays a scarce pool; bought material constrains only the wallet, so it
   does not enter the supply bound.
 
-- **Superseded — see the buy-side bullet below.** This entry originally read
-  "Prices are lowest hub sell on both sides, and the card says so", and ruled
-  out a buy-side basis on the grounds that "a Build Plan and a planetary chain
-  must agree about what a thing costs, and two paths is how they stop agreeing".
-  That rationale was wrong on the facts: `MarketSnapshot` already carries
-  `hubBuyPrices` out of the same `getHubPrices` aggregate, already read by Build
-  Plans' `'buy'` basis and the LP store. There was never a second path to build.
-
 - **Revenue is valued at the hub's highest buy; cost at its lowest sell.** What
   an input costs is the ask, because that is what you pay. What an output earns
   is the bid, because that is what someone pays you. Quoting the ask on both

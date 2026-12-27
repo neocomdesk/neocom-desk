@@ -139,3 +139,15 @@ Page ungated; see card table. Missing scope: that card goes warning with a re-lo
 ## Improvement ideas
 
 - Per-card refresh and age; skip fetching hidden cards; inline "show N more"; label or scope the Mining tax card; loading state and deep links for SP/Mining/Contracts tiles.
+
+## What viewers ask
+
+### What is the Overview page?
+
+A board of widgets for everything on a clock: training, jobs, orders, colonies, contracts and more. Press **Customize**, then **Add widget**, to change it, or start from a role.
+
+- Why: It is meant to be a quick look between sessions: what runs out first.
+- Page: `/overview`
+- Login: needed
+- Also asked as: overview, dashboard, widgets, home page, customize
+- Answer id: `overview`

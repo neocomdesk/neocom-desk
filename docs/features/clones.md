@@ -104,3 +104,15 @@ Spinner (first load, until hydrated) -> no active Character: `Navigate('/charact
 ## Improvement ideas
 
 - Show the station for "You are in".
+
+## What viewers ask
+
+### Which jump clone should I use?
+
+Open Overview, then **Clones**. It compares your clones for your current queue and shows when you can jump next.
+
+- Why: The best clone depends on what you are training, so it answers for your real queue.
+- Page: `/clones`
+- Login: needed
+- Also asked as: jump clone, clones, implants, clone jump, cooldown
+- Answer id: `clones`

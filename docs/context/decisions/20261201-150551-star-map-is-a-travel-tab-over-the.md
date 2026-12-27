@@ -13,9 +13,7 @@ _Recorded 2026-12-01._
   Zarzakh systems; only J-space and the 11xxxxxx+ regions lack it. Jump Drive Range still measures
   real light-years from `position`.
 - **One zoomable map, like the Ship Tree.** Far out shows region names and
-  colours; close in shows system names and figures. No region-by-region pages;
-  a search jumps to a region or system. (Replaced by `20261202-172541`: a Region
-  view in the same tab.)
+  colours; close in shows system names and figures. A search jumps to a region or system. The Region view is a second way in (`20261202-172541`).
 - **No J-space.** Wormhole systems have no gates and no 2D layout, and a chain map
   needs shared live data. Thera and Turnur appear only as Hole jump lines.
 - **Traffic and kills are last-hour only.** ESI's free last-hour reports; no
@@ -29,7 +27,7 @@ _Recorded 2026-12-01._
   and Avoided Systems always draw on top.
 - **Sov colours are per alliance, not per coalition.** A coalition list is kept
   by hand and goes stale; a wrong one is worse than none. A legend names the
-  ten largest holders.
+  twenty largest holders (`20261205-200511`).
 - **Every Character shows at its Current System.**
 - **Jump Drive Range is in the first version.** The jump-drive maths already
   exists in `src/engine/route`.
@@ -84,8 +82,7 @@ _Recorded 2026-12-01._
   beside each name carries the order for colour-blind readers. Route Safety's
   Kill heat tint is unchanged; on the map 1–2 kills is the scale's blue, not
   Kill heat's pale yellow.
-- **The other layers keep their own colours.** Sov holder: the ten largest
-  holders each get a hue, every other alliance one grey "Other alliance" (the
+- **The other layers keep their own colours.** Sov holder: the ten largest holders get a filled hue, the next ten the same hues as hollow rings, every other alliance one grey "Other alliance" (the
   panel names it), and no sov an empty ring. Faction warfare: one hue per
   faction, contested as a ring filled in quarters, never a fade. Incursions: one
   colour per state, Staging and Infested (decision 20261201-180908), the rest

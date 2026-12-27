@@ -16,10 +16,7 @@ _Recorded 2026-09-05 · issue #523._
   no obvious owner among several Payees. `reconcileAssignments` and
   `resolveNeedsReview` both take the sibling count into account for the same
   reason. This is strictly a widening of what "more ore" already meant
-  (decision doc's "never silently absorbed") — a sole Assignment's growth
-  still flips to `needs-review` with an explicit diff and still needs an
-  explicit Resolve, it just no longer excludes a brand-new type from that
-  diff.
+  (decision doc's "never silently absorbed") — a sole Assignment's unpaid growth is absorbed (`20260926-132951`), including a brand-new type; paid growth stays unassigned (`20261018-143631`).
 - **Per-row action buttons (Assign/Dismiss/Resolve/Undo) are gone from the
   table; every row is a click target that opens a detail modal
   (`RowDetailModal.tsx`) instead, and that modal is where every action for
@@ -39,13 +36,7 @@ _Recorded 2026-09-05 · issue #523._
   that a row opens something editable**, now that the row itself (not a
   visible button) is the click target — a plain click target with no visual
   affordance was worth a small, deliberate hint.
-- **The user-facing name drops "Tax": nav label and page title are "Moon
-  Mining", not "Moon Mining Tax".** Internal names (the route path
-  `/moon-mining-tax`, the `features/miningTax`/`engine/miningTax` module
-  folders, `MiningTaxAssignmentRecord` and friends, the `miningTax` i18n
-  namespace) are deliberately left alone — renaming those is a large,
-  purely-cosmetic refactor across ~20 files for no functional change, and the
-  request was about what a user reads, not internal plumbing.
+
 - **The page-header "Payees" button matches the Refresh icon button's
   default (`md`) size instead of `sm`**, and its label shortened from "Manage
   Payees" to "Payees" — both direct user feedback on the header's visual

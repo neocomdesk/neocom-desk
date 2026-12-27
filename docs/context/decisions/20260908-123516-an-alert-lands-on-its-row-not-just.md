@@ -5,18 +5,12 @@ _Recorded 2026-09-08._
 - **A notification that names a row deep-links to it, and the table scrolls
   there and pulses it.** Opening the right page still leaves the pilot scanning
   a table for the thing they were just told about. `SUBJECT_ROUTES` is the one
-  place an event says "my destination depends on what I was about"; it carries
-  both how to find the subject on the fire and how to put it in the URL, so a
-  new event is one line rather than two edits that can disagree. This rules out
+  place an event says "my destination depends on what I was about"; it holds how to put the subject in the URL, while the fire's own poll domain says which field is the subject (`20260922-174221`). This rules out
   reading `NOTIFICATION_ROUTES` as the whole answer to "where does this alert
   go".
-- **The bar for an entry is that the row is _actually there on arrival_.** Five
-  events clear it: `marketOrderFilled`, `walletBalanceChanged`,
-  `contractAccepted`, `industryJobComplete` and `corpMemberJoined`.
+- **The bar for an entry is that the row is _actually there on arrival_.**
   `corpMemberLeft` is the pointed exclusion — the roster no longer lists them,
-  so a highlight would name a row that cannot exist. The rest are excluded
-  because their destination is not a table at all: mail, the skill tree, the
-  colony cards, the corp board, the calendar. A key matching no row is
+  so a highlight would name a row that cannot exist. A key matching no row is
   harmless; an entry that can _never_ match is a promise the mechanism cannot
   keep. This rules out wiring an event because it happens to carry an id.
 - **The highlight lives in `DataTable`, not in each panel.** The component

@@ -53,6 +53,7 @@ describe('marketWideScanKey', () => {
     ['standing', { standing: { factionStanding: 5, corpStanding: 0 } }],
     ['remembered build location', { facilityDefaults: { facility: 'raitaru' } }],
     ['LP Value', { lpValue: 1500 }],
+    ['hauling rate', { hauling: { iskPerM3: 120, includeProduct: false } }],
     ['latest plan price basis', { planSettings: { materialPriceBasis: 'buy' } }],
   ] as [string, Partial<MarketWideScanInputs>][])('changes when the %s changes', (_name, patch) => {
     expect(marketWideScanKey({ ...inputs, ...patch })).not.toBe(marketWideScanKey(inputs));

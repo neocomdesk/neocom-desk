@@ -3848,9 +3848,9 @@
       "profitNotReal": "修正建造地点之前，利润并不真实"
     },
     "reactionLocationNotSet": "未设置反应地点",
-    "detectedFromOre": "再处理你的矿石还可得 {{quantity}}",
-    "countOwnedOre": "计入我会再处理的矿石",
-    "countOwnedOreHint": "矿物行会计入你自有矿石再处理可得的数量，与“获取矿物”中一致。之后“使用资产”会填入这些数量。",
+    "detectedFromOre": "再处理你的矿石或冰矿还可得 {{quantity}}",
+    "countOwnedOre": "计入我会再处理的矿石和冰矿",
+    "countOwnedOreHint": "各行会计入你自有矿石和冰矿再处理可得的数量，与“从矿石或冰矿获取”中一致。之后“使用资产”会填入这些数量。",
     "ownedStockScopeLabel": "自有材料来源",
     "groupOwnedDiffers": "{{group}} 对你的{{material}}有自己的计数：{{groupQty}}，而此方案计为 {{planQty}}。其下方案共用该库存。",
     "openTheGroup": "打开分组",
@@ -3960,6 +3960,12 @@
     "bpAcqInventCopyJob": "一级科技拷贝任务",
     "bpAcqInventCopyJobValue": "{{isk}} ISK · {{blueprint}}，1 次运行",
     "bpAcqInventNoOriginal": "不可用：没有角色拥有 {{blueprint}}，而拷贝需要原版。",
+    "bpAcqInventT1Runs": "方案约需 {{needed}} 次一级科技运行，现有 {{onHand}} 次",
+    "bpAcqInventT1RunsShort": "方案不足：一级科技运行现有 {{onHand}} 次，需约 {{needed}} 次",
+    "bpAcqInventCopies": "一级科技拷贝",
+    "bpAcqInventCopiesValue_other": "现有 {{count}} 次运行，无需拷贝任务",
+    "bpAcqInventCostTipCopies": "一次尝试的成本包括数据核心和发明任务。它会免费消耗你拥有的一级科技拷贝的一次运行。每次运行的成本是单次尝试成本除以成功率，再除以每份拷贝的运行次数。",
+    "bpAcqInventFeesNoteCopies": "发明任务按此方案任务所在星系定价，使用该星系的发明成本指数。",
     "bpAcqInventFee": "发明任务费用",
     "bpAcqInventChance": "成功率",
     "bpAcqInventFromSkills": "来自你的技能",
@@ -4089,6 +4095,7 @@
       "reasonReaction": "在未装配的阿塔诺反应 {{make}}/件 · 购买 {{buy}}/件",
       "reasonPlanetary": "PI 投入 {{make}}/件 · 购买 {{buy}}/件",
       "blueprintCost": "（含购买蓝图的 {{amount}}）",
+      "hauled": "两个价格都已包含运输费。",
       "savings": "{{quantity}} 件可节省 {{amount}}",
       "suggestion": "建议：{{verdict}}",
       "clickBuild": "点击以制造",
@@ -4107,6 +4114,10 @@
     "jobFee": "任务总成本",
     "jobFeeTooltip": "<b>可能有最多 ±{{amount}} ISK 的误差。</b>游戏会把成本指数四舍五入到 4 位小数。",
     "materialCost": "材料成本",
+    "hauling": "运输",
+    "haulingWithProduct": "运输（含产品）",
+    "haulingWithProducts": "运输（含产品）",
+    "haulingNotInBuying": "与直接购买的比较不含运输费。",
     "totalCost": "总成本",
     "time": "时间",
     "jobTime": "主任务时间",
@@ -4477,6 +4488,11 @@
       "depthShort": "{{material}}：需要 {{need}}，仅挂单 {{listed}}，实际成本更高。",
       "jobFeeMath": "{{system}}成本指数 {{index}}",
       "jobFee": "EIV 是 CCP 对 ME 0 材料的估值，不是你支付的价格。其他各行据此计算。",
+      "hauling": "你购买的物品的打包体积乘以你设定的单价。",
+      "haulingOwned": "已有的数量不计费。",
+      "haulingBuilt": "自行制造的部件按为它购买的输入计费，部件本身不计。",
+      "haulingBuyInstead": "与直接购买{{name}}的比较不含运输费。",
+      "haulingRate": "所有方案共用一个单价，在“设置 › 工业”中设定。",
       "ownedNotSold": "你的库存按可售价格计入，所以利润是制造比直接出售多赚的部分。",
       "sellNowMath": "{{quantity}} × 买单 {{price}}",
       "sellNow": "直接卖给{{hub}}的最高买单：只有销售税，没有经纪人费用。",
@@ -4769,36 +4785,36 @@
     "assumesBaseStandingsHint": "这些利润数字中的经纪人费用按 0 声望计算。授予角色详情权限，即可使用此角色实际的势力和军团声望。",
     "productionLogAssumesBaseStandingsHint": "受监视卖单的经纪人费用按 0 声望计算。授予角色详情权限，即可使用此角色实际的势力和军团声望。",
     "minerals": {
-      "action": "从矿石获取矿物",
-      "title": "获取矿物",
-      "loading": "正在为矿石定价…",
-      "loadFailed": "无法加载矿石价格或再处理数据",
+      "action": "从矿石或冰矿获取",
+      "title": "从矿石或冰矿获取材料",
+      "loading": "正在为矿石和冰矿定价…",
+      "loadFailed": "无法加载价格或再处理数据",
       "spend": "仍需花费",
-      "saves": "相比矿物节省",
-      "costsMore": "比矿物成本更高",
-      "spareCredit": "按立即出售价计入 {{amount}} ISK 的多余矿物。",
+      "saves": "相比直接购买节省",
+      "costsMore": "比直接购买成本更高",
+      "spareCredit": "按立即出售价计入 {{amount}} ISK 的多余材料。",
       "haul": "待运输",
-      "haulAsMinerals": "以矿物运输",
-      "ownValue": "来自你矿石的矿物",
+      "haulAsMinerals": "直接购买的运输量",
+      "ownValue": "来自你拥有的",
       "isk": "{{amount}} ISK",
-      "unpriced": "有矿物没有价格，因此没有可比较的对象。",
+      "unpriced": "有材料没有价格，因此没有可比较的对象。",
       "coverageTitle": "此次制造所需",
-      "mineralColumn": "矿物",
+      "mineralColumn": "材料",
       "needColumn": "需要",
       "sourceColumn": "来源",
       "spareColumn": "多余",
-      "fromOwn": "{{quantity}} 来自你的矿石",
-      "fromOre": "{{quantity}} 来自购买的矿石",
-      "fromMineral": "{{quantity}} 以矿物购买",
-      "ownTitle": "再处理你拥有的矿石",
+      "fromOwn": "{{quantity}} 来自你拥有的",
+      "fromOre": "{{quantity}} 来自压缩物品",
+      "fromMineral": "{{quantity}} 直接购买",
+      "ownTitle": "再处理你拥有的矿石和冰矿",
       "notNeeded": "不需要",
-      "otherOres_other": "另有 {{count}} 种矿石用不到",
-      "savesLine": "比购买矿物节省 {{amount}}",
-      "costsLine": "比矿物多花 {{amount}}",
-      "haulIfMinerals": "若以矿物购买则需运输",
-      "groupOwn": "来自你的矿石",
-      "groupOre": "来自购买的矿石",
-      "groupMinerals": "以矿物购买",
+      "otherOres_other": "已拥有但用不到 {{count}} 种",
+      "savesLine": "比直接购买节省 {{amount}}",
+      "costsLine": "比直接购买多花 {{amount}}",
+      "haulIfMinerals": "若直接购买则需运输",
+      "groupOwn": "来自你拥有的",
+      "groupOre": "来自压缩物品",
+      "groupMinerals": "直接购买",
       "groupMixed": "来自多个来源",
       "inHangar": "机库中有 {{owned}}",
       "usedAll": "全部",
@@ -4810,10 +4826,10 @@
       "yieldShort": "产出率",
       "taxShort": "税",
       "buyField": "购买",
-      "oreShort": "矿石",
+      "oreShort": "压缩",
       "notUsed": "未使用",
-      "noOwnOre": "此方案库存位置中的矿石，没有能再处理出这些矿物的。",
-      "oreColumn": "矿石",
+      "noOwnOre": "此方案库存位置中，没有能再处理出这些材料的物品。",
+      "oreColumn": "物品",
       "whereColumn": "位置",
       "wherePlus": "{{place}} +{{count}}",
       "useColumn": "使用",
@@ -4823,8 +4839,8 @@
       "incomplete": "{{names}}的资产",
       "buyTitle": "购买其余部分",
       "buyAs": "其余部分购买形式",
-      "asOre": "压缩矿石",
-      "asMinerals": "矿物",
+      "asOre": "压缩",
+      "asMinerals": "直接购买",
       "ordering": "优化目标",
       "cheapest": "最便宜",
       "lightest": "最轻",
@@ -4833,14 +4849,19 @@
       "costColumn": "ISK",
       "pricing": "正在为订单簿定价…",
       "hubShortage": "{{hub}} 在售 {{listed}} 个，需要 {{need}} 个，因此缺少 {{missing}} 个。所示成本为估算值。",
-      "allCovered": "你的矿石已满足全部需求。无需购买。",
-      "noRoute": "此中心没有能再处理出这些矿物的压缩矿石。",
-      "uncovered": "没有压缩矿石能再处理出{{minerals}}。购买清单中将它们列为矿物。",
+      "allCovered": "你拥有的已满足全部需求。无需购买。",
+      "noRoute": "此中心没有能再处理出这些材料的压缩物品。",
+      "uncovered": "没有压缩物品能再处理出{{minerals}}。购买清单中将它们列为直接购买。",
+      "directCheaper": "直接购买便宜 {{amount}} ISK。",
+      "sideCheaper": "直接购买更便宜：{{items}}。",
+      "sideLighter": "直接购买更轻：{{items}}。",
+      "sideShort": "{{hub}} 的压缩物品不足，因此直接购买：{{names}}。",
+      "alsoLeft": "此清单另外剩余：{{items}}。",
       "how": "价格如何计算",
-      "howPrices": "矿石和矿物按{{hub}}卖单的全部数量定价。多余的矿物按立即出售价计入。",
+      "howPrices": "矿石、冰矿和材料均以所需的全部数量，按{{hub}}卖单定价。多余的材料按立即出售价计入。",
       "howYield": "产出率是你设施的基础产出率加上你的技能。再处理税会加到成本中。",
-      "howRoute": "矿石按整份购买。矿石清单是找到的最佳组合，但不保证是最优解。",
-      "howStock": "你的矿石取自此方案的库存位置。舰船货舱中的矿石不计入。",
+      "howRoute": "矿石和冰矿按整份购买。清单是找到的最佳组合，但不保证是最优解。",
+      "howStock": "你的矿石和冰矿取自此方案的库存位置。舰船货舱中的不计入。",
       "copyBuy": "复制购买清单",
       "addToHave": "添加到“已有”",
       "copyReprocess": "复制再处理清单",
@@ -4909,7 +4930,7 @@
       "buyQuantity": "购买 <b>{{quantity}}</b>",
       "needQuantity": "需要 {{quantity}}"
     },
-    "oreHaveDone_other": "已根据你的矿石设置 {{count}} 种矿物的已有数量",
+    "oreHaveDone_other": "已根据你的矿石或冰矿设置 {{count}} 种材料的已有数量",
     "useAllDone_other": "已根据你的资产为 {{count}} 种材料填写已有数量",
     "useAllNothing": "没有可填写的。每种材料都已有数量，或所选位置中你一种都没有。",
     "useNoneDone_other": "已清除 {{count}} 种材料的已有数量",
@@ -5244,7 +5265,7 @@
     "groupFilterUnpriced": "无价格",
     "groupFilterShared": "共用",
     "groupSectionComponents": "组件",
-    "groupGetMinerals": "获取矿物",
+    "groupGetMinerals": "从矿石或冰矿获取",
     "groupMineralsMixedHubs": "这些方案在不同的贸易中心购买。",
     "groupVerdictBuild": "制造：便宜 <amount/> ISK",
     "groupVerdictBuy": "购买：便宜 <amount/> ISK",
@@ -13487,7 +13508,12 @@
       "unavailableTitle": "LP 商店不可用",
       "unavailableHint": "无法读取每日 LP 商店数据。",
       "resultsStatusStores_other": "{{count}} 家商店",
-      "resultsStatusOffers_other": "{{count}} 个兑换项"
+      "resultsStatusOffers_other": "{{count}} 个兑换项",
+      "agentLevelLabel": "代理人等级",
+      "agentLevel": "{{level}} 级",
+      "agentSecurityLabel": "代理人安全等级",
+      "agentAny": "任意",
+      "agentDivisionLabel": "代理人部门"
     },
     "nearestStation": {
       "found": "最近的空间站：<station>{{station}}</station> · ",
@@ -13530,7 +13556,17 @@
     "worthPerSum_other": "{{count}} × {{item}}，共 {{total}}",
     "csvCurrency": "支付物品",
     "currencyNote": "{{item}} 不在市场上出售，因此此兑换项按每个 {{item}} 估值，而非按利润。",
-    "paidInGroup_other": "以 {{item}} 支付 · {{count}} 个兑换项"
+    "paidInGroup_other": "以 {{item}} 支付 · {{count}} 个兑换项",
+    "editLp": "编辑你的 LP",
+    "useMyLp": "使用我的 LP 余额",
+    "colWithLp": "按你的 LP",
+    "colWithLpHint": "按订单簿价格计算你的 LP 可兑换的全部次数所得利润。仅覆盖 ISK/LP 最高的 {{count}} 个兑换项。× 表示兑换次数。",
+    "withLpAffix": "（按你的 LP）",
+    "daysToSell": "{{days}} 天售完",
+    "buyersTake": "目前 {{total}} 件中仅 {{n}} 件有买家",
+    "materialsShort": "所需物品的卖单不足，无法计算利润",
+    "noSales": "无成交",
+    "noPrice": "无价格"
   },
   "orders": {
     "emptyTitle": "尚未加载未完成订单",
@@ -15695,7 +15731,7 @@
     "invalidHint": "链接可能已损坏或不完整。请让发送者重新分享。"
   },
   "dscanShare": {
-    "title": "共享的方向扫描",
+    "title": "共享的扫描",
     "linesLabel": "扫描行",
     "expiresLabel": "到期",
     "invalidTitle": "此链接无效",
@@ -15931,7 +15967,7 @@
       "corporation_other": "{{count}} 天后标记为沉寂",
       "travel_other": "{{preference}}，{{count}} 个规避星系"
     },
-    "industryBlueprintTitle": "蓝图假设",
+    "industryBlueprintTitle": "建造假设",
     "lpValueLabel": "你的 LP 价值（每 LP 的 ISK）",
     "lpValueHint": "保持为 0 则使用各商店的市场汇率。输入一个汇率则对所有商店使用该汇率。",
     "lpValueUseMarket": "使用市场汇率",
@@ -16219,7 +16255,7 @@
           "settings": "这些偏好。其他所有偏好只保留在此设备上：",
           "settingsDetail": {
             "notifications": "通知：你的通知偏好。",
-            "defaults": "默认值：贸易中心（默认值、每个角色的贸易中心、你为各页面单独设置的贸易中心（包括已切回你的贸易中心的页面）、各页面的价格百分比，以及是否使用最近的贸易中心）、工业设施、反应设施、假设的 ME/TE、行星开发即将到期窗口、军团沉寂阈值、默认显示的角色。",
+            "defaults": "默认值：贸易中心（默认值、每个角色的贸易中心、你为各页面单独设置的贸易中心（包括已切回你的贸易中心的页面）、各页面的价格百分比，以及是否使用最近的贸易中心）、工业设施、反应设施、假设的 ME/TE、运输成本、行星开发即将到期窗口、军团沉寂阈值、默认显示的角色。",
             "industry": "工业：建造分组，以及 BPC 采购的隐藏拍卖 / 隐藏 PLEX。",
             "market": "市场：估价价格百分比、每 LP 的 ISK 价值、快递抵押警告、物品合同标记倍数，以及你输入的建筑中介费。",
             "skills": "技能：每个角色的阿尔法/欧米伽、目标技能计划、SP 提取监控及其阈值，以及你标记为 SP 农场的角色。克隆体：你给跳跃克隆体起的名字。",
@@ -16819,6 +16855,10 @@
     "profitBasisSellPrice": "转售价值",
     "profitBasisFree": "免费",
     "profitBasisHint": "转售价值按你持有的材料现在出售能得到的价格计费。免费则视为零成本。适用于建造计划列表和每个计划。",
+    "haulingRateLabel": "运输成本（每 m³ 的 ISK）",
+    "haulingRateHint": "按你购买的材料体积，把运输费计入每个方案、分组和排名。留空则不计运输费。",
+    "haulingProductLabel": "同时运输产品",
+    "haulingProductHint": "还会按产品的打包体积计费，用于运往市场。",
     "piSellAtHint": "行星开发在哪里为产出定价和出售。军团回购支付此中心价格的一定百分比。",
     "piBuyTiersLabel": "不足时在中心即时购买",
     "piBuyTiersHint": "让目标规划器以中心的即时购买价购买已勾选的层级，以完成你的殖民地无法完成的产业链。",
@@ -18309,6 +18349,19 @@
       "fewerKills": "少",
       "moreKills": "多",
       "last7Days": "过去 7 天",
+      "top": {
+        "title": "谁在此击杀",
+        "windowLabel": "时间范围",
+        "window": {
+          "1h": "1小时",
+          "24h": "24小时",
+          "7d": "7天"
+        },
+        "none": "此时间段内没有击杀。",
+        "ships": "攻击者舰船",
+        "corporations": "攻击者军团",
+        "locations": "击杀地点"
+      },
       "weekFigure": {
         "kills": "击杀",
         "pilots": "飞行员",
@@ -18929,7 +18982,6 @@
       "notFound": "没有名为“{{name}}”的飞行员。请检查拼写，名称必须完全一致。",
       "resolveFailed": "无法连接 EVE 查找该名称。请检查网络后重试。",
       "list": {
-        "tokenLocal_other": "{{count}} 个名称，本地列表",
         "clear": "清除",
         "pilot": "飞行员",
         "standing": "你的声望",
@@ -18995,12 +19047,13 @@
         "ownShip": {
           "label": "你的舰船",
           "placeholder": "输入你的舰船，例如 Hurricane",
-          "fromCharacter": "来自你的角色",
           "useCurrent": "使用我当前的舰船",
           "clear": "清除",
           "editLabel": "你的舰船：{{name}}，更改",
           "notSet": "未设置",
-          "unsetNote": "按巡洋舰及以上级别的输出舰船计算。"
+          "unsetNote": "按巡洋舰及以上级别的输出舰船计算。",
+          "grantTitle": "你当前的舰船尚未共享",
+          "lead": "{{label}}："
         },
         "role": {
           "capitals": "旗舰级",
@@ -19072,29 +19125,6 @@
           "4902": "远征指挥舰"
         },
         "readout": {
-          "reading": {
-            "drop": "旗舰级集结空降",
-            "scout": "侦察兵，或正在寻找目标的猎手",
-            "mining": "采矿舰队",
-            "gang": "流动 PvP 团伙",
-            "mixed": "混合往来舰船，没有舰队特征"
-          },
-          "ev": {
-            "cyno": "扫描中有一个诱导力场已点亮",
-            "blackOps_other": "扫描中有 {{count}} 艘黑隐特勤舰",
-            "capitals_other": "扫描中有 {{count}} 艘旗舰级舰船",
-            "scouts_other": "{{count}} 艘舰船，均为高速或隐形船体",
-            "probes_other": "已放出 {{count}} 个战斗扫描探针：有人在扫描舰船",
-            "miners": "{{total}} 艘舰船中有 {{count}} 艘是采矿船或增益船",
-            "boosters_other": "{{count}} 艘增益船体，通常正在提供增益",
-            "fewCombat_other": "{{count}} 艘战斗舰船，数量太少，不足以构成防御舰队",
-            "doctrine": "{{count}} x {{hull}}，主力舰船（占输出舰船的 {{percent}}%）",
-            "together": "{{count}} 艘战斗舰船彼此相距在 {{distance}} 以内",
-            "logistics_other": "{{count}} 艘后勤舰船为它们提供续航",
-            "tackle": "{{count}} 艘拉点舰船",
-            "hulls": "{{count}} 艘舰船，共 {{hulls}} 种船体，没有共同战术",
-            "spread": "分布在 {{distance}} 范围内"
-          },
           "caveat": "扫描干净不等于星系为空。隐形舰船以及超过 14.3 AU 的目标不会显示。"
         },
         "worth": {
@@ -19112,12 +19142,6 @@
             "massLeftOut_other": "{{count}} 艘舰船未计入总数。"
           }
         },
-        "since": {
-          "title": "自你在此设备上的上次扫描以来",
-          "none": "没有更早的扫描记录。再粘贴一次，即可看到谁来了或走了。",
-          "unchanged": "与你上次扫描的船体相同。",
-          "note": "存储在本地，仅保留上次扫描。"
-        },
         "boardLabel": "按职能划分的舰队",
         "legendEntry": "{{count}}（{{percent}}%）",
         "lanesTitle": "与你的距离，按职能（公里）",
@@ -19130,108 +19154,12 @@
         "leftOut_other": "另有 {{count}} 个项目未计入（太空舱、探针、天体）。",
         "emptyTitle": "此 D-Scan 中没有舰船、无人机或建筑",
         "emptyHint": "太空舱、探针和天体不计入。",
-        "share": "复制分享链接",
         "shareCopied": "分享链接已复制 — 7 天内有效",
         "shareSaving": "正在创建分享链接…",
         "shareFailed": "无法创建分享链接。请重试。",
         "shareReady": "分享链接 — 7 天内有效",
         "shareCopy": "复制",
-        "shareTooLarge": "太大，无法作为链接分享（超过 {{max}} 个字符）。",
-        "danger": {
-          "holes": "每艘舰船所需的最小虫洞：{{counts}}。",
-          "level": {
-            "clear": "扫描无威胁",
-            "watch": "留意",
-            "danger": "危险",
-            "busy": "繁忙"
-          },
-          "headline": {
-            "first": {
-              "kill_other": "{{count}} 艘舰船能伤害你",
-              "catch_other": "{{count}} 艘舰船能困住你",
-              "more_other": "{{count}} 艘舰船能叫来更多援军",
-              "find_other": "{{count}} 艘舰船能找到你"
-            },
-            "next": {
-              "kill_other": "{{count}} 艘能伤害你",
-              "catch_other": "{{count}} 艘能困住你",
-              "more_other": "{{count}} 艘能叫来更多援军",
-              "find_other": "{{count}} 艘能找到你"
-            },
-            "joinMiddle": "{{head}}，{{tail}}",
-            "joinLast": "{{head}}，且{{tail}}",
-            "sentence": "{{text}}。",
-            "clear": "这里没有能伤害你的舰船。",
-            "busy": "{{ships}} 艘舰船。{{kill}} 艘能伤害你，{{catch}} 艘能困住你，{{find}} 艘能找到你。"
-          },
-          "sub": {
-            "pattern": "判断为：{{reading}}。{{evidence}}。",
-            "newThreats_other": "{{names}}是自你上次扫描以来新出现的。",
-            "nothingNew": "自你上次扫描以来，这里没有新出现的舰船。",
-            "namesAnd": "{{first}}和{{second}}",
-            "namesMore": "{{first}}、{{second}}以及另外 {{count}} 艘",
-            "clearShips_other": "{{count}} 艘舰船，均不构成威胁。",
-            "cloak": "隐形舰船不会出现在扫描中。",
-            "busy": "贸易中心里的战斗舰船通常是中立的，扫描无法分辨它们属于谁。请相信数量，不要只看某一艘舰船。",
-            "and": "和"
-          },
-          "age": {
-            "fresh_other": "{{count}} 秒前扫描",
-            "stale_other": "{{count}} 分钟前扫描。数据可能已过时。请重新扫描。"
-          },
-          "watch": {
-            "title": "请留意这些，最危险的在前",
-            "titleBusy": "最大威胁群体",
-            "none": "没有需要留意的。",
-            "noneHint": "这里没有能伤害、困住或找到你的舰船。",
-            "notThreat": "不构成威胁：{{names}}。",
-            "tag": {
-              "catch": "能困住你",
-              "more": "能叫来更多援军",
-              "kill": "能伤害你",
-              "find": "能找到你"
-            },
-            "why": {
-              "catch": "能将你困在原地。",
-              "more": "能叫来增援。",
-              "kill": "足以伤害 {{ship}} 的输出舰船。",
-              "killUnknown": "巡洋舰及以上级别的输出舰船。",
-              "find": "侦察舰和探针本就是用来追踪目标的。"
-            },
-            "new": "新",
-            "newSome": "{{count}} 个新增",
-            "moreGroups_other": "另有 {{count}} 组",
-            "notThreatCount": "不构成威胁：另外 {{groups}} 组，{{ships}} 艘舰船。"
-          },
-          "tripwire": {
-            "title": "出现以下情况就离开或重新检查",
-            "catch": {
-              "title": "困人的舰船：拦截舰、HIC、截击舰、干扰器",
-              "sub": "它们能将你困在原地。"
-            },
-            "more": {
-              "title": "增援：诱导力场、旗舰级舰船、黑隐特勤舰",
-              "sub": "它们能叫来一支舰队。"
-            },
-            "kill": {
-              "title": "更多输出舰船",
-              "sub": "目前扫描中有 {{count}} 艘能伤害你。"
-            },
-            "find": {
-              "title": "侦察舰和探针",
-              "sub": "下次粘贴后再检查一次。"
-            },
-            "none": "目前没有",
-            "now": "目前 {{count}} 艘",
-            "paste": "在游戏中重新扫描，然后用 Ctrl+V 粘贴到这里。本页会将其与这次扫描对比。",
-            "firstScan": "此设备上的首次扫描。",
-            "firstScanHint": "新出现和已离开的标记会在你下次粘贴后显示。"
-          },
-          "fullScan_other": "完整扫描：{{count}} 艘舰船、价值、变化",
-          "grant": {
-            "title": "你当前的舰船尚未共享"
-          }
-        }
+        "shareTooLarge": "太大，无法作为链接分享（超过 {{max}} 个字符）。"
       },
       "unknownTitle": "找不到此飞行员",
       "unknownHint": "EVE 中没有此 ID 的飞行员。请检查链接，或按名称搜索。",
@@ -19330,6 +19258,9 @@
           "title": "损失汇总",
           "heading": "按 {{hub}} 即时买入价计算的损失",
           "headingPercent": "按 {{hub}} 即时买入价的 {{percent}}% 计算的损失",
+          "priceDay": "价格取自 {{day}}（EVE 时间）结束时。",
+          "priceDayPartly": "价格取自 {{day}}（EVE 时间）结束时。部分物品使用今天的价格。",
+          "priceToday": "今天的价格。未找到损失当天的价格。",
           "loading": "正在为损失估价…",
           "pricesFailed": "无法加载市场价格，因此目前无法为此损失估价。",
           "hull": "船体",
@@ -19345,7 +19276,143 @@
           "zkb": "zKillboard 估算其被击毁时价值为 {{value}}。"
         }
       },
-      "lookUpEmpty": "请先输入飞行员名称"
+      "lookUpEmpty": "请先输入飞行员名称",
+      "report": {
+        "age": {
+          "seconds_other": "{{count}} 秒前",
+          "minutes_other": "{{count}} 分钟前",
+          "hours_other": "{{count}} 小时前",
+          "scanned": "{{age}}扫描",
+          "fromNear": "位于 {{place}} 附近（{{distance}}）",
+          "local": "本地 {{age}}",
+          "location": "星系取自你的位置",
+          "location_shared": "星系取自发送者的位置"
+        },
+        "stale": "D-Scan 已过时，请重新扫描",
+        "summaryLabel": "扫描摘要",
+        "fact": {
+          "pin": "能困住你",
+          "pin_shared": "能困住目标",
+          "more": "能叫来增援",
+          "dangerous": "危险飞行员"
+        },
+        "detail": {
+          "pasteScan": "请粘贴 D-Scan",
+          "pasteLocal": "请粘贴本地频道",
+          "onScan": "{{name}} 在扫描中",
+          "noneOnScan": "扫描中没有",
+          "noMore": "没有诱导力场或旗舰",
+          "partChecked_other": "{{count}} 名危险，已检查 {{checked}}/{{total}}",
+          "newNames_other": "新增 {{count}} 名：{{names}}",
+          "allIn": "全部属于 {{name}}",
+          "lastKill": "最近一次击杀 {{age}}",
+          "noKills": "近期无击杀",
+          "pasteScan_absent": "本报告中没有",
+          "pasteLocal_absent": "本报告中没有"
+        },
+        "andMore_other": "另有 {{count}} 项",
+        "onScanLower": "在扫描中",
+        "ofTotal": "{{count}}/{{total}}",
+        "comms": {
+          "head": "{{time}} EVE",
+          "headSystem": "{{system}} {{time}} EVE",
+          "sentence": "{{text}}。",
+          "onScan": "扫描中：{{list}}。",
+          "local": "本地 {{count}}",
+          "noneDangerous": "，无危险",
+          "dangerous_other": "，{{count}} 名危险",
+          "new": "新增：{{list}}。",
+          "copy": "复制用于通讯",
+          "copied": "已复制",
+          "copyFailed": "无法复制。请选中该行后手动复制。",
+          "line": "{{head}}：{{body}}",
+          "org": "（{{name}}）",
+          "withNames": "{{text}}：{{names}}",
+          "failed": "复制失败"
+        },
+        "tagDangerous": "{{name}}（危险）",
+        "since": {
+          "title": "自上次粘贴以来：",
+          "nowOnGrid": "{{name}} 现已进入你的网格。",
+          "nowOnGrid_shared": "{{name}} 现已进入网格。",
+          "closer": "{{name}} 更近了。",
+          "added_other": "新增 {{count}} 艘 {{name}}。",
+          "fewer_other": "{{name}} 减少 {{count}} 艘。",
+          "joined": "{{names}} 进入。",
+          "left": "{{names}} 离开。",
+          "noDistance": "{{name}} 现在不显示距离。"
+        },
+        "threats": {
+          "title": "威胁",
+          "titleShip": "对你的 {{ship}} 的威胁",
+          "onScan": "扫描中",
+          "kill": "击杀 {{age}}",
+          "openKill": "{{kill}}：打开击毁报告（{{pilot}}，{{hull}}）"
+        },
+        "concern": {
+          "pin": "能困住你",
+          "pin_shared": "能困住目标",
+          "more": "能叫来增援",
+          "hurt": "能伤到你",
+          "hurt_shared": "能造成伤害"
+        },
+        "change": {
+          "nowOnGrid": "现已进入网格",
+          "added": "新增",
+          "fewer_other": "减少 {{count}}",
+          "noDistance": "现在不显示距离"
+        },
+        "changeShip": "更改",
+        "who": {
+          "title": "本地频道里有谁",
+          "meta": "{{pilots}} · {{corporations}}",
+          "corporations_other": "{{count}} 个军团",
+          "others": "其他",
+          "noneDangerous": "无危险"
+        },
+        "all": {
+          "title": "D-Scan 全部内容",
+          "titleCount": "D-Scan 全部内容（{{total}}）",
+          "onGrid": "你的网格内",
+          "onGrid_shared": "网格内",
+          "offGrid": "在扫描中，不在你的网格内",
+          "offGrid_shared": "在扫描中，不在网格内",
+          "ship": "舰船",
+          "class": "类别",
+          "distance": "距离",
+          "gone": "本次扫描中没有：{{list}}。可能已离开，或在你的扫描距离或角度之外。",
+          "gone_shared": "本次扫描中没有：{{list}}。可能已离开，或在扫描距离或角度之外。",
+          "unread": "在扫描结果中，距离无法读取"
+        },
+        "fleet": {
+          "title": "你的舰队",
+          "none": "无",
+          "paste": "粘贴舰队以将其隐藏",
+          "hint": "在舰队聊天中，点击成员列表里的一个名字，按 Ctrl+A 再按 Ctrl+C，然后粘贴到此处。仅在本次会话中保留。",
+          "namesOnly": "此副本不含舰船，因此只隐藏名字。他们的舰船仍留在 D-Scan 上。",
+          "missing_other": "此副本缺少 {{count}} 名飞行员。舰队窗口只向你显示舰队的一部分：请改为复制舰队聊天的成员列表。",
+          "label": "舰队成员",
+          "hide_other": "隐藏 {{count}} 名飞行员",
+          "lead": "你的舰队：",
+          "member": "你正在舰队中。",
+          "pasteMember": "粘贴名字以将其隐藏",
+          "shown": "未隐藏",
+          "hideOwn": "隐藏舰队",
+          "show": "显示舰队",
+          "hidden_other": "已隐藏 {{count}} 名飞行员"
+        },
+        "add": {
+          "scanTitle": "添加 D-Scan",
+          "scanHint": "显示你附近有什么。在游戏中扫描，用 Ctrl+A 再 Ctrl+C 复制结果，然后粘贴到本页任意位置。",
+          "localTitle": "添加本地频道",
+          "localHint": "显示谁有危险。在游戏中点击本地频道成员列表中的某个名字，按 Ctrl+A 再 Ctrl+C，然后粘贴到本页任意位置。"
+        },
+        "folded_other": "另有 {{count}} 名评级为低或沉寂的飞行员",
+        "share": "分享链接",
+        "listSeparator": "、",
+        "sentenceSeparator": "。",
+        "announce": "扫描报告已更新"
+      }
     },
     "pickSystem": "选择星系",
     "currentSystem": "{{system}}（当前星系）",
@@ -20085,6 +20152,13 @@
       "selectAll": "全选",
       "selectNone": "全不选",
       "removeSelected": "移除所选（{{count}}）",
+      "copyMultibuy": "复制 Multibuy",
+      "copied": "已复制",
+      "copyFailed": "复制失败",
+      "copyShownHint": "复制所有显示物品仍需购买或制造的数量，可粘贴到 EVE 的 Multibuy 中。",
+      "copySelectedHint": "复制所选物品仍需购买或制造的数量，可粘贴到 EVE 的 Multibuy 中。",
+      "copyShownNone": "显示的物品均无需购买或制造。",
+      "copySelectedNone": "所选物品均无需购买或制造。",
       "undo": "撤销",
       "removedMany_other": "已移除 {{count}} 个物品",
       "legendListed": "已挂单（按状态着色）",
@@ -23665,7 +23739,21 @@
         "emptyHint": "添加检查时需要留意的军团、联盟和角色。",
         "addLabel": "角色、军团或联盟的名称",
         "add": "添加",
-        "full": "关注名单已有 {{count}} 项。请先移除一项再添加。"
+        "full": "关注名单已有 {{count}} 项。请先移除一项再添加。",
+        "contacts": {
+          "open": "从联系人添加",
+          "intro": "你的军团或联盟将声望设为低于 0 的联系人。请选择要添加的联系人。",
+          "search": "搜索联系人",
+          "selectAll": "全选",
+          "selectNone": "全不选",
+          "noMatches": "没有匹配的联系人。",
+          "add": "添加 {{n}} 项",
+          "overCap": "还能添加 {{room}} 项，声望最低的优先。{{over}} 项不会被添加。",
+          "emptyTitle": "没有可添加的红色联系人",
+          "added": "已向关注名单添加 {{n}} 项。",
+          "notFit": "{{n}} 项放不下。",
+          "refused": "{{n}} 项未能添加。请稍后重试。"
+        }
       }
     },
     "sources": {

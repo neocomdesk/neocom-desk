@@ -4,7 +4,7 @@ _Recorded 2026-10-22. Supersedes the placement half of
 `20260908-192806-the-character-filter-rides-in-the-panel-header.md`; its
 "hidden for a one-character account" rule stands._
 
-> **Superseded in part by `20261128-070711-overview-phone-header-bell-in-the-corner-next.md`:** the scope picker's phone placement on the Overview (it sits above the widgets, not in the header).
+> On the Overview on a phone the scope picker sits above the widgets, not in the header (`20261128-070711`).
 
 - **Every page that offers the This character / All characters / Corporation
   picker renders exactly one, in its `PageHeader`'s `scope` slot: the first
@@ -40,18 +40,6 @@ _Recorded 2026-10-22. Supersedes the placement half of
   (`PageHeaderClusterContext`): 44px tall below `md` and on a touch pointer,
   36px from `md`, whatever `size` the page passes. `HeaderMoreMenu` has no size prop and
   always draws at that tier.
-
-- **The trigger's look** (superseded by the avatar stack below). Below `lg` it stays the icon-only box, the same
-  square as the `IconButton`s beside it (44px below `md`, 36px from `md`) (the
-  active Character's portrait, the `AllCharacters` glyph, or for Corporation
-  the active Character's own corporation logo). The logo comes from the
-  Character's cached `corporationId` (no new ESI call), with the `Corporation`
-  Buildings glyph while it loads, on error, or when no corp is known; the
-  glyph box stays the portrait's size either way. The menu items carry no
-  glyphs. From `lg` up it is a text pill with the same glyph leading the
-  words and a trailing caret, with the header `IconButton`'s border, fill and
-  hover. The label only ever reads This character, All characters (with its
-  count where the page passes one) or Corporation.
 
 - **A header with a picker never wraps onto a second line.** Passing `scope`
   locks the title row: the `<h1>` truncates (full name in its `title`),
@@ -94,14 +82,7 @@ _Recorded 2026-10-22. Supersedes the placement half of
   shortcut, which is a recovery link inside an empty state rather than the
   page's picker.
 
-- **Words only from `lg` (amended 2026-10-22; superseded by the avatar stack below).** The pill first started at
-  `md`. With the sidebar showing, a 768px row left about 190px for the title
-  and data age beside the pill and three icons, so titles like CONTRACTS
-  clipped. Between `md` and `lg` the trigger is now the 36px icon square, with
-  the same glyph, warning dot and spinner. The words show from `lg`, where the
-  row has room for them.
-
-- **An avatar stack replaces the pill (amended 2026-10-22).** The trigger has
+- **An avatar stack is the trigger.** The trigger has
   no words at any width. It shows the same faces and a small caret
   everywhere, at the `IconButton`s' height:
   - This character: the active Character's portrait.
@@ -115,5 +96,5 @@ _Recorded 2026-10-22. Supersedes the placement half of
   The full words stay in the accessible name and in a hover/focus tooltip,
   and the open menu keeps its text options. The warning dot and the spinner
   stay; the spinner stands over the faces, so the trigger never changes
-  width. This supersedes "words only from `lg`" above. The `field` variant
+  width. The `field` variant
   in Settings is unchanged.

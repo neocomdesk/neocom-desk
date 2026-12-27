@@ -8,10 +8,10 @@ _Recorded 2026-09-22 · issue #1240._
 
 - **An owned-tier pick forces the tier only; every other pick forces tier and price.** The engine finds an owned tier among its own options and costs any shortfall itself. It cannot reproduce a specific listing, another region's order or an LP offer, so those carry their price.
 
-- **Multi-type bundles and zero-price barters are listed, marked, sorted last and never pickable** — the same stance `20260915-093419` and `20260915-102046` take for automatic selection.
+- **Multi-type bundles and zero-price barters are listed, marked and sorted last.** A bundle can be picked by hand at the whole contract price (`20261221-121321`); a barter never can. Automatic selection skips both — the stance `20260915-093419` and `20260915-102046` take.
 
 - **Market sell orders are the whole hub region, with the hub's own station marked; the section does not claim which orders are NPC-seeded.** ESI names no seller, and a 365-day duration is not a reliable enough hint to label on. Market originals are ME0/TE0.
 
-- **LP Store picks are priced ISK cost + LP cost × the pilot's LP Value, default 0 (ISK only, labelled so), and are ME0/TE0.** ESI's LP offer carries no ME/TE and no runs. Turn-in items are noted, not priced.
+- **LP Store picks are priced ISK cost + LP cost × the LP Value (`20261002-222635`), and are ME0/TE0.** ESI's LP offer carries no ME/TE and no runs. Turn-ins the pilot lacks are priced at hub sell (`20260929-094139`).
 
-- **Contract originals are read from the same Public Contract Offers snapshot, carried beside the copies as `originals`, not merged into BPC Sourcing's copy rows.** Automatic tier selection is unchanged — it still considers copies at the hub and the hub BPO sell price only.
+- **Contract originals are read from the same Public Contract Offers snapshot, carried beside the copies as `originals`, not merged into BPC Sourcing's copy rows.**

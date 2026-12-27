@@ -123,3 +123,24 @@ Modal copy states local deletion and that the synced copy stays. `removeCharacte
 
 - Consider Table as the default view on desktop, or at some roster size (owner, 2026-10-11: the table scan is the main job).
 - Bulk select (group/remove/star), drag ordering, per-Character refresh progress, Alpha/Omega and location on cards, sync groups and stars across devices.
+
+## What viewers ask
+
+### Can I use several characters?
+
+Yes. Go to Characters and press **Add character** for each one. Switch between them from the character switcher. You can star and group them, and several pages can show all of them together.
+
+- Page: `/characters`
+- Login: needed
+- Also asked as: alts, multiple characters, several characters, add character, switch character
+- Answer id: `multi-character`
+
+### What happens if I remove a character?
+
+It is cleared from that device only. If sync is on, its synced data stays on the server until no device has synced it for 90 days, so adding it back before then restores it. With sync off, there is no server copy. Delete all data in Settings removes every character, not just one.
+
+- Why: That way, removing a character by mistake does not lose your plans.
+- Page: `/characters`
+- Login: needed
+- Also asked as: remove character from the app, remove character from this device, remove alt from the app, 90 days
+- Answer id: `remove-character`

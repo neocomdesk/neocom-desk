@@ -16,8 +16,7 @@ rather than each inventing its own:
   scope, no consent-screen change). **Rule going forward: any action that
   today would "link to Contacts" or "link to /corp" to show what an entity
   is, where that entity is not guaranteed to already be a saved Contact or
-  the user's own corp, opens this modal instead of navigating away.** Contacts
-  itself opens it from a "Show Info" row action; Corp Members opens it in
+  the user's own corp, opens this modal instead of navigating away.** Contacts opens it from a row click and from the row menu; Corp Members opens it in
   place of a Contacts link (a fellow corp member is not necessarily one of
   your Contacts); a contract's issuer likewise opens it rather than linking
   to Contacts. Employment History's link to the character's _own current_

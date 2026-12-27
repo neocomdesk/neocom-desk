@@ -4,7 +4,7 @@ _Recorded 2026-11-22._
 
 - **Contracts opens on My contracts (the tab id and URL stay `history`).** Owner,
   2026-11-22: it is the page they want first, and "History" was a misnomer since
-  it also lists current contracts. This reverses `20260912-200030`.
+  it also lists current contracts.
 - **The remembered Items/Courier landing (#1719) is removed.** A bare `/contracts`
   visit always lands on My contracts, so a remembered search mode had nothing to
   override. A stored `contractSearchMode` value is simply unread.

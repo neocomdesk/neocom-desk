@@ -39,7 +39,7 @@ node scripts/new-decision.mjs "<title>" [--issue <number>]
 The filename is `YYYYMMDD-HHMMSS-<slug>.md` — a timestamp, never a sequence
 number. Several agents work this repo in parallel; a shared last line, and any
 "next number" scheme, both make every one of them collide. Distinct new paths
-merge cleanly. Full rules: `docs/context/decisions/README.md`.
+merge cleanly. A decision that replaces an older one deletes it, or cuts the part that no longer holds, in the same PR. Full rules: `docs/context/decisions/README.md`.
 
 A genuinely new domain term still goes in the `GLOSSARY.md` glossary. That list
 is sorted alphabetically by term, and it is kept that way for the same reason

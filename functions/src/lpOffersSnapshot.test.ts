@@ -27,6 +27,12 @@ describe('parseLpOffers', () => {
     ]);
   });
 
+  it('drops an offer that also costs Analysis Kredits', () => {
+    const paid = { ...ESI_OFFERS[1], offer_id: 3003, ak_cost: 500 };
+    const free = { ...ESI_OFFERS[1], offer_id: 3004, ak_cost: 0 };
+    expect(parseLpOffers([paid, free]).map(([offerId]) => offerId)).toEqual([3004]);
+  });
+
   it('yields empty for a malformed body without throwing', () => {
     expect(parseLpOffers(null)).toEqual([]);
     expect(parseLpOffers({ error: 'nope' })).toEqual([]);

@@ -1,6 +1,6 @@
 # Scope decisions — One page per refinery, refinery name first (Refineries tab) (issue #6348)
 
-_Recorded 2026-11-17 · issue #6348. Supersedes 20261116-233358 (a moon name links to its moon page)._
+_Recorded 2026-11-17 · issue #6348._
 
 - **A refinery is the page's key, not a moon.** The Moons tab is **Refineries**, and `/corp/moons/refineries/:structureId` is one page for the book's own refineries and moon owners' alike. Archive is stored per refinery, and one moon can have several refineries over time, so a moon-keyed page would hide that. The refinery name leads everywhere (list row, header, links); the moon is dim text, "Moon not known yet" until an Extraction names it (decision 20261115-173527).
 - **The moon page and the moon owner's refinery page are folded in.** The old `/corp/moons/moons/:moonId` redirects to the refinery of the moon's newest Extraction; `/corp/moons/moon-owners/:owner/refineries/:id` redirects to `/corp/moons/refineries/:id`. A moon with no Extraction has nowhere to go and says so. Archive / Restore, the offer hint (R3, 20261117-091850) and the label pencil carry over unchanged, for a moon owner's refinery only.

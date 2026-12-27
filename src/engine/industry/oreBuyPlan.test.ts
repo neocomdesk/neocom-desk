@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { reprocessingYield } from './reprocessing';
-import { mineralShortfall, buyListText, planOreBuy, type BuyableOre } from './oreBuyPlan';
+import { reprocessedShortfall, buyListText, planOreBuy, type BuyableOre } from './oreBuyPlan';
 
 const TRIT = 34;
 const PYER = 35;
@@ -156,9 +156,18 @@ describe('buyListText', () => {
   });
 });
 
-describe('mineralShortfall', () => {
+describe('reprocessedShortfall', () => {
+  it('keeps ice products', () => {
+    expect(
+      reprocessedShortfall([
+        { typeID: 16274, remainingQuantity: 450 },
+        { typeID: TRIT, remainingQuantity: 100 },
+      ])
+    ).toEqual({ 16274: 450, [TRIT]: 100 });
+  });
+
   it('keeps bought mineral rows with units left', () => {
-    const r = mineralShortfall([
+    const r = reprocessedShortfall([
       { typeID: TRIT, remainingQuantity: 100 },
       { typeID: PYER, remainingQuantity: 0 },
       { typeID: MEX, remainingQuantity: 5, subBuilds: [{}] },
@@ -168,6 +177,6 @@ describe('mineralShortfall', () => {
   });
 
   it('is empty without a shortfall', () => {
-    expect(mineralShortfall([{ typeID: 999, remainingQuantity: 5 }])).toEqual({});
+    expect(reprocessedShortfall([{ typeID: 999, remainingQuantity: 5 }])).toEqual({});
   });
 });

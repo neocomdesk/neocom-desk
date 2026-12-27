@@ -40,7 +40,6 @@ _Recorded 2026-09-23 · issue #1406._
   nothing for a dedicated row to add.
 
 - **Out of scope for this pass:** skill-injector facts for reaching a
-  milestone faster, milestones on the Calendar, auto-creating one from the
-  Ships tab's add-to-plan, and milestones on derived prerequisite rows (a
+  milestone faster, milestones on the Calendar, and milestones on derived prerequisite rows (a
   prereq row is not user data — **Prereq Promotion** is what turns one into
   something a milestone could anchor to).

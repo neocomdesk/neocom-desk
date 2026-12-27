@@ -464,6 +464,18 @@ describe('quickPicks', () => {
     expect(picks.closest?.startingBid).toBe(false);
   });
 
+  it('compares T1 runs with attempts and never headlines an invention that is short', () => {
+    const rowsFor = (t1CopyRuns: number) =>
+      acquisitionRows(input({ invent: [invent({ t1CopyRuns })] }), { neededRuns: 20 });
+    const [short] = rowsFor(4);
+    expect(short!.t1Copies).toEqual({ onHand: 4, needed: 5, short: true });
+    expect(short).toMatchObject({ pickable: true, planCost: 10_000_000 });
+    expect(quickPicks([short!], () => null).cheapest).toBeNull();
+    const [enough] = rowsFor(5);
+    expect(enough!.t1Copies).toEqual({ onHand: 5, needed: 5, short: false });
+    expect(quickPicks([enough!], () => null).cheapest).toBe(enough);
+  });
+
   it('has no closest pick while jumps are unknown', () => {
     expect(quickPicks(rowsFixture(), () => null).closest).toBeNull();
   });

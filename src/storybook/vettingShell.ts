@@ -2,7 +2,11 @@ import { db } from '@/db';
 import { CORP_SCOPES_FOR_CAPABILITY } from '@/features/corp/corpScopes';
 import type { FixtureRoute } from './fixtureFetch';
 import { SAMPLE_CHARACTERS } from './sampleData';
-import { VETTING_FIXTURE_CORPORATION, VETTING_FIXTURE_LEAVERS } from './vettingFixture';
+import {
+  VETTING_FIXTURE_CORPORATION,
+  VETTING_FIXTURE_LEAVERS,
+  VETTING_FIXTURE_RED_CONTACTS,
+} from './vettingFixture';
 
 export const vettingShellRoutes = (roles: readonly string[]) => (): FixtureRoute[] => [
   { path: /^\/characters\/\d+\/roles$/, respond: () => ({ body: { roles: [...roles] } }) },
@@ -100,6 +104,28 @@ export const vettingLeaverRoutes = (): FixtureRoute[] => [
       body: VETTING_FIXTURE_LEAVERS.map((leaver) => leaver.corporation)
         .filter(({ id }) => (body as number[]).includes(id))
         .map(({ id, name }) => ({ id, name, category: 'corporation' })),
+    }),
+  },
+];
+
+export const vettingContactRoutes = (): FixtureRoute[] => [
+  {
+    path: /^\/corporations\/\d+\/contacts$/,
+    respond: () => ({
+      body: VETTING_FIXTURE_RED_CONTACTS.map(({ id, category, standing }) => ({
+        contact_id: id,
+        contact_type: category,
+        standing,
+      })),
+    }),
+  },
+  {
+    method: 'POST',
+    path: '/universe/names',
+    respond: ({ body }) => ({
+      body: VETTING_FIXTURE_RED_CONTACTS.filter(({ id }) => (body as number[]).includes(id)).map(
+        ({ id, name, category }) => ({ id, name, category })
+      ),
     }),
   },
 ];

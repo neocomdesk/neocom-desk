@@ -81,7 +81,7 @@ export interface TreeEntry {
   depth: number;
   kind: 'built' | 'bought';
   typeID: number;
-  line: CostLine;
+  line: MaterialTableRow;
   recipe?: BuildRecipe;
   usedIn: number;
 }
@@ -104,7 +104,7 @@ export function treeEntries(graph: MaterialsGraph): TreeEntry[] {
     for (const material of [...materials].sort((a, b) => byRank(a) - byRank(b))) {
       const { typeID } = material;
       const key = `${path}/${typeID}`;
-      const base = { key, depth, typeID, line: costLine(material), usedIn: 0 };
+      const base = { key, depth, typeID, line: materialRow(material), usedIn: 0 };
       const recipe = material.subBuild ? buildRecipe(materialRow(material)) : null;
       if (material.subBuild && recipe) {
         entries.push({ ...base, kind: 'built', recipe });

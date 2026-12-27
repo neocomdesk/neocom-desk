@@ -17,6 +17,15 @@ Goal: know what exists so we know what to improve. Written from code, not memory
 
 alerts.md (A) and notifications.md (C) overlap. share-links.md (A) and entities-share.md (C) overlap. Read both.
 
+## What viewers ask
+
+Neo, the host of the Neocom Desk News stream, answers viewers from the "What viewers ask" section at the end of the feature files. The show reads them from `main`, so an answer goes live with the feature it describes.
+
+- **A PR that adds or changes something a pilot sees updates its answers here**: how to find it, how to use it, and why it works that way. Add a question when Shawn or a viewer asks one that has no answer.
+- Write what works on this branch, in plain spoken words, 62 at most. Name buttons in bold, exactly as the English app shows them.
+- This repo is public and every answer can be read out on air: no plans, ideas, costs, keys or how the app is hosted.
+- `npm run check:answers` (CI runs it) checks the fields, the length and that every bold name is text in the app. `node scripts/viewer-answers.mjs <file>` writes them all as JSON for the show.
+
 ## Page goals and Mobbin fit
 
 Usage profile (owner, 2026-10-11): the app is used mainly on the desktop, with the EVE client open beside it for easy copy and paste between the two. The phone is for one-off lookups only: viewing a route (Travel) or a friend's or pilot's info (Pilot Lookup). Every page is desktop primary; phone layouts are parity, not the main context. Overview is a glance between sessions; during a session the pilot sits on the page they need.
@@ -57,7 +66,7 @@ Mobbin fit: **high** = mostly generic patterns; **low** = mostly EVE-specific vi
 | industry-records-sourcing | What's done and running, for one or many Characters | desktop; job-complete alert opens Industry | medium |
 | fleets | Who is coming to the op, who attended, and who is owed | desktop; before and after an op | medium-high |
 | travel | What happened along my route in the last hour | desktop; phone for a one-off route view | medium |
-| pilot-lookup | Am I in danger (D-Scan), who is in Local | desktop, pasted from the client; phone for one-off pilot lookups | low-medium |
+| pilot-lookup | What is on D-Scan and who is in Local | desktop, pasted from the client; phone for one-off pilot lookups | low-medium |
 | help-faq | Which keys and pastes work; what do you store | desktop; occasional | high |
 | notfound | Pilot: leave a dead URL | any device (404) | high |
 
@@ -68,7 +77,7 @@ Mobbin fit: **high** = mostly generic patterns; **low** = mostly EVE-specific vi
 3. **Hidden caps.** Wallet names 5 txn pages, palette 6 rows (no show-more), calendar 50 events, ranked auto-recalc only up to 10 blueprints, hauling scan 80/40, Pilot Lookup 25 kills. None shown to user. (Assets 25 pages, BPC table 200 rows and remap optimizer 2 do show a notice.)
 4. **Cross-Character reach is partial.** Wallet chart/Journal active Character only. Assets reach alts only in search. Palette reads caches only. Overview Mining tax card spans all Characters; corp runway uses division 1 only.
 5. **CSV ignores view state.** Assets (drill, filters, sort), Calendar (kind, day filters), Members (no Roles column).
-6. **Copy/code drift.** Settings hint says device-only but feed prefs sync. Copy says Overview, feed lives on `/alerts`. Permission count 13 vs 15. Mining Tax reads ESI's 30-day ledger while Overview keeps 90 days. Decision says ten-minute poll, code is 5 min. Contacts row menu promised, not shipped. Help/FAQ thin on Wallet, Assets, Contracts.
+6. **Copy/code drift.** Settings hint says device-only but feed prefs sync. Copy says Overview, feed lives on `/alerts`. Permission count 13 vs 15. Mining Tax reads ESI's 30-day ledger while Overview keeps a year. Decision says ten-minute poll, code is 5 min. Contacts row menu promised, not shipped. Help/FAQ thin on Wallet, Assets, Contracts.
 7. **View state local-only.** PI Find best toggles, Compare Set, pasted Appraisal list, Ship Tree URL (`?faction=` only), oversized fittings (no `?f=`), saved skill comparisons. Pilot Lookup ignores `?pilot=` for the search box.
 8. **Phone/desktop parity.** Price history phone-only in Opportunities. Map has no phone trace. Group page hides Owned on phone. No desktop context menus in Opportunities.
 9. **Push limits.** Only 12 of 25 alert events wake a closed app. Push registration failures log to console only.

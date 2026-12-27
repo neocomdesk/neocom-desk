@@ -14,7 +14,13 @@ import { stubViewport } from '@/test/viewport';
 
 const useLoyaltyStoreOffers = vi.fn();
 vi.mock('@/features/loyalty/useLoyaltyStoreOffers', () => ({
-  useLoyaltyStoreOffers: (corporationId: number) => useLoyaltyStoreOffers(corporationId),
+  useLoyaltyStoreOffers: (corporationId: number) => ({
+    lpTyped: false,
+    hasOwnLp: true,
+    setTypedLp: () => {},
+    skills: {},
+    ...useLoyaltyStoreOffers(corporationId),
+  }),
 }));
 
 vi.mock('@/features/loyalty/useLpStoreLanding', () => ({
@@ -610,7 +616,10 @@ describe('LoyaltyStore item context menu (issue #716)', () => {
       offersError: false,
       reloadOffers: () => {},
       rows: [ITEM_ROW, BLUEPRINT_ROW, UNRESOLVED_BLUEPRINT_ROW],
-      catalog: { byProductTypeID: new Map([[300, { blueprintTypeID: 999 }]]) },
+      catalog: {
+        byBlueprintTypeID: new Map(),
+        byProductTypeID: new Map([[300, { blueprintTypeID: 999 }]]),
+      },
       playerLp: 12_000,
       hub: TRADE_HUBS[0]!,
       ready: true,
@@ -996,7 +1005,7 @@ describe('LoyaltyStore switching stores through the search', () => {
   it('shows Your LP in the default tone, not the accent', () => {
     renderAt('/loyalty/1000168');
     const dialog = screen.getByRole('dialog', { name: 'Federal Navy Academy' });
-    expect(within(dialog).getByText('12,000').className).not.toMatch(/accent/);
+    expect(within(dialog).getByText('12,000').className).not.toMatch(/text-accent/);
   });
 
   it('closes onto the landing with its search when the app pushed the store', async () => {

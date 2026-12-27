@@ -27,7 +27,7 @@ _Recorded 2026-09-03._
   non-projectable EVE Notification type reach the user when the app is open and
   not before. This matches how those events are acted on anyway: they are read
   in-game at leisure, not responded to inside a reinforcement timer.
-- **A Projection is replaced wholesale, never merged.** Every app open and
+- **A device's Projection is replaced wholesale, never merged.** Each device owns only its own (`20260928-192905`). Every app open and
   every foreground poll re-uploads the whole 72-hour window. Reconciling a
   Projection against the backend's copy would mean teaching the backend what a
   skill queue is; replacing it means every app open self-heals whatever drifted

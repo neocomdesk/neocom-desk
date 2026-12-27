@@ -50,7 +50,7 @@ Sync is **configured** only when `VITE_FIREBASE_API_KEY` is set and `MODE !== 't
 Quote of the user-facing promise (`src/features/faq/whatWeStore.ts:71`, strings `settings.faq.store.*` in `src/i18n/locales/en.json`):
 
 - **Synced between your devices** — "Filed under each character's EVE ID — never a name, an email address, or an account we invented." Lines: Skill Plans ("Trained skills come from EVE and stay on this device."), Build Plans, Production Runs ("with the sales and orders you linked"), Market Quickbar, pinned Assets stations/structures, PI per-planet resource picks, Moon Mining payees and assignments ("Includes the ore and ISK snapshot, because that snapshot is the invoice."), Fittings saved to My Fittings ("name and share code"), alerts already seen ("Kept 30 days, so your other devices catch up."), and "These preferences. Every other preference stays on this device" (nine detail bullets: notifications, defaults, industry, market, skills, fittings, PI and mining tax, layout, travel).
-- **Kept on this device only** — "Everything read from EVE is cached here and never uploaded": ESI data, Corporation data, market prices/order books/LP stores, 90 days of mining ledger, "Your EVE login token. It never leaves this device.", display settings and per-page sorts/filters, Route Safety's Ansiblex list.
+- **Kept on this device only** — "Everything read from EVE is cached here and never uploaded": ESI data, Corporation data, market prices/order books/LP stores, a year of mining ledger, "Your EVE login token. It never leaves this device.", display settings and per-page sorts/filters, Route Safety's Ansiblex list.
 - Notes also answered in the FAQ: Scheduled Push uploads "this device's token, its character IDs, and the next 72 hours of alert text"; crash reports "the error and the page it happened on" with EVE tokens stripped; backups are "password-encrypted files, login tokens included".
 
 Registry (`src/sync/syncedCollections.ts:651`, order = sync order), remoteName -> Dexie table:
@@ -76,7 +76,7 @@ Registry (`src/sync/syncedCollections.ts:651`, order = sync order), remoteName -
 | `notificationFeed` (kind feed) | `notificationFeed` | feed rows deleted in `removeCharacter` |
 | `settings` (kind settings) | `settings` rows with `sync.` prefix | never deleted by removal |
 
-Synced setting keys (exact allow-list, `src/sync/syncedSettings.ts:232`): `sync.avoidEdencom`, `sync.avoidPodKills`, `sync.avoidTriglavian`, `sync.avoidedSystems`, `sync.avoidedSystemsEnabled`, `sync.bpcHideAuctions`, `sync.bpcHidePlex`, `sync.corpDarkAfterDays`, `sync.courierHighCollateralRatio`, `sync.defaultCharacterFilter`, `sync.fittingDamageProfileId`, `sync.fittingDamageProfiles`, `sync.fittingTargetProfileId`, `sync.fittingTargetProfiles`, `sync.industryAssumedMe`, `sync.industryAssumedTe`, `sync.industryBuildGroups`, `sync.industryFacilityDefaults`, `sync.industryReactionFacilityDefaults`, `sync.itemContractFlagMultiple`, `sync.loyaltyLpValue`, `sync.marketHub`, `sync.marketPricePercent`, `sync.miningTaxManualIgnoredTypeIds`, `sync.miningTaxCompressedOre`, `sync.miningTaxManualMoonOreTypeIds`, `sync.miningTaxOreValueMode`, `sync.navColors`, `sync.navHidden`, `sync.notificationFeedPrefs`, `sync.overviewCardOrder`, `sync.overviewHiddenCards`, `sync.piCustomsRates`, `sync.piExpiringSoonHours`, `sync.podKillThreshold`, `sync.routeHoleHubs`, `sync.routeHoleMinLife`, `sync.routeHoleShipSize`, `sync.routeHoles`, `sync.routePreference`, `sync.routeSecurityPenalty`, `sync.skillCloneStates`, `sync.spExtractionMonitoringEnabled`, `sync.spExtractionThresholdSp`, `sync.systemNotes`, `sync.targetSkillPlan` (45 keys). Adding one is a three-file edit (list, pinned test literal, FAQ words), per the header comment. Keys beginning `sync.__` are internal and never synced (`src/sync/localBookkeeping.ts:15`).
+Synced setting keys (exact allow-list, `src/sync/syncedSettings.ts:232`): `sync.avoidEdencom`, `sync.avoidPodKills`, `sync.avoidTriglavian`, `sync.avoidedSystems`, `sync.avoidedSystemsEnabled`, `sync.bpcHideAuctions`, `sync.bpcHidePlex`, `sync.corpDarkAfterDays`, `sync.courierHighCollateralRatio`, `sync.defaultCharacterFilter`, `sync.fittingDamageProfileId`, `sync.fittingDamageProfiles`, `sync.fittingTargetProfileId`, `sync.fittingTargetProfiles`, `sync.industryAssumedMe`, `sync.industryAssumedTe`, `sync.industryBuildGroups`, `sync.industryFacilityDefaults`, `sync.industryHauling`, `sync.industryReactionFacilityDefaults`, `sync.itemContractFlagMultiple`, `sync.loyaltyLpValue`, `sync.marketHub`, `sync.marketPricePercent`, `sync.miningTaxManualIgnoredTypeIds`, `sync.miningTaxCompressedOre`, `sync.miningTaxManualMoonOreTypeIds`, `sync.miningTaxOreValueMode`, `sync.navColors`, `sync.navHidden`, `sync.notificationFeedPrefs`, `sync.overviewCardOrder`, `sync.overviewHiddenCards`, `sync.piCustomsRates`, `sync.piExpiringSoonHours`, `sync.podKillThreshold`, `sync.routeHoleHubs`, `sync.routeHoleMinLife`, `sync.routeHoleShipSize`, `sync.routeHoles`, `sync.routePreference`, `sync.routeSecurityPenalty`, `sync.skillCloneStates`, `sync.spExtractionMonitoringEnabled`, `sync.spExtractionThresholdSp`, `sync.systemNotes`, `sync.targetSkillPlan` (45 keys). Adding one is a three-file edit (list, pinned test literal, FAQ words), per the header comment. Keys beginning `sync.__` are internal and never synced (`src/sync/localBookkeeping.ts:15`).
 
 Not synced although a pilot might expect it (all `createLocalSetting`, i.e. Dexie `settings` without `sync.`): Character groups, starred Characters, Characters view mode/columns (`src/features/character/overviewGroups.ts`, `starredCharacters.ts`, `characterColumns.ts`), phone tab bar (`src/lib/mobileTabs.ts:43`), Recent nav row (`src/app/navPreferences.ts:20`), Install Prompt seen flag, Customize-permissions selection, text size, time format.
 
@@ -196,3 +196,24 @@ None of these features need an ESI scope. Sign-in to Firebase requires a refresh
 - Server-assigned timestamps (or hybrid logical clocks) for LWW.
 - Optional device-preference section in the backup.
 - Link "Delete your data" (`delete-data.html`) from Settings › Log out & delete and add Share Links/analytics lines to the FAQ.
+
+## What viewers ask
+
+### Do my plans follow me to another device?
+
+Yes. Log in with the same character and your skill plans, build plans, saved fits and most settings sync. What the app reads from EVE stays on each device and loads there again.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: sync, another device, second pc, transfer, cloud
+- Answer id: `sync`
+
+### Can I turn syncing off?
+
+Yes. Go to Settings, then **Sync & privacy**, and turn off everything or one kind of data. The synced copy is deleted; a character whose login expired must log in first. It covers every character logged in, on all your devices. Things you share, alerts when closed and corporation records are separate.
+
+- Why: Your devices then stop matching, and there is no spare copy on the server, so export a backup if you want one.
+- Page: `/settings/sync`
+- Login: needed
+- Also asked as: turn off sync, disable sync, stop syncing, without syncing, turn syncing off
+- Answer id: `sync-off`

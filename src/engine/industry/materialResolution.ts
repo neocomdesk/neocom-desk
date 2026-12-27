@@ -177,6 +177,9 @@ export function acquisitionMaterialFor(
       ...(acquisition.line.invented ? { invented: true as const } : {}),
       ...(acquisition.copyOnly ? { copyOnly: true as const } : {}),
       ...(acquisition.line.spreadJobs ? { spreadJobs: acquisition.line.spreadJobs } : {}),
+      ...(acquisition.line.neededRuns === undefined
+        ? {}
+        : { neededRuns: acquisition.line.neededRuns }),
       ...(acquisition.line.pool
         ? {
             pool: {
@@ -225,6 +228,20 @@ function resolveSubBuild(
     totalCost,
     unitCost: poisoned ? null : totalCost / sub.unitsMade,
   };
+}
+
+export function boughtInputs({ inputs, needed, unitsMade }: ResolvedSubBuild): ResolvedMaterial[] {
+  const share = needed / unitsMade;
+  return boughtLeaves(inputs).map((line) => ({
+    ...line,
+    remainingQuantity: line.remainingQuantity * share,
+  }));
+}
+
+export function boughtLeaves(materials: readonly ResolvedMaterial[]): ResolvedMaterial[] {
+  return materials.flatMap((material) =>
+    material.subBuild ? boughtInputs(material.subBuild) : [material]
+  );
 }
 
 export function unpricedLeafTypeIds(materials: readonly ResolvedMaterial[]): number[] {

@@ -247,3 +247,24 @@ ADR 0027, decision `20261025-073433-server-pushed-events-community-triggers-poll
 - Surface push registration status (last registered, rows queued, error) in Settings.
 - Alerts: group by Character option, time-range filter, export, per-group "open the page".
 - Project more events (inferred idea: contract expiry and market order expiry have fixed timestamps, `date_expired` / `issued + duration`, as the Calendar already uses; new mail is not predictable).
+
+## What viewers ask
+
+### How do I set up alerts?
+
+Open Settings, then **Notifications**, and turn on the events you want for each character. Alerts then show in the bell at the top of the page and as notifications on that device.
+
+- Page: `/settings/notifications`
+- Login: needed
+- Also asked as: alerts, notifications, set up alerts, push, notify me
+- Answer id: `alerts-setup`
+
+### Do alerts work with the app closed?
+
+Yes, for anything with a known time: skills finishing, industry jobs, extractors, courier deadlines, expiring orders, structure fuel. Turn on Alerts when closed for a character and you also get EVE notifications, such as a structure under attack, and new mail if you choose it. Undercuts and price alerts need the app open.
+
+- Why: A finish time can be scheduled ahead. A price change cannot, so the app has to be open to see it.
+- Page: `/settings/notifications`
+- Login: needed
+- Also asked as: app closed, closed, push, background, while offline, structure attack alert, undercut alert
+- Answer id: `alerts-closed`

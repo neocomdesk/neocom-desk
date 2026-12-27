@@ -5,8 +5,7 @@ _Recorded 2026-09-22._
 **Supersedes** the display half of
 `20260912-165245-courier-hauls-carry-endpoint-space-not-route-safety.md`
 (#939): the "band rides inside the route cell" and "shows 'Unknown space'"
-bullets. That file stays as written — this directory is append-only — and its
-filter bullets still stand.
+bullets. Its filter bullets still stand.
 
 - **Each end of a haul prints its system's security status right after the
   system name — "Jita 0.9 The Forge" — and the band word is gone from the

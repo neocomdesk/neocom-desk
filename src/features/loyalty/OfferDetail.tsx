@@ -92,7 +92,10 @@ export function LoyaltyOfferItemCell({
         {row.isBlueprint && (
           <>
             {'\u00a0'}
-            <span className={tagWordClassName}>BP</span>
+            <span className={tagWordClassName}>BP</span>{' '}
+            <span className="text-xs text-text-dim">
+              {t('industry.fitImportRuns', { count: row.offer.quantity })}
+            </span>
           </>
         )}
         {lowVolumeTag && isLowVolume(row) && (

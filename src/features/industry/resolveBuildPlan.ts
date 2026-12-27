@@ -17,6 +17,7 @@ import type { CharacterBlueprint } from '@/esi/endpoints';
 import type { PiData } from '@/sde/types';
 import { toIndustryBlueprint, type BlueprintCatalog } from './blueprintCatalog';
 import { clampInt } from './clampInt';
+import { haulingRateFor, type HaulingSetting } from './haulingSetting';
 import { computeBuildPlan } from './computeBuildPlan';
 import type { CorpOwnedBlueprintsState } from './corpOwnedBlueprints';
 import { applyProductSalePrice, capProductPrice } from './productPriceCap';
@@ -53,6 +54,8 @@ export interface BuildPlanSources {
   blueprintPurchaseOffersFor?: (blueprintTypeID: number) => readonly BpcOffer[];
   communityOffersFor?: (blueprintTypeID: number) => readonly BpcOffer[];
   inventionMarket?: InventionMarket | null;
+  inventFromOriginalsOnly?: boolean;
+  hauling?: HaulingSetting;
 }
 
 export interface BuildPlanPrices {
@@ -123,7 +126,12 @@ export function inventionPricingContextFor(
   plan: BuildPlanRecord,
   sources: Pick<
     BuildPlanSources,
-    'catalog' | 'inventionMarket' | 'ownedBlueprints' | 'corpBlueprints' | 'modifiers'
+    | 'catalog'
+    | 'inventionMarket'
+    | 'ownedBlueprints'
+    | 'corpBlueprints'
+    | 'modifiers'
+    | 'inventFromOriginalsOnly'
   >,
   snapshot: MarketSnapshot | null
 ): InventionPricingContext | null {
@@ -151,6 +159,7 @@ export function inventionPricingContextFor(
     adjustedPrices: snapshot.adjustedPrices,
     copyingCostIndex,
     inventionCostIndex,
+    inventFromOriginalsOnly: sources.inventFromOriginalsOnly,
   };
 }
 
@@ -210,6 +219,7 @@ function prepareResolution(
     prices.depthPrices
   );
   const reactionFacility = reactionFacilityFor(plan, prices.reactionSystemCostIndex);
+  const hauling = haulingRateFor(sources.hauling, sources.catalog);
   const makeOrBuyContext: MakeOrBuyContext | null =
     snapshot && snapshot.adjustedPrices !== null && snapshot.systemCostIndex !== null
       ? {
@@ -221,6 +231,7 @@ function prepareResolution(
           modifiers: sources.modifiers,
           reactionFacility,
           acquisitionFor: verdictAcquisitionFor(recipeSources),
+          hauling,
         }
       : null;
   return {
@@ -230,6 +241,7 @@ function prepareResolution(
     materialPrices,
     reactionFacility,
     makeOrBuyContext,
+    hauling,
   };
 }
 
@@ -270,8 +282,15 @@ export function resolveBuildPlan(
   prices: BuildPlanPrices,
   options: ResolveBuildPlanOptions = {}
 ): ResolvedBuildPlan {
-  const { snapshot, recipeSources, recipeFor, materialPrices, reactionFacility, makeOrBuyContext } =
-    prepareResolution(plan, sources, prices);
+  const {
+    snapshot,
+    recipeSources,
+    recipeFor,
+    materialPrices,
+    reactionFacility,
+    makeOrBuyContext,
+    hauling,
+  } = prepareResolution(plan, sources, prices);
 
   const base = {
     groupResult: null,
@@ -321,6 +340,7 @@ export function resolveBuildPlan(
     recipeFor,
     blueprintAcquisition,
     reactionFacility,
+    hauling,
   };
   const { result, error } = computeBuildPlan({ ...common, acquisitionFor });
 

@@ -34,8 +34,7 @@ _Recorded 2026-09-11 · issue #838._
   from a BPC Sourcing **Offer**.
 
 - **This is recursive: every buildable node in the tree gets its own
-  acquisition line and its own tier selection, independently of every other
-  node's.** `materialEfficiencyFor` (`features/industry/recipes.ts`) already
+  acquisition line and its own tier selection, though a blueprint is bought once per plan (`20260928-190615`).** `materialEfficiencyFor` (`features/industry/recipes.ts`) already
   threads `ownedBlueprints` through every recursive sub-build for ME
   prefill — this decision reuses that threading, it does not add it. What's
   new is that a sub-build missing its own BPO/BPC now prices that gap too,
@@ -47,17 +46,6 @@ _Recorded 2026-09-11 · issue #838._
   copied in EVE at all, so a reaction-activity node's acquisition line never
   searches **BPC Sourcing** — its only acquisition target, owned or bought,
   is the BPO itself.
-
-- **Price cascade: BPC Sourcing at the node's own Trade Hub, then that
-  BPO's ordinary sell price at the same hub.** A BPC is mechanically never
-  sold via ordinary market orders in EVE — only via player contracts, which
-  is exactly what **BPC Sourcing** already crawls (a shared 30-minute
-  snapshot of EVE Ref's public-contracts data). Regular BPOs, by contrast,
-  are often marketable the normal way. Trying BPC Sourcing first keeps the
-  lookup mechanically honest for what's actually being priced (a copy);
-  falling back to the BPO's sell price keeps most T1 plans priceable even
-  when no contract offer is currently listed, rather than reporting
-  unpriceable for something that's actually easy to buy.
 
 - **Shortfall purchases use whole-copy math, never a fractional-copy price
   or a credit for unused runs.** A BPC Sourcing offer lists a real copy at

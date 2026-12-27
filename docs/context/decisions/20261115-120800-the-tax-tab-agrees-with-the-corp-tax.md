@@ -2,11 +2,6 @@
 
 _Recorded 2026-11-15 · issue #6204._
 
-- **A day the member marked paid still named what the book billed.** While the book still counted
-  the day unpaid, the row read "Marked paid" (warning tone), with "{corp} still shows {owed} ISK
-  owed". Superseded by decision 20261120-235011: a Payee is paid oldest first, the pilot's figures
-  for a book's Payee are read off the book's Running account, and there are no paid marks to
-  reconcile.
 - **Money pays only its own Miner.** Credit the book holds for a Miner, and a donation in flight
   from a character, pay only that Miner's days (`minerIdFor`), as the book credits them. A main's
   donation never reads an alt's separate Miner as paid. The pay dialog names whose each payment

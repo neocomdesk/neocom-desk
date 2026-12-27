@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { create } from 'zustand';
 import { renderHook, waitFor, act } from '@testing-library/react';
+import { NO_HAULING } from './haulingSetting';
 import type { BpcContractRow, BpcSearchRow } from '@/engine/contracts/bpcSearch';
 import { ZERO_STANDINGS, type ResolvedStandings } from '@/engine/market/standings';
 import { getTradeHub, type TradeHub } from '@/market/hubs';
@@ -76,6 +77,7 @@ function inputs(overrides: Partial<BuildPlanPricingInputs> = {}): BuildPlanPrici
     hydrated: true,
     assumedMe: 0,
     profitBasis: 'sellValue',
+    hauling: NO_HAULING,
     corpBlueprints: CORP,
     standings: new Map(),
     bpcRows: [],
@@ -197,10 +199,11 @@ describe('pricingSourcesForHub', () => {
     expect(jita(99)).toEqual([]);
   });
 
-  it('never prices from an auction or a PLEX barter — neither has an ask a buyer can just pay', () => {
+  it('never prices from an auction, a PLEX barter or an item barter — none has an ask a buyer can just pay', () => {
     const bpcRows = [
       row({ typeId: 10, regionId: JITA.regionId, price: 10, isAuction: true, buyout: 20 }),
       row({ typeId: 10, regionId: JITA.regionId, price: 30, requestedPlex: 5 }),
+      row({ typeId: 10, regionId: JITA.regionId, price: 1, requestsItems: true }),
       row({ typeId: 10, regionId: JITA.regionId, price: 40 }),
     ];
     expect(pricingSourcesForHub(inputs({ bpcRows }), JITA).bpcOffersFor(10)).toEqual([

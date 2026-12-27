@@ -12,8 +12,7 @@ _Recorded 2026-09-26 · issue #2066._
   bullet in the What We Store decision (`20260907-205018-…`).
 - **Removal pushes first.** Removing one Character runs a last best-effort
   push (as "Log out of this device" already did), since the synced copy is
-  what re-adding restores. Immediate server deletion is by request only
-  (the public Delete Your Data page).
+  what re-adding restores. Immediate deletion is "Delete all data" in Settings only (`20260926-223948`).
 - **Re-adding a removed Character restores it from sync.** The pull cursors
   and tombstones go with the local rows, so the next sync pulls everything
   back.

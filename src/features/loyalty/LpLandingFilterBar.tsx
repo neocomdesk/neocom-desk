@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AGENT_LEVELS } from '@/engine/standings';
+import { AGENT_DIVISION_KEYS } from './lpLanding';
+import { SECURITY_BANDS } from '@/engine/securityStatus';
 import {
   CheckboxSelect,
   FilterBar,
@@ -37,6 +40,44 @@ function toggleCategory(
     options.map((option) => option.id)
   );
   return next === 'all' ? [] : [...next];
+}
+
+function AnySelect<T extends string | number>({
+  label,
+  value,
+  options,
+  optionLabel,
+  onChange,
+}: {
+  label: string;
+  value: 'any' | T;
+  options: readonly T[];
+  optionLabel: (option: T) => string;
+  onChange: (next: 'any' | T) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <FilterField captionInline label={label}>
+      <Select
+        value={String(value)}
+        onValueChange={(next) =>
+          onChange(options.find((option) => String(option) === next) ?? 'any')
+        }
+      >
+        <SelectTrigger aria-label={label} active={value !== 'any'}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="any">{t('loyaltyStore.landing.agentAny')}</SelectItem>
+          {options.map((option) => (
+            <SelectItem key={option} value={String(option)}>
+              {optionLabel(option)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </FilterField>
+  );
 }
 
 const SHOW_ONLY_KEYS = ['mineOnly', 'affordableOnly', 'noTurnIns', 'hideFactionWarfare'] as const;
@@ -179,6 +220,27 @@ export function LpLandingFilterBar({
               </SelectContent>
             </Select>
           </FilterField>
+          <AnySelect
+            label={t('loyaltyStore.landing.agentLevelLabel')}
+            value={draft.agentLevel}
+            options={AGENT_LEVELS}
+            optionLabel={(level) => t('loyaltyStore.landing.agentLevel', { level })}
+            onChange={(agentLevel) => setDraft({ ...draft, agentLevel })}
+          />
+          <AnySelect
+            label={t('loyaltyStore.landing.agentDivisionLabel')}
+            value={draft.agentDivision}
+            options={AGENT_DIVISION_KEYS}
+            optionLabel={(division) => t(`travel.starMap.nearest.division.${division}`)}
+            onChange={(agentDivision) => setDraft({ ...draft, agentDivision })}
+          />
+          <AnySelect
+            label={t('loyaltyStore.landing.agentSecurityLabel')}
+            value={draft.agentSecurity}
+            options={SECURITY_BANDS}
+            optionLabel={(band) => t(`industry.${band}`)}
+            onChange={(agentSecurity) => setDraft({ ...draft, agentSecurity })}
+          />
           {categories.length > 0 && (
             <FilterField captionInline label={t('loyaltyStore.landing.categoryLabel')}>
               <CheckboxSelect

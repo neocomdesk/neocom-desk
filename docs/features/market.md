@@ -29,7 +29,7 @@ Scope: `/market` (Browser, Open orders, Stock, History, Appraisal, Hauling; back
 - **Device and cadence:** desktop primary, with the EVE client open beside it (owner, 2026-10-11): copy a new price, a sell list or a multibuy list into the client; paste an inventory list into Appraisal. Phone parity: Market is one of the four default phone tabs (`DEFAULT_MOBILE_TABS`, `src/lib/mobileTabs.ts:46`); Open orders has a compact phone list (`20260924-020211`, #1429). Pilots arrive from alerts: `marketOrderUndercut` → `/market/orders`, `stockBelowTarget` → `/market/stock`, `marketOrderFilled` → Transactions, `priceAlertTriggered` → Browser (`src/features/notifications/notificationOptions.ts`). Browser is laid out two-column at desk width (`max-w-page`, 96rem).
 - **Above the fold:** Browser: item finder (Quickbar below it) beside the selected item's scope bar ("Within N jumps of X, N stations") and order book with a Jumps column. Open orders: problem groups worst first, healthy folded, one relist floor and Copy new price per row. Appraisal: paste box, then the total at the chosen hub.
 - **Not for:** spending LP (Wallet › LP Store, `20261010-200446`, #3527) Section 5 (LP Store) predates that move. Public contracts are Contracts. Net worth is Wallet.
-- **Sources:** owner, 2026-10-11 (job ranking, desktop use); `20260906-155913`, `20260924-020211`, `20261010-182330`, `20260831-140406-market-browser-rebuild`, `20260929-204125`, `20260904-111509`, `20260908-164742`, `20261010-193521`, `20261010-200446`, ADR 0002, 0003; #1429, #3526, #3527.
+- **Sources:** owner, 2026-10-11 (job ranking, desktop use); `20260906-155913`, `20260924-020211`, `20261010-182330`, `20260831-140406-market-browser-rebuild`, `20260929-204125`, `20260904-111509`, `20260908-164742`, `20261021-211648`, `20261010-200446`, ADR 0002, 0003; #1429, #3526, #3527.
 - **Unconfirmed:** that order upkeep is a daily or per-session habit; how often pilots far from a Trade Hub use Browser vs Appraisal.
 
 ### Mobbin brief
@@ -63,7 +63,7 @@ Default tab (`/market` and unknown segments redirect here; `src/app/pageTabs.ts:
 | Control | Behavior |
 | --- | --- |
 | Location Mode chips (Trade Hub / Region) | Browser only. Device-local pref (`locationMode`), URL `hub`/`region` wins. `Market.tsx:773` |
-| Trade Hub select | `TRADE_HUBS` (`src/market/hubs`). Shown in Hub mode, always on Appraisal. Device-local; a linked `?hub=` is copied into the device setting (`useMarketBrowser.ts:230`, decision `20260926-201312`) |
+| Trade Hub select | `TRADE_HUBS` (`src/market/hubs`). Shown in Hub mode, always on Appraisal. The page's own hub entry, synced (`20261120-223531`); on the Browser a linked `?hub=` becomes the Market's entry |
 | Region select (`SearchSelect`, searchable) | Region mode. Options = baked Market Regions; first option "All regions" = `region=all` (`engine/market/locationMode.ts:ALL_REGIONS`) |
 | Refresh icon | Section aware: Browser re-reads item's order book bypassing 300s TTL; Appraisal re-prices pasted list; if catalogue failed, retries catalogue. Disabled with no item/while loading (`Market.tsx:641-656,831`) |
 | Hauling refresh | On Hauling tab the header holds Hauling's reload (`HaulingPanel` hands handler up; `Market.tsx:838`) |
@@ -127,7 +127,7 @@ Engine / data:
 
 URL state (ADR 0015, `engine/market/urlState.ts`): `type`, `hub`, `region` (id or `all`), `group`, `browser.q`, `browser.itemTab`, `browser.jumps`, `browser.sec`, `browser.minQty`, `browser.npcOnly`, `browser.station`. Precedence: valid region > valid hub > device Location Mode. Each filter has a device-local remembered default (`browserFilterSetting.ts`) behind the URL, "use game location" tracks character's ESI location. Item/location changes push history entries. `marketNearbyParams`: "where's the closest one" link = All regions + `browser.jumps` (URL-only, never stored). Deep links: `/market/browser?type=`.
 
-Browser decisions: `20260831-140406-market-browser-rebuild`, `20260831-140406-the-market-browsers-state-lives-in-the-url`, `20260923-104008-market-browser-all-regions-and-order-book-filters`, `20260923-174003-...hub-region-is-device-local`, `20260927-084218-...filter-bar-remembers-device-default`, `20260929-204125-...jump-range-works-in-every-location`, `20260924-002813-market-labels-name-one-thing-each-order-book`, `20261004-100214-...order-book-rework-scope-bar-stacked`.
+Browser decisions: `20260831-140406-market-browser-rebuild`, `20260831-140406-the-market-browsers-state-lives-in-the-url`, `20260923-104008-market-browser-all-regions-and-order-book-filters`, `20261120-223531-page-hubs-override-the-global-hub-per-page`, `20260927-084218-...filter-bar-remembers-device-default`, `20260929-204125-...jump-range-works-in-every-location`, `20260924-002813-market-labels-name-one-thing-each-order-book`, `20261004-100214-...order-book-rework-scope-bar-stacked`.
 
 ### Observed gaps (Browser)
 
@@ -280,7 +280,7 @@ Summary table
 | Price alerts | Quickbar row, header bell, item menu; `PriceAlertForm.tsx` | Target price above/below vs lowest sell at the Market hub, stored on Quickbar item |
 | Page paste | `src/app/GlobalPasteRouter.tsx` | Ctrl/Cmd+V off-field routes EFT fit to Fittings or item list to Appraisal |
 
-Decisions cited (docs/context/decisions/): `20260908-164742-appraisal-prices-at-a-trade-hub-and-shares`, `20260908-180023-an-appraised-row-is-an-item-link-menu`, `20260911-110045-appraisal-share-links-encode-base36-pairs-no-compression`, `20260914-180533-appraisal-reads-an-eft-fit-on-its-own`, `20260924-010954-appraisal-shows-net-of-fees-totals-at-100`, `20260924-124701-appraisal-undercut-lists-one-tick-under-the-hubs`, `20260924-131419-appraisal-undercut-becomes-a-bulk-sell-list-copy`, `20260906-215500-hauling-is-a-hub-price-gap-and-a`, `20260926-161750-hauling-opportunities-v1-scope`, `20260929-235337-hauling-opportunities-selling-into-buy-orders`, `20260930-004332-hauling-opportunities-any-hub-at-one-end`, `20261004-233720-hauling-lots-are-capped-at-a-share-of`, `20260910-091729-price-history-moving-average-window-fixed-7-days`, `20260914-124036-price-history-keeps-every-esi-history-field-and`, `20260914-132059-price-history-polish-a-series-token-and-no`, `20261010-180849-price-history-compares-up-to-four-regions-by`, `20261001-211035-page-level-paste-offers-fittings-or-appraisal`, `20261002-133425-page-level-paste-opens-fittings-or-the-appraisal`, `20260923-174003-market-browsers-current-hub-region-is-device-local`. ADR 0002 (Fuzzwork for hub prices), 0003 (ESI order books for Browser), 0015 (tab = path segment).
+Decisions cited (docs/context/decisions/): `20260908-164742-appraisal-prices-at-a-trade-hub-and-shares`, `20260908-180023-an-appraised-row-is-an-item-link-menu`, `20260911-110045-appraisal-share-links-encode-base36-pairs-no-compression`, `20260914-180533-appraisal-reads-an-eft-fit-on-its-own`, `20260924-010954-appraisal-shows-net-of-fees-totals-at-100`, `20260924-124701-appraisal-undercut-lists-one-tick-under-the-hubs`, `20260924-131419-appraisal-undercut-becomes-a-bulk-sell-list-copy`, `20260906-215500-hauling-is-a-hub-price-gap-and-a`, `20260926-161750-hauling-opportunities-v1-scope`, `20260929-235337-hauling-opportunities-selling-into-buy-orders`, `20260930-004332-hauling-opportunities-any-hub-at-one-end`, `20261004-233720-hauling-lots-are-capped-at-a-share-of`, `20260910-091729-price-history-moving-average-window-fixed-7-days`, `20260914-124036-price-history-keeps-every-esi-history-field-and`, `20260914-132059-price-history-polish-a-series-token-and-no`, `20261010-180849-price-history-compares-up-to-four-regions-by`, `20261001-211035-page-level-paste-offers-fittings-or-appraisal`, `20261002-133425-page-level-paste-opens-fittings-or-the-appraisal`, `20261120-223531-page-hubs-override-the-global-hub-per-page`. ADR 0002 (Fuzzwork for hub prices), 0003 (ESI order books for Browser), 0015 (tab = path segment).
 
 Scopes: `/market` is `UNGATED` (`src/app/routeScopes.ts:57`). Appraisal, Hauling, Compare, Variations, History need no ESI scope. Optional enrichment with an active Character: skills (`esi-skills`) for net-of-fees and refine, LP balances (`esi-characters.read_loyalty`, via `getCharacterLoyaltyPoints`) for LP column. No character = those features absent, not errored.
 
@@ -485,7 +485,7 @@ Issue #3521; scope decision `20261010-182330-stock-targets-v1-scope`. A tab entr
 | Market list (landing, 2+ markets) | `StockMarketsList.tsx`, `engine/stockTargets/markets.ts` | worst first (most Out, most Low, cost); Items, Out, Low, Ready to list, To buy or build, a need pill; row opens the market |
 | Counts | `stockTargetsData.ts`, `engine/stockTargets/onHand.ts` | Listed = every Character's own sell orders at the market; In hangar = their `detectOwnedStock` placements at the same location id; incomplete Characters named, counts then a floor |
 | Rows, status, summary | `engine/stockTargets/stockRows.ts` | status by Listed: Out, Low (`LOW_FILL_RATIO`), OK, Over; Shortfall split into from-hangar and to-source; cost = to-source × hub lowest sell |
-| Manager view | `StockMarketPage.tsx`, `StockManagerTable.tsx` | Target (edit in place), Listed, In hangar, bar (solid listed, hatched hangar), Short, Restock ("List N from hangar", "Buy or build N"), Cost, Status; status + "Ready to list" + market group chips |
+| Manager view | `StockMarketPage.tsx`, `StockManagerTable.tsx` | Target (edit in place), Listed, In hangar, bar (solid listed, hatched hangar), Short, Restock ("List N from hangar", "Buy or build N"), Cost, Status; status + "Ready to list" + market group chips. **Copy Multibuy** (`CopyStockMultibuy.tsx`, table toolbar) copies each to-source quantity for EVE's Multibuy: the ticked rows, or every row shown when none are ticked; rows with nothing to source are skipped, and it is disabled when none is left |
 | Builder view | `StockBuilderView.tsx`, `engine/stockTargets/builder.ts` | only what is left to source after the hangar, split by whether the active Character holds a blueprint; "Add N to a Build Group…" sizes runs to cover it |
 | Market menu (⋮) | `StockMarketPage.tsx` | New market, Add everything I sell here, Rename, Change market, Delete |
 | New / Change market | `MarketDialog.tsx` | picker: places with the pilot's sell orders first, then NPC stations (snapshot) and structures (ESI search, 3+ letters, search scope); new market can start from the items sold there, target = amount listed now |
@@ -507,6 +507,8 @@ Summary
 | --- | --- | --- |
 | LP Store page | `/market/lp-store[/:corporationId]` | a `MARKET_TABS` tab (`lp-store`) that keeps its own route `src/routes/LoyaltyStore.tsx`, which draws Market's tab bar |
 | Landing state | `/wallet/lp-store` | Two views under one search box and one `FilterBar` (`features/loyalty/LoyaltyStoreLanding.tsx`, logic `lpLanding.ts`, data `useLpStoreLanding.ts`; decisions `20261030-200155-lp-store-landing-*`). **Stores**: every LP Store ranked by market LP Value, with Your LP (≈ ISK), Best offer (re-picked under the offer filters), Offers, ISK/CONCORD LP (off by default), Nearest station. **Offers**: every offer of every store ranked by ISK/LP, with Store (nearest station; sorting by it puts the closest seller first), Turn-ins, Sells/day, Profit. Filters (all in the URL): hub and price basis (the app-wide settings), Faction, Distance, Sells at least (default 1 a day, badged), Category (root Market Group), Stores I hold LP with, I can afford, No turn-ins, Hide Faction Warfare. A summary row values the Character's LP. Offers from the R2 snapshot `lp-store-offers/snapshot.json` (daily `public-data-lp-store.yml`; `lpStoreSnapshot.ts`), every offer priced in one market fetch; LP Values via `loadMarketLpValues` fed the snapshot's offers. Nothing is priced while a store modal covers the landing |
+| With your LP | offers column, `features/loyalty/withLp.ts` | Profit of every redemption the LP covers, priced through live order books, for the 25 best affordable offers by ISK/LP; days to sell, buyer-shortfall and materials-short notes. Your LP is editable per character and store (`typedLp.ts`), visitors included |
+| Agent filters | landing `FilterBar` | Agent level, division and security; one agent must match all |
 | Offers list | left panel, `DataTable` | Ranked ISK/LP desc; virtualized; select row -> detail |
 | Offer detail | right panel (desktop) / bottom-sheet `Modal` (phone) | Profit breakdown, View in Market, Plan in Industry, materials table |
 | Filters | `FilterBar` | Hub, price basis, affordable-only (default on), blueprints-only, search; all but hub/basis in URL |
@@ -557,7 +559,7 @@ Summary
 ### Engine
 
 - `engine/loyalty/offerProfit.ts`: `profit = revenue - salesTax - brokerFee - iskCost - requiredItemsCost - buildCost`; `iskPerLp = profit/lpCost`; broker fee only on sell basis, once per redemption (100 ISK min per stack); sales tax both bases; fees from `engine/industry/fees.ts`. `affordableLp = playerLp >= lpCost`. Decision `20260914-213119-lp-offer-profit-nets-market-fees-one-redemption`.
-- `features/loyalty/offerRows.ts` `computeLoyaltyOfferRows`: blueprint offers via `buildVsBuy` (cost side only, 1 run), plain items at hub price; required items priced at sell side.
+- `features/loyalty/offerRows.ts` `computeLoyaltyOfferRows`: blueprint offers via `buildVsBuy` (cost side only, `offer.quantity` runs; revenue covers every run), plain items at hub price; required items priced at sell side.
 - `engine/loyalty/marketLpValue.ts`: market LP Value per corp = median of top-5 offers' ISK/LP with iskPerLp>0 and hub sell volume >= 5 x quantity per redemption (`MIN_DEPTH_REDEMPTIONS`); needs >=3 qualifying else null. `lpRate(own, market)`: own LP Value wins if >0, else market, else null (unpriced, never 0).
 - `features/loyalty/marketLpValue.ts`: prices store untrained skills/no standing (rate errs low), remembered 15 min per corp+hub. `lpRates.ts` `loadLpRates` feeds Blueprint Acquisition (`features/industry/blueprintPurchaseOffers.ts`) and implant purchase (`features/fittings/implantPurchase.ts`); other consumers unverified. Decision `20261002-222635-lp-value-defaults-to-each-stores-market-rate`.
 - `engine/market/lpAcquisition.ts`: Appraisal's LP alternative — redemptions needed for pasted qty, total LP/ISK, affordable flag; ISK not scaled by Price Percent (`features/market/appraisalLpAcquisition.ts`).
@@ -602,7 +604,7 @@ Summary
 ### How tabs mount (`src/routes/Contracts.tsx`)
 
 - `CONTRACTS_TABS`: `history` (default, skipped here), `search/items`, `search/courier`. Tab ids are full path suffixes (`pageTabs.ts` comment). `/contracts/search` alone redirects to My contracts.
-- Search is switched outside the history chain (`Contracts.tsx:601`): needs no character contracts or `contracts` scope; `/contracts` route is UNGATED (`routeScopes.ts:230`), History tab gates `getCharacterContracts` per tab with its own `GrantBanner` (decisions `20260912-200442-contracts-is-ungated-its-scope-is-gated-per`, `20260912-200030-contracts-opens-on-search-not-history`, superseded: landing tab is now My contracts).
+- Search is switched outside the history chain (`Contracts.tsx:601`): needs no character contracts or `contracts` scope; `/contracts` route is UNGATED (`routeScopes.ts:230`), History tab gates `getCharacterContracts` per tab with its own `GrantBanner` (decisions `20260912-200442-contracts-is-ungated-its-scope-is-gated-per`, `20261122-142548-contracts-opens-on-my-contracts-not-item-search`).
 - Selecting a search tab writes the mode pref (`Contracts.tsx:367`).
 
 ### Data source
@@ -652,7 +654,8 @@ Summary
 | Appraisal share snapshot | Firestore `share` doc, 7-day TTL (`shareStore.ts:23`) | Yes (written on Share) |
 | Public contract/courier snapshots | Firestore (Cloud Function written), Dexie-cached | Read only |
 | Daily open buy/sell prices (`open-prices/shards/<n>.json`) | Cloudflare R2 (Actions job written) | Read only |
-| Hub, Location Mode, Price Percent, column pickers, Hauling cargo/budget/filters, price-history range, LP price basis, contract mode, courier filter | device-local (localStorage/Dexie settings) | No |
+| Page hubs (`sync.pageHubs`) | synced setting | Yes |
+| Location Mode, Price Percent, column pickers, Hauling cargo/budget/filters, price-history range, LP price basis, contract mode, courier filter | device-local (localStorage/Dexie settings) | No |
 | Browser filters/tabs, Orders/History filters, Hauling lane, LP filters, contract filters | URL params (ADR 0015) | No |
 | Compare Set, Appraisal paste, LP "own materials" chip | memory only | No |
 | Open-orders problem samples | Dexie, rolling 7 d | No |
@@ -703,3 +706,89 @@ Scope matrix: Browser, Variations, Compare, Price History, Appraisal, Hauling = 
 - Browser: "item X within N jumps" is the top job (owner, 2026-10-11), but Jump Range is set inside the Filter funnel (`BrowserFilterBar`); a range control on the scope bar would make it one step.
 - Notifications: add expiring/under-floor events from the feasibility note.
 - Surface `fillTime.ts` in History.
+
+## What viewers ask
+
+### How do I find an item near me?
+
+Go to Market, pick the item and set a jump range from your system. It searches across region borders and sorts what is close, with the number of jumps for each order.
+
+- Why: Not everyone lives next to Jita. Jumps matter as much as price when you have to fly there.
+- Page: `/market/browser`
+- Login: not needed
+- Also asked as: market, find item, buy near me, jump range, cheapest, where to buy
+- Answer id: `market-search`
+
+### Can I see price history?
+
+Yes. Open an item in Market and choose **Price history**. You can change the time range and compare regions.
+
+- Page: `/market/browser`
+- Login: not needed
+- Also asked as: price history, price chart, graph, trend
+- Answer id: `market-history`
+
+### How do I set a price alert?
+
+Open the item in Market and press **Set price alert**, then type your target price. You are alerted when it crosses that price while the app is open.
+
+- Page: `/market/browser`
+- Login: needed
+- Also asked as: price alert, target price, watch price
+- Answer id: `price-alert`
+
+### How do I check my market orders?
+
+Go to Market, then **Orders**. Your orders are sorted by what is wrong with them: below cost, undercut, outbid or about to expire. It also gives you a new price to copy.
+
+- Why: Healthy orders are folded away, so you only see the ones that need you.
+- Page: `/market/orders`
+- Login: needed
+- Also asked as: my orders, undercut, relist, market orders, outbid
+- Answer id: `orders`
+
+### How do I price my loot?
+
+Go to Market, then **Appraisal**, and paste your items, a cargo scan or a contract. It shows the value at your trade hub, and **Sell plan** sorts the pile into sell now, list, or reprocess.
+
+- Page: `/market/appraisal`
+- Login: not needed
+- Also asked as: appraisal, price my loot, worth, cargo scan, sell loot, evepraisal
+- Answer id: `appraisal`
+
+### How do I find things to haul?
+
+Go to Market, then **Hauling**. Pick your start, destination, cargo space and budget, and it lists profitable goods and fills the trip for you.
+
+- Why: Profit uses the price it expects you to really get, not the cheapest listing, because bait listings can make a bad trip look great.
+- Page: `/market/hauling`
+- Login: not needed
+- Also asked as: hauling, trade run, arbitrage, station to station, trading
+- Answer id: `hauling`
+
+### What is a bait listing?
+
+A sell order priced far above the usual, hoping someone misclicks. Market flags sells at ten times the typical price or more, and you can hide them.
+
+- Page: `/market/browser`
+- Login: not needed
+- Also asked as: bait, scam, overpriced, fake price
+- Answer id: `market-bait`
+
+### Can I keep a station stocked?
+
+Yes. Market, then **Stock**, lets you list the items a market should hold and shows what is running low. **Copy Multibuy** above the table copies what you still need, ready to paste into Multibuy in EVE.
+
+- Page: `/market/stock`
+- Login: needed
+- Also asked as: stock, restock, seed market, stock list
+- Answer id: `stock-lists`
+
+### Where is my trade history?
+
+Market, then **History**. It lists what you bought and sold, with the real margin where your own purchases are known.
+
+- Page: `/market/history`
+- Login: needed
+- Also asked as: trade history, transactions, margin, profit
+- Answer id: `trade-history`

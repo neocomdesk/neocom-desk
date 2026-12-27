@@ -2,10 +2,6 @@
 
 _Recorded 2026-10-03 · issue #2472._
 
-_Amended by `20261006-143832`: the Route Preference now saves the pilot's default, so the "this route only" group and its link-only bullet no longer hold._
-
-_Amended by `20261205-230142`: the Route Preference control left the Route rules panel; the preference cards are the page's only one._
-
 - **Route Safety's Route rules panel edits the pilot's synced Travel Settings,
   not a page-local copy.** A pilot planning a trip wants to change what it
   avoids without leaving for Settings → Travel and back. A copy of the rules
@@ -15,12 +11,8 @@ _Amended by `20261205-230142`: the Route Preference control left the Route rules
   through the same controls (`features/route/TravelRuleFields.tsx`), shared
   with Settings → Travel so the two cannot drift apart.
 
-- **Two labelled groups say what each control reaches.** "This route only ·
-  kept in the link" holds the Route Preference, which on this page writes the
-  URL's `pref` and never the saved default. "Your travel settings · used
-  everywhere the app counts jumps" holds the security penalty, the EDENCOM,
-  Triglavian and pod-kill rules, and the Avoided Systems. A pilot who changes
-  the second group from a route page must be told it changes every page.
+- **Every rule in the panel is the pilot's own.** The Route Preference is set by the preference cards, which save the pilot's default too (`20261006-143832`, `20261205-230142`). The panel holds the security penalty, the EDENCOM,
+  Triglavian and pod-kill rules, and the Avoided Systems. A pilot who changes them from a route page must be told it changes every page.
 
 - **The security penalty follows the page's own Route Preference.** Under a
   link's Prefer shorter it is disabled, with the same note Settings shows,

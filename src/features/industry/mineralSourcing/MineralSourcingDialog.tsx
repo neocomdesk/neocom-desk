@@ -23,6 +23,7 @@ import { TradeHubSelect } from '@/features/loyalty/TradeHubSelect';
 import { RefiningSetupChips } from '@/features/refining/RefiningSetupChips';
 import { getTradeHub, TRADE_HUBS, type TradeHub } from '@/market/hubs';
 import { writeToClipboard } from '@/lib/clipboard';
+import { formatCount } from '@/lib/formatCount';
 import { formatIsk } from '@/lib/isk';
 import type { GroupStockClaims } from '@/engine/industry/groupStockClaims';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
@@ -44,7 +45,7 @@ type BuyAs = 'ore' | 'minerals';
 
 function Step({ title, controls, children }: StepProps) {
   return (
-    <section className="space-y-2 border-t border-line pt-3">
+    <section className="space-y-2 border-t border-line py-3">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h3 className="font-semibold">{title}</h3>
         <div className="flex flex-wrap items-center gap-2 has-[>.grid]:w-full">{controls}</div>
@@ -159,14 +160,31 @@ export function MineralSourcingDialog({
   const option = summary?.[buyAs];
   const buyList = option?.lines ?? [];
   const short = Object.keys(sourcing?.remaining ?? {}).length > 0;
-  const uncovered = sourcing?.route.uncovered ?? [];
+  const { direct } = model;
+  const uncovered = (sourcing?.route.uncovered ?? []).filter((id) => !direct?.typeIds.includes(id));
+  const needed = new Set(sourcing?.coverage.map((c) => c.typeId));
+  const amounts = (
+    of: Readonly<Record<number, number>> | undefined,
+    keep: (id: number) => boolean
+  ) =>
+    Object.entries(of ?? {})
+      .filter(([id]) => keep(Number(id)))
+      .map(([id, quantity]) => `${name(Number(id))} ${formatCount(quantity)}`)
+      .join(', ');
+  const alsoLeft = amounts(sourcing?.route.leftovers, (id) => !needed.has(id));
+  const shortSide = direct?.reason === 'short' ? direct.typeIds : [];
+  const betterDirect = amounts(
+    sourcing?.route.topUp,
+    (id) => !uncovered.includes(id) && !shortSide.includes(id)
+  );
+  const saving = pricing || oreShort ? null : (summary?.saving ?? null);
   const reprocessList =
     sourcing?.owned.map((u) => ({ typeId: u.typeId, units: u.unitsUsed })) ?? [];
   const copyBuy = buyList.length > 0 && !(buyAs === 'ore' && (oreShort || purchases.length === 0));
 
   const { haveChanges } = model;
 
-  const shownSaving = buyAs === 'ore' && !oreShort && !pricing ? (summary?.saving ?? null) : null;
+  const shownSaving = buyAs === 'ore' ? saving : null;
 
   async function copy(which: 'buy' | 'reprocess', list: { typeId: number; units: number }[]) {
     try {
@@ -429,6 +447,38 @@ export function MineralSourcingDialog({
                     {t('industry.minerals.uncovered', {
                       minerals: uncovered.map(name).join(', '),
                     })}
+                  </p>
+                )}
+                {buyAs === 'ore' && purchases.length > 0 && !pricing && (
+                  <>
+                    {shortSide.length > 0 && (
+                      <p className="text-text-dim">
+                        {t('industry.minerals.sideShort', {
+                          hub: hub.systemName,
+                          names: shortSide.map(name).join(', '),
+                        })}
+                      </p>
+                    )}
+                    {betterDirect && (
+                      <p className="text-text-dim">
+                        {t(
+                          ordering === 'cost'
+                            ? 'industry.minerals.sideCheaper'
+                            : 'industry.minerals.sideLighter',
+                          { items: betterDirect }
+                        )}
+                      </p>
+                    )}
+                    {alsoLeft && (
+                      <p className="text-text-dim">
+                        {t('industry.minerals.alsoLeft', { items: alsoLeft })}
+                      </p>
+                    )}
+                  </>
+                )}
+                {buyAs === 'minerals' && saving !== null && saving < 0 && (
+                  <p className="text-text-dim">
+                    {t('industry.minerals.directCheaper', { amount: formatIsk(-saving) })}
                   </p>
                 )}
               </Step>

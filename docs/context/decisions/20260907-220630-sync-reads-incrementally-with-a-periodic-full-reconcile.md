@@ -31,18 +31,7 @@ _Recorded 2026-09-07 · issue #581._
   tombstone is below every live cursor by definition, so an incremental window
   never sees one. The 30-day full reconcile is what keeps the purge running;
   this rules out a separate purge schedule.
-- **The Notification Feed doc carries a plain `updatedAt` as a transport
-  field.** `mergeFeed` keys on `firedAt`/`dismissedAt` and continues to — but a
-  dismissal does not move `firedAt`, so a `firedAt` cursor would silently drop
-  dismissals. The transport stamp is `max(firedAt, dismissedAt)`, derived
-  rather than wall-clocked so the value a device compares locally is the value
-  it wrote remotely. It is never a merge input: a later sighting must still not
-  re-date a row.
-- **The synced `settings` collection stays a full read.** Its tombstones never
-  expire and `mergeSettings`' absence semantics differ from `mergeRecords`', and
-  the synced-key allow-list already bounds its document count — it is the
-  cheapest of the 12 scans. This rules out cursoring all 12 collections
-  uniformly for now.
+
 - **A missing composite index degrades to the old full read rather than
   failing the pass.** `firestore.indexes.json` is deployed by hand, so a client
   can ship ahead of its indexes; Firestore answers such a query with

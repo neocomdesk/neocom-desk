@@ -32,7 +32,7 @@ export function parseLpOffers(body: unknown): LpSnapshotOffer[] {
   if (!Array.isArray(body)) return [];
   const offers: LpSnapshotOffer[] = [];
   for (const raw of body as unknown[]) {
-    if (!isPlainRecord(raw)) continue;
+    if (!isPlainRecord(raw) || (num(raw.ak_cost) ?? 0) > 0) continue;
     const offerId = num(raw.offer_id);
     const typeId = num(raw.type_id);
     const quantity = num(raw.quantity);

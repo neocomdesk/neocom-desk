@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { haulingCost, unitHauling } from '@/engine/industry/hauling';
+import { boughtLeaves } from '@/engine/industry/materialResolution';
 import { makeOrBuy, type MakeOrBuy, type MakeOrBuyContext } from '@/engine/industry/makeOrBuy';
 import { totalVolume } from '@/engine/industry/materialVolume';
 import type { HubPrices, MaterialSourcingMap } from '@/engine/industry/types';
@@ -75,9 +77,12 @@ export function usePlanMaterials({
     [result]
   );
 
+  const hauling = makeOrBuyContext?.hauling;
   const subBuildTotal = useMemo(
-    () => builtTopLevel.reduce((sum, material) => sum + material.lineCost, 0),
-    [builtTopLevel]
+    () =>
+      builtTopLevel.reduce((sum, material) => sum + material.lineCost, 0) +
+      (hauling ? haulingCost(hauling, boughtLeaves(builtTopLevel)).total : 0),
+    [builtTopLevel, hauling]
   );
 
   const buyInsteadTotal = useMemo(() => {
@@ -88,10 +93,10 @@ export function usePlanMaterials({
     for (const material of builtTopLevel) {
       const { unitPrice } = buyPricedLine(material, materialSourcing, materialPrices);
       if (unitPrice === null) return null;
-      total += material.remainingQuantity * unitPrice;
+      total += material.remainingQuantity * (unitPrice + unitHauling(hauling, material.typeID));
     }
     return total;
-  }, [builtTopLevel, materialSourcing, materialPrices]);
+  }, [builtTopLevel, materialSourcing, materialPrices, hauling]);
 
   return {
     visibleMaterials,

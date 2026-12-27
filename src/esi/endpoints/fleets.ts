@@ -15,6 +15,7 @@ export interface FleetMember {
   character_id: number;
   ship_type_id: number;
   solar_system_id: number;
+  station_id?: number;
   join_time: string;
   role: CharacterFleet['role'];
   takes_fleet_warp: boolean;

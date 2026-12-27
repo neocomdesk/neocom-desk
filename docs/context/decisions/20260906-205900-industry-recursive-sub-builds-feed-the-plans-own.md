@@ -53,17 +53,6 @@ _Recorded 2026-09-06._
   call so the first branch reached claims what's available and a later branch
   sees the true remainder — never the same physical stock credited twice.
 
-- **The materials table shows one flattened, depth-tagged list
-  (`MaterialTableRow.depth`) instead of a boolean `isSubInput`.** A built
-  row's own Price/Line total cells now show its real rolled-up cost, not a
-  placeholder — "Built" plus a per-unit number, and the line total the
-  build's remaining quantity actually costs — because that number now exists
-  and feeds the plan's own totals; before, it was blank because there was
-  nothing behind it worth showing. The build-here control (hammer/cart) is
-  offered at any depth on any row a recipe can produce, not only the plan's
-  own materials — a recipe input a build introduced is exactly as buildable
-  as anything else, which is what lets a player keep drilling down.
-
 - **The shopping list and CSV export flatten the whole tree to its leaves,
   merged by type**, generalizing the old one-level `mergeSubBuildMaterials`.
   A material with a `subBuild` never appears in either export itself; its
@@ -77,13 +66,3 @@ _Recorded 2026-09-06._
   once a build can go arbitrarily deep, a fixed hop count would show "No
   price" on a real, priceable row for no reason but an unfetched price —
   indistinguishable from a genuine unpriced material.
-
-- **The "buying it ready-made instead" footnote compares against a real,
-  per-item baseline, or says nothing.** The prior wording used the plan's own
-  (pre-recursion) `materialCost` as "what buying instead would cost" — for a
-  material with no hub listing, that quietly priced it as free, understating
-  the comparison by the exact amount the whole feature exists to price
-  correctly. The footnote now runs a second, `buildHere: []` pass of the same
-  plan purely for this comparison (never for the plan's own totals) and shows
-  the comparison sentence only when every built top-level material has a real
-  price in that baseline.

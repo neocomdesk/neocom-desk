@@ -46,8 +46,12 @@ import { callableErrorReason } from '@/lib/callableError';
 import { cx } from '@/lib/cx';
 import { formatCount } from '@/lib/formatCount';
 import { useIsBelowDesktop } from '@/lib/useIsBelowDesktop';
+import { useEndpointsGranted } from '@/app/useGrantedScopes';
+import type { EsiEndpointId } from '@/esi/registry';
 import { PayeeNameField } from '@/features/miningTax/PayeeNameField';
 import { VettingEntity } from './VettingEntity';
+import { WatchContactsDialog } from './WatchContactsDialog';
+import type { WatchContactsAdded } from './watchContacts';
 import type { VettingSettingsPatch } from './vettingBackend';
 import {
   addQuestion,
@@ -67,6 +71,8 @@ import {
 import { settingsSectionPath } from './vettingTabs';
 import { VETTING_MINIMUM_IDS, vettingErrorKey } from './vettingView';
 
+const CORPORATION_CONTACTS: readonly EsiEndpointId[] = ['getCorporationContacts'];
+const ALLIANCE_CONTACTS: readonly EsiEndpointId[] = ['getAllianceContacts'];
 const KINDS: readonly VettingKind[] = ['application', 'promotion'];
 const SIGN_OFF_CHOICES = ['1', '2', '3'] as const;
 const WORDINGS: readonly VettingRejection['wording'][] = ['rejected', 'notNow'];
@@ -85,7 +91,7 @@ interface VettingSettingsViewProps {
   settings: VettingSettings;
   section: VettingSettingsSection;
   invites: number;
-  onSave: (patch: VettingSettingsPatch) => Promise<void>;
+  onSave: (patch: VettingSettingsPatch) => Promise<VettingSettings>;
   onManageInvites: () => void;
 }
 
@@ -105,7 +111,10 @@ export function VettingSettingsView({
   const [name, setName] = useState('');
   const [draft, setDraft] = useState<VettingSettingsForm | null>(null);
   const [saveFailed, setSaveFailed] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; tone: 'success' | 'danger' } | null>(null);
+  const [pickingContacts, setPickingContacts] = useState(false);
+  const corporationContacts = useEndpointsGranted(CORPORATION_CONTACTS) === true;
+  const allianceContacts = useEndpointsGranted(ALLIANCE_CONTACTS) === true;
   const nextKey = useRef(0);
   const focusAfterCommit = useFocusAfterCommit();
   const controls = useRef(new Map<string, HTMLButtonElement>());
@@ -149,7 +158,7 @@ export function VettingSettingsView({
     try {
       await onSave(formToPatch(form, settings));
       setDraft(null);
-      setToast(t('vetting.settings.saved'));
+      setToast({ message: t('vetting.settings.saved'), tone: 'success' });
     } catch (err) {
       setSaveFailed(t(vettingErrorKey(callableErrorReason(err))));
     } finally {
@@ -210,6 +219,19 @@ export function VettingSettingsView({
     const wanted = name.trim();
     if (wanted === '' || full) return;
     if (await save('add', { addWatchNames: [wanted] })) setName('');
+  };
+
+  const contactsAdded = ({ added, notFit, refused }: WatchContactsAdded) => {
+    const said = (key: string, n: number) =>
+      n > 0 ? [t(`vetting.settings.watchlist.contacts.${key}`, { n })] : [];
+    setToast({
+      message: [
+        ...said('added', added),
+        ...said('notFit', notFit),
+        ...said('refused', refused),
+      ].join(' '),
+      tone: refused > 0 ? 'danger' : 'success',
+    });
   };
 
   const minimumField = (id: VettingMinimumId) => {
@@ -583,8 +605,18 @@ export function VettingSettingsView({
             >
               {t('vetting.settings.watchlist.add')}
             </Button>
+            {(corporationContacts || allianceContacts) && (
+              <Button
+                className="max-sm:w-full"
+                aria-disabled={full || undefined}
+                aria-describedby={full ? `${uid}-watch-full` : undefined}
+                onClick={full ? undefined : () => setPickingContacts(true)}
+              >
+                {t('vetting.settings.watchlist.contacts.open')}
+              </Button>
+            )}
             {full && (
-              <p className="w-full text-xs text-text-dim">
+              <p id={`${uid}-watch-full`} className="w-full text-xs text-text-dim">
                 {t('vetting.settings.watchlist.full', { count: VETTING_WATCHLIST_MAX })}
               </p>
             )}
@@ -642,7 +674,16 @@ export function VettingSettingsView({
           </UnsavedChangesBar>
         )}
       </div>
-      {toast && <Toast message={toast} tone="success" onClose={() => setToast(null)} />}
+      {pickingContacts && (
+        <WatchContactsDialog
+          characterId={characterId}
+          watchlist={settings.watchlist}
+          onSave={onSave}
+          onAdded={contactsAdded}
+          onClose={() => setPickingContacts(false)}
+        />
+      )}
+      {toast && <Toast {...toast} onClose={() => setToast(null)} />}
     </div>
   );
 }

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { OreStack } from './oreDecision';
 import type { BuyableOre } from './oreBuyPlan';
+import { isIce } from './reprocessingPlan';
 import {
   oreHaveChanges,
+  sideToBuyDirect,
   sourceMinerals,
   splitHaveForOre,
   summarizeSourcing,
@@ -161,6 +163,78 @@ describe('summarizeSourcing', () => {
     expect(r.minerals.spend).toBeNull();
     expect(r.ore.spend).toBeNull();
     expect(r.saving).toBeNull();
+  });
+});
+
+describe('a build that needs minerals and ice products', () => {
+  const HELIUM = 16274;
+  const STRONTIUM = 16275;
+  const ice: BuyableOre = {
+    typeId: 3,
+    portionSize: 1,
+    materials: [
+      { typeId: HELIUM, quantity: 400 },
+      { typeId: STRONTIUM, quantity: 2 },
+    ],
+    efficiency: 0.5,
+    unitPrice: 1000,
+    unitVolume: 100,
+  };
+  const mixed = { [TRIT]: 1000, [HELIUM]: 1000 };
+  const plan = (ores: BuyableOre[], wanted: Record<number, number> = mixed) =>
+    sourceMinerals({ needs: wanted, owned: [], ores, ordering: 'cost' });
+  const prices = (helium: number, trit = 6) => ({
+    mineralCost: { [TRIT]: trit, [HELIUM]: helium },
+    mineralSellNow: {},
+    mineralVolume: {},
+    oreCost: (p: { cost: number }) => p.cost,
+    reprocessingTaxRate: 0,
+    ordering: 'cost' as const,
+    isShort: () => false,
+    sourcing: plan([scordite, ice]),
+  });
+
+  it('puts compressed ice and its leftovers in the basket', () => {
+    const { route } = plan([scordite, ice], { [HELIUM]: 900 });
+    expect(route.purchases).toMatchObject([{ typeId: 3, units: 5, cost: 5000 }]);
+    expect(route.leftovers).toEqual({ [HELIUM]: 100, [STRONTIUM]: 5 });
+  });
+
+  it('buys the same ore for the minerals as without ice', () => {
+    const ore = (s: ReturnType<typeof plan>) => s.route.purchases.filter((p) => p.typeId === 2);
+    expect(ore(plan([scordite, ice]))).toEqual(ore(plan([scordite], { [TRIT]: 1000 })));
+  });
+
+  it('keeps both compressed while both save', () => {
+    expect(sideToBuyDirect(prices(10))).toBeNull();
+  });
+
+  it('buys only the ice products direct when only the ice costs more', () => {
+    expect(sideToBuyDirect(prices(1))).toEqual({
+      ice: true,
+      reason: 'cheaper',
+      typeIds: [HELIUM],
+    });
+    const { route } = plan([scordite, ice].filter((o) => !isIce(o)));
+    expect(route.purchases.map((p) => p.typeId)).toEqual([2]);
+    expect(route.uncovered).toEqual([HELIUM]);
+  });
+
+  it('ignores the cost when hauling the lightest', () => {
+    expect(sideToBuyDirect({ ...prices(1), ordering: 'volume' })).toBeNull();
+  });
+
+  it('buys the side direct that the hub lists too little of', () => {
+    expect(sideToBuyDirect({ ...prices(10), isShort: (id) => id === 2 })).toEqual({
+      ice: false,
+      reason: 'short',
+      typeIds: [TRIT],
+    });
+  });
+
+  it('leaves the choice to the whole basket when both sides lose or only one is bought', () => {
+    expect(sideToBuyDirect(prices(1, 1))).toBeNull();
+    expect(sideToBuyDirect({ ...prices(1), sourcing: plan([ice], { [HELIUM]: 1000 }) })).toBeNull();
   });
 });
 

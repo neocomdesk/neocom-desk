@@ -28,16 +28,6 @@ _Recorded 2026-09-05 · issue #460._
   sourced from different dogma attributes on different rig type lines, so
   merging them into one parameterized table would not have saved anything real.
 
-- **No skill-bonus carve-out for reactions.** `timeModifier` keeps applying
-  Industry/Advanced Industry skill terms unconditionally, including under a
-  reaction facility context. The triage comment's sourcing covered facility and
-  rig bonuses only; inventing a claim that those two skills don't apply to
-  reactions, with no dogma/wiki citation to back it, would have been exactly
-  the kind of unsourced constant this engine's citation convention exists to
-  prevent. If that assumption is wrong, it is wrong in one visible line a
-  future pass can correct with a citation, not buried in a silent activity
-  branch. Tracked for follow-up sourcing as issue #513.
-
 - **Facility and location pickers filter by activity, and a new plan's default
   facility no longer carries across activities.** `FACILITY_PRESETS` entries,
   `buildLocationOptions`, and `searchBuildLocations` all gained an
@@ -62,7 +52,7 @@ _Recorded 2026-09-05 · issue #460._
 
 - **A reaction sub-input's quote is deliberately not the parent plan's own
   facility.** `reactionUnitCost` prices it against a fixed, unfitted Athanor at
-  the parent's own security band, never the ambient `ctx.facility`/`rig`. The
+  the parent's own security band, unless a Reaction Location is set (`20260910-082559`). The
   existing manufacturing-in-manufacturing sub-build quote reuses the parent's
   facility because a real engineering complex can run either job; that
   assumption breaks for a reaction reached from a _manufacturing_ plan, since
@@ -70,19 +60,3 @@ _Recorded 2026-09-05 · issue #460._
   saving rather than misapplying a rig bonus the structure literally cannot
   fit — the conservative side of a guess this codebase has no way to make
   precisely.
-
-- **Answers the maintainer's open question: advisory-only, not actionable.** A
-  reaction-producible sub-input gets the marker and the tooltip's savings
-  estimate, but never the "build here" toggle — `canBuildHere` still checks
-  `method === 'manufacturing'` only. This matches how a planetary sub-input
-  already behaves (marker, no expansion) rather than how a manufacturing one
-  does (marker plus an inline sub-build), because expanding a reaction inline
-  would need a whole second facility/rig/security context nested inside the
-  parent plan, which is the kind of new engine surface this ticket's "no
-  recursive BOM rollup" boundary was written to keep out.
-
-- **Superseded from
-  `20260904-235527-industry-one-level-sub-builds.md`.** That file's "known
-  limits" bullet said `blueprints.json` has no producer for Reinforced Carbon
-  Fiber or Pressurized Oxidizers. It does now — both are reaction-formula
-  products, covered by the two bullets above.

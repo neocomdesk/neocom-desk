@@ -22,7 +22,7 @@ import {
 } from '@/features/travel/starMap/eventData';
 import { loadTheraConnections } from '@/lib/eveScout';
 import { TRADE_HUBS } from '@/market/hubs';
-import { loadAgents } from '@/sde/agents';
+import { AGENT_DIVISIONS, loadAgents, type AgentDivision } from '@/sde/agents';
 import { loadNpcStations, loadStationServices } from '@/sde/loadMarketSde';
 import type { StationServiceKey } from '@/sde/marketTypes';
 import { loadNpcCorporations } from '@/sde/npcCorporations';
@@ -45,9 +45,6 @@ const KIND_AVAILABLE: Partial<Record<NearestKind, () => boolean>> = {
 
 export const nearestKinds = (): NearestKind[] =>
   ALL_NEAREST_KINDS.filter((kind) => KIND_AVAILABLE[kind]?.() ?? true);
-
-export const AGENT_DIVISIONS = { security: 24, distribution: 22, mining: 23 } as const;
-export type AgentDivision = keyof typeof AGENT_DIVISIONS;
 
 export interface NearestQuery {
   kind: NearestKind;

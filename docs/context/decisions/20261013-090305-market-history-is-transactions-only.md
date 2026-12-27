@@ -5,7 +5,7 @@ _Recorded 2026-10-13 · issue #3692._
 - **Market's History tab shows wallet transactions only; the Ended orders view
   is gone.** This **supersedes** the "two views stay distinct tables" and
   "picked from a select in the table's own header" points of
-  `20260904-201711-transactions-folds-under-history.md`, and the
+  the earlier Transactions-under-History layout, and the
   `history/transactions` tab-id point of
   `20260922-231750-markets-history-transactions-subtab-is-a-tab-id.md`. Those
   decided how to show both views, never whether both earn a place. A filled

@@ -1,4 +1,4 @@
-# Scope decisions — The phone tab bar is the pilot's four, and the More sheet is whatever is left
+# Scope decisions — The phone tab bar is the pilot's four
 
 _Recorded 2026-09-13._
 
@@ -18,11 +18,7 @@ _Recorded 2026-09-13._
   picked.** One order to learn, not two — the same rule the sheet already
   followed. Rules out a reorder UI for now; ordering stays an additive change
   if it is ever asked for.
-- **The More sheet is derived as the complement, never hand-kept.** Anything
-  the pilot pushes out of the bar appears in the sheet by construction
-  (`mobileSheetPaths`). Two hand-maintained lists would eventually leave a path
-  in both places, or in neither — and on a phone, in neither means the route is
-  unreachable.
+
 - **Corp, Settings and the active Character sit outside the rotation.** Corp UI
   hides rather than locks, so a chosen `/corp` would leave a hole in the bar for
   every Character without access; Settings has no other route on a phone; the
@@ -39,8 +35,7 @@ _Recorded 2026-09-13._
   rather than evicting a choice the pilot never named.
 - **A locked destination is marked wherever it is shown, bar included.** The
   first cut kept the amber dot out of the tab bar on space grounds, which was
-  wrong once the bar became the pilot's own choice: the sheet lists only what
-  the bar does _not_ hold, so promoting a gated route into the bar hid its
+  wrong once the bar became the pilot's own choice: at the time the sheet listed only what the bar did not hold (now every page, `20261018-013019`), so promoting a gated route into the bar hid its
   marker on the phone entirely. One `NavItem` now renders the rail, the sheet
   and the tab, so the marker, the unread badge and the accessible name cannot
   say different things in the three places a destination appears.

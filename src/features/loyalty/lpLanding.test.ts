@@ -24,6 +24,7 @@ function store(
     yourLp: null,
     lpValue: 1000,
     offerCount: 0,
+    agents: [],
     ...over,
   };
 }
@@ -150,6 +151,36 @@ describe('lpLandingStores', () => {
     expect(listed({ ...ANY, faction: 'none' })).toEqual([2]);
     expect(listed({ ...ANY, faction: 500001 })).toEqual([1, 3]);
     expect(listed(ANY, 'corp 2')).toEqual([2]);
+  });
+});
+
+describe('agent filters', () => {
+  const agents = (level: number, divisionId: number, band: 'highsec' | 'lowsec') => ({
+    level,
+    divisionId,
+    band,
+  });
+  const split = store({
+    corporationId: 1,
+    agents: [agents(4, 24, 'lowsec'), agents(1, 22, 'highsec')],
+  });
+  const whole = store({ corporationId: 2, agents: [agents(4, 24, 'highsec')] });
+
+  it('asks one agent to satisfy level, division and security together', () => {
+    const filters: LpLandingFilters = {
+      ...ANY,
+      agentLevel: 4,
+      agentDivision: 'security',
+      agentSecurity: 'highsec',
+    };
+    const shown = lpLandingStores([split, whole], new Map(), filters, '');
+    expect(shown.map((s) => s.corporationId)).toEqual([2]);
+  });
+
+  it('hides a store with no agents only when an agent filter is set', () => {
+    const none = store({ corporationId: 3 });
+    expect(lpLandingStores([none], new Map(), ANY, '')).toHaveLength(1);
+    expect(lpLandingStores([none], new Map(), { ...ANY, agentLevel: 1 }, '')).toEqual([]);
   });
 });
 

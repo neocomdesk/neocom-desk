@@ -30,9 +30,7 @@ _Recorded 2026-11-26._
   optional `onlyIfUnlinked`; with it, a pop that already has a live link answers
   `failed-precondition` "already linked" and is left as it was. The prompt always sends it, so a
   pilot whose cached pop list is stale cannot replace a link another pilot just made. On that
-  refusal the pops are re-read from the server (past the cache) and the prompt goes away. A
-  start link, an officer's `linkSurvey` and the Calendar's "Start a new Survey" are unchanged:
-  they still replace, newest wins.
+  refusal the pops are re-read from the server (past the cache) and the prompt goes away. An officer's `linkSurvey` still replaces, newest wins; a start link asks first (`20261212-142323`).
 - **The guard is a transaction on the Extraction.** With `onlyIfUnlinked`, the action reads
   `popSurveyId` (else the officer's `surveyId`) and writes in one transaction, so two pilots
   linking at once cannot both pass, and an officer's link that the pop hides (no ore make-up

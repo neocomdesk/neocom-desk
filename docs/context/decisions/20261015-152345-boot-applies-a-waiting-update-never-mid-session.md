@@ -4,9 +4,7 @@ _Recorded 2026-10-15._
 
 - **A waiting service-worker build is applied only on a cold start or a browser reload, behind the boot screen.** Never on a route change, and a running tab never reloads for an update. There is no "update ready" indicator. The old behaviour reloaded on the next route change, which dropped the pilot onto a hard loading page in the middle of a task.
 
-- **Boot holds the loading screen on the update check, capped at about 3.5 s** (`BOOT_UPDATE_CHECK_CAP_MS` in `src/app/bootUpdate.ts`). If a build is found, it downloads and swaps behind the boot screen. If the cap passes first, the current build renders and the update stays waiting for the next load. Offline skips the check.
-
-- **`/callback` never waits or reloads.** The OAuth code is single-use, so a reload would replay a spent code. The check still runs there, so the update is picked up on the next load.
+- **`/callback` never waits or reloads.** The OAuth code is single-use, so a reload would replay a spent code. The update check still runs in the background there (`20261016-125007`), so the update is picked up on the next load.
 
 - **A browser reload is the same path.** It loads the old precached bundle, which sees the waiting update at boot and swaps behind the boot screen. The old `beforeunload` skip-waiting is gone: it was racy and best effort.
 

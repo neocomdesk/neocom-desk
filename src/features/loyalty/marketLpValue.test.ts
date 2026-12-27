@@ -231,6 +231,22 @@ describe('loadMarketLpValue', () => {
     expect(await loadMarketLpValue(30, JITA)).toBeNull();
   });
 
+  it('asks a multi-run blueprint offer for the depth of every run', async () => {
+    vi.mocked(loadLoyaltyStoreOffers).mockResolvedValue({
+      data: [itemOffer(1, 900, 100, 5), itemOffer(2, 41, 100), itemOffer(3, 42, 100)],
+      fetchedAt: new Date(),
+      fromCache: true,
+    } as never);
+    vi.mocked(loadMarketSnapshots).mockImplementation((requests) =>
+      requests.map(() =>
+        Promise.resolve(
+          snapshot({ 901: 5_000, 34: 1, 41: 120_000, 42: 110_000 }, { 901: 700, 41: 50, 42: 50 })
+        )
+      )
+    );
+    expect(await loadMarketLpValue(31, JITA)).toBeNull();
+  });
+
   it('tries again after a failed load instead of remembering the failure', async () => {
     vi.mocked(loadLoyaltyStoreOffers).mockRejectedValueOnce(new Error('ESI down'));
     expect(await loadMarketLpValue(40, JITA)).toBeNull();

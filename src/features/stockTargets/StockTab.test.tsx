@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -6,6 +6,7 @@ import '@/i18n';
 import { buildStockRows } from '@/engine/stockTargets/stockRows';
 import type { StockList } from '@/engine/stockTargets/stockLists';
 import { encodeStockListShare } from '@/engine/stockTargets/stockListShare';
+import { configureClipboard } from '@/lib/clipboard';
 import { ItemActionsContext, type ItemActions } from '@/features/market/itemActions';
 import { useSelectedStockList, useStockLists } from './stockListsStore';
 import { StockTab } from './StockTab';
@@ -113,6 +114,10 @@ beforeEach(() => {
   showInfo.mockReset();
 });
 
+afterEach(() => {
+  configureClipboard(null);
+});
+
 describe('StockTab', () => {
   it('invites a first market when there is none', async () => {
     seed([]);
@@ -218,6 +223,44 @@ describe('StockTab', () => {
     await userEvent.click(within(chips).getByRole('button', { name: /^All/ }));
     await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(4));
     expect(screen.queryByRole('button', { name: /Remove selected/ })).not.toBeInTheDocument();
+  });
+
+  it('copies what is left to buy or build as a Multibuy list, or only the ticked rows', async () => {
+    const write = vi.fn(async () => {});
+    configureClipboard(write);
+    seed([efa]);
+    renderTab();
+    const user = userEvent.setup();
+    const copy = await screen.findByRole('button', { name: 'Copy Multibuy' });
+    await user.click(copy);
+    expect(write).toHaveBeenLastCalledWith('Catalyst 28\nNanite Repair Paste 1190\nWarrior II 12');
+    expect((await screen.findAllByText('Copied')).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('checkbox', { name: 'Select Warrior II' }));
+    await user.click(copy);
+    expect(write).toHaveBeenLastCalledWith('Warrior II 12');
+  });
+
+  it('skips stocked rows, and disables the Multibuy copy when nothing is left to source', async () => {
+    const write = vi.fn(async () => {});
+    configureClipboard(write);
+    seed([
+      {
+        ...efa,
+        items: [
+          { typeId: WARRIOR, target: 188 },
+          { typeId: PASTE, target: 1500 },
+        ],
+      },
+    ]);
+    renderTab();
+    const user = userEvent.setup();
+    const copy = await screen.findByRole('button', { name: 'Copy Multibuy' });
+    await user.click(copy);
+    expect(write).toHaveBeenLastCalledWith('Nanite Repair Paste 1190');
+    await user.click(screen.getByRole('checkbox', { name: 'Select Warrior II' }));
+    expect(copy).toHaveAttribute('aria-disabled', 'true');
+    await user.click(copy);
+    expect(write).toHaveBeenCalledTimes(1);
   });
 
   it('opens Show Info from a row', async () => {

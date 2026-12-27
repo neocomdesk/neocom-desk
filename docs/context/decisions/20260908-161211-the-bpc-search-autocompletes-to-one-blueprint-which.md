@@ -51,13 +51,6 @@ _Recorded 2026-09-08 · issue #608._
   the contract type — so an item_exchange row with `buyout: 0` sorted to the
   top of the table at `0` while rendering at its real price.
 
-- **The suggestion list is in flow under the filter bar, not a floating
-  combobox popover.** `radix-ui` ships no Combobox primitive and DESIGN.md
-  forbids hand-rolling focus/portal behaviour, so this follows `SkillPicker`'s
-  existing precedent: a list of real buttons, reachable by Tab. What that
-  gives up is arrow-key traversal with `aria-activedescendant`; a half-built
-  version of that is worse than none, so it is not attempted.
-
 - **The search is Industry's third tab, not a main-nav route.** Both homes had
   a real claim: Market owns the verb ("I am shopping for something"), Industry
   owns the workflow and the vocabulary. Industry wins on a tie-break —

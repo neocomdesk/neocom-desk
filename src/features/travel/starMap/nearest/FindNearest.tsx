@@ -42,14 +42,13 @@ import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import type { StationServiceKey } from '@/sde/marketTypes';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import {
-  AGENT_DIVISIONS,
   loadNearest,
   nearestKinds,
   nearestUsesCharacter,
-  type AgentDivision,
   type NearestKind,
   type NearestQuery,
 } from './loadNearest';
+import { AGENT_DIVISIONS, type AgentDivision } from '@/sde/agents';
 import { STATION_SERVICES } from '@/features/places';
 
 const DIVISIONS = Object.keys(AGENT_DIVISIONS) as AgentDivision[];

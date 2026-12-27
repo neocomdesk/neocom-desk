@@ -49,13 +49,6 @@ _Recorded 2026-09-07._
   stays local". They do not: the snapshot is the invoice (see the
   **Assignment** glossary entry), so it syncs, and the copy says so.
 
-- **The deletion promise is stated with its caveat.** `characterPurge.ts`
-  records by design that a Character whose refresh token is already dead cannot
-  be signed in as, so its remote docs survive until it authenticates again.
-  "Remove a character and it's deleted" would be the one outright false
-  sentence in the section; the copy says the deletion runs the next time that
-  character is added back, and a test pins that clause.
-
 - **No status colours in the section.** `docs/DESIGN.md` §6 reserves those for
   meaning, and "synced" versus "never leaves this device" is a distinction the
   headings already make in words — colour-coding it would both misuse the

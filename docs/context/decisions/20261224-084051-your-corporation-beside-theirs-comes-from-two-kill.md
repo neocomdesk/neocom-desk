@@ -2,8 +2,8 @@
 
 _Recorded 2026-12-24._
 
-- **Show Info on another corporation or alliance sets your corporation's figures beside theirs**: kills of
-  each other in the last 90 days and the latest one, kills and losses in the last 30, and the hours each is
+- **Show Info on another corporation or alliance sets your corporation's figures beside theirs** (placement: `20261224-095058`): kills of
+  each other in the last 90 days and the latest one, and the hours each is
   active. "Your corporation" is the active character's.
 - **Each report lists every corporation and alliance the group killed**, with a count and the latest day. Your
   losses to them are their kills of you, so the two reports answer both sides and no loss row needs its

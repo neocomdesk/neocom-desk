@@ -324,7 +324,9 @@ function VettingPageBody({
             invites={overview.invites.length}
             onManageInvites={() => setInvitesOpen('list')}
             onSave={async (patch) => {
-              replace(await vettingBackend().saveSettings(characterId, corporationId, patch));
+              const next = await vettingBackend().saveSettings(characterId, corporationId, patch);
+              replace(next);
+              return next.settings;
             }}
           />
         </Modal>

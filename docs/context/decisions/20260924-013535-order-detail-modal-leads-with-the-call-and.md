@@ -32,13 +32,7 @@ _Recorded 2026-09-24 · issue #1428._
   identical for both: type this exact number into the order. The `kind`
   distinction between them still matters for the verdict sentence's own
   wording (why), just not for the Next step's (what to type).
-- **A known undercut with no Order Floor still states the cheapest rival as a
-  fact (`cheapestRival`), never as advice to match it** — the ticket's owner
-  decisions added this after the original acceptance criteria was written
-  ("With no Order Floor, the Next step... no price is invented"); the fork
-  resolution supersedes that older bullet for this one case. `nextCheapestRival`
-  ("Cheapest seller: {{price}}") carries a price with no copy affordance,
-  since it is stated as information, not instructed as an action.
+
 - **The no-cost-basis card is left exactly as it was, not converted into a
   pre-expanded `Disclosure`.** The owner decision says it "stays unfolded"
   (honouring `20260914-170542`); the simplest way to guarantee that behaviour

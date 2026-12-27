@@ -272,7 +272,7 @@ All pure, `nowMs` is a parameter (never `Date.now()` inside `src/engine`).
 - Corp Board is a widget grid the pilot builds (one engine two boards, per-pilot synced layout, no Role chooser, hide don't lock, gated loaders, no sub-hour countdown): `20261020-201817-corp-overview-is-a-widget-grid-the-pilot.md`.
 - Members opens sorted by Last seen, newest first; hides whole; never-seen counted from join date; diff pure in engine: `20260903-164718-the-corp-members-roster.md`.
 - Wallet moved to Corp section, one tab level, division strip + SegmentedControl: `20260929-131220-corp-wallet-moves-to-the-corp-section.md` (supersedes round 38 `20260903-154003-the-personal-corporation-switch.md`).
-- Assets inventory ledger, replacing the division tree: `20261021-163150-corp-assets-is-an-inventory-ledger-not-a.md`. Earlier: division-first, `canReadAssets` claims divisions scope at no re-grant cost, grouping in its own pure module: `20260903-212133-corp-assets-division-first.md`, `20260910-152158-corp-assets-rejoin-the-shared-tree-engine-via.md`.
+- Assets inventory ledger, not a division tree: `20261021-163150-corp-assets-is-an-inventory-ledger-not-a.md`. `canReadAssets` claims the divisions scope at no re-grant cost.
 - Corp-owned stock keys on corporation not reading Director: `20260910-202822-corp-owned-stock-keys-on-the-corporation-not.md`.
 - Corp industry jobs: removed from Corp (`20260912-131802-...`), returned to Industry by installer (`20260929-102524-...`).
 - Corp notification events and critical-type bodies: `20260903-202148-corp-notification-events.md`, `20260903-123703-bodies-for-the-corp-critical-notification-types.md`.
@@ -318,7 +318,6 @@ All pure, `nowMs` is a parameter (never `Date.now()` inside `src/engine`).
 - Corp industry jobs have no page in Corp (full list is in Industry Active Jobs, by installer, decision `20260929-102524`).
 - Only way into corp UI after dismissing the banner is Settings -> Permissions; `unknown` roles failure has no error surface by design (invisible failure).
 - Active-Character-only access state; the Notifications panel resolves capabilities per stored Character separately (`NotificationsPanel.tsx`), so the two can briefly disagree.
-- Decision text in `20260903-121925` still says the roles scope is in the Base Grant; superseded by `20260910-123303` (stale doc, not marked superseded in the file).
 
 ## SRP, the player view (`/srp`, issue #4852)
 
@@ -354,3 +353,61 @@ The Fleet Op post, its "starts soon" post, the moon pop post, the officer SRP cl
 - Corp Assets: current-view CSV scope toggle, ISK value column and sort, value totals per division, offline banner parity.
 - Surface a quiet inline hint on Settings -> Permissions and in the user menu when roles-without-grant after the banner was dismissed.
 - Drive each widget's empty state from "last read at" so "nothing due" shows its age.
+
+## What viewers ask
+
+### What does it do for corporations?
+
+A corp board with fuel and timers, plus members, wallet, assets, structures, moon mining tax, ship replacement and applicant vetting.
+
+- Page: `/corp`
+- Login: needed
+- Also asked as: corp, corporation, ceo, director, officer, structure fuel
+- Answer id: `corp-pages`
+
+### Why can't I see the Corporation pages?
+
+They only show if your character has the matching role in the game, such as Director, Accountant or Station Manager. Your CEO gives out roles in EVE.
+
+- Why: A page you cannot use is hidden, since logging in again would not fix a missing role.
+- Page: `/corp`
+- Login: needed
+- Also asked as: corp menu missing, no corp page, need corp roles, cannot see corp
+- Answer id: `corp-missing`
+
+### How does a corp collect moon tax?
+
+In the Corporation section, open **Moons**. The Corp Tax Book lists who mined what, what they owe and what they paid, and can send late notices.
+
+- Page: `/corp/moons`
+- Login: needed
+- Also asked as: corp tax, moon mining corp, collect tax, late notice
+- Answer id: `corp-moons`
+
+### How does ship replacement work?
+
+If your corp uses it, open **SRP** and file your loss. Officers review it, approve or reject it, and you can follow the claim.
+
+- Page: `/srp`
+- Login: needed
+- Also asked as: srp, ship replacement, reimbursement, lost my ship
+- Answer id: `srp`
+
+### What does a corporation see if I apply?
+
+It gets a vetting report only if you share one. That covers skills, wallet journal, contacts, contracts, killmails and who you mailed, never the mail text. The CEO, Directors and Personnel Managers can read it, you can see who opened it, and you can delete it yourself.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: vetting, apply to a corp, background check, recruiter, what can recruiters see, vetting report
+- Answer id: `vetting-privacy`
+
+### Can the vetting watchlist be the people we have set red?
+
+Yes. In the Vetting settings, open Watchlist and press **Add from contacts**. It lists your corporation's and alliance's contacts with a standing below zero, and you tick the ones to add. Only the CEO and Directors can do it.
+
+- Why: It adds once and never syncs, so a Director decides who the whole corporation checks for. Personal contacts are never read.
+- Page: `/corp/vetting`
+- Login: needed
+- Also asked as: vetting watchlist, red contacts, import standings, hostile list, blacklist
+- Answer id: `vetting-watchlist-contacts`

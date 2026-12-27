@@ -22,12 +22,7 @@ description, 3-character search minimum) still holds._
   `SkillBar`'s outlined pips, the same outline a Skill Plan target already
   uses; the higher of the two wins. They share one cue because both mean
   "not trained yet, but coming".
-- **A skill name on a Trained row is a link to its info modal while the rest of
-  the row opens the inspector.** This overrides §6c's "a row with its own
-  primary action does not link its name": here the info modal is the thing a
-  pilot reaches for on a skill they have not trained, and the inspector is the
-  planning view. The two are siblings (link, then button) so there is no
-  interactive element nested in another. Recorded in DESIGN.md §6c Overrides.
+
 - **Group icons come from the app's icon library**, matched by group theme,
   with the generic Skills icon as the fallback. CCP's image server renders
   every skill as the same book, and EVE University's wiki has no per-group

@@ -17,35 +17,47 @@ Glossary (GLOSSARY.md): **Pilot Lookup** - portrait, corporation, alliance, char
 | Ratio meters | Result | Danger ("N% dangerous", Snuggly <-> Dangerous), Fleet size (Solo <-> Gang), Kills vs losses (Victim <-> Killer, by ship count) |
 | Ships | Result | Side by side: "Flies on kills" (zKillboard all-time top 5) and "Kills most" (hulls in their latest 200 kills), counts, Show info links |
 | Recent kills and losses | Result | Newest 25 merged; rows open the Killmail dialog |
-| Pasted or typed Local list / D-Scan | Search box (one name per line), global paste | 2+ lines. Local: groups (red/orange contacts, killed in your space, killed elsewhere, quiet, not checked, friendly), kills per space with age, first 40 names from zKillboard, up to 200 from our daily kill files (`killSummary.ts`), `src/features/travel/PilotListView.tsx`; a repeat paste tags pilots new since the last one when half its names match (`src/engine/pilotList/localDiff.ts`, device-local `lastLocal.ts`); D-Scan: a Danger read first (level, one sentence of counts, Watch these, Leave or re-check if, read for your ship from `src/engine/pilotList/dscanDanger.ts`, `src/features/travel/DangerRead.tsx`), then the collapsed Full scan holding the Fleet board (ships grouped by role, one expandable distance chart), worth and changes. Decision `20261009-111531`. Decisions `20261007-224716`, `20261008-143948` |
+| Pasted or typed Local list / D-Scan | Search box (one name per line), global paste | 2+ lines. Both pastes feed one Scan report (`src/features/travel/report/`): each kind replaces its own half and is compared with the last one; when the two name different systems the older half is dropped, after a second location read where location may lag. See "Scan report" below |
 | Name box lines | Search box | Enter looks up one name; Shift+Enter adds a line; with 2+ lines Enter adds a line and Ctrl/Cmd+Enter looks the list up (touch: Enter always adds a line). Suggestions follow the caret's line (`engine/pilotList/nameLines.ts`) |
-| Reading-from system | Under the list | "Last API system" (`useHereSpace` over `useCurrentSystem`): ESI location or a picked system; picker never waits for ESI (`adoptGameBaseline`) |
+| Reading-from system | Above the pilot list | "Last API system" (`useHereSpace` over `useCurrentSystem`): ESI location or a picked system; picker never waits for ESI (`adoptGameBaseline`) |
 | Where they kill | Pilot profile (and Show Info) | 30-day kills per space with age, a labelled 6-month chart (month names, counts, colour legend), your standing as the Contacts page's `StandingIcon` (`PilotKillActivity.tsx`), resolved as EVE's Local does across your own, your corporation's and your alliance's contact lists (`src/features/character/contactStandings.ts`); the hulls flown and killed are `PilotShips`, and the latest kills a section below it; one zKillboard kills request (`fetchPilotKillHistory`) |
-| Shared D-Scan link | D-Scan view (share button) | Stores the raw scan (max 50,000 chars) as a `dscan` Share Link, 7 days, no revoke (#2943). `/s/<id>` shows the same `FleetBoard`; Open Neocom Desk returns to `/pilot-lookup?share=<id>` and re-pastes it (`sharedDscanSeed.ts`) |
+| Shared report link | Report header, "Share link" | A `dscan` Share Link, 7 days, no revoke: scan text (max 50,000 chars), Local names, paste times, system. Never the ship, fleet, standings or contacts. `/s/<id>` shows the same report; Open Neocom Desk returns to `/travel/pilot?share=<id>` (`sharedDscanSeed.ts`). Older links hold only the scan and still open |
 | Show Info Character tab | `PublicInfoModal` | Same `PilotProfileView` reused (corp/alliance switch tabs) |
 | Command palette | Ctrl/Cmd+K | Page entry only |
+
+## Scan report
+
+- **Header:** system and security (from celestials on the scan, else your ESI location, else left out), paste ages, a warning when the D-Scan is over 2 minutes old, "Your ship", "Your fleet", "Share link".
+- **Summary:** Can pin you, Can bring more, Dangerous pilots. A missing half reads "?". "Since last paste" lists what changed, and the rows of new pilots, new threats and threats now on grid are tinted; a new pilot is never folded away. "Copy for comms" copies the shown line (400 chars at most, EVE time, never where you are in the system).
+- **Threats:** one row per hull that can pin, bring more or hurt your ship, ships on grid first, with Local pilots seen flying that hull and their killmail.
+- **Local:** the pilot list. Over 15 pilots, Low and Quiet ones fold away and a "Who is in Local" strip counts the biggest corporations.
+- **Fleet:** a fleet you are boss of is read from ESI on each paste and left out by itself ("Show fleet" undoes it); as a member the header asks for the names from the Fleet chat member list, since ESI lists the pilots only to the boss and the fleet window shows a member only part of the tree. A copied fleet window (names) and Fleet Composition window (names, system, ship) are read too; the dialog says when pilots are missing or there are no ships. Pasted fleet pilots win over ESI and last for this session. A member's ship is removed only when they are in the report's system and not docked; your own ship is never removed.
+- **Comms after new arrivals:** a latest Local with new pilots names them and drops the "On scan" list and corporation names.
+- **Everything on D-Scan:** every ship with its distance, then the role board, worth, wormhole sizes and the cloaked-ship caveat.
+- **Compare:** the last scan and the last Local names stay on this device (`dscan.lastScan`, `local.lastPaste`; `scanHistory.ts`). Only your own report reads or writes them.
+- **Rules:** facts, never verdicts (`src/engine/pilotList/`).
 
 ## Purpose and user goal
 
 Answer "who is this pilot and what have they done" from facts: identity (public ESI) plus all-time and recent killboard figures (zKillboard). Typical goals: check a stranger before a contract, trade or fleet invite; share a link to a pilot. It used to never label a pilot (decision `20260912-172628`); `20261008-181210-pilot-profile-and-local-list-state-a-threat` superseded that with the Threat verdict badge (Dangerous, Active, Low threat, Inactive). The badge has no green level and never calls a pilot safe; the copy guard in `PilotLookupPanel.test.tsx` still forbids "safe", "hostile" and "avoid".
 
-- **Top jobs (ranked):** 1. "Am I in danger, and what should I watch?" (a pasted D-Scan opens with the Danger read, `20261009-111531`). 2. "Who is in Local, and which of them kill in this kind of space?" (pasted Local list, `20261007-224716`, #2863). 3. "Who is this one pilot?" (name lookup, profile, #2331).
-- **Device and cadence:** desktop primary, with the EVE client open beside it: D-Scan and Local lists are copied from the client and pasted here (owner, 2026-10-11). Several times in a play session (inferred: Scan age turns to a warning after 2 minutes, `20261009-111531`). The phone is for one-off lookups of a friend or a pilot by name (job 3; owner, 2026-10-11); Pilot Lookup is not in the default phone tabs (`DEFAULT_MOBILE_TABS`, `src/lib/mobileTabs.ts`).
-- **Above the fold:** the search and paste box; then, for a D-Scan, the Danger read (level, sentence, Watch these); for a Local list, the grouped rows with Threat badges; for one pilot, identity and the Threat band (on a phone, the name box and this profile are the whole job).
+- **Top jobs (ranked):** 1. "What is around me, and can it catch or kill me?" (a pasted D-Scan opens the Scan report). 2. "Who is in Local, and which of them kill in this kind of space?" (pasted Local list, `20261007-224716`, #2863). 3. "Who is this one pilot?" (name lookup, profile, #2331).
+- **Device and cadence:** desktop primary, with the EVE client open beside it: D-Scan and Local lists are copied from the client and pasted here (owner, 2026-10-11). Several times in a play session (inferred: the D-Scan is marked old after 2 minutes). The phone is for one-off lookups of a friend or a pilot by name (job 3; owner, 2026-10-11); Pilot Lookup is not in the default phone tabs (`DEFAULT_MOBILE_TABS`, `src/lib/mobileTabs.ts`).
+- **Above the fold:** the search and paste box; then the Scan report's header and summary, then Threats; for one pilot, identity and the Threat band (on a phone, the name box and this profile are the whole job).
 - **Not for:** route conditions (Route Safety, `travel.md`); a corporation or alliance (Show Info).
-- **Sources:** owner, 2026-10-11 (desktop primary beside the client; phone for one-off friend or pilot lookups); #2331, #2332, #2863, #2943; decisions `20260929-234357`, `20261007-224716`, `20261009-111531`, `20261008-181210`, `20261008-222917`; GLOSSARY.md Threat, Danger read.
+- **Sources:** owner, 2026-10-11 (desktop primary beside the client; phone for one-off friend or pilot lookups); #2331, #2332, #2863, #2943; decisions `20260929-234357`, `20261007-224716`, `20261008-181210`, `20261008-222917`; GLOSSARY.md Threat, Scan report.
 - **Unconfirmed:** the job ranking.
 
 ### Mobbin brief
 
-- **Fit:** low to medium. A player profile with stats and a match list is generic; the Danger read, Local grouping and D-Scan Fleet board are EVE-specific.
+- **Fit:** low to medium. A player profile with stats and a match list is generic; the Scan report, Local grouping and D-Scan Fleet board are EVE-specific.
 - **Analog apps:** Truecaller, Steam, Chess.com, Strava.
 - **Screen queries:**
   - `web: player profile with avatar, team, an all-time stats line, ratio meters and a recent matches list that expands per match`
   - `web: pasted list of names checked into grouped rows, each with a risk badge and counts`
   - `ios: caller lookup result with a risk level badge and a one-line reason`
 - **Flow queries:** none.
-- **Mobbin won't help with:** the Danger read, Fleet board and victim fits. Reference zKillboard, dscan.info and the EVE client's D-Scan and Local windows.
+- **Mobbin won't help with:** the Scan report, Fleet board and victim fits. Reference zKillboard, dscan.info and the EVE client's D-Scan and Local windows.
 
 ## Access, routing, scopes
 
@@ -112,7 +124,7 @@ Shared with `PublicInfoModal`'s Character tab (`src/components/PublicInfoModal.t
 - Fetches kills and losses in parallel, merges newest first by killmail id, keeps `PILOT_KILLMAIL_LIMIT = 25`. Either list failing fails the whole answer ("couldn't be loaded", warning tone) - kills alone would misstate the record. Empty: "zKillboard lists no recent kills or losses." Header link "More on zKillboard".
 - Row (button): Kill (green) / Loss (red), timestamp (user time-zone setting), ship icon + hull name, system name, "Victim: <name>" (for kills) or "Final blow: <name>" (for losses) - pilot, else corporation, else NPC's ship type -, total value (`formatIskCompact`). Phone: party text takes its own last line.
 - A pod loss sits indented under the same pilot's ship loss (`groupVictimKills`, `recentKills.ts`).
-- A row opens the Killmail dialog (`?info=killmail-<id>-<hash>`, `KillmailDialog.tsx`), which reads the killmail then: attackers, cost, fit and cargo, with a Kills nearby tab (`KillStory.tsx`: a map of the area and the kills within an hour of it), zKillboard link, Open in Fittings. Back returns to the profile.
+- A row opens the Killmail dialog (`?info=killmail-<id>-<hash>`, `KillmailDialog.tsx`), which reads the killmail then: attackers, cost (`LossSummary.tsx`: each item at the hub's lowest sell at the end of the kill's EVE day, else the latest saved day up to 30 days earlier, else today's offer, and a line names the day), fit and cargo, with a Kills nearby tab (`KillStory.tsx`: a map of the area and the kills within an hour of it), zKillboard link, Open in Fittings. Back returns to the profile.
 - Names (pilots, corps, systems) resolved in one batched `resolveNames` as rows load.
 
 ## Other entry points
@@ -202,7 +214,8 @@ Folder is `features/travel/`, where the tab lives.
 | --- | --- | --- |
 | Exact-name lookup, profile, stats, kills, fits | none (public ESI, zKillboard, ESI killmail) | n/a; page still needs a signed-in Character |
 | Name suggestions | `esi-search.search_structures.v1` (`getCharacterSearch`) | hint text only; no Grant button |
-| D-Scan danger read, default "Your ship" | `esi-location.read_ship_type.v1` (`getCharacterShip`, Permission "Current ship", default-on) via `useCharacterShipTypeId` (`features/character/ship.ts`, 90 s cache) | `needsScope`: existing Grant flow, pick a hull by hand; a 403 never trips the re-auth banner |
+| Scan report, default "Your ship" | `esi-location.read_ship_type.v1` (`getCharacterShip`, Permission "Current ship", default-on) via `useCharacterShipTypeId` (`features/character/ship.ts`, 90 s cache) | `needsScope`: existing Grant flow, pick a hull by hand; a 403 never trips the re-auth banner |
+| Scan report, your fleet | `esi-fleets.read_fleet.v1` (`getCharacterFleet`, `getFleetMembers`, Permission "Fleet", default-on) via `report/useEsiFleet.ts`; at most once a minute unless you are boss | nothing is read; the header offers the paste |
 
 ## Test coverage map
 
@@ -270,3 +283,24 @@ Folder is `features/travel/`, where the tab lives.
 - Palette command "look up <name>" that deep-links `?pilot=`.
 - Employment history and standings/contact actions behind the existing Show Info tabs.
 - Drop the orphan `travel.pilotTab` i18n key.
+
+## What viewers ask
+
+### How do I look up a pilot?
+
+Go to Travel, then **Pilot Lookup**, and type a name. You see corporation, age, ships used, recent kills and losses, and a threat level.
+
+- Page: `/travel/pilot`
+- Login: not needed
+- Also asked as: pilot lookup, look up pilot, who is, threat, intel
+- Answer id: `pilot-lookup`
+
+### Can I paste Local or D-Scan?
+
+Yes. Copy them in the game and paste them anywhere in Neocom Desk. You get one report: what can pin you, what can bring more ships, and how many pilots in Local are dangerous. **Copy for comms** gives one line for your fleet, and **Share link** sends the report to someone else.
+
+- Why: You have seconds, so the facts come first and the details after.
+- Page: `/travel/pilot`
+- Login: not needed
+- Also asked as: local, d-scan, dscan, paste local, intel, scan, fleet
+- Answer id: `local-dscan`

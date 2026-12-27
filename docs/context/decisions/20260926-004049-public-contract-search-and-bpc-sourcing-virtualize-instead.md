@@ -1,9 +1,8 @@
-# Scope decisions — Public contract search and BPC Sourcing virtualize instead of capping (issue #1777)
+# Scope decisions — Public contract search virtualizes instead of capping (issue #1777)
 
 _Recorded 2026-09-26 · issue #1777._
 
-- **Contract Search's Items and Courier tabs and Industry › BPC Sourcing
-  hand `DataTable` every row the snapshot returns, windowed with
+- **Contract Search's Items and Courier tabs hand `DataTable` every row the snapshot returns, windowed with
   `virtualize`, instead of a 50-row cap behind "Show all".** The owner
   skipped the ticket's measure-first step and chose virtualization
   unconditionally: a cap silently drops rows the reader asked for, while a

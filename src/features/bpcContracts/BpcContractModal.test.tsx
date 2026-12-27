@@ -282,6 +282,24 @@ describe('BpcContractModal — Build Plan context menu', () => {
       expect(screen.getAllByText('1,000,000')).not.toHaveLength(0);
     });
 
+    it('marks a contract that asks for items and drops the per-run price and fairness check', async () => {
+      loadPublicContractItems.mockResolvedValue(
+        items([
+          { record_id: 1, type_id: 638, quantity: 1, is_included: true },
+          { record_id: 2, type_id: 34, quantity: 5, is_included: false },
+        ])
+      );
+      renderModal({ ...ROW, requestsItems: true }, [
+        similar(2, 4_000_000),
+        similar(3, 5_500_000),
+        similar(4, 6_000_000),
+      ]);
+      expect(await screen.findByText('What you hand over')).toBeInTheDocument();
+      expect(screen.getByText('5,000,000 · Asking for goods')).toBeInTheDocument();
+      expect(screen.queryByText('Per run')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Is it fair/)).not.toBeInTheDocument();
+    });
+
     it('tags the blueprint itself as the line that was searched for', async () => {
       renderModal(ROW, []);
       const rows = await screen.findAllByRole('listitem');

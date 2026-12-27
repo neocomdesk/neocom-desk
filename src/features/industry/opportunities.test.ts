@@ -25,6 +25,7 @@ import {
   type OpportunityPricingInputs,
   type UnrankedOpportunityRow,
 } from './opportunities';
+import { haulingRateFor } from './haulingSetting';
 import { recipeForLookup } from './recipes';
 import { computeBuildPlan } from './computeBuildPlan';
 import { resolveBuildPlan } from './resolveBuildPlan';
@@ -403,6 +404,51 @@ describe('a plan opened from a row prices the row', () => {
       row.hub
     );
     expect(profitOf(seeded)).toBe(row.result.profit);
+  });
+
+  it('agrees with a hauling rate set, and both read lower than without one', () => {
+    const volumes = {
+      ...cat,
+      typesById: { 2: { name: 'Product', volume: 7 }, 34: { name: 'Tritanium', volume: 3 } },
+    } as unknown as BlueprintCatalog;
+    const hauling = { iskPerM3: 11, includeProduct: true };
+    const hauledRow = computeOpportunityRow(
+      candidate,
+      snapshot,
+      DEFAULT_ACTIVITY_FACILITY_DEFAULTS,
+      NO_CHARACTER_MODIFIERS,
+      stock,
+      { recipeFor, depth: 0 },
+      DEFAULT_TRADE_HUB,
+      undefined,
+      null,
+      'sellValue',
+      haulingRateFor(hauling, volumes)
+    )!;
+    const plan = planForOpportunityCandidate(
+      candidate,
+      DEFAULT_ACTIVITY_FACILITY_DEFAULTS,
+      hauledRow.materialSourcing,
+      hauledRow.buildHere,
+      candidate.characterId,
+      hauledRow.hub
+    );
+    const { result } = resolveBuildPlan(
+      plan,
+      {
+        catalog: volumes,
+        pi: null,
+        ownedBlueprints: [ownedCopy],
+        assumedMe: 0,
+        modifiers: NO_CHARACTER_MODIFIERS,
+        bpcOffersFor: () => [],
+        hauling,
+      },
+      { snapshot }
+    );
+    expect(result!.hauling!.total).toBeGreaterThan(0);
+    expect(result!.profit).toBe(hauledRow.result.profit);
+    expect(hauledRow.result.profit).toBeCloseTo(row.result.profit! - result!.hauling!.total);
   });
 
   it('reads lower when opened without the claim — the mismatch a click used to cause', () => {
@@ -829,6 +875,12 @@ describe('opportunitiesInputsKey', () => {
   it('changes when the Profit Basis setting changes', () => {
     expect(opportunitiesInputsKey(INPUTS)).not.toBe(
       opportunitiesInputsKey({ ...INPUTS, profitBasis: 'free' })
+    );
+  });
+
+  it('changes when the hauling rate changes', () => {
+    expect(opportunitiesInputsKey(INPUTS)).not.toBe(
+      opportunitiesInputsKey({ ...INPUTS, hauling: { iskPerM3: 120, includeProduct: false } })
     );
   });
 

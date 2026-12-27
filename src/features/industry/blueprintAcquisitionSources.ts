@@ -285,7 +285,12 @@ export interface CommunityTierRow {
   askable: AskToCopyOffer | null;
 }
 
-export type InventTierRow = InventionTier & { kind: 'invent'; price: number; pickable: boolean };
+export type InventTierRow = InventionTier & {
+  kind: 'invent';
+  price: number;
+  pickable: boolean;
+  t1CopyRuns?: number;
+};
 
 export function inventTierRows(quote: InventionQuote): InventTierRow[] {
   const [none, ...decrypted] = quote.tiers.map((tier): InventTierRow => ({
@@ -293,6 +298,7 @@ export function inventTierRows(quote: InventionQuote): InventTierRow[] {
     kind: 'invent',
     price: tier.expectedCostPerCopy ?? 0,
     pickable: tier.expectedCostPerCopy !== null,
+    t1CopyRuns: quote.t1CopyRuns,
   }));
   return [
     ...(none ? [none] : []),

@@ -568,3 +568,73 @@ Sequence = each leg's end Stop in flying order (optimized order, plus home with 
 - Derive chokepoints from traffic data instead of a hand list, or expose a user list.
 - Allow logged-out access to Travel (`20260929-234357` follow-up).
 - Remove dead `postRoute` registry entry and `travel.pilotTab` i18n key.
+
+## What viewers ask
+
+### How do I plan a safe route?
+
+Go to Travel, then **Route Safety**. Set your start and up to ten stops, then pick **Safer**, **Shorter** or **Less secure**. Each system shows its security and recent kills. **Set waypoints in game** sends the trip to your client.
+
+- Why: Ten stops is the limit because it checks every order and gives you the truly best one, not a guess.
+- Page: `/travel/route`
+- Login: not needed
+- Also asked as: route, safe route, travel, autopilot, waypoints, gank, stops
+- Answer id: `route`
+
+### How do I avoid a system?
+
+On a route, choose **Avoid** on that system, or add it under **Route rules**. The same list is used wherever the app counts jumps, such as market search and assets.
+
+- Why: You set it once and it applies everywhere. It is a strong preference, not a wall: if the only way goes through, you still get a route.
+- Page: `/travel/route`
+- Login: not needed
+- Also asked as: avoid system, avoid uedama, avoid list, blacklist system, gank spot
+- Answer id: `avoid`
+
+### Can it route through Thera?
+
+Yes. In **Route rules** on the Route Safety page, turn on routing through Thera and Turnur, and set your ship size so it only uses holes you fit through. You can add your own Ansiblex gates too.
+
+- Why: The game autopilot cannot fly wormholes, so waypoints stop at the hole and tell you where to pick up again.
+- Page: `/travel/route`
+- Login: not needed
+- Also asked as: thera, turnur, wormhole shortcut, ansiblex, jump bridge
+- Answer id: `thera`
+
+### Where is the map?
+
+Go to Travel, then **Map**. Color it by security, kills, jumps, sovereignty, faction warfare, incursions or industry cost.
+
+- Page: `/share/map`
+- Login: not needed
+- Also asked as: map, star map, kills map, sov map, faction warfare map, incursions
+- Answer id: `star-map`
+
+### Can the map follow my character?
+
+Yes. Sign in, go to Travel, then Map, and pick your character under **Follow**. The map moves along as you fly. If you have a route set, it also lists the next three systems, with recent kills near the gates there.
+
+- Why: It shows what happened near the next gates and leaves the call to you. It needs a sign-in, because the game only shares a character's location with permission.
+- Page: `/travel/map`
+- Login: needed
+- Also asked as: map follow, follow my character, follow me, follow function, track my character, where i am on the map, kills near the gates
+- Answer id: `map-follow`
+
+### Can I see who won a fight?
+
+Open Travel, then **Battles**, and search for a system, pilot, corporation or alliance, or paste a kill link. You get the sides, the ships lost, who flew what and the ISK each side lost. If a group landed on the wrong side, use **Edit sides**. **Share** copies a link to it.
+
+- Why: It guesses the sides from who shot whom, so you can correct it.
+- Page: `/travel/battles`
+- Login: not needed
+- Also asked as: battle report, br, who won, fleet fight, big fight, battle
+- Answer id: `battle`
+
+### How is faction warfare going?
+
+Open Travel, then **Faction Warfare**, and pick a war. It shows the map, which systems are closest to being captured, and how many the leading side held over the last 30 days. For the Guristas and Angel insurgencies it shows the race to win instead, when one is running.
+
+- Page: `/travel/faction-warfare`
+- Login: not needed
+- Also asked as: faction warfare, fw, warzone, insurgency, militia, frontline
+- Answer id: `faction-war`

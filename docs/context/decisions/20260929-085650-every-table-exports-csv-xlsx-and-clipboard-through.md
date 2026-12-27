@@ -2,10 +2,7 @@
 
 _Recorded 2026-09-29._
 
-- **Every data table is exportable, from one menu.** A table block's title
-  bar carries a ⋯ `TableActionsMenu` with an "Export table ▸" submenu
-  (Download CSV / Download Excel (.xlsx) / Copy for Google Sheets / Excel).
-  The same submenu is appended to every row's right-click and "More actions"
+- **Every data table is exportable, from one menu.** A table block's title bar carries the download button of `20260929-142526` (Download CSV / Download Excel (.xlsx) / Copy for Google Sheets / Excel). The same choices are appended as an "Export table ▸" submenu to every row's right-click and "More actions"
   menu, and a table with no row menus gets it on a table-wide right-click.
   The old one-off "Export CSV" icon buttons are replaced by it. Rules out a
   per-surface export control in a per-surface place.

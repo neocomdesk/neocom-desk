@@ -50,13 +50,6 @@ _Recorded 2026-09-05 · issue #499._
   most plans could not use. A search that finds any station or structure the
   Character can dock at earns the fold.
 
-- **Picking a place is fill-once, not a stored link.** Choosing one writes
-  facility, security and build system in a single edit, then steps out of the
-  way. Nothing records which place it was. The alternative —
-  `buildStructureId` on the record — buys a "from K2-18 R&D" label and pays for
-  it with two more synced fields and a divergence state to render. The job fee
-  PR that preceded this one was caused by exactly that class of mismatch.
-
 - **Results are filtered by typeID, not by reported services.** A structure's
   `services` list is optional and ESI omits it once the structure runs out of
   fuel — which is exactly when a pilot is still planning jobs for it. What a

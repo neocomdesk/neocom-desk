@@ -1,9 +1,7 @@
 # Scope decisions — EVE Workbench fits live in R2, not Firestore (issue #4271)
 
 _Recorded 2026-10-18 · issue #4271. Applies ADR 0019 to one more public
-dataset; supersedes the storage (not the sync design) of
-`20261003-165853-keep-our-own-copy-of-eve-workbench-public.md` and
-`20261003-191214-read-eve-workbench-fits-by-id-and-deny.md`. The mining price
+dataset; it replaces the Firestore storage; the sync design is in `20261003-165853-keep-our-own-copy-of-eve-workbench-public.md`. The mining price
 history (`marketHistory`) was dropped from this issue: it is being retired
 separately, folded into the open-prices job._
 

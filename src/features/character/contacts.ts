@@ -25,29 +25,33 @@ export function loadContacts(characterId: number): Promise<StatusResult<Characte
   return loadPaginatedWithCacheStatus(characterId, KEY, fetchLive, { conditional });
 }
 
+export async function readOrgContacts(
+  characterId: number,
+  kind: 'corporation' | 'alliance',
+  orgId: number
+): Promise<OrgContact[] | null> {
+  const getOrgContacts = kind === 'corporation' ? getCorporationContacts : getAllianceContacts;
+  const endpoint =
+    ESI_REGISTRY[kind === 'corporation' ? 'getCorporationContacts' : 'getAllianceContacts'];
+  if (!(await loadGrantedScopes(characterId)).has(endpoint.scope)) return [];
+  const { fetchLive, conditional } = conditionalPagedFetch((options) =>
+    getOrgContacts(characterId, orgId, options)
+  );
+  const { cached } = await loadPaginatedWithCacheStatus(
+    characterId,
+    `${kind}Contacts:${orgId}`,
+    fetchLive,
+    { conditional, detectAuthFailure: () => false }
+  );
+  return cached?.data ?? null;
+}
+
 export async function loadOrgContacts(
   characterId: number,
   kind: 'corporation' | 'alliance',
   orgId: number
 ): Promise<OrgContact[]> {
-  const getOrgContacts = kind === 'corporation' ? getCorporationContacts : getAllianceContacts;
-  const endpoint =
-    ESI_REGISTRY[kind === 'corporation' ? 'getCorporationContacts' : 'getAllianceContacts'];
-  try {
-    if (!(await loadGrantedScopes(characterId)).has(endpoint.scope)) return [];
-    const { fetchLive, conditional } = conditionalPagedFetch((options) =>
-      getOrgContacts(characterId, orgId, options)
-    );
-    const { cached } = await loadPaginatedWithCacheStatus(
-      characterId,
-      `${kind}Contacts:${orgId}`,
-      fetchLive,
-      { conditional, detectAuthFailure: () => false }
-    );
-    return cached?.data ?? [];
-  } catch {
-    return [];
-  }
+  return (await readOrgContacts(characterId, kind, orgId).catch(() => null)) ?? [];
 }
 
 const LABELS_KEY = 'contactLabels';

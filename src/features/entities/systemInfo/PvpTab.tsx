@@ -4,12 +4,14 @@ import { ExternalLink } from '@/components/ui/ExternalLink';
 import { sum } from '@/engine/math';
 import { formatMonthYear } from '@/lib/formatDateTick';
 import { formatNumber } from '@/lib/numberLocale';
-import { systemZkillUrl, type SystemStats } from '@/lib/zkillboard';
+import { systemZkillUrl } from '@/lib/zkillboard';
+import type { SystemStats } from '@/lib/zkillboardSystemStats';
 import { BarChart } from './BarChart';
 import { InfoSection } from './InfoSection';
 import { KillWeek } from './KillWeek';
 import { RecentKillsSection } from './RecentKillsSection';
 import { NO_DATA } from './StatTile';
+import { TopListsSection } from './TopListsSection';
 import { useSystemKills } from './useSystemKills';
 import { useSystemStats } from './useSystemStats';
 import { ZkillGate } from './ZkillGate';
@@ -111,6 +113,7 @@ export function PvpTab({ systemId }: { systemId: number }) {
                   {value.week && <WeekSection week={value.week} />}
                 </div>
               </div>
+              <TopListsSection week={value.topLists} day={kills} />
               {value.months.length > 1 && <MonthsSection months={value.months} />}
             </div>
           )}

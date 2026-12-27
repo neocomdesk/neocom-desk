@@ -1,37 +1,23 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { useCallback, useId, useMemo, useState } from 'react';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, LoadFailedState, Spinner } from '@/components/ui';
+import { EmptyState } from '@/components/ui';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
-import { Caret, Disclosure } from '@/components/ui/Disclosure';
-import { buildDangerRead, scanAge } from '@/engine/pilotList/dscanDanger';
+import { Caret } from '@/components/ui/Disclosure';
 import {
   buildFleetBoard,
   DSCAN_AXIS_KM,
   laneOffset,
   type DscanRole,
-  type DscanTypeInfo,
   type FleetBoard as FleetBoardData,
-  type FleetHull,
   type FleetRole,
 } from '@/engine/pilotList/dscanRoles';
 import { formatDistanceKm as formatKm } from '@/engine/pilotList/formatDistanceKm';
 import type { DscanRow } from '@/engine/pilotList/parsePilotPaste';
-import type { HullCount } from '@/engine/pilotList/dscanWorth';
-import { wormholeSizeForShipGroup } from '@/engine/route/hullWormholeSize';
-import { GrantNote } from '@/app/GrantNote';
-import { useCharacterShipTypeId } from '@/features/character/ship';
 import { cx } from '@/lib/cx';
-import { useTicker } from '@/lib/ticker';
-import { loadGroupCategories, loadTypes } from '@/sde/loadSde';
-import { DangerAnswer, TripwireCard, WatchCard } from './DangerRead';
 import { DscanMeta } from './DscanMeta';
-import { useLastScan } from './lastScan';
-import { OwnShipPicker } from './OwnShipPicker';
-import { useManualShip } from './ownShip';
-import { holeSizeCounts, useHoleSizes } from './useHoleSizes';
-import { HOUR_MS } from '@/lib/age';
+import { shipHulls, type ShipData } from './report/shipData';
+import { useHoleSizes } from './useHoleSizes';
 
 const ROLE_COLOUR: Record<DscanRole, string> = {
   capitals: 'var(--color-kind-order-expiry)',
@@ -43,112 +29,23 @@ const ROLE_COLOUR: Record<DscanRole, string> = {
   structures: 'var(--color-kind-moon-chunk)',
 };
 
-function formatRange(hull: FleetHull): string | null {
-  if (hull.minKm === null || hull.maxKm === null) return null;
-  const min = Math.round(hull.minKm);
-  const max = Math.round(hull.maxKm);
-  return min === max ? formatKm(hull.minKm) : `${formatKm(hull.minKm)} – ${formatKm(hull.maxKm)}`;
-}
-
-function shipHulls(board: FleetBoardData): HullCount[] {
-  return board.roles
-    .filter((r) => r.role !== 'drones' && r.role !== 'structures')
-    .flatMap((r) => r.hulls.map(({ typeId, count }) => ({ typeId, count })));
-}
-
-interface Loaded {
-  board: FleetBoardData;
-  names: ReadonlyMap<number, string>;
-  infoOf: (typeId: number) => DscanTypeInfo | undefined;
-  nameOf: (typeId: number) => string;
-  at: number;
-}
-
-const AGE_TICK_MS = 15_000;
-const IDLE_TICK_MS = HOUR_MS;
-
 export function FleetBoard({
   rows,
-  trackHistory = false,
+  ships,
   wormholeSpace = false,
 }: {
   rows: readonly DscanRow[];
-  trackHistory?: boolean;
+  ships: ShipData;
   wormholeSpace?: boolean;
 }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
-  const [fullOpen, setFullOpen] = useState(false);
   const lanesId = useId();
-  const rowsKey = rows.map((r) => `${r.typeId}|${r.name}|${r.distanceKm}`).join(',');
-
-  const [held, setHeld] = useState({ key: rowsKey, rows });
-  if (held.key !== rowsKey) setHeld({ key: rowsKey, rows });
-  const heldRows = held.rows;
-  const loader = useCallback(async (): Promise<Loaded> => {
-    const [types, categories] = await Promise.all([loadTypes(), loadGroupCategories()]);
-    const infoOf = (typeId: number) => {
-      const type = types[String(typeId)];
-      return type === undefined
-        ? undefined
-        : { typeId, groupId: type.groupID, categoryId: categories[String(type.groupID)] ?? 0 };
-    };
-    const nameOf = (typeId: number) => types[String(typeId)]?.name ?? `#${typeId}`;
-    const board = buildFleetBoard(heldRows, infoOf);
-    const names = new Map<number, string>();
-    for (const role of board.roles) {
-      for (const { typeId } of role.hulls) names.set(typeId, nameOf(typeId));
-    }
-    return { board, names, infoOf, nameOf, at: Date.now() };
-  }, [heldRows]);
-  const load = useKeyedLoad(rowsKey, loader);
-  const loaded = load.data;
-
-  const now = useTicker(trackHistory ? AGE_TICK_MS : IDLE_TICK_MS);
-
-  const hulls = useMemo(() => (loaded === undefined ? [] : shipHulls(loaded.board)), [loaded]);
-  const previous = useLastScan(hulls, trackHistory && loaded !== undefined);
+  const board = useMemo(() => buildFleetBoard(rows, ships.infoOf), [rows, ships]);
+  const hulls = useMemo(() => shipHulls(board), [board]);
   const holes = useHoleSizes(hulls, wormholeSpace);
+  const names = new Map(hulls.map(({ typeId }) => [typeId, ships.nameOf(typeId)]));
 
-  const manual = useManualShip();
-  const current = useCharacterShipTypeId();
-  const ownTypeId = manual.typeId ?? current.typeId;
-  const ownShipGroupId =
-    loaded === undefined || ownTypeId === null ? null : (loaded.infoOf(ownTypeId)?.groupId ?? null);
-
-  const read = useMemo(
-    () =>
-      loaded === undefined || (trackHistory && previous === undefined)
-        ? undefined
-        : buildDangerRead(heldRows, loaded.infoOf, loaded.nameOf, {
-            ownShipGroupId,
-            previous: previous ?? null,
-          }),
-    [loaded, previous, ownShipGroupId, heldRows, trackHistory]
-  );
-  const shipName =
-    loaded !== undefined && ownTypeId !== null && read?.ownShipKnown === true
-      ? loaded.nameOf(ownTypeId)
-      : null;
-
-  if (load.status === 'failed') {
-    return (
-      <LoadFailedState
-        title={t('common.loadFailed.fleetBoard')}
-        onRetry={load.retry}
-        className="py-10"
-      />
-    );
-  }
-  if (loaded === undefined || (trackHistory && previous === undefined)) {
-    return (
-      <div className="flex justify-center py-10">
-        <Spinner label={t('common.loading')} />
-      </div>
-    );
-  }
-  const { board, names } = loaded;
-  const answer = read ?? null;
   if (board.roles.length === 0) {
     return (
       <EmptyState
@@ -158,91 +55,21 @@ export function FleetBoard({
     );
   }
 
-  const roleShare = (
-    <ShareBar
-      board={board}
-      expanded={expanded}
-      lanesId={lanesId}
-      onToggle={() => setExpanded((open) => !open)}
-    />
-  );
-  const fullScan = (
-    <>
-      {(answer === null || !answer.promoteRoles) && roleShare}
-      <div className="grid gap-3 md:grid-cols-2">
-        {board.roles.map((r) => (
-          <RoleCard key={r.role} role={r} names={names} wormholeSpace={wormholeSpace} />
-        ))}
-      </div>
-      <DscanMeta
-        hulls={hulls}
-        names={names}
-        trackHistory={trackHistory}
-        previous={previous}
-        holes={holes}
+  return (
+    <div className="space-y-4">
+      <ShareBar
+        board={board}
+        expanded={expanded}
+        lanesId={lanesId}
+        onToggle={() => setExpanded((open) => !open)}
       />
+      <DscanMeta hulls={hulls} names={names} holes={holes} />
       {board.leftOut > 0 && (
         <p className="text-xs text-text-dim">
           {t('travel.pilot.dscan.leftOut', { count: board.leftOut })}
         </p>
       )}
       <p className="text-xs text-text-dim">{t('travel.pilot.dscan.readout.caveat')}</p>
-    </>
-  );
-
-  return (
-    <div className="space-y-4">
-      {answer !== null && (
-        <>
-          <DangerAnswer
-            read={answer}
-            names={names}
-            age={trackHistory ? scanAge(Math.max(0, now - loaded.at)) : null}
-            holes={holes === null ? null : holeSizeCounts(t, holes)}
-            shipControl={
-              <OwnShipPicker
-                typeId={manual.typeId}
-                autoTypeId={current.typeId}
-                onChange={manual.setTypeId}
-              />
-            }
-            notes={
-              manual.typeId === null ? (
-                <GrantNote
-                  endpoints={['getCharacterShip']}
-                  title={t('travel.pilot.dscan.danger.grant.title')}
-                />
-              ) : undefined
-            }
-          />
-          {answer.promoteRoles && roleShare}
-          <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-            <WatchCard
-              read={answer}
-              names={names}
-              shipName={shipName}
-              groupLabel={(groupId) =>
-                t(`travel.pilot.dscan.group.${groupId}`, { defaultValue: '' })
-              }
-            />
-            <TripwireCard
-              tripwires={answer.tripwires}
-              firstScan={trackHistory && previous === null}
-            />
-          </div>
-        </>
-      )}
-      {answer === null ? (
-        <div className="space-y-4">{fullScan}</div>
-      ) : (
-        <Disclosure
-          label={t('travel.pilot.dscan.danger.fullScan', { count: answer.totalShips })}
-          expanded={fullOpen}
-          onToggle={() => setFullOpen((open) => !open)}
-        >
-          <div className="space-y-4 pt-3">{fullScan}</div>
-        </Disclosure>
-      )}
     </div>
   );
 }
@@ -308,72 +135,6 @@ function ShareBar({
         {expanded && <Lanes roles={board.roles} />}
       </div>
     </div>
-  );
-}
-
-function RoleCard({
-  role,
-  names,
-  wormholeSpace,
-}: {
-  role: FleetRole;
-  names: ReadonlyMap<number, string>;
-  wormholeSpace: boolean;
-}) {
-  const { t } = useTranslation();
-  const label = t(`travel.pilot.dscan.role.${role.role}`);
-  return (
-    <section aria-label={label} className="rounded-xs border border-line">
-      <h3 className="flex items-center gap-2 border-b border-line bg-panel-2 px-3 py-1.5 text-sm font-semibold text-text">
-        <span
-          aria-hidden="true"
-          style={{ backgroundColor: ROLE_COLOUR[role.role] }}
-          className="size-2.5 shrink-0 rounded-xs"
-        />
-        {label} <span className="font-normal text-text-dim tabular-nums">{role.total}</span>
-      </h3>
-      <ul className="divide-y divide-line px-3">
-        {role.hulls.map((hull) => {
-          const range = formatRange(hull);
-          const group =
-            hull.groupId === null
-              ? ''
-              : t(`travel.pilot.dscan.group.${hull.groupId}`, { defaultValue: '' });
-          const holeSize =
-            wormholeSpace && hull.groupId !== null ? wormholeSizeForShipGroup(hull.groupId) : null;
-          const sub = [
-            group,
-            holeSize === null
-              ? ''
-              : t('travel.pilot.dscan.holeSize', { size: t(`travel.thera.size.${holeSize}`) }),
-            hull.nameHint === null
-              ? ''
-              : t('travel.pilot.dscan.nameHint', {
-                  count: hull.nameHint.count,
-                  name: hull.nameHint.name,
-                }),
-          ].filter((part) => part !== '');
-          return (
-            <li key={hull.typeId} className="flex items-baseline gap-2 py-1.5 text-sm">
-              <span className="w-6 shrink-0 text-right text-text-dim tabular-nums">
-                {hull.count}
-              </span>
-              <span className="min-w-0 flex-1">
-                {names.get(hull.typeId)}
-                {sub.length > 0 && (
-                  <span className="block text-xs text-text-dim">{sub.join(' · ')}</span>
-                )}
-              </span>
-              {range !== null && (
-                <span className="shrink-0 text-xs whitespace-nowrap text-text-dim tabular-nums">
-                  {range}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }
 

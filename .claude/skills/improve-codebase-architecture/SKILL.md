@@ -87,7 +87,7 @@ Once the user picks a candidate, call the Skill tool with "mattpocock-skills:gri
 
 Side effects happen inline as decisions crystallize; call the Skill tool with "mattpocock-skills:domain-modeling" to keep the domain model current as you go (ignore its `CONTEXT.md` default: this repo uses `GLOSSARY.md`):
 
-- **Naming a deepened module after a concept not in `GLOSSARY.md`?** Add the term to the glossary. **Never append a scope decision to it**: record those with `node scripts/new-decision.mjs "<title>" [--issue <n>]`, never numbered.
+- **Naming a deepened module after a concept not in `GLOSSARY.md`?** Add the term to the glossary. **Never append a scope decision to it**: record those with `node scripts/new-decision.mjs "<title>" [--issue <n>]`, never numbered, and delete or trim any decision it replaces.
 - **Sharpening a fuzzy term during the conversation?** Update `GLOSSARY.md` right there.
 - **User rejects the candidate with a load-bearing reason?** Offer an ADR (numbered per the `docs/adr/` convention, see `docs/agents/domain.md`), framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
 - **Want to explore alternative interfaces for the deepened module?** Call the Skill tool with "mattpocock-skills:codebase-design" and use its design-it-twice parallel sub-agent pattern.

@@ -22,13 +22,6 @@ _Recorded 2026-09-07._
   the empty case itself. This rules out deriving the header action's visibility
   from ledger state.
 
-- **The two lists stay independent, and stay device-local.** Removing from
-  "Tagged as moon ore" never touches "Ignored". Neither list gains sync
-  plumbing: they remain the documented stop-gap for the window between a CCP
-  patch and the next `npm run sde:build`, not Editable Data. This rules out
-  merging them into one signed list, and rules out a `SYNCED_SETTING_KEYS`
-  entry.
-
 - **Removing tags refreshes the ledger once, on close.** The route's snapshot
   is a paginated per-character read; re-running it per click would put that in
   front of the table once per removal. This rules out wiring the dialog's

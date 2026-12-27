@@ -21,7 +21,3 @@ _Recorded 2026-09-07._
   back — a visible flash through the very page this change removes from the
   path. `Root` holds the `BootScreen` until both the count and hydration
   resolve.
-- **`/callback` is unchanged: it still lands on `/characters`.** Finishing an
-  SSO login means a Character was just added, and the list is where you see
-  that it landed and pick between it and the others. This decision is about
-  reopening the app, not about signing in.
