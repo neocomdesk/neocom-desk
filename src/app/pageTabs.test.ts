@@ -130,9 +130,15 @@ describe('a tabbed page with its own nested detail routes (Industry)', () => {
 });
 
 describe('Help', () => {
-  it('opens on Videos, the first tab', () => {
+  it('opens on Shortcuts, the first tab', () => {
     expect(HELP_TABS.defaultTab).toBe('shortcuts');
-    expect(HELP_TABS.tabs.map((tab) => tab.id)).toEqual(['shortcuts', 'videos', 'faq', 'support']);
+    expect(HELP_TABS.tabs.map((tab) => tab.id)).toEqual([
+      'shortcuts',
+      'videos',
+      'faq',
+      'changelog',
+      'support',
+    ]);
   });
 });
 

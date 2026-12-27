@@ -16375,6 +16375,7 @@
     },
     "help": {
       "tabFaq": "常见问题",
+      "tabChangelog": "更新日志",
       "tabSupport": "支持",
       "communityTitle": "错误、想法和交流",
       "communityBody": "一切都通过 <discord>Discord</discord> 进行。",

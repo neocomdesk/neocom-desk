@@ -17252,6 +17252,7 @@
     },
     "help": {
       "tabFaq": "FAQ",
+      "tabChangelog": "Änderungen",
       "tabSupport": "Support",
       "communityTitle": "Fehler, Ideen und Chat",
       "communityBody": "Alles läuft über <discord>Discord</discord>.",

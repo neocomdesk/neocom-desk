@@ -1,6 +1,6 @@
 # Help and FAQ
 
-Route `/help` (`src/routes/Help.tsx`), a footer-group page (`src/app/navDestinations.ts:257`; `mobileTab: false`, reached from the rail footer or the phone More sheet; UNGATED, `src/app/routeScopes.ts:81`). Three tabs from `HELP_TABS` (`src/app/pageTabs.ts:66`), one mounted page instance, tab in the URL path: `/help/shortcuts` (default, `/help` opens on it), `/help/faq`, `/help/support`. Legacy redirects (`src/app/legacyPaths.ts:11-13`): `/settings/shortcuts` -> `/help/shortcuts`, `/settings/faq` -> `/help/faq`, `/settings/help` -> `/help/support`. Help is not a setting (scope decision `20261002-145653-lp-store-under-market-pilot-lookup-its-own`; shortcuts moved here by `20261002-165816-shortcuts-move-to-help-always-on-and-lose`). Prose width `max-w-3xl`.
+Route `/help` (`src/routes/Help.tsx`), a footer-group page (`src/app/navDestinations.ts:257`; `mobileTab: false`, reached from the rail footer or the phone More sheet; UNGATED, `src/app/routeScopes.ts:81`). Tabs from `HELP_TABS` (`src/app/pageTabs.ts:66`), one mounted page instance, tab in the URL path: `/help/shortcuts` (default, `/help` opens on it), `/help/videos`, `/help/faq`, `/help/changelog`, `/help/support`. Legacy redirects (`src/app/legacyPaths.ts:11-13`): `/settings/shortcuts` -> `/help/shortcuts`, `/settings/faq` -> `/help/faq`, `/settings/help` -> `/help/support`. Help is not a setting (scope decision `20261002-145653-lp-store-under-market-pilot-lookup-its-own`; shortcuts moved here by `20261002-165816-shortcuts-move-to-help-always-on-and-lose`). Prose width `max-w-3xl`.
 
 Command palette (`src/features/commandPalette`) is covered elsewhere; here only its link to Help: the `?` key and the palette's shortcuts command both land on `/help/shortcuts`.
 
@@ -55,6 +55,10 @@ Three panels (Keyboard shortcuts, Paste anywhere, On a page), definition lists (
 - Footer: link to `/privacy.html` ("Full details are in the Privacy Policy") and a link "Support" to `/help/support` ("Bug, question or idea?").
 - `whatWeStore.ts` is a user-facing commitment: it must match `sync/syncedCollections.ts` (each declaration names its `faqItem`, so a mistyped id fails to compile), the `SYNCED_SETTING_KEYS` allow-list (`sync/syncedSettings.ts`) and Sentry config (`instrument.ts`). Decision `20260907-205018-what-we-store-the-faq-tab-as-a.md`.
 - No status colours: "synced" vs "stays on this device" is said in words (DESIGN.md 6, 7).
+
+## Change log tab
+
+`src/features/help/ChangelogPanel.tsx`: one collapsible row per release, newest first and open, the rest closed. Entries come from `src/features/help/changelog.md` (loaded when the tab opens) and are English in every language. `/change-log` adds entries and `scripts/post-changelog.mjs` posts the newest to Discord (decision `20261227-125337`).
 
 ## Support tab
 
@@ -328,3 +332,13 @@ Go to Settings, then **Log out & delete**, and choose **Delete all data**. It de
 - Login: not needed
 - Also asked as: delete data, delete my data, delete everything, remove account, delete my account, log out, erase, remove my data
 - Answer id: `delete-data`
+
+### What changed recently?
+
+Open Help and FAQ and pick the **Change log** tab. The newest update is already open, and you can open any older one to read it. The same notes are posted to the Discord and the EVE forum thread.
+
+- Why: Pilots can catch up on new features in one place.
+- Page: `/help/changelog`
+- Login: not needed
+- Also asked as: what's new, patch notes, release notes, updates, change log
+- Answer id: `change-log`

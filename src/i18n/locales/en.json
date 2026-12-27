@@ -17253,6 +17253,7 @@
     },
     "help": {
       "tabFaq": "FAQ",
+      "tabChangelog": "Change log",
       "tabSupport": "Support",
       "communityTitle": "Bugs, ideas and chat",
       "communityBody": "It all goes through <discord>Discord</discord>.",
