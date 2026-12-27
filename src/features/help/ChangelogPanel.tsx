@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Markdown from 'react-markdown';
-import { Disclosure, LoadFailedState, Panel, Spinner } from '@/components/ui';
+import { Disclosure, LoadFailedState, Spinner } from '@/components/ui';
+import { DividedList } from '@/components/ui/DividedList';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { parseChangelog, type ChangelogEntry } from './changelogEntries';
 
@@ -14,7 +15,7 @@ function Entry({ entry, openAtFirst }: { entry: ChangelogEntry; openAtFirst: boo
   return (
     <Disclosure
       heading
-      label={entry.title}
+      label={<span lang="en">{entry.title}</span>}
       expanded={expanded}
       onToggle={() => setExpanded((open) => !open)}
     >
@@ -22,7 +23,10 @@ function Entry({ entry, openAtFirst }: { entry: ChangelogEntry; openAtFirst: boo
         <Markdown
           skipHtml
           components={{
-            ul: ({ children }) => <ul className="list-disc space-y-1 pl-5">{children}</ul>,
+            p: ({ children }) => <p className="mb-1">{children}</p>,
+            ul: ({ children }) => (
+              <ul className="list-disc space-y-1 pl-5 marker:text-text-faint">{children}</ul>
+            ),
           }}
         >
           {entry.body}
@@ -37,12 +41,10 @@ export function ChangelogPanel() {
   if (entries.status === 'loading') return <Spinner block="panel" />;
   if (!entries.data) return <LoadFailedState onRetry={entries.retry} />;
   return (
-    <Panel padded={false}>
-      <div className="divide-y divide-line">
-        {entries.data.map((entry, index) => (
-          <Entry key={entry.title} entry={entry} openAtFirst={index === 0} />
-        ))}
-      </div>
-    </Panel>
+    <DividedList surface="panel">
+      {entries.data.map((entry, index) => (
+        <Entry key={entry.title} entry={entry} openAtFirst={index === 0} />
+      ))}
+    </DividedList>
   );
 }

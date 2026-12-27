@@ -16,6 +16,7 @@ describe('parseChangelog', () => {
   it('reads the shipped file: every entry has a body and the newest says where it ends', () => {
     const entries = parseChangelog(changelog);
     expect(entries.every((entry) => entry.title && entry.body)).toBe(true);
+    expect(new Set(entries.map((entry) => entry.title)).size).toBe(entries.length);
     expect(entries[0]?.through).toMatch(/^[0-9a-f]{40}$/);
   });
 });

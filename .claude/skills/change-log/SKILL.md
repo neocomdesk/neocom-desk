@@ -13,7 +13,8 @@ One entry, reviewed once, published in three places. The record is
 1. `git fetch -q origin develop`. Read the newest entry from
    `git show origin/develop:src/features/help/changelog.md`; its `through` marker is the
    start commit. A period given in the arguments replaces it.
-2. List the commits: `git log <through>..origin/develop --no-merges --pretty='%s'`.
+2. Note `git rev-parse origin/develop` as `<head>`, then list the commits:
+   `git log <through>..<head> --no-merges --pretty='%s'`.
 3. Drop anything not user-facing: `test`, `chore`, `ci`, `docs`, `build`, `refactor`, `perf`
    commits, plus fix-ups of an unreleased feature (review fixes, test fixes).
 4. Find the new features: anything that did not exist at `<through>`. Check against that
@@ -41,23 +42,24 @@ After approval, on a branch off `origin/develop` in a worktree, add above the ne
 ```
 ## <title>
 
-<!-- through: <full SHA of origin/develop as listed in step 2> -->
+<!-- through: <head> -->
 
 <approved sections>
 ```
 
-Remove the old `through` marker. Run
+Run
 `npx vitest run src/features/help/changelogEntries.test.ts`, open a PR into `develop` and
-arm auto-merge. It must be merged before the promotion, so the tab ships with the release.
+arm auto-merge. Before any promotion, confirm with `gh pr view` that it merged, so the tab
+ships with the release.
 
 ## 3. Publish
 
-Ask whether to post now or after the promotion is live. Then, from the branch or a
-`develop` checkout that has the entry:
+Ask whether to post now or after the promotion is live. Then, from a checkout whose newest
+entry is this one (the entry branch, or `develop` after a fetch and fast-forward):
 
 1. `node scripts/post-changelog.mjs --dry-run` and check it matches the approved text.
 2. `node --env-file=<main checkout>/.env scripts/post-changelog.mjs` posts to Discord
-   `#change-log`. It needs `DISCORD_CHANGELOG_WEBHOOK`; if unset, give the dry-run text to
+   `#change-log`. If a later message fails, rerun with the `--from=<n>` it prints. It needs `DISCORD_CHANGELOG_WEBHOOK`; if unset, give the dry-run text to
    paste. Never print or commit the webhook URL.
 3. Give the user the entry, with its bold title, in one code block to post as a reply on the
    forum thread:

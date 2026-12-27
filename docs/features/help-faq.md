@@ -8,6 +8,8 @@ Command palette (`src/features/commandPalette`) is covered elsewhere; here only 
 | --- | --- | --- |
 | Shortcuts | `src/features/help/ShortcutsPanel.tsx` | Every key the app answers to, from the same array that dispatches them |
 | FAQ | `src/features/faq/FaqPanel.tsx` (+ `whatWeStore.ts`) | collapsible questions, one of them "How do I find skills to train?"; "what we store" commitments |
+| Videos | `src/features/videos/VideosPanel.tsx` | help video clips |
+| Change log | `src/features/help/ChangelogPanel.tsx` | release entries, newest open |
 | Support | `src/features/help/HelpPanel.tsx` | Discord, source, say thanks |
 
 ## Purpose and user goal
@@ -16,7 +18,7 @@ Command palette (`src/features/commandPalette`) is covered elsewhere; here only 
 
 - **Top jobs (ranked):** 1. "Which keys and pastes does the app answer to?" (Shortcuts, the default tab). 2. "What syncs, what stays here, and what do you change in EVE?" (FAQ, `20260907-205018`). 3. "Where do I report a bug or idea?" (Support: Discord).
 - **Device and cadence:** desktop primary (owner, 2026-10-11), occasional; the keyboard and the client paste routes it documents are desk tools. Phone parity: footer page with `mobileTab: false`; on a phone it is a More sheet row.
-- **Above the fold:** tab bar (Shortcuts, FAQ, Support) and the first panel of the open tab.
+- **Above the fold:** tab bar (Shortcuts, Videos, FAQ, Change log, Support) and the first panel of the open tab.
 - **Not for:** changing anything (Settings); per-page help (InfoTooltips on each surface).
 - **Sources:** owner, 2026-10-11 (desktop primary, phone for one-off lookups); decisions `20261002-145653-lp-store-under-market-pilot-lookup-its-own`, `20261002-165816`, `20260907-205018`.
 - **Unconfirmed:** the job ranking.
@@ -70,7 +72,7 @@ Three `Panel`s of prose with `Trans` (links mid-sentence):
 
 ## Persistence, scopes and states
 
-No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Static strings (`settings.faq.*`, `settings.help.*`, `shortcuts.*` in `en.json`) plus the `SHORTCUTS` array. FAQ open/closed state is component-local (all closed on load). States: no loading/empty/error states. Mobile: lists collapse to one column. `docs/DESIGN.md` 6c governs link/disclosure styling; `public/privacy.html` and `public/data-credit.html` (login footer; privacy also from the FAQ) and `public/delete-data.html` are the other user-facing statements.
+No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Static strings (`settings.faq.*`, `settings.help.*`, `shortcuts.*` in `en.json`) plus the `SHORTCUTS` array. FAQ open/closed state is component-local (all closed on load). States: none, except the Change log and Videos tabs, which load. Mobile: lists collapse to one column. `docs/DESIGN.md` 6c governs link/disclosure styling; `public/privacy.html` and `public/data-credit.html` (login footer; privacy also from the FAQ) and `public/delete-data.html` are the other user-facing statements.
 
 ## Decisions
 
@@ -93,7 +95,7 @@ No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Stat
 
 ## Interview Q&A
 
-1. Where do Help tabs live in the URL? `/help/shortcuts|faq|support`, one page instance (`pageTabs.ts:66`); legacy `/settings/*` redirect (`legacyPaths.ts`).
+1. Where do Help tabs live in the URL? `/help/shortcuts|videos|faq|changelog|support`, one page instance (`pageTabs.ts:66`); legacy `/settings/*` redirect (`legacyPaths.ts`).
 2. Why is Help separate from Settings? Help is not a setting (decision `20261002-145653`); shortcuts moved here (`20261002-165816`).
 3. Are shortcuts configurable? Only on or off (Settings › Display › Single-key shortcuts, this device); no remapping.
 4. How is the FAQ kept honest? `whatWeStore.ts` mirrors `syncedCollections.ts` (typed `faqItem`), `SYNCED_SETTING_KEYS` and Sentry config; decision `20260907-205018`.
@@ -335,7 +337,7 @@ Go to Settings, then **Log out & delete**, and choose **Delete all data**. It de
 
 ### What changed recently?
 
-Open Help and FAQ and pick the **Change log** tab. The newest update is already open, and you can open any older one to read it. The same notes are posted to the Discord and the EVE forum thread.
+Open **Help & FAQ** and pick the **Change log** tab. The newest update is already open, and you can open any older one to read it. The same notes are posted to the Discord and the EVE forum thread.
 
 - Why: Pilots can catch up on new features in one place.
 - Page: `/help/changelog`

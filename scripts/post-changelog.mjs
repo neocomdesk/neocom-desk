@@ -22,14 +22,25 @@ if (!webhook) {
   process.exit(2);
 }
 
+const from = Number(process.argv.find((arg) => arg.startsWith('--from='))?.slice(7) ?? 1);
+
 for (const [index, content] of messages.entries()) {
-  const response = await fetch(webhook, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content, allowed_mentions: { parse: [] }, flags: 4 }),
-  });
-  if (!response.ok) {
-    console.error(`Discord refused message ${index + 1} of ${messages.length}: ${response.status}`);
+  if (index + 1 < from) continue;
+  let status;
+  try {
+    const response = await fetch(webhook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content, allowed_mentions: { parse: [] }, flags: 4 }),
+    });
+    status = response.ok ? null : response.status;
+  } catch {
+    status = 'unreachable';
+  }
+  if (status !== null) {
+    console.error(
+      `Discord refused message ${index + 1} of ${messages.length} (${status}). Resume with --from=${index + 1}`
+    );
     process.exit(1);
   }
 }

@@ -59,7 +59,7 @@
 
 **New: Smart View Widgets on Overview**
 
-- Training, Planetary, Industry, Market stock and Structures widgets have new smart views that also change bsed on size.
+- Training, Planetary, Industry, Market stock and Structures widgets have new smart views that also change based on size.
 
 **New: Fleet Ship Readiness**
 
@@ -821,10 +821,6 @@
 - Market Price History "Orders / day" counts no-trade days as zero.
 - Android and PWA shortcuts have new icons when long pressed on the home screen.
 
----
-
-On a side note, I am getting to the point where I am pretty happy with the state of the application, so development may begin to slow.
-
 ## Oct 30 – Nov 2, 2026
 
 **Market and Appraisal**
@@ -915,6 +911,7 @@ On a side note, I am getting to the point where I am pretty happy with the state
 ## Oct 24 – Oct 27, 2026
 
 **Ship fitting: Improve (new)**
+
 Open it from the **Improve** button beside Pilot and Situation, or an empty slot's menu. Pick a goal (damage, tank, speed, align, mining, hauling, repair, EWAR, fleet support and more) and it searches swaps for you.
 
 - Fill empty slots, widen the search, choose shield or armor.
@@ -940,23 +937,23 @@ Open it from the **Improve** button beside Pilot and Situation, or an empty slot
 
 **Overview & Survey**
 
-- One Profit widget (Builds / Trading / Botwith PLEX and injector presets.
+- One Profit widget (Builds / Trading / Both) with PLEX and injector presets.
 - Survey gets By-ore pace views and calmer Depletion colours.
 
 **Corp Tax Book**
 
-- Period pages list each miner's Statement;inders from the row.
+- Period pages list each miner's Statement; send reminders from the row.
 - Officers can mark a moon Fully Mined. Sent donations read as paid; unmatched ones are claimed automatically.
-- 00:30 UTC close with a 30-minute grace, a
+- 00:30 UTC close with a 30-minute grace.
 
 **Notifications & Permissions**
 
 - Closed-app push for mail, Incursions, skyhooks, community, price alert and ship-lost events.
-- New **Write to EVE** permission section,
+- New **Write to EVE** permission section.
 
 **Polish**
 
-- Tighter 36px controls, Undo toasts for plan delete and Quickbar removal, plus lots of speed work behind the sce
+- Tighter 36px controls, Undo toasts for plan delete and Quickbar removal, plus lots of speed work behind the scenes.
 
 ## Oct 22 – Oct 24, 2026
 
@@ -988,7 +985,7 @@ Open it from the **Improve** button beside Pilot and Situation, or an empty slot
 **Skills & Character**
 
 - Plan tools: short attribute names, fit goal action, Current vs Optimized previews
-- Character page shows achievement score apen the loss
+- Character page shows achievement score
 
 **Ship Tree**
 
@@ -996,9 +993,9 @@ Open it from the **Improve** button beside Pilot and Situation, or an empty slot
 
 **UI & Fixes**
 
-- Number format follows your browser; tab eel; tooltips wait 400ms
+- Number format follows your browser; tooltips wait 400ms
 - Much faster first load, no layout jumps, reload storm fixed
-- Sales pair with their sales tax more relhile refreshing
+- Sales pair with their sales tax more reliably while refreshing
 
 ## Oct 20 – Oct 22, 2026
 
@@ -1287,7 +1284,7 @@ Open it from the **Improve** button beside Pilot and Situation, or an empty slot
 - Contacts: in-game contact labels in a Labels column.
 - Community: a Discord link and a Help & Support tab in Settings.
 
-## Sep 24, 2026
+## Sep 25, 2026
 
 - Skill Plans: a Calendar view, milestones, multiple boosters, one-click Optimize (reorder plus remaps), a warning before your queue runs dry, and Alpha clone speed.
 - Ships: Fit Check and Mastery merged into one page, with skill requirement lookups.

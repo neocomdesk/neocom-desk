@@ -26,3 +26,12 @@ describe('discordMessages', () => {
     expect(() => discordMessages('a'.repeat(11), 10)).toThrow(/too long/);
   });
 });
+
+describe('discordMessages headings', () => {
+  it('keeps a bold heading with the list under it', () => {
+    expect(discordMessages('**A**\n\n- aa\n\n**B**\n\n- bb', 14)).toEqual([
+      '**A**\n\n- aa',
+      '**B**\n\n- bb',
+    ]);
+  });
+});

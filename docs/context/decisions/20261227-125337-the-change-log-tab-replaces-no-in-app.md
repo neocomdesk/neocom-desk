@@ -10,4 +10,6 @@ _Recorded 2026-12-27._
 - **Entries describe `develop`**, because they are written just before the promotion
   to `main`, and they are English only. The tab label is translated.
 - **No modal, badge or "new since last visit" state.**
+- **The old `whatsNew.lastSeenVersion` settings row is left on existing devices**
+  rather than migrated away; it never leaves the device.
 - **`__APP_VERSION__` stays**: `src/instrument.ts` tags every Sentry release with it.

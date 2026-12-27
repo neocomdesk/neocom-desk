@@ -6,7 +6,7 @@ export function postText({ title, body }) {
 
 export function discordMessages(text, limit = DISCORD_LIMIT) {
   const pieces = text
-    .split('\n\n')
+    .split(/(?<!\*\*)\n\n/)
     .flatMap((section) =>
       section.length <= limit
         ? [{ text: section, joiner: '\n\n' }]
