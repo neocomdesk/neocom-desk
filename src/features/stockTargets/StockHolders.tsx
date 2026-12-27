@@ -84,13 +84,12 @@ export function ListingHereLine({
   const { t } = useTranslation();
   if (characterIds.length === 0) return null;
   return (
-    <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-text-dim">
+    <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
       <span>{t('stockTargets.holders.listingHere')}</span>
-      {characterIds.map((id, i) => (
+      {characterIds.map((id) => (
         <span key={id} className="inline-flex items-center gap-1">
           <HolderPortrait characterId={id} />
           {nameOf(id)}
-          {i < characterIds.length - 1 && ','}
         </span>
       ))}
     </p>

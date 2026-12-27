@@ -1,6 +1,7 @@
 import type { InfoFields } from '@/engine/survey/infoTemplate';
 import type { SurveyPlaceKind } from './surveyPlaces';
 import { parseStartLink } from '@/engine/survey/startLink';
+import { POP_ID } from '../../../functions/src/sharedPops';
 
 export { parseStartLink };
 
@@ -26,7 +27,10 @@ export const EMPTY_START_LINK: StartLinkFields = {
   notes: '',
 };
 
-export function startLinkPath({ place, payee, rate, notes }: StartLinkFields): string {
+export function startLinkPath(
+  { place, payee, rate, notes }: StartLinkFields,
+  popId: string | null = null
+): string {
   const query = new URLSearchParams();
   if (place !== null) {
     const named = place.id !== null && (place.kind === 'system' || place.kind === 'station');
@@ -39,19 +43,14 @@ export function startLinkPath({ place, payee, rate, notes }: StartLinkFields): s
   }
   if (rate !== null) query.set('rate', String(rate));
   if (notes.trim() !== '') query.set('notes', notes.trim());
+  if (popId !== null) query.set('pop', popId);
   const search = query.toString();
   return search === '' ? START_LINK_PATH : `${START_LINK_PATH}?${search}`;
 }
 
-const POP_ID = /^[1-9][0-9]{0,15}_.{1,100}$/;
-
 export function popOfStartLink(search: string): string | null {
   const pop = new URLSearchParams(search).get('pop');
   return pop !== null && POP_ID.test(pop) ? pop : null;
-}
-
-export function withPop(path: string, popId: string): string {
-  return `${path}${path.includes('?') ? '&' : '?'}pop=${encodeURIComponent(popId)}`;
 }
 
 export function fromInfoFields({ location, tax, notes }: InfoFields): StartLinkFields {

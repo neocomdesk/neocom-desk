@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { configureClipboard } from '@/lib/clipboard';
 import { RowDetailModal } from './RowDetailModal';
 import type { RowDetailModel } from './data/types';
 
@@ -41,4 +42,19 @@ describe('RowDetailModal footer', () => {
       '/survey/new'
     );
   });
+
+  it('copies what the row hands it, and says so', async () => {
+    const written: string[] = [];
+    configureClipboard(async (text) => void written.push(text));
+    renderModal({ ...base, copy: { label: 'Copy it', text: async () => 'the link' } });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Copy it' }));
+
+    expect(await screen.findByRole('button', { name: 'survey.start.copied' })).toBeInTheDocument();
+    expect(written).toEqual(['the link']);
+  });
+});
+
+afterEach(() => {
+  configureClipboard(null);
 });

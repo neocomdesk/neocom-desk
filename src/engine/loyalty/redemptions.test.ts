@@ -42,6 +42,25 @@ describe('priceRedemptions', () => {
     expect(r.requiredItemsCost).toBe(800);
   });
 
+  it('buys only the units not already held, across every redemption', () => {
+    const r = priceRedemptions(
+      input({ requiredItems: [{ typeId: 34, quantity: 5, unitPrice: 10, held: 30 }] })
+    );
+    expect(r.requiredLines[0]).toMatchObject({ unitsNeeded: 50, held: 30, unfilled: 0 });
+    expect(r.requiredLines[0]!.lineCost).toBe(200);
+  });
+
+  it('costs nothing, priced or not, when every unit is held', () => {
+    const r = priceRedemptions(
+      input({
+        requiredItems: [{ typeId: 99, quantity: 5, unitPrice: null, held: 80 }],
+        sellBooks: new Map(),
+      })
+    );
+    expect(r.requiredLines[0]).toMatchObject({ held: 50, lineCost: 0, unfilled: 0 });
+    expect(r.requiredItemsCost).toBe(0);
+  });
+
   it('does not mark a line the top of book covers', () => {
     const r = priceRedemptions(input({ redemptions: 2 }));
     expect(r.requiredLines[0]!.moved).toBe(false);

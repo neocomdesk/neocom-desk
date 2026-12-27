@@ -42,7 +42,7 @@ export interface LoyaltyStoreResult {
   offersError: boolean;
   reloadOffers: () => void;
   rows: LoyaltyOfferRow[];
-  instantIskPerLp: ReadonlyMap<number, number | null>;
+  instantRate: ReadonlyMap<number, number | null>;
   skills: SkillLevels;
   standing: ResolvedStandings | undefined;
   catalog: BlueprintCatalog | null;
@@ -55,8 +55,8 @@ export interface LoyaltyStoreResult {
   hubHydrated: boolean;
   ready: boolean;
   pricesUnreachable: boolean;
-  useOwnMaterialsFor: ReadonlySet<number>;
-  toggleUseOwnMaterials: (offerId: number) => void;
+  useOwn: boolean;
+  toggleUseOwn: () => void;
   ownedStockSnapshot: OwnedStockSnapshot;
 }
 
@@ -87,7 +87,7 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
   const playerLp = typedLp ?? ownLp;
   const [skills, setSkills] = useState<SkillLevels>({});
   const [itemNames, setItemNames] = useState<ReadonlyMap<number, string>>(new Map());
-  const [useOwnMaterialsFor, setUseOwnMaterialsFor] = useState<ReadonlySet<number>>(new Set());
+  const [useOwn, setUseOwn] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -223,7 +223,7 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
         standing,
         materialSourcing,
         itemNames,
-        useOwnMaterialsFor,
+        useOwn,
         playerLp,
         ownedItems,
         sellsPerDayByType: volume,
@@ -238,7 +238,7 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
       standing,
       materialSourcing,
       itemNames,
-      useOwnMaterialsFor,
+      useOwn,
       playerLp,
       ownedItems,
       volume,
@@ -246,25 +246,16 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
     ]
   );
   const rows = useMemo(() => rowsOn(priceBasis), [rowsOn, priceBasis]);
-  const instantIskPerLp = useMemo(
+  const instantRate = useMemo(
     () =>
       new Map(
         (priceBasis === 'buy' ? rows : rowsOn('buy')).map((row) => [
           row.offer.offer_id,
-          row.profit.iskPerLp,
+          row.offer.lp_cost > 0 ? row.profit.iskPerLp : (row.currency?.worth ?? null),
         ])
       ),
     [rows, rowsOn, priceBasis]
   );
-
-  function toggleUseOwnMaterials(offerId: number): void {
-    setUseOwnMaterialsFor((prev) => {
-      const next = new Set(prev);
-      if (next.has(offerId)) next.delete(offerId);
-      else next.add(offerId);
-      return next;
-    });
-  }
 
   function setTypedLp(lp: number | null): void {
     const { value, setValue } = useTypedLp.getState();
@@ -281,7 +272,7 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
       setReloadKey((k) => k + 1);
     },
     rows,
-    instantIskPerLp,
+    instantRate,
     catalog,
     playerLp,
     lpTyped: typedLp !== undefined,
@@ -297,8 +288,8 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
       catalog !== null &&
       (typeIds.length === 0 || (snapshot !== null && demandSettled)),
     pricesUnreachable: snapshot?.hubPricesUnreachable === true,
-    useOwnMaterialsFor,
-    toggleUseOwnMaterials,
+    useOwn,
+    toggleUseOwn: () => setUseOwn((on) => !on),
     ownedStockSnapshot,
   };
 }

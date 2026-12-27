@@ -3,6 +3,7 @@ import { PageHeader, TabPanel, Tabs, useTabsId } from '@/components/ui';
 import { usePageTab } from '@/lib/usePageTab';
 import { HELP_TABS } from '@/app/pageTabs';
 import { FaqPanel } from '@/features/faq/FaqPanel';
+import { ChangelogPanel } from '@/features/help/ChangelogPanel';
 import { HelpPanel } from '@/features/help/HelpPanel';
 import { ShortcutsPanel } from '@/features/help/ShortcutsPanel';
 import { VideosPanel } from '@/features/videos/VideosPanel';
@@ -26,6 +27,7 @@ export function Help() {
         {tab === 'videos' && <VideosPanel />}
         {tab === 'shortcuts' && <ShortcutsPanel />}
         {tab === 'faq' && <FaqPanel />}
+        {tab === 'changelog' && <ChangelogPanel />}
         {tab === 'support' && <HelpPanel />}
       </TabPanel>
     </div>

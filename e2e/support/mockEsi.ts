@@ -104,6 +104,13 @@ export async function installEsiMock(page: Page): Promise<void> {
     if (path === `/characters/${CHARACTER_ID}/ship`) {
       return json({ ship_item_id: 1_000_000_000_001, ship_name: 'E2E ship', ship_type_id: 24702 });
     }
+    if (path === `/characters/${CHARACTER_ID}/fleet`) {
+      return route.fulfill({
+        status: 404,
+        contentType: 'application/json',
+        body: '{}',
+      });
+    }
     if (path === `/corporations/${CORPORATION_ID}`) return json(CORPORATION_INFO);
     if (path === `/alliances/${ALLIANCE_ID}`) return json(ALLIANCE_INFO);
     if (path === `/corporations/${CORPORATION_ID}/contacts`) return json([]);

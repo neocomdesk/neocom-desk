@@ -25,6 +25,15 @@ describe('canonicalSearch', () => {
     expect(b).toEqual(a);
   });
 
+  it('keeps the pop a start link came from, and refuses anything else there', () => {
+    const pop = '98837836_1055970627146_1795963675000';
+    expect(canonicalSearch({ placeId: '5', pop })).toEqual({
+      ok: true,
+      search: `placeId=5&pop=${pop}`,
+    });
+    expect(canonicalSearch({ placeId: '5', pop: 'x' })).toMatchObject({ ok: false });
+  });
+
   it('ignores blank fields and refuses a request with nothing in it', () => {
     expect(canonicalSearch({ place: '  ', rate: '' })).toMatchObject({ ok: false });
     expect(canonicalSearch(null)).toMatchObject({ ok: false });

@@ -1,3 +1,4 @@
+import { redemptionsWorthPer } from '@/engine/loyalty/redemptions';
 import { fixed1 } from '@/lib/fixedFormat';
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -5,7 +6,6 @@ import {
   Button,
   buttonClassName,
   DataTable,
-  FilterChip,
   IskAmount,
   type DataTableColumn,
   Spinner,
@@ -22,9 +22,12 @@ import { MarketItemLink } from '@/features/market/MarketItemLink';
 import type { ResolvedMaterial } from '@/engine/industry/materialResolution';
 import type { PriceBasis } from './priceBasis';
 import type { LpBasis } from './lpBasis';
-import type { LoyaltyOfferRow, RequiredItemLine } from './offerRows';
-import type { CurrencyWorth } from '@/engine/loyalty/storeCurrency';
+import type { LoyaltyOfferRow } from './offerRows';
+import type { LpRate } from '@/engine/loyalty/marketLpValue';
+import { useRateEdge } from './useRateEdge';
 import {
+  formatIskPerLp as formatRate,
+  formatSellsPerDay,
   isLowVolume,
   iskPerLpTone,
   resolveLoyaltyRowItem,
@@ -79,10 +82,12 @@ export function LoyaltyOfferItemCell({
   row,
   showCost = true,
   lowVolumeTag = true,
+  showSells = false,
 }: {
   row: LoyaltyOfferRow;
   showCost?: boolean;
   lowVolumeTag?: boolean;
+  showSells?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -108,6 +113,9 @@ export function LoyaltyOfferItemCell({
       {showCost && (
         <span className="text-[0.6875rem] text-text-dim">
           <LoyaltyOfferCost row={row} />
+          {showSells && row.sellsPerDay !== null && (
+            <> · {t('loyaltyStore.sellsADay', { count: formatSellsPerDay(row.sellsPerDay) })}</>
+          )}
         </span>
       )}
     </span>
@@ -127,8 +135,8 @@ interface OfferDetailProps {
   concord: ConcordRate | null;
   concordPending: boolean;
   playerLp: number | null;
-  useOwnMaterials: boolean;
-  onToggleUseOwnMaterials: () => void;
+  useOwn: boolean;
+  lpBaseline: LpRate | null;
   onPlanInIndustry: (row: LoyaltyOfferRow) => Promise<void>;
 }
 
@@ -147,8 +155,8 @@ export function OfferDetail({
   concord,
   concordPending,
   playerLp,
-  useOwnMaterials,
-  onToggleUseOwnMaterials,
+  useOwn,
+  lpBaseline,
   onPlanInIndustry,
 }: OfferDetailProps) {
   const { t } = useTranslation();
@@ -168,9 +176,46 @@ export function OfferDetail({
   const requiredItemsCost = walked ? walked.requiredItemsCost : row.requiredItemsCost;
   const anyUnfilled = walked?.requiredLines.some((line) => line.unfilled > 0) ?? false;
   const inLpBasis = (iskPerLp: number | null): number | null =>
-    lpBasis === 'concord' ? (concord ? iskPerConcordLp(iskPerLp, concord.rate) : null) : iskPerLp;
+    lpBasis !== 'concord' ? iskPerLp : concord ? iskPerConcordLp(iskPerLp, concord.rate) : null;
   const shownIskPerLp = inLpBasis(profit.iskPerLp);
-  const formatIskPerLp = (value: number | null): string => (value === null ? '—' : fixed1(value));
+  const formatIskPerLp = (value: number | null): string =>
+    value === null ? '—' : formatRate(value);
+  const runs = walked ? redemptions : 1;
+  const currencyItem = row.currency?.item ?? null;
+  const worth =
+    walked && currencyItem
+      ? redemptionsWorthPer(walked, currencyItem.typeId)
+      : (row.currency?.worth ?? null);
+  const figure = currencyItem ? worth : shownIskPerLp;
+  const baseline = currencyItem ? (row.currency?.sellEach ?? null) : (lpBaseline?.rate ?? null);
+  const edge = useRateEdge(figure, baseline);
+  const figureLabel = currencyItem
+    ? t('loyaltyStore.worthPerSpend', { item: currencyItem.name })
+    : t(lpBasis === 'concord' ? 'loyaltyStore.iskPerConcordLpSpend' : 'loyaltyStore.iskPerLpSpend');
+  const figureText =
+    !currencyItem && lpBasis === 'concord' && !concord && !concordPending ? (
+      t('loyaltyStore.noConcordExchange')
+    ) : figure === null ? (
+      '—'
+    ) : currencyItem ? (
+      <IskAmount value={figure} decimals={1} />
+    ) : (
+      formatIskPerLp(figure)
+    );
+  const comparison =
+    !edge || figure === null || figure < 0 || baseline === null
+      ? edge?.text
+      : t(
+          currencyItem
+            ? 'loyaltyStore.vsSelling'
+            : lpBaseline?.source === 'yours'
+              ? 'loyaltyStore.vsLpValue'
+              : 'loyaltyStore.vsMarketRate',
+          {
+            percent: edge.text,
+            value: currencyItem ? formatIsk(baseline) : formatIskPerLp(baseline),
+          }
+        );
 
   const materialColumns = useMemo<DataTableColumn<ResolvedMaterial>[]>(
     () => [
@@ -275,58 +320,38 @@ export function OfferDetail({
         <Spinner size="sm" showLabel label={t('loyaltyStore.walkedLoading')} className="text-xs" />
       )}
 
-      <div className="flex flex-wrap gap-6">
-        {row.currency ? (
-          <CurrencyWorthFigure currency={row.currency} />
-        ) : (
-          <div>
-            <div className={eyebrowClassName}>
-              {t(
-                lpBasis === 'concord'
-                  ? 'loyaltyStore.colIskPerConcordLp'
-                  : 'loyaltyStore.colIskPerLp'
-              )}
-            </div>
-            <div className={`text-3xl font-semibold tabular-nums ${iskPerLpTone(shownIskPerLp)}`}>
-              {lpBasis === 'concord' && !concord && !concordPending
-                ? t('loyaltyStore.noConcordExchange')
-                : shownIskPerLp === null
-                  ? '—'
-                  : fixed1(shownIskPerLp)}
-            </div>
-            {walked && (
-              <div className="text-[0.6875rem] tabular-nums text-text-dim">
-                {t('loyaltyStore.iskPerLpAtN', {
-                  atN: formatIskPerLp(shownIskPerLp),
-                  n: formatCount(redemptions),
-                  at1: formatIskPerLp(inLpBasis(row.profit.iskPerLp)),
-                })}
-              </div>
-            )}
-          </div>
-        )}
-        {!row.currency && (
-          <div>
-            <div className={eyebrowClassName}>{t('loyaltyStore.netProfit')}</div>
-            <div className={`text-xl font-semibold tabular-nums ${iskPerLpTone(profit.profit)}`}>
-              {profit.profit === null ? '—' : <IskAmount value={profit.profit} decimals={0} />}
-            </div>
+      <div className="border-y border-line py-3">
+        <p className="text-xs text-text-dim">{figureLabel}</p>
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <span data-testid="offer-rate" className="text-3xl font-semibold tabular-nums text-text">
+            {figureText}
+          </span>
+          {comparison && (
+            <span className={`text-sm font-semibold ${edge!.tone}`}>{comparison}</span>
+          )}
+        </div>
+        {walked && !currencyItem && (
+          <div className="text-[0.6875rem] tabular-nums text-text-dim">
+            {t('loyaltyStore.iskPerLpAtN', {
+              atN: formatIskPerLp(shownIskPerLp),
+              n: formatCount(redemptions),
+              at1: formatIskPerLp(inLpBasis(row.profit.iskPerLp)),
+            })}
           </div>
         )}
       </div>
 
       <dl className="flex flex-col gap-1 text-xs">
-        <div className="flex justify-between gap-4 text-text-dim">
-          <dt>
-            {t(priceBasis === 'buy' ? 'loyaltyStore.buyPriceAt' : 'loyaltyStore.sellPriceAt', {
-              hub: hubName,
-            })}
-          </dt>
-          <dd className={`tabular-nums ${walked?.output.moved ? 'text-warning' : 'text-text'}`}>
+        <LedgerLine
+          label={t(priceBasis === 'buy' ? 'loyaltyStore.buyPriceAt' : 'loyaltyStore.sellPriceAt', {
+            hub: hubName,
+          })}
+        >
+          <span className={walked?.output.moved ? 'text-warning' : undefined}>
             {walked?.output.moved && `${t('loyaltyStore.walkedAverage')} `}
             {profit.revenue === null ? '—' : formatIsk(profit.revenue)}
-          </dd>
-        </div>
+          </span>
+        </LedgerLine>
         {row.revenueCheck?.capped && (
           <div className="text-right text-[0.6875rem] text-warning">
             {t(
@@ -346,33 +371,46 @@ export function OfferDetail({
             {t('loyaltyStore.unsoldUnits', { count: walked.output.unsold })}
           </div>
         )}
-        <div className="flex justify-between gap-4 text-text-dim">
-          <dt>{t('loyaltyStore.storeCost')}</dt>
-          <dd className="tabular-nums text-text">
-            {formatCount(walked ? walked.totals.lpCost : row.offer.lp_cost)} LP +{' '}
-            {formatIsk(walked ? walked.totals.iskCost : row.offer.isk_cost)} ISK
-          </dd>
-        </div>
+        {!!profit.salesTax && (
+          <LedgerLine label={t('loyaltyStore.salesTax')} indent>
+            {formatIsk(-profit.salesTax)}
+          </LedgerLine>
+        )}
+        {!!profit.brokerFee && (
+          <LedgerLine label={t('loyaltyStore.brokerFee')} indent>
+            {formatIsk(-profit.brokerFee)}
+          </LedgerLine>
+        )}
+        {(row.offer.lp_cost > 0 || row.offer.isk_cost > 0) && (
+          <LedgerLine
+            label={`${t('loyaltyStore.storeCost')} · ${formatCount(
+              walked ? walked.totals.lpCost : row.offer.lp_cost
+            )} LP`}
+          >
+            {formatIsk(-(walked ? walked.totals.iskCost : row.offer.isk_cost))} ISK
+          </LedgerLine>
+        )}
         {row.requiredItems.length > 0 && (
           <>
-            <div className="flex justify-between gap-4 text-text-dim">
-              <dt>{t('loyaltyStore.requiredItems')}</dt>
-              <dd className="tabular-nums text-text">
-                {requiredItemsCost === null ? (
-                  <span className="text-warning">{t('loyaltyStore.requiredItemsNotPriced')}</span>
-                ) : (
-                  formatIsk(requiredItemsCost)
-                )}
-              </dd>
-            </div>
+            <LedgerLine label={t('loyaltyStore.requiredItems')}>
+              {requiredItemsCost === null ? (
+                <span className="text-warning">{t('loyaltyStore.requiredItemsNotPriced')}</span>
+              ) : (
+                formatIsk(-requiredItemsCost)
+              )}
+            </LedgerLine>
             <div className="flex flex-col gap-0.5 pl-3">
               {row.requiredItems.map((item, index) => {
                 const line = walked?.requiredLines[index];
+                const held = line ? line.held : Math.min(item.held ?? 0, item.quantity);
+                const toBuy = item.quantity - held;
                 const lineCost = line
                   ? line.lineCost
-                  : item.unitPrice === null
-                    ? null
-                    : item.unitPrice * item.quantity;
+                  : toBuy === 0
+                    ? 0
+                    : item.unitPrice === null
+                      ? null
+                      : item.unitPrice * toBuy;
                 return (
                   <div
                     key={item.typeId}
@@ -383,6 +421,11 @@ export function OfferDetail({
                       <MarketItemLink typeId={item.typeId} hubId={hubId}>
                         {item.name}
                       </MarketItemLink>
+                      {held > 0 && (
+                        <span className="ml-2 text-success">
+                          {t('loyaltyStore.haveCount', { amount: formatCount(held) })}
+                        </span>
+                      )}
                     </dt>
                     <dd className="tabular-nums">
                       {line && line.unfilled > 0 ? (
@@ -396,7 +439,7 @@ export function OfferDetail({
                       ) : (
                         <span className={line?.moved ? 'text-warning' : undefined}>
                           {line?.moved && `${t('loyaltyStore.walkedAverage')} `}
-                          {formatIsk(lineCost)}
+                          {formatIsk(lineCost === 0 ? 0 : -lineCost)}
                         </span>
                       )}
                     </dd>
@@ -407,15 +450,21 @@ export function OfferDetail({
           </>
         )}
         {row.isBlueprint && row.build && (
-          <div className="flex justify-between gap-4 text-text-dim">
-            <dt>{t('loyaltyStore.materials')}</dt>
-            <dd className="tabular-nums text-text">
-              {formatIsk(row.build.materialCost + row.build.jobFee.total)}
-            </dd>
-          </div>
+          <>
+            <LedgerLine label={t(useOwn ? 'loyaltyStore.materialsOwn' : 'loyaltyStore.materials')}>
+              {formatIsk(-row.build.materialCost * runs)}
+            </LedgerLine>
+            <LedgerLine label={t('loyaltyStore.jobFee')}>
+              {formatIsk(-row.build.jobFee.total * runs)}
+            </LedgerLine>
+          </>
         )}
-        <div className="mt-1 flex justify-between gap-4 border-t border-line pt-1 font-semibold text-text">
-          <dt>{t('loyaltyStore.netProfit')}</dt>
+        <div className="mt-1 flex justify-between gap-4 border-t border-line pt-1 text-sm font-semibold text-text">
+          <dt>
+            {currencyItem && currencyItem.unitPrice !== null
+              ? t('loyaltyStore.profitIfBought', { item: currencyItem.name })
+              : t('loyaltyStore.netProfit')}
+          </dt>
           <dd className={`tabular-nums ${iskPerLpTone(profit.profit)}`}>
             {profit.profit === null ? '—' : formatIsk(profit.profit)}
           </dd>
@@ -429,7 +478,7 @@ export function OfferDetail({
           })}
         </p>
       )}
-      {row.currency && (
+      {row.currency && row.currency.item.unitPrice === null && (
         <p className="text-xs text-text-dim">
           {t('loyaltyStore.currencyNote', { item: row.currency.item.name })}
         </p>
@@ -447,14 +496,9 @@ export function OfferDetail({
       {row.isBlueprint && row.build && (
         <div className="flex flex-col gap-2 border-t border-line pt-3">
           <div className="flex items-center justify-between gap-2">
-            <FilterChip
-              label={t('loyaltyStore.useOwnMaterials')}
-              selected={useOwnMaterials}
-              onToggle={onToggleUseOwnMaterials}
-            />
+            <h4 className={eyebrowClassName}>{t('loyaltyStore.materials')}</h4>
             <TableActionsMenu name={t('loyaltyStore.materials')} tableExport={materialsExport} />
           </div>
-          <p className="text-[0.6875rem] text-text-dim">{t('loyaltyStore.useOwnMaterialsHint')}</p>
           <TableScroll>
             <DataTable
               {...materialsExport.tableProps}
@@ -472,24 +516,19 @@ export function OfferDetail({
   );
 }
 
-function CurrencyWorthFigure({ currency }: { currency: CurrencyWorth<RequiredItemLine> }) {
-  const { t } = useTranslation();
-  const { name, quantity } = currency.item;
+function LedgerLine({
+  label,
+  indent = false,
+  children,
+}: {
+  label: string;
+  indent?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div>
-      <div className={eyebrowClassName}>{t('loyaltyStore.worthPer', { item: name })}</div>
-      <div className={`text-3xl font-semibold tabular-nums ${iskPerLpTone(currency.worth)}`}>
-        {currency.worth === null ? '—' : <IskAmount value={currency.worth} decimals={0} />}
-      </div>
-      <div className="text-[0.6875rem] text-text-dim tabular-nums">
-        {currency.worth === null
-          ? t('loyaltyStore.worthPerUnpriced')
-          : t('loyaltyStore.worthPerSum', {
-              count: quantity,
-              item: name,
-              total: formatIsk(currency.worth * quantity),
-            })}
-      </div>
+    <div className={`flex justify-between gap-4 text-text-dim ${indent ? 'pl-3' : ''}`}>
+      <dt>{label}</dt>
+      <dd className="tabular-nums text-text">{children}</dd>
     </div>
   );
 }

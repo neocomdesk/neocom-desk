@@ -86,6 +86,13 @@ describe('SurveyStartScreen', () => {
     );
   });
 
+  it("keeps the pop in the page's own start link", () => {
+    renderScreen('?place=Efa&pop=98837836_1054921928333_1794441509000');
+    expect(screen.getByLabelText('Start link')).toHaveValue(
+      `${window.location.origin}/survey?place=Efa&pop=98837836_1054921928333_1794441509000`
+    );
+  });
+
   it('fills the form from the link, and shows a link that matches it', () => {
     renderScreen('?place=Efa&payee=Bob&rate=10&notes=Bring%20a%20hauler');
     expect(screen.getByTestId('picker')).toHaveTextContent('Efa|no-login');

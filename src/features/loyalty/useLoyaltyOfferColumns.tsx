@@ -1,6 +1,6 @@
-import { formatCount } from '@/lib/formatCount';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { useCallback, useMemo } from 'react';
+import { RateFigure } from './RateFigure';
 import { useTranslation } from 'react-i18next';
 import { IskAmount, type DataTableColumn } from '@/components/ui';
 import { COL_ISK } from '@/components/ui/dataTableWidths';
@@ -43,6 +43,7 @@ export function useLoyaltyOfferColumns({
   sortColumnId,
   currencyStore = false,
   lpOffers = true,
+  lpBaseline = null,
 }: {
   lpBasis: LpBasis;
   concord: ConcordRate | null;
@@ -53,6 +54,7 @@ export function useLoyaltyOfferColumns({
   sortColumnId?: string;
   currencyStore?: boolean;
   lpOffers?: boolean;
+  lpBaseline?: number | null;
 }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
@@ -150,7 +152,7 @@ export function useLoyaltyOfferColumns({
         stackAffix: { after: ` ${t('loyaltyStore.iskPerLpUnit')}` },
         cardCorner: cornerId === 'iskPerLp',
         sortValue: (row) => shownIskPerLp(row) ?? undefined,
-        cellClassName: (row) => `font-semibold tabular-nums ${iskPerLpTone(shownIskPerLp(row))}`,
+        cellClassName: () => 'tabular-nums',
         render: (row) => {
           if (lpBasis === 'concord' && concordPending) return '—';
           if (lpBasis === 'concord' && !concord) {
@@ -164,15 +166,29 @@ export function useLoyaltyOfferColumns({
           const value = shownIskPerLp(row);
           if (value === null) return '—';
           return (
-            <>
+            <RateFigure
+              figure={value}
+              baseline={lpBaseline}
+              unit={cornerId === 'iskPerLp' ? t('loyaltyStore.iskPerLpUnit') : null}
+            >
               {formatIskPerLp(value)}
-              {cornerId === 'iskPerLp' && <PhoneUnit>{t('loyaltyStore.iskPerLpUnit')}</PhoneUnit>}
-            </>
+            </RateFigure>
           );
         },
       },
     }),
-    [t, lpBasis, concord, concordPending, shownIskPerLp, cornerId, isPhone, playerLp, withLp]
+    [
+      t,
+      lpBasis,
+      concord,
+      concordPending,
+      shownIskPerLp,
+      cornerId,
+      isPhone,
+      playerLp,
+      withLp,
+      lpBaseline,
+    ]
   );
   const phoneWarnsInSells = isPhone && isColumnVisible('sellsPerDay') && cornerId !== 'sellsPerDay';
   const itemColumn = useMemo<DataTableColumn<LoyaltyOfferRow>>(
@@ -185,45 +201,45 @@ export function useLoyaltyOfferColumns({
       render: (row) => (
         <LoyaltyOfferItemCell
           row={row}
-          showCost={!isPhone && !currencyStore}
+          showCost={!isPhone}
+          showSells={currencyStore && !isColumnVisible('sellsPerDay')}
           lowVolumeTag={!phoneWarnsInSells}
         />
       ),
     }),
-    [t, phoneWarnsInSells, isPhone, currencyStore]
+    [t, phoneWarnsInSells, isPhone, currencyStore, isColumnVisible]
   );
   const costColumn = useMemo<DataTableColumn<LoyaltyOfferRow>>(
     () => ({
       id: 'cost',
       header: t('loyaltyStore.colCost'),
-      width: isPhone ? '14ch' : '10ch',
-      align: isPhone ? undefined : 'right',
+      width: '14ch',
       sortValue: costSortValue,
-      cellClassName: isPhone ? undefined : () => 'tabular-nums',
-      headerTooltip: isPhone ? undefined : t('loyaltyStore.colCostHint'),
-      render: (row) =>
-        isPhone || !row.currency ? <LoyaltyOfferCost row={row} /> : formatCount(costSortValue(row)),
+      render: (row) => <LoyaltyOfferCost row={row} />,
     }),
-    [t, isPhone]
+    [t]
   );
   const currencyColumn = useMemo<DataTableColumn<LoyaltyOfferRow>>(
     () => ({
       id: CURRENCY_COLUMN_ID,
-      header: t('loyaltyStore.colWorthPerItem'),
-      headerTooltip: t('loyaltyStore.colWorthPerItemHint'),
+      header: t('loyaltyStore.colWorth'),
+      headerTooltip: t('loyaltyStore.colWorthHint'),
       align: 'right',
-      width: '15ch',
+      width: '12ch',
       cardCorner: !lpOffers,
       sortValue: (row) => row.currency?.worth ?? undefined,
-      cellClassName: (row) =>
-        `tabular-nums ${row.currency ? iskPerLpTone(row.currency.worth) : ''}`,
+      cellClassName: () => 'tabular-nums',
       render: (row) =>
         row.currency === null || row.currency.worth === null ? (
           '—'
         ) : (
-          <span className="font-semibold">
-            <IskAmount value={row.currency.worth} decimals={0} />
-          </span>
+          <RateFigure
+            figure={row.currency.worth}
+            baseline={row.currency.sellEach ?? null}
+            unit={lpOffers ? null : t('loyaltyStore.perItemUnit')}
+          >
+            <IskAmount value={row.currency.worth} decimals={1} />
+          </RateFigure>
         ),
     }),
     [t, lpOffers]
@@ -231,7 +247,7 @@ export function useLoyaltyOfferColumns({
   const columns = useMemo<DataTableColumn<LoyaltyOfferRow>[]>(
     () => [
       itemColumn,
-      ...(isPhone || currencyStore ? [costColumn] : []),
+      ...(isPhone ? [costColumn] : []),
       ...LOYALTY_STORE_OFFERS_COLUMN_IDS.filter(
         (id) =>
           isColumnVisible(id) &&

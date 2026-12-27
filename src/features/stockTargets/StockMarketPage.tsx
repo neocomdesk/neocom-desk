@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { enumParam, nullableTextParam, optionalEnumParam } from '@/lib/urlState';
+import { enumParam, enumSetParam, nullableTextParam } from '@/lib/urlState';
+import { useIsBelowDesktop } from '@/lib/useIsBelowDesktop';
 import { useUrlParams } from '@/lib/useUrlState';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { SecurityStatus } from '@/components/SecurityStatus';
 import {
   Button,
+  CheckboxSelect,
   DataAgeBadge,
   DropdownMenu,
   DropdownMenuContent,
@@ -45,6 +47,7 @@ import {
 } from '@/engine/stockTargets/stockLists';
 import { STOCK_STATUSES, summarizeStock, type StockStatus } from '@/engine/stockTargets/stockRows';
 import { writeToClipboard } from '@/lib/clipboard';
+import { toggleInSet } from '@/lib/sets';
 import { useRetryFocus } from '@/lib/useRetryFocus';
 import type { TradeHub } from '@/market/hubs';
 import { MarketDialog } from './MarketDialog';
@@ -66,15 +69,15 @@ import {
 
 type View = 'manager' | 'builder';
 type Dialog = 'rename' | 'change' | 'delete' | 'add' | 'paste' | null;
-type Filter = StockStatus | 'ready' | null;
+type StatusFilter = StockStatus | 'ready';
 
 const ALL_GROUPS = '__all__';
 
 const VIEWS = ['manager', 'builder'] as const;
-const FILTERS = [...STOCK_STATUSES, 'ready'] as const;
+const FILTERS: readonly StatusFilter[] = [...STOCK_STATUSES, 'ready'];
 const STOCK_VIEW_PARAMS = {
   'stock.view': enumParam<View>(VIEWS, 'manager'),
-  'stock.status': optionalEnumParam<NonNullable<Filter>>(FILTERS),
+  'stock.status': enumSetParam(FILTERS, []),
   'stock.group': nullableTextParam(),
 };
 
@@ -104,10 +107,15 @@ export function StockMarketPage({
   const fillShown = useVisibleStockColumns((state) => state.value.includes('fill'));
   const [urlState, setUrlState] = useUrlParams(STOCK_VIEW_PARAMS);
   const view = urlState['stock.view'];
-  const filter: Filter = urlState['stock.status'];
+  const statusFilter = urlState['stock.status'];
+  const compact = useIsBelowDesktop();
   const groupFilter = urlState['stock.group'];
   const setView = (next: View) => setUrlState({ 'stock.view': next }, { push: true });
-  const setFilter = (next: Filter) => setUrlState({ 'stock.status': next });
+  const setStatusFilter = (next: ReadonlySet<StatusFilter>) =>
+    setUrlState({ 'stock.status': next });
+  const toggleStatus = (value: StatusFilter) => setStatusFilter(toggleInSet(statusFilter, value));
+  const filterName = (value: StatusFilter) =>
+    value === 'ready' ? t('stockTargets.filterReady') : t(`stockTargets.status.${value}`);
   const setGroupFilter = (next: string | null) => setUrlState({ 'stock.group': next });
   const [dialog, setDialog] = useState<Dialog>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -264,17 +272,21 @@ export function StockMarketPage({
   ].sort((a, b) => a.localeCompare(b));
   const activeGroup = groupFilter !== null && groupNames.includes(groupFilter) ? groupFilter : null;
   const inGroup = (typeId: number) => activeGroup === null || groupOf(typeId) === activeGroup;
-  const matches = (row: (typeof rows)[number], f: Filter) =>
-    f === null || (f === 'ready' ? row.fromHangar > 0 : row.status === f);
-  const filteredRows = rows.filter((row) => matches(row, filter) && inGroup(row.typeId));
-  const countOf = (f: Filter) =>
-    rows.filter((row) => matches(row, f) && inGroup(row.typeId)).length;
+  const matches = (row: (typeof rows)[number], f: StatusFilter) =>
+    f === 'ready' ? row.fromHangar > 0 : row.status === f;
+  const groupRows = rows.filter((row) => inGroup(row.typeId));
+  const filteredRows =
+    statusFilter.size === 0
+      ? groupRows
+      : groupRows.filter((row) => [...statusFilter].some((f) => matches(row, f)));
+  const countOf = (f: StatusFilter) => groupRows.filter((row) => matches(row, f)).length;
   const shareUrl = () => {
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     return `${window.location.origin}${base}${STOCK_PATH}?${SHARE_PARAM}=${encodeStockListShare(list)}`;
   };
   const viewSwitch = (
     <SegmentedControl<View>
+      size="sm"
       label={t('stockTargets.view.label')}
       value={view}
       onChange={setView}
@@ -304,16 +316,18 @@ export function StockMarketPage({
           >
             {list.name}
           </h2>
-          {place && (
-            <p className="flex items-center gap-1 text-xs text-text-dim">
-              {t(`stockTargets.place.${place.kind}`)}
-              {place.systemName && ` · ${place.systemName}`}
-              {place.security !== null && <SecurityStatus security={place.security} />}
-            </p>
-          )}
-          {characterName && data && (
-            <ListingHereLine characterIds={data.sellers} nameOf={characterName} />
-          )}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-dim">
+            {place && (
+              <p className="flex items-center gap-1">
+                {t(`stockTargets.place.${place.kind}`)}
+                {place.systemName && ` · ${place.systemName}`}
+                {place.security !== null && <SecurityStatus security={place.security} />}
+              </p>
+            )}
+            {characterName && data && (
+              <ListingHereLine characterIds={data.sellers} nameOf={characterName} />
+            )}
+          </div>
         </div>
         <Button variant="primary" onClick={() => setDialog('add')}>
           {t('stockTargets.add.open')}
@@ -400,60 +414,73 @@ export function StockMarketPage({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2 lg:gap-x-3">
         {viewSwitch}
-        {view === 'manager' && rows.length > 0 && (
+        {view === 'manager' && rows.length > 0 && !compact && (
           <div
             role="group"
             aria-label={t('stockTargets.filterLabel')}
-            className="order-last flex basis-full items-center gap-1.5 overflow-x-auto max-sm:pb-1 sm:order-none sm:basis-auto sm:flex-wrap sm:overflow-visible"
+            className="flex flex-wrap items-center gap-1.5"
           >
             <FilterChip
               label={t('stockTargets.filterAll')}
-              count={countOf(null)}
-              selected={filter === null}
-              onToggle={() => setFilter(null)}
+              count={groupRows.length}
+              selected={statusFilter.size === 0}
+              onToggle={() => setStatusFilter(new Set())}
             />
-            {STOCK_STATUSES.map((status) => (
+            {FILTERS.map((value) => (
               <FilterChip
-                key={status}
-                label={t(`stockTargets.status.${status}`)}
-                count={countOf(status)}
-                selected={filter === status}
-                onToggle={() => setFilter(filter === status ? null : status)}
+                key={value}
+                label={filterName(value)}
+                count={countOf(value)}
+                tooltip={value === 'ready' ? t('stockTargets.summary.readyHint') : undefined}
+                selected={statusFilter.has(value)}
+                onToggle={() => toggleStatus(value)}
               />
             ))}
-            <FilterChip
-              label={t('stockTargets.filterReady')}
-              count={countOf('ready')}
-              tooltip={t('stockTargets.summary.readyHint')}
-              selected={filter === 'ready'}
-              onToggle={() => setFilter(filter === 'ready' ? null : 'ready')}
-            />
           </div>
         )}
-        {view === 'manager' && groupNames.length > 1 && (
-          <Select
-            value={activeGroup ?? ALL_GROUPS}
-            onValueChange={(value) => setGroupFilter(value === ALL_GROUPS ? null : value)}
-          >
-            <SelectTrigger
-              size="sm"
-              aria-label={t('stockTargets.groupFilterLabel')}
-              active={activeGroup !== null}
-              className="ml-auto max-w-[50%] min-w-0 sm:max-w-64"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_GROUPS}>{t('stockTargets.groupAll')}</SelectItem>
-              {groupNames.map((group) => (
-                <SelectItem key={group} value={group}>
-                  {group}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        {view === 'manager' && rows.length > 0 && (compact || groupNames.length > 1) && (
+          <div className="flex min-w-0 items-center gap-2 sm:ml-auto">
+            {compact && (
+              <CheckboxSelect<StatusFilter>
+                size="sm"
+                label={t('stockTargets.filterLabel')}
+                noneLabel={t('stockTargets.filterAll')}
+                options={FILTERS.map((value) => ({
+                  value,
+                  label: `${filterName(value)} (${countOf(value)})`,
+                  description: value === 'ready' ? t('stockTargets.summary.readyHint') : undefined,
+                }))}
+                selected={statusFilter}
+                onToggle={toggleStatus}
+                active={statusFilter.size > 0}
+              />
+            )}
+            {groupNames.length > 1 && (
+              <Select
+                value={activeGroup ?? ALL_GROUPS}
+                onValueChange={(value) => setGroupFilter(value === ALL_GROUPS ? null : value)}
+              >
+                <SelectTrigger
+                  size="sm"
+                  aria-label={t('stockTargets.groupFilterLabel')}
+                  active={activeGroup !== null}
+                  className="max-w-64 min-w-0"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL_GROUPS}>{t('stockTargets.groupAll')}</SelectItem>
+                  {groupNames.map((group) => (
+                    <SelectItem key={group} value={group}>
+                      {group}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
         )}
       </div>
 
@@ -501,7 +528,7 @@ export function StockMarketPage({
               action={
                 <Button
                   onClick={() => {
-                    setFilter(null);
+                    setStatusFilter(new Set());
                     setGroupFilter(null);
                   }}
                 >
@@ -521,7 +548,7 @@ export function StockMarketPage({
                     onSave(setStockTarget(lists, list.id, typeId, target))
                   }
                   onRemove={(typeId) => onSave(removeStockTarget(lists, list.id, typeId))}
-                  selectionKey={`${activeCharacterId}|${list.id}|${filter}|${activeGroup}`}
+                  selectionKey={`${activeCharacterId}|${list.id}|${[...statusFilter].sort().join()}|${activeGroup}`}
                   onRemoveMany={removeMany}
                 />
               </Panel>

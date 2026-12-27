@@ -43,7 +43,7 @@ describe('Settings', () => {
 
     expect(window.location.pathname).toBe('/help/shortcuts');
     const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Shortcuts', 'Videos', 'FAQ', 'Support']);
+    expect(tabs).toEqual(['Shortcuts', 'Videos', 'FAQ', 'Change log', 'Support']);
     expect(
       screen.queryByRole('checkbox', { name: /single-key shortcuts/i })
     ).not.toBeInTheDocument();

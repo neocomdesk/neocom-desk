@@ -1,4 +1,5 @@
 import { DAY_MS, HOUR_MS } from './timeConstants.js';
+import { POP_ID } from './sharedPops.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 export const SURVEY_START_SHARE_TYPE = 'survey-start';
@@ -35,6 +36,13 @@ export function checkNewLink(state: CallerState | null, now: number): LimitCheck
 const MAX_PLACE = 120;
 const MAX_PAYEE = 100;
 const MAX_NOTES = 1000;
+
+function popOf(value: unknown): string | null | { error: string } {
+  if (value === undefined || value === null || value === '') return null;
+  return typeof value === 'string' && POP_ID.test(value)
+    ? value
+    : { error: 'pop must be a pop id' };
+}
 
 const ALPHABET = '23456789abcdefghjkmnpqrstuvwxyz';
 const ID_LENGTH = 6;
@@ -95,6 +103,7 @@ export function canonicalSearch(input: unknown): CanonicalResult {
     ['payeeId', wholeId(body.payeeId, 'payeeId')],
     ['rate', rateOf(body.rate)],
     ['notes', text(body.notes, MAX_NOTES, 'notes')],
+    ['pop', popOf(body.pop)],
   ];
   const query = new URLSearchParams();
   for (const [name, value] of parts) {

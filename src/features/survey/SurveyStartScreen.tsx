@@ -183,7 +183,8 @@ export function SurveyStartScreen() {
         : { ...fields, payee: { ...fields.payee, id: verifiedPayeeId } },
     [fields, verifiedPayeeId]
   );
-  const link = useMemo(() => appUrl(startLinkPath(linkFields)), [linkFields]);
+  const linkPath = startLinkPath(linkFields, popId);
+  const link = appUrl(linkPath);
   const placeId = fields.place?.id ?? null;
   const payeeId = fields.payee?.id ?? null;
 
@@ -212,10 +213,7 @@ export function SurveyStartScreen() {
     );
 
   return (
-    <ShareShell
-      title={t('survey.start.title')}
-      footer={<StartLinkHelp path={startLinkPath(linkFields)} />}
-    >
+    <ShareShell title={t('survey.start.title')} footer={<StartLinkHelp path={linkPath} />}>
       <p className="text-sm text-text-dim">{t('survey.start.hint')}</p>
 
       <Panel title={t('survey.start.detailsTitle')}>

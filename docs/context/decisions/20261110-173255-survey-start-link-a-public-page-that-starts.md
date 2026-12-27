@@ -25,7 +25,8 @@ _Recorded 2026-11-10._
   it, so that guard is the UI's. A prefill shows until a signed-in owner
   stores a newer tax or info doc, which wins as before.
 - **Query parameters:** `place`, `placeId`, `payee`, `payeeId`, `rate` (0-100, needs
-  a payee), `notes`. Every value is re-validated and capped on read.
+  a payee), `notes`. Every value is re-validated and capped on read. A link made from a
+  shared pop also carries `pop` (`20261118-144227`), and its short link keeps it.
 - **IDs are named by ESI's public `POST /universe/names`, no login.** A system or NPC
   station `placeId` alone is enough; a structure needs `place` (its name needs a
   login). A `payeeId` (corporation, alliance or character) is looked up, and its

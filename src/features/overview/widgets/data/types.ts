@@ -182,6 +182,7 @@ export interface RowDetailModel {
     to: string;
     more?: { menuLabel: string; label: string; to: string };
   };
+  copy?: { label: string; text: () => Promise<string> };
 }
 
 export type BesideSize = Extract<WidgetSize, 'L' | 'F'>;

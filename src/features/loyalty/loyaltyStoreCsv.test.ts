@@ -62,7 +62,7 @@ describe('loyaltyOfferCsvColumns', () => {
     const columns = loyaltyOfferCsvColumns(t, { currencyStore: true });
     expect(columns.slice(-2).map((c) => [c.header, c.value(row)])).toEqual([
       ['loyaltyStore.csvCurrency', 'Cryonic Component'],
-      ['loyaltyStore.colWorthPerItem', 41_200],
+      ['loyaltyStore.colWorth', 41_200],
     ]);
   });
 

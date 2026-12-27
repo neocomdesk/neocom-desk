@@ -1,6 +1,6 @@
 # Help and FAQ
 
-Route `/help` (`src/routes/Help.tsx`), a footer-group page (`src/app/navDestinations.ts:257`; `mobileTab: false`, reached from the rail footer or the phone More sheet; UNGATED, `src/app/routeScopes.ts:81`). Three tabs from `HELP_TABS` (`src/app/pageTabs.ts:66`), one mounted page instance, tab in the URL path: `/help/shortcuts` (default, `/help` opens on it), `/help/faq`, `/help/support`. Legacy redirects (`src/app/legacyPaths.ts:11-13`): `/settings/shortcuts` -> `/help/shortcuts`, `/settings/faq` -> `/help/faq`, `/settings/help` -> `/help/support`. Help is not a setting (scope decision `20261002-145653-lp-store-under-market-pilot-lookup-its-own`; shortcuts moved here by `20261002-165816-shortcuts-move-to-help-always-on-and-lose`). Prose width `max-w-3xl`.
+Route `/help` (`src/routes/Help.tsx`), a footer-group page (`src/app/navDestinations.ts:257`; `mobileTab: false`, reached from the rail footer or the phone More sheet; UNGATED, `src/app/routeScopes.ts:81`). Tabs from `HELP_TABS` (`src/app/pageTabs.ts:66`), one mounted page instance, tab in the URL path: `/help/shortcuts` (default, `/help` opens on it), `/help/videos`, `/help/faq`, `/help/changelog`, `/help/support`. Legacy redirects (`src/app/legacyPaths.ts:11-13`): `/settings/shortcuts` -> `/help/shortcuts`, `/settings/faq` -> `/help/faq`, `/settings/help` -> `/help/support`. Help is not a setting (scope decision `20261002-145653-lp-store-under-market-pilot-lookup-its-own`; shortcuts moved here by `20261002-165816-shortcuts-move-to-help-always-on-and-lose`). Prose width `max-w-3xl`.
 
 Command palette (`src/features/commandPalette`) is covered elsewhere; here only its link to Help: the `?` key and the palette's shortcuts command both land on `/help/shortcuts`.
 
@@ -8,6 +8,8 @@ Command palette (`src/features/commandPalette`) is covered elsewhere; here only 
 | --- | --- | --- |
 | Shortcuts | `src/features/help/ShortcutsPanel.tsx` | Every key the app answers to, from the same array that dispatches them |
 | FAQ | `src/features/faq/FaqPanel.tsx` (+ `whatWeStore.ts`) | collapsible questions, one of them "How do I find skills to train?"; "what we store" commitments |
+| Videos | `src/features/videos/VideosPanel.tsx` | help video clips |
+| Change log | `src/features/help/ChangelogPanel.tsx` | release entries, newest open |
 | Support | `src/features/help/HelpPanel.tsx` | Discord, source, say thanks |
 
 ## Purpose and user goal
@@ -16,7 +18,7 @@ Command palette (`src/features/commandPalette`) is covered elsewhere; here only 
 
 - **Top jobs (ranked):** 1. "Which keys and pastes does the app answer to?" (Shortcuts, the default tab). 2. "What syncs, what stays here, and what do you change in EVE?" (FAQ, `20260907-205018`). 3. "Where do I report a bug or idea?" (Support: Discord).
 - **Device and cadence:** desktop primary (owner, 2026-10-11), occasional; the keyboard and the client paste routes it documents are desk tools. Phone parity: footer page with `mobileTab: false`; on a phone it is a More sheet row.
-- **Above the fold:** tab bar (Shortcuts, FAQ, Support) and the first panel of the open tab.
+- **Above the fold:** tab bar (Shortcuts, Videos, FAQ, Change log, Support) and the first panel of the open tab.
 - **Not for:** changing anything (Settings); per-page help (InfoTooltips on each surface).
 - **Sources:** owner, 2026-10-11 (desktop primary, phone for one-off lookups); decisions `20261002-145653-lp-store-under-market-pilot-lookup-its-own`, `20261002-165816`, `20260907-205018`.
 - **Unconfirmed:** the job ranking.
@@ -56,6 +58,10 @@ Three panels (Keyboard shortcuts, Paste anywhere, On a page), definition lists (
 - `whatWeStore.ts` is a user-facing commitment: it must match `sync/syncedCollections.ts` (each declaration names its `faqItem`, so a mistyped id fails to compile), the `SYNCED_SETTING_KEYS` allow-list (`sync/syncedSettings.ts`) and Sentry config (`instrument.ts`). Decision `20260907-205018-what-we-store-the-faq-tab-as-a.md`.
 - No status colours: "synced" vs "stays on this device" is said in words (DESIGN.md 6, 7).
 
+## Change log tab
+
+`src/features/help/ChangelogPanel.tsx`: one collapsible row per release, newest first and open, the rest closed. Entries come from `src/features/help/changelog.md` (loaded when the tab opens) and are English in every language. `/change-log` adds entries and `scripts/post-changelog.mjs` posts the newest to Discord (decision `20261227-125337`).
+
 ## Support tab
 
 Three `Panel`s of prose with `Trans` (links mid-sentence):
@@ -66,7 +72,7 @@ Three `Panel`s of prose with `Trans` (links mid-sentence):
 
 ## Persistence, scopes and states
 
-No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Static strings (`settings.faq.*`, `settings.help.*`, `shortcuts.*` in `en.json`) plus the `SHORTCUTS` array. FAQ open/closed state is component-local (all closed on load). States: no loading/empty/error states. Mobile: lists collapse to one column. `docs/DESIGN.md` 6c governs link/disclosure styling; `public/privacy.html` and `public/data-credit.html` (login footer; privacy also from the FAQ) and `public/delete-data.html` are the other user-facing statements.
+No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Static strings (`settings.faq.*`, `settings.help.*`, `shortcuts.*` in `en.json`) plus the `SHORTCUTS` array. FAQ open/closed state is component-local (all closed on load). States: none, except the Change log and Videos tabs, which load. Mobile: lists collapse to one column. `docs/DESIGN.md` 6c governs link/disclosure styling; `public/privacy.html` and `public/data-credit.html` (login footer; privacy also from the FAQ) and `public/delete-data.html` are the other user-facing statements.
 
 ## Decisions
 
@@ -89,7 +95,7 @@ No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Stat
 
 ## Interview Q&A
 
-1. Where do Help tabs live in the URL? `/help/shortcuts|faq|support`, one page instance (`pageTabs.ts:66`); legacy `/settings/*` redirect (`legacyPaths.ts`).
+1. Where do Help tabs live in the URL? `/help/shortcuts|videos|faq|changelog|support`, one page instance (`pageTabs.ts:66`); legacy `/settings/*` redirect (`legacyPaths.ts`).
 2. Why is Help separate from Settings? Help is not a setting (decision `20261002-145653`); shortcuts moved here (`20261002-165816`).
 3. Are shortcuts configurable? Only on or off (Settings › Display › Single-key shortcuts, this device); no remapping.
 4. How is the FAQ kept honest? `whatWeStore.ts` mirrors `syncedCollections.ts` (typed `faqItem`), `SYNCED_SETTING_KEYS` and Sentry config; decision `20260907-205018`.
@@ -328,3 +334,13 @@ Go to Settings, then **Log out & delete**, and choose **Delete all data**. It de
 - Login: not needed
 - Also asked as: delete data, delete my data, delete everything, remove account, delete my account, log out, erase, remove my data
 - Answer id: `delete-data`
+
+### What changed recently?
+
+Open **Help & FAQ** and pick the **Change log** tab. The newest update is already open, and you can open any older one to read it. The same notes are posted to the Discord and the EVE forum thread.
+
+- Why: Pilots can catch up on new features in one place.
+- Page: `/help/changelog`
+- Login: not needed
+- Also asked as: what's new, patch notes, release notes, updates, change log
+- Answer id: `change-log`

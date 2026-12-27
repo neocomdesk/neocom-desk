@@ -22,7 +22,9 @@ export const loyaltyStoreOffersColumnsStore = createColumnVisibilitySetting({
   defaultVisible: LOYALTY_STORE_OFFERS_DEFAULT_COLUMNS,
 });
 
-export const LOYALTY_STORE_CURRENCY_DEFAULT_COLUMNS: readonly LoyaltyStoreOffersColumnId[] = [];
+export const LOYALTY_STORE_CURRENCY_DEFAULT_COLUMNS: readonly LoyaltyStoreOffersColumnId[] = [
+  'profit',
+];
 
 export const loyaltyStoreCurrencyColumnsStore = createColumnVisibilitySetting({
   key: 'loyaltyStoreCurrencyVisibleColumns',

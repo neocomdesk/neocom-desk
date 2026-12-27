@@ -7,7 +7,7 @@ _Recorded 2026-11-11._
   an unreadable wall. A **short start link** is a stored `/s/<id>` that opens the Survey
   start page with the same fields filled in.
 - **One writer: the `shortStartLink` HTTP function.** `POST` (JSON or form body) or `GET`
-  (query string) with `place`, `placeId`, `payee`, `payeeId`, `rate`, `notes`; it answers
+  (query string) with `place`, `placeId`, `payee`, `payeeId`, `rate`, `notes`, `pop`; it answers
   `{id, path, url, expiresAt}`. It is an HTTP trigger because a script has no Firebase
   session for a callable. The `shares` rules refuse `survey-start` from any client, so the
   function (Admin SDK) is the only writer and there is no anonymous write to abuse. No
