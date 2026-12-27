@@ -16,7 +16,7 @@ import { appraisalMultibuyText } from '@/engine/market/appraisalMultibuyText';
 import { appraisalSellListText } from './appraisalSellListText';
 import type { AppraisalController } from './useAppraisal';
 
-export type CopyList = 'sellNow' | 'list' | 'refine' | 'turnIn' | 'multibuy';
+export type CopyList = 'sellNow' | 'list' | 'refine' | 'turnIn' | 'multibuy' | 'build';
 
 export const COPY_LISTS: readonly CopyList[] = ['sellNow', 'list', 'refine', 'turnIn', 'multibuy'];
 
@@ -35,7 +35,7 @@ export type CopyListTexts = Record<CopyList, { count: number; text: string }> & 
 
 export type SellPlanSettings = Pick<
   AppraisalSellPlanOptions,
-  'freeSlots' | 'minGain' | 'clearOut' | 'sales'
+  'freeSlots' | 'minGain' | 'clearOut' | 'sales' | 'blueprints'
 >;
 
 function copyListOf<T>(items: readonly T[], toText: (items: readonly T[]) => string) {
@@ -81,6 +81,7 @@ function listsFor(
       text: traders.map((trader) => trader.text).join('\n'),
     },
     multibuy: copyListOf(multibuyItems, appraisalMultibuyText),
+    build: copyListOf(sellGroups?.toBuy ?? [], appraisalMultibuyText),
     traders,
     groups: sellGroups,
   };

@@ -16243,6 +16243,9 @@
         "title": "Plan de vente",
         "groupsNav": "Groupes du plan de vente",
         "section": {
+          "build": "Construire",
+          "keep": "Garder pour construire",
+          "contract": "Contrat",
           "refine": "Retraiter",
           "list": "Ordre de vente",
           "sellNow": "Vente immédiate",
@@ -16250,6 +16253,9 @@
           "wait": "Attendre"
         },
         "how": {
+          "build": "Construisez puis vendez le produit. ME 0 et un cycle par copie supposés ; frais de tâche non comptés. La liste copiée est ce qu'il faut acheter.",
+          "keep": "Gardez-les pour la construction.",
+          "contract": "Vendez par contrat d'échange, au plus bas prix d'achat immédiat.",
           "refine": "Retraitez en jeu, puis collez les minéraux dans Évaluation.",
           "list": "Collez dans un ordre de vente groupé. Les prix sont un cran sous le vendeur le moins cher.",
           "sellNow": "Collez dans Multibuy pour vendre aux ordres d'achat.",
@@ -16316,7 +16322,11 @@
         "slotsTitle": "Emplacements d'ordres libres",
         "slotsHelp": "Limite de {{limit}} ordres moins {{open}} ouverts. Réduisez-la pour en garder de libres.",
         "slotsHelpUnknown": "Accordez Ordres de marché et Compétences pour remplir ceci, ou saisissez combien d'ordres de vente vous pouvez encore publier.",
-        "empty": "Rien dans cette liste ne peut être vendu ici."
+        "empty": "Rien dans cette liste ne peut être vendu ici.",
+        "columnBuildGain": "Construire vs contrat",
+        "columnBuildGainHelp": "Ce que construire et mettre en vente le produit rapporte de plus que le contrat de la copie, matériaux et frais déduits.",
+        "toBuy": "À acheter",
+        "columnCost": "Coût"
       },
       "settingsShipTitle": "Vaisseau de transport",
       "settingsShipNone": "Aucun vaisseau défini. Choisissez-en un pour voir comment la liste tient dans sa soute.",

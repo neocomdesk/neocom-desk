@@ -12,10 +12,19 @@ import type { Translate } from '@/lib/translate';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { AppraisalSellPlanSettings, type SellPlanSettingsValue } from './AppraisalSellPlanSettings';
-import { SellPlanLegend, SellPlanTable } from './AppraisalSellPlanTable';
+import { SellPlanLegend, SellPlanTable, SellPlanToBuy } from './AppraisalSellPlanTable';
 import type { CopyList, CopyListTexts } from './useAppraisalCopyLists';
 
-const GROUP_ORDER: readonly SellRoute[] = ['refine', 'list', 'sellNow', 'turnIn', 'wait'];
+const GROUP_ORDER: readonly SellRoute[] = [
+  'build',
+  'keep',
+  'contract',
+  'refine',
+  'list',
+  'sellNow',
+  'turnIn',
+  'wait',
+];
 
 interface CopyTarget {
   key: string;
@@ -38,7 +47,8 @@ export interface AppraisalSellPlanProps {
 const sectionId = (key: SellRoute) => `sell-plan-${key}`;
 
 function copyTargets(key: SellRoute, copyLists: CopyListTexts): CopyTarget[] {
-  if (key === 'wait') return [];
+  if (key === 'wait' || key === 'keep' || key === 'contract') return [];
+  if (key === 'build' && copyLists.build.text === '') return [];
   if (key === 'turnIn') {
     return copyLists.traders.map((trader) => ({
       key: `turnIn:${trader.key}`,
@@ -272,9 +282,13 @@ export function AppraisalSellPlan({
                     items={items}
                     groups={groups}
                     label={t(`market.appraisal.sellPlan.section.${key}`)}
-                    showListing
+                    showListing={key !== 'keep' && key !== 'build' && key !== 'contract'}
+                    showBuildGain={key === 'build' || key === 'contract'}
                     sales={sales}
                   />
+                )}
+                {key === 'build' && groups.toBuy.length > 0 && (
+                  <SellPlanToBuy materials={groups.toBuy} />
                 )}
               </section>
             );

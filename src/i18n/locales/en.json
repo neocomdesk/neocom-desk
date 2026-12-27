@@ -15492,6 +15492,9 @@
         "title": "Sell plan",
         "groupsNav": "Sell plan groups",
         "section": {
+          "build": "Build",
+          "keep": "Keep for build",
+          "contract": "Contract",
           "refine": "Reprocess",
           "list": "Sell order",
           "sellNow": "Sell now",
@@ -15499,6 +15502,9 @@
           "wait": "Wait"
         },
         "how": {
+          "build": "Build it, then sell the product. Assumes ME 0, one run per copy; job fee not counted. Copy list is what to buy.",
+          "keep": "Hold these back for the build.",
+          "contract": "Sell by item exchange contract, at the lowest buy-now ask.",
           "refine": "Reprocess in game, then paste the minerals into Appraisal.",
           "list": "Paste into a bulk sell order. Prices are one tick under the cheapest seller.",
           "sellNow": "Paste into Multibuy to sell to buy orders.",
@@ -15561,7 +15567,11 @@
         "slotsTitle": "Free order slots",
         "slotsHelp": "{{limit}} order limit minus {{open}} open. Lower it to keep some free.",
         "slotsHelpUnknown": "Grant Market orders and Skills to fill this in, or type how many sell orders you can still post.",
-        "empty": "Nothing in this list can be sold here."
+        "empty": "Nothing in this list can be sold here.",
+        "columnBuildGain": "Build vs contract",
+        "columnBuildGainHelp": "What building and listing the product pays over contracting the copy, after materials and fees.",
+        "toBuy": "To buy",
+        "columnCost": "Cost"
       },
       "settingsShipTitle": "Hauling ship",
       "settingsShipNone": "No ship set. Pick one to see how the list fits its hold.",

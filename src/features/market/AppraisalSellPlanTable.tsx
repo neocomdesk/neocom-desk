@@ -7,6 +7,7 @@ import * as Icon from '@/components/ui/icons';
 import type { IconProps } from '@/components/ui/icons';
 import { Pill } from '@/components/ui/Pill';
 import type { AppraisalItem } from '@/engine/market/appraisal';
+import type { MaterialToBuy } from '@/engine/market/appraisalBlueprints';
 import {
   daysToClear,
   type AppraisalSellGroups,
@@ -20,7 +21,7 @@ import { signedMarketIsk } from '@/lib/signedIsk';
 import type { Translate } from '@/lib/translate';
 
 type Sales = (typeId: number) => ItemSales | null;
-type MarkedReason = Exclude<SellPlanReason, 'listed' | 'turnIn'>;
+type MarkedReason = Exclude<SellPlanReason, 'listed' | 'turnIn' | 'build' | 'contract' | 'keep'>;
 
 const REASON_MARK: Record<MarkedReason, { icon: ComponentType<IconProps>; off: boolean }> = {
   listLess: { icon: Icon.PaysLess, off: false },
@@ -130,12 +131,14 @@ export function SellPlanTable({
   groups,
   label,
   showListing,
+  showBuildGain = false,
   sales,
 }: {
   items: readonly AppraisalItem[];
   groups: AppraisalSellGroups;
   label: string;
   showListing: boolean;
+  showBuildGain?: boolean;
   sales: Sales;
 }) {
   const { t } = useTranslation();
@@ -180,6 +183,25 @@ export function SellPlanTable({
           },
         ]
       : []),
+    ...(showBuildGain
+      ? [
+          {
+            id: 'buildGain',
+            header: t('market.appraisal.sellPlan.columnBuildGain'),
+            headerTooltip: t('market.appraisal.sellPlan.columnBuildGainHelp'),
+            align: 'right' as const,
+            width: '11rem',
+            render: (item: AppraisalItem) => {
+              const gain = groups.figures.get(item)?.gain ?? null;
+              return gain === null
+                ? t('market.appraisal.sellPlan.noFigure')
+                : t('market.appraisal.sellPlan.amount', { amount: signedMarketIsk(gain) });
+            },
+            sortValue: (item: AppraisalItem) => groups.figures.get(item)?.gain ?? undefined,
+            sortFirst: 'desc' as const,
+          },
+        ]
+      : []),
     {
       id: 'value',
       header: t('market.appraisal.sellPlan.columnValue'),
@@ -204,5 +226,61 @@ export function SellPlanTable({
       mobileSort={showListing}
       stickyHeader={false}
     />
+  );
+}
+
+export function SellPlanToBuy({ materials }: { materials: readonly MaterialToBuy[] }) {
+  const { t } = useTranslation();
+  const amount = (value: number) =>
+    t('market.appraisal.sellPlan.amount', { amount: formatIsk(value) });
+  const heading = t('market.appraisal.sellPlan.toBuy');
+  const columns: DataTableColumn<MaterialToBuy>[] = [
+    {
+      id: 'item',
+      header: t('market.appraisal.sellPlan.columnItem'),
+      primary: true,
+      render: (material) => material.name,
+      sortValue: (material) => material.name,
+    },
+    {
+      id: 'quantity',
+      header: t('market.appraisal.sellPlan.columnQuantity'),
+      align: 'right',
+      width: '6rem',
+      stackAffix: { before: t('market.appraisal.sellPlan.quantityAffix') },
+      render: (material) => formatCount(material.quantity),
+      sortValue: (material) => material.quantity,
+    },
+    {
+      id: 'cost',
+      header: t('market.appraisal.sellPlan.columnCost'),
+      align: 'right',
+      cardCorner: true,
+      width: '10rem',
+      render: (material) => amount(material.cost),
+      sortValue: (material) => material.cost,
+      sortFirst: 'desc',
+    },
+  ];
+  return (
+    <div className="flex flex-col gap-1">
+      <h4 className="flex flex-wrap items-baseline gap-x-2 text-xs font-semibold">
+        {heading}
+        <span className="font-normal tabular-nums text-text-dim">
+          {amount(materials.reduce((sum, material) => sum + material.cost, 0))}
+        </span>
+      </h4>
+      <DataTable
+        columns={columns}
+        rows={materials}
+        rowKey={(material) => material.typeId}
+        label={heading}
+        defaultSort={{ columnId: 'cost', direction: 'desc' }}
+        density="compact"
+        hugColumns
+        stackLayout="dense"
+        stickyHeader={false}
+      />
+    </div>
   );
 }

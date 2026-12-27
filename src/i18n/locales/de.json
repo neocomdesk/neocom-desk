@@ -15491,6 +15491,9 @@
         "title": "Verkaufsplan",
         "groupsNav": "Gruppen des Verkaufsplans",
         "section": {
+          "build": "Bauen",
+          "keep": "Zum Bauen behalten",
+          "contract": "Vertrag",
           "refine": "Wiederaufbereiten",
           "list": "Verkaufsauftrag",
           "sellNow": "Sofortverkauf",
@@ -15498,6 +15501,9 @@
           "wait": "Warten"
         },
         "how": {
+          "build": "Bauen, dann das Produkt verkaufen. ME 0 und ein Lauf je Kopie angenommen; ohne Jobgebühr. Die Kopierliste enthält, was zu kaufen ist.",
+          "keep": "Für den Bau zurückhalten.",
+          "contract": "Per Tauschvertrag verkaufen, zum niedrigsten Sofortkaufpreis.",
           "refine": "Im Spiel wiederaufbereiten, dann die Mineralien in Schätzung einfügen.",
           "list": "In einen Massenverkaufsauftrag einfügen. Die Preise liegen einen Preisschritt unter dem günstigsten Verkäufer.",
           "sellNow": "In Multibuy einfügen, um an Kaufaufträge zu verkaufen.",
@@ -15560,7 +15566,11 @@
         "slotsTitle": "Freie Auftragsplätze",
         "slotsHelp": "Auftragslimit {{limit}} minus {{open}} offen. Verringern Sie es, um einige frei zu halten.",
         "slotsHelpUnknown": "Erteilen Sie die Berechtigungen für Marktaufträge und Skills, um dies auszufüllen, oder geben Sie ein, wie viele Verkaufsaufträge Sie noch einstellen können.",
-        "empty": "Nichts in dieser Liste kann hier verkauft werden."
+        "empty": "Nichts in dieser Liste kann hier verkauft werden.",
+        "columnBuildGain": "Bauen ggü. Vertrag",
+        "columnBuildGainHelp": "Was Bauen und Einstellen des Produkts nach Material und Gebühren mehr bringt als der Vertrag für die Kopie.",
+        "toBuy": "Zu kaufen",
+        "columnCost": "Kosten"
       },
       "settingsShipTitle": "Transportschiff",
       "settingsShipNone": "Kein Schiff festgelegt. Wählen Sie eines, um zu sehen, wie die Liste in dessen Laderaum passt.",

@@ -31,6 +31,7 @@ function lists(
     refine: empty,
     turnIn: empty,
     multibuy: empty,
+    build: empty,
     traders: [],
     groups: appraisalSellGroups(buildAppraisal(items, 100), {
       refineBasis: 'buy',
@@ -122,5 +123,49 @@ describe('AppraisalSellPlan', () => {
       expect.stringContaining('Acolyte II'),
       expect.stringContaining('Warrior II'),
     ]);
+  });
+});
+
+describe('AppraisalSellPlan blueprints', () => {
+  it('shows what to build, what to keep for it and what to contract', () => {
+    const copy = (typeId: number, name: string, contractEach: number): AppraisalItem => ({
+      typeId,
+      name,
+      quantity: 1,
+      buy: null,
+      sell: null,
+      contractOnly: true,
+      contractEach,
+    });
+    const items = [
+      copy(100, 'Pacifier Blueprint', 1_000),
+      copy(101, 'Phantasm Blueprint', 5_000),
+      { typeId: 35, name: 'Pyerite', quantity: 500, buy: 8, sell: 10 },
+    ];
+    const blueprints = (typeId: number) =>
+      typeId === 100
+        ? {
+            product: {
+              typeId: 200,
+              name: 'Pacifier',
+              quantity: 1,
+              buy: 900_000,
+              sell: 1_000_000,
+            },
+            materials: [
+              { typeId: 35, name: 'Pyerite', quantity: 200, sell: 10 },
+              { typeId: 36, name: 'Mexallon', quantity: 30, sell: 100 },
+            ],
+          }
+        : null;
+    render(plan(lists('', items, { blueprints })));
+    const section = (name: RegExp) => within(screen.getByRole('region', { name }));
+    expect(section(/\. Build/).getByText('Pacifier Blueprint')).toBeInTheDocument();
+    expect(section(/Keep for build/).getByText('200')).toBeInTheDocument();
+    const toBuy = within(screen.getByRole('table', { name: 'To buy' }));
+    expect(toBuy.queryByText('Pyerite')).not.toBeInTheDocument();
+    expect(toBuy.getByText('Mexallon')).toBeInTheDocument();
+    expect(toBuy.getByText('3,000 ISK')).toBeInTheDocument();
+    expect(section(/Contract/).getByText('Phantasm Blueprint')).toBeInTheDocument();
   });
 });
