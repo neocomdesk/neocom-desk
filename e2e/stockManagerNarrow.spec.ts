@@ -1,6 +1,7 @@
 import { test, expect } from './support/testBase';
 import { signInAndGoto } from './support/authSeed';
 import { expectNoPageOverflow } from './support/overflow';
+import { CONTROL_ROW_WIDTHS, expectInlineControlsAligned } from './support/controlHeights';
 
 const JITA_STATION = 60003760;
 const TYPE_IDS = [
@@ -57,5 +58,12 @@ for (const width of [1280, 1440]) {
     await expect(bar(page)).toBeVisible();
     await expect(legend(page)).toBeVisible();
     await expectNoPageOverflow(page);
+  });
+}
+
+for (const width of CONTROL_ROW_WIDTHS) {
+  test(`the controls above the table share one height at ${width}px`, async ({ page }) => {
+    await openStock(page, width, 900);
+    await expectInlineControlsAligned(page, `Stock Manager at ${width}px`, 'main');
   });
 }
