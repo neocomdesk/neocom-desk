@@ -201,21 +201,33 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     ownedStock: ownedStockSnapshot,
     activeCharacterId,
     useOwn,
+    currency: !lpOffers,
   });
   const currencyHeld = lpOffers
     ? null
     : {
-        held: heldByActiveCharacter(rows, ownedStockSnapshot.sources, activeCharacterId).reduce(
-          (sum, holding) => sum + holding.held,
-          0
-        ),
+        held: heldByActiveCharacter(
+          filteredRows,
+          ownedStockSnapshot.sources,
+          activeCharacterId
+        ).reduce((sum, holding) => sum + holding.held, 0),
       };
   const loadRate = useCallback(
     async () => (await loadLpRates([corporationId], hub))(corporationId),
     [corporationId, hub]
   );
-  const lpRate = useKeyedLoad(lpOffers ? `${corporationId}:${hub.id}` : null, loadRate);
-  const lpBaseline = lpRate.status === 'ready' ? lpRate.data : null;
+  const lpRateLoad = useKeyedLoad(lpOffers ? `${corporationId}:${hub.id}` : null, loadRate);
+  const loadedRate = lpRateLoad.status === 'ready' ? lpRateLoad.data : null;
+  const shownRate =
+    loadedRate?.rate == null
+      ? null
+      : lpBasis !== 'concord'
+        ? loadedRate.rate
+        : concord
+          ? iskPerConcordLp(loadedRate.rate, concord.rate)
+          : null;
+  const lpBaseline =
+    loadedRate && shownRate !== null ? { rate: shownRate, source: loadedRate.source } : null;
 
   const heldCurrencyChips = useMemo(() => heldCurrencies(rows), [rows]);
 
@@ -270,14 +282,15 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
         ? {
             key: (row) => (row.currency ? String(row.currency.item.typeId) : null),
             renderHeader: (group) => {
-              const item = group[0]?.currency?.item;
+              const currency = group[0]?.currency;
+              const item = currency?.item;
               const title = t('loyaltyStore.paidInGroup', {
                 count: group.length,
                 item: item?.name ?? '',
               });
-              return item?.unitPrice == null
+              return currency?.sellEach == null
                 ? title
-                : `${title} · ${t('loyaltyStore.sellsFor', { value: formatIsk(item.unitPrice) })}`;
+                : `${title} · ${t('loyaltyStore.sellsFor', { value: formatIsk(currency.sellEach) })}`;
             },
             groupCompare: (a, b) => b.length - a.length,
             defaultExpanded: () => true,
@@ -309,14 +322,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     sortColumnId: offersSortProps.sort?.columnId,
     currencyStore,
     lpOffers,
-    lpBaseline:
-      lpBaseline?.rate == null
-        ? null
-        : lpBasis === 'concord'
-          ? concord
-            ? iskPerConcordLp(lpBaseline.rate, concord.rate)
-            : null
-          : lpBaseline.rate,
+    lpBaseline: lpBaseline?.rate ?? null,
   });
   const offersCsvColumns = useMemo(
     () => loyaltyOfferCsvColumns(t, { concordRate: concord?.rate ?? null, currencyStore }),

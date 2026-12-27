@@ -35,7 +35,8 @@ export interface CurrencyPlan {
   typeId: number;
   name: string;
   held: number;
-  unitValue: number | null;
+  sale: { units: number; value: number };
+  leftValue: number;
   result: SpendPlanResult;
 }
 
@@ -136,6 +137,7 @@ interface Args {
   ownedStock: OwnedStockSnapshot;
   activeCharacterId: number | null;
   useOwn: boolean;
+  currency: boolean;
 }
 
 interface Request extends Args {
@@ -160,23 +162,13 @@ export function heldByActiveCharacter(
   });
 }
 
-async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
+async function loadPlanMarket(
+  request: Request,
+  requiredIds: ReadonlySet<number>,
+  soldIds: ReadonlySet<number>
+) {
   const { hub } = request;
   const station = { locationId: hub.stationId, systemId: hub.systemId };
-  const holdings = heldByActiveCharacter(
-    request.rows,
-    request.ownedStock.sources,
-    request.activeCharacterId
-  ).map((holding) => ({
-    ...holding,
-    picked: spendCandidates(request.rows, request.catalog, request.instantRate, holding.typeId),
-  }));
-  const candidates = holdings.flatMap((h) => h.picked.map((p) => p.candidate));
-  const requiredIds = new Set(candidates.flatMap((c) => c.requiredItems.map((i) => i.typeId)));
-  const soldIds = new Set([
-    ...candidates.flatMap((c) => (c.outputTypeId === null ? [] : [c.outputTypeId])),
-    ...holdings.map((h) => h.typeId),
-  ]);
   const books = new Map<number, LiveBook>();
   const [, jumps, wallet] = await Promise.all([
     loadLiveBooks(
@@ -196,33 +188,64 @@ async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
     if (requiredIds.has(typeId)) sellBooks.set(typeId, liveHubOrders(book.orders));
     if (soldIds.has(typeId)) buyBooks.set(typeId, reachableBuyOrders(book.orders, station, jumps));
   }
-  const { owned } = activeCharacterTurnIns(
+  const { owned, placements } = activeCharacterTurnIns(
     request.ownedStock.sources,
     request.activeCharacterId,
     requiredIds
   );
-  const accounting = request.skills[SKILL_IDS.accounting] ?? 0;
+  return { sellBooks, buyBooks, owned, placements, wallet: wallet?.data ?? null };
+}
+
+function sellNow(
+  bids: readonly ReachableBuyOrder[],
+  units: number,
+  request: Request
+): { units: number; value: number } {
+  const { filled, revenue } = walkSellIntoBuys(bids, units);
+  const tax = salesTax(
+    revenue,
+    request.skills[SKILL_IDS.accounting] ?? 0,
+    request.standing?.feeDiscountFactor
+  );
+  return { units: filled, value: filled === 0 ? 0 : revenue - tax };
+}
+
+async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
+  const { hub } = request;
+  const holdings = heldByActiveCharacter(
+    request.rows,
+    request.ownedStock.sources,
+    request.activeCharacterId
+  ).map((holding) => ({
+    ...holding,
+    picked: spendCandidates(request.rows, request.catalog, request.instantRate, holding.typeId),
+  }));
+  const candidates = holdings.flatMap((h) => h.picked.map((p) => p.candidate));
+  const requiredIds = new Set(candidates.flatMap((c) => c.requiredItems.map((i) => i.typeId)));
+  const soldIds = new Set([
+    ...candidates.flatMap((c) => (c.outputTypeId === null ? [] : [c.outputTypeId])),
+    ...holdings.map((h) => h.typeId),
+  ]);
+  const market = await loadPlanMarket(request, requiredIds, soldIds);
+  let wallet = market.wallet;
   const currencies = holdings.map(({ typeId, name, held, picked }) => {
-    const bids = buyBooks.get(typeId) ?? [];
-    const sale = walkSellIntoBuys(bids, held);
-    const unitValue =
-      sale.filled === 0
-        ? null
-        : (sale.revenue - salesTax(sale.revenue, accounting, request.standing?.feeDiscountFactor)) /
-          sale.filled;
+    const bids = market.buyBooks.get(typeId) ?? [];
+    const sale = sellNow(bids, held, request);
     const result = planLpSpend({
       candidates: picked.map((p) => p.candidate),
       lpBalance: held,
-      walletBalance: wallet?.data ?? null,
-      lpValue: lpRate(0, unitValue),
+      walletBalance: wallet,
+      lpValue: lpRate(0, sale.units === 0 ? null : sale.value / sale.units),
       stationId: hub.stationId,
-      sellBooks,
-      buyBooks,
-      owned,
+      sellBooks: market.sellBooks,
+      buyBooks: market.buyBooks,
+      owned: market.owned,
       skills: request.skills,
       standing: request.standing,
     });
-    return { typeId, name, held, unitValue, result };
+    if (wallet !== null) wallet = Math.max(0, wallet - result.totals.purchases);
+    const leftValue = sellNow(bids, result.lpLeft, request).value;
+    return { typeId, name, held, sale, leftValue, result };
   });
   return {
     currencies,
@@ -231,7 +254,7 @@ async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
 }
 
 async function loadSpendPlan(request: Request): Promise<SpendPlanView> {
-  if (request.rows.some((row) => row.currency !== null)) return loadCurrencyPlan(request);
+  if (request.currency) return loadCurrencyPlan(request);
   const picked = spendCandidates(request.rows, request.catalog, request.instantRate);
   const { hub } = request;
   const requiredIds = new Set(
@@ -240,39 +263,13 @@ async function loadSpendPlan(request: Request): Promise<SpendPlanView> {
   const outputIds = new Set(
     picked.flatMap((p) => (p.candidate.outputTypeId === null ? [] : [p.candidate.outputTypeId]))
   );
-  const books = new Map<number, LiveBook>();
-  const [, jumps, market, wallet] = await Promise.all([
-    loadLiveBooks(
-      [...new Set([...requiredIds, ...outputIds])].map((typeId) => ({ hub, typeId })),
-      (req, book) => {
-        if (book !== 'failed') books.set(req.typeId, book);
-      }
-    ),
-    loadHubJumps(hub.systemId),
-    request.ownLpValue > 0
-      ? Promise.resolve(null)
-      : loadMarketLpValue(request.corporationId, hub, { basis: 'buy' }).catch(() => null),
-    request.activeCharacterId === null
-      ? Promise.resolve(null)
-      : loadWalletBalance(request.activeCharacterId).catch(() => null),
-  ]);
-
-  const sellBooks = new Map<number, readonly HubOrder[]>();
-  const buyBooks = new Map<number, readonly ReachableBuyOrder[]>();
-  const station = { locationId: hub.stationId, systemId: hub.systemId };
-  for (const [typeId, book] of books) {
-    if (requiredIds.has(typeId)) {
-      sellBooks.set(typeId, liveHubOrders(book.orders));
-    }
-    if (outputIds.has(typeId))
-      buyBooks.set(typeId, reachableBuyOrders(book.orders, station, jumps));
-  }
-  const { owned, placements } = activeCharacterTurnIns(
-    request.ownedStock.sources,
-    request.activeCharacterId,
-    requiredIds
-  );
-  const walletBalance = wallet?.data ?? null;
+  const [{ sellBooks, buyBooks, owned, placements, wallet: walletBalance }, market] =
+    await Promise.all([
+      loadPlanMarket(request, requiredIds, outputIds),
+      request.ownLpValue > 0
+        ? Promise.resolve(null)
+        : loadMarketLpValue(request.corporationId, hub, { basis: 'buy' }).catch(() => null),
+    ]);
   const result = planLpSpend({
     candidates: picked.map((p) => p.candidate),
     lpBalance: request.playerLp ?? 0,
@@ -319,6 +316,7 @@ export function useSpendPlan(args: Args): SpendPlanState {
       request.hub.id !== args.hub.id ||
       request.playerLp !== args.playerLp ||
       request.useOwn !== args.useOwn ||
+      request.currency !== args.currency ||
       request.corporationId !== args.corporationId)
   ) {
     setRequest(null);

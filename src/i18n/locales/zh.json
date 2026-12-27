@@ -13391,7 +13391,7 @@
       "actionCurrency": "花费我的组件",
       "actionCurrencyHint": "找出能把你持有的物品换成最多ISK的报价。需要查询市场价格，耗时几秒。",
       "currencyNone": "该角色没有此商店要求的物品。",
-      "currencyVsSell": "全部出售 {{amount}} 个{{item}}为 {{value}}",
+      "currencyVsSell": "出售 {{amount}} 个{{item}}为 {{value}}",
       "upFront": "需预付 {{value}} ISK",
       "sellRest": "其余出售"
     },
@@ -13553,7 +13553,6 @@
     "viewInMarket": "在市场中查看",
     "planInIndustry": "在工业中规划",
     "assumesBaseStandingsHint": "卖单利润的经纪人费用按 0 声望计算。授予“角色详情”权限后，可使用此角色真实的势力和军团声望。",
-    "worthPerUnpriced": "没有任何东西能为此兑换项所得的物品定价。",
     "csvCurrency": "支付物品",
     "currencyNote": "{{item}} 不在市场上出售，因此此兑换项按每个 {{item}} 估值，而非按利润。",
     "paidInGroup_other": "以 {{item}} 支付 · {{count}} 个兑换项",

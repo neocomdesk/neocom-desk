@@ -14157,7 +14157,7 @@
       "actionCurrency": "Spend my components",
       "actionCurrencyHint": "Finds the offers that turn what you hold into the most ISK. Checks market prices, so it takes a few seconds.",
       "currencyNone": "This character holds none of what this store charges.",
-      "currencyVsSell": "vs {{value}} selling all {{amount}} {{item}}",
+      "currencyVsSell": "vs {{value}} selling {{amount}} {{item}}",
       "upFront": "needs {{value}} ISK up front",
       "sellRest": "Sell the rest"
     },
@@ -14327,7 +14327,6 @@
     "viewInMarket": "View in Market",
     "planInIndustry": "Plan in Industry",
     "assumesBaseStandingsHint": "Broker fees on sell-order profits assume 0 standing. Grant Character details to use this character's real faction and corporation standings.",
-    "worthPerUnpriced": "Nothing prices what this offer gives you.",
     "csvCurrency": "Paid in",
     "currencyNote": "{{item}} isn't sold on the market, so this offer is valued per {{item}} rather than as profit.",
     "paidInGroup_one": "Paid in {{item}} · {{count}} offer",

@@ -35,6 +35,7 @@ export function NearestStationLine({ corporationId }: { corporationId: number })
       {hosts.length > 0 && (
         <span className="ml-1.5 inline-flex align-middle">
           <InfoTooltip
+            glyph="info"
             label={t('loyaltyStore.nearestStation.hostsLabel')}
             content={t('loyaltyStore.nearestStation.hostedAt', { hosts: formatList(hosts) })}
           />

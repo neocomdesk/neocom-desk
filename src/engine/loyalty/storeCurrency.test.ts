@@ -134,3 +134,15 @@ describe('currencyWorth', () => {
     ).toBeNull();
   });
 });
+
+describe('a priced item in a store that also charges LP', () => {
+  it('is a turn-in, not a currency', () => {
+    const tag = { typeId: 7, quantity: 1, unitPrice: 100 };
+    const offers = [
+      { lpCost: 0, requiredItems: [tag] },
+      { lpCost: 0, requiredItems: [tag] },
+      { lpCost: 500, requiredItems: [] },
+    ];
+    expect([...storeCurrencies(offers)]).toEqual([]);
+  });
+});

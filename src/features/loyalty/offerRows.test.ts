@@ -754,6 +754,7 @@ describe('computeLoyaltyOfferRows', () => {
     expect(byId.get(3)!.currency).toEqual({
       item: { typeId: CRYO, name: expect.any(String), quantity: 50, unitPrice: null },
       worth: (net - 100_000) / 50,
+      sellEach: null,
     });
     expect(byId.get(4)!.currency).toMatchObject({ item: { typeId: 90_002 }, worth: null });
     expect(byId.get(2)!.currency).toBeNull();

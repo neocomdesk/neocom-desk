@@ -15041,7 +15041,6 @@
     "viewInMarket": "Voir sur le Marché",
     "planInIndustry": "Planifier dans Industrie",
     "assumesBaseStandingsHint": "Les frais de courtage sur les profits des ordres de vente supposent une relation de 0. Accordez Détails du personnage pour utiliser les vraies relations de faction et de corporation de ce personnage.",
-    "worthPerUnpriced": "Rien n'évalue ce que cette offre vous donne.",
     "csvCurrency": "Payé en",
     "currencyNote": "{{item}} n'est pas vendu sur le marché : cette offre est donc valorisée par {{item}} plutôt qu'en profit.",
     "paidInGroup_one": "Payé en {{item}} · {{count}} offre",

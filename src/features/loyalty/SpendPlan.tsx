@@ -12,7 +12,6 @@ import {
   Spinner,
   StatChip,
   StatChips,
-  textActionClassName,
 } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import {
@@ -332,21 +331,20 @@ function CurrencyPlanBody({
     return <EmptyState title={t('loyaltyStore.spendPlan.currencyNone')} />;
   return (
     <div className="flex flex-col divide-y divide-line">
-      {view.currencies.map(({ typeId, name, held, unitValue, result }) => {
+      {view.currencies.map(({ typeId, name, sale, leftValue, result }) => {
         const left = result.lpLeft;
-        const total =
-          unitValue === null ? result.totals.profit : result.totals.profit + left * unitValue;
+        const total = result.totals.profit + leftValue;
         return (
           <div key={typeId} className="flex flex-wrap items-center gap-x-10 gap-y-3 px-3 py-2">
             <div className="tabular-nums">
               <div className="text-3xl font-semibold text-isk-pos">
                 <IskAmount value={total} decimals={1} />
               </div>
-              {unitValue !== null && (
+              {sale.units > 0 && (
                 <p className={noteClassName}>
                   {t('loyaltyStore.spendPlan.currencyVsSell', {
-                    value: formatIskCompact(held * unitValue),
-                    amount: formatCount(held),
+                    value: formatIskCompact(sale.value),
+                    amount: formatCount(sale.units),
                     item: name,
                   })}
                 </p>
@@ -366,7 +364,7 @@ function CurrencyPlanBody({
                   <li key={line.offerId} className="flex justify-between gap-4 py-0.5">
                     <button
                       type="button"
-                      className={textActionClassName()}
+                      className="text-left text-accent hover:underline"
                       onClick={() => onSelectOffer(row)}
                     >
                       {formatCount(line.redemptions)} × {row.itemName}

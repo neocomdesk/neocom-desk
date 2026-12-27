@@ -266,21 +266,42 @@ export function computeLoyaltyOfferRows(inputs: LoyaltyOfferComputeInputs): Loya
       ? computeBlueprintRow(offer, inputs.catalog, inputs, itemsCost, requiredItems)
       : computeItemRow(offer, inputs.catalog, inputs, itemsCost, requiredItems);
   });
-  return rankByIskPerLp(withCurrencyWorth(rows, currencies), (r) => r.profit.iskPerLp);
+  return rankByIskPerLp(withCurrencyWorth(rows, currencies, inputs), (r) => r.profit.iskPerLp);
 }
 
 export function buildCostOf(row: LoyaltyOfferRow): number {
   return row.build ? row.build.materialCost + row.build.jobFee.total : 0;
 }
 
+function netSaleEach(
+  inputs: LoyaltyOfferComputeInputs,
+  typeId: number,
+  units: number
+): number | null {
+  const check = checkedRevenuePrice(inputs, typeId);
+  if (check === null) return null;
+  const { netRevenue } = loyaltyOfferProfit({
+    iskCost: 0,
+    lpCost: 0,
+    requiredItemsCost: 0,
+    revenue: check.price * units,
+    buildCost: 0,
+    playerLp: null,
+    liquidationBasis: inputs.liquidationBasis,
+    skills: inputs.skills,
+    standing: inputs.standing,
+  });
+  return netRevenue === null ? null : netRevenue / units;
+}
+
 function withCurrencyWorth(
   rows: LoyaltyOfferRow[],
-  currencies: ReadonlySet<number>
+  currencies: ReadonlySet<number>,
+  inputs: LoyaltyOfferComputeInputs
 ): LoyaltyOfferRow[] {
   if (currencies.size === 0) return rows;
-  return rows.map((row) => ({
-    ...row,
-    currency: currencyWorth(
+  return rows.map((row) => {
+    const currency = currencyWorth(
       {
         lpCost: row.offer.lp_cost,
         requiredItems: row.requiredItems,
@@ -289,6 +310,13 @@ function withCurrencyWorth(
         buildCost: buildCostOf(row),
       },
       currencies
-    ),
-  }));
+    );
+    return {
+      ...row,
+      currency: currency && {
+        ...currency,
+        sellEach: netSaleEach(inputs, currency.item.typeId, currency.item.quantity),
+      },
+    };
+  });
 }

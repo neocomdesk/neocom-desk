@@ -116,6 +116,7 @@ describe('useSpendPlan', () => {
     ownedStock: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
     activeCharacterId: 90000001,
     useOwn: false,
+    currency: false,
   };
 
   it('reads no book until the plan is asked for', async () => {
@@ -252,6 +253,7 @@ describe('useSpendPlan in a store paid in its own currency', () => {
       },
       activeCharacterId: 90000001,
       useOwn: false,
+      currency: true,
     };
     const { result } = renderHook(() => useSpendPlan(args));
 
@@ -264,5 +266,8 @@ describe('useSpendPlan in a store paid in its own currency', () => {
       expect.objectContaining({ offerId: 1, redemptions: 2, lpSpent: 200 }),
     ]);
     expect(currency!.result.lpLeft).toBe(50);
+    expect(currency!.sale.units).toBe(250);
+    expect(currency!.leftValue).toBeGreaterThan(0);
+    expect(currency!.leftValue).toBeLessThanOrEqual(50 * 1_000);
   });
 });

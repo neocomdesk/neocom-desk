@@ -235,7 +235,7 @@ export function useLoyaltyOfferColumns({
         ) : (
           <RateFigure
             figure={row.currency.worth}
-            baseline={row.currency.item.unitPrice}
+            baseline={row.currency.sellEach ?? null}
             unit={lpOffers ? null : t('loyaltyStore.perItemUnit')}
           >
             <IskAmount value={row.currency.worth} decimals={1} />

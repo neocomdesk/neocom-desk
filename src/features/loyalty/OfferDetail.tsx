@@ -1,3 +1,4 @@
+import { redemptionsWorthPer } from '@/engine/loyalty/redemptions';
 import { fixed1 } from '@/lib/fixedFormat';
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -40,7 +41,6 @@ import type { TradeHub } from '@/market/hubs';
 import { SourcingInput } from '@/features/industry/SourcingInput';
 import { parseOrKeep } from '@/features/industry/planInputParsers';
 import { useRedemptionPricing } from './useRedemptionPricing';
-import type { RedemptionsResult } from '@/engine/loyalty/redemptions';
 import { TableScroll } from '@/components/ui/TableScroll';
 
 function LoyaltyItemName({ row }: { row: LoyaltyOfferRow }) {
@@ -176,24 +176,18 @@ export function OfferDetail({
   const requiredItemsCost = walked ? walked.requiredItemsCost : row.requiredItemsCost;
   const anyUnfilled = walked?.requiredLines.some((line) => line.unfilled > 0) ?? false;
   const inLpBasis = (iskPerLp: number | null): number | null =>
-    lpBasis === 'concord' ? (concord ? iskPerConcordLp(iskPerLp, concord.rate) : null) : iskPerLp;
+    lpBasis !== 'concord' ? iskPerLp : concord ? iskPerConcordLp(iskPerLp, concord.rate) : null;
   const shownIskPerLp = inLpBasis(profit.iskPerLp);
   const formatIskPerLp = (value: number | null): string =>
     value === null ? '—' : formatRate(value);
   const runs = walked ? redemptions : 1;
   const currencyItem = row.currency?.item ?? null;
   const worth =
-    walked && currencyItem?.unitPrice != null
-      ? profit.netRevenue !== null && requiredItemsCost !== null
-        ? walkedWorth(row, walked, redemptions)
-        : null
+    walked && currencyItem
+      ? redemptionsWorthPer(walked, currencyItem.typeId)
       : (row.currency?.worth ?? null);
   const figure = currencyItem ? worth : shownIskPerLp;
-  const baseline = currencyItem
-    ? currencyItem.unitPrice
-    : lpBaseline?.rate
-      ? inLpBasis(lpBaseline.rate)
-      : null;
+  const baseline = currencyItem ? (row.currency?.sellEach ?? null) : (lpBaseline?.rate ?? null);
   const edge = useRateEdge(figure, baseline);
   const figureLabel = currencyItem
     ? t('loyaltyStore.worthPerSpend', { item: currencyItem.name })
@@ -517,13 +511,6 @@ export function OfferDetail({
       )}
     </div>
   );
-}
-
-function walkedWorth(row: LoyaltyOfferRow, walked: RedemptionsResult, redemptions: number) {
-  const currency = row.currency!.item;
-  const line = walked.requiredLines.find((l) => l.typeId === currency.typeId);
-  if (walked.profit.profit === null || !line) return null;
-  return (walked.profit.profit + (line.lineCost ?? 0)) / (currency.quantity * redemptions);
 }
 
 function LedgerLine({

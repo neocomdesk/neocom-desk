@@ -15041,7 +15041,6 @@
     "viewInMarket": "Ver en Mercado",
     "planInIndustry": "Planificar en Industria",
     "assumesBaseStandingsHint": "Las tarifas de corretaje sobre los beneficios de órdenes de venta suponen reputación 0. Concede Detalles del personaje para usar las reputaciones reales de facción y corporación de este personaje.",
-    "worthPerUnpriced": "Nada valora lo que te da esta oferta.",
     "csvCurrency": "Pagado en",
     "currencyNote": "{{item}} no se vende en el mercado, así que esta oferta se valora por {{item}} en lugar de como beneficio.",
     "paidInGroup_one": "Pagado en {{item}} · {{count}} oferta",

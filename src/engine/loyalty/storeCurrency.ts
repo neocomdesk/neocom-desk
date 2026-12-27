@@ -19,14 +19,18 @@ export interface CurrencyWorthInput<T extends CurrencyItem> extends CurrencyOffe
 export interface CurrencyWorth<T extends CurrencyItem = CurrencyItem> {
   item: T;
   worth: number | null;
+  sellEach?: number | null;
 }
 
 const MIN_CURRENCY_OFFERS = 2;
 
-function chargedCurrency<T extends CurrencyItem>(offer: CurrencyOffer<T>): T | null {
+function chargedCurrency<T extends CurrencyItem>(
+  offer: CurrencyOffer<T>,
+  lpStore: boolean
+): T | null {
   if (offer.lpCost > 0) return null;
   const candidates =
-    offer.requiredItems.length === 1
+    !lpStore && offer.requiredItems.length === 1
       ? offer.requiredItems
       : offer.requiredItems.filter((item) => item.unitPrice === null);
   return candidates.length === 1 && candidates[0].quantity > 0 ? candidates[0] : null;
@@ -34,8 +38,9 @@ function chargedCurrency<T extends CurrencyItem>(offer: CurrencyOffer<T>): T | n
 
 export function storeCurrencies(offers: readonly CurrencyOffer[]): ReadonlySet<number> {
   const uses = new Map<number, number>();
+  const lpStore = offers.some((offer) => offer.lpCost > 0);
   for (const offer of offers) {
-    const item = chargedCurrency(offer);
+    const item = chargedCurrency(offer, lpStore);
     if (item) uses.set(item.typeId, (uses.get(item.typeId) ?? 0) + 1);
   }
   return new Set([...uses].filter(([, n]) => n >= MIN_CURRENCY_OFFERS).map(([typeId]) => typeId));

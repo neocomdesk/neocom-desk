@@ -13391,7 +13391,7 @@
       "actionCurrency": "내 부품 사용하기",
       "actionCurrencyHint": "보유분으로 가장 많은 ISK를 버는 제안을 찾습니다. 시장 가격을 확인하므로 몇 초 걸립니다.",
       "currencyNone": "이 캐릭터는 이 상점이 요구하는 아이템이 없습니다.",
-      "currencyVsSell": "{{item}} {{amount}}개를 모두 팔면 {{value}}",
+      "currencyVsSell": "{{item}} {{amount}}개를 팔면 {{value}}",
       "upFront": "선지불 {{value}} ISK 필요",
       "sellRest": "나머지는 판매"
     },
@@ -13553,7 +13553,6 @@
     "viewInMarket": "시장에서 보기",
     "planInIndustry": "산업에서 계획",
     "assumesBaseStandingsHint": "판매 주문 이익의 중개 수수료는 평판 0을 가정해요. 이 캐릭터의 실제 팩션 및 코퍼레이션 평판을 사용하려면 캐릭터 세부 정보 권한을 허용하세요.",
-    "worthPerUnpriced": "이 제안으로 받는 것의 가격을 알 수 있는 곳이 없어요.",
     "csvCurrency": "지불 수단",
     "currencyNote": "{{item}}은(는) 시장에서 팔지 않아서 이 제안은 이익이 아니라 {{item}} 1개당 가치로 평가해요.",
     "paidInGroup_other": "{{item}} 지불 · 제안 {{count}}개",

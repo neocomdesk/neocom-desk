@@ -54,7 +54,12 @@ export interface RedemptionsResult {
   requiredItemsCost: number | null;
   output: RedemptionsOutput;
   profit: LoyaltyOfferProfit;
-  totals: { iskCost: number; lpCost: number; itemsToBuy: { typeId: number; units: number }[] };
+  totals: {
+    iskCost: number;
+    lpCost: number;
+    buildCost: number;
+    itemsToBuy: { typeId: number; units: number }[];
+  };
 }
 
 function priceLine(
@@ -147,10 +152,25 @@ export function priceRedemptions(input: RedemptionsInput): RedemptionsResult {
     totals: {
       iskCost: input.iskCost * n,
       lpCost: input.lpCost * n,
+      buildCost: input.buildCost * n,
       itemsToBuy: requiredLines.map((line) => ({
         typeId: line.typeId,
         units: line.unitsNeeded - line.held,
       })),
     },
   };
+}
+
+export function redemptionsWorthPer(
+  result: RedemptionsResult,
+  currencyTypeId: number
+): number | null {
+  const currency = result.requiredLines.find((line) => line.typeId === currencyTypeId);
+  const others = result.requiredLines.filter((line) => line !== currency);
+  const { netRevenue } = result.profit;
+  if (!currency || currency.unitsNeeded <= 0 || netRevenue === null) return null;
+  if (others.some((line) => line.lineCost === null || line.unfilled > 0)) return null;
+  const spent = others.reduce((sum, line) => sum + (line.lineCost ?? 0), 0);
+  const { iskCost, buildCost } = result.totals;
+  return (netRevenue - iskCost - buildCost - spent) / currency.unitsNeeded;
 }

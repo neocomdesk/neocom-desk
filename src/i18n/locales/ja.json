@@ -13391,7 +13391,7 @@
       "actionCurrency": "所持コンポーネントを使う",
       "actionCurrencyHint": "所持分から最も多くのISKを得られるオファーを探します。市場価格を確認するため数秒かかります。",
       "currencyNone": "このキャラクターはこのストアの支払いアイテムを所持していません。",
-      "currencyVsSell": "{{item}} {{amount}}個をすべて売ると {{value}}",
+      "currencyVsSell": "{{item}} {{amount}}個を売ると {{value}}",
       "upFront": "先に {{value}} ISK 必要",
       "sellRest": "残りは売却"
     },
@@ -13553,7 +13553,6 @@
     "viewInMarket": "マーケットで表示",
     "planInIndustry": "インダストリーで計画",
     "assumesBaseStandingsHint": "売り注文の利益に対するブローカー手数料は、スタンディング0を前提としています。このキャラクターの実際の勢力・コーポレーションのスタンディングを使うには、キャラクター詳細を許可してください。",
-    "worthPerUnpriced": "このオファーで得られるものに価格が付けられません。",
     "csvCurrency": "支払い通貨",
     "currencyNote": "{{item}}はマーケットで販売されていないため、このオファーは利益ではなく{{item}}1個あたりで評価しています。",
     "paidInGroup_other": "{{item}}で支払い · {{count}}オファー",

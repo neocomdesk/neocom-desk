@@ -14156,7 +14156,7 @@
       "actionCurrency": "Meine Komponenten ausgeben",
       "actionCurrencyHint": "Findet die Angebote, die aus deinem Bestand das meiste ISK machen. Prüft Marktpreise und dauert ein paar Sekunden.",
       "currencyNone": "Dieser Charakter besitzt nichts, was dieser Shop verlangt.",
-      "currencyVsSell": "ggü. {{value}} beim Verkauf aller {{amount}} {{item}}",
+      "currencyVsSell": "ggü. {{value}} beim Verkauf von {{amount}} {{item}}",
       "upFront": "benötigt {{value}} ISK vorab",
       "sellRest": "Rest verkaufen"
     },
@@ -14326,7 +14326,6 @@
     "viewInMarket": "Im Markt anzeigen",
     "planInIndustry": "In Industrie planen",
     "assumesBaseStandingsHint": "Maklergebühren auf Gewinne aus Verkaufsaufträgen gehen von 0 Ansehen aus. Erteilen Sie die Berechtigung für Charakterdetails, um das echte Fraktions- und Corporation-Ansehen dieses Charakters zu verwenden.",
-    "worthPerUnpriced": "Für das, was dieses Angebot liefert, gibt es keinen Preis.",
     "csvCurrency": "Bezahlt in",
     "currencyNote": "{{item}} wird nicht auf dem Markt verkauft, daher wird dieses Angebot pro {{item}} statt als Gewinn bewertet.",
     "paidInGroup_one": "Bezahlt in {{item}} · {{count}} Angebot",
