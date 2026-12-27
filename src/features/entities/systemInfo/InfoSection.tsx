@@ -14,7 +14,7 @@ export function InfoSection({
     <section className="border-t border-line pt-3">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
         <Eyebrow as="h3">{title}</Eyebrow>
-        {meta && <span className="text-xs text-text-dim">{meta}</span>}
+        {meta && <div className="text-xs text-text-dim">{meta}</div>}
       </div>
       {children}
     </section>

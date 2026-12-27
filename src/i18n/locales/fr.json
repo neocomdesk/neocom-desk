@@ -10825,7 +10825,6 @@
       "range": {
         "1y": "1 an",
         "90d": "90 j",
-        "30d": "30 j",
         "7d": "7 j",
         "today": "Aujourd’hui"
       },
@@ -20158,10 +20157,17 @@
       "moreKills": "Plus",
       "last7Days": "7 derniers jours",
       "top": {
-        "window": "7 derniers jours",
+        "title": "Qui tue ici",
+        "windowLabel": "Période",
+        "window": {
+          "1h": "1 h",
+          "24h": "24 h",
+          "7d": "7 j",
+          "30d": "30 j"
+        },
+        "none": "Aucune destruction sur cette période.",
         "ships": "Vaisseaux attaquants",
         "corporations": "Corps attaquantes",
-        "alliances": "Alliances attaquantes",
         "locations": "Lieux des kills"
       },
       "weekFigure": {

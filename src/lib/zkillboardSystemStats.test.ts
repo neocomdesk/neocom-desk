@@ -75,7 +75,7 @@ describe('parseSystemStats', () => {
       avgGangSize: null,
       weekHours: null,
       months: [],
-      topLists: { ships: [], corporations: [], alliances: [], locations: [] },
+      topLists: { ships: [], corporations: [], locations: [] },
     });
   });
 
@@ -87,7 +87,6 @@ describe('parseSystemStats', () => {
           { type: 'character', values: [entry(1, 'Pilot', 9)] },
           { type: 'shipType', values: [entry(17722, 'Vigilant', 259)] },
           { type: 'corporation', values: [entry(98000001, 'Corp', 264)] },
-          { type: 'alliance', values: [entry(99000001, 'Alliance', 424)] },
           { type: 'location', values: [entry(50014002, 'Stargate (Nourvukaiken)', 639)] },
         ],
       })
@@ -95,7 +94,6 @@ describe('parseSystemStats', () => {
     expect(stats?.topLists).toEqual({
       ships: [{ id: 17722, name: 'Vigilant', kills: 259 }],
       corporations: [{ id: 98000001, name: 'Corp', kills: 264 }],
-      alliances: [{ id: 99000001, name: 'Alliance', kills: 424 }],
       locations: [{ id: 50014002, name: 'Stargate (Nourvukaiken)', kills: 639 }],
     });
   });

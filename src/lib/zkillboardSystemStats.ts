@@ -23,7 +23,6 @@ export interface SystemTopEntry {
 export interface SystemTopLists {
   ships: SystemTopEntry[];
   corporations: SystemTopEntry[];
-  alliances: SystemTopEntry[];
   locations: SystemTopEntry[];
 }
 
@@ -115,7 +114,6 @@ export function parseSystemStats(body: unknown): SystemStats | null {
     topLists: {
       ships: parseTopList(body.topLists, 'shipType'),
       corporations: parseTopList(body.topLists, 'corporation'),
-      alliances: parseTopList(body.topLists, 'alliance'),
       locations: parseTopList(body.topLists, 'location'),
     },
   };

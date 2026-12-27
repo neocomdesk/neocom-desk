@@ -113,7 +113,7 @@ export function PvpTab({ systemId }: { systemId: number }) {
                   {value.week && <WeekSection week={value.week} />}
                 </div>
               </div>
-              <TopListsSection lists={value.topLists} />
+              <TopListsSection systemId={systemId} week={value.topLists} day={kills} />
               {value.months.length > 1 && <MonthsSection months={value.months} />}
             </div>
           )}

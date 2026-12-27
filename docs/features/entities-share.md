@@ -155,7 +155,7 @@ Click an item, pilot, corporation or system name in the app to open its details,
 
 ### Who is killing people in a system?
 
-Open the system's Place info and pick **PvP**. It lists the ships, corporations and alliances that got kills there in the last 7 days, and where in the system the kills happened.
+Open the system's Place info and pick **PvP**. **Who kills here** lists the ships and corporations that got kills there, and where in the system the kills happened. Pick 1h, 24h or 7d to change all three lists.
 
 - Why: A gate at the top of **Kill locations** is the one to be careful at.
 - Page: `/travel/map`

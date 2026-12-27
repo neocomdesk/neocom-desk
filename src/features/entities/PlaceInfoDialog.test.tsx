@@ -136,7 +136,6 @@ vi.mock('@/lib/zkillboard', async (importOriginal) => ({
           { id: 603, name: 'Merlin', kills: 259 },
         ],
         corporations: [{ id: 98000001, name: 'Red Lantern Raiders', kills: 264 }],
-        alliances: [],
         locations: Array.from({ length: 6 }, (_, i) => ({
           id: 50000001 + i,
           name: `Stargate (Gate ${i + 1})`,
@@ -516,39 +515,45 @@ describe('PlaceInfoDialog', () => {
   it('lists who killed here last week and where, without weapons or empty lists', async () => {
     renderPlace(30000142);
     await openTab('PvP');
-    const section = async (name: string) =>
-      within((await screen.findByRole('heading', { name })).closest('section')!);
-    const ships = await section('Attacker ships');
-    expect(ships.getByText('last 7 days')).toBeInTheDocument();
+    const column = async (name: string) =>
+      within((await screen.findByRole('heading', { name })).parentElement!);
+    const ships = await column('Attacker ships');
     expect(ships.getByRole('link', { name: 'Merlin' })).toHaveAttribute('href', '/?info=type-603');
     expect(ships.getByText('259 kills')).toBeInTheDocument();
     expect(ships.queryByText('Mjolnir Light Missile')).toBeNull();
-    const corps = await section('Attacker corps');
+    const corps = await column('Attacker corps');
     expect(corps.getByRole('link', { name: 'Red Lantern Raiders' })).toHaveAttribute(
       'href',
       '/?info=corporation-98000001'
     );
-    const locations = await section('Kill locations');
+    const locations = await column('Kill locations');
     expect(locations.getByText('Stargate (Gate 1)')).toBeInTheDocument();
     expect(locations.getAllByRole('listitem')).toHaveLength(5);
     expect(screen.queryByRole('heading', { name: 'Attacker alliances' })).toBeNull();
   });
 
-  it('shows no attacker lists when nobody was killed here last week', async () => {
+  it('changes all the lists with one time window control', async () => {
+    renderPlace(30000142);
+    await openTab('PvP');
+    const picker = within(await screen.findByRole('group', { name: 'Time window' }));
+    expect(picker.getByRole('button', { name: '7d' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByRole('heading', { name: 'Kill locations' })).toBeInTheDocument();
+    await userEvent.click(picker.getByRole('button', { name: '1h' }));
+    expect(await screen.findByText('No kills in this time.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Kill locations' })).toBeNull();
+  });
+
+  it('says so when nobody was killed here in the window', async () => {
     const { fetchSystemStats } = await import('@/lib/zkillboard');
     const read = await fetchSystemStats(30000142);
     if (!read.ok) throw new Error('expected stats');
     vi.mocked(fetchSystemStats).mockResolvedValueOnce({
       ok: true,
-      value: {
-        ...read.value,
-        topLists: { ships: [], corporations: [], alliances: [], locations: [] },
-      },
+      value: { ...read.value, topLists: { ships: [], corporations: [], locations: [] } },
     });
     renderPlace(30000142);
     await openTab('PvP');
-    expect(await screen.findByText('43%')).toBeInTheDocument();
-    expect(screen.queryByText('last 7 days')).toBeNull();
+    expect(await screen.findByText('No kills in this time.')).toBeInTheDocument();
   });
 
   it('marks your play hours and says how much of the PvP falls in them', async () => {

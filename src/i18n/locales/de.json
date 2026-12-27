@@ -10296,7 +10296,6 @@
       "range": {
         "1y": "1 J.",
         "90d": "90 T.",
-        "30d": "30 T.",
         "7d": "7 T.",
         "today": "Heute"
       },
@@ -19263,10 +19262,17 @@
       "moreKills": "Mehr",
       "last7Days": "Letzte 7 Tage",
       "top": {
-        "window": "letzte 7 Tage",
+        "title": "Wer hier tötet",
+        "windowLabel": "Zeitraum",
+        "window": {
+          "1h": "1 Std.",
+          "24h": "24 Std.",
+          "7d": "7 T.",
+          "30d": "30 T."
+        },
+        "none": "Keine Abschüsse in diesem Zeitraum.",
         "ships": "Schiffe der Angreifer",
         "corporations": "Corps der Angreifer",
-        "alliances": "Allianzen der Angreifer",
         "locations": "Orte der Abschüsse"
       },
       "weekFigure": {

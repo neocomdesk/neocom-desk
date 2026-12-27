@@ -91,14 +91,28 @@ const stats = (topLists: unknown, week: number[] | null) => ({
   topLists,
 });
 
+const CORPS = [98000001, 98000002, 98000003, 98000004, 98000005];
+const CORP_NAMES = new Map(FULL[1]!.values.map((v) => [v.id, v.name]));
+const SHIPS = [17722, 29344, 11174, 12013, 17709];
+const PLACES = [50014002, 50014002, 50014002, 50013533, 40178435, 50016380, 40178436];
+
 const kills = (now: number) =>
-  HULLS.map((ship_type_id, i) => ({
+  Array.from({ length: 60 }, (_, i) => ({
     killmail_id: 9_000_000 + i,
     killmail_time: new Date(now - (6 + i * 13) * 60_000).toISOString(),
     solar_system_id: TAMA,
-    victim: { ship_type_id, damage_taken: 1, items: [] },
-    attackers: [],
-    zkb: { hash: `hash${i}`, totalValue: VALUES[i], npc: false },
+    victim: { ship_type_id: HULLS[i % HULLS.length], damage_taken: 1, items: [] },
+    attackers: [0, 1].map((n) => ({
+      character_id: 2_100_000_000 + n,
+      corporation_id: CORPS[(i * (n + 1) + Math.floor(i / 7)) % CORPS.length],
+      ship_type_id: SHIPS[(i + n * (i % 3)) % SHIPS.length],
+    })),
+    zkb: {
+      hash: `hash${i}`,
+      totalValue: VALUES[i % VALUES.length],
+      locationID: PLACES[i % PLACES.length],
+      npc: false,
+    },
   }));
 
 async function open(page: Page, topLists: unknown, week: number[] | null) {
@@ -107,6 +121,24 @@ async function open(page: Page, topLists: unknown, week: number[] | null) {
   await openWorld(page, `./overview?info=place-${TAMA}&infoTab=pvp`, {
     warm: false,
     before: async (p) => {
+      await p.route('https://data.neocomdesk.com/kills/**', (route) =>
+        route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' } })
+      );
+      await p.route('https://esi.evetech.net/**/universe/names**', async (route) => {
+        const ids = (route.request().postDataJSON() ?? []) as number[];
+        await route.fulfill({
+          status: 200,
+          headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+          contentType: 'application/json',
+          body: JSON.stringify(
+            ids.map((id) => ({
+              id,
+              name: CORP_NAMES.get(id) ?? 'Station',
+              category: 'corporation',
+            }))
+          ),
+        });
+      });
       await p.route('https://zkillboard.com/api/**', async (route) => {
         const isStats = route.request().url().includes('/stats/');
         const now = await p.evaluate(() => Date.now());
@@ -121,8 +153,9 @@ async function open(page: Page, topLists: unknown, week: number[] | null) {
   });
 }
 
-async function shoot(page: Page, file: string) {
+async function shoot(page: Page, file: string, window?: '1h' | '24h') {
   await page.getByRole('dialog').getByRole('tab').first().waitFor({ timeout: 60_000 });
+  if (window) await page.getByRole('button', { name: window, exact: true }).click();
   for (const [name, size] of Object.entries(SIZES)) {
     await page.setViewportSize(size);
     await page.waitForTimeout(900);
@@ -137,7 +170,7 @@ async function shoot(page: Page, file: string) {
     await page.screenshot({ path: `${OUT}/${file}-${name}.png`, scale: 'css' });
     if (name !== 'mobile') continue;
     for (const [part, title] of [
-      ['ships', 'Attacker ships'],
+      ['ships', 'Who kills here'],
       ['locations', 'Kill locations'],
     ] as const) {
       const heading = page.getByRole('heading', { name: title });
@@ -156,6 +189,16 @@ async function shoot(page: Page, file: string) {
 test('busy system', async ({ page }) => {
   await open(page, FULL, [976, 724, 340, 122, 254]);
   await shoot(page, 'busy');
+});
+
+test('last day', async ({ page }) => {
+  await open(page, FULL, [976, 724, 340, 122, 254]);
+  await shoot(page, 'day', '24h');
+});
+
+test('last hour', async ({ page }) => {
+  await open(page, FULL, [976, 724, 340, 122, 254]);
+  await shoot(page, 'hour', '1h');
 });
 
 test('quiet system with some lists missing', async ({ page }) => {

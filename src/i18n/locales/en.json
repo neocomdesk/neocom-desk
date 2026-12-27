@@ -10297,7 +10297,6 @@
       "range": {
         "1y": "1y",
         "90d": "90d",
-        "30d": "30d",
         "7d": "7d",
         "today": "Today"
       },
@@ -19264,10 +19263,17 @@
       "moreKills": "More",
       "last7Days": "Last 7 days",
       "top": {
-        "window": "last 7 days",
+        "title": "Who kills here",
+        "windowLabel": "Time window",
+        "window": {
+          "1h": "1h",
+          "24h": "24h",
+          "7d": "7d",
+          "30d": "30d"
+        },
+        "none": "No kills in this time.",
         "ships": "Attacker ships",
         "corporations": "Attacker corps",
-        "alliances": "Attacker alliances",
         "locations": "Kill locations"
       },
       "weekFigure": {
