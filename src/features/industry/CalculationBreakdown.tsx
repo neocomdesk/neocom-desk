@@ -13,6 +13,7 @@ import { formatCount } from '@/lib/formatCount';
 import { formatIsk } from '@/lib/isk';
 import { formatCostIndex, formatPercent } from './format';
 import { brokerMinimumApplies, planFeeRates } from './planFeeRates';
+import { haulingMath } from './haulingText';
 import { rigKindLabel } from './rigFitLabels';
 
 export interface BreakdownContext {
@@ -114,6 +115,9 @@ export function CalculationBreakdown({
   const { hubName: hub, productName: product, productQuantity: quantity, sellNow } = context;
   const { profit, iskPerHour } = figures;
   const known = profit !== null;
+  const haulingProduct = result.hauling
+    ? result.hauling.productVolume * result.hauling.rate.iskPerM3
+    : 0;
   const forgone = known ? (context.forgone ?? 0) : 0;
   const rigRows = result.materials.flatMap((material) =>
     material.subBuild?.rigs ? [{ typeID: material.typeID, rigs: material.subBuild.rigs }] : []
@@ -318,6 +322,31 @@ export function CalculationBreakdown({
             />
             <p>{t('industry.breakdown.jobFee')}</p>
           </Line>
+
+          {result.hauling && (
+            <Line
+              label={t('industry.hauling')}
+              math={haulingMath(result.hauling, t)}
+              amount={formatIsk(-result.hauling.total)}
+            >
+              {result.hauling.rate.includeProduct && (
+                <Amounts
+                  rows={[
+                    [
+                      t('industry.groupCostMaterials'),
+                      formatIsk(haulingProduct - result.hauling.total),
+                    ],
+                    [product, formatIsk(-haulingProduct)],
+                  ]}
+                />
+              )}
+              <p>{t('industry.breakdown.hauling')}</p>
+              <p>{t('industry.breakdown.haulingOwned')}</p>
+              <p>{t('industry.breakdown.haulingBuilt')}</p>
+              <p>{t('industry.breakdown.haulingBuyInstead', { name: product })}</p>
+              <p>{t('industry.breakdown.haulingRate')}</p>
+            </Line>
+          )}
 
           {forgone !== 0 && (
             <Line label={t('industry.ledger.ownedNotSold')} amount={formatIsk(-forgone)}>

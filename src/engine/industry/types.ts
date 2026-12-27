@@ -1,4 +1,5 @@
 import type { EngineAsset } from '../assetTree';
+import type { HaulingCost, HaulingRate } from './hauling';
 import type { MaterialRecipe } from './makeOrBuy';
 import type { ResolvedMaterial } from './materialResolution';
 import type { CharacterModifiers } from './characterModifiers';
@@ -398,6 +399,7 @@ export interface IndustryInputs {
     blueprintTypeID: number;
     line: AcquisitionLine | null;
   };
+  hauling?: HaulingRate;
 }
 
 export interface JobFeeBreakdown {
@@ -508,6 +510,7 @@ export interface BuildResult {
   seconds: number;
   jobFee: JobFeeBreakdown;
   materialCost: number;
+  hauling?: HaulingCost;
   totalCost: number;
   buyCost: number | null;
   revenue: number | null;

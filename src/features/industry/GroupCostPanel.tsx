@@ -12,6 +12,7 @@ import { hubLabel } from './groupHubLabel';
 import type { GroupRollupView } from './groupRollupView';
 import { PlanScheduleLine } from './PlanScheduleLine';
 import { planJobNodes, usePlanSchedule } from './planJobSlots';
+import { haulingMath } from './haulingText';
 import { materialKindOf } from './materialKind';
 
 interface GroupCostPanelProps {
@@ -102,6 +103,23 @@ export function GroupCostPanel({ view, plans, catalog, pi, groupVolume }: GroupC
             label={t('industry.groupCostJobFees')}
             value={<IskAmount value={rollup.topLevelJobFees} decimals={0} />}
           />
+          {rollup.hauling && (
+            <ValueRow
+              label={
+                <span className="flex flex-wrap items-baseline gap-x-1.5">
+                  {t(
+                    rollup.hauling.rate.includeProduct
+                      ? 'industry.haulingWithProducts'
+                      : 'industry.hauling'
+                  )}
+                  <span className="text-text-dim tabular-nums">
+                    {haulingMath(rollup.hauling, t)}
+                  </span>
+                </span>
+              }
+              value={<IskAmount value={rollup.hauling.total} decimals={0} />}
+            />
+          )}
         </ValueList>
         <ValueList variant="plain" className="mt-1 border-t border-line pt-1 text-xs">
           <ValueRow
@@ -140,6 +158,9 @@ export function GroupCostPanel({ view, plans, catalog, pi, groupVolume }: GroupC
           />
         </ValueList>
       </IskFigureGroup>
+      {rollup.hauling && (
+        <p className="mt-2 text-xs text-text-dim">{t('industry.haulingNotInBuying')}</p>
+      )}
       {plans.length > 0 && schedule && (
         <div className="mt-2">
           <PlanScheduleLine plan={schedule} />

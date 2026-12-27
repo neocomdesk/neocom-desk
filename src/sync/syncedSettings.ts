@@ -27,6 +27,7 @@ export const SYNCED_SETTING_KEYS: readonly string[] = [
   'sync.industryAssumedTe',
   'sync.industryBuildGroups',
   'sync.industryFacilityDefaults',
+  'sync.industryHauling',
   'sync.industryReactionFacilityDefaults',
   'sync.itemContractFlagMultiple',
   'sync.loyaltyLpValue',

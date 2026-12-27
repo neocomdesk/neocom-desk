@@ -10,6 +10,7 @@ export const COMPARE_COLUMN_IDS = [
   'duration',
   'materialCost',
   'jobFee',
+  'hauling',
   'totalCost',
   'buyCost',
   'savesVsBuying',

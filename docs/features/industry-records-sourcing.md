@@ -17,7 +17,7 @@ Where brief items actually live (code differs from the obvious guess):
 | Feature | Where | Notes |
 | --- | --- | --- |
 | Industry shell, 4-tab strip | `/industry/{plans,records,sourcing,opportunities}` `src/routes/Industry.tsx`, `IndustryHeader.tsx`, `industryTabs.ts` | Tab = path segment (ADR 0015). Header + Jobs panel shared with plan/group pages |
-| Per-tab settings gear | `IndustryHeader.tsx` `tabSettings` | plans: IndustrySettingsForm; opportunities: assumed-ME only; sourcing: BpcSourcingSettingsForm; records: none |
+| Per-tab settings gear | `IndustryHeader.tsx` `tabSettings` | plans: IndustrySettingsForm; opportunities: assumed ME and hauling only; sourcing: BpcSourcingSettingsForm; records: none |
 | Blueprints reauth banner | `IndustryHeader.tsx` | GrantBanner for `getCharacterBlueprints`; all tabs |
 | Deep links `?product=` `?material=` + seed | `Industry.tsx`, `planSeed.ts` | Opens/creates plan, redirects to plan page |
 | Jobs panel | header, all tabs `ActiveJobsPanel.tsx` | Personal + corp jobs, filters, CSV, slot readout, Log production |

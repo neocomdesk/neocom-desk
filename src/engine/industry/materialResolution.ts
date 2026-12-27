@@ -227,6 +227,20 @@ function resolveSubBuild(
   };
 }
 
+export function boughtInputs({ inputs, needed, unitsMade }: ResolvedSubBuild): ResolvedMaterial[] {
+  const share = needed / unitsMade;
+  return boughtLeaves(inputs).map((line) => ({
+    ...line,
+    remainingQuantity: line.remainingQuantity * share,
+  }));
+}
+
+export function boughtLeaves(materials: readonly ResolvedMaterial[]): ResolvedMaterial[] {
+  return materials.flatMap((material) =>
+    material.subBuild ? boughtInputs(material.subBuild) : [material]
+  );
+}
+
 export function unpricedLeafTypeIds(materials: readonly ResolvedMaterial[]): number[] {
   const ids: number[] = [];
   for (const material of materials) {

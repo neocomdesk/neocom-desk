@@ -173,6 +173,26 @@ describe('priceCandidatesAsPlans', () => {
     expect(buy!.profit - sell!.profit).toBeCloseTo(100 * (500 - 300 * 1.03));
   });
 
+  it('takes hauling of the bought materials, and of the product when asked, off the profit', async () => {
+    const hauled = {
+      ...context,
+      catalog: {
+        ...CATALOG,
+        typesById: {
+          [TRITANIUM]: { name: 'Tritanium', volume: 0.01 },
+          [PRODUCT]: { name: 'Widget', volume: 5000, packagedVolume: 50 },
+        },
+      } as unknown as BlueprintCatalog,
+    };
+    const profitWith = async (hauling?: { iskPerM3: number; includeProduct: boolean }) =>
+      (await priceCandidatesAsPlans([candidate()], { ...hauled, hauling }))[0]!.profit;
+
+    const none = await profitWith();
+    expect(none - (await profitWith({ iskPerM3: 0, includeProduct: true }))).toBe(0);
+    expect(none - (await profitWith({ iskPerM3: 120, includeProduct: false }))).toBeCloseTo(120);
+    expect(none - (await profitWith({ iskPerM3: 120, includeProduct: true }))).toBeCloseTo(6120);
+  });
+
   it('leaves out a candidate whose material has no price rather than guessing', async () => {
     vi.mocked(loadMarketSnapshot).mockResolvedValue({
       hubPrices: { [PRODUCT]: 1_000_000 },

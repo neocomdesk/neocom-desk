@@ -15,6 +15,7 @@ import { EMPTY_RIG_FIT, FACILITY_PRESETS } from '@/engine/industry/types';
 import { buildVsBuy } from '@/engine/industry/buildVsBuy';
 import { acquisitionMaterialFor } from '@/engine/industry/materialResolution';
 import type { CharacterModifiers } from '@/engine/industry/characterModifiers';
+import { unitHauling, type HaulingRate } from '@/engine/industry/hauling';
 import { sizeRuns } from '@/engine/industry/runSizing';
 import { evaluateSkillGate, type SkillGateVerdict } from '@/engine/industry/skillGate';
 
@@ -49,6 +50,7 @@ export interface MakeOrBuyContext {
   reactionFacility?: ReactionFacilityContext;
   accountSkills?: ReadonlyMap<number, SkillLevels>;
   acquisitionFor?: NonNullable<IndustryInputs['acquisitionFor']>;
+  hauling?: HaulingRate;
 }
 
 export interface MakeOrBuy {
@@ -59,6 +61,7 @@ export interface MakeOrBuy {
   savings: number;
   me: number | null;
   blueprintCost: number;
+  hauling?: HaulingRate;
   skillGate?: Extract<SkillGateVerdict, { gated: true }>;
 }
 
@@ -98,6 +101,7 @@ function jobUnitCost(
     adjustedPrices: ctx.adjustedPrices,
     hubPrices: ctx.materialPrices,
     modifiers: ctx.modifiers,
+    hauling: ctx.hauling && { ...ctx.hauling, includeProduct: false },
   });
   if (result.unpricedMaterials.length > 0) return null;
   return {
@@ -129,14 +133,14 @@ function reactionUnitCost(
 function planetaryUnitCost(
   inputs: readonly QuantityEntry[],
   outputQuantity: number,
-  materialPrices: HubPrices
+  { materialPrices, hauling }: Pick<MakeOrBuyContext, 'materialPrices' | 'hauling'>
 ): number | null {
   if (inputs.length === 0 || outputQuantity <= 0) return null;
   let total = 0;
   for (const input of inputs) {
     const price = materialPrices[input.typeID];
     if (price === undefined) return null;
-    total += price * input.quantity;
+    total += (price + unitHauling(hauling, input.typeID)) * input.quantity;
   }
   return total / outputQuantity;
 }
@@ -147,15 +151,15 @@ export function makeOrBuy(
   ctx: MakeOrBuyContext
 ): MakeOrBuy | null {
   if (!recipe) return null;
-  const buyUnitPrice = material.unitPrice;
-  if (buyUnitPrice === null) return null;
+  if (material.unitPrice === null) return null;
+  const buyUnitPrice = material.unitPrice + unitHauling(ctx.hauling, material.typeID);
 
   const needed = material.remainingQuantity > 0 ? material.remainingQuantity : material.quantity;
 
   let quote: JobQuote | null;
   try {
     if (recipe.method === 'planetary') {
-      const unitCost = planetaryUnitCost(recipe.inputs, recipe.outputQuantity, ctx.materialPrices);
+      const unitCost = planetaryUnitCost(recipe.inputs, recipe.outputQuantity, ctx);
       quote = unitCost === null ? null : { unitCost, me: null, blueprintCost: 0 };
     } else {
       quote =
@@ -184,6 +188,7 @@ export function makeOrBuy(
     savings: Math.abs(buyUnitPrice - makeUnitPrice) * material.remainingQuantity,
     me: recipe.method === 'manufacturing' ? quote.me : null,
     blueprintCost: quote.blueprintCost,
+    ...(ctx.hauling ? { hauling: ctx.hauling } : {}),
     ...(skillGate ? { skillGate } : {}),
   };
 }

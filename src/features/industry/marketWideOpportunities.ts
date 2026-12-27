@@ -19,6 +19,7 @@ import {
   type LiquidityCandidate,
   type MarketWideRow,
 } from '@/engine/industry/marketWideOpportunities';
+import type { HaulingSetting } from './haulingSetting';
 import { priceCandidatesAsPlans, type MarketWidePlanCandidate } from './marketWidePlanPricing';
 
 export const DEFAULT_LIQUIDITY_FLOOR_ISK = 50_000_000;
@@ -52,6 +53,7 @@ export interface MarketWideScanOptions {
   topNPerMarketGroup?: number;
   include?: Promise<MarketWideInclude>;
   pricePercent?: number;
+  hauling?: HaulingSetting;
 }
 
 export interface MarketWideResultRow extends MarketWideRow {
@@ -141,6 +143,7 @@ export async function runMarketWideScan(
       characterId: options.characterId ?? null,
       research: options.research,
       pricePercent: options.pricePercent,
+      hauling: options.hauling,
     })
   );
   return rows.map((row) => ({
