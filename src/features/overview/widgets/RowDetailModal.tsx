@@ -116,7 +116,6 @@ function CopyButton({ copy }: { copy: NonNullable<RowDetailModel['copy']> }) {
   const [busy, setBusy] = useState(false);
   return (
     <Button
-      className="mr-2"
       loading={busy}
       onClick={() => {
         setBusy(true);
@@ -154,29 +153,31 @@ export function RowDetailModal({
           <div className="flex flex-wrap items-center justify-between gap-3">
             {detail.place && <Place place={detail.place} />}
             {detail.link && (
-              <div className="ml-auto flex">
+              <div className="ml-auto flex flex-wrap justify-end gap-2 whitespace-nowrap">
                 {detail.copy && <CopyButton key={detail.title} copy={detail.copy} />}
-                <Link
-                  to={detail.link.to}
-                  className={buttonClassName({
-                    variant: 'primary',
-                    className: detail.link.more ? 'rounded-r-none' : undefined,
-                  })}
-                >
-                  {detail.link.label}
-                </Link>
-                {detail.link.more && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <SplitButtonChevron label={detail.link.more.menuLabel} />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="min-w-44">
-                      <DropdownMenuItem asChild>
-                        <Link to={detail.link.more.to}>{detail.link.more.label}</Link>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
+                <div className="flex">
+                  <Link
+                    to={detail.link.to}
+                    className={buttonClassName({
+                      variant: 'primary',
+                      className: detail.link.more ? 'rounded-r-none' : undefined,
+                    })}
+                  >
+                    {detail.link.label}
+                  </Link>
+                  {detail.link.more && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <SplitButtonChevron label={detail.link.more.menuLabel} />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="min-w-44">
+                        <DropdownMenuItem asChild>
+                          <Link to={detail.link.more.to}>{detail.link.more.label}</Link>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                </div>
               </div>
             )}
           </div>
