@@ -5,6 +5,7 @@ import { LossSummary as Summary } from './LossSummary';
 import { JITA_PRICING, useLossPrices, type LossPricing } from './useLossPrices';
 import { useMarketHub } from '@/features/market/hub';
 import type { KillmailDetail } from '@/lib/zkillboard';
+import { formatUtcDay } from '@/lib/timestamp';
 import { getTradeHub } from '@/market/hubs';
 
 const prices = vi.hoisted(() => vi.fn());
@@ -113,7 +114,44 @@ describe('LossSummary', () => {
     );
     expect(await screen.findByText('720,000')).toBeTruthy();
     expect(prices.mock.calls[0][1]).toEqual([3]);
-    expect(screen.getByText(/Items without a saved price use today's\./)).toBeTruthy();
+    expect(screen.getByText(/Some items use today's price\./)).toBeTruthy();
+  });
+
+  it("says so when every item is at today's price", async () => {
+    render(<LossSummary detail={detail} zkbValue={null} />);
+    expect(await screen.findByText(/^Today's prices\./)).toBeTruthy();
+  });
+
+  it('names the newest day when items were last saved on different days', async () => {
+    const items = [{ item_type_id: 3, flag: 5, quantity_dropped: 1 }];
+    stored.mockImplementation(async (typeId: number) =>
+      typeId === 587 ? storedSell('2026-10-01', 700_000) : storedSell('2026-09-20', 5_000)
+    );
+    render(
+      <LossSummary
+        detail={{ ...detail, victim: { ship_type_id: 587, items } } as unknown as KillmailDetail}
+        zkbValue={null}
+      />
+    );
+    expect((await screen.findByText(/^Prices from the end of/)).textContent).toContain(
+      formatUtcDay('2026-10-01')
+    );
+  });
+
+  it('shows the failure, not a low total, when the missing prices cannot be read', async () => {
+    const items = [{ item_type_id: 3, flag: 5, quantity_dropped: 1 }];
+    stored.mockImplementation(async (typeId: number) =>
+      typeId === 587 ? storedSell('2026-10-01', 700_000) : null
+    );
+    prices.mockRejectedValue(new Error('down'));
+    render(
+      <LossSummary
+        detail={{ ...detail, victim: { ship_type_id: 587, items } } as unknown as KillmailDetail}
+        zkbValue={null}
+      />
+    );
+    expect(await screen.findByText(/couldn't be loaded/)).toBeTruthy();
+    expect(screen.queryByText('700,000')).toBeNull();
   });
 
   it("scales the day's price by the Price Percent", async () => {

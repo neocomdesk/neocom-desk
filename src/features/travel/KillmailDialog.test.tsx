@@ -27,6 +27,7 @@ vi.mock('./KillReport', () => ({
   KillItems: () => null,
 }));
 vi.mock('@/market/prices', () => ({ getHubPrices: mocks.prices }));
+vi.mock('@/features/market/marketOpenPrices', () => ({ loadStoredOpenPrices: async () => null }));
 vi.mock('@/features/abyssal/mutaplasmidData', () => ({ useMutaplasmidLookup: () => null }));
 
 vi.mock('./KillStory', () => ({ KillStory: () => <p>Around it</p> }));

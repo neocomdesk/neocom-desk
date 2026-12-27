@@ -74,6 +74,18 @@ export function LossSummary({ detail, zkbValue, pricing, pricesLoad }: LossSumma
     );
   }
 
+  const priceNote =
+    priced.newestDay !== null
+      ? t(
+          priced.usesToday
+            ? 'travel.pilot.recent.lossSummary.priceDayPartly'
+            : 'travel.pilot.recent.lossSummary.priceDay',
+          { day: formatUtcDay(priced.newestDay) }
+        )
+      : priced.usesToday
+        ? t('travel.pilot.recent.lossSummary.priceToday')
+        : null;
+
   const loss = computeNetLoss({
     victim: detail.victim,
     prices: priced.prices,
@@ -99,16 +111,7 @@ export function LossSummary({ detail, zkbValue, pricing, pricesLoad }: LossSumma
           { hub: hub.systemName, percent }
         )}
       </h4>
-      {priced.day !== null && (
-        <p className="text-text-dim">
-          {t(
-            priced.usesToday
-              ? 'travel.pilot.recent.lossSummary.priceDayPartly'
-              : 'travel.pilot.recent.lossSummary.priceDay',
-            { day: formatUtcDay(priced.day) }
-          )}
-        </p>
-      )}
+      {priceNote !== null && <p className="text-text-dim">{priceNote}</p>}
       <dl className="max-w-sm space-y-0.5">
         {row(t('travel.pilot.recent.lossSummary.hull'), formatIsk(loss.hull))}
         {row(t('travel.pilot.recent.lossSummary.fitted'), formatIsk(loss.fitted))}

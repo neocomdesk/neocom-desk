@@ -116,7 +116,7 @@ export function sellAtDayEnd(
   let best: { date: string; price: number } | null = null;
   series.dates.forEach((date, i) => {
     const price = priceOrNull(series.sell[i]);
-    if (price === null || date > day || date < oldest) return;
+    if (price === null || price <= 0 || date > day || date < oldest) return;
     if (best === null || date > best.date) best = { date, price };
   });
   return best;

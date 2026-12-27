@@ -5,6 +5,7 @@ import { getHubPricesAt } from '@/features/market/hubPricesAtPercent';
 import { loadStoredOpenPrices } from '@/features/market/marketOpenPrices';
 import { atPercent } from '@/features/market/pagePricePercents';
 import { DEFAULT_PRICE_PERCENT } from '@/features/market/pricePercent';
+import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { idSetKey } from '@/lib/idSetKey';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import type { KillmailDetail } from '@/lib/zkillboard';
@@ -24,8 +25,22 @@ export type LossPrices = ReadonlyMap<number, number | null>;
 
 export interface LossPriceRead {
   prices: LossPrices;
-  day: string | null;
+  newestDay: string | null;
   usesToday: boolean;
+}
+
+async function storedDayEndSells(
+  typeIds: readonly number[],
+  killDay: string,
+  stationId: number
+): Promise<Map<number, { date: string; price: number }>> {
+  const sells = new Map<number, { date: string; price: number }>();
+  await mapWithConcurrencyLimit(typeIds, ESI_FANOUT_CONCURRENCY, async (typeId) => {
+    const series = (await loadStoredOpenPrices(typeId))?.stations.get(stationId);
+    const sell = series ? sellAtDayEnd(series, killDay) : null;
+    if (sell !== null) sells.set(typeId, sell);
+  });
+  return sells;
 }
 
 async function loadLossPrices(
@@ -33,32 +48,25 @@ async function loadLossPrices(
   killDay: string | null,
   { hub, percent }: LossPricing
 ): Promise<LossPriceRead> {
-  const prices = new Map<number, number | null>();
-  let day: string | null = null;
-  if (killDay !== null) {
-    const stored = await Promise.all(typeIds.map((typeId) => loadStoredOpenPrices(typeId)));
-    typeIds.forEach((typeId, i) => {
-      const series = stored[i]?.stations.get(hub.stationId);
-      const sell = series ? sellAtDayEnd(series, killDay) : null;
-      if (sell === null) return;
-      prices.set(typeId, atPercent(sell.price, percent));
-      if (day === null || sell.date > day) day = sell.date;
-    });
-  }
-  const missing = typeIds.filter((typeId) => !prices.has(typeId));
-  let usesToday = false;
-  if (missing.length > 0) {
-    const live = await getHubPricesAt(hub, missing, percent).catch((error: unknown) => {
-      if (day === null) throw error;
-      return null;
-    });
-    for (const typeId of missing) {
-      const sell = live?.get(typeId)?.sellMin ?? null;
-      prices.set(typeId, sell);
-      usesToday ||= sell !== null;
-    }
-  }
-  return { prices, day, usesToday };
+  const stored =
+    killDay === null
+      ? new Map<number, { date: string; price: number }>()
+      : await storedDayEndSells(typeIds, killDay, hub.stationId);
+  const missing = typeIds.filter((typeId) => !stored.has(typeId));
+  const live = missing.length > 0 ? await getHubPricesAt(hub, missing, percent) : null;
+  const liveSells = missing.map((typeId) => [typeId, live?.get(typeId)?.sellMin ?? null] as const);
+  const daySells = [...stored].map(
+    ([typeId, { price }]) => [typeId, atPercent(price, percent)] as const
+  );
+  return {
+    prices: new Map<number, number | null>([...daySells, ...liveSells]),
+    newestDay:
+      [...stored.values()]
+        .map(({ date }) => date)
+        .sort()
+        .at(-1) ?? null,
+    usesToday: liveSells.some(([, sell]) => sell !== null),
+  };
 }
 
 export function useLossPrices(detail: KillmailDetail | null, pricing: LossPricing) {
