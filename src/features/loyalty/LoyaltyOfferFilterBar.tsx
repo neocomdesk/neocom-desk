@@ -73,7 +73,7 @@ export function LoyaltyOfferFilterBar({
           placeholder={t('loyaltyStore.searchPlaceholder')}
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="min-w-24 flex-1"
+          className="min-w-40 flex-1"
         />
       }
       actions={
