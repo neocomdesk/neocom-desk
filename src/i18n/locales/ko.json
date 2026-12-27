@@ -16375,6 +16375,7 @@
     },
     "help": {
       "tabFaq": "FAQ",
+      "tabChangelog": "변경 내역",
       "tabSupport": "지원",
       "communityTitle": "버그, 아이디어, 채팅",
       "communityBody": "모두 <discord>Discord</discord>에서 이뤄져요.",

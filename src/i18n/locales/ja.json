@@ -16375,6 +16375,7 @@
     },
     "help": {
       "tabFaq": "FAQ",
+      "tabChangelog": "更新履歴",
       "tabSupport": "サポート",
       "communityTitle": "バグ、アイデア、チャット",
       "communityBody": "すべて<discord>Discord</discord>で受け付けています。",
