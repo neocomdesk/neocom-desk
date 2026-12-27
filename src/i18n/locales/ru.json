@@ -17045,7 +17045,8 @@
         "list": "Выставить с демпингом",
         "refine": "Переработка",
         "turnIn": "Сдать",
-        "multibuy": "Мультипокупка"
+        "multibuy": "Мультипокупка",
+        "build": "Купить"
       },
       "openInJanice": "Открыть в Janice",
       "sellPlan": {

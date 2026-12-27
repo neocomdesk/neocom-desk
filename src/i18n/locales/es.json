@@ -16235,7 +16235,8 @@
         "list": "Publicar por debajo",
         "refine": "Reprocesar",
         "turnIn": "Entregar",
-        "multibuy": "Multicompra"
+        "multibuy": "Multicompra",
+        "build": "Por comprar"
       },
       "openInJanice": "Abrir en Janice",
       "sellPlan": {

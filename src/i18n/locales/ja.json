@@ -14673,7 +14673,8 @@
         "list": "値下げして出品",
         "refine": "リプロセス",
         "turnIn": "納品",
-        "multibuy": "マルチバイ"
+        "multibuy": "マルチバイ",
+        "build": "購入する資材"
       },
       "openInJanice": "Janiceで開く",
       "sellPlan": {

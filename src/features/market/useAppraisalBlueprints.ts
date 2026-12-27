@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import type { AppraisalItem } from '@/engine/market/appraisal';
 import type { BlueprintBuild, BlueprintLookup } from '@/engine/market/appraisalBlueprints';
+import { idSetKey } from '@/lib/idSetKey';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { getHubPrices } from '@/market/prices';
 import { loadBlueprints, loadTypes } from '@/sde/loadSde';
@@ -53,10 +54,7 @@ export function useAppraisalBlueprints(
   items: readonly AppraisalItem[],
   hub: TradeHub
 ): BlueprintLookup {
-  const ids = items
-    .filter((item) => item.contractOnly)
-    .map((item) => item.typeId)
-    .join(',');
+  const ids = idSetKey(items.filter((item) => item.contractOnly).map((item) => item.typeId));
   const load = useCallback(() => loadBuilds(ids.split(',').map(Number), hub), [ids, hub]);
   const { data } = useKeyedLoad(ids === '' ? null : `${hub.stationId}:${ids}`, load);
   return useCallback((typeId: number) => data?.get(typeId) ?? null, [data]);

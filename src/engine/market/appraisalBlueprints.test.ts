@@ -68,3 +68,41 @@ describe('planBlueprints', () => {
     expect(plan.contract).toHaveLength(1);
   });
 });
+
+describe('planBlueprints edges', () => {
+  it('costs materials at the hub price whatever the price percent', () => {
+    const plan = planBlueprints([blueprint(1)], lookup, fees, 90, false);
+    expect(plan.toBuy.map((material) => material.cost)).toEqual([2_000, 3_000]);
+  });
+
+  it('builds a blueprint nobody has listed on contract', () => {
+    const plan = run([{ ...blueprint(0), contractEach: undefined }]);
+    expect(plan.build).toMatchObject([{ gain: null }]);
+  });
+
+  it('adds up one material shared by two builds', () => {
+    const plan = run([blueprint(1), blueprint(1), pyerite]);
+    expect(plan.keep).toMatchObject([{ quantity: 400 }]);
+    expect(plan.toBuy).toMatchObject([{ name: 'Mexallon', quantity: 60 }]);
+  });
+
+  it('refines what is left of a split stack by whole portions', () => {
+    const ore: AppraisalItem = {
+      ...pyerite,
+      quantity: 250,
+      refine: {
+        valueAtFullPrice: 1_000,
+        pricedAll: true,
+        unitsLeftOver: 50,
+        detail: {
+          portionSize: 100,
+          materials: [{ typeId: 34, quantity: 500 }],
+          efficiency: 1,
+          materialPrices: { 34: 1 },
+        },
+      },
+    };
+    const plan = run([blueprint(1), ore]);
+    expect(plan.rest[0]?.refine).toMatchObject({ valueAtFullPrice: 0, unitsLeftOver: 50 });
+  });
+});

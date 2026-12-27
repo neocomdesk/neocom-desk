@@ -16235,7 +16235,8 @@
         "list": "Publier en sous-cotant",
         "refine": "Retraiter",
         "turnIn": "Remettre",
-        "multibuy": "Multibuy"
+        "multibuy": "Multibuy",
+        "build": "À acheter"
       },
       "openInJanice": "Ouvrir dans Janice",
       "sellPlan": {

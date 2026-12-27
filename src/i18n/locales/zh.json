@@ -14673,7 +14673,8 @@
         "list": "压价挂单",
         "refine": "精炼",
         "turnIn": "上交",
-        "multibuy": "批量购买"
+        "multibuy": "批量购买",
+        "build": "需购买"
       },
       "openInJanice": "在 Janice 中打开",
       "sellPlan": {

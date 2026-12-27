@@ -1,4 +1,10 @@
-import { listNetOf, type AppraisalItem, type AppraisalNetFees } from './appraisal';
+import {
+  listNetOf,
+  refineFromDetail,
+  type AppraisalItem,
+  type AppraisalNetFees,
+  type AppraisalRefine,
+} from './appraisal';
 
 export interface BlueprintBuild {
   product: {
@@ -45,24 +51,43 @@ function buildNetOf(
   let cost = 0;
   for (const material of materials) {
     if (material.sell === null) return null;
-    cost += (material.sell * material.quantity * runs * pricePercent) / 100;
+    cost += material.sell * material.quantity * runs;
   }
   return revenue - cost;
 }
 
+function refineOfQuantity(refine: AppraisalRefine, from: number, to: number): AppraisalRefine {
+  const { detail } = refine;
+  const before = detail && refineFromDetail(from, detail, 0);
+  const after = detail && refineFromDetail(to, detail, 0);
+  const scaled = (value: number, was: number | undefined, is: number | undefined) =>
+    was === undefined || is === undefined ? (value * to) / from : was > 0 ? (value * is) / was : 0;
+  return {
+    ...refine,
+    unitsLeftOver: after?.unitsLeftOver ?? refine.unitsLeftOver,
+    valueAtFullPrice: scaled(
+      refine.valueAtFullPrice,
+      before?.valueAtFullPrice,
+      after?.valueAtFullPrice
+    ),
+    sellValueAtFullPrice:
+      refine.sellValueAtFullPrice === undefined
+        ? undefined
+        : scaled(
+            refine.sellValueAtFullPrice,
+            before?.sellValueAtFullPrice,
+            after?.sellValueAtFullPrice
+          ),
+  };
+}
+
 function ofQuantity(item: AppraisalItem, quantity: number): AppraisalItem {
   if (quantity === item.quantity) return item;
-  const share = quantity / item.quantity;
   const { refine, buyWalk } = item;
   return {
     ...item,
     quantity,
-    refine: refine && {
-      ...refine,
-      valueAtFullPrice: refine.valueAtFullPrice * share,
-      sellValueAtFullPrice:
-        refine.sellValueAtFullPrice === undefined ? undefined : refine.sellValueAtFullPrice * share,
-    },
+    refine: refine && refineOfQuantity(refine, item.quantity, quantity),
     buyWalk: buyWalk && { ...buyWalk, filled: Math.min(buyWalk.filled, quantity) },
   };
 }
@@ -79,22 +104,25 @@ export function planBlueprints(
   const others: AppraisalItem[] = [];
 
   for (const item of items) {
-    if (!item.contractOnly || item.contractEach === undefined) {
+    if (!item.contractOnly) {
       others.push(item);
       continue;
     }
-    const contract = item.contractEach * item.quantity;
+    const contract = item.contractEach === undefined ? null : item.contractEach * item.quantity;
     const build = lookup(item.typeId);
     const built = build && buildNetOf(build, item.quantity, fees, pricePercent);
-    if (clearOut || build === null || built === null || built <= contract) {
-      const gain = built === null ? null : built - contract;
-      plan.contract.push({ item, net: contract, gain });
+    if (clearOut || build === null || built === null || built <= (contract ?? 0)) {
+      if (contract === null) others.push(item);
+      else {
+        const gain = built === null ? null : built - contract;
+        plan.contract.push({ item, net: contract, gain });
+      }
       continue;
     }
-    plan.build.push({ item, net: built, gain: built - contract });
+    plan.build.push({ item, net: built, gain: contract === null ? null : built - contract });
     for (const { typeId, name, quantity, sell } of build.materials) {
       const total = (needed.get(typeId)?.quantity ?? 0) + quantity * item.quantity;
-      needed.set(typeId, { name, quantity: total, each: ((sell ?? 0) * pricePercent) / 100 });
+      needed.set(typeId, { name, quantity: total, each: sell ?? 0 });
     }
   }
 

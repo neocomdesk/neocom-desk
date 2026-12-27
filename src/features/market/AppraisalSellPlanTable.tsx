@@ -15,6 +15,7 @@ import {
   type SlowReason,
 } from '@/engine/market/appraisalSellGroups';
 import type { ItemSales } from '@/engine/market/haulingMarket';
+import { sum } from '@/engine/math';
 import { formatCount } from '@/lib/formatCount';
 import { formatIsk } from '@/lib/isk';
 import { signedMarketIsk } from '@/lib/signedIsk';
@@ -267,7 +268,7 @@ export function SellPlanToBuy({ materials }: { materials: readonly MaterialToBuy
       <h4 className="flex flex-wrap items-baseline gap-x-2 text-xs font-semibold">
         {heading}
         <span className="font-normal tabular-nums text-text-dim">
-          {amount(materials.reduce((sum, material) => sum + material.cost, 0))}
+          {amount(sum(materials.map((material) => material.cost)))}
         </span>
       </h4>
       <DataTable

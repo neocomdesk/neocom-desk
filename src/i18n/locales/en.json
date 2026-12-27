@@ -15484,7 +15484,8 @@
         "list": "List at undercut",
         "refine": "Reprocess",
         "turnIn": "Turn in",
-        "multibuy": "Multibuy"
+        "multibuy": "Multibuy",
+        "build": "To buy"
       },
       "openInJanice": "Open in Janice",
       "sellPlan": {

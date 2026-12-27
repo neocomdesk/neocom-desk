@@ -14673,7 +14673,8 @@
         "list": "추월 가격으로 등록",
         "refine": "정제",
         "turnIn": "제출",
-        "multibuy": "멀티바이"
+        "multibuy": "멀티바이",
+        "build": "구매할 자재"
       },
       "openInJanice": "Janice에서 열기",
       "sellPlan": {
