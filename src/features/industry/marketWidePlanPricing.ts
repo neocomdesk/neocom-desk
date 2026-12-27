@@ -108,6 +108,7 @@ export async function priceCandidatesAsPlans(
     bpcLastResortOffersFor: offersForRegion(rows, hub.regionId, true),
     blueprintPurchaseOffersFor: purchaseOffers,
     inventionMarket,
+    inventFromOriginalsOnly: true,
     hauling,
   };
 

@@ -657,7 +657,10 @@ describe('BlueprintAcquisitionModal — title actions button (issue #1498)', () 
 });
 
 describe('BlueprintAcquisitionModal — Invent (issue #3990)', () => {
-  function invention(copyJobFee: number | null): {
+  function invention(
+    copyJobFee: number | null,
+    t1CopyRuns?: number
+  ): {
     result: InventionQuoteResult;
     t1BlueprintName: string;
   } {
@@ -685,6 +688,7 @@ describe('BlueprintAcquisitionModal — Invent (issue #3990)', () => {
           skills,
           datacores: [{ typeID: 20418, quantity: 8, unitPrice: 500_000 }],
           copyJobFee,
+          ...(t1CopyRuns === undefined ? {} : { t1CopyRuns }),
           inventionJobFee: 520_000,
           decryptors: [
             {
@@ -743,6 +747,23 @@ describe('BlueprintAcquisitionModal — Invent (issue #3990)', () => {
     ).toBeTruthy();
     await user.click(await rowWith('No decryptor'));
     expect(props.onSourcingChange).not.toHaveBeenCalled();
+  });
+
+  it('shows T1 copy runs against attempts, and says when they are short', async () => {
+    const user = userEvent.setup();
+    const props = renderModal({
+      invention: invention(0, 3),
+      currentTier: { me: 0, te: 0, neededRuns: 15 },
+    });
+    expect(within(section('Invent')).getByText('3 runs on hand, no copy job')).toBeTruthy();
+    expect(await rowWith('Plan uses ~3 of 3 T1 runs')).toBeTruthy();
+    const short = await rowWith('Plan short: 3 of ~5 T1 runs');
+    expect(within(short).getByText('No decryptor')).toBeTruthy();
+    await user.click(short);
+    expect(props.onSourcingChange).toHaveBeenCalledWith(ASTERO_BP, {
+      acquisitionTierOverride: { me: 2, te: 4, invented: { runs: 10 } },
+      overridePrice: undefined,
+    });
   });
 
   it('plans invention for an estimate row with Plan it, without picking it', async () => {

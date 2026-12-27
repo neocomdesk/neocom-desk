@@ -20,6 +20,8 @@ export function AcquisitionInventionFacts({
 }: AcquisitionInventionFactsProps) {
   const { t } = useTranslation();
   const { quote, recipe } = result;
+  const { t1CopyRuns } = quote;
+  const fromOriginal = t1CopyRuns === undefined;
   const datacoreIds = useMemo(() => recipe.datacores.map((d) => d.typeID), [recipe.datacores]);
   const datacoreNames = useTypeNames(datacoreIds);
   const skills = [
@@ -65,15 +67,20 @@ export function AcquisitionInventionFacts({
             })}
           </ul>
         )}
-        {fact(
-          t('industry.bpAcqInventCopyJob'),
-          quote.copyJobFee === null
-            ? t('industry.bpAcqInventNoOriginal', { blueprint: t1BlueprintName })
-            : t('industry.bpAcqInventCopyJobValue', {
-                isk: formatIsk(quote.copyJobFee),
-                blueprint: t1BlueprintName,
-              })
-        )}
+        {t1CopyRuns === undefined
+          ? fact(
+              t('industry.bpAcqInventCopyJob'),
+              quote.copyJobFee === null
+                ? t('industry.bpAcqInventNoOriginal', { blueprint: t1BlueprintName })
+                : t('industry.bpAcqInventCopyJobValue', {
+                    isk: formatIsk(quote.copyJobFee),
+                    blueprint: t1BlueprintName,
+                  })
+            )
+          : fact(
+              t('industry.bpAcqInventCopies'),
+              t('industry.bpAcqInventCopiesValue', { count: t1CopyRuns })
+            )}
         {fact(
           t('industry.bpAcqInventFee'),
           t('industry.bpAcqIsk', { isk: formatIsk(quote.inventionJobFee) })
@@ -93,12 +100,16 @@ export function AcquisitionInventionFacts({
               : t('industry.bpAcqInventAttemptValue', { isk: formatIsk(quote.attemptCost) })}
             <InfoTooltip
               label={t('industry.bpAcqInventCostLabel')}
-              content={t('industry.bpAcqInventCostTip')}
+              content={t(
+                fromOriginal ? 'industry.bpAcqInventCostTip' : 'industry.bpAcqInventCostTipCopies'
+              )}
             />
           </span>
         )}
       </dl>
-      <p className="text-text-dim">{t('industry.bpAcqInventFeesNote')}</p>
+      <p className="text-text-dim">
+        {t(fromOriginal ? 'industry.bpAcqInventFeesNote' : 'industry.bpAcqInventFeesNoteCopies')}
+      </p>
     </section>
   );
 }

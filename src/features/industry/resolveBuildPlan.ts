@@ -54,6 +54,7 @@ export interface BuildPlanSources {
   blueprintPurchaseOffersFor?: (blueprintTypeID: number) => readonly BpcOffer[];
   communityOffersFor?: (blueprintTypeID: number) => readonly BpcOffer[];
   inventionMarket?: InventionMarket | null;
+  inventFromOriginalsOnly?: boolean;
   hauling?: HaulingSetting;
 }
 
@@ -125,7 +126,12 @@ export function inventionPricingContextFor(
   plan: BuildPlanRecord,
   sources: Pick<
     BuildPlanSources,
-    'catalog' | 'inventionMarket' | 'ownedBlueprints' | 'corpBlueprints' | 'modifiers'
+    | 'catalog'
+    | 'inventionMarket'
+    | 'ownedBlueprints'
+    | 'corpBlueprints'
+    | 'modifiers'
+    | 'inventFromOriginalsOnly'
   >,
   snapshot: MarketSnapshot | null
 ): InventionPricingContext | null {
@@ -153,6 +159,7 @@ export function inventionPricingContextFor(
     adjustedPrices: snapshot.adjustedPrices,
     copyingCostIndex,
     inventionCostIndex,
+    inventFromOriginalsOnly: sources.inventFromOriginalsOnly,
   };
 }
 

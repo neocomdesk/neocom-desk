@@ -15,6 +15,7 @@ export interface BpcOffer {
   isMultiType?: boolean;
   community?: AcquisitionCommunitySource;
   invented?: true;
+  maxCopies?: number;
 }
 
 export type BlueprintTierResult = Omit<AcquisitionResolution, 'blueprintTypeID'> & {
@@ -151,6 +152,7 @@ function cheapestToCover(
   let bestCapacity = 0;
   for (const offer of offers) {
     const extend = offerToExtend(offer, originalSpreadJobs);
+    if (copiesToCover(Math.max(1, shortfall), extend) > (offer.maxCopies ?? Infinity)) continue;
     const cost = shortfallCost(Math.max(1, shortfall), extend);
     if (cost < bestCost || (cost === bestCost && extend.capacityRuns > bestCapacity)) {
       bestCapacity = extend.capacityRuns;
@@ -189,7 +191,8 @@ function buildCandidates(
     byTier.set(key, list);
   }
   for (const tierOffers of byTier.values()) {
-    const best = cheapestToCover(tierOffers, inputs.neededRuns, inputs.originalSpreadJobs)!;
+    const best = cheapestToCover(tierOffers, inputs.neededRuns, inputs.originalSpreadJobs);
+    if (!best) continue;
     candidates.push({
       me: best.me,
       te: best.te,

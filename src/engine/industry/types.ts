@@ -470,6 +470,7 @@ export type AcquisitionTier = {
   community?: AcquisitionCommunitySource;
   invented?: true;
   pool?: BlueprintRunPool;
+  neededRuns?: number;
   copyOnly?: true;
   spreadJobs?: number;
 };
@@ -479,6 +480,7 @@ export interface AcquisitionLine {
   owned: boolean;
   quantity?: number;
   pool?: BlueprintRunPool;
+  neededRuns?: number;
   community?: AcquisitionCommunitySource;
   invented?: true;
   spreadJobs?: number;

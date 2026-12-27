@@ -288,6 +288,7 @@ Opened by "Change tier" / "Find blueprint" on a Blueprint row (top-level plan or
 
 - Trade hub select (modal-local; does not change the plan hub).
 - Sections: **Owned** (tiers by ME/TE with run counts, unlimited for BPO, corp copies when plan's Corp Assets on; "Use automatic selection instead" clears the override), **Contracts** (public BPC/BPO from Public Contract Offers snapshot; hub region by default or all regions; starting bid / bundle / barter flags; "See all in BPC Sourcing"), **Market** (region sell orders; Global Market Region handling; "NPC-seeded not told apart; market originals unresearched"), **LP Store** (offers from the Character's LP corps; ISK + LP + required items, turn-in cost or "turn-ins not priced"), **Manual** (ME, TE, price).
+- **Invent** (T2 only): one row per decryptor choice at expected cost. With a T1 original, an attempt includes a 1-run copy job. With only T1 copies, the copy fee is zero and the row compares runs on hand with the attempts needed; short rows warn, stay pickable, and are never the automatic choice or a quick pick (decision `20261226-162354`).
 - Each row: ME/TE, runs, price, per-run price, "Cheapest" tag, "Use this blueprint" (selected tag on current pick); sections truncate with "Showing X of Y".
 - Pick writes `acquisitionTierOverride` (+ `overridePrice` unless owned) on the blueprint's own `materialSourcing`; on the top-level plan also sets plan runs to the pick's coverage (`runsForPickedRow`, `onPickRuns`).
 - Loading spinners delayed 200 ms; each section has loading / unavailable / empty copy.
@@ -594,6 +595,16 @@ Go to Industry, choose **Add Build Plan** and pick a blueprint. It shows materia
 - Login: not needed
 - Also asked as: build plan, manufacturing, industry, craft, blueprint, build ship, reactions
 - Answer id: `build-plan`
+
+### Can I invent from the T1 copies I already have?
+
+Yes, no original needed. Open your Tech two Build Plan and press **Change tier** on the blueprint. The Invent rows show the expected cost, and how many of your T1 runs the plan uses. If you are short, the row says so. You can still pick it.
+
+- Why: Each invention attempt uses one run of a copy, so runs decide how many tries you get.
+- Page: `/industry/plans`
+- Login: needed
+- Also asked as: invention, invent, T1 copies, blueprint copy, no original, T2 blueprint, BPC invention
+- Answer id: `invent-from-copies`
 
 ### Should I buy compressed ore or ice instead of the materials?
 

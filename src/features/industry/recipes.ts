@@ -219,7 +219,9 @@ export function acquisitionForLookup(
             copyPrice: tier.extend ? tier.extend.price : null,
           },
         }
-      : resolved.line;
+      : resolved.line && !sizedByAnotherListing
+        ? { ...resolved.line, neededRuns }
+        : resolved.line;
     claimBlueprintTier(pool, resolved, neededRuns);
 
     return {
@@ -274,9 +276,9 @@ function inputsForOverride(
     bpoSellPrice: null,
     lastResortOffers: [],
     communityOffers: [],
-    extraOffers: inputs.extraOffers?.filter(
-      (offer) => offer.invented && offer.runs === invented.runs
-    ),
+    extraOffers: inputs.extraOffers
+      ?.filter((offer) => offer.invented && offer.runs === invented.runs)
+      .map((offer) => ({ ...offer, maxCopies: undefined })),
   };
 }
 
