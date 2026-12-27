@@ -70,6 +70,10 @@ export function useLoyaltyOfferColumns({
   const cornerId: LoyaltyStoreOffersColumnId =
     LOYALTY_STORE_OFFERS_COLUMN_IDS.find((id) => id === sortColumnId && isColumnVisible(id)) ??
     'iskPerLp';
+  const profitIsBought = currencyStore && !lpOffers;
+  const profitAffixKey = profitIsBought
+    ? 'loyaltyStore.profitIfBoughtAffix'
+    : 'loyaltyStore.profitAffix';
   const optionalColumns = useMemo<
     Record<LoyaltyStoreOffersColumnId, DataTableColumn<LoyaltyOfferRow>>
   >(
@@ -101,10 +105,12 @@ export function useLoyaltyOfferColumns({
       },
       profit: {
         id: 'profit',
-        header: t('loyaltyStore.colProfit'),
+        header: t(profitIsBought ? 'loyaltyStore.colProfitIfBought' : 'loyaltyStore.colProfit'),
         align: 'right',
         width: COL_ISK,
-        stackAffix: { after: t('loyaltyStore.profitAffix') },
+        stackAffix: {
+          after: t(profitAffixKey),
+        },
         sortValue: (row) => row.profit.profit ?? undefined,
         cellClassName: (row) => iskPerLpTone(row.profit.profit),
         cardCorner: cornerId === 'profit',
@@ -114,9 +120,7 @@ export function useLoyaltyOfferColumns({
           ) : (
             <>
               <IskAmount value={row.profit.profit} decimals={0} />
-              {cornerId === 'profit' && (
-                <PhoneUnit>{t('loyaltyStore.profitAffix').trim()}</PhoneUnit>
-              )}
+              {cornerId === 'profit' && <PhoneUnit>{t(profitAffixKey).trim()}</PhoneUnit>}
             </>
           ),
       },
@@ -188,6 +192,8 @@ export function useLoyaltyOfferColumns({
       playerLp,
       withLp,
       lpBaseline,
+      profitIsBought,
+      profitAffixKey,
     ]
   );
   const phoneWarnsInSells = isPhone && isColumnVisible('sellsPerDay') && cornerId !== 'sellsPerDay';
