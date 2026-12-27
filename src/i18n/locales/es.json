@@ -14866,7 +14866,7 @@
       "currencyNone": "Este personaje no tiene nada de lo que cobra esta tienda.",
       "currencyVsSell": "frente a {{value}} vendiendo {{amount}} {{item}}",
       "upFront": "necesita {{value}} ISK por adelantado",
-      "sellRest": "Vender el resto",
+      "sellRest": "El resto",
       "spending": "Gastando {{amount}} {{item}} de este personaje",
       "totalIsk": "ISK en total",
       "stopMarketFull": "Parado: es poco probable que el mercado compre más en {{days}} días.",

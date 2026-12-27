@@ -13394,7 +13394,7 @@
       "currencyNone": "このキャラクターはこのストアの支払いアイテムを所持していません。",
       "currencyVsSell": "{{item}} {{amount}}個を売ると {{value}}",
       "upFront": "先に {{value}} ISK 必要",
-      "sellRest": "残りは売却",
+      "sellRest": "残り",
       "spending": "このキャラクターが所持する{{item}} {{amount}}個を使用",
       "totalIsk": "合計ISK",
       "stopMarketFull": "停止：{{days}}日以内にこれ以上は売れそうにありません。",

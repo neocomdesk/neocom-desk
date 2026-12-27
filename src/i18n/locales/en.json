@@ -14160,7 +14160,7 @@
       "currencyNone": "This character holds none of what this store charges.",
       "currencyVsSell": "vs {{value}} selling {{amount}} {{item}}",
       "upFront": "needs {{value}} ISK up front",
-      "sellRest": "Sell the rest",
+      "sellRest": "The rest",
       "spending": "Spending {{amount}} {{item}} this character holds",
       "totalIsk": "ISK in total",
       "stopMarketFull": "Stopped: the market is unlikely to buy more of these within {{days}} days.",

@@ -149,7 +149,8 @@ function ownedNote(r: PlanRow, view: LpPlanView, t: Translate): string | null {
 
 function StopLine({ stop, view }: { stop: SpendStop; view: LpPlanView }) {
   const { t } = useTranslation();
-  const name = stop.offerId === null ? null : (view.rowsById.get(stop.offerId)?.itemName ?? null);
+  const stopped = stop.offerId === null ? undefined : view.rowsById.get(stop.offerId);
+  const name = stopped ? lineName(stopped) : null;
   const rate = stop.iskPerLp === null ? '' : formatIskPerLp(stop.iskPerLp);
   let text: string;
   switch (stop.reason) {
@@ -360,9 +361,9 @@ function CurrencyPlanBody({
     return <EmptyState title={t('loyaltyStore.spendPlan.currencyNone')} />;
   return (
     <div className="flex flex-col divide-y divide-line">
-      {view.currencies.map(({ typeId, name, held, sale, leftValue, leftRoute, result }) => {
+      {view.currencies.map(({ typeId, name, held, sale, left: rest, result }) => {
         const left = result.lpLeft;
-        const total = result.totals.profit + leftValue;
+        const total = result.totals.profit + rest.value;
         return (
           <div key={typeId} className="flex flex-wrap items-center gap-x-10 gap-y-3 px-3 py-2">
             <h3 className="w-full text-xs text-text">
@@ -411,14 +412,21 @@ function CurrencyPlanBody({
                   </li>
                 );
               })}
-              {left > 0 && (
-                <li className="flex justify-between gap-4 py-0.5">
-                  <span className="text-text">
-                    {t(ROUTE_KEYS[leftRoute])}: {t('loyaltyStore.spendPlan.sellRest')}
-                  </span>
-                  <span className="tabular-nums text-text-dim">{formatCount(left)}</span>
-                </li>
-              )}
+              {left > 0 &&
+                (rest.listed > 0 && rest.listed < left
+                  ? ([
+                      ['list', rest.listed],
+                      ['now', left - rest.listed],
+                    ] as const)
+                  : ([[rest.listed > 0 ? 'list' : 'now', left]] as const)
+                ).map(([route, units]) => (
+                  <li key={route} className="flex justify-between gap-4 py-0.5">
+                    <span className="text-text">
+                      {t(ROUTE_KEYS[route])}: {t('loyaltyStore.spendPlan.sellRest')}
+                    </span>
+                    <span className="tabular-nums text-text-dim">{formatCount(units)}</span>
+                  </li>
+                ))}
             </ol>
           </div>
         );

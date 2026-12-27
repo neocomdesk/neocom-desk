@@ -14159,7 +14159,7 @@
       "currencyNone": "Dieser Charakter besitzt nichts, was dieser Shop verlangt.",
       "currencyVsSell": "ggü. {{value}} beim Verkauf von {{amount}} {{item}}",
       "upFront": "benötigt {{value}} ISK vorab",
-      "sellRest": "Rest verkaufen",
+      "sellRest": "Der Rest",
       "spending": "{{amount}} {{item}} dieses Charakters ausgeben",
       "totalIsk": "ISK gesamt",
       "stopMarketFull": "Gestoppt: Mehr davon kauft der Markt in {{days}} Tagen wohl nicht.",

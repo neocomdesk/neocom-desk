@@ -11,7 +11,7 @@ import { lpRate } from '@/engine/loyalty/marketLpValue';
 import {
   listingPays,
   planLpSpend,
-  type SellRoute,
+  LIST_PREMIUM,
   type SpendListing,
   type SpendCandidate,
   type SpendPlanResult,
@@ -41,7 +41,8 @@ export const SPEND_PLAN_CANDIDATES = 10;
 export interface CurrencySale {
   units: number;
   value: number;
-  route: SellRoute;
+  listed: number;
+  soldNow: number;
 }
 
 export interface CurrencyPlan {
@@ -49,8 +50,7 @@ export interface CurrencyPlan {
   name: string;
   held: number;
   sale: CurrencySale;
-  leftValue: number;
-  leftRoute: SellRoute;
+  left: CurrencySale;
   result: SpendPlanResult;
 }
 
@@ -122,11 +122,10 @@ function planCandidates(request: Request, currencyTypeId: number | null = null) 
       const id = row.offer.offer_id;
       const sellable =
         weekOfSales(row.sellsPerDay ?? 0) >= (outputUnitsOf(row, request.catalog) ?? 1);
-      const found = [
-        row.isBlueprint ? null : request.instantRate.get(id),
-        sellable ? listRate.get(id) : null,
-      ].filter((rate) => typeof rate === 'number');
-      return [id, found.length === 0 ? null : Math.max(...found)] as const;
+      const now = row.isBlueprint ? null : (request.instantRate.get(id) ?? null);
+      const list = sellable ? (listRate.get(id) ?? null) : null;
+      const listWins = list !== null && (now === null || list >= now * (1 + LIST_PREMIUM));
+      return [id, listWins ? list : now] as const;
     })
   );
   return spendCandidates(rows, request.catalog, rates, currencyTypeId);
@@ -282,17 +281,28 @@ function saleOf(
   units: number,
   request: Request
 ): CurrencySale {
-  const walked = walkSellIntoBuys(market.buyBooks.get(typeId) ?? [], units);
-  const listed = market.listing.get(typeId);
-  if (listed && units > 0 && units <= listed.maxUnits) {
-    const revenue = listed.price * units;
-    if (walked.filled === 0 || listingPays(revenue, walked.revenue, request)) {
-      const value = netProceeds(revenue, 'order', request.skills, request.standing);
-      return { units, value, route: 'list' };
-    }
+  const bids = market.buyBooks.get(typeId) ?? [];
+  const ask = market.listing.get(typeId);
+  let listed = ask ? Math.max(0, Math.min(units, ask.maxUnits)) : 0;
+  if (ask && listed > 0) {
+    const walked = walkSellIntoBuys(bids, listed).revenue;
+    if (walked > 0 && !listingPays(ask.price * listed, walked, request)) listed = 0;
   }
-  const value = netProceeds(walked.revenue, 'instant', request.skills, request.standing);
-  return { units: walked.filled, value: walked.filled === 0 ? 0 : value, route: 'now' };
+  const now = walkSellIntoBuys(bids, units - listed);
+  const value =
+    netProceeds((ask?.price ?? 0) * listed, 'order', request.skills, request.standing) +
+    netProceeds(now.revenue, 'instant', request.skills, request.standing);
+  return { units: listed + now.filled, value, listed, soldNow: now.filled };
+}
+
+function instantUnitValue(
+  bids: readonly ReachableBuyOrder[],
+  units: number,
+  request: Request
+): number | null {
+  const { filled, revenue } = walkSellIntoBuys(bids, units);
+  if (filled === 0) return null;
+  return netProceeds(revenue, 'instant', request.skills, request.standing) / filled;
 }
 
 async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
@@ -319,7 +329,7 @@ async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
       candidates: picked.map((p) => p.candidate),
       lpBalance: held,
       walletBalance: wallet,
-      lpValue: lpRate(0, sale.units === 0 ? null : sale.value / sale.units),
+      lpValue: lpRate(0, instantUnitValue(market.buyBooks.get(typeId) ?? [], held, request)),
       stationId: hub.stationId,
       sellBooks: market.sellBooks,
       buyBooks: market.buyBooks,
@@ -341,7 +351,7 @@ async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
         });
     }
     const left = saleOf(market, typeId, result.lpLeft, request);
-    return { typeId, name, held, sale, leftValue: left.value, leftRoute: left.route, result };
+    return { typeId, name, held, sale, left, result };
   });
   return {
     currencies,

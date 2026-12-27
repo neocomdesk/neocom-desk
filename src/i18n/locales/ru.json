@@ -15631,7 +15631,7 @@
       "currencyNone": "У этого персонажа нет того, чем платят в этом магазине.",
       "currencyVsSell": "против {{value}} при продаже {{amount}} {{item}}",
       "upFront": "нужно {{value}} ISK заранее",
-      "sellRest": "Продать остаток",
+      "sellRest": "Остаток",
       "spending": "Тратим {{amount}} {{item}} этого персонажа",
       "totalIsk": "ISK всего",
       "stopMarketFull": "Остановлено: рынок вряд ли купит больше за {{days}} дней.",

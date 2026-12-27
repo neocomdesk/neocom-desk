@@ -14866,7 +14866,7 @@
       "currencyNone": "Ce personnage ne détient rien de ce que demande cette boutique.",
       "currencyVsSell": "contre {{value}} en vendant {{amount}} {{item}}",
       "upFront": "nécessite {{value}} ISK d’avance",
-      "sellRest": "Vendre le reste",
+      "sellRest": "Le reste",
       "spending": "Dépense de {{amount}} {{item}} détenus par ce personnage",
       "totalIsk": "ISK au total",
       "stopMarketFull": "Arrêt : le marché n’en achètera sans doute pas plus en {{days}} jours.",

@@ -13394,7 +13394,7 @@
       "currencyNone": "该角色没有此商店要求的物品。",
       "currencyVsSell": "出售 {{amount}} 个{{item}}为 {{value}}",
       "upFront": "需预付 {{value}} ISK",
-      "sellRest": "其余出售",
+      "sellRest": "剩余部分",
       "spending": "花费该角色持有的 {{amount}} 个{{item}}",
       "totalIsk": "合计ISK",
       "stopMarketFull": "已停止：{{days}}天内市场不太可能买走更多。",

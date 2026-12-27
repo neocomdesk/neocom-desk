@@ -269,8 +269,8 @@ describe('useSpendPlan in a store paid in its own currency', () => {
     ]);
     expect(currency!.result.lpLeft).toBe(50);
     expect(currency!.sale.units).toBe(250);
-    expect(currency!.leftValue).toBeGreaterThan(0);
-    expect(currency!.leftValue).toBeLessThanOrEqual(50 * 1_000);
+    expect(currency!.left.value).toBeGreaterThan(0);
+    expect(currency!.left.value).toBeLessThanOrEqual(50 * 1_000);
 
     loadLiveBooks.mockImplementation(
       (requests: { typeId: number }[], onSettled: (r: unknown, b: unknown) => void) => {

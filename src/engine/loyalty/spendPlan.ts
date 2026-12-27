@@ -235,7 +235,9 @@ export function planLpSpend(input: SpendPlanInput): SpendPlanResult {
     if (listed !== null && (walked === null || listingPays(listed, walked, input))) {
       return { route: 'list', revenue: listed };
     }
-    if (walked !== null) return { route: 'now', revenue: walked };
+    if (walked !== null && (walked > 0 || listing === undefined)) {
+      return { route: 'now', revenue: walked };
+    }
     return listing === undefined ? null : 'full';
   }
 

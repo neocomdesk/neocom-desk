@@ -322,6 +322,14 @@ describe('planLpSpend choosing how to sell each line', () => {
     expect(plan.unpriced).toEqual([]);
   });
 
+  it('calls the market full, not a loss, when buy orders are empty too', () => {
+    const plan = planLpSpend(
+      input({ buyBooks: new Map([[SHIP, []]]), listing: listing(300_000, 3) })
+    );
+    expect(routes(plan)).toEqual([['list', 3]]);
+    expect(plan.stop.reason).toBe('marketFull');
+  });
+
   it('caps a listed price the same way a buy order is capped', () => {
     const plan = planLpSpend(
       input({
