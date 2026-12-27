@@ -13588,7 +13588,10 @@
     "vsSelling": "相比以 {{value}} 出售 {{percent}}",
     "vsLpValue": "相比你的LP价值 {{value}} {{percent}}",
     "vsMarketRate": "相比该商店市场汇率 {{value}} {{percent}}",
-    "profitIfBought": "购买{{item}}时的利润"
+    "profitIfBought": "购买{{item}}时的利润",
+    "profitUsingYours": "使用自有{{item}}的利润",
+    "colProfitIfBought": "购买后利润",
+    "profitIfBoughtAffix": " 购买后利润"
   },
   "orders": {
     "emptyTitle": "尚未加载未完成订单",

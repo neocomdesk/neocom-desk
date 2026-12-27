@@ -186,6 +186,10 @@ export function OfferDetail({
     walked && currencyItem
       ? redemptionsWorthPer(walked, currencyItem.typeId)
       : (row.currency?.worth ?? null);
+  const usingYours =
+    currencyItem && worth !== null && (currencyItem.owned ?? 0) >= currencyItem.quantity * runs
+      ? worth * currencyItem.quantity * runs
+      : null;
   const figure = currencyItem ? worth : shownIskPerLp;
   const baseline = currencyItem ? (row.currency?.sellEach ?? null) : (lpBaseline?.rate ?? null);
   const edge = useRateEdge(figure, baseline);
@@ -459,7 +463,19 @@ export function OfferDetail({
             </LedgerLine>
           </>
         )}
-        <div className="mt-1 flex justify-between gap-4 border-t border-line pt-1 text-sm font-semibold text-text">
+        {usingYours !== null && currencyItem && (
+          <div className="mt-1 flex justify-between gap-4 border-t border-line pt-1 text-sm font-semibold text-text">
+            <dt>{t('loyaltyStore.profitUsingYours', { item: currencyItem.name })}</dt>
+            <dd className={`tabular-nums ${iskPerLpTone(usingYours)}`}>{formatIsk(usingYours)}</dd>
+          </div>
+        )}
+        <div
+          className={
+            usingYours === null
+              ? 'mt-1 flex justify-between gap-4 border-t border-line pt-1 text-sm font-semibold text-text'
+              : 'flex justify-between gap-4'
+          }
+        >
           <dt>
             {currencyItem && currencyItem.unitPrice !== null
               ? t('loyaltyStore.profitIfBought', { item: currencyItem.name })

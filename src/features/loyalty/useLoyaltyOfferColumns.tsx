@@ -101,10 +101,12 @@ export function useLoyaltyOfferColumns({
       },
       profit: {
         id: 'profit',
-        header: t('loyaltyStore.colProfit'),
+        header: t(currencyStore ? 'loyaltyStore.colProfitIfBought' : 'loyaltyStore.colProfit'),
         align: 'right',
         width: COL_ISK,
-        stackAffix: { after: t('loyaltyStore.profitAffix') },
+        stackAffix: {
+          after: t(currencyStore ? 'loyaltyStore.profitIfBoughtAffix' : 'loyaltyStore.profitAffix'),
+        },
         sortValue: (row) => row.profit.profit ?? undefined,
         cellClassName: (row) => iskPerLpTone(row.profit.profit),
         cardCorner: cornerId === 'profit',
@@ -115,7 +117,11 @@ export function useLoyaltyOfferColumns({
             <>
               <IskAmount value={row.profit.profit} decimals={0} />
               {cornerId === 'profit' && (
-                <PhoneUnit>{t('loyaltyStore.profitAffix').trim()}</PhoneUnit>
+                <PhoneUnit>
+                  {t(
+                    currencyStore ? 'loyaltyStore.profitIfBoughtAffix' : 'loyaltyStore.profitAffix'
+                  ).trim()}
+                </PhoneUnit>
               )}
             </>
           ),
@@ -188,6 +194,7 @@ export function useLoyaltyOfferColumns({
       playerLp,
       withLp,
       lpBaseline,
+      currencyStore,
     ]
   );
   const phoneWarnsInSells = isPhone && isColumnVisible('sellsPerDay') && cornerId !== 'sellsPerDay';

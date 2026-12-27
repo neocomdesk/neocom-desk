@@ -15078,7 +15078,10 @@
     "vsSelling": "{{percent}} par rapport à une vente à {{value}}",
     "vsLpValue": "{{percent}} par rapport à votre valeur LP de {{value}}",
     "vsMarketRate": "{{percent}} par rapport au taux du marché de cette boutique, {{value}}",
-    "profitIfBought": "Bénéfice si vous achetez {{item}}"
+    "profitIfBought": "Bénéfice si vous achetez {{item}}",
+    "profitUsingYours": "Bénéfice avec vos {{item}}",
+    "colProfitIfBought": "Bénéfice si achat",
+    "profitIfBoughtAffix": " de bénéfice si achat"
   },
   "orders": {
     "emptyTitle": "Aucun ordre ouvert chargé pour l'instant",

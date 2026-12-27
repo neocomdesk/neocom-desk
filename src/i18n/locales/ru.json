@@ -15852,7 +15852,10 @@
     "vsSelling": "{{percent}} к продаже за {{value}}",
     "vsLpValue": "{{percent}} к вашей ценности LP {{value}}",
     "vsMarketRate": "{{percent}} к рыночному курсу магазина {{value}}",
-    "profitIfBought": "Прибыль при покупке {{item}}"
+    "profitIfBought": "Прибыль при покупке {{item}}",
+    "profitUsingYours": "Прибыль с вашими {{item}}",
+    "colProfitIfBought": "Прибыль при покупке",
+    "profitIfBoughtAffix": " прибыли при покупке"
   },
   "orders": {
     "emptyTitle": "Открытые ордера ещё не загружены",
