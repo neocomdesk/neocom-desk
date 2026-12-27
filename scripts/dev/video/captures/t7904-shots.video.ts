@@ -19,12 +19,18 @@ const BASELINE = process.env.SHOTS_BASELINE === '1';
 mkdirSync(OUT, { recursive: true });
 
 const RED = VETTING_FIXTURE_RED_CONTACTS;
+const MANY = Array.from({ length: 120 }, (_, index) => ({
+  id: 98600000 + index,
+  name: `Sable Company ${index + 1}`,
+  category: 'corporation' as const,
+  standing: -5,
+}));
 const CORP_CONTACTS = RED.slice(0, 4);
 const ALLIANCE_CONTACTS = RED.slice(2);
 
 interface Variant {
   settings?: Partial<VettingSettings>;
-  contacts?: 'some' | 'none' | 'failed';
+  contacts?: 'some' | 'none' | 'failed' | 'many';
 }
 
 async function openWithFixture(page: Page, settings: Partial<VettingSettings>) {
@@ -69,13 +75,15 @@ async function installContacts(page: Page, contacts: NonNullable<Variant['contac
     if (contacts === 'failed') return route.fulfill(json({ error: 'down' }, 500));
     const list = route.request().url().includes(`/alliances/${ALLIANCE.id}/`)
       ? ALLIANCE_CONTACTS
-      : CORP_CONTACTS;
+      : contacts === 'many'
+        ? [...CORP_CONTACTS, ...MANY]
+        : CORP_CONTACTS;
     return route.fulfill(json(rows(list)));
   });
   await page.route('https://esi.evetech.net/**/universe/names**', async (route) => {
     if (route.request().method() !== 'POST') return route.fallback();
     const ids = route.request().postDataJSON() as number[];
-    const known = RED.filter((entry) => ids.includes(entry.id));
+    const known = [...RED, ...MANY].filter((entry) => ids.includes(entry.id));
     if (known.length === 0) return route.fallback();
     await route.fulfill(
       json(known.map((entry) => ({ id: entry.id, name: entry.name, category: entry.category })))
@@ -148,7 +156,7 @@ for (const [width, height] of [
     await shoot(page, 'over-cap-added');
   });
 
-  for (const contacts of ['none', 'failed'] as const) {
+  for (const contacts of ['none', 'failed', 'many'] as const) {
     test(`picker ${contacts} ${width}`, async ({ page }) => {
       test.skip(BASELINE);
       await page.setViewportSize({ width, height });

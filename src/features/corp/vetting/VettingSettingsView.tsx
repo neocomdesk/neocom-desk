@@ -677,13 +677,6 @@ export function VettingSettingsView({
       {pickingContacts && (
         <WatchContactsDialog
           characterId={characterId}
-          lists={
-            corporationContacts && allianceContacts
-              ? 'both'
-              : corporationContacts
-                ? 'corporation'
-                : 'alliance'
-          }
           watchlist={settings.watchlist}
           onSave={onSave}
           onAdded={contactsAdded}

@@ -24890,11 +24890,7 @@
         "full": "The watchlist holds {{count}} entries. Remove one to add another.",
         "contacts": {
           "open": "Add from contacts",
-          "intro": {
-            "both": "Your corporation's and alliance's contacts with a standing below 0. Pick the ones to add.",
-            "corporation": "Your corporation's contacts with a standing below 0. Pick the ones to add.",
-            "alliance": "Your alliance's contacts with a standing below 0. Pick the ones to add."
-          },
+          "intro": "Contacts your corporation or alliance has set below 0. Pick the ones to add.",
           "search": "Search contacts",
           "selectAll": "Select all",
           "selectNone": "Select none",

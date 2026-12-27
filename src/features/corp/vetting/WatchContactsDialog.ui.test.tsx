@@ -97,15 +97,14 @@ afterEach(async () => {
 describe('Add from contacts', () => {
   it('is absent without either contact scope', async () => {
     await setup(['esi-characters.read_contacts.v1']);
-    await screen.findByRole('button', { name: 'Add' });
-    await waitFor(async () => expect(await db.tokens.count()).toBe(1));
-    expect(screen.queryByRole('button', { name: 'Add from contacts' })).toBeNull();
-  });
-
-  it('names the one list it can read', async () => {
-    await setup([ALLIANCE_SCOPE]);
-    const picker = await openPicker();
-    expect(await picker.findByText(/^Your alliance's contacts/)).toBeInTheDocument();
+    const button = () => screen.queryByRole('button', { name: 'Add from contacts' });
+    expect(button()).toBeNull();
+    for (const scope of [CORP_SCOPE, ALLIANCE_SCOPE]) {
+      await db.tokens.update(CHARACTER, { scopes: [scope] });
+      await waitFor(() => expect(button()).toBeInTheDocument());
+      await db.tokens.update(CHARACTER, { scopes: [] });
+      await waitFor(() => expect(button()).toBeNull());
+    }
   });
 
   it('adds only the one picked of two that share a name, by id', async () => {

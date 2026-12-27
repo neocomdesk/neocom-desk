@@ -25999,17 +25999,13 @@
         "full": "La liste de surveillance contient {{count}} entrées. Retirez-en une pour en ajouter une autre.",
         "contacts": {
           "open": "Ajouter depuis les contacts",
-          "intro": {
-            "both": "Contacts de votre corporation et de votre alliance dont la relation est inférieure à 0. Choisissez ceux à ajouter.",
-            "corporation": "Contacts de votre corporation dont la relation est inférieure à 0. Choisissez ceux à ajouter.",
-            "alliance": "Contacts de votre alliance dont la relation est inférieure à 0. Choisissez ceux à ajouter."
-          },
+          "intro": "Contacts dont votre corporation ou votre alliance a réglé la réputation sous 0. Choisissez ceux à ajouter.",
           "search": "Rechercher un contact",
           "selectAll": "Tout sélectionner",
           "selectNone": "Ne rien sélectionner",
           "noMatches": "Aucun contact ne correspond.",
           "add": "Ajouter {{n}}",
-          "overCap": "Places restantes : {{room}}, pire relation en premier. Ne seront pas ajoutés : {{over}}.",
+          "overCap": "Places restantes : {{room}}, pire réputation en premier. Ne seront pas ajoutés : {{over}}.",
           "emptyTitle": "Aucun contact rouge à ajouter",
           "added": "Ajoutés à la liste de surveillance : {{n}}.",
           "notFit": "Faute de place, non ajoutés : {{n}}.",

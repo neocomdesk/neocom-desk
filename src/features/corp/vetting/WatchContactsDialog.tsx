@@ -28,7 +28,6 @@ const k = (key: string) => `vetting.settings.watchlist.contacts.${key}`;
 
 interface WatchContactsDialogProps {
   characterId: number;
-  lists: 'both' | 'corporation' | 'alliance';
   watchlist: VettingSettings['watchlist'];
   onSave: (patch: VettingSettingsPatch) => Promise<VettingSettings>;
   onAdded: (result: WatchContactsAdded) => void;
@@ -37,7 +36,6 @@ interface WatchContactsDialogProps {
 
 export function WatchContactsDialog({
   characterId,
-  lists,
   watchlist,
   onSave,
   onAdded,
@@ -89,7 +87,7 @@ export function WatchContactsDialog({
       <EmptyState title={t(k('emptyTitle'))} />
     ) : (
       <div className="space-y-3 text-sm">
-        <p className="text-text-dim">{t(k(`intro.${lists}`))}</p>
+        <p className="text-text-dim">{t(k('intro'))}</p>
         <div className="flex flex-wrap items-center gap-2">
           <SearchInput
             className="min-w-40 flex-1 max-sm:basis-full"
@@ -116,13 +114,13 @@ export function WatchContactsDialog({
         {shown.length === 0 ? (
           <LiveNote className="text-text-dim">{t(k('noMatches'))}</LiveNote>
         ) : (
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="-mx-3 divide-y divide-line border-y border-line">
             {shown.map((entry) => (
               <li key={entry.id}>
                 <label
                   className={cx(
                     tappableRowClassName,
-                    'flex cursor-pointer items-center gap-3 py-1.5 hover:bg-panel-2'
+                    'flex cursor-pointer items-center gap-3 px-3 py-1.5 hover:bg-panel-2'
                   )}
                 >
                   <Checkbox

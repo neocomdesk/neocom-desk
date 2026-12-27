@@ -4,7 +4,13 @@ import { mswServer } from '@/test/msw';
 import { configureEsi, ESI_BASE_URL } from '@/esi/client';
 import { db } from '@/db';
 import { useAuthFailure } from '@/stores/authFailure';
-import { contactLabelNames, loadContactLabels, loadContacts, loadOrgContacts } from './contacts';
+import {
+  contactLabelNames,
+  loadContactLabels,
+  loadContacts,
+  loadOrgContacts,
+  readOrgContacts,
+} from './contacts';
 
 const CHAR_ID = 91;
 const server = mswServer();
@@ -169,6 +175,7 @@ describe('loadOrgContacts', () => {
       )
     );
     expect(await loadOrgContacts(CHAR_ID, 'corporation', 70)).toEqual([]);
+    expect(await readOrgContacts(CHAR_ID, 'corporation', 70)).toBeNull();
     expect(useAuthFailure.getState().failure).toBeNull();
   });
 
