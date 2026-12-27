@@ -142,6 +142,9 @@ interface OfferDetailProps {
 
 const EMPTY_MATERIALS: readonly ResolvedMaterial[] = [];
 
+const totalRowClassName =
+  'mt-1 flex justify-between gap-4 border-t border-line pt-1 text-sm font-semibold text-text';
+
 export function OfferDetail({
   row,
   catalog,
@@ -463,18 +466,12 @@ export function OfferDetail({
             </LedgerLine>
           </>
         )}
-        {usingYours !== null && currencyItem && (
-          <div className="mt-1 flex justify-between gap-4 border-t border-line pt-1 text-sm font-semibold text-text">
-            <dt>{t('loyaltyStore.profitUsingYours', { item: currencyItem.name })}</dt>
-            <dd className={`tabular-nums ${iskPerLpTone(usingYours)}`}>{formatIsk(usingYours)}</dd>
-          </div>
-        )}
         {(usingYours === null || profit.profit !== null) && (
           <div
             className={
               usingYours === null
-                ? 'mt-1 flex justify-between gap-4 border-t border-line pt-1 text-sm font-semibold text-text'
-                : 'flex justify-between gap-4'
+                ? totalRowClassName
+                : 'mt-1 flex justify-between gap-4 border-t border-line pt-1'
             }
           >
             <dt>
@@ -486,6 +483,21 @@ export function OfferDetail({
               {profit.profit === null ? '—' : formatIsk(profit.profit)}
             </dd>
           </div>
+        )}
+        {usingYours !== null && currencyItem && (
+          <>
+            {profit.profit !== null && (
+              <LedgerLine label={t('loyaltyStore.yourCurrencyBack', { item: currencyItem.name })}>
+                +{formatIsk(usingYours - profit.profit)}
+              </LedgerLine>
+            )}
+            <div className={totalRowClassName}>
+              <dt>{t('loyaltyStore.profitUsingYours', { item: currencyItem.name })}</dt>
+              <dd className={`tabular-nums ${iskPerLpTone(usingYours)}`}>
+                {formatIsk(usingYours)}
+              </dd>
+            </div>
+          </>
         )}
       </dl>
 

@@ -15855,7 +15855,8 @@
     "profitIfBought": "Прибыль при покупке {{item}}",
     "profitUsingYours": "Прибыль с вашими {{item}}",
     "colProfitIfBought": "Прибыль при покупке",
-    "profitIfBoughtAffix": " прибыли при покупке"
+    "profitIfBoughtAffix": " прибыли при покупке",
+    "yourCurrencyBack": "Ваши {{item}}, без покупки"
   },
   "orders": {
     "emptyTitle": "Открытые ордера ещё не загружены",

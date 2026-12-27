@@ -15081,7 +15081,8 @@
     "profitIfBought": "Bénéfice si vous achetez {{item}}",
     "profitUsingYours": "Bénéfice avec vos {{item}}",
     "colProfitIfBought": "Bénéfice si achat",
-    "profitIfBoughtAffix": " de bénéfice si achat"
+    "profitIfBoughtAffix": " de bénéfice si achat",
+    "yourCurrencyBack": "Vos {{item}}, sans achat"
   },
   "orders": {
     "emptyTitle": "Aucun ordre ouvert chargé pour l'instant",

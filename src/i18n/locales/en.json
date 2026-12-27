@@ -14366,7 +14366,8 @@
     "profitIfBought": "Profit if you buy the {{item}}",
     "profitUsingYours": "Profit using your {{item}}",
     "colProfitIfBought": "Profit if bought",
-    "profitIfBoughtAffix": " profit if bought"
+    "profitIfBoughtAffix": " profit if bought",
+    "yourCurrencyBack": "Your own {{item}}, not bought"
   },
   "orders": {
     "emptyTitle": "No open orders loaded yet",
