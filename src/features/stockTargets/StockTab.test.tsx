@@ -161,7 +161,10 @@ describe('StockTab', () => {
     expect(within(table).getByText('Nanite Repair Paste')).toBeInTheDocument();
     await userEvent.click(within(chips).getByRole('button', { name: /Ready to list/ }));
     await waitFor(() => expect(within(table).getByText('Catalyst')).toBeInTheDocument());
-    expect(within(table).getAllByRole('row')).toHaveLength(2);
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
+    await userEvent.click(within(chips).getByRole('button', { name: /Low/ }));
+    await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(2));
+    expect(within(table).queryByText('Nanite Repair Paste')).not.toBeInTheDocument();
   });
 
   it('edits a Stock Target in place', async () => {
