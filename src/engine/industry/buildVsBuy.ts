@@ -3,6 +3,7 @@ import { SKILL_IDS } from '@/engine/industry/types';
 import { splitEffectiveMaterials } from '@/engine/industry/jobSplit';
 import {
   acquisitionMaterialFor,
+  boughtLeaves,
   resolveMaterial,
   unpricedLeafTypeIds,
 } from '@/engine/industry/materialResolution';
@@ -10,6 +11,7 @@ import type { SubBuildContext } from '@/engine/industry/subBuild';
 import { jobDurationSeconds } from '@/engine/industry/time';
 import { estimatedItemValue, jobFee } from '@/engine/industry/jobCost';
 import { brokerFee, breakEvenPrice, salesTax } from '@/engine/industry/fees';
+import { haulingCost } from '@/engine/industry/hauling';
 
 export function buildVsBuy(inputs: IndustryInputs): BuildResult {
   const {
@@ -85,9 +87,18 @@ export function buildVsBuy(inputs: IndustryInputs): BuildResult {
 
   const unpricedMaterials = unpricedLeafTypeIds(materials);
   const materialCost = materials.reduce((sum, { lineCost }) => sum + lineCost, 0);
-  const totalCost = materialCost + fee.total;
 
   const product = blueprint.products[0];
+  const productQuantity = product ? product.quantity * runs : 0;
+  const hauling =
+    inputs.hauling &&
+    haulingCost(
+      inputs.hauling,
+      boughtLeaves(materials),
+      product ? [{ typeID: product.typeID, quantity: productQuantity }] : []
+    );
+  const totalCost = materialCost + fee.total + (hauling?.total ?? 0);
+
   const productPrice = product ? hubPrices[product.typeID] : undefined;
   const productPriced = productPrice !== undefined;
   const unpriceable = unpricedMaterials.length > 0 || !productPriced;
@@ -128,7 +139,6 @@ export function buildVsBuy(inputs: IndustryInputs): BuildResult {
     recommendation = totalCost <= revenue ? 'build' : 'buy';
   }
 
-  const productQuantity = product ? product.quantity * runs : 0;
   const breakEven = breakEvenPrice(
     totalCost,
     productQuantity,
@@ -146,6 +156,7 @@ export function buildVsBuy(inputs: IndustryInputs): BuildResult {
     seconds,
     jobFee: fee,
     materialCost,
+    ...(hauling ? { hauling } : {}),
     totalCost,
     buyCost: revenue,
     revenue,

@@ -18,6 +18,7 @@ import { useWarmLoad } from '@/lib/useWarmLoad';
 import { useAssumedMe } from './assumedMe';
 import type { ProfitBasis } from '@/engine/industry/profitBasis';
 import { useProfitBasis } from './profitBasisSetting';
+import { useHaulingSetting, type HaulingSetting } from './haulingSetting';
 import { useCorpOwnedBlueprints, type CorpOwnedBlueprintsState } from './corpOwnedBlueprints';
 import type { BuildPlanSources, CorpBlueprintSource } from './resolveBuildPlan';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -26,6 +27,7 @@ export interface BuildPlanPricingInputs {
   hydrated: boolean;
   assumedMe: number;
   profitBasis: ProfitBasis;
+  hauling: HaulingSetting;
   corpBlueprints: CorpOwnedBlueprintsState;
   standings: TradeHubStandingsMap;
   bpcRows: readonly BpcContractRow[];
@@ -35,6 +37,7 @@ export interface BuildPlanPricingInputs {
 export type HubPricingSources = Pick<
   BuildPlanSources,
   | 'assumedMe'
+  | 'hauling'
   | 'corpBlueprints'
   | 'standing'
   | 'bpcOffersFor'
@@ -44,7 +47,7 @@ export type HubPricingSources = Pick<
 
 export type HubPricingSourceArgs = Pick<
   BuildPlanPricingInputs,
-  'assumedMe' | 'profitBasis' | 'standings' | 'bpcRows' | 'communityRows'
+  'assumedMe' | 'profitBasis' | 'hauling' | 'standings' | 'bpcRows' | 'communityRows'
 > & { corpBlueprints?: CorpBlueprintSource };
 
 const NO_BPC_ROWS: readonly BpcContractRow[] = [];
@@ -92,6 +95,9 @@ export function useBuildPlanPricingInputs(characterId: number | null): BuildPlan
   const profitBasis = useProfitBasis((state) => state.value);
   const profitBasisHydrated = useHydratedStore(useProfitBasis);
 
+  const hauling = useHaulingSetting((state) => state.value);
+  const haulingHydrated = useHydratedStore(useHaulingSetting);
+
   const corpBlueprints = useCorpOwnedBlueprints();
   const standings = useTradeHubStandings(characterId);
   const bpcRows = useBpcContractRows(characterId);
@@ -99,19 +105,20 @@ export function useBuildPlanPricingInputs(characterId: number | null): BuildPlan
     characterId,
     enabled: isSyncConfigured(),
   });
-  const hydrated = assumedMeHydrated && profitBasisHydrated;
+  const hydrated = assumedMeHydrated && profitBasisHydrated && haulingHydrated;
 
   return useMemo(
     () => ({
       hydrated,
       assumedMe,
       profitBasis,
+      hauling,
       corpBlueprints,
       standings,
       bpcRows,
       communityRows,
     }),
-    [hydrated, assumedMe, profitBasis, corpBlueprints, standings, bpcRows, communityRows]
+    [hydrated, assumedMe, profitBasis, hauling, corpBlueprints, standings, bpcRows, communityRows]
   );
 }
 
@@ -178,6 +185,7 @@ export function pricingSourcesForHub(
 ): HubPricingSources {
   return {
     assumedMe: inputs.assumedMe,
+    hauling: inputs.hauling,
     corpBlueprints: inputs.corpBlueprints,
     standing: tradeHubStanding(inputs.standings, hub.id),
     bpcOffersFor: offersFor(inputs.bpcRows, hub.regionId),

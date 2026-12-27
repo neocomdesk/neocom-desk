@@ -159,7 +159,14 @@ export function buyListText(
 
 export const MINERAL_TYPE_IDS: ReadonlySet<number> = new Set([34, 35, 36, 37, 38, 39, 40, 11399]);
 
-export function mineralShortfall(
+export const ICE_PRODUCT_TYPE_IDS: ReadonlySet<number> = new Set([
+  16272, 16273, 16274, 16275, 17887, 17888, 17889,
+]);
+
+export const comesFromReprocessing = (typeId: number): boolean =>
+  MINERAL_TYPE_IDS.has(typeId) || ICE_PRODUCT_TYPE_IDS.has(typeId);
+
+export function reprocessedShortfall(
   rows: readonly {
     typeID: number;
     remainingQuantity: number;
@@ -168,7 +175,7 @@ export function mineralShortfall(
 ): Record<number, number> {
   const needs: Record<number, number> = {};
   for (const row of rows) {
-    if (!MINERAL_TYPE_IDS.has(row.typeID) || row.remainingQuantity <= 0) continue;
+    if (!comesFromReprocessing(row.typeID) || row.remainingQuantity <= 0) continue;
     if (row.subBuilds && row.subBuilds.length > 0) continue;
     needs[row.typeID] = (needs[row.typeID] ?? 0) + row.remainingQuantity;
   }

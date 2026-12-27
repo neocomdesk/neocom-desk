@@ -18,6 +18,7 @@ export function usePlanPricing(
   const hub = useMemo(() => getTradeHub(plan.hubId) ?? DEFAULT_TRADE_HUB, [plan.hubId]);
   const {
     assumedMe,
+    hauling,
     corpBlueprints,
     standing,
     bpcOffersFor,
@@ -39,6 +40,7 @@ export function usePlanPricing(
   return {
     hub,
     assumedMe,
+    hauling,
     corpBlueprints,
     standing,
     bpcOffersFor,

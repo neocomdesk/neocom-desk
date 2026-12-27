@@ -14,6 +14,7 @@ import {
   NO_BLUEPRINT_PURCHASE_OFFERS,
 } from './blueprintPurchaseOffers';
 import { loadActivityFacilityDefaults } from './facilityDefaults';
+import type { HaulingSetting } from './haulingSetting';
 import { loadInventionMarket } from './inventionSources';
 import { loadMarketSnapshot, type MarketSnapshot } from './marketData';
 import { newBuildPlan, startingLocation } from './newBuildPlan';
@@ -40,6 +41,7 @@ export interface MarketWidePlanContext {
   characterId: number | null;
   research?: MarketWideResearch;
   pricePercent?: number;
+  hauling?: HaulingSetting;
 }
 
 function snapshotAt(
@@ -55,7 +57,8 @@ export async function priceCandidatesAsPlans(
   candidates: readonly MarketWidePlanCandidate[],
   context: MarketWidePlanContext
 ): Promise<PricedMarketWideCandidate[]> {
-  const { hub, catalog, modifiers, standing, characterId, research, pricePercent } = context;
+  const { hub, catalog, modifiers, standing, characterId, research, pricePercent, hauling } =
+    context;
   const entries = candidates.map(
     (candidate) => catalog.byBlueprintTypeID.get(candidate.tree.blueprintTypeID) ?? null
   );
@@ -106,6 +109,7 @@ export async function priceCandidatesAsPlans(
     blueprintPurchaseOffersFor: purchaseOffers,
     inventionMarket,
     inventFromOriginalsOnly: true,
+    hauling,
   };
 
   const priced: PricedMarketWideCandidate[] = [];

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { create } from 'zustand';
 import { renderHook, waitFor, act } from '@testing-library/react';
+import { NO_HAULING } from './haulingSetting';
 import type { BpcContractRow, BpcSearchRow } from '@/engine/contracts/bpcSearch';
 import { ZERO_STANDINGS, type ResolvedStandings } from '@/engine/market/standings';
 import { getTradeHub, type TradeHub } from '@/market/hubs';
@@ -76,6 +77,7 @@ function inputs(overrides: Partial<BuildPlanPricingInputs> = {}): BuildPlanPrici
     hydrated: true,
     assumedMe: 0,
     profitBasis: 'sellValue',
+    hauling: NO_HAULING,
     corpBlueprints: CORP,
     standings: new Map(),
     bpcRows: [],

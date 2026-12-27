@@ -27,6 +27,7 @@ import {
   type PlanFacilityContext,
 } from './planFacilityContext';
 import { recipeForLookup, type RecipeCatalog } from './recipes';
+import type { HaulingSetting } from './haulingSetting';
 import { planOwnedBlueprints, resolveMakeOrBuy } from './resolveBuildPlan';
 import { communityOffersForRows, offersForRegion } from './buildPlanPricingInputs';
 import type { CorpOwnedBlueprintsState } from './corpOwnedBlueprints';
@@ -122,7 +123,8 @@ export async function applyGroupAutoBuild(
   bpcRows: readonly BpcContractRow[] = [],
   communityRows: readonly BpcSearchRow[] = [],
   accountSkills?: ReadonlyMap<number, SkillLevels>,
-  standings: TradeHubStandingsMap = new Map()
+  standings: TradeHubStandingsMap = new Map(),
+  hauling?: HaulingSetting
 ): Promise<Map<string, Set<number>>> {
   const members = plans.flatMap((plan) => {
     const member = resolveMember(plan, catalog);
@@ -157,6 +159,7 @@ export async function applyGroupAutoBuild(
           blueprintPurchaseOffersFor,
           inventionMarket,
           communityOffersFor: communityOffersForRows(communityRows),
+          hauling,
         },
         { snapshot, reactionSystemCostIndex: reactionSnapshot?.systemCostIndex }
       );

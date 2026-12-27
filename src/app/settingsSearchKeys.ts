@@ -49,6 +49,8 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.assumedMeLabel',
     'settings.assumedTeLabel',
     'settings.profitBasisLabel',
+    'settings.haulingRateLabel',
+    'settings.haulingProductLabel',
     'settings.bpcMarketHubLabel',
     'settings.bpcHideAuctionsLabel',
     'settings.bpcHidePlexLabel',

@@ -32,6 +32,7 @@ const PINNED_SYNCED_SETTING_KEYS: string[] = [
   'sync.industryAssumedTe',
   'sync.industryBuildGroups',
   'sync.industryFacilityDefaults',
+  'sync.industryHauling',
   'sync.industryReactionFacilityDefaults',
   'sync.itemContractFlagMultiple',
   'sync.loyaltyLpValue',

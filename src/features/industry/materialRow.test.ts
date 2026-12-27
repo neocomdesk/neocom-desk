@@ -9,6 +9,7 @@ import {
   editablePrice,
   materialRowState,
 } from './materialRow';
+import type { MaterialTableRow } from './subBuildPlan';
 
 function line(quantity: number, hubPrices: HubPrices, sourcing?: MaterialSourcingMap) {
   const material: MaterialCostLine = materialCostLines(
@@ -160,7 +161,7 @@ describe('editablePrice', () => {
 });
 
 describe('buyingSaves', () => {
-  const built = { lineCost: 1000, remainingQuantity: 10, unpriced: false };
+  const built = { lineCost: 1000, remainingQuantity: 10, unpriced: false, subBuilds: [] };
   const advice = (verdict: 'build' | 'buy', buyUnitPrice: number) => ({
     method: 'manufacturing' as const,
     verdict,
@@ -173,6 +174,20 @@ describe('buyingSaves', () => {
 
   it('is the built row total less what buying the same quantity costs', () => {
     expect(buyingSaves(built, advice('buy', 40))).toBe(600);
+  });
+
+  it('counts hauling of the parts the build buys, as the delivered buy price already does', () => {
+    const inputs = [
+      { typeID: 34, quantity: 100, remainingQuantity: 100, unitPrice: 10, lineCost: 1000 },
+    ] as unknown as MaterialCostLine[];
+    const hauled = {
+      ...built,
+      subBuilds: [
+        { inputs, needed: 10, unitsMade: 20 },
+      ] as unknown as MaterialTableRow['subBuilds'],
+    };
+    const hauling = { iskPerM3: 2, includeProduct: false, volumeFor: () => 1 };
+    expect(buyingSaves(hauled, { ...advice('buy', 40), hauling })).toBe(700);
   });
 
   it('says nothing when buying would not be cheaper than the row as shown', () => {

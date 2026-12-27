@@ -50,6 +50,7 @@ export function usePlanResolution({
   const {
     hub,
     assumedMe,
+    hauling,
     corpBlueprints,
     standing,
     bpcOffersFor,
@@ -99,6 +100,7 @@ export function usePlanResolution({
       ownedBlueprints,
       corpBlueprints,
       assumedMe,
+      hauling,
       modifiers,
       standing,
       bpcOffersFor,

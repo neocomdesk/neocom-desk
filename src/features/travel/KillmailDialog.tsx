@@ -93,7 +93,7 @@ export function KillmailDialog({
     ownsCost && read?.ok && pricesLoad.data
       ? computeNetLoss({
           victim: read.detail.victim,
-          prices: pricesLoad.data,
+          prices: pricesLoad.data.prices,
           insurance: null,
           zkbValue,
           isAbyssalType: mutaplasmids?.isAbyssalType,

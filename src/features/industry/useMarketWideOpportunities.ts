@@ -13,6 +13,7 @@ import type { BuildPlanRecord } from '@/db';
 import { planSettings } from './opportunities';
 import { useLpValue } from '@/features/loyalty/lpValue';
 import { useFacilityDefaults } from './facilityDefaults';
+import { useHaulingSetting } from './haulingSetting';
 import { loadBlueprintSourceSets } from './blueprintSourceSets';
 import { loadMarketWideProductFacts } from './marketWideProductFacts';
 import {
@@ -78,6 +79,7 @@ export function useMarketWideOpportunities({
   const [state, setState] = useState<ScanState>(NEVER_RUN);
   const facilityDefaults = useFacilityDefaults((value) => value.value);
   const lpValue = useLpValue((value) => value.value);
+  const hauling = useHaulingSetting((value) => value.value);
   const pricePercent = usePricePercentFor('industry');
 
   const keyFor = useCallback(
@@ -101,6 +103,7 @@ export function useMarketWideOpportunities({
         lpValue,
         planSettings: planSettings(latestPlan),
         pricePercent,
+        hauling,
       }),
     [
       hub.id,
@@ -112,6 +115,7 @@ export function useMarketWideOpportunities({
       lpValue,
       latestPlan,
       pricePercent,
+      hauling,
     ]
   );
   const key = useMemo(() => keyFor(filters), [keyFor, filters]);
@@ -150,6 +154,7 @@ export function useMarketWideOpportunities({
             research,
             characterId,
             pricePercent,
+            hauling,
             include: include.then((check) => check ?? (() => true)),
           },
           standing
@@ -199,6 +204,7 @@ export function useMarketWideOpportunities({
       research,
       keyFor,
       pricePercent,
+      hauling,
     ]
   );
 

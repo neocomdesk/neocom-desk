@@ -36,7 +36,7 @@ function tabSettings(tab: IndustryTab, t: TFunction): ReactNode {
     case 'opportunities':
       return (
         <PageSettingsButton key={tab} pageName={t('industry.opportunitiesTab')} section="industry">
-          <IndustrySettingsForm onlyAssumedMe />
+          <IndustrySettingsForm forRankings />
         </PageSettingsButton>
       );
     case 'sourcing':
