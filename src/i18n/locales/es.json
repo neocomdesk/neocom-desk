@@ -26017,7 +26017,21 @@
         "emptyHint": "Añade las corporaciones, alianzas y personajes que deben buscar las comprobaciones.",
         "addLabel": "Nombre de un personaje, corporación o alianza",
         "add": "Añadir",
-        "full": "La lista de vigilancia tiene {{count}} entradas. Quita una para añadir otra."
+        "full": "La lista de vigilancia tiene {{count}} entradas. Quita una para añadir otra.",
+        "contacts": {
+          "open": "Añadir desde contactos",
+          "intro": "Contactos a los que tu corporación o alianza ha puesto una reputación inferior a 0. Elige los que quieras añadir.",
+          "search": "Buscar contactos",
+          "selectAll": "Seleccionar todo",
+          "selectNone": "No seleccionar nada",
+          "noMatches": "Ningún contacto coincide.",
+          "add": "Añadir {{n}}",
+          "overCap": "Espacio para {{room}} más, empezando por la peor reputación. No se añadirán: {{over}}.",
+          "emptyTitle": "No quedan contactos rojos por añadir",
+          "added": "Añadidos a la lista de vigilancia: {{n}}.",
+          "notFit": "No cupieron: {{n}}.",
+          "refused": "No se pudieron añadir: {{n}}. Inténtalo más tarde."
+        }
       }
     },
     "sources": {

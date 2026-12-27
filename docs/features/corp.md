@@ -401,3 +401,13 @@ It gets a vetting report only if you share one. That covers skills, wallet journ
 - Login: not needed
 - Also asked as: vetting, apply to a corp, background check, recruiter, what can recruiters see, vetting report
 - Answer id: `vetting-privacy`
+
+### Can the vetting watchlist be the people we have set red?
+
+Yes. In the Vetting settings, open Watchlist and press **Add from contacts**. It lists your corporation's and alliance's contacts with a standing below zero, and you tick the ones to add. Only the CEO and Directors can do it.
+
+- Why: It adds once and never syncs, so a Director decides who the whole corporation checks for. Personal contacts are never read.
+- Page: `/corp/vetting`
+- Login: needed
+- Also asked as: vetting watchlist, red contacts, import standings, hostile list, blacklist
+- Answer id: `vetting-watchlist-contacts`

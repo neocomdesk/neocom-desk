@@ -23,6 +23,7 @@ import {
   seenVettingReviewer,
   shouldLogOpen,
   unknownWatchName,
+  watchEntriesOf,
   vettingInviteOk,
   vettingSharedRecipients,
   withoutCharacter,
@@ -573,6 +574,7 @@ describe('settings', () => {
       {
         removeWatch: [],
         addWatchNames: [],
+        addWatchIds: [],
         welcome: 'Hello',
         contact: 'Ask Bob',
         questions: [
@@ -613,7 +615,7 @@ describe('settings', () => {
     });
     const same = applyVettingSettingsPatch(
       settings,
-      { removeWatch: [], addWatchNames: [] },
+      { removeWatch: [], addWatchNames: [], addWatchIds: [] },
       [],
       () => 'x'
     );
@@ -629,7 +631,7 @@ describe('settings', () => {
     });
     const out = applyVettingSettingsPatch(
       settings,
-      { on: true, removeWatch: [1], addWatchNames: [] },
+      { on: true, removeWatch: [1], addWatchNames: [], addWatchIds: [] },
       [
         { id: 2, name: 'B', category: 'alliance' },
         { id: 3, name: 'C', category: 'character' },
@@ -658,11 +660,24 @@ describe('settings', () => {
     expect(
       applyVettingSettingsPatch(
         readVettingSettings({}),
-        { removeWatch: [], addWatchNames: [] },
+        { removeWatch: [], addWatchNames: [], addWatchIds: [] },
         added,
         () => 'x'
       )
     ).toEqual({ ok: false, reason: 'watchlist-full' });
+  });
+
+  it('keeps only characters, corporations and alliances ESI named', () => {
+    expect(
+      watchEntriesOf([
+        { id: 1, name: 'Twin', category: 'character', corporationId: 2 },
+        { id: 500010, name: 'Guristas', category: 'other' },
+        { id: 3, name: 'Bad Alliance', category: 'alliance' },
+      ])
+    ).toEqual([
+      { id: 1, name: 'Twin', category: 'character' },
+      { id: 3, name: 'Bad Alliance', category: 'alliance' },
+    ]);
   });
 
   it('finds the name ESI did not resolve, ignoring case', () => {

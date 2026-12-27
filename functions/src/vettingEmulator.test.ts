@@ -1369,6 +1369,13 @@ emulatorSuite('vetting (emulator)', () => {
       ],
     });
 
+    const byId = await save({ addWatchIds: [BAD_CORP, SPY, 500_010] });
+    expect(byId.settings.watchlist).toEqual([
+      { id: SPY, name: 'Spy', category: 'character' },
+      { id: BAD_ALLIANCE, name: 'Bad Alliance', category: 'alliance' },
+      { id: BAD_CORP, name: 'Bad Corp', category: 'corporation' },
+    ]);
+
     const full = Array.from({ length: 200 }, (_, i) => ({
       id: 90_000_000 + i,
       name: `W${i}`,
@@ -1376,6 +1383,7 @@ emulatorSuite('vetting (emulator)', () => {
     }));
     await corp().collection('vetting').doc('settings').update({ watchlist: full });
     expect(await reason(save({ addWatchNames: ['Spy'] }))).toBe('watchlist-full');
+    expect(await reason(save({ addWatchIds: [SPY] }))).toBe('watchlist-full');
 
     await save({ signOffs: { application: 2, promotion: 2 } });
     const handle = await shared();

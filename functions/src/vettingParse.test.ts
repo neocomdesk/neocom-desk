@@ -78,6 +78,7 @@ describe('vetting input parsing', () => {
           signOffs: { application: 0, promotion: 9 },
           removeWatch: [99000001],
           addWatchNames: ['Bad Corp', ' Bad Corp ', 'Worse Alliance'],
+          addWatchIds: [98000666, 98000666, 99000001],
         },
       })
     ).toEqual({
@@ -85,10 +86,12 @@ describe('vetting input parsing', () => {
       signOffs: { application: 1, promotion: 3 },
       removeWatch: [99000001],
       addWatchNames: ['Bad Corp', 'Worse Alliance'],
+      addWatchIds: [98000666, 99000001],
     });
     expect(parseVettingSettingsPatch({ patch: {} })).toEqual({
       removeWatch: [],
       addWatchNames: [],
+      addWatchIds: [],
     });
   });
 
@@ -99,6 +102,10 @@ describe('vetting input parsing', () => {
     expect(() => parseVettingSettingsPatch({ patch: { removeWatch: ['x'] } })).toThrow();
     expect(() =>
       parseVettingSettingsPatch({ patch: { addWatchNames: Array(51).fill('a') } })
+    ).toThrow();
+    expect(() => parseVettingSettingsPatch({ patch: { addWatchIds: ['98000001'] } })).toThrow();
+    expect(() =>
+      parseVettingSettingsPatch({ patch: { addWatchIds: Array(51).fill(1) } })
     ).toThrow();
   });
 
@@ -169,6 +176,7 @@ describe('vetting input parsing', () => {
     ).toEqual({
       removeWatch: [],
       addWatchNames: [],
+      addWatchIds: [],
       welcome: 'Hello',
       contact: 'Ask Bob',
       questions: [

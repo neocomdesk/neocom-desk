@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent, within } from 'storybook/test';
 import {
   seedVettingCorporation,
+  vettingContactRoutes,
   vettingLeaverRoutes,
   vettingRosterRoutes,
   VETTING_SHELL_SCOPES,
@@ -85,6 +86,28 @@ export const SettingsGeneral: Story = { parameters: settings('general') };
 export const SettingsApplicants: Story = { parameters: settings('applicants') };
 export const SettingsDecisions: Story = { parameters: settings('decisions') };
 export const SettingsWatchlist: Story = { parameters: settings('watchlist') };
+export const SettingsWatchlistContacts: Story = {
+  parameters: {
+    vetting: configured,
+    shell: {
+      ...shell('/corp/vetting/settings/watchlist', () => [
+        ...directorRoutes(),
+        ...vettingLeaverRoutes().slice(0, 1),
+        ...vettingContactRoutes(),
+      ]),
+      scopes: [...VETTING_SHELL_SCOPES, 'esi-corporations.read_contacts.v1'],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole('button', { name: 'Add from contacts' }));
+    await userEvent.click(await body.findByRole('checkbox', { name: /Osric Tane/ }));
+  },
+};
+export const SettingsWatchlistContactsPhone: Story = {
+  ...SettingsWatchlistContacts,
+  globals: phone,
+};
 export const SettingsUnsaved: Story = {
   ...SettingsGeneral,
   play: async ({ canvasElement }) => {

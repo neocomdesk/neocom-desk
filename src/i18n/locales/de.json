@@ -24906,7 +24906,21 @@
         "emptyHint": "Fügen Sie die Corporations, Allianzen und Charaktere hinzu, nach denen die Prüfungen suchen sollen.",
         "addLabel": "Name eines Charakters, einer Corporation oder einer Allianz",
         "add": "Hinzufügen",
-        "full": "Die Beobachtungsliste enthält {{count}} Einträge. Entfernen Sie einen, um einen weiteren hinzuzufügen."
+        "full": "Die Beobachtungsliste enthält {{count}} Einträge. Entfernen Sie einen, um einen weiteren hinzuzufügen.",
+        "contacts": {
+          "open": "Aus Kontakten hinzufügen",
+          "intro": "Kontakte, deren Ansehen Ihre Corporation oder Allianz unter 0 gesetzt hat. Wählen Sie aus, welche Sie hinzufügen möchten.",
+          "search": "Kontakte suchen",
+          "selectAll": "Alle auswählen",
+          "selectNone": "Keine auswählen",
+          "noMatches": "Kein Kontakt passt dazu.",
+          "add": "{{n}} hinzufügen",
+          "overCap": "Freie Plätze: {{room}}, das schlechteste Ansehen zuerst. Nicht hinzugefügt werden: {{over}}.",
+          "emptyTitle": "Keine roten Kontakte mehr zum Hinzufügen",
+          "added": "Zur Beobachtungsliste hinzugefügt: {{n}}.",
+          "notFit": "Kein Platz für: {{n}}.",
+          "refused": "Nicht hinzugefügt: {{n}}. Versuchen Sie es später erneut."
+        }
       }
     },
     "sources": {

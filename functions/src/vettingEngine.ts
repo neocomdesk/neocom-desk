@@ -700,6 +700,7 @@ export const VETTING_DRAFT_HOURS = 24;
 export const VETTING_MAX_CHARACTERS = 30;
 export const VETTING_NOTE_MAX = 1000;
 export const VETTING_WATCHLIST_MAX = 200;
+export const VETTING_WATCH_ADD_MAX = 50;
 
 export interface VettingReportCharacter {
   characterId: number;
