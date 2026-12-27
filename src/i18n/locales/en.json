@@ -14162,7 +14162,16 @@
       "upFront": "needs {{value}} ISK up front",
       "sellRest": "Sell the rest",
       "spending": "Spending {{amount}} {{item}} this character holds",
-      "totalIsk": "ISK in total"
+      "totalIsk": "ISK in total",
+      "sellModeLabel": "How to sell",
+      "sellModeNow": "Sell now",
+      "sellModeList": "List and wait",
+      "listNote": "Lists at the lowest sell order, after tax and broker fee, at most {{days}} days of sales per item. No ISK until it sells.",
+      "metaList": "Top 10 offers that pass your filters, ranked by Sell order ISK/LP",
+      "colIncomeList": "Income if sold",
+      "emptyList": "Nothing in this store earns ISK on sell orders right now.",
+      "noRankedOffersList": "No offer in the current view has a sell order price to rank by. Clear the filters or search, or wait for prices to load.",
+      "stopMarketFull": "Stopped: the market is unlikely to buy more of these within {{days}} days."
     },
     "catalogUnavailable": "Blueprint data couldn't load, so blueprint offers show no build-versus-buy figures. Connect once to get them.",
     "csvIskCost": "ISK cost",

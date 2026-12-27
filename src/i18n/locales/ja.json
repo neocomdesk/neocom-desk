@@ -13396,7 +13396,16 @@
       "upFront": "先に {{value}} ISK 必要",
       "sellRest": "残りは売却",
       "spending": "このキャラクターが所持する{{item}} {{amount}}個を使用",
-      "totalIsk": "合計ISK"
+      "totalIsk": "合計ISK",
+      "sellModeLabel": "売り方",
+      "sellModeNow": "今すぐ売る",
+      "sellModeList": "出品して待つ",
+      "listNote": "最安の売り注文価格で出品（税と仲介手数料を差引）。品目ごとに最大{{days}}日分の販売数。売れるまでISKは入りません。",
+      "metaList": "フィルタに合う上位10件（売り注文ISK/LP順）",
+      "colIncomeList": "売れた場合の収入",
+      "emptyList": "現在、売り注文でISKになるものはありません。",
+      "noRankedOffersList": "表示中に売り注文価格のあるオファーがありません。フィルタや検索を解除するか、価格の読み込みをお待ちください。",
+      "stopMarketFull": "停止：{{days}}日以内にこれ以上は売れそうにありません。"
     },
     "catalogUnavailable": "ブループリントのデータを読み込めなかったため、ブループリントのオファーには製造と購入の比較が表示されません。一度接続すると取得できます。",
     "csvIskCost": "ISKコスト",

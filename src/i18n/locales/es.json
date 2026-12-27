@@ -14868,7 +14868,16 @@
       "upFront": "necesita {{value}} ISK por adelantado",
       "sellRest": "Vender el resto",
       "spending": "Gastando {{amount}} {{item}} de este personaje",
-      "totalIsk": "ISK en total"
+      "totalIsk": "ISK en total",
+      "sellModeLabel": "Cómo vender",
+      "sellModeNow": "Vender ya",
+      "sellModeList": "Publicar y esperar",
+      "listNote": "Publica a la orden de venta más baja, tras impuesto y comisión, como máximo {{days}} días de ventas por objeto. No hay ISK hasta que se venda.",
+      "metaList": "10 mejores ofertas de tus filtros, por ISK/LP de orden de venta",
+      "colIncomeList": "Ingreso si se vende",
+      "emptyList": "Ahora nada de esta tienda da ISK con órdenes de venta.",
+      "noRankedOffersList": "Ninguna oferta de la vista tiene precio de orden de venta. Borra filtros o búsqueda, o espera a que carguen los precios.",
+      "stopMarketFull": "Parado: es poco probable que el mercado compre más en {{days}} días."
     },
     "catalogUnavailable": "No se pudieron cargar los datos de planos, así que las ofertas de planos no muestran cifras de fabricar frente a comprar. Conéctate una vez para obtenerlos.",
     "csvIskCost": "Coste en ISK",

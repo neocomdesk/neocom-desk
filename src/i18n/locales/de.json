@@ -14161,7 +14161,16 @@
       "upFront": "benötigt {{value}} ISK vorab",
       "sellRest": "Rest verkaufen",
       "spending": "{{amount}} {{item}} dieses Charakters ausgeben",
-      "totalIsk": "ISK gesamt"
+      "totalIsk": "ISK gesamt",
+      "sellModeLabel": "Verkaufsart",
+      "sellModeNow": "Sofort verkaufen",
+      "sellModeList": "Einstellen und warten",
+      "listNote": "Zum niedrigsten Verkaufsangebot eingestellt, nach Steuer und Maklergebühr, höchstens {{days}} Tagesumsätze je Gegenstand. ISK erst beim Verkauf.",
+      "metaList": "Top 10 Angebote deiner Filter, nach Verkaufsorder-ISK/LP",
+      "colIncomeList": "Erlös bei Verkauf",
+      "emptyList": "Derzeit bringt nichts in diesem Laden ISK über Verkaufsorders.",
+      "noRankedOffersList": "Kein Angebot in der Ansicht hat einen Verkaufsorderpreis zum Sortieren. Filter oder Suche leeren oder auf Preise warten.",
+      "stopMarketFull": "Gestoppt: Mehr davon kauft der Markt in {{days}} Tagen wohl nicht."
     },
     "catalogUnavailable": "Blaupausendaten konnten nicht geladen werden, daher zeigen Blaupausenangebote keine Werte für Selbstbau gegen Kauf. Verbinden Sie sich einmal, um sie zu erhalten.",
     "csvIskCost": "ISK-Kosten",

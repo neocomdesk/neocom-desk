@@ -139,6 +139,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     reloadOffers,
     rows,
     instantRate,
+    listRate,
     catalog,
     catalogUnavailable,
     playerLp,
@@ -193,6 +194,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     corporationId,
     rows: filteredRows,
     instantRate,
+    listRate,
     catalog,
     hub,
     skills,
@@ -586,6 +588,8 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
             <SpendPlanPanel
               plan={spendPlan.plan}
               currency={!lpOffers}
+              mode={spendPlan.mode}
+              onModeChange={spendPlan.setMode}
               playerLp={playerLp}
               onSelectOffer={selectRow}
               onClose={spendPlan.close}

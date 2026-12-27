@@ -13396,7 +13396,16 @@
       "upFront": "선지불 {{value}} ISK 필요",
       "sellRest": "나머지는 판매",
       "spending": "이 캐릭터가 보유한 {{item}} {{amount}}개 사용",
-      "totalIsk": "총 ISK"
+      "totalIsk": "총 ISK",
+      "sellModeLabel": "판매 방식",
+      "sellModeNow": "즉시 판매",
+      "sellModeList": "등록 후 대기",
+      "listNote": "최저 판매 주문가로 등록(세금·중개 수수료 차감), 품목당 최대 {{days}}일치 판매량. 팔리기 전까지 ISK 없음.",
+      "metaList": "필터에 맞는 상위 10개(판매 주문 ISK/LP 순)",
+      "colIncomeList": "판매 시 수익",
+      "emptyList": "지금은 판매 주문으로 ISK를 버는 품목이 없습니다.",
+      "noRankedOffersList": "현재 보기에 판매 주문가가 있는 항목이 없습니다. 필터나 검색을 지우거나 가격 로딩을 기다리세요.",
+      "stopMarketFull": "중단: {{days}}일 안에 더 팔리기 어렵습니다."
     },
     "catalogUnavailable": "블루프린트 데이터를 불러오지 못해서 블루프린트 제안에 제작 대 구매 수치가 표시되지 않아요. 한 번 연결하면 받아와요.",
     "csvIskCost": "ISK 비용",

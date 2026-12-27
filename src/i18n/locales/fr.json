@@ -14868,7 +14868,16 @@
       "upFront": "nécessite {{value}} ISK d’avance",
       "sellRest": "Vendre le reste",
       "spending": "Dépense de {{amount}} {{item}} détenus par ce personnage",
-      "totalIsk": "ISK au total"
+      "totalIsk": "ISK au total",
+      "sellModeLabel": "Mode de vente",
+      "sellModeNow": "Vendre maintenant",
+      "sellModeList": "Mettre en vente",
+      "listNote": "Mis en vente au prix du moins cher, taxe et frais de courtage déduits, au plus {{days}} jours de ventes par objet. Aucun ISK avant la vente.",
+      "metaList": "10 meilleures offres de vos filtres, par ISK/LP en ordre de vente",
+      "colIncomeList": "Revenu si vendu",
+      "emptyList": "Rien dans cette boutique ne rapporte en ordre de vente actuellement.",
+      "noRankedOffersList": "Aucune offre affichée n’a de prix d’ordre de vente. Effacez filtres ou recherche, ou attendez les prix.",
+      "stopMarketFull": "Arrêt : le marché n’en achètera sans doute pas plus en {{days}} jours."
     },
     "catalogUnavailable": "Les données de blueprints n'ont pas pu se charger : les offres de blueprints n'affichent donc pas de chiffres fabrication contre achat. Connectez-vous une fois pour les obtenir.",
     "csvIskCost": "Coût en ISK",

@@ -43,6 +43,7 @@ function view(over: Partial<SpendPlanResult>, walletBalance: number | null = 1e9
       ...over,
     },
     rowsById: new Map([[1, hookbill]]),
+    mode: 'now',
     walletBalance,
     candidates: 1,
     ownedPlacements: new Map(),
@@ -56,6 +57,8 @@ function renderPlan(data: LpPlanView, onSelectOffer = vi.fn()) {
       plan={{ status: 'ready', data, retry: () => {} }}
       playerLp={350}
       onSelectOffer={onSelectOffer}
+      mode="now"
+      onModeChange={() => {}}
       onClose={() => {}}
     />
   );

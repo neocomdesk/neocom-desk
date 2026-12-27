@@ -13396,7 +13396,16 @@
       "upFront": "需预付 {{value}} ISK",
       "sellRest": "其余出售",
       "spending": "花费该角色持有的 {{amount}} 个{{item}}",
-      "totalIsk": "合计ISK"
+      "totalIsk": "合计ISK",
+      "sellModeLabel": "出售方式",
+      "sellModeNow": "立即出售",
+      "sellModeList": "挂单等待",
+      "listNote": "按最低卖单价挂单（扣除税费和经纪费），每件物品最多{{days}}天的销量。售出前没有ISK。",
+      "metaList": "符合筛选的前10个报价，按卖单ISK/LP排序",
+      "colIncomeList": "售出后收入",
+      "emptyList": "目前本商店没有物品能通过卖单赚取ISK。",
+      "noRankedOffersList": "当前视图中没有带卖单价格的报价。请清除筛选或搜索，或等待价格加载。",
+      "stopMarketFull": "已停止：{{days}}天内市场不太可能买走更多。"
     },
     "catalogUnavailable": "无法加载蓝图数据，因此蓝图兑换项不显示自制与购买的对比数据。请联网一次以获取。",
     "csvIskCost": "ISK 费用",

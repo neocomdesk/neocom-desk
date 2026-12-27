@@ -31,9 +31,16 @@ export interface SpendPlanInput {
   owned: ReadonlyMap<number, number>;
   skills: SkillLevels;
   standing?: ResolvedStandings;
+  listing?: ReadonlyMap<number, SpendListing>;
 }
 
-export type SpendStopReason = 'lpExhausted' | 'nothingProfitable' | 'belowFloor' | 'wallet';
+export interface SpendListing {
+  price: number;
+  maxUnits: number;
+}
+
+export type SpendStopReason =
+  'lpExhausted' | 'nothingProfitable' | 'belowFloor' | 'wallet' | 'marketFull';
 
 export type SpendFloor =
   { rate: number; source: 'yours' | 'market' } | { rate: number; source: 'best'; best: number };
@@ -172,13 +179,11 @@ export function planLpSpend(input: SpendPlanInput): SpendPlanResult {
     }
     const { outputTypeId, outputUnits } = candidate;
     if (outputTypeId === null || outputUnits === null || outputUnits <= 0) return null;
-    const book = input.buyBooks.get(outputTypeId);
-    if (book === undefined) return null;
     const ceiling = candidate.outputPriceCeiling ?? null;
-    const soldBefore = sold.get(outputTypeId) ?? 0;
-    const revenue =
-      revenueOf(outputTypeId, ceiling, soldBefore + outputUnits, book) -
-      revenueOf(outputTypeId, ceiling, soldBefore, book);
+    const revenue = input.listing
+      ? listedRevenue(input.listing.get(outputTypeId), ceiling, outputUnits)
+      : walkedRevenue(outputTypeId, ceiling, outputUnits);
+    if (revenue === null) return null;
     const profit = loyaltyOfferProfit({
       iskCost: candidate.iskCost,
       lpCost: candidate.lpCost,
@@ -186,7 +191,7 @@ export function planLpSpend(input: SpendPlanInput): SpendPlanResult {
       revenue,
       buildCost: candidate.buildCost,
       playerLp: null,
-      liquidationBasis: 'instant',
+      liquidationBasis: input.listing ? 'order' : 'instant',
       skills: input.skills,
       standing: input.standing,
     });
@@ -203,6 +208,21 @@ export function planLpSpend(input: SpendPlanInput): SpendPlanResult {
     };
   };
 
+  function walkedRevenue(typeId: number, ceiling: number | null, units: number): number | null {
+    const book = input.buyBooks.get(typeId);
+    if (book === undefined) return null;
+    const before = sold.get(typeId) ?? 0;
+    return (
+      revenueOf(typeId, ceiling, before + units, book) - revenueOf(typeId, ceiling, before, book)
+    );
+  }
+
+  function exceedsMarket({ outputTypeId, outputUnits }: SpendCandidate): boolean {
+    if (outputTypeId === null || outputUnits === null) return false;
+    const listed = input.listing?.get(outputTypeId);
+    return listed !== undefined && (sold.get(outputTypeId) ?? 0) + outputUnits > listed.maxUnits;
+  }
+
   const rows = new Map<number, SpendPlanRow>();
   const unpriced: number[] = [];
   let alive = input.candidates.filter((c) => c.lpCost > 0);
@@ -216,7 +236,12 @@ export function planLpSpend(input: SpendPlanInput): SpendPlanResult {
     let next: Step | null = null;
     let outOfReach: Step | null = null;
     let overWallet: Step | null = null;
+    let marketFull = false;
     for (const candidate of alive) {
+      if (exceedsMarket(candidate)) {
+        marketFull = true;
+        continue;
+      }
       if (!steps.has(candidate)) steps.set(candidate, stepOf(candidate));
       const step = steps.get(candidate) ?? null;
       if (step === null) continue;
@@ -237,7 +262,12 @@ export function planLpSpend(input: SpendPlanInput): SpendPlanResult {
     if (head === null) {
       stop =
         outOfReach === null
-          ? { reason: 'nothingProfitable', offerId: null, iskPerLp: null, floor: null }
+          ? {
+              reason: marketFull ? 'marketFull' : 'nothingProfitable',
+              offerId: null,
+              iskPerLp: null,
+              floor: null,
+            }
           : {
               reason: 'lpExhausted',
               offerId: outOfReach.candidate.offerId,
@@ -333,6 +363,16 @@ export function planLpSpend(input: SpendPlanInput): SpendPlanResult {
     stop,
     unpriced,
   };
+}
+
+function listedRevenue(
+  listed: SpendListing | undefined,
+  ceiling: number | null,
+  units: number
+): number | null {
+  if (listed === undefined) return null;
+  const price = ceiling === null ? listed.price : capListedPrice(listed.price, ceiling).price;
+  return price * units;
 }
 
 function purchaseOf(step: Step): number {

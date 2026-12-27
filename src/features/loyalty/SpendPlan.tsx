@@ -8,6 +8,7 @@ import {
   IskAmount,
   LoadFailedState,
   Panel,
+  SegmentedControl,
   type DataTableColumn,
   Spinner,
   StatChip,
@@ -25,7 +26,13 @@ import { formatIskCompact } from '@/lib/isk';
 import type { AsyncLoad } from '@/lib/useAsyncLoad';
 import type { LoyaltyOfferRow } from './offerRows';
 import { formatIskPerLp } from './offerRowDisplay';
-import type { CurrencyPlanView, LpPlanView, SpendPlanView } from './useSpendPlan';
+import {
+  LISTING_DAYS,
+  type CurrencyPlanView,
+  type LpPlanView,
+  type SpendPlanView,
+  type SpendSellMode,
+} from './useSpendPlan';
 import { stockLocationLabel } from '@/features/industry/ownedStockDetection';
 import type { Translate } from '@/lib/translate';
 
@@ -135,10 +142,17 @@ function StopLine({ stop, view }: { stop: SpendStop; view: LpPlanView }) {
     case 'lpExhausted':
       text = t('loyaltyStore.spendPlan.stopLp', { lp: formatCount(view.result.lpLeft), name });
       break;
+    case 'marketFull':
+      text = t('loyaltyStore.spendPlan.stopMarketFull', { days: LISTING_DAYS });
+      break;
     case 'nothingProfitable':
       text =
         view.candidates === 0
-          ? t('loyaltyStore.spendPlan.noRankedOffers')
+          ? t(
+              view.mode === 'list'
+                ? 'loyaltyStore.spendPlan.noRankedOffersList'
+                : 'loyaltyStore.spendPlan.noRankedOffers'
+            )
           : name === null
             ? t('loyaltyStore.spendPlan.stopUnpriced')
             : t('loyaltyStore.spendPlan.stopLoss', { name });
@@ -237,7 +251,11 @@ function PlanBody({
       },
       {
         id: 'income',
-        header: t('loyaltyStore.spendPlan.colIncome'),
+        header: t(
+          view.mode === 'list'
+            ? 'loyaltyStore.spendPlan.colIncomeList'
+            : 'loyaltyStore.spendPlan.colIncome'
+        ),
         align: 'right',
         cardCorner: true,
         render: (r) => <IskAmount value={r.income} decimals={0} className="text-isk-pos" />,
@@ -251,7 +269,11 @@ function PlanBody({
       <EmptyState
         title={
           result.stop.reason === 'nothingProfitable' && view.candidates > 0
-            ? t('loyaltyStore.spendPlan.empty')
+            ? t(
+                view.mode === 'list'
+                  ? 'loyaltyStore.spendPlan.emptyList'
+                  : 'loyaltyStore.spendPlan.empty'
+              )
             : t('loyaltyStore.spendPlan.emptyStopped')
         }
         hint={<StopLine stop={result.stop} view={view} />}
@@ -276,7 +298,11 @@ function PlanBody({
             }
           />
           <StatChip
-            label={t('loyaltyStore.spendPlan.colIncome')}
+            label={t(
+              view.mode === 'list'
+                ? 'loyaltyStore.spendPlan.colIncomeList'
+                : 'loyaltyStore.spendPlan.colIncome'
+            )}
             value={<IskAmount value={result.totals.income} decimals={0} />}
           />
           <StatChip
@@ -399,8 +425,12 @@ export function SpendPlanPanel({
   onSelectOffer,
   onClose,
   currency = false,
+  mode,
+  onModeChange,
 }: {
   currency?: boolean;
+  mode: SpendSellMode;
+  onModeChange: (mode: SpendSellMode) => void;
   plan: AsyncLoad<SpendPlanView>;
   playerLp: number | null;
   onSelectOffer: (row: LoyaltyOfferRow) => void;
@@ -410,7 +440,11 @@ export function SpendPlanPanel({
   return (
     <Panel
       title={t(currency ? 'loyaltyStore.spendPlan.actionCurrency' : 'loyaltyStore.spendPlan.title')}
-      meta={currency ? undefined : t('loyaltyStore.spendPlan.meta')}
+      meta={
+        currency
+          ? undefined
+          : t(mode === 'list' ? 'loyaltyStore.spendPlan.metaList' : 'loyaltyStore.spendPlan.meta')
+      }
       wrapMeta
       padded={false}
       actions={
@@ -422,6 +456,23 @@ export function SpendPlanPanel({
         />
       }
     >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-1.5">
+        <SegmentedControl
+          label={t('loyaltyStore.spendPlan.sellModeLabel')}
+          size="sm"
+          value={mode}
+          onChange={onModeChange}
+          options={[
+            { value: 'now', label: t('loyaltyStore.spendPlan.sellModeNow') },
+            { value: 'list', label: t('loyaltyStore.spendPlan.sellModeList') },
+          ]}
+        />
+        {mode === 'list' && (
+          <p className={noteClassName}>
+            {t('loyaltyStore.spendPlan.listNote', { days: LISTING_DAYS })}
+          </p>
+        )}
+      </div>
       {plan.status === 'ready' ? (
         'currencies' in plan.data ? (
           <CurrencyPlanBody view={plan.data} onSelectOffer={onSelectOffer} />
