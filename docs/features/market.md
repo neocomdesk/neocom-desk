@@ -514,7 +514,7 @@ Summary
 | Currency offer profit | offer detail and list | When you hold enough of the currency, the detail leads with profit using yours; the buy-it-first figure and the list's Profit if bought column charge it at market price |
 | Use my materials / assets | filter bar toggle | Store-wide: nets owned build materials and required items out of every offer |
 | Spend my LP / components | list panel chip | Pressed while its panel is open; press again to close |
-| Sell now / List and wait | plan panel | Sell now takes buy orders; List and wait takes the lowest sell order less tax and broker fee, capped at 7 days of sales per item |
+| Sell now / List / Build and list | each plan line | Built items are listed; others only when listing nets 10% more than buy orders; at most 7 days of sales listed per item |
 | Offer detail | right panel (desktop) / bottom-sheet `Modal` (phone) | Profit breakdown, View in Market, Plan in Industry, materials table |
 | Filters | `FilterBar` | Hub, price basis, affordable-only (default on), blueprints-only, search; all but hub/basis in URL |
 | Column picker | filter bar action | Optional cols `profit`, `iskPerLp`; device-local |

@@ -15,6 +15,7 @@ function view(over: Partial<SpendPlanResult>, walletBalance: number | null = 1e9
       rows: [
         {
           offerId: 1,
+          route: 'now',
           redemptions: 3,
           lpSpent: 300,
           iskCost: 0,
@@ -43,7 +44,6 @@ function view(over: Partial<SpendPlanResult>, walletBalance: number | null = 1e9
       ...over,
     },
     rowsById: new Map([[1, hookbill]]),
-    mode: 'now',
     walletBalance,
     candidates: 1,
     ownedPlacements: new Map(),
@@ -57,8 +57,6 @@ function renderPlan(data: LpPlanView, onSelectOffer = vi.fn()) {
       plan={{ status: 'ready', data, retry: () => {} }}
       playerLp={350}
       onSelectOffer={onSelectOffer}
-      mode="now"
-      onModeChange={() => {}}
       onClose={() => {}}
     />
   );
@@ -171,7 +169,7 @@ describe('SpendPlanPanel', () => {
     expect(
       screen.getByText(/the 50 LP left isn't enough for the next offer, Caldari Navy Hookbill/)
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('cell', { name: 'Caldari Navy Hookbill' }));
+    fireEvent.click(screen.getByRole('cell', { name: /^Caldari Navy Hookbill/ }));
     expect(onSelectOffer).toHaveBeenCalledWith(hookbill);
   });
 
@@ -225,9 +223,7 @@ describe('SpendPlanPanel', () => {
         stop: { reason: 'nothingProfitable', offerId: 1, iskPerLp: -5, floor: null },
       })
     );
-    expect(
-      screen.getByText('Nothing in this store earns ISK on instant sell right now.')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Nothing in this store earns ISK right now.')).toBeInTheDocument();
     expect(
       screen.getByText(/the next offer, Caldari Navy Hookbill, would lose ISK/)
     ).toBeInTheDocument();

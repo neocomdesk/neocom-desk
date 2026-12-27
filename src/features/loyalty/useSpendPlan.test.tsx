@@ -288,7 +288,7 @@ describe('useSpendPlan in a store paid in its own currency', () => {
         return Promise.resolve();
       }
     );
-    act(() => result.current.setMode('list'));
+    act(() => result.current.run());
     await waitFor(() => expect(result.current.plan.status).toBe('ready'));
 
     const [listed] = (result.current.plan.data as CurrencyPlanView).currencies;

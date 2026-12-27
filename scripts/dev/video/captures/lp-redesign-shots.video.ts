@@ -346,9 +346,6 @@ for (const size of SIZES) {
       await page.waitForTimeout(8_000);
       await spend.scrollIntoViewIfNeeded();
       await shot(page, name, size);
-      await page.getByRole('button', { name: 'List and wait' }).click();
-      await page.waitForTimeout(8_000);
-      await shot(page, `${name}-list`, size);
     });
   }
 }

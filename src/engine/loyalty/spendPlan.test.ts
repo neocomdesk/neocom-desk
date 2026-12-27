@@ -285,18 +285,39 @@ describe('planLpSpend', () => {
   });
 });
 
-describe('planLpSpend listing on sell orders', () => {
+describe('planLpSpend choosing how to sell each line', () => {
   const listing = (price: number, maxUnits: number) => new Map([[SHIP, { price, maxUnits }]]);
+  const routes = (plan: ReturnType<typeof planLpSpend>) =>
+    plan.rows.map((row) => [row.route, row.redemptions]);
 
-  it('takes the list price less tax and broker fee, not what buy orders pay', () => {
+  it('lists when that earns clearly more than the buy orders pay', () => {
     const plan = planLpSpend(input({ lpBalance: 200, listing: listing(300_000, 100) }));
+    expect(routes(plan)).toEqual([['list', 2]]);
     expect(plan.totals.revenue).toBe(600_000);
     expect(plan.totals.income).toBeLessThan(net(600_000));
   });
 
-  it('never lists more units than the market takes, and says why it stopped', () => {
-    const plan = planLpSpend(input({ lpBalance: 1_000, listing: listing(300_000, 3) }));
-    expect(plan.rows).toEqual([expect.objectContaining({ offerId: 1, redemptions: 3 })]);
+  it('sells now when waiting would earn under 10% more', () => {
+    const plan = planLpSpend(input({ lpBalance: 200, listing: listing(108_000, 100) }));
+    expect(routes(plan)).toEqual([['now', 2]]);
+  });
+
+  it('lists what the market takes, then sells the rest now', () => {
+    const plan = planLpSpend(input({ lpBalance: 500, listing: listing(120_000, 3) }));
+    expect(routes(plan)).toEqual([
+      ['list', 3],
+      ['now', 2],
+    ]);
+  });
+
+  it('only ever lists what has to be built, and stops when the market is full', () => {
+    const plan = planLpSpend(
+      input({
+        candidates: [offer({ offerId: 1, builds: true })],
+        listing: listing(101_000, 3),
+      })
+    );
+    expect(routes(plan)).toEqual([['list', 3]]);
     expect(plan.stop.reason).toBe('marketFull');
     expect(plan.unpriced).toEqual([]);
   });
@@ -305,7 +326,7 @@ describe('planLpSpend listing on sell orders', () => {
     const plan = planLpSpend(
       input({
         lpBalance: 100,
-        candidates: [offer({ offerId: 1, outputPriceCeiling: 1_000 })],
+        candidates: [offer({ offerId: 1, builds: true, outputPriceCeiling: 1_000 })],
         listing: listing(300_000, 100),
       })
     );

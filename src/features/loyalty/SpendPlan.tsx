@@ -8,7 +8,6 @@ import {
   IskAmount,
   LoadFailedState,
   Panel,
-  SegmentedControl,
   type DataTableColumn,
   Spinner,
   StatChip,
@@ -17,6 +16,8 @@ import {
 import * as Icon from '@/components/ui/icons';
 import {
   FALLBACK_FLOOR_SHARE,
+  LIST_PREMIUM,
+  type SellRoute,
   type SpendFloor,
   type SpendPlanRow,
   type SpendStop,
@@ -31,25 +32,23 @@ import {
   type CurrencyPlanView,
   type LpPlanView,
   type SpendPlanView,
-  type SpendSellMode,
 } from './useSpendPlan';
 import { stockLocationLabel } from '@/features/industry/ownedStockDetection';
 import type { Translate } from '@/lib/translate';
 
-const MODE_KEYS = {
-  now: {
-    meta: 'loyaltyStore.spendPlan.meta',
-    colIncome: 'loyaltyStore.spendPlan.colIncome',
-    empty: 'loyaltyStore.spendPlan.empty',
-    noRankedOffers: 'loyaltyStore.spendPlan.noRankedOffers',
-  },
-  list: {
-    meta: 'loyaltyStore.spendPlan.metaList',
-    colIncome: 'loyaltyStore.spendPlan.colIncomeList',
-    empty: 'loyaltyStore.spendPlan.emptyList',
-    noRankedOffers: 'loyaltyStore.spendPlan.noRankedOffersList',
-  },
+const ROUTE_KEYS = {
+  now: 'loyaltyStore.spendPlan.routeNow',
+  list: 'loyaltyStore.spendPlan.routeList',
+  build: 'loyaltyStore.spendPlan.routeBuild',
 } as const;
+
+function lineAction(line: { route: SellRoute }, row: LoyaltyOfferRow) {
+  return ROUTE_KEYS[row.isBlueprint ? 'build' : line.route];
+}
+
+function lineName(row: LoyaltyOfferRow): string {
+  return row.isBlueprint ? (row.productName ?? row.itemName) : row.itemName;
+}
 
 const noteClassName = 'text-[0.6875rem] text-text-dim';
 
@@ -163,7 +162,7 @@ function StopLine({ stop, view }: { stop: SpendStop; view: LpPlanView }) {
     case 'nothingProfitable':
       text =
         view.candidates === 0
-          ? t(MODE_KEYS[view.mode].noRankedOffers)
+          ? t('loyaltyStore.spendPlan.noRankedOffers')
           : name === null
             ? t('loyaltyStore.spendPlan.stopUnpriced')
             : t('loyaltyStore.spendPlan.stopLoss', { name });
@@ -214,7 +213,12 @@ function PlanBody({
         id: 'offer',
         header: t('loyaltyStore.spendPlan.colOffer'),
         primary: true,
-        render: (r) => <span className="truncate">{r.row.itemName}</span>,
+        render: (r) => (
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate">{lineName(r.row)}</span>
+            <span className={noteClassName}>{t(lineAction(r, r.row))}</span>
+          </span>
+        ),
       },
       {
         id: 'times',
@@ -262,7 +266,7 @@ function PlanBody({
       },
       {
         id: 'income',
-        header: t(MODE_KEYS[view.mode].colIncome),
+        header: t('loyaltyStore.spendPlan.colIncome'),
         align: 'right',
         cardCorner: true,
         render: (r) => <IskAmount value={r.income} decimals={0} className="text-isk-pos" />,
@@ -276,7 +280,7 @@ function PlanBody({
       <EmptyState
         title={
           result.stop.reason === 'nothingProfitable' && view.candidates > 0
-            ? t(MODE_KEYS[view.mode].empty)
+            ? t('loyaltyStore.spendPlan.empty')
             : t('loyaltyStore.spendPlan.emptyStopped')
         }
         hint={<StopLine stop={result.stop} view={view} />}
@@ -301,7 +305,7 @@ function PlanBody({
             }
           />
           <StatChip
-            label={t(MODE_KEYS[view.mode].colIncome)}
+            label={t('loyaltyStore.spendPlan.colIncome')}
             value={<IskAmount value={result.totals.income} decimals={0} />}
           />
           <StatChip
@@ -321,7 +325,7 @@ function PlanBody({
         label={t('loyaltyStore.spendPlan.title')}
         columns={columns}
         rows={planRows}
-        rowKey={(r) => r.offerId}
+        rowKey={(r) => `${r.offerId}:${r.route}`}
         onRowClick={(r) => onSelectOffer(r.row)}
         density="compact"
         stackLayout="dense"
@@ -356,7 +360,7 @@ function CurrencyPlanBody({
     return <EmptyState title={t('loyaltyStore.spendPlan.currencyNone')} />;
   return (
     <div className="flex flex-col divide-y divide-line">
-      {view.currencies.map(({ typeId, name, held, sale, leftValue, result }) => {
+      {view.currencies.map(({ typeId, name, held, sale, leftValue, leftRoute, result }) => {
         const left = result.lpLeft;
         const total = result.totals.profit + leftValue;
         return (
@@ -392,13 +396,16 @@ function CurrencyPlanBody({
               {result.rows.map((line) => {
                 const row = view.rowsById.get(line.offerId)!;
                 return (
-                  <li key={line.offerId} className="flex justify-between gap-4 py-0.5">
+                  <li
+                    key={`${line.offerId}:${line.route}`}
+                    className="flex justify-between gap-4 py-0.5"
+                  >
                     <button
                       type="button"
                       className="text-left text-accent hover:underline"
                       onClick={() => onSelectOffer(row)}
                     >
-                      {formatCount(line.redemptions)} × {row.itemName}
+                      {t(lineAction(line, row))}: {formatCount(line.redemptions)} × {lineName(row)}
                     </button>
                     <span className="tabular-nums text-text-dim">{formatCount(line.lpSpent)}</span>
                   </li>
@@ -406,7 +413,9 @@ function CurrencyPlanBody({
               })}
               {left > 0 && (
                 <li className="flex justify-between gap-4 py-0.5">
-                  <span className="text-text">{t('loyaltyStore.spendPlan.sellRest')}</span>
+                  <span className="text-text">
+                    {t(ROUTE_KEYS[leftRoute])}: {t('loyaltyStore.spendPlan.sellRest')}
+                  </span>
                   <span className="tabular-nums text-text-dim">{formatCount(left)}</span>
                 </li>
               )}
@@ -424,12 +433,8 @@ export function SpendPlanPanel({
   onSelectOffer,
   onClose,
   currency = false,
-  mode,
-  onModeChange,
 }: {
   currency?: boolean;
-  mode: SpendSellMode;
-  onModeChange: (mode: SpendSellMode) => void;
   plan: AsyncLoad<SpendPlanView>;
   playerLp: number | null;
   onSelectOffer: (row: LoyaltyOfferRow) => void;
@@ -439,7 +444,7 @@ export function SpendPlanPanel({
   return (
     <Panel
       title={t(currency ? 'loyaltyStore.spendPlan.actionCurrency' : 'loyaltyStore.spendPlan.title')}
-      meta={currency ? undefined : t(MODE_KEYS[mode].meta)}
+      meta={currency ? undefined : t('loyaltyStore.spendPlan.meta')}
       wrapMeta
       padded={false}
       actions={
@@ -451,23 +456,12 @@ export function SpendPlanPanel({
         />
       }
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-1.5">
-        <SegmentedControl
-          label={t('loyaltyStore.spendPlan.sellModeLabel')}
-          size="sm"
-          value={mode}
-          onChange={onModeChange}
-          options={[
-            { value: 'now', label: t('loyaltyStore.spendPlan.sellModeNow') },
-            { value: 'list', label: t('loyaltyStore.spendPlan.sellModeList') },
-          ]}
-        />
-        {mode === 'list' && (
-          <p className={noteClassName}>
-            {t('loyaltyStore.spendPlan.listNote', { days: LISTING_DAYS })}
-          </p>
-        )}
-      </div>
+      <p className={`border-b border-line px-3 py-1.5 ${noteClassName}`}>
+        {t('loyaltyStore.spendPlan.planNote', {
+          percent: Math.round(LIST_PREMIUM * 100),
+          days: LISTING_DAYS,
+        })}
+      </p>
       {plan.status === 'ready' ? (
         'currencies' in plan.data ? (
           <CurrencyPlanBody view={plan.data} onSelectOffer={onSelectOffer} />

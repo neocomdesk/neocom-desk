@@ -9,7 +9,9 @@ import {
 import type { SkillLevels } from '@/engine/industry/types';
 import { lpRate } from '@/engine/loyalty/marketLpValue';
 import {
+  listingPays,
   planLpSpend,
+  type SellRoute,
   type SpendListing,
   type SpendCandidate,
   type SpendPlanResult,
@@ -36,12 +38,19 @@ import { buildCostOf, outputUnitsOf, resolveLoyaltyRowItem } from './offerRowDis
 
 export const SPEND_PLAN_CANDIDATES = 10;
 
+export interface CurrencySale {
+  units: number;
+  value: number;
+  route: SellRoute;
+}
+
 export interface CurrencyPlan {
   typeId: number;
   name: string;
   held: number;
-  sale: { units: number; value: number };
+  sale: CurrencySale;
   leftValue: number;
+  leftRoute: SellRoute;
   result: SpendPlanResult;
 }
 
@@ -51,7 +60,6 @@ export interface CurrencyPlanView {
 }
 
 export interface LpPlanView {
-  mode: SpendSellMode;
   result: SpendPlanResult;
   rowsById: ReadonlyMap<number, LoyaltyOfferRow>;
   walletBalance: number | null;
@@ -107,13 +115,21 @@ function hasVolume(rows: readonly LoyaltyOfferRow[]): boolean {
 }
 
 function planCandidates(request: Request, currencyTypeId: number | null = null) {
-  if (request.mode === 'now')
-    return spendCandidates(request.rows, request.catalog, request.instantRate, currencyTypeId);
   const rows = onListBasis(request.rows, request.listRows);
-  const sellable = rows.filter(
-    (row) => weekOfSales(row.sellsPerDay ?? 0) >= (outputUnitsOf(row, request.catalog) ?? 1)
+  const listRate = rankRates(rows);
+  const rates = new Map(
+    rows.map((row) => {
+      const id = row.offer.offer_id;
+      const sellable =
+        weekOfSales(row.sellsPerDay ?? 0) >= (outputUnitsOf(row, request.catalog) ?? 1);
+      const found = [
+        row.isBlueprint ? null : request.instantRate.get(id),
+        sellable ? listRate.get(id) : null,
+      ].filter((rate) => typeof rate === 'number');
+      return [id, found.length === 0 ? null : Math.max(...found)] as const;
+    })
   );
-  return spendCandidates(sellable, request.catalog, rankRates(rows), currencyTypeId);
+  return spendCandidates(rows, request.catalog, rates, currencyTypeId);
 }
 
 export function hasSpendCandidates(
@@ -153,6 +169,7 @@ export function spendCandidates(
         outputTypeId: resolveLoyaltyRowItem(row).typeId,
         outputUnits: outputUnitsOf(row, catalog),
         outputPriceCeiling: row.revenueCheck?.ceiling ?? null,
+        builds: row.isBlueprint,
       },
     }));
 }
@@ -173,12 +190,9 @@ interface Args {
   currency: boolean;
 }
 
-export type SpendSellMode = 'now' | 'list';
-
 export const LISTING_DAYS = 7;
 
 interface Request extends Args {
-  mode: SpendSellMode;
   id: number;
   ownLpValue: number;
 }
@@ -231,10 +245,7 @@ async function loadPlanMarket(
     request.activeCharacterId,
     requiredIds
   );
-  const listing =
-    request.mode === 'list'
-      ? listingsOf(books, soldIds, onListBasis(request.rows, request.listRows), station)
-      : undefined;
+  const listing = listingsOf(books, soldIds, onListBasis(request.rows, request.listRows), station);
   return { sellBooks, buyBooks, listing, owned, placements, wallet: wallet?.data ?? null };
 }
 
@@ -265,24 +276,23 @@ function listingsOf(
 function saleOf(
   market: {
     buyBooks: ReadonlyMap<number, readonly ReachableBuyOrder[]>;
-    listing?: ReadonlyMap<number, SpendListing>;
+    listing: ReadonlyMap<number, SpendListing>;
   },
   typeId: number,
   units: number,
   request: Request
-): { units: number; value: number } {
-  const listed = market.listing?.get(typeId);
-  const listable = Math.min(units, listed?.maxUnits ?? 0);
-  const sold = market.listing
-    ? { filled: listable, revenue: (listed?.price ?? 0) * listable }
-    : walkSellIntoBuys(market.buyBooks.get(typeId) ?? [], units);
-  const net = netProceeds(
-    sold.revenue,
-    market.listing ? 'order' : 'instant',
-    request.skills,
-    request.standing
-  );
-  return { units: sold.filled, value: sold.filled === 0 ? 0 : net };
+): CurrencySale {
+  const walked = walkSellIntoBuys(market.buyBooks.get(typeId) ?? [], units);
+  const listed = market.listing.get(typeId);
+  if (listed && units > 0 && units <= listed.maxUnits) {
+    const revenue = listed.price * units;
+    if (walked.filled === 0 || listingPays(revenue, walked.revenue, request)) {
+      const value = netProceeds(revenue, 'order', request.skills, request.standing);
+      return { units, value, route: 'list' };
+    }
+  }
+  const value = netProceeds(walked.revenue, 'instant', request.skills, request.standing);
+  return { units: walked.filled, value: walked.filled === 0 ? 0 : value, route: 'now' };
 }
 
 async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
@@ -323,15 +333,15 @@ async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
       const { outputTypeId, outputUnits } = picked.find(
         (p) => p.candidate.offerId === row.offerId
       )!.candidate;
-      const listed = market.listing?.get(outputTypeId!);
-      if (listed)
-        market.listing!.set(outputTypeId!, {
+      const listed = market.listing.get(outputTypeId!);
+      if (listed && row.route === 'list')
+        market.listing.set(outputTypeId!, {
           ...listed,
           maxUnits: listed.maxUnits - outputUnits! * row.redemptions,
         });
     }
-    const leftValue = saleOf(market, typeId, result.lpLeft, request).value;
-    return { typeId, name, held, sale, leftValue, result };
+    const left = saleOf(market, typeId, result.lpLeft, request);
+    return { typeId, name, held, sale, leftValue: left.value, leftRoute: left.route, result };
   });
   return {
     currencies,
@@ -340,7 +350,7 @@ async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
 }
 
 async function loadSpendPlan(request: Request): Promise<SpendPlanView> {
-  if (request.mode === 'list' && !hasVolume(request.listRows))
+  if (!hasVolume(request.listRows) && request.listRows.some((row) => row.isBlueprint))
     throw new Error('daily sales not loaded');
   if (request.currency) return loadCurrencyPlan(request);
   const picked = planCandidates(request);
@@ -356,9 +366,7 @@ async function loadSpendPlan(request: Request): Promise<SpendPlanView> {
       loadPlanMarket(request, requiredIds, outputIds),
       request.ownLpValue > 0
         ? Promise.resolve(null)
-        : loadMarketLpValue(request.corporationId, hub, {
-            basis: request.mode === 'list' ? 'sell' : 'buy',
-          }).catch(() => null),
+        : loadMarketLpValue(request.corporationId, hub, { basis: 'buy' }).catch(() => null),
     ]);
   const result = planLpSpend({
     candidates: picked.map((p) => p.candidate),
@@ -383,7 +391,6 @@ async function loadSpendPlan(request: Request): Promise<SpendPlanView> {
   return {
     result,
     rowsById: new Map(picked.map((p) => [p.row.offer.offer_id, p.row])),
-    mode: request.mode,
     walletBalance,
     candidates: picked.length,
     ownedPlacements: placements,
@@ -394,8 +401,6 @@ async function loadSpendPlan(request: Request): Promise<SpendPlanView> {
 export interface SpendPlanState {
   plan: AsyncLoad<SpendPlanView>;
   open: boolean;
-  mode: SpendSellMode;
-  setMode: (mode: SpendSellMode) => void;
   run: () => void;
   close: () => void;
 }
@@ -404,7 +409,6 @@ export function useSpendPlan(args: Args): SpendPlanState {
   useHydratedStore(useLpValue);
   const ownLpValue = useLpValue((s) => s.value);
   const [request, setRequest] = useState<Request | null>(null);
-  const [mode, setModeState] = useState<SpendSellMode>('now');
   if (
     request !== null &&
     (request.activeCharacterId !== args.activeCharacterId ||
@@ -423,11 +427,7 @@ export function useSpendPlan(args: Args): SpendPlanState {
     [request]
   );
   const plan = useKeyedLoad(request === null ? null : String(request.id), loader);
-  const run = () => setRequest((prev) => ({ ...args, ownLpValue, mode, id: (prev?.id ?? 0) + 1 }));
-  const setMode = (next: SpendSellMode) => {
-    setModeState(next);
-    setRequest((prev) => (prev === null ? null : { ...prev, mode: next, id: prev.id + 1 }));
-  };
+  const run = () => setRequest((prev) => ({ ...args, ownLpValue, id: (prev?.id ?? 0) + 1 }));
   const close = () => setRequest(null);
-  return { plan, open: request !== null, mode, setMode, run, close };
+  return { plan, open: request !== null, run, close };
 }
