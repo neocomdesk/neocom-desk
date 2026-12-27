@@ -70,23 +70,107 @@ const RESULT: AppraisalOutcome = {
   pricesUnreachable: false,
 };
 
-function Harness({ clearOut: initialClearOut = false }: { clearOut?: boolean }) {
+const copy = (typeId: number, name: string, contractEach: number): AppraisalItem => ({
+  typeId,
+  name,
+  quantity: 1,
+  buy: null,
+  sell: null,
+  contractOnly: true,
+  contractEach,
+});
+
+const WITH_BLUEPRINTS: AppraisalOutcome = {
+  ...RESULT,
+  appraisal: buildAppraisal(
+    [
+      ...ITEMS,
+      copy(45486, 'Pacifier Blueprint', 500_000_000),
+      copy(17719, 'Phantasm Blueprint', 11_000_000),
+      { typeId: 35, name: 'Pyerite', quantity: 250_000, buy: 11, sell: 12 },
+      { typeId: 3814, name: 'Reports', quantity: 40, buy: 1_000, sell: 1_100 },
+    ],
+    100
+  ),
+};
+
+const blueprints = (typeId: number) =>
+  typeId === 45486
+    ? {
+        product: {
+          typeId: 44993,
+          name: 'Pacifier',
+          quantity: 1,
+          buy: 443_800_000,
+          sell: 624_600_000,
+        },
+        materials: [
+          { typeId: 35, name: 'Pyerite', quantity: 9_000, sell: 12 },
+          { typeId: 11399, name: 'Morphite', quantity: 30, sell: 18_000 },
+          { typeId: 11532, name: 'Fusion Reactor Unit', quantity: 3, sell: 100_000 },
+        ],
+      }
+    : null;
+
+const TURN_IN = {
+  offerFor: (typeId: number) =>
+    typeId === 3814
+      ? {
+          objectiveId: 'objective',
+          campaignId: 'campaign',
+          typeId,
+          iskPerItem: 90_000,
+          iskPerInterval: 90_000,
+          iskInterval: 1,
+          lpPerItem: 0,
+          lpPerBlock: 0,
+          lpBlockSize: null,
+          lpCorporationId: null,
+          lpValue: null,
+          lpIskPerItem: null,
+          totalPerItem: 90_000,
+          traderTypeId: 1,
+          traderName: 'Item Trader',
+          systemId: null,
+          objectiveTitle: 'Deliver reports',
+          campaignTitle: 'Military Campaign',
+          factionId: null,
+          systemName: 'Amarr',
+          lpValueSource: null,
+          progress: 0,
+          targetProgress: 1_000,
+          filled: 0,
+          remaining: 1_000,
+          maxPerParticipant: null,
+        }
+      : null,
+};
+
+function Harness({
+  clearOut: initialClearOut = false,
+  withBlueprints = false,
+}: {
+  clearOut?: boolean;
+  withBlueprints?: boolean;
+}) {
+  const result = withBlueprints ? WITH_BLUEPRINTS : RESULT;
   const [minGain, setMinGain] = useState<MinListGain>({ unit: 'isk', value: 0 });
   const [slotsOverride, setSlotsOverride] = useState<number | null>(null);
   const [clearOut, setClearOut] = useState(initialClearOut);
   const freeSlots = slotsOverride ?? ORDER_SLOTS.free;
   const settings = useMemo(
-    () => ({ freeSlots, minGain, clearOut, sales }),
+    () => ({ freeSlots, minGain, clearOut, sales, blueprints }),
     [freeSlots, minGain, clearOut]
   );
   const { copyLists, handleCopy } = useAppraisalCopyLists({
-    result: RESULT,
+    result,
     owned: null,
     refineBasis: 'buy',
     standing: ZERO_STANDINGS,
     pricePercent: 100,
-    settleLive: async () => RESULT,
+    settleLive: async () => result,
     settings,
+    turnIn: withBlueprints ? TURN_IN : null,
   });
   return (
     <AppraisalSellPlan
@@ -126,4 +210,8 @@ export const Phone: Story = {
 
 export const SellEverythingNow: Story = {
   args: { clearOut: true },
+};
+
+export const Blueprints: Story = {
+  args: { withBlueprints: true },
 };

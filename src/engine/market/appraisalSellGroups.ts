@@ -2,7 +2,14 @@ import { salesTax } from '@/engine/industry/fees';
 import { rowFigures } from './appraisalRowFigures';
 import { tradesOnFewDays, type ItemSales } from './haulingMarket';
 import {
+  planBlueprints,
+  type BlueprintLine,
+  type BlueprintLookup,
+  type BlueprintPlan,
+} from './appraisalBlueprints';
+import {
   appraisalUndercut,
+  buildAppraisal,
   brokerFeeFor,
   instantNetOf,
   listNetOf,
@@ -29,11 +36,21 @@ export interface AppraisalSellPlanOptions {
   freeSlots?: number | null;
   minGain?: MinListGain;
   clearOut?: boolean;
+  blueprints?: BlueprintLookup | null;
   sales?: ((typeId: number) => ItemSales | null) | null;
 }
 
 export type SellPlanReason =
-  'listed' | 'listLess' | 'belowMin' | 'noSlot' | 'noSellOrders' | 'noRoomAboveBuy' | 'turnIn';
+  | 'listed'
+  | 'listLess'
+  | 'belowMin'
+  | 'noSlot'
+  | 'noSellOrders'
+  | 'noRoomAboveBuy'
+  | 'turnIn'
+  | 'build'
+  | 'contract'
+  | 'keep';
 
 export interface SellPlanFigure {
   net: number;
@@ -43,12 +60,14 @@ export interface SellPlanFigure {
 
 export type SlowReason = 'fewDays' | 'volume';
 
-export type SellRoute = 'refine' | 'list' | 'sellNow' | 'turnIn' | 'wait';
+export type SellRoute =
+  'build' | 'keep' | 'contract' | 'refine' | 'list' | 'sellNow' | 'turnIn' | 'wait';
 
 export interface AppraisalSellGroups extends Record<SellRoute, AppraisalItem[]> {
   slow: ReadonlyMap<AppraisalItem, SlowReason>;
   cleared: ReadonlySet<AppraisalItem>;
   figures: ReadonlyMap<AppraisalItem, SellPlanFigure>;
+  toBuy: BlueprintPlan['toBuy'];
 }
 
 export interface AppraisalTurnInLookup<O extends TurnInOffer = TurnInOffer> {
@@ -133,7 +152,7 @@ function slowReason(
 }
 
 export function appraisalSellGroups(
-  appraisal: Pick<Appraisal, 'rows' | 'items'>,
+  appraisal: Pick<Appraisal, 'items'>,
   options: AppraisalSellPlanOptions
 ): AppraisalSellGroups {
   const { refineBasis, fees, pricePercent, turnIn, freeSlots = null, clearOut = false } = options;
@@ -143,8 +162,26 @@ export function appraisalSellGroups(
   const candidates: ListCandidate[] = [];
   const slow = new Map<AppraisalItem, SlowReason>();
 
-  appraisal.items.forEach((item, index) => {
-    const row = appraisal.rows[index];
+  const blueprints = planBlueprints(
+    appraisal.items,
+    options.blueprints ?? (() => null),
+    fees,
+    pricePercent,
+    clearOut
+  );
+  const { items, rows } = buildAppraisal(blueprints.rest, pricePercent);
+  const blueprintLines = (lines: readonly BlueprintLine[], reason: 'build' | 'contract') =>
+    lines.map(({ item, net, gain }) => {
+      figures.set(item, { net, gain, reason });
+      return item;
+    });
+  for (const item of blueprints.keep) {
+    const net = instantNetOf(item, fees, pricePercent) ?? 0;
+    figures.set(item, { net, gain: null, reason: 'keep' });
+  }
+
+  items.forEach((item, index) => {
+    const row = rows[index];
     routes.push(null);
     const refine = row === undefined ? null : refineNetOf(row, options);
     const fallback = fallbackOf(instantNetOf(item, fees, pricePercent), refine);
@@ -200,11 +237,15 @@ export function appraisalSellGroups(
     refine: [],
     turnIn: [],
     wait: [],
+    build: blueprintLines(blueprints.build, 'build'),
+    contract: blueprintLines(blueprints.contract, 'contract'),
+    keep: blueprints.keep,
+    toBuy: blueprints.toBuy,
     slow,
     cleared,
     figures,
   };
-  appraisal.items.forEach((item, index) => {
+  items.forEach((item, index) => {
     const route = routes[index];
     if (route) groups[route].push(item);
   });
