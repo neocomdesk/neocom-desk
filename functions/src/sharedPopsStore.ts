@@ -28,6 +28,7 @@ import { isFiniteNumber, isPlainRecord } from './guards.js';
 import { DAY_MS, HOUR_MS } from './timeConstants.js';
 import { POP_SHARING_DOC, popSharingFrom } from './popSharing.js';
 import {
+  POP_ID,
   ALLIANCE_RECHECK_MS,
   POP_RETAIN_MS,
   POP_SHARING_BLOCKS,
@@ -846,7 +847,6 @@ export async function setCommunityPopBlock(
   return { ok: true };
 }
 
-const POP_ID = /^([1-9][0-9]{0,15})_.{1,100}$/;
 const SHARE_ID = /^[2-9a-hj-kmnp-z]{6}$/;
 
 export interface LinkSharedPopSurveyInput {

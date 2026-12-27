@@ -11680,6 +11680,7 @@
       "units_one": "{{count, number}} unit",
       "units_other": "{{count, number}} units",
       "startSurvey": "Start a Survey here",
+      "copyStartLink": "Copy start link",
       "openSurvey": "Open Survey",
       "startNewSurvey": "Start a new Survey",
       "moreSurvey": "More Survey options",

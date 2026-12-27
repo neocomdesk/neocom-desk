@@ -11679,6 +11679,7 @@
       "units_one": "{{count, number}} Einheit",
       "units_other": "{{count, number}} Einheiten",
       "startSurvey": "Hier eine Vermessung starten",
+      "copyStartLink": "Startlink kopieren",
       "openSurvey": "Vermessung öffnen",
       "startNewSurvey": "Neue Vermessung starten",
       "moreSurvey": "Weitere Vermessungsoptionen",

@@ -256,6 +256,8 @@ export function currentSharedPops(doc: SharedPopsDoc, book: BookSharingNow): Sha
   return pops.length > 0 ? { ...doc, pops } : null;
 }
 
+export const POP_ID = /^([1-9][0-9]{0,15})_.{1,100}$/;
+
 export const sharedPopId = (corporationId: number, extractionId: string): string =>
   `${corporationId}_${extractionId}`;
 

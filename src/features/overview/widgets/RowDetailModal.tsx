@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -14,6 +16,8 @@ import {
 import { Well } from '@/components/ui/Well';
 import { Pill } from '@/components/ui/Pill';
 import { buttonClassName } from '@/components/ui/buttonClassName';
+import { writeToClipboardLater } from '@/lib/clipboard';
+import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { SetDestinationButton } from '@/features/market/SetDestinationButton';
 import { JumpsLink } from '@/features/route/JumpsLink';
 import type { RowDetailModel } from './data/types';
@@ -106,6 +110,30 @@ function List({ list }: { list: NonNullable<RowDetailModel['list']> }) {
   );
 }
 
+function CopyButton({ copy }: { copy: NonNullable<RowDetailModel['copy']> }) {
+  const { t } = useTranslation();
+  const { copied, flash } = useCopyFeedback<'copied' | 'failed'>(2000);
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      loading={busy}
+      onClick={() => {
+        setBusy(true);
+        void writeToClipboardLater(copy.text())
+          .then(
+            () => flash('copied'),
+            () => flash('failed')
+          )
+          .finally(() => setBusy(false));
+      }}
+    >
+      {copied === null
+        ? copy.label
+        : t(copied === 'copied' ? 'survey.start.copied' : 'survey.start.copyFailed')}
+    </Button>
+  );
+}
+
 export function RowDetailModal({
   detail,
   onClose,
@@ -125,28 +153,31 @@ export function RowDetailModal({
           <div className="flex flex-wrap items-center justify-between gap-3">
             {detail.place && <Place place={detail.place} />}
             {detail.link && (
-              <div className="ml-auto flex">
-                <Link
-                  to={detail.link.to}
-                  className={buttonClassName({
-                    variant: 'primary',
-                    className: detail.link.more ? 'rounded-r-none' : undefined,
-                  })}
-                >
-                  {detail.link.label}
-                </Link>
-                {detail.link.more && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <SplitButtonChevron label={detail.link.more.menuLabel} />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="min-w-44">
-                      <DropdownMenuItem asChild>
-                        <Link to={detail.link.more.to}>{detail.link.more.label}</Link>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
+              <div className="ml-auto flex flex-wrap justify-end gap-2 whitespace-nowrap">
+                {detail.copy && <CopyButton key={detail.title} copy={detail.copy} />}
+                <div className="flex">
+                  <Link
+                    to={detail.link.to}
+                    className={buttonClassName({
+                      variant: 'primary',
+                      className: detail.link.more ? 'rounded-r-none' : undefined,
+                    })}
+                  >
+                    {detail.link.label}
+                  </Link>
+                  {detail.link.more && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <SplitButtonChevron label={detail.link.more.menuLabel} />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="min-w-44">
+                        <DropdownMenuItem asChild>
+                          <Link to={detail.link.more.to}>{detail.link.more.label}</Link>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                </div>
               </div>
             )}
           </div>

@@ -12298,6 +12298,7 @@
       "units_many": "{{count, number}} unidades",
       "units_other": "{{count, number}} unidades",
       "startSurvey": "Iniciar un sondeo aquí",
+      "copyStartLink": "Copiar enlace de inicio",
       "openSurvey": "Abrir sondeo",
       "startNewSurvey": "Iniciar un sondeo nuevo",
       "moreSurvey": "Más opciones de sondeo",

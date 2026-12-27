@@ -1,5 +1,7 @@
 import type { RowDetailModel } from '@/features/overview/widgets/data/types';
-import { startLinkPath, withPop } from '@/features/survey/startLink';
+import { appUrl } from '@/features/share/shareStore';
+import { makeShortLink } from '@/features/survey/shortStartLink';
+import { startLinkPath } from '@/features/survey/startLink';
 import { HOUR_MS, formatAge } from '@/lib/age';
 import { formatDuration } from '@/lib/duration';
 import { formatCalendarTimestamp } from '@/lib/timestamp';
@@ -14,17 +16,19 @@ import {
 
 export function sharedPopStartLink(entry: SharedPopEntry): string {
   const { pop } = entry;
-  const path = startLinkPath({
-    place: {
-      id: pop.structureId,
-      name: pop.refineryName ?? entry.moonName ?? '',
-      kind: 'structure',
+  return startLinkPath(
+    {
+      place: {
+        id: pop.structureId,
+        name: pop.refineryName ?? entry.moonName ?? '',
+        kind: 'structure',
+      },
+      payee: { id: pop.corporationId, name: '' },
+      rate: pop.ratePct,
+      notes: '',
     },
-    payee: { id: pop.corporationId, name: '' },
-    rate: pop.ratePct,
-    notes: '',
-  });
-  return withPop(path, pop.id);
+    pop.id
+  );
 }
 
 export const SHARED_POP_STALE_MS = 12 * HOUR_MS;
@@ -200,14 +204,19 @@ function surveyLinks(
   entry: SharedPopEntry,
   fullyMined: boolean,
   t: Translate
-): Pick<RowDetailModel, 'link'> {
+): Pick<RowDetailModel, 'link' | 'copy'> {
   const { pop } = entry;
   const start = { label: t('calendar.sharedPop.startSurvey'), to: sharedPopStartLink(entry) };
+  const copy = {
+    label: t('calendar.sharedPop.copyStartLink'),
+    text: () => makeShortLink(start.to).catch(() => appUrl(start.to)),
+  };
   if (pop.surveyId) {
     const open = { label: t('calendar.sharedPop.openSurvey'), to: `/s/${pop.surveyId}` };
     return fullyMined
       ? { link: open }
       : {
+          copy,
           link: {
             ...open,
             more: {
@@ -218,5 +227,5 @@ function surveyLinks(
           },
         };
   }
-  return fullyMined ? {} : { link: start };
+  return fullyMined ? {} : { link: start, copy };
 }

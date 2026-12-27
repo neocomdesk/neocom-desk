@@ -11060,6 +11060,7 @@
       "unavailable": "这条共享爆破已不可用",
       "units_other": "{{count, number}} 个",
       "startSurvey": "在此开始勘测",
+      "copyStartLink": "复制开始链接",
       "openSurvey": "打开勘测",
       "startNewSurvey": "开始新的勘测",
       "moreSurvey": "更多勘测选项",

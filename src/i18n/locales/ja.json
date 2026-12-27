@@ -11060,6 +11060,7 @@
       "unavailable": "この共有された衛星破砕は利用できなくなりました",
       "units_other": "{{count, number}}個",
       "startSurvey": "ここで調査を開始",
+      "copyStartLink": "開始リンクをコピー",
       "openSurvey": "調査を開く",
       "startNewSurvey": "新しい調査を開始",
       "moreSurvey": "調査のその他のオプション",
