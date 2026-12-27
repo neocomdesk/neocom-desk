@@ -4,8 +4,9 @@ import { fetchWithTimeout } from '@/lib/fetchWithTimeout';
 import { createTtlCache } from '@/lib/ttlCache';
 import type { KillRecord, KillSpace } from '@/engine/pilotList/killActivity';
 import type { RecentKill, RecentKillAttacker, RecentKillVictim } from '@/engine/route/recentKills';
-import { isRecord } from '@/engine/guards';
+import { finiteOrNull, isRecord } from '@/engine/guards';
 import { MINUTE_MS } from '@/lib/age';
+import { parseSystemStats, type SystemStats } from '@/lib/zkillboardSystemStats';
 
 export type ZkillFailureReason = 'offline' | 'rate-limited' | 'http' | 'parse';
 
@@ -75,10 +76,6 @@ export interface ZkillHullLoss {
 
 export type HullLossesResult =
   { ok: true; losses: ZkillHullLoss[] } | { ok: false; losses: []; reason: ZkillFailureReason };
-
-function finiteOrNull(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
-}
 
 function parseVictim(value: unknown): KillmailVictim | null {
   if (!isRecord(value) || typeof value.ship_type_id !== 'number') return null;
@@ -859,95 +856,9 @@ export function allianceZkillUrl(allianceId: number): string {
   return `https://zkillboard.com/alliance/${allianceId}/`;
 }
 
-export interface SystemWeek {
-  kills: number;
-  pilots: number;
-  corporations: number;
-  alliances: number;
-  ships: number;
-}
-
-export interface SystemMonth {
-  year: number;
-  month: number;
-  ships: number;
-}
-
-export interface SystemStats {
-  week: SystemWeek | null;
-  soloRatio: number | null;
-  avgGangSize: number | null;
-  weekHours: number[][] | null;
-  months: SystemMonth[];
-}
-
 export type ZkillRead<T> = { ok: true; value: T } | { ok: false; reason: ZkillFailureReason };
 
 export type SystemStatsResult = ZkillRead<SystemStats>;
-
-const STAT_MONTHS = 12;
-const HOURS_PER_DAY = 24;
-const DAYS_PER_WEEK = 7;
-
-function countOf(value: unknown): number | null {
-  return isRecord(value) ? finiteOrNull(value.count) : null;
-}
-
-function parseWeek(value: unknown): SystemWeek | null {
-  if (!isRecord(value)) return null;
-  const kills = countOf(value.kills);
-  const pilots = countOf(value.characters);
-  const corporations = countOf(value.corporations);
-  const alliances = countOf(value.alliances);
-  const ships = countOf(value.ships);
-  return kills === null ||
-    pilots === null ||
-    corporations === null ||
-    alliances === null ||
-    ships === null
-    ? null
-    : { kills, pilots, corporations, alliances, ships };
-}
-
-function parseWeekHours(value: unknown): number[][] | null {
-  if (!isRecord(value)) return null;
-  let found = false;
-  const week = Array.from({ length: DAYS_PER_WEEK }, (_, day) => {
-    const row = value[String(day)];
-    const hours: Record<string, unknown> | null = Array.isArray(row)
-      ? { ...row }
-      : isRecord(row)
-        ? row
-        : null;
-    if (hours) found = true;
-    return Array.from({ length: HOURS_PER_DAY }, (_, hour) => finiteOrNull(hours?.[hour]) ?? 0);
-  });
-  return found ? week : null;
-}
-
-function parseMonths(value: unknown): SystemMonth[] {
-  if (!isRecord(value)) return [];
-  const months: SystemMonth[] = [];
-  for (const entry of Object.values(value)) {
-    if (!isRecord(entry)) continue;
-    const year = finiteOrNull(entry.year);
-    const month = finiteOrNull(entry.month);
-    const ships = finiteOrNull(entry.shipsDestroyed);
-    if (year !== null && month !== null && ships !== null) months.push({ year, month, ships });
-  }
-  return months.sort((a, b) => a.year - b.year || a.month - b.month).slice(-STAT_MONTHS);
-}
-
-export function parseSystemStats(body: unknown): SystemStats | null {
-  if (!isRecord(body) || body.type !== 'solarSystemID') return null;
-  return {
-    week: parseWeek(body.activepvp),
-    soloRatio: finiteOrNull(body.soloRatio),
-    avgGangSize: finiteOrNull(body.avgGangSize),
-    weekHours: parseWeekHours(body.activity),
-    months: parseMonths(body.months),
-  };
-}
 
 const systemStatsCache = createTtlCache<SystemStats>({ ttlMs: PILOT_STATS_CACHE_MS, max: 200 });
 

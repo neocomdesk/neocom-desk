@@ -18349,6 +18349,19 @@
       "fewerKills": "少",
       "moreKills": "多",
       "last7Days": "過去7日間",
+      "top": {
+        "title": "ここでの撃墜者",
+        "windowLabel": "期間",
+        "window": {
+          "1h": "1時間",
+          "24h": "24時間",
+          "7d": "7日"
+        },
+        "none": "この期間の撃墜はありません。",
+        "ships": "攻撃者の艦船",
+        "corporations": "攻撃者のコーポレーション",
+        "locations": "キルの発生場所"
+      },
       "weekFigure": {
         "kills": "キル",
         "pilots": "パイロット",

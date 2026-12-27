@@ -19304,6 +19304,19 @@
       "fewerKills": "Fewer",
       "moreKills": "More",
       "last7Days": "Last 7 days",
+      "top": {
+        "title": "Who kills here",
+        "windowLabel": "Time window",
+        "window": {
+          "1h": "1h",
+          "24h": "24h",
+          "7d": "7d"
+        },
+        "none": "No kills in this time.",
+        "ships": "Attacker ships",
+        "corporations": "Attacker corps",
+        "locations": "Kill locations"
+      },
       "weekFigure": {
         "kills": "Kills",
         "pilots": "Pilots",

@@ -20199,6 +20199,19 @@
       "fewerKills": "Menos",
       "moreKills": "Más",
       "last7Days": "Últimos 7 días",
+      "top": {
+        "title": "Quién mata aquí",
+        "windowLabel": "Periodo",
+        "window": {
+          "1h": "1 h",
+          "24h": "24 h",
+          "7d": "7 d"
+        },
+        "none": "No hay bajas en este periodo.",
+        "ships": "Naves atacantes",
+        "corporations": "Corps atacantes",
+        "locations": "Lugares de las bajas"
+      },
       "weekFigure": {
         "kills": "Bajas",
         "pilots": "Pilotos",

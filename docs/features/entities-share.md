@@ -153,6 +153,16 @@ Click an item, pilot, corporation or system name in the app to open its details,
 - Also asked as: show info, item info, item details
 - Answer id: `item-info`
 
+### Who is killing people in a system?
+
+Open the system's Place info and pick **PvP**. **Who kills here** lists the ships and corporations that got kills there, and where in the system the kills happened. Pick 1h, 24h or 7d to change all three lists.
+
+- Why: A gate at the top of **Kill locations** is the one to be careful at.
+- Page: `/travel/map`
+- Login: not needed
+- Also asked as: gate camp, who camps, system intel, dangerous gate
+- Answer id: `system-attackers`
+
 ### Can it explain a killmail?
 
 Yes. Open a killmail and you see what died, what it was worth on the day it was lost, who did it, the fit, where it happened, and other kills nearby.

@@ -19303,6 +19303,19 @@
       "fewerKills": "Weniger",
       "moreKills": "Mehr",
       "last7Days": "Letzte 7 Tage",
+      "top": {
+        "title": "Wer hier tötet",
+        "windowLabel": "Zeitraum",
+        "window": {
+          "1h": "1 Std.",
+          "24h": "24 Std.",
+          "7d": "7 T."
+        },
+        "none": "Keine Abschüsse in diesem Zeitraum.",
+        "ships": "Schiffe der Angreifer",
+        "corporations": "Corps der Angreifer",
+        "locations": "Orte der Abschüsse"
+      },
       "weekFigure": {
         "kills": "Abschüsse",
         "pilots": "Piloten",

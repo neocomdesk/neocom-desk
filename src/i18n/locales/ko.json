@@ -18349,6 +18349,19 @@
       "fewerKills": "적음",
       "moreKills": "많음",
       "last7Days": "최근 7일",
+      "top": {
+        "title": "이곳의 킬러",
+        "windowLabel": "기간",
+        "window": {
+          "1h": "1시간",
+          "24h": "24시간",
+          "7d": "7일"
+        },
+        "none": "이 기간에는 킬이 없습니다.",
+        "ships": "공격자 함선",
+        "corporations": "공격자 코퍼레이션",
+        "locations": "킬 발생 위치"
+      },
       "weekFigure": {
         "kills": "킬",
         "pilots": "파일럿",

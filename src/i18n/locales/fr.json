@@ -20199,6 +20199,19 @@
       "fewerKills": "Moins",
       "moreKills": "Plus",
       "last7Days": "7 derniers jours",
+      "top": {
+        "title": "Qui tue ici",
+        "windowLabel": "Période",
+        "window": {
+          "1h": "1 h",
+          "24h": "24 h",
+          "7d": "7 j"
+        },
+        "none": "Aucune destruction sur cette période.",
+        "ships": "Vaisseaux attaquants",
+        "corporations": "Corps attaquantes",
+        "locations": "Lieux des kills"
+      },
       "weekFigure": {
         "kills": "Kills",
         "pilots": "Pilotes",

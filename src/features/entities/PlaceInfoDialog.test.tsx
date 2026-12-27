@@ -75,7 +75,11 @@ vi.mock('@/sde/loadSde', async (importOriginal) => ({
   loadPlanetSystems: vi.fn(async () => ({})),
   loadPiPlanetRadius: vi.fn(async () => ({})),
   loadPi: vi.fn(async () => ({ raw: [] })),
-  loadTypes: vi.fn(async () => ({ '603': { name: 'Merlin', groupID: 25, volume: 1 } })),
+  loadTypes: vi.fn(async () => ({
+    '603': { name: 'Merlin', groupID: 25, volume: 1 },
+    '212': { name: 'Mjolnir Light Missile', groupID: 384, volume: 1 },
+  })),
+  loadGroupCategories: vi.fn(async () => ({ '25': 6, '384': 8 })),
 }));
 vi.mock('@/features/route/routeSafetyData', () => ({
   loadSystemActivity: vi.fn(async () => ({
@@ -89,14 +93,17 @@ vi.mock('@/features/route/routeSafetyData', () => ({
 }));
 vi.mock('@/features/travel/routeKillsData', () => ({
   RECENT_KILLS_TTL_MS: 300000,
+  resolveKillLocations: vi.fn(
+    async () => new Map([[50000001, { kind: 'station', name: 'Jita Gate' }]])
+  ),
   loadSystemRecentKills: vi.fn(async () => ({
     ok: true,
     kills: [
       {
         killmailId: 11,
         time: Date.now() - 600000,
-        locationId: null,
-        attackers: [],
+        locationId: 50000001,
+        attackers: [{ characterId: 1, shipTypeId: 603 }],
         victim: { characterId: null, corporationId: null, allianceId: null, shipTypeId: 603 },
         value: 4200000,
       },
@@ -126,6 +133,18 @@ vi.mock('@/lib/zkillboard', async (importOriginal) => ({
         { year: 2026, month: 11, ships: 8023 },
         { year: 2026, month: 12, ships: 747 },
       ],
+      topLists: {
+        ships: [
+          { id: 212, name: 'Mjolnir Light Missile', kills: 300 },
+          { id: 603, name: 'Merlin', kills: 259 },
+        ],
+        corporations: [{ id: 98000001, name: 'Red Lantern Raiders', kills: 264 }],
+        locations: Array.from({ length: 6 }, (_, i) => ({
+          id: 50000001 + i,
+          name: `Stargate (Gate ${i + 1})`,
+          kills: 639 - i,
+        })),
+      },
     },
   })),
 }));
@@ -494,6 +513,51 @@ describe('PlaceInfoDialog', () => {
     expect(
       screen.getByRole('img', { name: /8,770 ships destroyed in the last 12 months/ })
     ).toBeInTheDocument();
+  });
+
+  it('lists who killed here last week and where, without weapons or empty lists', async () => {
+    renderPlace(30000142);
+    await openTab('PvP');
+    const column = async (name: string) =>
+      within((await screen.findByRole('heading', { name })).parentElement!);
+    const ships = await column('Attacker ships');
+    expect(ships.getByRole('link', { name: 'Merlin' })).toHaveAttribute('href', '/?info=type-603');
+    expect(ships.getByText('259 kills')).toBeInTheDocument();
+    expect(ships.queryByText('Mjolnir Light Missile')).toBeNull();
+    const corps = await column('Attacker corps');
+    expect(corps.getByRole('link', { name: 'Red Lantern Raiders' })).toHaveAttribute(
+      'href',
+      '/?info=corporation-98000001'
+    );
+    const locations = await column('Kill locations');
+    expect(locations.getByText('Stargate (Gate 1)')).toBeInTheDocument();
+    expect(locations.getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.queryByRole('heading', { name: 'Attacker alliances' })).toBeNull();
+  });
+
+  it('changes all the lists with one time window control', async () => {
+    renderPlace(30000142);
+    await openTab('PvP');
+    const picker = within(await screen.findByRole('group', { name: 'Time window' }));
+    expect(picker.getByRole('button', { name: '7d' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByRole('heading', { name: 'Kill locations' })).toBeInTheDocument();
+    await userEvent.click(picker.getByRole('button', { name: '1h' }));
+    expect(await screen.findByText('Jita Gate')).toBeInTheDocument();
+    expect(screen.queryByText('Stargate (Gate 1)')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Attacker corps' })).toBeNull();
+  });
+
+  it('says so when nobody was killed here in the window', async () => {
+    const { fetchSystemStats } = await import('@/lib/zkillboard');
+    const read = await fetchSystemStats(30000142);
+    if (!read.ok) throw new Error('expected stats');
+    vi.mocked(fetchSystemStats).mockResolvedValueOnce({
+      ok: true,
+      value: { ...read.value, topLists: { ships: [], corporations: [], locations: [] } },
+    });
+    renderPlace(30000142);
+    await openTab('PvP');
+    expect(await screen.findByText('No kills in this time.')).toBeInTheDocument();
   });
 
   it('marks your play hours and says how much of the PvP falls in them', async () => {
