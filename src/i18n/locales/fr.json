@@ -14865,7 +14865,9 @@
       "currencyNone": "Ce personnage ne détient rien de ce que demande cette boutique.",
       "currencyVsSell": "contre {{value}} en vendant {{amount}} {{item}}",
       "upFront": "nécessite {{value}} ISK d’avance",
-      "sellRest": "Vendre le reste"
+      "sellRest": "Vendre le reste",
+      "spending": "Dépense de {{amount}} {{item}} détenus par ce personnage",
+      "totalIsk": "ISK au total"
     },
     "catalogUnavailable": "Les données de blueprints n'ont pas pu se charger : les offres de blueprints n'affichent donc pas de chiffres fabrication contre achat. Connectez-vous une fois pour les obtenir.",
     "csvIskCost": "Coût en ISK",
@@ -15064,7 +15066,7 @@
     "materialsOwn": "Matériaux, hors les vôtres",
     "haveCount": "en stock : {{amount}}",
     "sellsADay": "{{count}}/jour",
-    "sellsFor": "se vend {{value}}",
+    "sellsFor": "se vend {{value}} ISK pièce",
     "colWorth": "Valeur",
     "colWorthHint": "Ce que rapporte chaque objet dépensé, après frais et autres coûts, comparé à sa vente.",
     "perItemUnit": "ISK/objet",

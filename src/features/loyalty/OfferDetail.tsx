@@ -382,8 +382,11 @@ export function OfferDetail({
           </LedgerLine>
         )}
         {(row.offer.lp_cost > 0 || row.offer.isk_cost > 0) && (
-          <LedgerLine label={t('loyaltyStore.storeCost')}>
-            {formatCount(walked ? walked.totals.lpCost : row.offer.lp_cost)} LP ·{' '}
+          <LedgerLine
+            label={`${t('loyaltyStore.storeCost')} · ${formatCount(
+              walked ? walked.totals.lpCost : row.offer.lp_cost
+            )} LP`}
+          >
             {formatIsk(-(walked ? walked.totals.iskCost : row.offer.isk_cost))} ISK
           </LedgerLine>
         )}

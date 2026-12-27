@@ -13393,7 +13393,9 @@
       "currencyNone": "이 캐릭터는 이 상점이 요구하는 아이템이 없습니다.",
       "currencyVsSell": "{{item}} {{amount}}개를 팔면 {{value}}",
       "upFront": "선지불 {{value}} ISK 필요",
-      "sellRest": "나머지는 판매"
+      "sellRest": "나머지는 판매",
+      "spending": "이 캐릭터가 보유한 {{item}} {{amount}}개 사용",
+      "totalIsk": "총 ISK"
     },
     "catalogUnavailable": "블루프린트 데이터를 불러오지 못해서 블루프린트 제안에 제작 대 구매 수치가 표시되지 않아요. 한 번 연결하면 받아와요.",
     "csvIskCost": "ISK 비용",
@@ -13574,7 +13576,7 @@
     "materialsOwn": "재료 (보유분 제외)",
     "haveCount": "보유 {{amount}}",
     "sellsADay": "{{count}}/일",
-    "sellsFor": "판매가 {{value}}",
+    "sellsFor": "개당 판매가 {{value}} ISK",
     "colWorth": "가치",
     "colWorthHint": "지불하는 아이템 1개당 수수료와 기타 비용을 뺀 회수액과, 그냥 팔 때와의 비교.",
     "perItemUnit": "ISK/개",

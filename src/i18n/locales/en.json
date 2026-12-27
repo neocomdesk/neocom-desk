@@ -14159,7 +14159,9 @@
       "currencyNone": "This character holds none of what this store charges.",
       "currencyVsSell": "vs {{value}} selling {{amount}} {{item}}",
       "upFront": "needs {{value}} ISK up front",
-      "sellRest": "Sell the rest"
+      "sellRest": "Sell the rest",
+      "spending": "Spending {{amount}} {{item}} this character holds",
+      "totalIsk": "ISK in total"
     },
     "catalogUnavailable": "Blueprint data couldn't load, so blueprint offers show no build-versus-buy figures. Connect once to get them.",
     "csvIskCost": "ISK cost",
@@ -14349,7 +14351,7 @@
     "materialsOwn": "Materials, less yours",
     "haveCount": "have {{amount}}",
     "sellsADay": "{{count}}/day",
-    "sellsFor": "sells for {{value}}",
+    "sellsFor": "sells for {{value}} ISK each",
     "colWorth": "Worth",
     "colWorthHint": "What each of the charged item you spend comes back as, after fees and other costs, and how that compares with selling it.",
     "perItemUnit": "ISK/item",

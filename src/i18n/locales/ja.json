@@ -13393,7 +13393,9 @@
       "currencyNone": "このキャラクターはこのストアの支払いアイテムを所持していません。",
       "currencyVsSell": "{{item}} {{amount}}個を売ると {{value}}",
       "upFront": "先に {{value}} ISK 必要",
-      "sellRest": "残りは売却"
+      "sellRest": "残りは売却",
+      "spending": "このキャラクターが所持する{{item}} {{amount}}個を使用",
+      "totalIsk": "合計ISK"
     },
     "catalogUnavailable": "ブループリントのデータを読み込めなかったため、ブループリントのオファーには製造と購入の比較が表示されません。一度接続すると取得できます。",
     "csvIskCost": "ISKコスト",
@@ -13574,7 +13576,7 @@
     "materialsOwn": "素材（所持分を除く）",
     "haveCount": "所持 {{amount}}",
     "sellsADay": "{{count}}/日",
-    "sellsFor": "売値 {{value}}",
+    "sellsFor": "売値 1個あたり {{value}} ISK",
     "colWorth": "価値",
     "colWorthHint": "支払うアイテム1個あたりの手数料・諸費用差し引き後の回収額と、そのまま売る場合との比較。",
     "perItemUnit": "ISK/個",

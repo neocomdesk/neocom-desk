@@ -14865,7 +14865,9 @@
       "currencyNone": "Este personaje no tiene nada de lo que cobra esta tienda.",
       "currencyVsSell": "frente a {{value}} vendiendo {{amount}} {{item}}",
       "upFront": "necesita {{value}} ISK por adelantado",
-      "sellRest": "Vender el resto"
+      "sellRest": "Vender el resto",
+      "spending": "Gastando {{amount}} {{item}} de este personaje",
+      "totalIsk": "ISK en total"
     },
     "catalogUnavailable": "No se pudieron cargar los datos de planos, así que las ofertas de planos no muestran cifras de fabricar frente a comprar. Conéctate una vez para obtenerlos.",
     "csvIskCost": "Coste en ISK",
@@ -15064,7 +15066,7 @@
     "materialsOwn": "Materiales, menos los tuyos",
     "haveCount": "tienes {{amount}}",
     "sellsADay": "{{count}}/día",
-    "sellsFor": "se vende a {{value}}",
+    "sellsFor": "se vende a {{value}} ISK cada uno",
     "colWorth": "Valor",
     "colWorthHint": "Lo que devuelve cada objeto gastado, tras comisiones y otros costes, comparado con venderlo.",
     "perItemUnit": "ISK/objeto",

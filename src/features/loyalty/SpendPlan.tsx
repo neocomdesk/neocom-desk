@@ -331,14 +331,20 @@ function CurrencyPlanBody({
     return <EmptyState title={t('loyaltyStore.spendPlan.currencyNone')} />;
   return (
     <div className="flex flex-col divide-y divide-line">
-      {view.currencies.map(({ typeId, name, sale, leftValue, result }) => {
+      {view.currencies.map(({ typeId, name, held, sale, leftValue, result }) => {
         const left = result.lpLeft;
         const total = result.totals.profit + leftValue;
         return (
           <div key={typeId} className="flex flex-wrap items-center gap-x-10 gap-y-3 px-3 py-2">
+            <h3 className="w-full text-xs text-text">
+              {t('loyaltyStore.spendPlan.spending', { amount: formatCount(held), item: name })}
+            </h3>
             <div className="tabular-nums">
               <div className="text-3xl font-semibold text-isk-pos">
                 <IskAmount value={total} decimals={1} />
+                <span className="ml-2 text-xs font-normal text-text-dim">
+                  {t('loyaltyStore.spendPlan.totalIsk')}
+                </span>
               </div>
               {sale.units > 0 && (
                 <p className={noteClassName}>
@@ -369,18 +375,14 @@ function CurrencyPlanBody({
                     >
                       {formatCount(line.redemptions)} × {row.itemName}
                     </button>
-                    <span className="tabular-nums text-text-dim">
-                      {formatCount(line.lpSpent)} {name}
-                    </span>
+                    <span className="tabular-nums text-text-dim">{formatCount(line.lpSpent)}</span>
                   </li>
                 );
               })}
               {left > 0 && (
                 <li className="flex justify-between gap-4 py-0.5">
                   <span className="text-text">{t('loyaltyStore.spendPlan.sellRest')}</span>
-                  <span className="tabular-nums text-text-dim">
-                    {formatCount(left)} {name}
-                  </span>
+                  <span className="tabular-nums text-text-dim">{formatCount(left)}</span>
                 </li>
               )}
             </ol>
