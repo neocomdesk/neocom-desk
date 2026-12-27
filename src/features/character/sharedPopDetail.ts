@@ -200,7 +200,7 @@ function surveyLinks(
   entry: SharedPopEntry,
   fullyMined: boolean,
   t: Translate
-): Pick<RowDetailModel, 'link'> {
+): Pick<RowDetailModel, 'link' | 'copyLinkPath'> {
   const { pop } = entry;
   const start = { label: t('calendar.sharedPop.startSurvey'), to: sharedPopStartLink(entry) };
   if (pop.surveyId) {
@@ -208,6 +208,7 @@ function surveyLinks(
     return fullyMined
       ? { link: open }
       : {
+          copyLinkPath: start.to,
           link: {
             ...open,
             more: {
@@ -218,5 +219,5 @@ function surveyLinks(
           },
         };
   }
-  return fullyMined ? {} : { link: start };
+  return fullyMined ? {} : { link: start, copyLinkPath: start.to };
 }

@@ -36,6 +36,15 @@ const MAX_PLACE = 120;
 const MAX_PAYEE = 100;
 const MAX_NOTES = 1000;
 
+const POP_ID = /^[1-9][0-9]{0,15}_.{1,100}$/;
+
+function popOf(value: unknown): string | null | { error: string } {
+  if (value === undefined || value === null || value === '') return null;
+  return typeof value === 'string' && POP_ID.test(value)
+    ? value
+    : { error: 'pop must be a pop id' };
+}
+
 const ALPHABET = '23456789abcdefghjkmnpqrstuvwxyz';
 const ID_LENGTH = 6;
 const UNBIASED_LIMIT = 256 - (256 % ALPHABET.length);
@@ -95,6 +104,7 @@ export function canonicalSearch(input: unknown): CanonicalResult {
     ['payeeId', wholeId(body.payeeId, 'payeeId')],
     ['rate', rateOf(body.rate)],
     ['notes', text(body.notes, MAX_NOTES, 'notes')],
+    ['pop', popOf(body.pop)],
   ];
   const query = new URLSearchParams();
   for (const [name, value] of parts) {

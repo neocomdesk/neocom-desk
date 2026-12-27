@@ -456,6 +456,7 @@ describe('Shared Pop start link and detail', () => {
       structureId: 1_000_000_000_001,
     });
     expect(detail.link?.to).toBe(sharedPopStartLink(entry()));
+    expect(detail.copyLinkPath).toBe(sharedPopStartLink(entry()));
     expect(JSON.stringify(detail)).not.toMatch(/isk/i);
   });
 

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -14,6 +15,10 @@ import {
 import { Well } from '@/components/ui/Well';
 import { Pill } from '@/components/ui/Pill';
 import { buttonClassName } from '@/components/ui/buttonClassName';
+import { appUrl } from '@/features/share/shareStore';
+import { makeShortLink } from '@/features/survey/shortStartLink';
+import { writeToClipboardLater } from '@/lib/clipboard';
+import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { SetDestinationButton } from '@/features/market/SetDestinationButton';
 import { JumpsLink } from '@/features/route/JumpsLink';
 import type { RowDetailModel } from './data/types';
@@ -106,6 +111,26 @@ function List({ list }: { list: NonNullable<RowDetailModel['list']> }) {
   );
 }
 
+function CopyShortLinkButton({ path }: { path: string }) {
+  const { t } = useTranslation();
+  const { copied, flash } = useCopyFeedback<'copied' | 'failed'>(2000);
+  return (
+    <Button
+      className="mr-2"
+      onClick={() =>
+        void writeToClipboardLater(makeShortLink(path).catch(() => appUrl(path))).then(
+          () => flash('copied'),
+          () => flash('failed')
+        )
+      }
+    >
+      {copied === null
+        ? t('survey.start.copyLink')
+        : t(copied === 'copied' ? 'survey.start.copied' : 'survey.start.copyFailed')}
+    </Button>
+  );
+}
+
 export function RowDetailModal({
   detail,
   onClose,
@@ -126,6 +151,9 @@ export function RowDetailModal({
             {detail.place && <Place place={detail.place} />}
             {detail.link && (
               <div className="ml-auto flex">
+                {detail.copyLinkPath !== undefined && (
+                  <CopyShortLinkButton key={detail.copyLinkPath} path={detail.copyLinkPath} />
+                )}
                 <Link
                   to={detail.link.to}
                   className={buttonClassName({

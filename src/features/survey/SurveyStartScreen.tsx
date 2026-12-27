@@ -30,6 +30,7 @@ import {
   popOfStartLink,
   START_LINK_PATH,
   startLinkPath,
+  withPop,
   toInfoFields,
   type StartLinkFields,
 } from './startLink';
@@ -183,11 +184,13 @@ export function SurveyStartScreen() {
         : { ...fields, payee: { ...fields.payee, id: verifiedPayeeId } },
     [fields, verifiedPayeeId]
   );
-  const link = useMemo(() => appUrl(startLinkPath(linkFields)), [linkFields]);
+  const linkPath =
+    popId === null ? startLinkPath(linkFields) : withPop(startLinkPath(linkFields), popId);
+  const link = appUrl(linkPath);
   const placeId = fields.place?.id ?? null;
   const payeeId = fields.payee?.id ?? null;
 
-  const anyDetail = startLinkPath(linkFields) !== START_LINK_PATH;
+  const anyDetail = linkPath !== START_LINK_PATH;
   const placeStatus = (
     <StatusLine
       status={names.place}
@@ -212,10 +215,7 @@ export function SurveyStartScreen() {
     );
 
   return (
-    <ShareShell
-      title={t('survey.start.title')}
-      footer={<StartLinkHelp path={startLinkPath(linkFields)} />}
-    >
+    <ShareShell title={t('survey.start.title')} footer={<StartLinkHelp path={linkPath} />}>
       <p className="text-sm text-text-dim">{t('survey.start.hint')}</p>
 
       <Panel title={t('survey.start.detailsTitle')}>
