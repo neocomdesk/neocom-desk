@@ -18,7 +18,9 @@ function ranked(groups: readonly (readonly (number | null | undefined)[])[]): To
       if (id !== null && id !== undefined) counts.set(id, (counts.get(id) ?? 0) + 1);
     }
   }
-  return [...counts].map(([id, kills]) => ({ id, kills })).sort((a, b) => b.kills - a.kills);
+  return [...counts]
+    .map(([id, kills]) => ({ id, kills }))
+    .sort((a, b) => b.kills - a.kills || a.id - b.id);
 }
 
 export function countTopKills(

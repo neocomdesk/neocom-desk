@@ -10297,6 +10297,7 @@
       "range": {
         "1y": "1y",
         "90d": "90d",
+        "30d": "30d",
         "7d": "7d",
         "today": "Today"
       },
@@ -19268,8 +19269,7 @@
         "window": {
           "1h": "1h",
           "24h": "24h",
-          "7d": "7d",
-          "30d": "30d"
+          "7d": "7d"
         },
         "none": "No kills in this time.",
         "ships": "Attacker ships",

@@ -1,24 +1,23 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IncompleteNotice, SegmentedControl, TypeIcon } from '@/components/ui';
+import { IncompleteNotice, SegmentedControl, Spinner, TypeIcon } from '@/components/ui';
 import { Eyebrow } from '@/components/ui/Eyebrow';
-import type { TopCount } from '@/engine/route/topKills';
-import { useAsyncLoad } from '@/lib/useAsyncLoad';
+import { countTopKills, type TopCount } from '@/engine/route/topKills';
+import { DAY_MS, HOUR_MS } from '@/lib/age';
+import { useAsyncLoad, useKeptLoad } from '@/lib/useAsyncLoad';
 import type { SystemTopLists } from '@/lib/zkillboardSystemStats';
 import { loadItemKind } from '@/sde/itemKind';
 import { loadTypes } from '@/sde/loadSde';
 import { ItemInfoLink } from '../EntityLink';
 import { OrgLink, OrgLogo } from '../OrgIdentity';
 import { InfoSection } from './InfoSection';
-import type { SystemKillsLoad } from './useSystemKills';
-import {
-  TOP_ROWS,
-  TOP_WINDOWS,
-  useTopKills,
-  type TopKillLists,
-  type TopWindow,
-} from './useTopKills';
+import type { SystemKills, SystemKillsLoad } from './useSystemKills';
+import { nameTopKills, TOP_ROWS } from './nameTopKills';
 import { ZkillGate } from './ZkillGate';
+
+const TOP_WINDOWS = ['1h', '24h', '7d'] as const;
+type TopWindow = (typeof TOP_WINDOWS)[number];
+const WINDOW_MS = { '1h': HOUR_MS, '24h': DAY_MS };
 
 async function namedShips(entries: readonly TopCount[]) {
   const [types, kinds] = await Promise.all([
@@ -70,7 +69,7 @@ function Columns({
   ships: counted,
   corporations,
   locations,
-}: Pick<TopKillLists, 'ships' | 'corporations' | 'locations'>) {
+}: Omit<SystemTopLists, 'ships'> & { ships: readonly TopCount[] }) {
   const { t } = useTranslation();
   const load = useCallback(() => namedShips(counted), [counted]);
   const ships = useAsyncLoad(load).data;
@@ -108,18 +107,27 @@ function Columns({
   );
 }
 
-export function TopListsSection({
-  systemId,
-  week,
-  day,
-}: {
-  systemId: number;
-  week: SystemTopLists;
-  day: SystemKillsLoad;
-}) {
+function DayColumns({ day, windowMs }: { day: SystemKills; windowMs: number }) {
   const { t } = useTranslation();
-  const [window, setWindow] = useState<TopWindow>('7d');
-  const load = useTopKills(systemId, window, week, day);
+  const { kills, readAt, capped } = day;
+  const load = useCallback(
+    () => nameTopKills(countTopKills(kills, readAt, windowMs)),
+    [kills, readAt, windowMs]
+  );
+  const top = useKeptLoad(useAsyncLoad(load));
+  if (!top.data) return <Spinner size="sm" showLabel label={t('placeInfo.system.loadingKills')} />;
+  const cut = capped && kills.every((kill) => readAt - kill.time < windowMs);
+  return (
+    <>
+      {cut && <IncompleteNotice className="mb-2" />}
+      <Columns {...top.data} />
+    </>
+  );
+}
+
+export function TopListsSection({ week, day }: { week: SystemTopLists; day: SystemKillsLoad }) {
+  const { t } = useTranslation();
+  const [timeWindow, setTimeWindow] = useState<TopWindow>('7d');
   return (
     <InfoSection
       title={t('placeInfo.system.top.title')}
@@ -132,19 +140,18 @@ export function TopListsSection({
             value,
             label: t(`placeInfo.system.top.window.${value}`),
           }))}
-          value={window}
-          onChange={setWindow}
+          value={timeWindow}
+          onChange={setTimeWindow}
         />
       }
     >
-      <ZkillGate load={load}>
-        {({ capped, ...lists }) => (
-          <>
-            {capped && <IncompleteNotice className="mb-2" />}
-            <Columns {...lists} />
-          </>
-        )}
-      </ZkillGate>
+      {timeWindow === '7d' ? (
+        <Columns {...week} />
+      ) : (
+        <ZkillGate load={day}>
+          {(value) => <DayColumns key={timeWindow} day={value} windowMs={WINDOW_MS[timeWindow]} />}
+        </ZkillGate>
+      )}
     </InfoSection>
   );
 }

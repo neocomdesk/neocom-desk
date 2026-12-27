@@ -93,14 +93,17 @@ vi.mock('@/features/route/routeSafetyData', () => ({
 }));
 vi.mock('@/features/travel/routeKillsData', () => ({
   RECENT_KILLS_TTL_MS: 300000,
+  resolveKillLocations: vi.fn(
+    async () => new Map([[50000001, { kind: 'station', name: 'Jita Gate' }]])
+  ),
   loadSystemRecentKills: vi.fn(async () => ({
     ok: true,
     kills: [
       {
         killmailId: 11,
         time: Date.now() - 600000,
-        locationId: null,
-        attackers: [],
+        locationId: 50000001,
+        attackers: [{ characterId: 1, shipTypeId: 603 }],
         victim: { characterId: null, corporationId: null, allianceId: null, shipTypeId: 603 },
         value: 4200000,
       },
@@ -539,8 +542,9 @@ describe('PlaceInfoDialog', () => {
     expect(picker.getByRole('button', { name: '7d' })).toHaveAttribute('aria-pressed', 'true');
     expect(await screen.findByRole('heading', { name: 'Kill locations' })).toBeInTheDocument();
     await userEvent.click(picker.getByRole('button', { name: '1h' }));
-    expect(await screen.findByText('No kills in this time.')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Kill locations' })).toBeNull();
+    expect(await screen.findByText('Jita Gate')).toBeInTheDocument();
+    expect(screen.queryByText('Stargate (Gate 1)')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Attacker corps' })).toBeNull();
   });
 
   it('says so when nobody was killed here in the window', async () => {

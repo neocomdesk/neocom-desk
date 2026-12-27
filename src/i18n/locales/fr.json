@@ -10825,6 +10825,7 @@
       "range": {
         "1y": "1 an",
         "90d": "90 j",
+        "30d": "30 j",
         "7d": "7 j",
         "today": "Aujourd’hui"
       },
@@ -20162,8 +20163,7 @@
         "window": {
           "1h": "1 h",
           "24h": "24 h",
-          "7d": "7 j",
-          "30d": "30 j"
+          "7d": "7 j"
         },
         "none": "Aucune destruction sur cette période.",
         "ships": "Vaisseaux attaquants",

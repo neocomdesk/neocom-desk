@@ -10296,6 +10296,7 @@
       "range": {
         "1y": "1 J.",
         "90d": "90 T.",
+        "30d": "30 T.",
         "7d": "7 T.",
         "today": "Heute"
       },
@@ -19267,8 +19268,7 @@
         "window": {
           "1h": "1 Std.",
           "24h": "24 Std.",
-          "7d": "7 T.",
-          "30d": "30 T."
+          "7d": "7 T."
         },
         "none": "Keine Abschüsse in diesem Zeitraum.",
         "ships": "Schiffe der Angreifer",
