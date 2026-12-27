@@ -1257,4 +1257,28 @@ describe('LoyaltyStore paid in a store currency', () => {
       'Paid in Cryonic Component · 3 offers'
     );
   });
+
+  it.each([
+    [500, true],
+    [0, false],
+  ])('with %i currency held, says what the offer pays with your own: %s', async (owned, shown) => {
+    useDesktopViewport();
+    const held = { ...cryo, unitPrice: 1_000, owned };
+    useLoyaltyStoreOffers.mockReturnValue({
+      ...useLoyaltyStoreOffers(),
+      rows: [
+        {
+          ...currencyRow(1, 'Good Shield', 41_200),
+          profit: { ...PROFIT, profit: 20_000, iskPerLp: null },
+          requiredItems: [held],
+          currency: { item: held, worth: 41_200 },
+        },
+      ],
+    });
+    renderStore('?offer=1&affordableOnly=0');
+
+    const own = screen.queryByText('Profit using your Cryonic Component');
+    expect(own?.nextElementSibling?.textContent ?? null).toBe(shown ? '4,120,000' : null);
+    expect(screen.getByText('Profit if you buy the Cryonic Component')).toBeInTheDocument();
+  });
 });

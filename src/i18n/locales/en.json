@@ -14363,7 +14363,11 @@
     "vsSelling": "{{percent}} vs selling it at {{value}}",
     "vsLpValue": "{{percent}} vs your LP value of {{value}}",
     "vsMarketRate": "{{percent}} vs this store’s market rate of {{value}}",
-    "profitIfBought": "Profit if you buy the {{item}}"
+    "profitIfBought": "Profit if you buy the {{item}}",
+    "profitUsingYours": "Profit using your {{item}}",
+    "colProfitIfBought": "Profit if bought",
+    "profitIfBoughtAffix": " profit if bought",
+    "yourCurrencyBack": "Your own {{item}}, not bought"
   },
   "orders": {
     "emptyTitle": "No open orders loaded yet",

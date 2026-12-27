@@ -13588,7 +13588,11 @@
     "vsSelling": "{{value}}에 팔 때 대비 {{percent}}",
     "vsLpValue": "내 LP 가치 {{value}} 대비 {{percent}}",
     "vsMarketRate": "이 상점 시장 시세 {{value}} 대비 {{percent}}",
-    "profitIfBought": "{{item}}을(를) 구매할 때의 수익"
+    "profitIfBought": "{{item}}을(를) 구매할 때의 수익",
+    "profitUsingYours": "보유한 {{item}} 사용 시 수익",
+    "colProfitIfBought": "구매 시 수익",
+    "profitIfBoughtAffix": " 구매 시 수익",
+    "yourCurrencyBack": "보유한 {{item}} (구매 불필요)"
   },
   "orders": {
     "emptyTitle": "열린 주문을 아직 불러오지 않았어요",

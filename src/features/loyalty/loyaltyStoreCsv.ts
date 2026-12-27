@@ -30,7 +30,10 @@ export function loyaltyOfferCsvColumns(
     { header: t('loyaltyStore.csvLpCost'), value: (row) => row.offer.lp_cost },
     { header: t('loyaltyStore.csvIskCost'), value: (row) => row.offer.isk_cost },
     { header: t('loyaltyStore.colSellsPerDay'), value: (row) => row.sellsPerDay },
-    { header: t('loyaltyStore.colProfit'), value: (row) => row.profit.profit },
+    {
+      header: t(currency.length > 0 ? 'loyaltyStore.colProfitIfBought' : 'loyaltyStore.colProfit'),
+      value: (row) => row.profit.profit,
+    },
     { header: t('loyaltyStore.colIskPerLp'), value: (row) => row.profit.iskPerLp },
     {
       header: t('loyaltyStore.colIskPerConcordLp'),

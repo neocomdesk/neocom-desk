@@ -511,6 +511,7 @@ Summary
 | Agent filters | landing `FilterBar` | Agent level, division and security; one agent must match all |
 | Offers list | left panel, `DataTable` | Ranked ISK/LP desc, each compared with your LP Value or the store's market rate; virtualized; select row -> detail |
 | Event stores | same page | Offers charging an item instead of LP are grouped by that **Store currency**, ranked by Worth (ISK per item spent) against what selling one pays; no LP balance or ISK/LP column (`20261227-144758`) |
+| Currency offer profit | offer detail and list | When you hold enough of the currency, the detail leads with profit using yours; the buy-it-first figure and the list's Profit if bought column charge it at market price |
 | Use my materials / assets | filter bar toggle | Store-wide: nets owned build materials and required items out of every offer |
 | Spend my LP / components | list panel chip | Pressed while its panel is open; press again to close |
 | Offer detail | right panel (desktop) / bottom-sheet `Modal` (phone) | Profit breakdown, View in Market, Plan in Industry, materials table |

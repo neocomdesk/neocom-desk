@@ -14362,7 +14362,11 @@
     "vsSelling": "{{percent}} ggü. Verkauf zu {{value}}",
     "vsLpValue": "{{percent}} ggü. deinem LP-Wert von {{value}}",
     "vsMarketRate": "{{percent}} ggü. dem Marktkurs dieses Shops von {{value}}",
-    "profitIfBought": "Gewinn, wenn du {{item}} kaufst"
+    "profitIfBought": "Gewinn, wenn du {{item}} kaufst",
+    "profitUsingYours": "Gewinn mit deinen {{item}}",
+    "colProfitIfBought": "Gewinn bei Kauf",
+    "profitIfBoughtAffix": " Gewinn bei Kauf",
+    "yourCurrencyBack": "Deine {{item}}, nicht gekauft"
   },
   "orders": {
     "emptyTitle": "Noch keine offenen Aufträge geladen",

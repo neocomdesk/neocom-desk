@@ -13588,7 +13588,11 @@
     "vsSelling": "{{value}}で売る場合比 {{percent}}",
     "vsLpValue": "設定LP価値 {{value}} 比 {{percent}}",
     "vsMarketRate": "このストアの市場レート {{value}} 比 {{percent}}",
-    "profitIfBought": "{{item}}を購入する場合の利益"
+    "profitIfBought": "{{item}}を購入する場合の利益",
+    "profitUsingYours": "所持{{item}}を使う場合の利益",
+    "colProfitIfBought": "購入時の利益",
+    "profitIfBoughtAffix": " 購入時の利益",
+    "yourCurrencyBack": "所持{{item}}（購入不要）"
   },
   "orders": {
     "emptyTitle": "進行中の注文はまだ読み込まれていません",
