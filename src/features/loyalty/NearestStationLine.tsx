@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { InfoTooltip } from '@/components/ui';
 import { PlaceLink } from '@/features/entities';
 import { JumpsLink } from '@/features/route/JumpsLink';
 import { formatList } from '@/lib/listFormat';
@@ -32,8 +33,11 @@ export function NearestStationLine({ corporationId }: { corporationId: number })
         </JumpsLink>
       )}
       {hosts.length > 0 && (
-        <span className="block">
-          {t('loyaltyStore.nearestStation.hostedAt', { hosts: formatList(hosts) })}
+        <span className="ml-1.5 inline-flex align-middle">
+          <InfoTooltip
+            label={t('loyaltyStore.nearestStation.hostsLabel')}
+            content={t('loyaltyStore.nearestStation.hostedAt', { hosts: formatList(hosts) })}
+          />
         </span>
       )}
     </p>

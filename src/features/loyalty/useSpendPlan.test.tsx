@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { DEFAULT_TRADE_HUB } from '@/market/hubs';
 import type { LoyaltyOfferRow } from './offerRows';
+import type { CurrencyPlanView, LpPlanView } from './useSpendPlan';
 
 const loadLiveBooks = vi.fn();
 vi.mock('@/features/market/liveBooks', () => ({
@@ -33,6 +34,7 @@ function offerRow(id: number, iskPerLp: number | null, over: Partial<LoyaltyOffe
     build: null,
     requiredItems: [],
     revenueCheck: null,
+    currency: null,
     profit: { iskPerLp },
     ...over,
   } as unknown as LoyaltyOfferRow;
@@ -105,7 +107,7 @@ describe('useSpendPlan', () => {
   const args = {
     corporationId: 1000125,
     rows: [offerRow(1, 900)],
-    instantIskPerLp: new Map([[1, 900]]),
+    instantRate: new Map([[1, 900]]),
     catalog: null,
     hub: DEFAULT_TRADE_HUB,
     skills: {},
@@ -113,6 +115,7 @@ describe('useSpendPlan', () => {
     playerLp: 1_000,
     ownedStock: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
     activeCharacterId: 90000001,
+    useOwn: false,
   };
 
   it('reads no book until the plan is asked for', async () => {
@@ -148,7 +151,7 @@ describe('useSpendPlan', () => {
     act(() => result.current.run());
     await waitFor(() => expect(result.current.plan.status).toBe('ready'));
     expect(loadLiveBooks).toHaveBeenCalledTimes(1);
-    const view = result.current.plan.data!;
+    const view = result.current.plan.data as LpPlanView;
     expect(view.walletBalance).toBe(5_000_000);
     expect(view.result.rows).toEqual([expect.objectContaining({ offerId: 1, redemptions: 3 })]);
 
@@ -172,5 +175,94 @@ describe('useSpendPlan', () => {
     expect(result.current.open).toBe(true);
     rerender({ ...args, activeCharacterId: 90000002, hub: { ...args.hub, id: 'amarr' as const } });
     expect(result.current.open).toBe(false);
+  });
+});
+
+describe('useSpendPlan in a store paid in its own currency', () => {
+  const CURRENCY = 98839;
+  const paid = offerRow(1, null, {
+    offer: {
+      offer_id: 1,
+      type_id: 601,
+      lp_cost: 0,
+      isk_cost: 0,
+      quantity: 1,
+      required_items: [{ type_id: CURRENCY, quantity: 100 }],
+    },
+    requiredItems: [{ typeId: CURRENCY, name: 'Cryonic', quantity: 100, unitPrice: 1_000 }],
+    currency: {
+      item: { typeId: CURRENCY, name: 'Cryonic', quantity: 100, unitPrice: 1_000 },
+      worth: 5_000,
+    },
+  } as Partial<LoyaltyOfferRow>);
+
+  const order = (typeId: number, price: number, volume: number) => ({
+    order_id: typeId,
+    is_buy_order: true,
+    location_id: DEFAULT_TRADE_HUB.stationId,
+    system_id: DEFAULT_TRADE_HUB.systemId,
+    price,
+    volume_remain: volume,
+    range: 'station',
+  });
+
+  it('spends what the active character holds and leaves the rest to sell', async () => {
+    loadLiveBooks.mockImplementation(
+      (requests: { typeId: number }[], onSettled: (r: unknown, b: unknown) => void) => {
+        for (const request of requests)
+          onSettled(request, {
+            fetchedAt: 0,
+            orders: [
+              request.typeId === CURRENCY
+                ? order(CURRENCY, 1_000, 10_000)
+                : order(request.typeId, 500_000, 10),
+            ],
+          });
+        return Promise.resolve();
+      }
+    );
+    const args = {
+      corporationId: 1000513,
+      rows: [paid],
+      instantRate: new Map([[1, 5_000]]),
+      catalog: null,
+      hub: DEFAULT_TRADE_HUB,
+      skills: {},
+      standing: undefined,
+      playerLp: 0,
+      ownedStock: {
+        sources: [
+          {
+            characterId: 90000001,
+            assets: [
+              {
+                item_id: 1,
+                type_id: CURRENCY,
+                quantity: 250,
+                location_id: 60003760,
+                location_flag: 'Hangar',
+                location_type: 'station' as const,
+                is_singleton: false,
+              },
+            ],
+          },
+        ],
+        characterNames: new Map(),
+        incompleteCharacters: [],
+      },
+      activeCharacterId: 90000001,
+      useOwn: false,
+    };
+    const { result } = renderHook(() => useSpendPlan(args));
+
+    act(() => result.current.run());
+    await waitFor(() => expect(result.current.plan.status).toBe('ready'));
+
+    const [currency] = (result.current.plan.data as CurrencyPlanView).currencies;
+    expect(currency).toMatchObject({ typeId: CURRENCY, held: 250 });
+    expect(currency!.result.rows).toEqual([
+      expect.objectContaining({ offerId: 1, redemptions: 2, lpSpent: 200 }),
+    ]);
+    expect(currency!.result.lpLeft).toBe(50);
   });
 });

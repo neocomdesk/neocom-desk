@@ -16,6 +16,7 @@ import {
   DataAgeBadge,
   DataTable,
   EmptyState,
+  FilterChip,
   InfoTooltip,
   Modal,
   Panel,
@@ -48,6 +49,10 @@ import { useLpBasis } from '@/features/loyalty/lpBasis';
 import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
 import { useLoyaltyStoreOffers } from '@/features/loyalty/useLoyaltyStoreOffers';
 import { useConcordRate } from '@/features/loyalty/useConcordRate';
+import { loadLpRates } from '@/features/loyalty/lpRates';
+import { iskPerConcordLp } from '@/engine/loyalty/concordExchange';
+import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { formatIsk } from '@/lib/isk';
 import {
   CURRENCY_COLUMN_ID,
   useLoyaltyOfferColumns,
@@ -63,7 +68,11 @@ import { LoyaltyStoreLanding } from '@/features/loyalty/LoyaltyStoreLanding';
 import { NearestStationLine } from '@/features/loyalty/NearestStationLine';
 import { LpStoreActions } from '@/features/loyalty/LpStoreChrome';
 import { SpendLpButton, SpendPlanPanel } from '@/features/loyalty/SpendPlan';
-import { hasSpendCandidates, useSpendPlan } from '@/features/loyalty/useSpendPlan';
+import {
+  hasSpendCandidates,
+  heldByActiveCharacter,
+  useSpendPlan,
+} from '@/features/loyalty/useSpendPlan';
 import { useWithLp } from '@/features/loyalty/useWithLp';
 import { LpBalanceChip } from '@/features/loyalty/LpBalanceChip';
 import type { LpSearchCrumbState } from '@/features/loyalty/lpStorePath';
@@ -129,7 +138,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     offersError,
     reloadOffers,
     rows,
-    instantIskPerLp,
+    instantRate,
     catalog,
     catalogUnavailable,
     playerLp,
@@ -139,8 +148,8 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     hub,
     ready,
     pricesUnreachable,
-    useOwnMaterialsFor,
-    toggleUseOwnMaterials,
+    useOwn,
+    toggleUseOwn,
     skills,
     standing,
     ownedStockSnapshot,
@@ -178,10 +187,12 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     });
   }, [rows, rowsSearch, affordableOnly, blueprintsOnly, selectedOfferId, arrivedOfferId]);
 
+  const lpOffers = !currencyStore || rows.some((row) => row.offer.lp_cost > 0);
+
   const spendPlan = useSpendPlan({
     corporationId,
     rows: filteredRows,
-    instantIskPerLp,
+    instantRate,
     catalog,
     hub,
     skills,
@@ -189,7 +200,22 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     playerLp,
     ownedStock: ownedStockSnapshot,
     activeCharacterId,
+    useOwn,
   });
+  const currencyHeld = lpOffers
+    ? null
+    : {
+        held: heldByActiveCharacter(rows, ownedStockSnapshot.sources, activeCharacterId).reduce(
+          (sum, holding) => sum + holding.held,
+          0
+        ),
+      };
+  const loadRate = useCallback(
+    async () => (await loadLpRates([corporationId], hub))(corporationId),
+    [corporationId, hub]
+  );
+  const lpRate = useKeyedLoad(lpOffers ? `${corporationId}:${hub.id}` : null, loadRate);
+  const lpBaseline = lpRate.status === 'ready' ? lpRate.data : null;
 
   const heldCurrencyChips = useMemo(() => heldCurrencies(rows), [rows]);
 
@@ -238,17 +264,22 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     [catalog]
   );
 
-  const lpOffers = !currencyStore || rows.some((row) => row.offer.lp_cost > 0);
   const currencyGroups = useMemo<DataTableGroupBy<LoyaltyOfferRow> | undefined>(
     () =>
       currencyStore
         ? {
             key: (row) => (row.currency ? String(row.currency.item.typeId) : null),
-            renderHeader: (group) =>
-              t('loyaltyStore.paidInGroup', {
+            renderHeader: (group) => {
+              const item = group[0]?.currency?.item;
+              const title = t('loyaltyStore.paidInGroup', {
                 count: group.length,
-                item: group[0]?.currency?.item.name ?? '',
-              }),
+                item: item?.name ?? '',
+              });
+              return item?.unitPrice == null
+                ? title
+                : `${title} · ${t('loyaltyStore.sellsFor', { value: formatIsk(item.unitPrice) })}`;
+            },
+            groupCompare: (a, b) => b.length - a.length,
             defaultExpanded: () => true,
             allWidths: true,
             minSize: 1,
@@ -278,6 +309,14 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     sortColumnId: offersSortProps.sort?.columnId,
     currencyStore,
     lpOffers,
+    lpBaseline:
+      lpBaseline?.rate == null
+        ? null
+        : lpBasis === 'concord'
+          ? concord
+            ? iskPerConcordLp(lpBaseline.rate, concord.rate)
+            : null
+          : lpBaseline.rate,
   });
   const offersCsvColumns = useMemo(
     () => loyaltyOfferCsvColumns(t, { concordRate: concord?.rate ?? null, currencyStore }),
@@ -294,6 +333,37 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     const search = arrivedState?.from === 'lp-search' ? arrivedState.search : undefined;
     navigate(`/wallet/lp-store${search?.startsWith('?') ? search : ''}`, { replace: true });
   }
+
+  const filterBar = (
+    <LoyaltyOfferFilterBar
+      value={{ hubId, priceBasis, lpBasis, affordableOnly, blueprintsOnly }}
+      onChange={(next) => {
+        if (next.hubId !== hubId) void pickHubFor('lpStore', next.hubId);
+        if (next.priceBasis !== priceBasis) void setPriceBasis(next.priceBasis);
+        if (next.lpBasis !== lpBasis) void setLpBasis(next.lpBasis);
+        setFilterParams({
+          ...(next.affordableOnly !== affordableOnly && {
+            affordableOnly: affordableParam(next.affordableOnly),
+          }),
+          blueprintsOnly: next.blueprintsOnly,
+        });
+      }}
+      search={search}
+      onSearchChange={(value) => setFilterParams({ search: value })}
+      affordableCount={affordableCount}
+      columnVisibility={offersColumnVisibility}
+      columnsById={optionalOfferColumns}
+      rows={filteredRows}
+      toggle={
+        <FilterChip
+          size="md"
+          label={t(lpOffers ? 'loyaltyStore.useMyAssets' : 'loyaltyStore.useMyMaterials')}
+          selected={useOwn}
+          onToggle={toggleUseOwn}
+        />
+      }
+    />
+  );
 
   const list = (
     <Panel
@@ -327,13 +397,15 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
         filteredRows.length > 0 && (
           <span className="flex items-center gap-2">
             <SpendLpButton
+              open={spendPlan.open}
+              currency={currencyHeld}
               playerLp={playerLp}
               lpAccess={
                 activeCharacterId === null ? 'signedOut' : lacksLoyaltyScope ? 'noScope' : null
               }
-              rankable={hasSpendCandidates(filteredRows, instantIskPerLp)}
+              rankable={hasSpendCandidates(filteredRows, instantRate)}
               loading={spendPlan.plan.status === 'loading'}
-              onClick={spendPlan.run}
+              onClick={spendPlan.open ? spendPlan.close : spendPlan.run}
             />
             <TableActionsMenu name={t('loyaltyStore.title')} tableExport={offersExport} />
           </span>
@@ -342,10 +414,11 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
       padded={false}
       className={
         isDesktop
-          ? `w-[28rem] ${showWithLp ? 'xl:w-[42rem]' : ''} shrink-0 overflow-x-auto`
+          ? `w-[36rem] ${showWithLp ? 'xl:w-[42rem]' : ''} shrink-0 overflow-x-auto`
           : undefined
       }
     >
+      {isDesktop && <div className="border-b border-line p-2">{filterBar}</div>}
       {offersError ? (
         <EmptyState
           title={t('loyaltyStore.errorTitle')}
@@ -458,8 +531,8 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
       concord={concord}
       concordPending={concordPending}
       playerLp={playerLp}
-      useOwnMaterials={useOwnMaterialsFor.has(selectedRow.offer.offer_id)}
-      onToggleUseOwnMaterials={() => toggleUseOwnMaterials(selectedRow.offer.offer_id)}
+      useOwn={useOwn}
+      lpBaseline={lpBaseline}
       onPlanInIndustry={planInIndustry}
     />
   ) : (
@@ -478,12 +551,14 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
           <div className="flex shrink-0 items-center gap-2">
             {offersFetchedAt && <DataAgeBadge date={offersFetchedAt} />}
             <StatChips>
-              <LpBalanceChip
-                playerLp={playerLp}
-                typed={lpTyped}
-                hasOwnBalance={hasOwnLp}
-                onCommit={setTypedLp}
-              />
+              {lpOffers && (
+                <LpBalanceChip
+                  playerLp={playerLp}
+                  typed={lpTyped}
+                  hasOwnBalance={hasOwnLp}
+                  onCommit={setTypedLp}
+                />
+              )}
               {!isPhone && heldChips}
             </StatChips>
             <LpStoreActions />
@@ -493,34 +568,18 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
         <div className="flex flex-col gap-3">
           {isPhone && heldChips.length > 0 && <StatChips dense>{heldChips}</StatChips>}
           <NearestStationLine corporationId={corporationId} />
-          <div className="max-sm:sticky max-sm:-top-3 max-sm:z-10 max-sm:-mx-3 max-sm:bg-panel max-sm:px-3 max-sm:py-1.5">
-            <LoyaltyOfferFilterBar
-              value={{ hubId, priceBasis, lpBasis, affordableOnly, blueprintsOnly }}
-              onChange={(next) => {
-                if (next.hubId !== hubId) void pickHubFor('lpStore', next.hubId);
-                if (next.priceBasis !== priceBasis) void setPriceBasis(next.priceBasis);
-                if (next.lpBasis !== lpBasis) void setLpBasis(next.lpBasis);
-                setFilterParams({
-                  ...(next.affordableOnly !== affordableOnly && {
-                    affordableOnly: affordableParam(next.affordableOnly),
-                  }),
-                  blueprintsOnly: next.blueprintsOnly,
-                });
-              }}
-              search={search}
-              onSearchChange={(value) => setFilterParams({ search: value })}
-              affordableCount={affordableCount}
-              columnVisibility={offersColumnVisibility}
-              columnsById={optionalOfferColumns}
-              rows={filteredRows}
-            />
-          </div>
+          {!isDesktop && (
+            <div className="max-sm:sticky max-sm:-top-3 max-sm:z-10 max-sm:-mx-3 max-sm:bg-panel max-sm:px-3 max-sm:py-1.5">
+              {filterBar}
+            </div>
+          )}
 
           {offersFromCache && <CachedNotice withBadge fetchedAt={offersFetchedAt} />}
 
           {spendPlan.open && (
             <SpendPlanPanel
               plan={spendPlan.plan}
+              currency={!lpOffers}
               playerLp={playerLp}
               onSelectOffer={selectRow}
               onClose={spendPlan.close}

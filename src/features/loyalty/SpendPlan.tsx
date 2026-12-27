@@ -1,18 +1,18 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Button,
   DataTable,
   EmptyState,
+  FilterChip,
   IconButton,
   IskAmount,
   LoadFailedState,
   Panel,
-  Tooltip,
   type DataTableColumn,
   Spinner,
   StatChip,
   StatChips,
+  textActionClassName,
 } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import {
@@ -26,7 +26,7 @@ import { formatIskCompact } from '@/lib/isk';
 import type { AsyncLoad } from '@/lib/useAsyncLoad';
 import type { LoyaltyOfferRow } from './offerRows';
 import { formatIskPerLp } from './offerRowDisplay';
-import type { SpendPlanView } from './useSpendPlan';
+import type { CurrencyPlanView, LpPlanView, SpendPlanView } from './useSpendPlan';
 import { stockLocationLabel } from '@/features/industry/ownedStockDetection';
 import type { Translate } from '@/lib/translate';
 
@@ -37,16 +37,20 @@ export function SpendLpButton({
   lpAccess = null,
   rankable,
   loading,
+  open,
+  currency = null,
   onClick,
 }: {
   playerLp: number | null;
   lpAccess?: 'signedOut' | 'noScope' | null;
   rankable: boolean;
   loading: boolean;
+  open: boolean;
+  currency?: { held: number } | null;
   onClick: () => void;
 }) {
   const { t } = useTranslation();
-  const reason =
+  const lpReason =
     playerLp === null
       ? lpAccess === 'signedOut'
         ? t('loyaltyStore.spendPlan.lpSignedOut')
@@ -55,24 +59,32 @@ export function SpendLpButton({
           : t('loyaltyStore.spendPlan.lpUnknown')
       : playerLp <= 0
         ? t('loyaltyStore.spendPlan.lpNone')
-        : !rankable
-          ? t('loyaltyStore.spendPlan.noRankedOffers')
-          : null;
-  if (reason !== null) {
-    return (
-      <Tooltip content={reason}>
-        <Button size="sm" aria-disabled="true">
-          {t('loyaltyStore.spendPlan.action')}
-        </Button>
-      </Tooltip>
-    );
-  }
+        : null;
+  const holdingReason = currency?.held === 0 ? t('loyaltyStore.spendPlan.currencyNone') : null;
+  const reason =
+    (currency ? holdingReason : lpReason) ??
+    (rankable ? null : t('loyaltyStore.spendPlan.noRankedOffers'));
+  const label = currency
+    ? t('loyaltyStore.spendPlan.actionCurrency')
+    : playerLp !== null && reason === null
+      ? t('loyaltyStore.spendPlan.actionWithLp', { lp: formatCount(playerLp) })
+      : t('loyaltyStore.spendPlan.action');
   return (
-    <Tooltip content={t('loyaltyStore.spendPlan.actionHint')}>
-      <Button size="sm" loading={loading} onClick={onClick}>
-        {t('loyaltyStore.spendPlan.actionWithLp', { lp: formatCount(playerLp!) })}
-      </Button>
-    </Tooltip>
+    <FilterChip
+      label={label}
+      selected={open}
+      expanded={open}
+      disabled={!open && (reason !== null || loading)}
+      tooltip={
+        reason ??
+        t(
+          currency
+            ? 'loyaltyStore.spendPlan.actionCurrencyHint'
+            : 'loyaltyStore.spendPlan.actionHint'
+        )
+      }
+      onToggle={onClick}
+    />
   );
 }
 
@@ -93,7 +105,7 @@ function turnInsToBuy(r: PlanRow): string[] {
     });
 }
 
-function ownedNote(r: PlanRow, view: SpendPlanView, t: Translate): string | null {
+function ownedNote(r: PlanRow, view: LpPlanView, t: Translate): string | null {
   const owned = r.turnIns.reduce((sum, line) => sum + line.owned, 0);
   if (owned <= 0) return null;
   const unitsByLabel = new Map<string, number>();
@@ -115,7 +127,7 @@ function ownedNote(r: PlanRow, view: SpendPlanView, t: Translate): string | null
       });
 }
 
-function StopLine({ stop, view }: { stop: SpendStop; view: SpendPlanView }) {
+function StopLine({ stop, view }: { stop: SpendStop; view: LpPlanView }) {
   const { t } = useTranslation();
   const name = stop.offerId === null ? null : (view.rowsById.get(stop.offerId)?.itemName ?? null);
   const rate = stop.iskPerLp === null ? '' : formatIskPerLp(stop.iskPerLp);
@@ -158,7 +170,7 @@ function PlanBody({
   playerLp,
   onSelectOffer,
 }: {
-  view: SpendPlanView;
+  view: LpPlanView;
   playerLp: number | null;
   onSelectOffer: (row: LoyaltyOfferRow) => void;
 }) {
@@ -308,12 +320,87 @@ function PlanBody({
   );
 }
 
+function CurrencyPlanBody({
+  view,
+  onSelectOffer,
+}: {
+  view: CurrencyPlanView;
+  onSelectOffer: (row: LoyaltyOfferRow) => void;
+}) {
+  const { t } = useTranslation();
+  if (view.currencies.length === 0)
+    return <EmptyState title={t('loyaltyStore.spendPlan.currencyNone')} />;
+  return (
+    <div className="flex flex-col divide-y divide-line">
+      {view.currencies.map(({ typeId, name, held, unitValue, result }) => {
+        const left = result.lpLeft;
+        const total =
+          unitValue === null ? result.totals.profit : result.totals.profit + left * unitValue;
+        return (
+          <div key={typeId} className="flex flex-wrap items-center gap-x-10 gap-y-3 px-3 py-2">
+            <div className="tabular-nums">
+              <div className="text-3xl font-semibold text-isk-pos">
+                <IskAmount value={total} decimals={1} />
+              </div>
+              {unitValue !== null && (
+                <p className={noteClassName}>
+                  {t('loyaltyStore.spendPlan.currencyVsSell', {
+                    value: formatIskCompact(held * unitValue),
+                    amount: formatCount(held),
+                    item: name,
+                  })}
+                </p>
+              )}
+              {result.totals.purchases > 0 && (
+                <p className={noteClassName}>
+                  {t('loyaltyStore.spendPlan.upFront', {
+                    value: formatIskCompact(result.totals.purchases),
+                  })}
+                </p>
+              )}
+            </div>
+            <ol className="w-full max-w-md text-xs">
+              {result.rows.map((line) => {
+                const row = view.rowsById.get(line.offerId)!;
+                return (
+                  <li key={line.offerId} className="flex justify-between gap-4 py-0.5">
+                    <button
+                      type="button"
+                      className={textActionClassName()}
+                      onClick={() => onSelectOffer(row)}
+                    >
+                      {formatCount(line.redemptions)} × {row.itemName}
+                    </button>
+                    <span className="tabular-nums text-text-dim">
+                      {formatCount(line.lpSpent)} {name}
+                    </span>
+                  </li>
+                );
+              })}
+              {left > 0 && (
+                <li className="flex justify-between gap-4 py-0.5">
+                  <span className="text-text">{t('loyaltyStore.spendPlan.sellRest')}</span>
+                  <span className="tabular-nums text-text-dim">
+                    {formatCount(left)} {name}
+                  </span>
+                </li>
+              )}
+            </ol>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function SpendPlanPanel({
   plan,
   playerLp,
   onSelectOffer,
   onClose,
+  currency = false,
 }: {
+  currency?: boolean;
   plan: AsyncLoad<SpendPlanView>;
   playerLp: number | null;
   onSelectOffer: (row: LoyaltyOfferRow) => void;
@@ -322,8 +409,8 @@ export function SpendPlanPanel({
   const { t } = useTranslation();
   return (
     <Panel
-      title={t('loyaltyStore.spendPlan.title')}
-      meta={t('loyaltyStore.spendPlan.meta')}
+      title={t(currency ? 'loyaltyStore.spendPlan.actionCurrency' : 'loyaltyStore.spendPlan.title')}
+      meta={currency ? undefined : t('loyaltyStore.spendPlan.meta')}
       wrapMeta
       padded={false}
       actions={
@@ -336,7 +423,11 @@ export function SpendPlanPanel({
       }
     >
       {plan.status === 'ready' ? (
-        <PlanBody view={plan.data} playerLp={playerLp} onSelectOffer={onSelectOffer} />
+        'currencies' in plan.data ? (
+          <CurrencyPlanBody view={plan.data} onSelectOffer={onSelectOffer} />
+        ) : (
+          <PlanBody view={plan.data} playerLp={playerLp} onSelectOffer={onSelectOffer} />
+        )
       ) : plan.status === 'failed' ? (
         <LoadFailedState onRetry={plan.retry} />
       ) : (

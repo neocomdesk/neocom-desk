@@ -312,7 +312,7 @@ Wallet, then **Journal**, shows every payment with filters. **Balance** shows yo
 
 ### What should I spend my LP on?
 
-Wallet, then **LP Store**. Offers are ranked by ISK per LP after costs and fees.
+Wallet, then **LP Store**. Offers are ranked by ISK per LP after costs and fees, and **Spend my LP** plans your whole balance. Event stores that charge components instead of LP are ranked by what each component is worth, with **Spend my components**. **Use my assets** counts what you already own.
 
 - Page: `/wallet/lp-store`
 - Login: not needed

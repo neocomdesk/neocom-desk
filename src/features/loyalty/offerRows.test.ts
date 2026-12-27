@@ -316,13 +316,13 @@ describe('computeLoyaltyOfferRows', () => {
     const useOwned = computeLoyaltyOfferRows({
       ...base,
       materialSourcing: { [TRITANIUM_ID]: { ownedQuantity: 1_000_000 } },
-      useOwnMaterialsFor: new Set([astero.offer_id]),
+      useOwn: true,
     })[0];
 
     expect(useOwned.profit.profit!).toBeGreaterThan(buyAll.profit.profit!);
   });
 
-  it('applies materialSourcing only to offers named in useOwnMaterialsFor', () => {
+  it('applies materialSourcing only when owned stock is turned on', () => {
     const withoutFlag = computeLoyaltyOfferRows({
       offers: [astero],
       catalog: makeCatalog(),
@@ -332,7 +332,7 @@ describe('computeLoyaltyOfferRows', () => {
       skills: {},
       liquidationBasis: 'order',
       materialSourcing: { [TRITANIUM_ID]: { ownedQuantity: 1_000_000 } },
-      useOwnMaterialsFor: new Set(),
+      useOwn: false,
       playerLp: 1_000_000,
     })[0];
     const buyAll = computeLoyaltyOfferRows({
@@ -348,6 +348,27 @@ describe('computeLoyaltyOfferRows', () => {
     })[0];
 
     expect(withoutFlag.profit.profit).toBe(buyAll.profit.profit);
+  });
+
+  it('counts owned required items only when owned stock is turned on', () => {
+    const inputs = {
+      offers: [{ ...probes, required_items: [{ type_id: TRITANIUM_ID, quantity: 100 }] }],
+      catalog: makeCatalog(),
+      hubPrices: { [TRITANIUM_ID]: 5, [PROBE_ID]: 1_000_000 },
+      adjustedPrices: {},
+      systemCostIndex: 0,
+      skills: {},
+      liquidationBasis: 'order' as const,
+      materialSourcing: undefined,
+      ownedItems: new Map([[TRITANIUM_ID, 60]]),
+      playerLp: 1_000_000,
+    };
+    const [bought] = computeLoyaltyOfferRows(inputs);
+    const [own] = computeLoyaltyOfferRows({ ...inputs, useOwn: true });
+
+    expect(bought.requiredItemsCost).toBe(500);
+    expect(own.requiredItemsCost).toBe(200);
+    expect(own.profit.profit! - bought.profit.profit!).toBe(300);
   });
 
   it('marks the row unpriceable when a material has no hub price', () => {

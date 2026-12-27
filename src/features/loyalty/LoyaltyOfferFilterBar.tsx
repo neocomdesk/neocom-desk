@@ -43,7 +43,9 @@ export function LoyaltyOfferFilterBar({
   columnVisibility,
   columnsById,
   rows,
+  toggle,
 }: {
+  toggle?: ReactNode;
   value: LoyaltyOfferFilterValue;
   onChange: (next: LoyaltyOfferFilterValue) => void;
   search: string;
@@ -71,21 +73,24 @@ export function LoyaltyOfferFilterBar({
           placeholder={t('loyaltyStore.searchPlaceholder')}
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="min-w-40 flex-1"
+          className="min-w-24 flex-1"
         />
       }
       actions={
-        <ColumnPickerMenu
-          available={LOYALTY_STORE_OFFERS_COLUMN_IDS}
-          visible={columnVisibility.visible}
-          columnsById={columnsById}
-          rows={rows}
-          onToggle={columnVisibility.toggle}
-          buttonLabel={t('common.columnsButton')}
-          menuTitle={t('common.columnsMenuTitle')}
-          onReset={columnVisibility.reset}
-          resetLabel={t('common.resetColumns')}
-        />
+        <>
+          {toggle}
+          <ColumnPickerMenu
+            available={LOYALTY_STORE_OFFERS_COLUMN_IDS}
+            visible={columnVisibility.visible}
+            columnsById={columnsById}
+            rows={rows}
+            onToggle={columnVisibility.toggle}
+            buttonLabel={t('common.columnsButton')}
+            menuTitle={t('common.columnsMenuTitle')}
+            onReset={columnVisibility.reset}
+            resetLabel={t('common.resetColumns')}
+          />
+        </>
       }
     >
       {(draft, setDraft) => (

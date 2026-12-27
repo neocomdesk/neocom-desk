@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -37,11 +37,12 @@ describe('NearestStationLine', () => {
     expect(useNearestStation).toHaveBeenCalledWith(7);
   });
 
-  it('says where an event store tab lives', () => {
+  it('says where an event store tab lives, behind the info button', async () => {
     useNearestStation.mockReturnValue({ loading: false, station: STATION, jumpsStatus: 'ready' });
     useStoreHostNames.mockReturnValueOnce(['DED', 'Amarr Navy']);
     renderLine();
-    expect(screen.getByTestId('nearest-station')).toHaveTextContent(
+    fireEvent.pointerMove(screen.getByRole('button', { name: 'Where this store is' }));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
       'This store is a tab in the LP Store at DED and Amarr Navy stations.'
     );
   });

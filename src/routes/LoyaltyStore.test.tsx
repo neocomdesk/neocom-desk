@@ -61,7 +61,7 @@ function useDesktopViewport(): void {
 
 beforeEach(() => {
   useLoyaltyStoreOffers.mockReturnValue({
-    instantIskPerLp: new Map(),
+    instantRate: new Map(),
     corpName: 'Federal Navy Academy',
     offersFetchedAt: null,
     offersFromCache: false,
@@ -73,8 +73,9 @@ beforeEach(() => {
     hub: TRADE_HUBS[0]!,
     ready: true,
     pricesUnreachable: false,
-    useOwnMaterialsFor: new Set<number>(),
-    toggleUseOwnMaterials: () => {},
+    useOwn: false,
+    ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+    toggleUseOwn: () => {},
   });
   useMarketHub.setState({ value: 'jita' });
   usePriceBasis.setState({ value: 'sell' });
@@ -231,7 +232,7 @@ describe('LoyaltyStore basis readout', () => {
 describe('LoyaltyStore with an unreachable price source (offline)', () => {
   function mockOffers(pricesUnreachable: boolean) {
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -243,8 +244,9 @@ describe('LoyaltyStore with an unreachable price source (offline)', () => {
       hub: TRADE_HUBS[0]!,
       ready: true,
       pricesUnreachable,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
   }
 
@@ -328,7 +330,7 @@ describe('LoyaltyStore filters', () => {
   it('offers Reset filters when the filters hide every offer, and restores the list', async () => {
     useDesktopViewport();
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -339,8 +341,9 @@ describe('LoyaltyStore filters', () => {
       playerLp: 12_000,
       hub: TRADE_HUBS[0]!,
       ready: true,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
     const user = userEvent.setup();
     renderStore();
@@ -355,7 +358,7 @@ describe('LoyaltyStore filters', () => {
   it('shows an error with Try again, not an empty store, when the offers load failed', async () => {
     const reloadOffers = vi.fn();
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: null,
       offersFetchedAt: null,
       offersFromCache: false,
@@ -366,8 +369,9 @@ describe('LoyaltyStore filters', () => {
       playerLp: 0,
       hub: TRADE_HUBS[0]!,
       ready: true,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
     const user = userEvent.setup();
     renderStore();
@@ -392,7 +396,7 @@ describe('LoyaltyStore Affordable default (issue #6004)', () => {
 
   function mockLp(playerLp: number | null) {
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -403,8 +407,9 @@ describe('LoyaltyStore Affordable default (issue #6004)', () => {
       playerLp,
       hub: TRADE_HUBS[0]!,
       ready: true,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
   }
 
@@ -473,7 +478,7 @@ describe('LoyaltyStore selected offer (issue #1490)', () => {
   it('keeps the item name plain (row selects) and shows the row menu trigger (#2654)', () => {
     useDesktopViewport();
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -484,8 +489,9 @@ describe('LoyaltyStore selected offer (issue #1490)', () => {
       playerLp: 12_000,
       hub: TRADE_HUBS[0]!,
       ready: true,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
     renderStore();
     expect(screen.queryByRole('link', { name: ITEM_ROW.itemName })).not.toBeInTheDocument();
@@ -495,7 +501,7 @@ describe('LoyaltyStore selected offer (issue #1490)', () => {
   it('marks the selected row aria-current and announces the change, on desktop', async () => {
     useDesktopViewport();
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -506,8 +512,9 @@ describe('LoyaltyStore selected offer (issue #1490)', () => {
       playerLp: 12_000,
       hub: TRADE_HUBS[0]!,
       ready: true,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
     const user = userEvent.setup();
     renderStore();
@@ -526,7 +533,7 @@ describe('LoyaltyStore linked offer', () => {
   it('opens with the offer named in ?offer= already selected', () => {
     useDesktopViewport();
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -537,8 +544,9 @@ describe('LoyaltyStore linked offer', () => {
       playerLp: 12_000,
       hub: TRADE_HUBS[0]!,
       ready: true,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
     renderStore(`?offer=${ITEM_ROW.offer.offer_id}`);
 
@@ -550,7 +558,7 @@ describe('LoyaltyStore linked offer', () => {
 
   function mockRows(rows: LoyaltyOfferRow[]) {
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -561,8 +569,9 @@ describe('LoyaltyStore linked offer', () => {
       playerLp: 12_000,
       hub: TRADE_HUBS[0]!,
       ready: true,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
   }
 
@@ -609,7 +618,7 @@ describe('LoyaltyStore linked offer', () => {
 describe('LoyaltyStore item context menu (issue #716)', () => {
   beforeEach(() => {
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -623,8 +632,9 @@ describe('LoyaltyStore item context menu (issue #716)', () => {
       playerLp: 12_000,
       hub: TRADE_HUBS[0]!,
       ready: true,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
   });
 
@@ -668,7 +678,7 @@ describe('LoyaltyStore item context menu (issue #716)', () => {
 describe('LoyaltyStore blueprint badge (issue #882)', () => {
   it('renders the BP badge at the shared 0.6875rem chip rung', () => {
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -679,8 +689,9 @@ describe('LoyaltyStore blueprint badge (issue #882)', () => {
       playerLp: 12_000,
       hub: TRADE_HUBS[0]!,
       ready: true,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
     renderStore();
 
@@ -739,7 +750,7 @@ describe('LoyaltyStore required items breakdown (issue #1068)', () => {
 
   function mockRows(rows: LoyaltyOfferRow[]) {
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -750,8 +761,9 @@ describe('LoyaltyStore required items breakdown (issue #1068)', () => {
       playerLp: 12_000,
       hub: TRADE_HUBS[0]!,
       ready: true,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
   }
 
@@ -769,7 +781,7 @@ describe('LoyaltyStore required items breakdown (issue #1068)', () => {
     expect(
       screen.getByRole('link', { name: 'Shadow Serpentis Gold Tag' }).closest('dt')
     ).toHaveTextContent('1 Shadow Serpentis Gold Tag');
-    expect(screen.getByText('5,800,000')).toBeInTheDocument();
+    expect(screen.getByText('-5,800,000')).toBeInTheDocument();
   });
 
   it('says when a sale counts at recent trades, not the listing far above them', async () => {
@@ -903,7 +915,7 @@ describe('LoyaltyStore offer detail market links (issue #2205)', () => {
 
   function mockRows(rows: LoyaltyOfferRow[]) {
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -914,8 +926,9 @@ describe('LoyaltyStore offer detail market links (issue #2205)', () => {
       playerLp: 12_000,
       hub: TRADE_HUBS[0]!,
       ready: true,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
   }
 
@@ -1166,7 +1179,7 @@ describe('LoyaltyStore switching stores through the search', () => {
   it('keeps the offer count off the header and on the list panel, following the search', async () => {
     useDesktopViewport();
     useLoyaltyStoreOffers.mockReturnValue({
-      instantIskPerLp: new Map(),
+      instantRate: new Map(),
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -1177,8 +1190,9 @@ describe('LoyaltyStore switching stores through the search', () => {
       playerLp: 12_000,
       hub: TRADE_HUBS[0]!,
       ready: true,
-      useOwnMaterialsFor: new Set<number>(),
-      toggleUseOwnMaterials: () => {},
+      useOwn: false,
+      ownedStockSnapshot: { sources: [], characterNames: new Map(), incompleteCharacters: [] },
+      toggleUseOwn: () => {},
     });
     const user = userEvent.setup();
     renderStore('?affordableOnly=0');
@@ -1229,7 +1243,7 @@ describe('LoyaltyStore paid in a store currency', () => {
     renderStore();
 
     const table = within(screen.getByRole('dialog')).getByRole('table');
-    expect(within(table).getByRole('columnheader', { name: /Worth \/ item/ })).toBeInTheDocument();
+    expect(within(table).getByRole('columnheader', { name: /Worth/ })).toBeInTheDocument();
     expect(
       within(table).queryByRole('columnheader', { name: /ISK \/ LP/ })
     ).not.toBeInTheDocument();

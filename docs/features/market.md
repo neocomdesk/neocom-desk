@@ -509,7 +509,10 @@ Summary
 | Landing state | `/wallet/lp-store` | Two views under one search box and one `FilterBar` (`features/loyalty/LoyaltyStoreLanding.tsx`, logic `lpLanding.ts`, data `useLpStoreLanding.ts`; decisions `20261030-200155-lp-store-landing-*`). **Stores**: every LP Store ranked by market LP Value, with Your LP (≈ ISK), Best offer (re-picked under the offer filters), Offers, ISK/CONCORD LP (off by default), Nearest station. **Offers**: every offer of every store ranked by ISK/LP, with Store (nearest station; sorting by it puts the closest seller first), Turn-ins, Sells/day, Profit. Filters (all in the URL): hub and price basis (the app-wide settings), Faction, Distance, Sells at least (default 1 a day, badged), Category (root Market Group), Stores I hold LP with, I can afford, No turn-ins, Hide Faction Warfare. A summary row values the Character's LP. Offers from the R2 snapshot `lp-store-offers/snapshot.json` (daily `public-data-lp-store.yml`; `lpStoreSnapshot.ts`), every offer priced in one market fetch; LP Values via `loadMarketLpValues` fed the snapshot's offers. Nothing is priced while a store modal covers the landing |
 | With your LP | offers column, `features/loyalty/withLp.ts` | Profit of every redemption the LP covers, priced through live order books, for the 25 best affordable offers by ISK/LP; days to sell, buyer-shortfall and materials-short notes. Your LP is editable per character and store (`typedLp.ts`), visitors included |
 | Agent filters | landing `FilterBar` | Agent level, division and security; one agent must match all |
-| Offers list | left panel, `DataTable` | Ranked ISK/LP desc; virtualized; select row -> detail |
+| Offers list | left panel, `DataTable` | Ranked ISK/LP desc, each compared with your LP Value or the store's market rate; virtualized; select row -> detail |
+| Event stores | same page | Offers charging an item instead of LP are grouped by that **Store currency**, ranked by Worth (ISK per item spent) against what selling one pays; no LP balance or ISK/LP column (`20261227-144758`) |
+| Use my materials / assets | filter bar toggle | Store-wide: nets owned build materials and required items out of every offer |
+| Spend my LP / components | list panel chip | Pressed while its panel is open; press again to close |
 | Offer detail | right panel (desktop) / bottom-sheet `Modal` (phone) | Profit breakdown, View in Market, Plan in Industry, materials table |
 | Filters | `FilterBar` | Hub, price basis, affordable-only (default on), blueprints-only, search; all but hub/basis in URL |
 | Column picker | filter bar action | Optional cols `profit`, `iskPerLp`; device-local |
@@ -551,9 +554,9 @@ Summary
 ### Offer detail (`OfferDetail`)
 
 - Header: product name (+ blueprint name subline). Buttons: View in Market (hub-aware link), Plan in Industry (blueprints with a product; navigates to Industry plans with `product=` and a Blueprint Acquisition price seed from `lpBlueprintPickPrice`; unpriced redemption opens unseeded).
-- Big ISK/LP and Net profit; breakdown lines: sell/buy price at hub, store cost (LP + ISK), required items (each priced, or "not priced" warning), materials + job fee (blueprints), net profit.
+- Headline: ISK per LP (or worth per currency item) with its comparison, then the ledger; breakdown lines: sell/buy price at hub, store cost (LP + ISK), required items (each priced, or "not priced" warning), materials + job fee (blueprints), net profit.
 - Notes: "need N more LP" when unaffordable; warnings when profit null (separate copy for unpriced required item vs unpriced product/material).
-- Blueprint offers: "Use my own materials" chip per offer (state local, not persisted; uses detected owned stock), materials `DataTable` (name link, needed, owned, buy cost) + CSV menu.
+- Blueprint offers: materials `DataTable` (name link, needed, owned, buy cost) + CSV menu.
 - Desktop: list + detail `Panel` side by side, `aria-live` announcement on selection; detail shows `selectPrompt` until a row is picked. Phone: row tap opens `Modal placement="sheet"`.
 
 ### Engine
@@ -572,7 +575,7 @@ Summary
 - Offers table passes `rowMoreActions` (`LoyaltyStore.tsx:689`) although decision `20260927-144329` says not to; verify intent.
 - `documentTitle.ts` still carries dead `/wallet/loyalty` entries beside the new `/market/lp-store` ones.
 - Required-item prices and materials always priced at sell side even on Buy basis (`priceBasis.ts` doc); not surfaced in UI.
-- "Use my own materials" per-offer state is not persisted or in the URL.
+- The "Use my materials / assets" toggle is not persisted or in the URL.
 - No `loading` retry/stale indicator for market snapshot; spinner only.
 - Picker silently swallows corp-list/balance load failures (`.catch(() => {})`).
 - Cross-store search ranks stores by jumps to their nearest station (offers carry no home station); the single-store view still ranks within one store only.

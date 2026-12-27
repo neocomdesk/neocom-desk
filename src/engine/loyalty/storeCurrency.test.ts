@@ -23,6 +23,15 @@ describe('storeCurrencies', () => {
     ).toEqual(new Set([CRYO, TRUE_CRYO]));
   });
 
+  it('finds a priced item that is all two offers costing no LP charge', () => {
+    expect(
+      storeCurrencies([
+        { lpCost: 0, requiredItems: [item(CRYO, 200, 175_500)] },
+        { lpCost: 0, requiredItems: [item(CRYO, 100, 175_500)] },
+      ])
+    ).toEqual(new Set([CRYO]));
+  });
+
   it('leaves out an unpriced item only one offer charges, so an ordinary store stays an LP store', () => {
     expect(
       storeCurrencies([
@@ -64,6 +73,27 @@ describe('currencyWorth', () => {
         currencies
       )
     ).toEqual({ item: cryo, worth: 19_960 });
+  });
+
+  it('never takes the currency off its own worth when it has a price', () => {
+    const cryo = item(CRYO, 100, 175_500);
+    expect(
+      currencyWorth({ ...base, netRevenue: 20_100_000, requiredItems: [cryo] }, currencies)
+    ).toEqual({ item: cryo, worth: 200_000 });
+  });
+
+  it('charges only the units of another item that are not already held', () => {
+    const cryo = item(CRYO, 100, null);
+    expect(
+      currencyWorth(
+        {
+          ...base,
+          netRevenue: 2_100_000,
+          requiredItems: [cryo, { ...item(TRIT, 1000, 4), held: 600 }],
+        },
+        currencies
+      )
+    ).toEqual({ item: cryo, worth: 19_984 });
   });
 
   it('takes the build cost off a blueprint', () => {

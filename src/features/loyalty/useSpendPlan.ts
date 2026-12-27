@@ -5,9 +5,11 @@ import {
   type OwnedStockSource,
 } from '@/engine/industry/ownedStock';
 import type { SkillLevels } from '@/engine/industry/types';
+import { salesTax } from '@/engine/industry/fees';
+import { SKILL_IDS } from '@/engine/industry/types';
 import { lpRate } from '@/engine/loyalty/marketLpValue';
 import { planLpSpend, type SpendCandidate, type SpendPlanResult } from '@/engine/loyalty/spendPlan';
-import type { ReachableBuyOrder } from '@/engine/market/buyReach';
+import { walkSellIntoBuys, type ReachableBuyOrder } from '@/engine/market/buyReach';
 import type { HubOrder } from '@/engine/market/haulingMarket';
 import { liveHubOrders, reachableBuyOrders } from '@/engine/market/liveBook';
 import type { ResolvedStandings } from '@/engine/market/standings';
@@ -29,7 +31,20 @@ import { buildCostOf, outputUnitsOf, resolveLoyaltyRowItem } from './offerRowDis
 
 export const SPEND_PLAN_CANDIDATES = 10;
 
-export interface SpendPlanView {
+export interface CurrencyPlan {
+  typeId: number;
+  name: string;
+  held: number;
+  unitValue: number | null;
+  result: SpendPlanResult;
+}
+
+export interface CurrencyPlanView {
+  currencies: CurrencyPlan[];
+  rowsById: ReadonlyMap<number, LoyaltyOfferRow>;
+}
+
+export interface LpPlanView {
   result: SpendPlanResult;
   rowsById: ReadonlyMap<number, LoyaltyOfferRow>;
   walletBalance: number | null;
@@ -37,6 +52,8 @@ export interface SpendPlanView {
   ownedPlacements: ReadonlyMap<number, readonly OwnedStockPlacement[]>;
   locationNames: ReadonlyMap<number, string>;
 }
+
+export type SpendPlanView = LpPlanView | CurrencyPlanView;
 
 export function activeCharacterTurnIns(
   sources: readonly OwnedStockSource[],
@@ -59,35 +76,47 @@ export function activeCharacterTurnIns(
   return { owned, placements };
 }
 
-function rankable(row: LoyaltyOfferRow, instantIskPerLp: ReadonlyMap<number, number | null>) {
-  return row.offer.lp_cost > 0 && (instantIskPerLp.get(row.offer.offer_id) ?? null) !== null;
+function rankable(row: LoyaltyOfferRow, instantRate: ReadonlyMap<number, number | null>) {
+  return (
+    (row.offer.lp_cost > 0 || row.currency !== null) &&
+    (instantRate.get(row.offer.offer_id) ?? null) !== null
+  );
 }
 
 export function hasSpendCandidates(
   rows: readonly LoyaltyOfferRow[],
-  instantIskPerLp: ReadonlyMap<number, number | null>
+  instantRate: ReadonlyMap<number, number | null>
 ): boolean {
-  return rows.some((row) => rankable(row, instantIskPerLp));
+  return rows.some((row) => rankable(row, instantRate));
 }
 
 export function spendCandidates(
   rows: readonly LoyaltyOfferRow[],
   catalog: BlueprintCatalog | null,
-  instantIskPerLp: ReadonlyMap<number, number | null>
+  instantRate: ReadonlyMap<number, number | null>,
+  currencyTypeId: number | null = null
 ): { candidate: SpendCandidate; row: LoyaltyOfferRow }[] {
-  const rank = (row: LoyaltyOfferRow) => instantIskPerLp.get(row.offer.offer_id) ?? null;
+  const rank = (row: LoyaltyOfferRow) => instantRate.get(row.offer.offer_id) ?? null;
   return rows
-    .filter((row) => rankable(row, instantIskPerLp))
+    .filter(
+      (row) =>
+        rankable(row, instantRate) &&
+        (currencyTypeId === null
+          ? row.offer.lp_cost > 0
+          : row.currency?.item.typeId === currencyTypeId)
+    )
     .sort((a, b) => rank(b)! - rank(a)!)
     .slice(0, SPEND_PLAN_CANDIDATES)
     .map((row) => ({
       row,
       candidate: {
         offerId: row.offer.offer_id,
-        lpCost: row.offer.lp_cost,
+        lpCost: currencyTypeId === null ? row.offer.lp_cost : row.currency!.item.quantity,
         iskCost: row.offer.isk_cost,
         buildCost: buildCostOf(row),
-        requiredItems: row.requiredItems.map(({ typeId, quantity }) => ({ typeId, quantity })),
+        requiredItems: row.requiredItems
+          .filter((item) => item.typeId !== currencyTypeId)
+          .map(({ typeId, quantity }) => ({ typeId, quantity })),
         outputTypeId: resolveLoyaltyRowItem(row).typeId,
         outputUnits: outputUnitsOf(row, catalog),
         outputPriceCeiling: row.revenueCheck?.ceiling ?? null,
@@ -98,7 +127,7 @@ export function spendCandidates(
 interface Args {
   corporationId: number;
   rows: readonly LoyaltyOfferRow[];
-  instantIskPerLp: ReadonlyMap<number, number | null>;
+  instantRate: ReadonlyMap<number, number | null>;
   catalog: BlueprintCatalog | null;
   hub: TradeHub;
   skills: SkillLevels;
@@ -106,6 +135,7 @@ interface Args {
   playerLp: number | null;
   ownedStock: OwnedStockSnapshot;
   activeCharacterId: number | null;
+  useOwn: boolean;
 }
 
 interface Request extends Args {
@@ -113,8 +143,96 @@ interface Request extends Args {
   ownLpValue: number;
 }
 
+export function heldByActiveCharacter(
+  rows: readonly LoyaltyOfferRow[],
+  sources: readonly OwnedStockSource[],
+  activeCharacterId: number | null
+): { typeId: number; name: string; held: number }[] {
+  const currencies = new Map(
+    rows.flatMap((row) =>
+      row.currency ? [[row.currency.item.typeId, row.currency.item.name] as const] : []
+    )
+  );
+  const { owned } = activeCharacterTurnIns(sources, activeCharacterId, new Set(currencies.keys()));
+  return [...currencies].flatMap(([typeId, name]) => {
+    const held = owned.get(typeId) ?? 0;
+    return held > 0 ? [{ typeId, name, held }] : [];
+  });
+}
+
+async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
+  const { hub } = request;
+  const station = { locationId: hub.stationId, systemId: hub.systemId };
+  const holdings = heldByActiveCharacter(
+    request.rows,
+    request.ownedStock.sources,
+    request.activeCharacterId
+  ).map((holding) => ({
+    ...holding,
+    picked: spendCandidates(request.rows, request.catalog, request.instantRate, holding.typeId),
+  }));
+  const candidates = holdings.flatMap((h) => h.picked.map((p) => p.candidate));
+  const requiredIds = new Set(candidates.flatMap((c) => c.requiredItems.map((i) => i.typeId)));
+  const soldIds = new Set([
+    ...candidates.flatMap((c) => (c.outputTypeId === null ? [] : [c.outputTypeId])),
+    ...holdings.map((h) => h.typeId),
+  ]);
+  const books = new Map<number, LiveBook>();
+  const [, jumps, wallet] = await Promise.all([
+    loadLiveBooks(
+      [...new Set([...requiredIds, ...soldIds])].map((typeId) => ({ hub, typeId })),
+      (req, book) => {
+        if (book !== 'failed') books.set(req.typeId, book);
+      }
+    ),
+    loadHubJumps(hub.systemId),
+    request.activeCharacterId === null
+      ? Promise.resolve(null)
+      : loadWalletBalance(request.activeCharacterId).catch(() => null),
+  ]);
+  const sellBooks = new Map<number, readonly HubOrder[]>();
+  const buyBooks = new Map<number, readonly ReachableBuyOrder[]>();
+  for (const [typeId, book] of books) {
+    if (requiredIds.has(typeId)) sellBooks.set(typeId, liveHubOrders(book.orders));
+    if (soldIds.has(typeId)) buyBooks.set(typeId, reachableBuyOrders(book.orders, station, jumps));
+  }
+  const { owned } = activeCharacterTurnIns(
+    request.ownedStock.sources,
+    request.activeCharacterId,
+    requiredIds
+  );
+  const accounting = request.skills[SKILL_IDS.accounting] ?? 0;
+  const currencies = holdings.map(({ typeId, name, held, picked }) => {
+    const bids = buyBooks.get(typeId) ?? [];
+    const sale = walkSellIntoBuys(bids, held);
+    const unitValue =
+      sale.filled === 0
+        ? null
+        : (sale.revenue - salesTax(sale.revenue, accounting, request.standing?.feeDiscountFactor)) /
+          sale.filled;
+    const result = planLpSpend({
+      candidates: picked.map((p) => p.candidate),
+      lpBalance: held,
+      walletBalance: wallet?.data ?? null,
+      lpValue: lpRate(0, unitValue),
+      stationId: hub.stationId,
+      sellBooks,
+      buyBooks,
+      owned,
+      skills: request.skills,
+      standing: request.standing,
+    });
+    return { typeId, name, held, unitValue, result };
+  });
+  return {
+    currencies,
+    rowsById: new Map(holdings.flatMap((h) => h.picked.map((p) => [p.row.offer.offer_id, p.row]))),
+  };
+}
+
 async function loadSpendPlan(request: Request): Promise<SpendPlanView> {
-  const picked = spendCandidates(request.rows, request.catalog, request.instantIskPerLp);
+  if (request.rows.some((row) => row.currency !== null)) return loadCurrencyPlan(request);
+  const picked = spendCandidates(request.rows, request.catalog, request.instantRate);
   const { hub } = request;
   const requiredIds = new Set(
     picked.flatMap((p) => p.candidate.requiredItems.map((i) => i.typeId))
@@ -200,6 +318,7 @@ export function useSpendPlan(args: Args): SpendPlanState {
     (request.activeCharacterId !== args.activeCharacterId ||
       request.hub.id !== args.hub.id ||
       request.playerLp !== args.playerLp ||
+      request.useOwn !== args.useOwn ||
       request.corporationId !== args.corporationId)
   ) {
     setRequest(null);

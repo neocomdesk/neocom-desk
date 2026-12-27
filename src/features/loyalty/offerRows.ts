@@ -35,6 +35,7 @@ export interface RequiredItemLine {
   quantity: number;
   unitPrice: number | null;
   owned?: number | null;
+  held?: number;
 }
 
 export interface LoyaltyOfferRow {
@@ -66,7 +67,7 @@ export interface LoyaltyOfferComputeInputs {
   revenueHubPrices?: HubPrices;
   liquidationBasis: LiquidationBasis;
   standing?: ResolvedStandings;
-  useOwnMaterialsFor?: ReadonlySet<number>;
+  useOwn?: boolean;
   playerLp: number | null;
   sellsPerDayByType?: LpStoreVolume | null;
   tradedPrices?: ReadonlyMap<number, TradedPrices> | null;
@@ -91,8 +92,10 @@ function sellsPerDayOf(
 function sumRequiredItemsCost(requiredItems: readonly RequiredItemLine[]): number | null {
   let total = 0;
   for (const item of requiredItems) {
+    const toBuy = Math.max(0, item.quantity - (item.held ?? 0));
+    if (toBuy === 0) continue;
     if (item.unitPrice === null) return null;
-    total += item.unitPrice * item.quantity;
+    total += item.unitPrice * toBuy;
   }
   return total;
 }
@@ -123,7 +126,6 @@ function computeBlueprintRow(
   const entry = catalog.byBlueprintTypeID.get(offer.type_id);
   if (!entry) throw new Error(`offer ${offer.offer_id}: not a known blueprint`);
 
-  const useOwnMaterials = inputs.useOwnMaterialsFor?.has(offer.offer_id) ?? false;
   const build = buildVsBuy({
     blueprint: toIndustryBlueprint(entry.blueprint),
     runs: offer.quantity,
@@ -136,7 +138,7 @@ function computeBlueprintRow(
     regionalTaxPct: inputs.regionalTaxPct,
     adjustedPrices: inputs.adjustedPrices ?? {},
     hubPrices: inputs.hubPrices,
-    materialSourcing: useOwnMaterials ? inputs.materialSourcing : undefined,
+    materialSourcing: inputs.useOwn ? inputs.materialSourcing : undefined,
     modifiers: characterModifiers({ skills: inputs.skills, implantTypeIds: [] }),
     standing: inputs.standing,
   });
@@ -240,38 +242,48 @@ export function offerPriceTypeIds(
 }
 
 export function computeLoyaltyOfferRows(inputs: LoyaltyOfferComputeInputs): LoyaltyOfferRow[] {
-  const rows = inputs.offers.map((offer) => {
-    const requiredItems = resolveRequiredItems(
+  const offers = inputs.offers.map((offer) => ({
+    offer,
+    requiredItems: resolveRequiredItems(
       offer,
       inputs.hubPrices,
       inputs.catalog,
       inputs.itemNames,
       inputs.ownedItems
-    );
+    ),
+  }));
+  const currencies = storeCurrencies(
+    offers.map(({ offer, requiredItems }) => ({ lpCost: offer.lp_cost, requiredItems }))
+  );
+  const rows = offers.map(({ offer, requiredItems: resolved }) => {
+    const requiredItems = inputs.useOwn
+      ? resolved.map((item) =>
+          currencies.has(item.typeId) ? item : { ...item, held: item.owned ?? 0 }
+        )
+      : resolved;
     const itemsCost = sumRequiredItemsCost(requiredItems);
     return inputs.catalog.byBlueprintTypeID.has(offer.type_id)
       ? computeBlueprintRow(offer, inputs.catalog, inputs, itemsCost, requiredItems)
       : computeItemRow(offer, inputs.catalog, inputs, itemsCost, requiredItems);
   });
-  return rankByIskPerLp(withCurrencyWorth(rows), (r) => r.profit.iskPerLp);
+  return rankByIskPerLp(withCurrencyWorth(rows, currencies), (r) => r.profit.iskPerLp);
 }
 
 export function buildCostOf(row: LoyaltyOfferRow): number {
   return row.build ? row.build.materialCost + row.build.jobFee.total : 0;
 }
 
-function withCurrencyWorth(rows: LoyaltyOfferRow[]): LoyaltyOfferRow[] {
-  const offerOf = (row: LoyaltyOfferRow) => ({
-    lpCost: row.offer.lp_cost,
-    requiredItems: row.requiredItems,
-  });
-  const currencies = storeCurrencies(rows.map(offerOf));
+function withCurrencyWorth(
+  rows: LoyaltyOfferRow[],
+  currencies: ReadonlySet<number>
+): LoyaltyOfferRow[] {
   if (currencies.size === 0) return rows;
   return rows.map((row) => ({
     ...row,
     currency: currencyWorth(
       {
-        ...offerOf(row),
+        lpCost: row.offer.lp_cost,
+        requiredItems: row.requiredItems,
         netRevenue: row.profit.netRevenue,
         iskCost: row.offer.isk_cost,
         buildCost: buildCostOf(row),

@@ -11,7 +11,12 @@ export interface RedemptionsInput {
   redemptions: number;
   iskCost: number;
   lpCost: number;
-  requiredItems: readonly { typeId: number; quantity: number; unitPrice: number | null }[];
+  requiredItems: readonly {
+    typeId: number;
+    quantity: number;
+    unitPrice: number | null;
+    held?: number;
+  }[];
   outputUnits: number | null;
   outputTopUnitPrice: number | null;
   buildCost: number;
@@ -29,6 +34,7 @@ export interface RedemptionsInput {
 export interface RedemptionsLine {
   typeId: number;
   unitsNeeded: number;
+  held: number;
   filled: number;
   unfilled: number;
   lineCost: number | null;
@@ -56,22 +62,27 @@ function priceLine(
   input: RedemptionsInput
 ): RedemptionsLine {
   const unitsNeeded = item.quantity * input.redemptions;
-  const walk = walkSellBook(input.sellBooks.get(item.typeId) ?? [], input.stationId, unitsNeeded);
+  const held = Math.min(item.held ?? 0, unitsNeeded);
+  const toBuy = unitsNeeded - held;
+  const base = { typeId: item.typeId, unitsNeeded, held };
+  const walk =
+    toBuy === 0
+      ? null
+      : walkSellBook(input.sellBooks.get(item.typeId) ?? [], input.stationId, toBuy);
   if (walk === null) {
+    const atTop = item.unitPrice === null ? null : item.unitPrice * toBuy;
     return {
-      typeId: item.typeId,
-      unitsNeeded,
+      ...base,
       filled: unitsNeeded,
       unfilled: 0,
-      lineCost: item.unitPrice === null ? null : item.unitPrice * unitsNeeded,
+      lineCost: toBuy === 0 ? 0 : atTop,
       moved: false,
     };
   }
   return {
-    typeId: item.typeId,
-    unitsNeeded,
-    filled: walk.filled,
-    unfilled: unitsNeeded - walk.filled,
+    ...base,
+    filled: held + walk.filled,
+    unfilled: toBuy - walk.filled,
     lineCost: walk.avg * walk.filled,
     moved: walk.avg > walk.best,
   };
@@ -136,7 +147,10 @@ export function priceRedemptions(input: RedemptionsInput): RedemptionsResult {
     totals: {
       iskCost: input.iskCost * n,
       lpCost: input.lpCost * n,
-      itemsToBuy: requiredLines.map((line) => ({ typeId: line.typeId, units: line.unitsNeeded })),
+      itemsToBuy: requiredLines.map((line) => ({
+        typeId: line.typeId,
+        units: line.unitsNeeded - line.held,
+      })),
     },
   };
 }
