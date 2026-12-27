@@ -21190,6 +21190,8 @@
           "title": "Résumé de la perte",
           "heading": "Ce que ça a coûté, aux prix d'achat immédiat de {{hub}}",
           "headingPercent": "Ce que ça a coûté, à {{percent}} % des prix d'achat immédiat de {{hub}}",
+          "priceDay": "Prix à la fin du {{day}}, heure EVE.",
+          "priceDayPartly": "Prix à la fin du {{day}}, heure EVE. Les objets sans prix enregistré utilisent celui d'aujourd'hui.",
           "loading": "Évaluation de la perte…",
           "pricesFailed": "Impossible de charger les prix du marché, cette perte ne peut donc pas être évaluée pour le moment.",
           "hull": "Coque",

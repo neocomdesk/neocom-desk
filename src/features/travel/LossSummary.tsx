@@ -6,18 +6,19 @@ import { useMutaplasmidLookup } from '@/features/abyssal/mutaplasmidData';
 import { loadWalletJournal } from '@/features/character/wallet';
 import { formatIsk } from '@/lib/isk';
 import { formatList } from '@/lib/listFormat';
+import { formatUtcDay } from '@/lib/timestamp';
 import { useKeyedLoad, type AsyncLoad } from '@/lib/useAsyncLoad';
 import type { KillmailDetail } from '@/lib/zkillboard';
 import { DEFAULT_PRICE_PERCENT } from '@/features/market/pricePercent';
 import { useActiveCharacter } from '@/stores/activeCharacter';
-import type { LossPrices, LossPricing } from './useLossPrices';
+import type { LossPriceRead, LossPricing } from './useLossPrices';
 import { useTypeLabel } from './useTypeLabel';
 
 interface LossSummaryProps {
   detail: KillmailDetail;
   zkbValue: number | null;
   pricing: LossPricing;
-  pricesLoad: AsyncLoad<LossPrices>;
+  pricesLoad: AsyncLoad<LossPriceRead>;
 }
 
 type Insurance =
@@ -30,7 +31,7 @@ export function LossSummary({ detail, zkbValue, pricing, pricesLoad }: LossSumma
   const mutaplasmids = useMutaplasmidLookup();
   const typeLabel = useTypeLabel();
 
-  const prices = pricesLoad.data ?? null;
+  const priced = pricesLoad.data ?? null;
   const pricesFailed = pricesLoad.status === 'failed';
 
   const isOwnLoss =
@@ -62,7 +63,7 @@ export function LossSummary({ detail, zkbValue, pricing, pricesLoad }: LossSumma
       </LiveNote>
     );
   }
-  if (prices === null) {
+  if (priced === null) {
     return (
       <Spinner
         size="sm"
@@ -75,7 +76,7 @@ export function LossSummary({ detail, zkbValue, pricing, pricesLoad }: LossSumma
 
   const loss = computeNetLoss({
     victim: detail.victim,
-    prices,
+    prices: priced.prices,
     insurance: payout.state === 'done' ? payout.value : null,
     zkbValue,
     isAbyssalType: mutaplasmids?.isAbyssalType,
@@ -98,6 +99,16 @@ export function LossSummary({ detail, zkbValue, pricing, pricesLoad }: LossSumma
           { hub: hub.systemName, percent }
         )}
       </h4>
+      {priced.day !== null && (
+        <p className="text-text-dim">
+          {t(
+            priced.usesToday
+              ? 'travel.pilot.recent.lossSummary.priceDayPartly'
+              : 'travel.pilot.recent.lossSummary.priceDay',
+            { day: formatUtcDay(priced.day) }
+          )}
+        </p>
+      )}
       <dl className="max-w-sm space-y-0.5">
         {row(t('travel.pilot.recent.lossSummary.hull'), formatIsk(loss.hull))}
         {row(t('travel.pilot.recent.lossSummary.fitted'), formatIsk(loss.fitted))}

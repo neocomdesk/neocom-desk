@@ -1,3 +1,4 @@
+import { shiftUtcDate } from '../localDay';
 import { median } from '../math';
 import { filterPriceHistoryRange, type PriceHistoryRange } from './priceHistory';
 import type { ComparedHistoryDay } from './priceHistoryCompare';
@@ -103,4 +104,20 @@ export function summarizeOpenPrices(points: readonly OpenPricePoint[]): OpenPric
     buyMedian: medianOfPresent(points.map((p) => p.buy)),
     sellMedian: medianOfPresent(points.map((p) => p.sell)),
   };
+}
+
+const DAY_END_LOOKBACK_DAYS = 30;
+
+export function sellAtDayEnd(
+  series: OpenPriceSeries,
+  day: string
+): { date: string; price: number } | null {
+  const oldest = shiftUtcDate(day, -DAY_END_LOOKBACK_DAYS);
+  let best: { date: string; price: number } | null = null;
+  series.dates.forEach((date, i) => {
+    const price = priceOrNull(series.sell[i]);
+    if (price === null || date > day || date < oldest) return;
+    if (best === null || date > best.date) best = { date, price };
+  });
+  return best;
 }

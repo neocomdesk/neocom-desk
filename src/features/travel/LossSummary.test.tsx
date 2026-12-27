@@ -8,8 +8,10 @@ import type { KillmailDetail } from '@/lib/zkillboard';
 import { getTradeHub } from '@/market/hubs';
 
 const prices = vi.hoisted(() => vi.fn());
+const stored = vi.hoisted(() => vi.fn());
 
 vi.mock('@/market/prices', () => ({ getHubPrices: prices }));
+vi.mock('@/features/market/marketOpenPrices', () => ({ loadStoredOpenPrices: stored }));
 vi.mock('@/features/abyssal/mutaplasmidData', () => ({ useMutaplasmidLookup: () => null }));
 vi.mock('@/sde/loadSde', () => ({
   loadTypes: () => Promise.resolve({ 3: { name: 'Rifter Plate' }, 4: { name: 'Hail S' } }),
@@ -35,7 +37,15 @@ function LossSummary({
   return <Summary {...{ detail, zkbValue, pricing, pricesLoad }} />;
 }
 
+const JITA = 60003760;
+
+function storedSell(date: string, sell: number) {
+  return { stations: new Map([[JITA, { dates: [date], buy: [null], sell: [sell] }]]) };
+}
+
 beforeEach(() => {
+  stored.mockReset();
+  stored.mockResolvedValue(null);
   prices.mockReset();
   prices.mockResolvedValue(new Map([[587, { sellMin: 1_000_000 }]]));
 });
@@ -79,5 +89,38 @@ describe('LossSummary', () => {
     expect(await screen.findByText('What it cost, at 50% of Amarr buy-now prices')).toBeTruthy();
     expect(prices.mock.calls[0][0].id).toBe('amarr');
     expect(screen.getAllByText('500,000').length).toBeGreaterThan(0);
+  });
+
+  it("prices the loss at the end of the day it happened, not at today's offers", async () => {
+    stored.mockResolvedValue(storedSell('2026-10-01', 700_000));
+    render(<LossSummary detail={detail} zkbValue={null} />);
+    expect((await screen.findAllByText('700,000')).length).toBeGreaterThan(0);
+    expect(screen.getByText(/^Prices from the end of .*2026.*, EVE time\.$/)).toBeTruthy();
+    expect(prices).not.toHaveBeenCalled();
+  });
+
+  it("uses today's price only for items with no stored one, and says so", async () => {
+    const items = [{ item_type_id: 3, flag: 5, quantity_dropped: 2 }];
+    stored.mockImplementation(async (typeId: number) =>
+      typeId === 587 ? storedSell('2026-10-01', 700_000) : null
+    );
+    prices.mockResolvedValue(new Map([[3, { sellMin: 10_000 }]]));
+    render(
+      <LossSummary
+        detail={{ ...detail, victim: { ship_type_id: 587, items } } as unknown as KillmailDetail}
+        zkbValue={null}
+      />
+    );
+    expect(await screen.findByText('720,000')).toBeTruthy();
+    expect(prices.mock.calls[0][1]).toEqual([3]);
+    expect(screen.getByText(/Items without a saved price use today's\./)).toBeTruthy();
+  });
+
+  it("scales the day's price by the Price Percent", async () => {
+    stored.mockResolvedValue(storedSell('2026-10-01', 700_000));
+    render(
+      <LossSummary detail={detail} zkbValue={null} pricing={{ ...JITA_PRICING, percent: 50 }} />
+    );
+    expect((await screen.findAllByText('350,000')).length).toBeGreaterThan(0);
   });
 });

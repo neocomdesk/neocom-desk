@@ -19220,6 +19220,8 @@
           "title": "ロスの概要",
           "heading": "{{hub}}の即時購入価格での損害額",
           "headingPercent": "{{hub}}の即時購入価格の{{percent}}%での損害額",
+          "priceDay": "{{day}}（EVE時間）終了時点の価格です。",
+          "priceDayPartly": "{{day}}（EVE時間）終了時点の価格です。保存された価格がないアイテムは今日の価格を使っています。",
           "loading": "ロスを価格換算中…",
           "pricesFailed": "市場価格を読み込めなかったため、現在このロスを価格換算できません。",
           "hull": "船体",

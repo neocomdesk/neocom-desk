@@ -21190,6 +21190,8 @@
           "title": "Resumen de la pérdida",
           "heading": "Lo que costó, a precios de compra inmediata de {{hub}}",
           "headingPercent": "Lo que costó, al {{percent}}% de los precios de compra inmediata de {{hub}}",
+          "priceDay": "Precios al final del {{day}}, hora de EVE.",
+          "priceDayPartly": "Precios al final del {{day}}, hora de EVE. Los objetos sin precio guardado usan el de hoy.",
           "loading": "Valorando la pérdida…",
           "pricesFailed": "No se pudieron cargar los precios de mercado, así que esta pérdida no se puede valorar ahora mismo.",
           "hull": "Casco",

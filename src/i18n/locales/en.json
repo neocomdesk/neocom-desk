@@ -20234,6 +20234,8 @@
           "title": "Loss summary",
           "heading": "What it cost, at {{hub}} buy-now prices",
           "headingPercent": "What it cost, at {{percent}}% of {{hub}} buy-now prices",
+          "priceDay": "Prices from the end of {{day}}, EVE time.",
+          "priceDayPartly": "Prices from the end of {{day}}, EVE time. Items without a saved price use today's.",
           "loading": "Pricing the loss…",
           "pricesFailed": "Market prices couldn't be loaded, so this loss can't be priced right now.",
           "hull": "Hull",
