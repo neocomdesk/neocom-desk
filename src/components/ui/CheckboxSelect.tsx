@@ -75,7 +75,9 @@ export function CheckboxSelect<V extends string | number>({
             <span className="flex flex-col">
               <span>{option.label}</span>
               {option.description && (
-                <span className="text-[0.6875rem] text-text-dim">{option.description}</span>
+                <span className="max-w-64 whitespace-normal text-[0.6875rem] text-text-dim">
+                  {option.description}
+                </span>
               )}
             </span>
           </DropdownMenuCheckboxItem>
