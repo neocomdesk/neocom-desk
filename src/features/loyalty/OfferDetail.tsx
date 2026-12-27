@@ -469,22 +469,24 @@ export function OfferDetail({
             <dd className={`tabular-nums ${iskPerLpTone(usingYours)}`}>{formatIsk(usingYours)}</dd>
           </div>
         )}
-        <div
-          className={
-            usingYours === null
-              ? 'mt-1 flex justify-between gap-4 border-t border-line pt-1 text-sm font-semibold text-text'
-              : 'flex justify-between gap-4'
-          }
-        >
-          <dt>
-            {currencyItem && currencyItem.unitPrice !== null
-              ? t('loyaltyStore.profitIfBought', { item: currencyItem.name })
-              : t('loyaltyStore.netProfit')}
-          </dt>
-          <dd className={`tabular-nums ${iskPerLpTone(profit.profit)}`}>
-            {profit.profit === null ? '—' : formatIsk(profit.profit)}
-          </dd>
-        </div>
+        {(usingYours === null || profit.profit !== null) && (
+          <div
+            className={
+              usingYours === null
+                ? 'mt-1 flex justify-between gap-4 border-t border-line pt-1 text-sm font-semibold text-text'
+                : 'flex justify-between gap-4'
+            }
+          >
+            <dt>
+              {currencyItem && currencyItem.unitPrice !== null
+                ? t('loyaltyStore.profitIfBought', { item: currencyItem.name })
+                : t('loyaltyStore.netProfit')}
+            </dt>
+            <dd className={`tabular-nums ${iskPerLpTone(profit.profit)}`}>
+              {profit.profit === null ? '—' : formatIsk(profit.profit)}
+            </dd>
+          </div>
+        )}
       </dl>
 
       {profit.affordableLp === false && playerLp !== null && (
