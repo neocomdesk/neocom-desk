@@ -155,7 +155,10 @@ async function open(page: Page, topLists: unknown, week: number[] | null) {
 
 async function shoot(page: Page, file: string, window?: '1h' | '24h') {
   await page.getByRole('dialog').getByRole('tab').first().waitFor({ timeout: 60_000 });
-  if (window) await page.getByRole('button', { name: window, exact: true }).click();
+  if (window) {
+    await page.getByRole('button', { name: window, exact: true }).click();
+    await page.getByRole('heading', { name: 'Attacker ships' }).waitFor({ timeout: 60_000 });
+  }
   for (const [name, size] of Object.entries(SIZES)) {
     await page.setViewportSize(size);
     await page.waitForTimeout(900);

@@ -145,13 +145,15 @@ export function TopListsSection({ week, day }: { week: SystemTopLists; day: Syst
         />
       }
     >
-      {timeWindow === '7d' ? (
-        <Columns {...week} />
-      ) : (
-        <ZkillGate load={day}>
-          {(value) => <DayColumns key={timeWindow} day={value} windowMs={WINDOW_MS[timeWindow]} />}
-        </ZkillGate>
-      )}
+      <div className="md:min-h-52">
+        {timeWindow === '7d' ? (
+          <Columns {...week} />
+        ) : (
+          <ZkillGate load={day}>
+            {(value) => <DayColumns day={value} windowMs={WINDOW_MS[timeWindow]} />}
+          </ZkillGate>
+        )}
+      </div>
     </InfoSection>
   );
 }
