@@ -320,3 +320,12 @@ function withCurrencyWorth(
     };
   });
 }
+
+export function rankRates(rows: readonly LoyaltyOfferRow[]): Map<number, number | null> {
+  return new Map(
+    rows.map((row) => [
+      row.offer.offer_id,
+      row.offer.lp_cost > 0 ? row.profit.iskPerLp : (row.currency?.worth ?? null),
+    ])
+  );
+}

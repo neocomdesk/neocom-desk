@@ -1,4 +1,5 @@
-import { loyaltyOfferProfit } from '@/engine/loyalty/offerProfit';
+import { rankRates } from './offerRows';
+import { netProceeds } from '@/engine/loyalty/offerProfit';
 import { useCallback, useState } from 'react';
 import {
   detectOwnedStock,
@@ -89,6 +90,32 @@ function rankable(row: LoyaltyOfferRow, instantRate: ReadonlyMap<number, number 
   );
 }
 
+export function onListBasis(
+  rows: readonly LoyaltyOfferRow[],
+  listRows: readonly LoyaltyOfferRow[]
+): LoyaltyOfferRow[] {
+  const listed = new Map(listRows.map((row) => [row.offer.offer_id, row]));
+  return rows.map((row) => listed.get(row.offer.offer_id) ?? row);
+}
+
+function weekOfSales(sellsPerDay: number): number {
+  return Math.floor(sellsPerDay * LISTING_DAYS);
+}
+
+function hasVolume(rows: readonly LoyaltyOfferRow[]): boolean {
+  return rows.some((row) => row.sellsPerDay !== null);
+}
+
+function planCandidates(request: Request, currencyTypeId: number | null = null) {
+  if (request.mode === 'now')
+    return spendCandidates(request.rows, request.catalog, request.instantRate, currencyTypeId);
+  const rows = onListBasis(request.rows, request.listRows);
+  const sellable = rows.filter(
+    (row) => weekOfSales(row.sellsPerDay ?? 0) >= (outputUnitsOf(row, request.catalog) ?? 1)
+  );
+  return spendCandidates(sellable, request.catalog, rankRates(rows), currencyTypeId);
+}
+
 export function hasSpendCandidates(
   rows: readonly LoyaltyOfferRow[],
   instantRate: ReadonlyMap<number, number | null>
@@ -134,7 +161,7 @@ interface Args {
   corporationId: number;
   rows: readonly LoyaltyOfferRow[];
   instantRate: ReadonlyMap<number, number | null>;
-  listRate: ReadonlyMap<number, number | null>;
+  listRows: readonly LoyaltyOfferRow[];
   catalog: BlueprintCatalog | null;
   hub: TradeHub;
   skills: SkillLevels;
@@ -173,10 +200,6 @@ export function heldByActiveCharacter(
   });
 }
 
-function rateFor(request: Request): ReadonlyMap<number, number | null> {
-  return request.mode === 'list' ? request.listRate : request.instantRate;
-}
-
 async function loadPlanMarket(
   request: Request,
   requiredIds: ReadonlySet<number>,
@@ -209,7 +232,9 @@ async function loadPlanMarket(
     requiredIds
   );
   const listing =
-    request.mode === 'list' ? listingsOf(books, soldIds, request.rows, station) : undefined;
+    request.mode === 'list'
+      ? listingsOf(books, soldIds, onListBasis(request.rows, request.listRows), station)
+      : undefined;
   return { sellBooks, buyBooks, listing, owned, placements, wallet: wallet?.data ?? null };
 }
 
@@ -228,10 +253,10 @@ function listingsOf(
       .map((o) => o.price);
     if (asks.length === 0) continue;
     const daily = perDay.get(typeId) ?? null;
+    if (daily === null && !currencies.has(typeId)) continue;
     listings.set(typeId, {
       price: Math.min(...asks),
-      maxUnits:
-        daily === null ? (currencies.has(typeId) ? Infinity : 0) : Math.floor(daily * LISTING_DAYS),
+      maxUnits: daily === null ? Infinity : weekOfSales(daily),
     });
   }
   return listings;
@@ -247,21 +272,17 @@ function saleOf(
   request: Request
 ): { units: number; value: number } {
   const listed = market.listing?.get(typeId);
+  const listable = Math.min(units, listed?.maxUnits ?? 0);
   const sold = market.listing
-    ? { filled: listed ? units : 0, revenue: (listed?.price ?? 0) * units }
+    ? { filled: listable, revenue: (listed?.price ?? 0) * listable }
     : walkSellIntoBuys(market.buyBooks.get(typeId) ?? [], units);
-  const net = loyaltyOfferProfit({
-    iskCost: 0,
-    lpCost: 0,
-    requiredItemsCost: 0,
-    revenue: sold.revenue,
-    buildCost: 0,
-    playerLp: null,
-    liquidationBasis: market.listing ? 'order' : 'instant',
-    skills: request.skills,
-    standing: request.standing,
-  }).netRevenue;
-  return { units: sold.filled, value: sold.filled === 0 ? 0 : (net ?? 0) };
+  const net = netProceeds(
+    sold.revenue,
+    market.listing ? 'order' : 'instant',
+    request.skills,
+    request.standing
+  );
+  return { units: sold.filled, value: sold.filled === 0 ? 0 : net };
 }
 
 async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
@@ -272,7 +293,7 @@ async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
     request.activeCharacterId
   ).map((holding) => ({
     ...holding,
-    picked: spendCandidates(request.rows, request.catalog, rateFor(request), holding.typeId),
+    picked: planCandidates(request, holding.typeId),
   }));
   const candidates = holdings.flatMap((h) => h.picked.map((p) => p.candidate));
   const requiredIds = new Set(candidates.flatMap((c) => c.requiredItems.map((i) => i.typeId)));
@@ -298,6 +319,17 @@ async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
       standing: request.standing,
     });
     if (wallet !== null) wallet = Math.max(0, wallet - result.totals.purchases);
+    for (const row of result.rows) {
+      const { outputTypeId, outputUnits } = picked.find(
+        (p) => p.candidate.offerId === row.offerId
+      )!.candidate;
+      const listed = market.listing?.get(outputTypeId!);
+      if (listed)
+        market.listing!.set(outputTypeId!, {
+          ...listed,
+          maxUnits: listed.maxUnits - outputUnits! * row.redemptions,
+        });
+    }
     const leftValue = saleOf(market, typeId, result.lpLeft, request).value;
     return { typeId, name, held, sale, leftValue, result };
   });
@@ -308,8 +340,10 @@ async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
 }
 
 async function loadSpendPlan(request: Request): Promise<SpendPlanView> {
+  if (request.mode === 'list' && !hasVolume(request.listRows))
+    throw new Error('daily sales not loaded');
   if (request.currency) return loadCurrencyPlan(request);
-  const picked = spendCandidates(request.rows, request.catalog, rateFor(request));
+  const picked = planCandidates(request);
   const { hub } = request;
   const requiredIds = new Set(
     picked.flatMap((p) => p.candidate.requiredItems.map((i) => i.typeId))
@@ -381,6 +415,8 @@ export function useSpendPlan(args: Args): SpendPlanState {
       request.corporationId !== args.corporationId)
   ) {
     setRequest(null);
+  } else if (request !== null && !hasVolume(request.listRows) && hasVolume(args.listRows)) {
+    setRequest({ ...request, rows: args.rows, listRows: args.listRows, id: request.id + 1 });
   }
   const loader = useCallback(
     () => (request === null ? Promise.reject(new Error('idle')) : loadSpendPlan(request)),

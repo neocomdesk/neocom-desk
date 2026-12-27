@@ -31,6 +31,7 @@ import type { LoyaltyStoreOffer } from '@/esi/endpoints';
 import {
   collectNameableTypeIds,
   computeLoyaltyOfferRows,
+  rankRates,
   offerPriceTypeIds,
   type LoyaltyOfferRow,
 } from './offerRows';
@@ -43,7 +44,7 @@ export interface LoyaltyStoreResult {
   reloadOffers: () => void;
   rows: LoyaltyOfferRow[];
   instantRate: ReadonlyMap<number, number | null>;
-  listRate: ReadonlyMap<number, number | null>;
+  listRows: LoyaltyOfferRow[];
   skills: SkillLevels;
   standing: ResolvedStandings | undefined;
   catalog: BlueprintCatalog | null;
@@ -247,18 +248,14 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
     ]
   );
   const rows = useMemo(() => rowsOn(priceBasis), [rowsOn, priceBasis]);
-  const rateOn = useCallback(
-    (basis: PriceBasis) =>
-      new Map(
-        (priceBasis === basis ? rows : rowsOn(basis)).map((row) => [
-          row.offer.offer_id,
-          row.offer.lp_cost > 0 ? row.profit.iskPerLp : (row.currency?.worth ?? null),
-        ])
-      ),
+  const listRows = useMemo(
+    () => (priceBasis === 'sell' ? rows : rowsOn('sell')),
     [rows, rowsOn, priceBasis]
   );
-  const instantRate = useMemo(() => rateOn('buy'), [rateOn]);
-  const listRate = useMemo(() => rateOn('sell'), [rateOn]);
+  const instantRate = useMemo(
+    () => rankRates(priceBasis === 'buy' ? rows : rowsOn('buy')),
+    [rows, rowsOn, priceBasis]
+  );
 
   function setTypedLp(lp: number | null): void {
     const { value, setValue } = useTypedLp.getState();
@@ -276,7 +273,7 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
     },
     rows,
     instantRate,
-    listRate,
+    listRows,
     catalog,
     playerLp,
     lpTyped: typedLp !== undefined,

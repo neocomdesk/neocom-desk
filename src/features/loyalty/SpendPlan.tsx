@@ -36,6 +36,21 @@ import {
 import { stockLocationLabel } from '@/features/industry/ownedStockDetection';
 import type { Translate } from '@/lib/translate';
 
+const MODE_KEYS = {
+  now: {
+    meta: 'loyaltyStore.spendPlan.meta',
+    colIncome: 'loyaltyStore.spendPlan.colIncome',
+    empty: 'loyaltyStore.spendPlan.empty',
+    noRankedOffers: 'loyaltyStore.spendPlan.noRankedOffers',
+  },
+  list: {
+    meta: 'loyaltyStore.spendPlan.metaList',
+    colIncome: 'loyaltyStore.spendPlan.colIncomeList',
+    empty: 'loyaltyStore.spendPlan.emptyList',
+    noRankedOffers: 'loyaltyStore.spendPlan.noRankedOffersList',
+  },
+} as const;
+
 const noteClassName = 'text-[0.6875rem] text-text-dim';
 
 export function SpendLpButton({
@@ -148,11 +163,7 @@ function StopLine({ stop, view }: { stop: SpendStop; view: LpPlanView }) {
     case 'nothingProfitable':
       text =
         view.candidates === 0
-          ? t(
-              view.mode === 'list'
-                ? 'loyaltyStore.spendPlan.noRankedOffersList'
-                : 'loyaltyStore.spendPlan.noRankedOffers'
-            )
+          ? t(MODE_KEYS[view.mode].noRankedOffers)
           : name === null
             ? t('loyaltyStore.spendPlan.stopUnpriced')
             : t('loyaltyStore.spendPlan.stopLoss', { name });
@@ -251,11 +262,7 @@ function PlanBody({
       },
       {
         id: 'income',
-        header: t(
-          view.mode === 'list'
-            ? 'loyaltyStore.spendPlan.colIncomeList'
-            : 'loyaltyStore.spendPlan.colIncome'
-        ),
+        header: t(MODE_KEYS[view.mode].colIncome),
         align: 'right',
         cardCorner: true,
         render: (r) => <IskAmount value={r.income} decimals={0} className="text-isk-pos" />,
@@ -269,11 +276,7 @@ function PlanBody({
       <EmptyState
         title={
           result.stop.reason === 'nothingProfitable' && view.candidates > 0
-            ? t(
-                view.mode === 'list'
-                  ? 'loyaltyStore.spendPlan.emptyList'
-                  : 'loyaltyStore.spendPlan.empty'
-              )
+            ? t(MODE_KEYS[view.mode].empty)
             : t('loyaltyStore.spendPlan.emptyStopped')
         }
         hint={<StopLine stop={result.stop} view={view} />}
@@ -298,11 +301,7 @@ function PlanBody({
             }
           />
           <StatChip
-            label={t(
-              view.mode === 'list'
-                ? 'loyaltyStore.spendPlan.colIncomeList'
-                : 'loyaltyStore.spendPlan.colIncome'
-            )}
+            label={t(MODE_KEYS[view.mode].colIncome)}
             value={<IskAmount value={result.totals.income} decimals={0} />}
           />
           <StatChip
@@ -440,11 +439,7 @@ export function SpendPlanPanel({
   return (
     <Panel
       title={t(currency ? 'loyaltyStore.spendPlan.actionCurrency' : 'loyaltyStore.spendPlan.title')}
-      meta={
-        currency
-          ? undefined
-          : t(mode === 'list' ? 'loyaltyStore.spendPlan.metaList' : 'loyaltyStore.spendPlan.meta')
-      }
+      meta={currency ? undefined : t(MODE_KEYS[mode].meta)}
       wrapMeta
       padded={false}
       actions={

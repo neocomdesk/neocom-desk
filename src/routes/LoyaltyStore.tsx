@@ -67,9 +67,11 @@ import {
 import { LoyaltyStoreLanding } from '@/features/loyalty/LoyaltyStoreLanding';
 import { NearestStationLine } from '@/features/loyalty/NearestStationLine';
 import { LpStoreActions } from '@/features/loyalty/LpStoreChrome';
+import { rankRates } from '@/features/loyalty/offerRows';
 import { SpendLpButton, SpendPlanPanel } from '@/features/loyalty/SpendPlan';
 import {
   hasSpendCandidates,
+  onListBasis,
   heldByActiveCharacter,
   useSpendPlan,
 } from '@/features/loyalty/useSpendPlan';
@@ -139,7 +141,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     reloadOffers,
     rows,
     instantRate,
-    listRate,
+    listRows,
     catalog,
     catalogUnavailable,
     playerLp,
@@ -194,7 +196,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     corporationId,
     rows: filteredRows,
     instantRate,
-    listRate,
+    listRows,
     catalog,
     hub,
     skills,
@@ -411,7 +413,10 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
               lpAccess={
                 activeCharacterId === null ? 'signedOut' : lacksLoyaltyScope ? 'noScope' : null
               }
-              rankable={hasSpendCandidates(filteredRows, instantRate)}
+              rankable={
+                hasSpendCandidates(filteredRows, instantRate) ||
+                hasSpendCandidates(onListBasis(filteredRows, listRows), rankRates(listRows))
+              }
               loading={spendPlan.plan.status === 'loading'}
               onClick={spendPlan.open ? spendPlan.close : spendPlan.run}
             />

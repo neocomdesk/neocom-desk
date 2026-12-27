@@ -26,6 +26,32 @@ export interface LoyaltyOfferProfit {
   affordableLp: boolean | null;
 }
 
+function saleFees(
+  revenue: number,
+  basis: LoyaltyOfferProfitInput['liquidationBasis'],
+  skills: LoyaltyOfferProfitInput['skills'],
+  standing: LoyaltyOfferProfitInput['standing']
+): { tax: number; broker: number } {
+  const tax = salesTax(revenue, skills[SKILL_IDS.accounting] ?? 0, standing?.feeDiscountFactor);
+  const broker =
+    basis === 'order'
+      ? brokerFee(
+          revenue,
+          skills[SKILL_IDS.brokerRelations] ?? 0,
+          standing?.factionStanding,
+          standing?.corpStanding,
+          standing?.safetyTaxPct,
+          standing?.feeDiscountFactor
+        )
+      : 0;
+  return { tax, broker };
+}
+
+export function netProceeds(...args: Parameters<typeof saleFees>): number {
+  const { tax, broker } = saleFees(...args);
+  return args[0] - tax - broker;
+}
+
 export function loyaltyOfferProfit(input: LoyaltyOfferProfitInput): LoyaltyOfferProfit {
   const {
     iskCost,
@@ -39,25 +65,10 @@ export function loyaltyOfferProfit(input: LoyaltyOfferProfitInput): LoyaltyOffer
     standing,
   } = input;
 
-  const accounting = skills[SKILL_IDS.accounting] ?? 0;
-  const brokerRelations = skills[SKILL_IDS.brokerRelations] ?? 0;
-
-  const tax = revenue === null ? null : salesTax(revenue, accounting, standing?.feeDiscountFactor);
-  const broker =
-    revenue === null
-      ? null
-      : liquidationBasis === 'order'
-        ? brokerFee(
-            revenue,
-            brokerRelations,
-            standing?.factionStanding,
-            standing?.corpStanding,
-            standing?.safetyTaxPct,
-            standing?.feeDiscountFactor
-          )
-        : 0;
-  const netRevenue =
-    revenue === null || tax === null || broker === null ? null : revenue - tax - broker;
+  const fees = revenue === null ? null : saleFees(revenue, liquidationBasis, skills, standing);
+  const tax = fees?.tax ?? null;
+  const broker = fees?.broker ?? null;
+  const netRevenue = fees === null || revenue === null ? null : revenue - fees.tax - fees.broker;
 
   const profit =
     netRevenue === null || requiredItemsCost === null
