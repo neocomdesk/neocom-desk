@@ -12,6 +12,7 @@ import {
   type VettingInvite,
   type VettingKind,
   type VettingLogEntry,
+  type VettingParty,
   type VettingQuestion,
   type VettingReportCharacter,
   type VettingReview,
@@ -87,6 +88,12 @@ export function readVettingSettings(data: unknown): StoredVettingSettings {
 
 export function wireSettings(settings: StoredVettingSettings): VettingSettings {
   return { ...normalizeVettingSettings(settings), watchlist: settings.watchlist };
+}
+
+export function watchEntriesOf(parties: readonly VettingParty[]): VettingWatchEntry[] {
+  return parties.flatMap(({ id, name, category }) =>
+    category === 'other' ? [] : [{ id, name, category }]
+  );
 }
 
 export function unknownWatchName(

@@ -43,8 +43,6 @@ _Recorded 2026-11-12._
   notion of a person.
 - **Reviewers are the CEO, Directors and Personnel Managers.** Settings and the
   watchlist are the CEO's and Directors'.
-- **The watchlist is typed by exact name.** Seeding it from corp or alliance
-  contacts needs a corp scope and is left for later.
 - **The app cannot grant a role or accept a corp application.** ESI has no write for
   either, so a decision is a record and the status page names the in-game step.
 - **Vetting is off until a Director turns it on,** and an apply link to a corp with

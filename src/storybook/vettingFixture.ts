@@ -84,6 +84,20 @@ const WATCHLIST: VettingWatchEntry[] = [
   { id: 2118000012, name: 'Sable Orrow', category: 'character' },
 ];
 
+export const VETTING_FIXTURE_RED_CONTACTS: readonly (VettingWatchEntry & { standing: number })[] = [
+  {
+    id: 99444001,
+    name: 'The Honourable Brotherhood of Interstellar Hauliers',
+    category: 'alliance',
+    standing: -10,
+  },
+  { id: 98444002, name: 'Cinder Vow', category: 'corporation', standing: -10 },
+  { id: 2119444003, name: 'Cinder Vow', category: 'character', standing: -10 },
+  { id: 98444004, name: 'Grey Lantern Holdings', category: 'corporation', standing: -5 },
+  { id: 2119444005, name: 'Osric Tane', category: 'character', standing: -5 },
+  { id: 99444006, name: 'Ninth Meridian', category: 'alliance', standing: -2.5 },
+];
+
 interface Sample {
   characterId: number;
   name: string;
@@ -934,6 +948,9 @@ export function createVettingFixture(options: VettingFixtureOptions = {}): Vetti
         if (/^nobody/i.test(name)) throw refusal('unknown-name');
         return { id: 98333000 + settings.watchlist.length + index, name, category: 'corporation' };
       });
+      for (const { id, name, category } of VETTING_FIXTURE_RED_CONTACTS) {
+        if (patch.addWatchIds?.includes(id)) added.push({ id, name, category });
+      }
       settings = {
         ...settings,
         ...(patch.welcome === undefined ? {} : { welcome: patch.welcome }),

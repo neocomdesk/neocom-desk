@@ -58,6 +58,7 @@ import {
   shouldLogOpen,
   signOffsNeeded,
   unknownWatchName,
+  watchEntriesOf,
   vettingInviteOk,
   vettingSharedRecipients,
   wireSettings,
@@ -1322,8 +1323,8 @@ export async function saveVettingSettings(
   patch: VettingSettingsPatch
 ): Promise<VettingOverview> {
   const reviewer = await authorizeReviewer(deps, caller, call, 'configure');
-  const added = patch.addWatchNames.length > 0 ? await deps.esi.ids(patch.addWatchNames) : [];
-  const unknown = unknownWatchName(patch.addWatchNames, added);
+  const named = patch.addWatchNames.length > 0 ? await deps.esi.ids(patch.addWatchNames) : [];
+  const unknown = unknownWatchName(patch.addWatchNames, named);
   if (unknown !== undefined) {
     fail(
       'not-found',
@@ -1331,6 +1332,7 @@ export async function saveVettingSettings(
       'unknown-name'
     );
   }
+  const added = [...named, ...watchEntriesOf(await deps.esi.names(patch.addWatchIds))];
   const corp = await corpName(
     deps,
     call.corporationId,

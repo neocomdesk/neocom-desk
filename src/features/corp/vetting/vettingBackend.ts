@@ -19,6 +19,7 @@ export interface VettingSettingsPatch {
   signOffs?: VettingSettings['signOffs'];
   removeWatch?: number[];
   addWatchNames?: string[];
+  addWatchIds?: number[];
   welcome?: string;
   contact?: string;
   questions?: { id?: string; label: string; required: boolean }[];

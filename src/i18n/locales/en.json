@@ -24887,7 +24887,25 @@
         "emptyHint": "Add the corporations, alliances and characters the checks should look for.",
         "addLabel": "Name of a character, corporation or alliance",
         "add": "Add",
-        "full": "The watchlist holds {{count}} entries. Remove one to add another."
+        "full": "The watchlist holds {{count}} entries. Remove one to add another.",
+        "contacts": {
+          "open": "Add from contacts",
+          "intro": {
+            "both": "Your corporation's and alliance's contacts with a standing below 0. Pick the ones to add.",
+            "corporation": "Your corporation's contacts with a standing below 0. Pick the ones to add.",
+            "alliance": "Your alliance's contacts with a standing below 0. Pick the ones to add."
+          },
+          "search": "Search contacts",
+          "selectAll": "Select all",
+          "selectNone": "Select none",
+          "noMatches": "No contact matches that.",
+          "add": "Add {{n}}",
+          "overCap": "Room for {{room}} more, worst standing first. {{over}} will not be added.",
+          "emptyTitle": "No red contacts left to add",
+          "added": "Added {{n}} to the watchlist.",
+          "notFit": "{{n}} did not fit.",
+          "refused": "{{n}} could not be added. Try again later."
+        }
       }
     },
     "sources": {

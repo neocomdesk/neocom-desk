@@ -10,13 +10,13 @@ import {
   VETTING_QUESTION_MAX,
   VETTING_RAW_SOURCES,
   VETTING_ROLE_MAX,
+  VETTING_WATCH_ADD_MAX,
   VETTING_WELCOME_MAX,
   type VettingKind,
   type VettingMinimums,
   type VettingRawSource,
   type VettingRejection,
 } from './vettingEngine.js';
-import { VETTING_WATCH_ADD_MAX } from './vettingTypes.js';
 
 const ID_MAX = 2_147_483_647;
 const TOKEN_MAX = 8192;
@@ -199,6 +199,7 @@ export interface VettingSettingsPatch {
   signOffs?: Record<VettingKind, number>;
   removeWatch: number[];
   addWatchNames: string[];
+  addWatchIds: number[];
   welcome?: string;
   contact?: string;
   questions?: VettingQuestionPatch[];
@@ -266,6 +267,13 @@ export function parseVettingSettingsPatch(data: unknown): VettingSettingsPatch {
       ...new Set(
         list(d.addWatchNames, 'addWatchNames', VETTING_WATCH_ADD_MAX).map((name) =>
           boundedString(name, 'addWatchNames', NAME_MAX)
+        )
+      ),
+    ],
+    addWatchIds: [
+      ...new Set(
+        list(d.addWatchIds, 'addWatchIds', VETTING_WATCH_ADD_MAX).map((id) =>
+          int(id, 'addWatchIds', 1, ID_MAX)
         )
       ),
     ],
