@@ -155,7 +155,7 @@ Click an item, pilot, corporation or system name in the app to open its details,
 
 ### Can it explain a killmail?
 
-Yes. Open a killmail and you see what died, what it was worth, who did it, the fit, where it happened, and other kills nearby.
+Yes. Open a killmail and you see what died, what it was worth on the day it was lost, who did it, the fit, where it happened, and other kills nearby.
 
 - Page: `/travel/pilot`
 - Login: not needed
