@@ -6,9 +6,9 @@ import {
   GlyphMark,
   IskAmount,
   Tooltip,
-  TypeIcon,
   type DataTableColumn,
 } from '@/components/ui';
+import { TypeIconLabel } from '@/components/TypeIconLabel';
 import { focusRingClassName } from '@/components/ui/controlStyles';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { GlyphSlash } from '@/components/ui/GlyphSlash';
@@ -28,7 +28,7 @@ import type { ItemSales } from '@/engine/market/haulingMarket';
 import { sum } from '@/engine/math';
 import { formatCount } from '@/lib/formatCount';
 import { formatIsk } from '@/lib/isk';
-import { iskTone } from '@/lib/signedIsk';
+import { iskGains, iskTone } from '@/lib/signedIsk';
 import type { Translate } from '@/lib/translate';
 import { useIsPhone } from '@/lib/useIsPhone';
 
@@ -101,26 +101,6 @@ function HintPill({ label, hint }: { label: string; hint: string }) {
   );
 }
 
-function ItemName({
-  typeId,
-  name,
-  children,
-}: {
-  typeId: number;
-  name: string;
-  children?: ReactNode;
-}) {
-  return (
-    <span className="inline-flex items-center gap-2 align-middle">
-      <TypeIcon typeId={typeId} size={32} className="size-6 shrink-0" />
-      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <span>{name}</span>
-        {children}
-      </span>
-    </span>
-  );
-}
-
 function GainCell({
   item,
   groups,
@@ -138,7 +118,6 @@ function GainCell({
   if (gain === null && !isMarked(reason)) {
     return <span data-dense-omit>{t('market.appraisal.sellPlan.noFigure')}</span>;
   }
-  const tone = gain === null ? undefined : iskTone(gain, 0);
   return (
     <span className="inline-flex items-center justify-end gap-1.5 tabular-nums">
       {isMarked(reason) && (
@@ -154,8 +133,8 @@ function GainCell({
       {gain === null ? (
         t('market.appraisal.sellPlan.noFigure')
       ) : (
-        <span className={tone}>
-          {tone === 'text-isk-pos' && '+'}
+        <span className={iskTone(gain, 0)}>
+          {iskGains(gain, 0) && '+'}
           <IskAmount value={gain} />
         </span>
       )}
@@ -221,22 +200,26 @@ export function SellPlanTable({
         const sold = groups.figures.get(item)?.sells ?? item;
         const fromOre = reprocessed?.get(item.typeId);
         return (
-          <ItemName typeId={item.typeId} name={item.name}>
-            {fromOre !== undefined && (
-              <HintPill
-                label={t('market.appraisal.sellPlan.reprocessedPill')}
-                hint={t('market.appraisal.sellPlan.reprocessedHint', {
-                  amount: formatCount(fromOre),
-                })}
-              />
-            )}
-            {slow && (
-              <HintPill
-                label={t('market.appraisal.sellPlan.slowPill')}
-                hint={slowHint(sold.quantity, slow, sales(sold.typeId), t)}
-              />
-            )}
-          </ItemName>
+          <TypeIconLabel typeId={item.typeId} size="md">
+            <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span>{item.name}</span>
+              {fromOre !== undefined && (
+                <HintPill
+                  label={t('market.appraisal.sellPlan.reprocessedPill')}
+                  hint={t('market.appraisal.sellPlan.reprocessedHint', {
+                    count: fromOre,
+                    amount: formatCount(fromOre),
+                  })}
+                />
+              )}
+              {slow && (
+                <HintPill
+                  label={t('market.appraisal.sellPlan.slowPill')}
+                  hint={slowHint(sold.quantity, slow, sales(sold.typeId), t)}
+                />
+              )}
+            </span>
+          </TypeIconLabel>
         );
       },
       sortValue: (item) => item.name,
@@ -351,7 +334,11 @@ export function SellPlanToBuy({
       id: 'item',
       header: t('market.appraisal.sellPlan.columnItem'),
       primary: true,
-      render: (material) => <ItemName typeId={material.typeId} name={material.name} />,
+      render: (material) => (
+        <TypeIconLabel typeId={material.typeId} size="md">
+          {material.name}
+        </TypeIconLabel>
+      ),
       sortValue: (material) => material.name,
     },
     {
@@ -427,7 +414,11 @@ export function SellPlanMinerals({
       id: 'mineral',
       header: t('market.appraisal.sellPlan.columnMineral'),
       primary: true,
-      render: (mineral) => <ItemName typeId={mineral.typeId} name={name(mineral)} />,
+      render: (mineral) => (
+        <TypeIconLabel typeId={mineral.typeId} size="md">
+          {name(mineral)}
+        </TypeIconLabel>
+      ),
       sortValue: name,
     },
     {

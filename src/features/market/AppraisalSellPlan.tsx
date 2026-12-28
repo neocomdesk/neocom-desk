@@ -185,6 +185,7 @@ function SummaryTiles({
   shown: readonly { key: SellRoute; items: readonly AppraisalItem[] }[];
 }) {
   const { t } = useTranslation();
+  const phone = useIsPhone();
   return (
     <nav aria-label={t('market.appraisal.sellPlan.groupsNav')} className="flex flex-wrap gap-1.5">
       {shown.map(({ key, items }) => (
@@ -193,7 +194,12 @@ function SummaryTiles({
           href={`#${sectionId(key)}`}
           onClick={(e) => {
             e.preventDefault();
-            document.getElementById(sectionId(key))?.scrollIntoView({ block: 'start' });
+            const section = document.getElementById(sectionId(key));
+            const pinned = e.currentTarget.closest('nav')?.parentElement;
+            if (phone && section && pinned) {
+              section.style.scrollMarginTop = `${pinned.offsetHeight}px`;
+            }
+            section?.scrollIntoView({ block: 'start' });
           }}
           className={`inline-flex items-center gap-1.5 rounded-xs border border-line px-2 text-xs hover:bg-panel-2 ${tappableRowClassName}`}
         >
@@ -237,6 +243,7 @@ function StepHeader({
         {done && <CopiedMark />}
       </h3>
       <InfoTooltip
+        glyph="info"
         label={t('market.appraisal.sellPlan.stepHelp', { step: name })}
         content={
           <span className="flex flex-col gap-1">
@@ -356,7 +363,7 @@ export function AppraisalSellPlan({
                     number={index + 1}
                     name={t(`market.appraisal.sellPlan.section.${key}`)}
                     count={items.length}
-                    total={key === 'refine' ? null : netOf(groups, items)}
+                    total={key === 'refine' || key === 'keep' ? null : netOf(groups, items)}
                     titleId={titleId}
                     current={current}
                     done={done}

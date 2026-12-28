@@ -15501,7 +15501,7 @@
           "wait": "Wait"
         },
         "how": {
-          "build": "Build it, then sell the product. Assumes ME 0, one run per copy, job fee at an NPC station in {{system}}.",
+          "build": "Build it, then sell the product. Assumes ME 0, one run per copy, job fee at an NPC station in {{system}}. Paste the To buy list into Multibuy.",
           "keep": "Hold these back for the build.",
           "contract": "Sell by item exchange contract, at the lowest buy-now ask.",
           "refine": "Select these in your hangar, right-click and choose Reprocess. The copied list is your checklist.",
@@ -15582,12 +15582,13 @@
         "columnToSellNow": "To sell now",
         "asIsAffix": "over as is",
         "total": "Total",
-        "totalHelp": "Everything the plan sells, Wait included, after fees, less the materials you still have to buy.",
+        "totalHelp": "Everything the plan sells, Wait included, after market and job fees, less the materials you still have to buy.",
         "listingAffix": "by listing",
-        "buildGainAffix": "vs contract",
+        "buildGainAffix": "by building",
         "stepHelp": "How {{step}} works",
         "reprocessedPill": "Reprocessed",
-        "reprocessedHint": "{{amount}} of these come from reprocessing."
+        "reprocessedHint_one": "{{amount}} of these comes from reprocessing.",
+        "reprocessedHint_other": "{{amount}} of these come from reprocessing."
       },
       "settingsShipTitle": "Hauling ship",
       "settingsShipNone": "No ship set. Pick one to see how the list fits its hold.",

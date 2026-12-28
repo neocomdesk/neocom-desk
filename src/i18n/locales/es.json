@@ -16251,7 +16251,7 @@
           "wait": "Esperar"
         },
         "how": {
-          "build": "Fabrícalo y vende el producto. Supone ME 0, una tanda por copia y la tasa del trabajo en una estación NPC de {{system}}.",
+          "build": "Fabrícalo y vende el producto. Supone ME 0, una ejecución por copia y la tasa del trabajo en una estación NPC de {{system}}. Pega la lista «Por comprar» en Multicompra.",
           "keep": "Resérvalos para la fabricación.",
           "contract": "Véndelo con un contrato de intercambio, al precio de compra inmediata más bajo.",
           "refine": "Selecciónalos en tu hangar, haz clic derecho y elige Reprocesar. La lista copiada es tu lista de comprobación.",
@@ -16336,12 +16336,14 @@
         "columnToSellNow": "A vender ya",
         "asIsAffix": "más que tal cual",
         "total": "Total",
-        "totalHelp": "Todo lo que vende el plan, Esperar incluido, tras las comisiones, menos los materiales que aún tienes que comprar.",
+        "totalHelp": "Todo lo que vende el plan, Esperar incluido, tras las comisiones de mercado y de trabajo, menos los materiales que aún tienes que comprar.",
         "listingAffix": "con orden de venta",
-        "buildGainAffix": "frente a contrato",
+        "buildGainAffix": "al fabricar",
         "stepHelp": "Cómo funciona {{step}}",
         "reprocessedPill": "Reprocesado",
-        "reprocessedHint": "{{amount}} de estos vienen del reprocesado."
+        "reprocessedHint_one": "{{amount}} de estos viene del reprocesado.",
+        "reprocessedHint_many": "{{amount}} de estos vienen del reprocesado.",
+        "reprocessedHint_other": "{{amount}} de estos vienen del reprocesado."
       },
       "settingsShipTitle": "Nave de transporte",
       "settingsShipNone": "Ninguna nave fijada. Elige una para ver cómo encaja la lista en su bodega.",

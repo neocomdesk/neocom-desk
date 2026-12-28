@@ -118,14 +118,14 @@ export function useAppraisalLive({
   baseCompare,
   hub,
   pricePercent,
-  taxRate = 0,
+  taxRate,
   compareOpen,
 }: {
   base: AppraisalOutcome | null;
   baseCompare: HubComparisonRow[] | null;
   hub: TradeHub;
   pricePercent: number;
-  taxRate?: number;
+  taxRate: number;
   compareOpen: boolean;
 }): AppraisalLive {
   const [books, setBooks] = useState<Books>(NO_BOOKS);

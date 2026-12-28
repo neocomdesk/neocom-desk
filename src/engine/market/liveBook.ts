@@ -155,6 +155,12 @@ export function mineralUnits(items: readonly AppraisalItem[]): Map<number, numbe
   return units;
 }
 
+function perUnitSold(book: LiveBookPrices): number | null {
+  const walk = book.buyWalk;
+  if (book.buy === null || !walk) return book.buy;
+  return (book.buy * walk.filled) / (walk.filled + walk.unsold);
+}
+
 function setPrice(prices: Record<number, number>, typeId: number, price: number | null) {
   if (price === null) delete prices[typeId];
   else prices[typeId] = price;
@@ -166,24 +172,31 @@ export function applyLiveMinerals(
   taxRate: number
 ): AppraisalItem[] {
   const books = new Map<number, LiveBookPrices>();
+  const failed = new Set<number>();
   for (const [typeId, units] of mineralUnits(items)) {
     const book = lookup(typeId, units);
-    if (book !== undefined && book !== 'failed') books.set(typeId, book);
+    if (book === 'failed') failed.add(typeId);
+    else if (book !== undefined) books.set(typeId, book);
   }
   return items.map((item) => {
     const detail = item.refine?.detail;
-    if (!detail?.materials.some(({ typeId }) => books.has(typeId))) return item;
+    if (!detail?.materials.some(({ typeId }) => books.has(typeId) || failed.has(typeId))) {
+      return item;
+    }
     const materialPrices = { ...detail.materialPrices };
     const materialSellPrices = detail.materialSellPrices && { ...detail.materialSellPrices };
     const ownSellTypeIds: number[] = [];
     for (const { typeId } of detail.materials) {
       const book = books.get(typeId);
       if (!book) continue;
-      setPrice(materialPrices, typeId, book.buy);
+      setPrice(materialPrices, typeId, perUnitSold(book));
       if (materialSellPrices) setPrice(materialSellPrices, typeId, book.sell);
       if (book.sellIsOwn) ownSellTypeIds.push(typeId);
     }
     const live = { ...detail, materialPrices, materialSellPrices, ownSellTypeIds };
-    return { ...item, refine: refineFromDetail(item.quantity, live, taxRate) };
+    const priceState = detail.materials.some(({ typeId }) => failed.has(typeId))
+      ? ('failed' as const)
+      : item.priceState;
+    return { ...item, priceState, refine: refineFromDetail(item.quantity, live, taxRate) };
   });
 }

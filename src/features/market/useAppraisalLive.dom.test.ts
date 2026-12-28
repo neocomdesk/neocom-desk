@@ -75,7 +75,14 @@ describe('useAppraisalLive', () => {
     );
     const base = outcome([ORE]);
     const { result } = renderHook(() =>
-      useAppraisalLive({ base, baseCompare: null, hub, pricePercent: 100, compareOpen: false })
+      useAppraisalLive({
+        base,
+        baseCompare: null,
+        hub,
+        pricePercent: 100,
+        taxRate: 0,
+        compareOpen: false,
+      })
     );
 
     await waitFor(() => expect(result.current.live.checking).toBe(false));
@@ -102,7 +109,14 @@ describe('useAppraisalLive', () => {
     );
     const base = outcome();
     const { result } = renderHook(() =>
-      useAppraisalLive({ base, baseCompare: null, hub, pricePercent: 100, compareOpen: false })
+      useAppraisalLive({
+        base,
+        baseCompare: null,
+        hub,
+        pricePercent: 100,
+        taxRate: 0,
+        compareOpen: false,
+      })
     );
 
     await waitFor(() => expect(result.current.live.checking).toBe(false));
@@ -124,7 +138,14 @@ describe('useAppraisalLive', () => {
     );
     const base = outcome();
     const { result } = renderHook(() =>
-      useAppraisalLive({ base, baseCompare: null, hub, pricePercent: 100, compareOpen: false })
+      useAppraisalLive({
+        base,
+        baseCompare: null,
+        hub,
+        pricePercent: 100,
+        taxRate: 0,
+        compareOpen: false,
+      })
     );
     await waitFor(() => expect(result.current.live.checking).toBe(false));
     expect(result.current.result?.appraisal.items.every((i) => i.sellIsOwn)).toBe(true);
@@ -134,7 +155,14 @@ describe('useAppraisalLive', () => {
     peekLiveBook.mockReturnValue(book(5, 95));
     const base = outcome();
     const { result } = renderHook(() =>
-      useAppraisalLive({ base, baseCompare: null, hub, pricePercent: 100, compareOpen: false })
+      useAppraisalLive({
+        base,
+        baseCompare: null,
+        hub,
+        pricePercent: 100,
+        taxRate: 0,
+        compareOpen: false,
+      })
     );
     await waitFor(() => expect(result.current.live.done).toBe(2));
     expect(loadLiveBooks.mock.calls.every(([wanted]) => wanted.length === 0)).toBe(true);
@@ -157,7 +185,14 @@ describe('useAppraisalLive', () => {
     );
     const base = outcome();
     const { result } = renderHook(() =>
-      useAppraisalLive({ base, baseCompare: null, hub, pricePercent: 100, compareOpen: false })
+      useAppraisalLive({
+        base,
+        baseCompare: null,
+        hub,
+        pricePercent: 100,
+        taxRate: 0,
+        compareOpen: false,
+      })
     );
     await waitFor(() => expect(loadLiveBooks).toHaveBeenCalled());
     await waitFor(() => expect(result.current.live.checking).toBe(true));
@@ -186,7 +221,14 @@ describe('useAppraisalLive', () => {
     const base = outcome();
     const { rerender } = renderHook(
       ({ open }) =>
-        useAppraisalLive({ base, baseCompare, hub, pricePercent: 100, compareOpen: open }),
+        useAppraisalLive({
+          base,
+          baseCompare,
+          hub,
+          pricePercent: 100,
+          taxRate: 0,
+          compareOpen: open,
+        }),
       { initialProps: { open: false } }
     );
     await waitFor(() => expect(loadLiveBooks).toHaveBeenCalledTimes(1));
@@ -209,7 +251,14 @@ describe('useAppraisalLive', () => {
     const other = TRADE_HUBS.find((h) => h.id !== hub.id)!;
     const { rerender } = renderHook(
       ({ open, h }) =>
-        useAppraisalLive({ base, baseCompare, hub: h, pricePercent: 100, compareOpen: open }),
+        useAppraisalLive({
+          base,
+          baseCompare,
+          hub: h,
+          pricePercent: 100,
+          taxRate: 0,
+          compareOpen: open,
+        }),
       { initialProps: { open: false, h: hub } }
     );
     await waitFor(() => expect(loadLiveBooks).toHaveBeenCalledTimes(1));
@@ -243,7 +292,14 @@ describe('useAppraisalLive', () => {
     );
     const base = outcome();
     const { result } = renderHook(() =>
-      useAppraisalLive({ base, baseCompare: null, hub, pricePercent: 100, compareOpen: false })
+      useAppraisalLive({
+        base,
+        baseCompare: null,
+        hub,
+        pricePercent: 100,
+        taxRate: 0,
+        compareOpen: false,
+      })
     );
     await waitFor(() => expect(result.current.live.done).toBe(2));
     expect(loadLiveBooks).toHaveBeenCalled();
@@ -266,6 +322,7 @@ describe('useAppraisalLive', () => {
           baseCompare: null,
           hub,
           pricePercent: 100,
+          taxRate: 0,
           compareOpen: false,
         }),
       { initialProps: { b: base as AppraisalOutcome | null } }
@@ -288,6 +345,7 @@ describe('useAppraisalLive', () => {
           baseCompare: null,
           hub: h,
           pricePercent: 100,
+          taxRate: 0,
           compareOpen: false,
         }),
       { initialProps: { b: base, h: hub } }

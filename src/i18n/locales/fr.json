@@ -16251,7 +16251,7 @@
           "wait": "Attendre"
         },
         "how": {
-          "build": "Fabriquez-le puis vendez le produit. Suppose ME 0, une exécution par copie et les frais de travail dans une station PNJ de {{system}}.",
+          "build": "Construisez-le puis vendez le produit. Suppose ME 0, un cycle par copie et les frais de tâche dans une station PNJ de {{system}}. Collez la liste « À acheter » dans Multibuy.",
           "keep": "Gardez-les pour la construction.",
           "contract": "Vendez par contrat d'échange, au plus bas prix d'achat immédiat.",
           "refine": "Sélectionnez-les dans votre hangar, faites un clic droit et choisissez Retraiter. La liste copiée vous sert de liste de contrôle.",
@@ -16336,12 +16336,14 @@
         "columnToSellNow": "À vendre tout de suite",
         "asIsAffix": "de plus qu'en l'état",
         "total": "Total",
-        "totalHelp": "Tout ce que le plan vend, « Attendre » compris, après les frais, moins les matériaux qu'il vous reste à acheter.",
+        "totalHelp": "Tout ce que le plan vend, « Attendre » compris, après les frais de marché et de tâche, moins les matériaux qu'il vous reste à acheter.",
         "listingAffix": "par ordre de vente",
-        "buildGainAffix": "vs contrat",
+        "buildGainAffix": "en construisant",
         "stepHelp": "Fonctionnement : {{step}}",
         "reprocessedPill": "Retraité",
-        "reprocessedHint": "{{amount}} d'entre eux viennent du retraitement."
+        "reprocessedHint_one": "{{amount}} d'entre eux vient du retraitement.",
+        "reprocessedHint_many": "{{amount}} d'entre eux viennent du retraitement.",
+        "reprocessedHint_other": "{{amount}} d'entre eux viennent du retraitement."
       },
       "settingsShipTitle": "Vaisseau de transport",
       "settingsShipNone": "Aucun vaisseau défini. Choisissez-en un pour voir comment la liste tient dans sa soute.",

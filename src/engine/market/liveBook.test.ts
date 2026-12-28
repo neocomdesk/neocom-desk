@@ -268,9 +268,24 @@ describe('live mineral prices', () => {
     expect(item?.refine?.detail?.materialPrices).toEqual({});
   });
 
-  it('leaves the hub prices where a book failed or has not arrived', () => {
+  it('spreads what buy orders can take over every unit that comes out', () => {
+    const buyWalk = { topBid: 90, topBidTakes: 25, filled: 25, unsold: 75, movedPrice: false };
+    const [item] = applyLiveMinerals(
+      [stack(1, 1_000)],
+      (typeId) => (typeId === 36 ? { buy: 90, sell: 95, sellIsOwn: false, buyWalk } : undefined),
+      0
+    );
+    expect(item?.refine?.detail?.materialPrices).toEqual({ 36: 22.5, 37: 200 });
+  });
+
+  it('keeps the hub prices where a book has not arrived', () => {
     const items = [stack(1, 1_000)];
-    expect(applyLiveMinerals(items, () => 'failed', 0)[0]).toBe(items[0]);
     expect(applyLiveMinerals(items, () => undefined, 0)[0]).toBe(items[0]);
+  });
+
+  it('marks a row whose mineral book failed, and keeps its hub prices', () => {
+    const [item] = applyLiveMinerals([stack(1, 1_000)], () => 'failed', 0);
+    expect(item?.priceState).toBe('failed');
+    expect(item?.refine?.detail?.materialPrices).toEqual({ 36: 100, 37: 200 });
   });
 });

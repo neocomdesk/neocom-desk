@@ -15500,10 +15500,10 @@
           "wait": "Warten"
         },
         "how": {
-          "build": "Baue es und verkaufe dann das Produkt. Annahme: ME 0, ein Durchlauf pro Kopie, Auftragsgebühr an einer NPC-Station in {{system}}.",
+          "build": "Bauen Sie es und verkaufen Sie dann das Produkt. Annahme: ME 0, ein Durchlauf pro Kopie, Auftragsgebühr an einer NPC-Station in {{system}}. Fügen Sie die Liste „Zu kaufen“ in Multibuy ein.",
           "keep": "Für den Bau zurückhalten.",
           "contract": "Per Tauschvertrag verkaufen, zum niedrigsten Sofortkaufpreis.",
-          "refine": "Wähle diese im Hangar aus, klicke mit rechts und wähle „Wiederaufbereiten“. Die kopierte Liste ist deine Checkliste.",
+          "refine": "Wählen Sie diese im Hangar aus, klicken Sie mit rechts und wählen Sie „Wiederaufbereiten“. Die kopierte Liste ist Ihre Checkliste.",
           "list": "In einen Massenverkaufsauftrag einfügen. Die Preise liegen einen Preisschritt unter dem günstigsten Verkäufer.",
           "sellNow": "In Multibuy einfügen, um an Kaufaufträge zu verkaufen.",
           "turnIn": "Geben Sie diese einem Händler für Militärkampagnen-Gegenstände ab, eine Liste je Händler.",
@@ -15581,12 +15581,13 @@
         "columnToSellNow": "Sofort zu verkaufen",
         "asIsAffix": "mehr als unverändert",
         "total": "Gesamt",
-        "totalHelp": "Alles, was der Plan verkauft, „Warten“ inbegriffen, nach Gebühren, abzüglich der Materialien, die du noch kaufen musst.",
+        "totalHelp": "Alles, was der Plan verkauft, „Warten“ inbegriffen, nach Markt- und Auftragsgebühren, abzüglich der Materialien, die Sie noch kaufen müssen.",
         "listingAffix": "durch Verkaufsauftrag",
-        "buildGainAffix": "ggü. Vertrag",
+        "buildGainAffix": "durch Bauen",
         "stepHelp": "So funktioniert {{step}}",
-        "reprocessedPill": "Aufbereitet",
-        "reprocessedHint": "{{amount}} davon stammen aus der Wiederaufbereitung."
+        "reprocessedPill": "Wiederaufbereitet",
+        "reprocessedHint_one": "{{amount}} davon stammt aus der Wiederaufbereitung.",
+        "reprocessedHint_other": "{{amount}} davon stammen aus der Wiederaufbereitung."
       },
       "settingsShipTitle": "Transportschiff",
       "settingsShipNone": "Kein Schiff festgelegt. Wählen Sie eines, um zu sehen, wie die Liste in dessen Laderaum passt.",
