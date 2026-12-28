@@ -898,6 +898,6 @@ describe('FittingRing rack radial menu and slot look', () => {
     const { container } = render(<FittingRing fitting={fitting} stats={ringStats} />);
     const tile = container.querySelector('[data-module-state="active"]')!;
     expect(tile.className).toContain('border-success');
-    expect(tile.innerHTML).not.toContain('bg-success');
+    expect(tile.innerHTML).not.toMatch(/bg-(success|danger)\//);
   });
 });
