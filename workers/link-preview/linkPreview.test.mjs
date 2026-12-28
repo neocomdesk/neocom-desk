@@ -101,11 +101,6 @@ describe('page cards', () => {
     expect(await (await send('GET', image)).text()).toBe('x');
   });
 
-  it('keeps the prerendered map page', async () => {
-    const res = await get('/share/map');
-    expect(meta(await res.text(), 'og:title')).toContain('companion app');
-  });
-
   it('routes every page to the Worker on both hosts', () => {
     const toml = readFileSync(new URL('./wrangler.toml', import.meta.url), 'utf8');
     const routes = [...toml.matchAll(/pattern = "([^"]+)"/g)].map((m) => m[1]);
@@ -175,6 +170,7 @@ describe('search pages', () => {
     expect(canonical(await (await get('/market')).text())).toBe(`${SITE}/market/browser`);
     expect(canonical(await (await get('/login')).text())).toBe(`${SITE}/`);
     expect(canonical(await (await get('/mail')).text())).toBeUndefined();
+    expect(canonical(await (await get('/share/map')).text())).toBe(`${SITE}/travel/map`);
   });
 
   it('lists every search page once in the sitemap', () => {
@@ -183,6 +179,7 @@ describe('search pages', () => {
     expect(locs).toEqual(
       expect.arrayContaining([...HOMES.map((h) => h.path), ...paths].map((p) => SITE + p))
     );
+    expect(locs).not.toContain(`${SITE}/share/map`);
   });
 });
 

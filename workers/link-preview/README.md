@@ -13,7 +13,8 @@ static host answers deep paths with its 404 page.
 - Any failure falls back to the page card, then to the origin response.
 
 The deployed Worker keeps its first name, `neocom-desk-fitting-preview`, so its
-routes carry over. Deploy by hand, from a checkout with `npm ci`:
+routes carry over. Deploy by hand, from a checkout with `npm ci`. Card images are served from production, so
+after adding one, deploy only once it has been promoted to `main`:
 
 ```
 cd workers/link-preview
