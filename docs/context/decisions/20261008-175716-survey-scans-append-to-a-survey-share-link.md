@@ -14,7 +14,7 @@ _Recorded 2026-10-08._
   leaves its subcollection behind).
 - **Anyone with the link can add a scan, signed in or not.** The person who
   keeps a Survey going after its starter has left may have no account, and the
-  point of the public page is that nobody has to log in. Starting a Survey
+  point of a Survey link is that nobody has to log in. Starting a Survey
   still needs a Firebase session, like any Share Link. The id is the only
   protection, as for every share; the cost is that someone holding the link can
   paste junk, bounded by the per-scan size cap, the parse check on the client,

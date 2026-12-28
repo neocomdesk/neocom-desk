@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db';
 import { PERMISSIONS, type ScopeGroup } from '@/esi/registry';
@@ -15,6 +16,7 @@ import {
   isGatedRoute,
   missingScopesForRoute,
   permissionsForRoute,
+  SCOPE_FREE_PATHS,
   type AppRoutePath,
 } from './routeScopes';
 
@@ -25,7 +27,8 @@ interface ScopeGateProps {
 
 export function ScopeGate({ path, children }: ScopeGateProps) {
   const { t } = useTranslation();
-  const gated = isGatedRoute(path);
+  const { pathname } = useLocation();
+  const gated = isGatedRoute(path) && !SCOPE_FREE_PATHS.includes(pathname);
   const granted = useGrantedScopes();
   const viewingOther = useViewedCharacterId() !== undefined && path === '/assets';
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);

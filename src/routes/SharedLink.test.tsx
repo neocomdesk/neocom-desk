@@ -65,6 +65,15 @@ describe('SharedLink', () => {
     expect(screen.getByText(/3h ago/)).toBeInTheDocument();
   });
 
+  it('opens a Survey link on the Mining Survey tab', async () => {
+    vi.mocked(loadShare).mockResolvedValue({
+      ok: true,
+      share: { type: 'survey', payload: { v: 1 }, expiresAt: Date.now() + 60_000 },
+    });
+    renderAt('/s/k7m2xq');
+    expect(await screen.findByTestId('landed')).toHaveTextContent('/mining/survey?survey=k7m2xq');
+  });
+
   it('shows a Shared Appraisal at the prices it was shared with, and when it expires', async () => {
     const expiresAt = Date.UTC(2026, 9, 9, 14, 2);
     vi.mocked(loadShare).mockResolvedValue({

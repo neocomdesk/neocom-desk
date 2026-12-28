@@ -9428,7 +9428,6 @@
       "corpDivisions": "Impossible de charger les soldes du portefeuille de la corporation",
       "interactions": "Impossible de charger vos interactions",
       "survey": "Impossible de charger ce relevé",
-      "surveyShare": "Impossible de charger ce relevé",
       "publicContract": "Impossible de charger les objets de ce contrat",
       "communityInvite": "Impossible de charger cette invitation",
       "vettingApplication": "Impossible de charger cette candidature",
@@ -9846,7 +9845,6 @@
       "payeeNameNotFound": "Aucune corporation, alliance ou pilote n’a exactement ce nom. Il est utilisé tel que saisi.",
       "inAppNote": "Recherchez des systèmes, des stations et vos structures. Toute personne disposant du lien les voit.",
       "copyLink": "Copier",
-      "newFromShare": "Démarrer un nouveau relevé",
       "starterNote": "Vous avez démarré ce relevé, donc vous pouvez les définir. Toute personne disposant du lien les voit.",
       "copied": "Copié",
       "copyFailed": "Copie impossible",
@@ -9881,7 +9879,6 @@
         "findLoggedIn": "Quand vous êtes connecté, le lien en haut de cette section utilise les Informations complémentaires de cet onglet, ainsi que le lieu choisi et le bénéficiaire saisi."
       }
     },
-    "differentOnShare": "Ce scan concerne un autre champ que ce relevé, donc il n’a pas été ajouté. Continuez dans Neocom Desk pour démarrer un nouveau relevé avec lui.",
     "historyLabel": "Vos relevés",
     "historyPlaceholder": "Changer de relevé",
     "historyEntry": "{{ore}} · {{percent}} % miné · {{time}}",
@@ -10132,9 +10129,6 @@
     "valueLow": "moins cher",
     "valueHigh": "plus cher",
     "legendRate": "Taux de minage",
-    "sharePanelTitle": "Progression du champ",
-    "shareTitle": "Relevé de minage",
-    "shareHint": "Collez une copie du Survey Scanner n’importe où sur cette page pour ajouter un scan. Toute personne disposant de ce lien le peut. La page se met à jour toutes les 60 secondes.",
     "gone": "Ce relevé a expiré",
     "goneHint": "Un lien de relevé fonctionne pendant 7 jours.",
     "message": {

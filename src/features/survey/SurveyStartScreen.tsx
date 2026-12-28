@@ -141,7 +141,7 @@ export function SurveyStartScreen() {
           await noteSurvey(started.id).catch(() => undefined);
           void navigate(`/mining/survey?survey=${started.id}`, { replace: true });
         } else {
-          void navigate(`/s/${started.id}`, { replace: true });
+          void navigate(`/mining/survey?survey=${started.id}`, { replace: true });
         }
         return 'ok';
       } catch (error) {

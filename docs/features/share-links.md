@@ -1,6 +1,6 @@
 # Share links
 
-User goal: send someone a short URL to an appraisal, a fitting, a D-Scan or a Survey; the recipient (account or not) sees it read-only (a Survey also takes new scans) and can open it in the app.
+User goal: send someone a short URL to an appraisal, a fitting, a D-Scan or a Survey; the recipient (account or not) sees it read-only and can open it in the app. A Survey link opens the Mining Survey tab itself (`mining-survey.md`).
 
 | Route / piece | What | Where |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ User goal: send someone a short URL to an appraisal, a fitting, a D-Scan or a Su
 | Shared Appraisal screen | read-only table, totals, export | `src/features/market/AppraisalShareScreen.tsx` |
 | Shared Fitting view | stats at all skills V, modules, Copy Fitting | `FittingShared.tsx FittingShareView` |
 | Shared D-Scan screen | the Scan report without "your" claims; Open Neocom Desk reopens it | `src/features/travel/DscanShareScreen.tsx` |
-| Shared Survey screen | live board; anyone with the link can add a scan | `src/features/survey/SurveyShareScreen.tsx` |
+| Survey link | redirects to `/mining/survey?survey=<id>` | `src/routes/SharedLink.tsx` |
 | Frame + "Open Neocom Desk" |  | `src/features/share/ShareShell.tsx` |
 | Store | Firestore `shares/{id}` | `src/features/share/shareStore.ts`, `firestore.rules:243` |
 
@@ -30,7 +30,7 @@ See also: `entities-share.md` (another author; key format, 7-day TTL and in-memo
 - **Device and cadence:** n/a as a page. Moment of use: the sender right after building an appraisal, fit, scan or survey, on the desktop, the app's primary device (owner, 2026-10-11); the recipient opening a pasted link, possibly on a phone (ShareShell wraps its header on a phone).
 - **Above the fold:** recipient view: brand and the one way in, title, expiry and key figures (stat chips), then the content.
 - **Not for:** Show Info on a name (`entities-share.md`); a permanent fit link (that is a Fitting Share Code, not a Share Link).
-- **Sources:** owner, 2026-10-11 (desktop primary, phone for one-off lookups); decisions `20261002-125432`, `20261009-113400`; GLOSSARY.md Share Link (four types); `src/features/share/shareStore.ts:27` (`appraisal`, `fitting`, `dscan`, `survey`); #2943, #3225, #3497.
+- **Sources:** owner, 2026-10-11 (desktop primary, phone for one-off lookups); decisions `20261002-125432`, `20261009-113400`, `20261228-141102`; GLOSSARY.md Share Link (four types); `src/features/share/shareStore.ts:27` (`appraisal`, `fitting`, `dscan`, `survey`); #2943, #3225, #3497.
 - **Unconfirmed:** where recipients open links (Discord, in-game chat, phone or desk).
 
 ### Mobbin brief

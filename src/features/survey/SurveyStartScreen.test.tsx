@@ -211,7 +211,9 @@ describe('SurveyStartScreen', () => {
   it('starts anonymously with the first scan, then opens its public page', async () => {
     renderScreen('?place=Efa&placeId=7');
     pasteScan();
-    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/s/abc234'));
+    await waitFor(() =>
+      expect(screen.getByTestId('where')).toHaveTextContent('/mining/survey?survey=abc234')
+    );
     expect(addSurveyScan).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'abc234', text: SCAN, expiresAt: EXPIRES })
     );
@@ -238,7 +240,9 @@ describe('SurveyStartScreen', () => {
     expect(await screen.findByText(/isn.t a Survey Scanner copy/)).toBeTruthy();
     expect(startSurvey).not.toHaveBeenCalled();
     fireEvent.paste(box, { clipboardData: { getData: () => SCAN } });
-    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/s/abc234'));
+    await waitFor(() =>
+      expect(screen.getByTestId('where')).toHaveTextContent('/mining/survey?survey=abc234')
+    );
   });
 
   it('starts nothing for a paste that is not a scan', async () => {

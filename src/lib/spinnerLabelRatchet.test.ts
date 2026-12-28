@@ -100,7 +100,6 @@ const ALLOWED = new Set<string>([
   'src/features/stockTargets/StockTab.tsx',
   'src/features/survey/SurveyBoard.tsx',
   'src/features/survey/SurveyLocationPicker.tsx',
-  'src/features/survey/SurveyShareScreen.tsx',
   'src/features/travel/AvoidSystemDialog.tsx',
   'src/features/travel/PilotKillActivity.tsx',
   'src/features/travel/PilotListView.tsx',

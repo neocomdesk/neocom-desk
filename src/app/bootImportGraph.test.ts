@@ -191,7 +191,6 @@ describe('Share Link import graph', () => {
       '/src/features/market/AppraisalShareScreen.tsx',
       '/src/features/travel/DscanShareScreen.tsx',
       '/src/features/travel/sharedDscanSeed.ts',
-      '/src/features/survey/SurveyShareScreen.tsx',
     ].filter((file) => shared.parent.has(file));
     expect(reached).toEqual([]);
   });
