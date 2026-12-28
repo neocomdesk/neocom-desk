@@ -3,23 +3,57 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { buildAppraisal, type AppraisalItem } from '@/engine/market/appraisal';
 import type { MinListGain } from '@/engine/market/appraisalSellGroups';
 import { ZERO_STANDINGS } from '@/engine/market/standings';
+import { TRADE_HUBS } from '@/market/hubs';
 import type { AppraisalOutcome } from './appraisalData';
 import { AppraisalSellPlan } from './AppraisalSellPlan';
 import { useAppraisalCopyLists } from './useAppraisalCopyLists';
 
-const ore = (typeId: number, name: string, quantity: number, buy: number, refined: number) => ({
-  typeId,
-  name,
-  quantity,
-  buy,
-  sell: buy * 1.4,
-  refine: { valueAtFullPrice: refined, pricedAll: true, unitsLeftOver: 0 },
-});
+const MINERALS = {
+  34: { name: 'Tritanium', buy: 4, sell: 4.4 },
+  35: { name: 'Pyerite', buy: 11, sell: 13 },
+  36: { name: 'Mexallon', buy: 70, sell: 84 },
+} as const;
+
+const ore = (
+  typeId: number,
+  name: string,
+  quantity: number,
+  buy: number,
+  mineral: keyof typeof MINERALS,
+  perPortion: number
+) => {
+  const units = Math.floor(quantity / 100) * perPortion;
+  return {
+    typeId,
+    name,
+    quantity,
+    buy,
+    sell: buy * 1.4,
+    refine: {
+      valueAtFullPrice: units * MINERALS[mineral].buy,
+      pricedAll: true,
+      unitsLeftOver: 0,
+      sellValueAtFullPrice: units * MINERALS[mineral].sell,
+      sellPricedAll: true,
+      detail: {
+        portionSize: 100,
+        materials: [{ typeId: mineral, quantity: perPortion }],
+        efficiency: 1,
+        materialPrices: { [mineral]: MINERALS[mineral].buy },
+        materialSellPrices: { [mineral]: MINERALS[mineral].sell },
+      },
+    },
+  };
+};
+
+const MINERAL_NAMES = new Map(
+  Object.entries(MINERALS).map(([typeId, { name }]) => [Number(typeId), name])
+);
 
 const ITEMS: AppraisalItem[] = [
-  ore(1230, 'Veldspar', 48_000, 10, 1_300_000),
-  ore(1228, 'Scordite', 31_200, 14, 1_560_000),
-  ore(1224, 'Pyroxeres', 6_100, 52, 1_050_000),
+  ore(1230, 'Veldspar', 48_000, 10, 34, 700),
+  ore(1228, 'Scordite', 31_200, 14, 35, 450),
+  ore(1224, 'Pyroxeres', 6_100, 12, 36, 24),
   { typeId: 2048, name: 'Damage Control II', quantity: 2, buy: 980_000, sell: 1_005_000 },
   { typeId: 380, name: 'Large Shield Extender II', quantity: 3, buy: 2_400_000, sell: 3_400_000 },
   {
@@ -103,7 +137,9 @@ const blueprints = (typeId: number) =>
           quantity: 1,
           buy: 443_800_000,
           sell: 624_600_000,
+          recentSale: 605_000_000,
         },
+        jobFee: 4_200_000,
         materials: [
           { typeId: 35, name: 'Pyerite', quantity: 9_000, sell: 12 },
           { typeId: 11399, name: 'Morphite', quantity: 30, sell: 18_000 },
@@ -165,7 +201,7 @@ function Harness({
   const { copyLists, handleCopy } = useAppraisalCopyLists({
     result,
     owned: null,
-    refineBasis: 'buy',
+    mineralNames: MINERAL_NAMES,
     standing: ZERO_STANDINGS,
     pricePercent: 100,
     settleLive: async () => result,
@@ -179,6 +215,8 @@ function Harness({
       copyLists={copyLists}
       onCopy={handleCopy}
       settings={{
+        hub: TRADE_HUBS[0]!,
+        onHubPicked: () => {},
         minGain,
         onMinGainChange: setMinGain,
         freeSlots,
@@ -189,6 +227,7 @@ function Harness({
       clearOut={clearOut}
       onClearOutChange={setClearOut}
       sales={sales}
+      mineralNames={MINERAL_NAMES}
     />
   );
 }

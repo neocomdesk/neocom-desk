@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
   applyLiveBooks,
+  applyLiveMinerals,
   liveHubOrders,
+  mineralUnits,
   liveStationBook,
   type LiveOrder,
 } from '@/engine/market/liveBook';
@@ -199,5 +201,91 @@ describe('liveHubOrders', () => {
       { price: 10, volume_remain: 4, is_buy_order: false, location_id: 9 },
       { price: 8, volume_remain: 0, is_buy_order: true, location_id: 9 },
     ]);
+  });
+});
+
+describe('live mineral prices', () => {
+  const stack = (typeId: number, quantity: number): AppraisalItem => ({
+    typeId,
+    name: `Ore ${typeId}`,
+    quantity,
+    buy: 1,
+    sell: 2,
+    refine: {
+      valueAtFullPrice: 0,
+      pricedAll: true,
+      unitsLeftOver: 0,
+      detail: {
+        portionSize: 100,
+        materials: [
+          { typeId: 36, quantity: 10 },
+          { typeId: 37, quantity: 1 },
+        ],
+        efficiency: 1,
+        materialPrices: { 36: 100, 37: 200 },
+        materialSellPrices: { 36: 110, 37: 210 },
+      },
+    },
+  });
+
+  it('adds up what every stack would give', () => {
+    expect([...mineralUnits([stack(1, 1_000), stack(2, 500)])]).toEqual([
+      [36, 150],
+      [37, 15],
+    ]);
+  });
+
+  it('prices minerals from their live books for the whole amount, after tax', () => {
+    const asked: [number, number][] = [];
+    const [item] = applyLiveMinerals(
+      [stack(1, 1_000)],
+      (typeId, units) => {
+        asked.push([typeId, units]);
+        return typeId === 36 ? { buy: 90, sell: 95, sellIsOwn: true } : undefined;
+      },
+      0.1
+    );
+    expect(asked).toEqual([
+      [36, 100],
+      [37, 10],
+    ]);
+    expect(item?.refine?.detail).toMatchObject({
+      materialPrices: { 36: 90, 37: 200 },
+      materialSellPrices: { 36: 95, 37: 210 },
+      ownSellTypeIds: [36],
+    });
+    expect(item?.refine?.valueAtFullPrice).toBeCloseTo((100 * 90 + 10 * 200) * 0.9, 6);
+    expect(item?.refine?.sellValueAtFullPrice).toBeCloseTo((100 * 95 + 10 * 210) * 0.9, 6);
+  });
+
+  it('drops a price nobody is offering any more', () => {
+    const [item] = applyLiveMinerals(
+      [stack(1, 1_000)],
+      () => ({ buy: null, sell: null, sellIsOwn: false }),
+      0
+    );
+    expect(item?.refine).toMatchObject({ pricedAll: false, sellPricedAll: false });
+    expect(item?.refine?.detail?.materialPrices).toEqual({});
+  });
+
+  it('spreads what buy orders can take over every unit that comes out', () => {
+    const buyWalk = { topBid: 90, topBidTakes: 25, filled: 25, unsold: 75, movedPrice: false };
+    const [item] = applyLiveMinerals(
+      [stack(1, 1_000)],
+      (typeId) => (typeId === 36 ? { buy: 90, sell: 95, sellIsOwn: false, buyWalk } : undefined),
+      0
+    );
+    expect(item?.refine?.detail?.materialPrices).toEqual({ 36: 22.5, 37: 200 });
+  });
+
+  it('keeps the hub prices where a book has not arrived', () => {
+    const items = [stack(1, 1_000)];
+    expect(applyLiveMinerals(items, () => undefined, 0)[0]).toBe(items[0]);
+  });
+
+  it('marks a row whose mineral book failed, and keeps its hub prices', () => {
+    const [item] = applyLiveMinerals([stack(1, 1_000)], () => 'failed', 0);
+    expect(item?.priceState).toBe('failed');
+    expect(item?.refine?.detail?.materialPrices).toEqual({ 36: 100, 37: 200 });
   });
 });

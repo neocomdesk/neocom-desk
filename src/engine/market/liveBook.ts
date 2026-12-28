@@ -1,4 +1,9 @@
-import type { AppraisalBuyWalk, AppraisalItem } from '@/engine/market/appraisal';
+import { reprocessingYield } from '@/engine/industry/reprocessing';
+import {
+  refineFromDetail,
+  type AppraisalBuyWalk,
+  type AppraisalItem,
+} from '@/engine/market/appraisal';
 import type { HubOrder } from '@/engine/market/haulingMarket';
 import {
   buyOrderReaches,
@@ -136,5 +141,62 @@ export function applyLiveBooks(
       buyWalk: book.buyWalk,
       priceState: 'live',
     };
+  });
+}
+
+export function mineralUnits(items: readonly AppraisalItem[]): Map<number, number> {
+  const units = new Map<number, number>();
+  for (const { refine, quantity } of items) {
+    if (!refine?.detail) continue;
+    for (const output of reprocessingYield({ ...refine.detail, units: quantity }).outputs) {
+      units.set(output.typeId, (units.get(output.typeId) ?? 0) + output.quantity);
+    }
+  }
+  return units;
+}
+
+function perUnitSold(book: LiveBookPrices): number | null {
+  const walk = book.buyWalk;
+  if (book.buy === null || !walk) return book.buy;
+  return (book.buy * walk.filled) / (walk.filled + walk.unsold);
+}
+
+function setPrice(prices: Record<number, number>, typeId: number, price: number | null) {
+  if (price === null) delete prices[typeId];
+  else prices[typeId] = price;
+}
+
+export function applyLiveMinerals(
+  items: readonly AppraisalItem[],
+  lookup: (typeId: number, units: number) => LiveBookLookup,
+  taxRate: number
+): AppraisalItem[] {
+  const books = new Map<number, LiveBookPrices>();
+  const failed = new Set<number>();
+  for (const [typeId, units] of mineralUnits(items)) {
+    const book = lookup(typeId, units);
+    if (book === 'failed') failed.add(typeId);
+    else if (book !== undefined) books.set(typeId, book);
+  }
+  return items.map((item) => {
+    const detail = item.refine?.detail;
+    if (!detail?.materials.some(({ typeId }) => books.has(typeId) || failed.has(typeId))) {
+      return item;
+    }
+    const materialPrices = { ...detail.materialPrices };
+    const materialSellPrices = detail.materialSellPrices && { ...detail.materialSellPrices };
+    const ownSellTypeIds: number[] = [];
+    for (const { typeId } of detail.materials) {
+      const book = books.get(typeId);
+      if (!book) continue;
+      setPrice(materialPrices, typeId, perUnitSold(book));
+      if (materialSellPrices) setPrice(materialSellPrices, typeId, book.sell);
+      if (book.sellIsOwn) ownSellTypeIds.push(typeId);
+    }
+    const live = { ...detail, materialPrices, materialSellPrices, ownSellTypeIds };
+    const priceState = detail.materials.some(({ typeId }) => failed.has(typeId))
+      ? ('failed' as const)
+      : item.priceState;
+    return { ...item, priceState, refine: refineFromDetail(item.quantity, live, taxRate) };
   });
 }
