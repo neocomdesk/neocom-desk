@@ -894,9 +894,10 @@ describe('FittingRing rack radial menu and slot look', () => {
     expect(screen.getByRole('menuitem', { name: 'Browse modules' })).toHaveFocus();
   });
 
-  it('tints an active module green and leaves an online one untinted', () => {
+  it('draws no overlay over an active module’s icon', () => {
     const { container } = render(<FittingRing fitting={fitting} stats={ringStats} />);
-    expect(container.querySelector('[data-state-tint="active"]')).not.toBeNull();
-    expect(container.querySelector('[data-state-tint="online"]')).toBeNull();
+    const tile = container.querySelector('[data-module-state="active"]')!;
+    expect(tile.className).toContain('border-success');
+    expect(tile.innerHTML).not.toMatch(/bg-(success|danger)\//);
   });
 });

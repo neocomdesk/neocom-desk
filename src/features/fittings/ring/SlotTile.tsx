@@ -30,7 +30,7 @@ import {
 } from '../fittingItemActions';
 import { useUnknownMutation, useUnknownMutationTip } from '../useUnknownMutation';
 import { useBreaksRule } from '../ruleBreakFlags';
-import { RING_STATE_STYLE } from '../moduleStateStyle';
+import { RING_STATE_BORDER } from '../moduleStateStyle';
 import { SlotGlyph } from './SlotGlyph';
 import { ModuleHoverCard } from './ModuleHoverCard';
 import { weaponLines } from './weaponLines';
@@ -152,7 +152,7 @@ export function SlotTile({
           ? 'border-dashed border-accent'
           : module
             ? shownState
-              ? RING_STATE_STYLE[shownState].border
+              ? RING_STATE_BORDER[shownState]
               : 'border-line-bright'
             : 'border-dashed border-line-bright';
   const draggable = !compact && module !== undefined && onMoveModule !== undefined;
@@ -304,13 +304,6 @@ export function SlotTile({
         />
       )}
       <span className="absolute inset-0 overflow-hidden">
-        {shownState && RING_STATE_STYLE[shownState].tint && (
-          <span
-            aria-hidden="true"
-            data-state-tint={shownState}
-            className={`pointer-events-none absolute inset-0 z-10 ${RING_STATE_STYLE[shownState].tint}`}
-          />
-        )}
         {!module && (
           <span className="absolute inset-0 flex items-center justify-center">
             <SlotGlyph rack={slot.rack} />
