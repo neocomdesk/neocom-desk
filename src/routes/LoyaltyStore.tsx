@@ -7,6 +7,7 @@ import {
   useMemo,
   useState,
   type ReactElement,
+  useRef,
 } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { industryTabHref } from '@/features/industry/industryTabs';
@@ -250,6 +251,8 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
       .querySelector(`[data-row-key="${arrivedOfferId}"]`)
       ?.scrollIntoView?.({ block: 'center' });
   }, [arrivedOfferId, arrivedRowPresent]);
+
+  const detailRef = useRef<HTMLDivElement>(null);
 
   function selectRow(row: LoyaltyOfferRow) {
     setFilterParams({ offer: row.offer.offer_id });
@@ -533,7 +536,12 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     <SpendPlanPanel
       plan={spendPlan.plan}
       currency={!lpOffers}
-      onSelectOffer={selectRow}
+      onSelectOffer={(row) => {
+        selectRow(row);
+        requestAnimationFrame(() =>
+          detailRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+        );
+      }}
       onClose={spendPlan.close}
     />
   );
@@ -609,7 +617,11 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
               </p>
               <div className="flex min-w-0 flex-1 flex-col gap-3">
                 {planPanel}
-                {(selectedRow || !spendPlan.open) && <Panel>{detail}</Panel>}
+                {(selectedRow || !spendPlan.open) && (
+                  <div ref={detailRef}>
+                    <Panel>{detail}</Panel>
+                  </div>
+                )}
               </div>
             </div>
           ) : (
