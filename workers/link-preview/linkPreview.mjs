@@ -9,7 +9,6 @@ const PREVIEW_BOT =
 const CARD_DEADLINE_MS = 6000;
 const PILOT_TTL_S = 86400;
 const CARD_TTL_S = 300;
-const PRERENDERED = ['/share/map'];
 
 const escapeAttr = (value) => value.replace(/[&<>"\n\r]/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -61,7 +60,6 @@ export async function handleRequest(request, fetchFn = fetch, { cache, now = Dat
     const type = origin.headers.get('content-type') ?? '';
     if (!['GET', 'HEAD'].includes(request.method) || !type.includes('text/html')) return origin;
     if (![200, 404].includes(origin.status)) return origin;
-    if (PRERENDERED.includes(url.pathname) && !url.search) return origin;
     const known = pageCard(url.pathname);
     if (!known) return origin;
     const search = searchEntry(trimPath(url.pathname));
