@@ -15755,11 +15755,6 @@
   "publicPaste": {
     "unreadable": "无法读取此粘贴内容。请尝试 EFT 装配或带数量的物品清单。"
   },
-  "publicScan": {
-    "dscanTitle": "方向扫描",
-    "localTitle": "本地",
-    "notSaved": "此扫描未保存。登录以保留它并获取分享链接。"
-  },
   "publicAppraisal": {
     "title": "估价",
     "hubLabel": "贸易中心",
@@ -18681,10 +18676,8 @@
       "copyLink": "复制公开链接",
       "linkCopied": "链接已复制",
       "public": {
-        "title": "星图",
         "pageTitle": "EVE Online 星图",
-        "pageDescription": "免费的 EVE Online 新伊甸交互式星图。查找任意星系或星域并打开。无需登录。",
-        "logIn": "登录后可查看你自己的位置、资产和行程。"
+        "pageDescription": "免费的 EVE Online 新伊甸交互式星图。查找任意星系或星域并打开。无需登录。"
       },
       "search": {
         "label": "查找星系或星域",

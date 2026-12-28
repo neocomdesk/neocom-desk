@@ -15755,11 +15755,6 @@
   "publicPaste": {
     "unreadable": "붙여넣은 내용을 읽지 못했어요. EFT 피팅이나 수량이 있는 아이템 목록을 시도해 보세요."
   },
-  "publicScan": {
-    "dscanTitle": "D-Scan",
-    "localTitle": "로컬",
-    "notSaved": "이 스캔은 저장되지 않았어요. 로그인하면 보관하고 공유 링크를 받을 수 있어요."
-  },
   "publicAppraisal": {
     "title": "감정",
     "hubLabel": "거래 허브",
@@ -18681,10 +18676,8 @@
       "copyLink": "공개 링크 복사",
       "linkCopied": "링크 복사됨",
       "public": {
-        "title": "성계도",
         "pageTitle": "EVE Online 성계도",
-        "pageDescription": "뉴 에덴의 무료 인터랙티브 EVE Online 성계도. 항성계나 지역을 찾아 열어보세요. 로그인이 필요 없어요.",
-        "logIn": "로그인하면 내 위치, 자산, 여정을 볼 수 있어요."
+        "pageDescription": "뉴 에덴의 무료 인터랙티브 EVE Online 성계도. 항성계나 지역을 찾아 열어보세요. 로그인이 필요 없어요."
       },
       "search": {
         "label": "항성계 또는 지역 찾기",

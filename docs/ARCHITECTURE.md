@@ -170,7 +170,7 @@ A pre-commit hook runs lint/format (staged files) + typecheck automatically. CI 
 | `/corp/members`, `/corp/wallet`, `/corp/assets`, `/corp/structures`, `/corp/moons` | Corp pages, each gated on the Character's corporation roles and scopes | shipped |
 | `/corp/srp`, `/srp` | **SRP**: `/corp/srp` for officers, `/srp` for the player's own requests | shipped |
 | `/fleets`, `/fleets/:opId`, `/fleets/stats`, `/fleets/payouts`, `/share/fleet/:opId` | **Fleets**: plan a Fleet Op, sign-ups, Attendance tracking, payouts and loss reimbursement; public op link (`docs/features/fleets.md`) | shipped |
-| `/share/fitting`, `/share/appraisal`, `/share/dscan`, `/share/local`, `/share/map`, `/s/:shareId`, `/share/:shareId` | Read-only shared views and stored Share Links, outside the shell (`docs/features/share-links.md`) | shipped |
+| `/share/fitting`, `/s/:shareId`, `/share/:shareId` (+ redirect `/share/map` → Travel › Map) | Read-only shared views and stored Share Links, outside the shell (`docs/features/share-links.md`) | shipped |
 | `/corp-tax-book/verify/:token`, `/corp-tax-book/remove-now/:code` | Corp Tax Book links opened from a late notice or a moon owner removal | shipped |
 | `/skills/certificates`, `/skills/compare` | Certificates tab; skill comparison | shipped |
 | `/market/orders` | Open Orders, a Market tab. Other Market tabs: `browser`, `stock`, `history`, `appraisal`, `hauling`. `/orders` is not a route | shipped |

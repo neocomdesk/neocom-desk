@@ -10,10 +10,23 @@ import { useActiveCharacter } from '@/stores/activeCharacter';
 import { DropdownMenu, DropdownMenuContent } from '@/components/ui/DropdownMenu';
 import { MenuKindContext } from '@/components/ui/rowActionsContext';
 import JumpDriveRangeOverlay from '../overlays/jumpDriveRangeOverlay';
-import { NO_TRIP, StarMapContext, type MapTrip, type StarMapApi } from '../starMapContext';
+import { StarMapContext, type MapTrip, type StarMapApi } from '../starMapContext';
 import { useSystemActions } from '../systemActions';
 import { JumpRangeMenuItem } from '../systemMenuItems';
 import { useJumpDriveRange } from './jumpDriveStore';
+
+const IDLE_TRIP: MapTrip = {
+  fromId: null,
+  stops: [],
+  stopRefs: [],
+  legs: null,
+  rows: null,
+  stopIndexes: null,
+  jumps: null,
+  setStops: () => {},
+  setStart: () => {},
+  setJumpPlan: () => {},
+};
 
 vi.mock('@/sde/loadMarketSde', () => ({
   loadSystemPositions: () => Promise.resolve([1, 0, 0, 0, 2, 5, 0, 0, 3, 9, 0, 0, 4, 1, 0, 0]),
@@ -182,7 +195,7 @@ describe('Jump Drive Range', () => {
 });
 
 function JumpHere({ system }: { system: MapSystem }) {
-  const { jump } = useSystemActions(system, NO_TRIP);
+  const { jump } = useSystemActions(system, IDLE_TRIP);
   return (
     jump && (
       <button disabled={jump.disabled} onClick={jump.onClick}>
@@ -194,7 +207,7 @@ function JumpHere({ system }: { system: MapSystem }) {
 
 describe('chained hops', () => {
   const setJumpPlan = vi.fn();
-  const trip = { ...NO_TRIP, setJumpPlan } as MapTrip;
+  const trip = { ...IDLE_TRIP, setJumpPlan } as MapTrip;
 
   function renderChain() {
     render(

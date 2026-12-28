@@ -17413,11 +17413,6 @@
   "publicPaste": {
     "unreadable": "Impossible de lire ce collage. Essayez un fitting EFT ou une liste d'objets avec des quantités."
   },
-  "publicScan": {
-    "dscanTitle": "D-Scan",
-    "localTitle": "Local",
-    "notSaved": "Ce scan n'est pas enregistré. Connectez-vous pour le conserver et obtenir un lien de partage."
-  },
   "publicAppraisal": {
     "title": "Évaluation",
     "hubLabel": "Hub commercial",
@@ -20569,10 +20564,8 @@
       "copyLink": "Copier le lien public",
       "linkCopied": "Lien copié",
       "public": {
-        "title": "Carte stellaire",
         "pageTitle": "Carte stellaire d'EVE Online",
-        "pageDescription": "Carte stellaire interactive gratuite de New Eden pour EVE Online. Trouvez n'importe quel système ou région et ouvrez-le. Aucune connexion requise.",
-        "logIn": "Connectez-vous pour voir votre position, vos possessions et vos trajets."
+        "pageDescription": "Carte stellaire interactive gratuite de New Eden pour EVE Online. Trouvez n'importe quel système ou région et ouvrez-le. Aucune connexion requise."
       },
       "search": {
         "label": "Trouver un système ou une région",

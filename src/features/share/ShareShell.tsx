@@ -11,7 +11,6 @@ import { CustomizePermissionsDialog } from '@/features/permissions/CustomizePerm
 
 export interface OpenInApp {
   path: string;
-  state?: unknown;
 }
 
 interface ShareShellProps {
@@ -84,7 +83,6 @@ export function ShareShell({
   const openInAppLink = (
     <Link
       to={target.path}
-      state={target.state}
       onClick={loading ? () => setLoginReturnTo(target.path) : undefined}
       className={buttonClassName()}
     >
