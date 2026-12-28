@@ -14862,7 +14862,11 @@
       "tradeFor": "Échangez {{times}}× en boutique ({{total}} {{item}})",
       "alreadyYours": "Vous en avez déjà {{total}}",
       "listAt": "Mettez en vente à {{price}} l’unité",
-      "unsold": "Aucun acheteur pour {{total}} {{item}}"
+      "unsold": "Aucun acheteur pour {{total}} {{item}}",
+      "copyMaterials": "Copier les matériaux",
+      "copied": "Copié",
+      "copyFailed": "Échec de la copie",
+      "copyHint": "Collez dans Achat multiple pour acheter tous les matériaux"
     },
     "catalogUnavailable": "Les données de blueprints n'ont pas pu se charger : les offres de blueprints n'affichent donc pas de chiffres fabrication contre achat. Connectez-vous une fois pour les obtenir.",
     "csvIskCost": "Coût en ISK",

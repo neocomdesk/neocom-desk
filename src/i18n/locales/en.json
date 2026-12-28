@@ -14157,7 +14157,11 @@
       "tradeFor": "Redeem {{times}}× at the store ({{total}} {{item}})",
       "alreadyYours": "You already have {{total}}",
       "listAt": "List at {{price}} each",
-      "unsold": "No buyers for {{total}} {{item}}"
+      "unsold": "No buyers for {{total}} {{item}}",
+      "copyMaterials": "Copy materials",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "copyHint": "Paste into Multibuy to buy every build material"
     },
     "catalogUnavailable": "Blueprint data couldn't load, so blueprint offers show no build-versus-buy figures. Connect once to get them.",
     "csvIskCost": "ISK cost",

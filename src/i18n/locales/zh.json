@@ -13392,7 +13392,11 @@
       "tradeFor": "在商店兑换{{times}}次（{{total}} {{item}}）",
       "alreadyYours": "已持有{{total}}个",
       "listAt": "每个{{price}}挂单",
-      "unsold": "{{total}} {{item}}没有买家"
+      "unsold": "{{total}} {{item}}没有买家",
+      "copyMaterials": "复制材料",
+      "copied": "已复制",
+      "copyFailed": "复制失败",
+      "copyHint": "粘贴到批量购买即可买齐制造材料"
     },
     "catalogUnavailable": "无法加载蓝图数据，因此蓝图兑换项不显示自制与购买的对比数据。请联网一次以获取。",
     "csvIskCost": "ISK 费用",

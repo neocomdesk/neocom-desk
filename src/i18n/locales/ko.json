@@ -13392,7 +13392,11 @@
       "tradeFor": "상점에서 {{times}}회 교환 ({{total}} {{item}})",
       "alreadyYours": "{{total}}개는 이미 보유",
       "listAt": "개당 {{price}}에 등록",
-      "unsold": "{{total}} {{item}} 구매자 없음"
+      "unsold": "{{total}} {{item}} 구매자 없음",
+      "copyMaterials": "재료 복사",
+      "copied": "복사됨",
+      "copyFailed": "복사 실패",
+      "copyHint": "일괄 구매에 붙여넣어 모든 제작 재료 구매"
     },
     "catalogUnavailable": "블루프린트 데이터를 불러오지 못해서 블루프린트 제안에 제작 대 구매 수치가 표시되지 않아요. 한 번 연결하면 받아와요.",
     "csvIskCost": "ISK 비용",

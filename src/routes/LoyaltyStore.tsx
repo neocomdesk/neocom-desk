@@ -529,6 +529,15 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     </Panel>
   );
 
+  const planPanel = spendPlan.open && (
+    <SpendPlanPanel
+      plan={spendPlan.plan}
+      currency={!lpOffers}
+      onSelectOffer={selectRow}
+      onClose={spendPlan.close}
+    />
+  );
+
   const detail = selectedRow ? (
     <OfferDetail
       key={selectedRow.offer.offer_id}
@@ -589,14 +598,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
 
           {offersFromCache && <CachedNotice withBadge fetchedAt={offersFetchedAt} />}
 
-          {spendPlan.open && (
-            <SpendPlanPanel
-              plan={spendPlan.plan}
-              currency={!lpOffers}
-              onSelectOffer={selectRow}
-              onClose={spendPlan.close}
-            />
-          )}
+          {!isDesktop && planPanel}
 
           {isDesktop ? (
             <div className="flex items-start gap-3">
@@ -605,7 +607,10 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
                 {selectedRow &&
                   t('loyaltyStore.selectedAnnouncement', { name: selectedRow.itemName })}
               </p>
-              <Panel className="min-w-0 flex-1">{detail}</Panel>
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                {planPanel}
+                {(selectedRow || !spendPlan.open) && <Panel>{detail}</Panel>}
+              </div>
             </div>
           ) : (
             <>

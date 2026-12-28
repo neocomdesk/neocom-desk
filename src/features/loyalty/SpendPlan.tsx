@@ -4,6 +4,7 @@ import {
   EmptyState,
   FilterChip,
   IconButton,
+  LiveStatus,
   IskAmount,
   LoadFailedState,
   Panel,
@@ -18,6 +19,8 @@ import {
   type SpendPlanRow,
   type SpendStop,
 } from '@/engine/loyalty/spendPlan';
+import { writeToClipboard } from '@/lib/clipboard';
+import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { formatCount } from '@/lib/formatCount';
 import { formatIskCompact } from '@/lib/isk';
 import type { AsyncLoad } from '@/lib/useAsyncLoad';
@@ -226,6 +229,33 @@ function todoLine(
   };
 }
 
+function CopyMaterials({ text }: { text: string }) {
+  const { t } = useTranslation();
+  const { copied, flash } = useCopyFeedback<'ok' | 'failed'>(2000);
+  const feedback =
+    copied &&
+    t(copied === 'ok' ? 'loyaltyStore.spendPlan.copied' : 'loyaltyStore.spendPlan.copyFailed');
+  const label = t('loyaltyStore.spendPlan.copyMaterials');
+  return (
+    <>
+      <LiveStatus>{feedback}</LiveStatus>
+      <IconButton
+        size="sm"
+        icon={copied === 'ok' ? <Icon.Done /> : <Icon.CopyToClipboard />}
+        label={label}
+        tooltip={feedback ?? t('loyaltyStore.spendPlan.copyHint')}
+        visibleLabel={feedback ?? label}
+        onClick={() =>
+          void writeToClipboard(text).then(
+            () => flash('ok'),
+            () => flash('failed')
+          )
+        }
+      />
+    </>
+  );
+}
+
 function mergeSameItem(lines: readonly TodoLine[]): TodoLine[] {
   const merged = new Map<string, TodoLine>();
   for (const line of lines) {
@@ -253,8 +283,10 @@ function TodoList({
   lines,
   footnote,
   help,
+  multibuy,
   onSelectOffer,
 }: {
+  multibuy: string;
   total: number;
   spend: number;
   lines: readonly TodoLine[];
@@ -264,7 +296,7 @@ function TodoList({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex max-w-2xl flex-col gap-3 px-3 py-2">
+    <div className="flex flex-col gap-3 px-3 py-2">
       <div className="tabular-nums">
         <p className="text-3xl font-semibold text-isk-pos">
           <IskAmount value={total} decimals={1} />
@@ -289,9 +321,10 @@ function TodoList({
         if (group.length === 0) return null;
         return (
           <section key={step} aria-label={t(ROUTE_KEYS[step])}>
-            <h3 className="border-b border-line pb-1 text-base font-semibold text-text">
-              {t(ROUTE_KEYS[step])}
-            </h3>
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-1">
+              <h3 className="text-base font-semibold text-text">{t(ROUTE_KEYS[step])}</h3>
+              {step === 'build' && multibuy !== '' && <CopyMaterials text={multibuy} />}
+            </div>
             <ul>
               {group.map((line) => (
                 <li
@@ -384,6 +417,7 @@ function PlanBody({
       total={result.totals.profit}
       spend={result.totals.purchases}
       lines={lines}
+      multibuy={view.multibuy}
       footnote={t('loyaltyStore.spendPlan.lpLeft', { lp: formatCount(result.lpLeft) })}
       help={
         <div className="flex flex-col gap-1">
@@ -429,6 +463,7 @@ function CurrencyPlanBody({
       total={view.currencies.reduce((sum, c) => sum + c.result.totals.profit + c.left.value, 0)}
       spend={view.currencies.reduce((sum, c) => sum + c.result.totals.purchases, 0)}
       lines={lines}
+      multibuy={view.multibuy}
       footnote={
         view.currencies
           .filter((c) => c.result.lpLeft > c.left.units)

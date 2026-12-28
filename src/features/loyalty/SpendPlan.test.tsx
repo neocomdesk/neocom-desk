@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@/i18n';
 import type { SpendPlanResult, SpendStop } from '@/engine/loyalty/spendPlan';
 import type { LoyaltyOfferRow } from './offerRows';
@@ -46,6 +46,7 @@ function view(over: Partial<SpendPlanResult>, walletBalance: number | null = 1e9
     },
     rowsById: new Map([[1, hookbill]]),
     walletBalance,
+    multibuy: '',
     candidates: 1,
     ownedPlacements: new Map(),
     locationNames: new Map(),
@@ -136,6 +137,16 @@ describe('SpendLpButton while its plan is open', () => {
 });
 
 describe('SpendPlanPanel', () => {
+  it('offers the build materials for Multibuy only when there are some', () => {
+    renderPlan(view({}));
+    expect(screen.queryByRole('button', { name: 'Copy materials' })).toBeNull();
+    cleanup();
+    const data = view({});
+    data.rowsById = new Map([[1, { ...hookbill, isBlueprint: true }]]);
+    renderPlan({ ...data, multibuy: 'Tritanium 100' });
+    expect(screen.getByRole('button', { name: 'Copy materials' })).toBeInTheDocument();
+  });
+
   it('says where the owned turn-ins it used sit', () => {
     const owned = view({});
     const row = owned.result.rows[0]!;

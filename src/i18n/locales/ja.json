@@ -13392,7 +13392,11 @@
       "tradeFor": "ストアで{{times}}回交換（{{total}} {{item}}）",
       "alreadyYours": "{{total}}個は所持済み",
       "listAt": "1個{{price}}で出品",
-      "unsold": "{{total}} {{item}}の買い手なし"
+      "unsold": "{{total}} {{item}}の買い手なし",
+      "copyMaterials": "素材をコピー",
+      "copied": "コピーしました",
+      "copyFailed": "コピーできませんでした",
+      "copyHint": "まとめ買いに貼り付けて全製造素材を購入"
     },
     "catalogUnavailable": "ブループリントのデータを読み込めなかったため、ブループリントのオファーには製造と購入の比較が表示されません。一度接続すると取得できます。",
     "csvIskCost": "ISKコスト",

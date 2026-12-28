@@ -7,6 +7,7 @@ import {
   type OwnedStockSource,
 } from '@/engine/industry/ownedStock';
 import type { SkillLevels } from '@/engine/industry/types';
+import { planShopping } from '@/engine/loyalty/planShopping';
 import { lpRate } from '@/engine/loyalty/marketLpValue';
 import {
   listingPays,
@@ -17,12 +18,13 @@ import {
   type SpendCandidate,
   type SpendPlanResult,
 } from '@/engine/loyalty/spendPlan';
+import { multibuyText } from '@/engine/market/haulingPlan';
 import { walkSellIntoBuys, type ReachableBuyOrder } from '@/engine/market/buyReach';
 import type { HubOrder } from '@/engine/market/haulingMarket';
 import { liveHubOrders, reachableBuyOrders } from '@/engine/market/liveBook';
 import type { ResolvedStandings } from '@/engine/market/standings';
 import { loadWalletBalance } from '@/features/character/wallet';
-import type { BlueprintCatalog } from '@/features/industry/blueprintCatalog';
+import { nameForType, type BlueprintCatalog } from '@/features/industry/blueprintCatalog';
 import {
   resolveStockLocationNames,
   type OwnedStockSnapshot,
@@ -61,11 +63,13 @@ export interface CurrencyPlan {
 }
 
 export interface CurrencyPlanView {
+  multibuy: string;
   currencies: CurrencyPlan[];
   rowsById: ReadonlyMap<number, LoyaltyOfferRow>;
 }
 
 export interface LpPlanView {
+  multibuy: string;
   result: SpendPlanResult;
   rowsById: ReadonlyMap<number, LoyaltyOfferRow>;
   walletBalance: number | null;
@@ -321,6 +325,25 @@ function instantUnitValue(
   return netProceeds(revenue, 'instant', request.skills, request.standing) / filled;
 }
 
+function materialsToBuy(
+  request: Request,
+  planned: readonly { row: LoyaltyOfferRow; redemptions: number }[]
+): string {
+  const lines = planned.flatMap(({ row, redemptions }) =>
+    row.build ? [{ times: redemptions, materials: row.build.materials }] : []
+  );
+  const ids = new Set(lines.flatMap((line) => line.materials.map((m) => m.typeID)));
+  const owned = request.useOwn
+    ? activeCharacterTurnIns(request.ownedStock.sources, request.activeCharacterId, ids).owned
+    : new Map<number, number>();
+  return multibuyText(
+    planShopping(lines, owned).map(({ typeID, quantity }) => ({
+      name: request.catalog ? nameForType(request.catalog, typeID) : `#${typeID}`,
+      quantity,
+    }))
+  );
+}
+
 async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
   const { hub } = request;
   const holdings = heldByActiveCharacter(
@@ -371,9 +394,21 @@ async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
     if (own) market.listing.set(typeId, { ...own, maxUnits: own.maxUnits - listed });
     return { typeId, name, held, left, result };
   });
+  const rowsById = new Map(
+    holdings.flatMap((h) => h.picked.map((p) => [p.row.offer.offer_id, p.row]))
+  );
   return {
     currencies,
-    rowsById: new Map(holdings.flatMap((h) => h.picked.map((p) => [p.row.offer.offer_id, p.row]))),
+    rowsById,
+    multibuy: materialsToBuy(
+      request,
+      currencies.flatMap(({ result }) =>
+        result.rows.map((line) => ({
+          row: rowsById.get(line.offerId)!,
+          redemptions: line.redemptions,
+        }))
+      )
+    ),
   };
 }
 
@@ -416,9 +451,17 @@ async function loadSpendPlan(request: Request): Promise<SpendPlanView> {
     usedPlacements.length === 0
       ? new Map<number, string>()
       : await resolveStockLocationNames(usedPlacements).catch(() => new Map<number, string>());
+  const rowsById = new Map(picked.map((p) => [p.row.offer.offer_id, p.row]));
   return {
     result,
-    rowsById: new Map(picked.map((p) => [p.row.offer.offer_id, p.row])),
+    rowsById,
+    multibuy: materialsToBuy(
+      request,
+      result.rows.map((line) => ({
+        row: rowsById.get(line.offerId)!,
+        redemptions: line.redemptions,
+      }))
+    ),
     walletBalance,
     candidates: picked.length,
     ownedPlacements: placements,

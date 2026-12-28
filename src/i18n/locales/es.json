@@ -14862,7 +14862,11 @@
       "tradeFor": "Canjea {{times}}× en la tienda ({{total}} {{item}})",
       "alreadyYours": "Ya tienes {{total}}",
       "listAt": "Publica a {{price}} cada uno",
-      "unsold": "Sin compradores para {{total}} {{item}}"
+      "unsold": "Sin compradores para {{total}} {{item}}",
+      "copyMaterials": "Copiar materiales",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar",
+      "copyHint": "Pega en Compra múltiple para comprar todos los materiales"
     },
     "catalogUnavailable": "No se pudieron cargar los datos de planos, así que las ofertas de planos no muestran cifras de fabricar frente a comprar. Conéctate una vez para obtenerlos.",
     "csvIskCost": "Coste en ISK",

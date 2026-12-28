@@ -14156,7 +14156,11 @@
       "tradeFor": "{{times}}× im Laden einlösen ({{total}} {{item}})",
       "alreadyYours": "{{total}} hast du schon",
       "listAt": "Für je {{price}} einstellen",
-      "unsold": "Keine Käufer für {{total}} {{item}}"
+      "unsold": "Keine Käufer für {{total}} {{item}}",
+      "copyMaterials": "Materialien kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "copyHint": "In Multibuy einfügen, um alle Baumaterialien zu kaufen"
     },
     "catalogUnavailable": "Blaupausendaten konnten nicht geladen werden, daher zeigen Blaupausenangebote keine Werte für Selbstbau gegen Kauf. Verbinden Sie sich einmal, um sie zu erhalten.",
     "csvIskCost": "ISK-Kosten",
