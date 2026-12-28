@@ -753,7 +753,7 @@ Go to Market, then **Orders**. Your orders are sorted by what is wrong with them
 
 ### How do I price my loot?
 
-Go to Market, then **Appraisal**, and paste your items, a cargo scan or a contract. It shows the value at your trade hub, and **Sell plan** sorts the pile into sell now, list, or reprocess.
+Go to Market, then **Appraisal**, and paste your items, a cargo scan or a contract. It shows the value at your trade hub, and **Sell plan** sorts the pile into sell now, list, or reprocess. For a blueprint copy it says whether to contract it or build from it, and which pasted materials to keep for the build.
 
 - Page: `/market/appraisal`
 - Login: not needed
