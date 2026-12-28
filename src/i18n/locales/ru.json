@@ -15624,7 +15624,7 @@
       "buyFirst": "Сначала купить: {{items}}",
       "priceEach": "{{price}} за штуку",
       "tradeFor": "Обменять {{times}}× в магазине ({{total}} {{item}})",
-      "alreadyYours": "Уже у вас",
+      "alreadyYours": "{{total}} уже у вас",
       "listAt": "Выставить по {{price}} за штуку",
       "unsold": "Нет покупателей на {{total}} {{item}}"
     },

@@ -14860,7 +14860,7 @@
       "buyFirst": "Achetez d’abord : {{items}}",
       "priceEach": "{{price}} l’unité",
       "tradeFor": "Échangez {{times}}× en boutique ({{total}} {{item}})",
-      "alreadyYours": "Déjà à vous",
+      "alreadyYours": "Vous en avez déjà {{total}}",
       "listAt": "Mettez en vente à {{price}} l’unité",
       "unsold": "Aucun acheteur pour {{total}} {{item}}"
     },

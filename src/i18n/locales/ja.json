@@ -13390,7 +13390,7 @@
       "buyFirst": "先に購入：{{items}}",
       "priceEach": "1個{{price}}",
       "tradeFor": "ストアで{{times}}回交換（{{total}} {{item}}）",
-      "alreadyYours": "所持済み",
+      "alreadyYours": "{{total}}個は所持済み",
       "listAt": "1個{{price}}で出品",
       "unsold": "{{total}} {{item}}の買い手なし"
     },

@@ -420,7 +420,7 @@ function CurrencyPlanBody({
       units: part.units,
       unitPrice: part.unitPrice,
       isk: part.value,
-      notes: [t('loyaltyStore.spendPlan.alreadyYours')],
+      notes: [t('loyaltyStore.spendPlan.alreadyYours', { total: formatCount(part.units) })],
       row: null,
     })),
   ]);

@@ -14154,7 +14154,7 @@
       "buyFirst": "Zuerst kaufen: {{items}}",
       "priceEach": "{{price}} je Stück",
       "tradeFor": "{{times}}× im Laden einlösen ({{total}} {{item}})",
-      "alreadyYours": "Gehört dir schon",
+      "alreadyYours": "{{total}} hast du schon",
       "listAt": "Für je {{price}} einstellen",
       "unsold": "Keine Käufer für {{total}} {{item}}"
     },

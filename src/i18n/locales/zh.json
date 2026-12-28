@@ -13390,7 +13390,7 @@
       "buyFirst": "先购买：{{items}}",
       "priceEach": "每个{{price}}",
       "tradeFor": "在商店兑换{{times}}次（{{total}} {{item}}）",
-      "alreadyYours": "已持有",
+      "alreadyYours": "已持有{{total}}个",
       "listAt": "每个{{price}}挂单",
       "unsold": "{{total}} {{item}}没有买家"
     },

@@ -14155,7 +14155,7 @@
       "buyFirst": "Buy first: {{items}}",
       "priceEach": "{{price}} each",
       "tradeFor": "Redeem {{times}}× at the store ({{total}} {{item}})",
-      "alreadyYours": "Already yours",
+      "alreadyYours": "You already have {{total}}",
       "listAt": "List at {{price}} each",
       "unsold": "No buyers for {{total}} {{item}}"
     },

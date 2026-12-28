@@ -14860,7 +14860,7 @@
       "buyFirst": "Compra antes: {{items}}",
       "priceEach": "{{price}} cada uno",
       "tradeFor": "Canjea {{times}}× en la tienda ({{total}} {{item}})",
-      "alreadyYours": "Ya es tuyo",
+      "alreadyYours": "Ya tienes {{total}}",
       "listAt": "Publica a {{price}} cada uno",
       "unsold": "Sin compradores para {{total}} {{item}}"
     },

@@ -13390,7 +13390,7 @@
       "buyFirst": "먼저 구매: {{items}}",
       "priceEach": "개당 {{price}}",
       "tradeFor": "상점에서 {{times}}회 교환 ({{total}} {{item}})",
-      "alreadyYours": "이미 보유",
+      "alreadyYours": "{{total}}개는 이미 보유",
       "listAt": "개당 {{price}}에 등록",
       "unsold": "{{total}} {{item}} 구매자 없음"
     },
