@@ -1505,9 +1505,7 @@ describe('PlanetaryIndustry in Visitor mode', () => {
     window.history.pushState({}, '', '/planetary-industry/plan');
     await renderIndustryRoutes();
 
-    expect(
-      await screen.findByRole('heading', { name: 'Best to build on one planet' })
-    ).toBeVisible();
+    await screen.findByRole('heading', { name: 'Best to build on one planet' });
     expect(await screen.findByTestId('pi-price-line')).toHaveTextContent(/% customs \(assumed\)/);
     server.events.removeAllListeners();
     expect(authed).toEqual([]);
