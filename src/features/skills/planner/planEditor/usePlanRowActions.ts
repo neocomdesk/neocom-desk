@@ -7,7 +7,6 @@ import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
 import { neighbourFocusCandidates, planRowHandle } from '../focusNeighbour';
 import type { MergedRow } from '../queueRows';
 import { entryId } from '../reorder';
-import { levelRange } from '../rowAnnouncer';
 import {
   moveRow,
   promotePrereqRow,
@@ -121,17 +120,12 @@ export function usePlanRowActions({
     [editable, mergedRows, onUpdate, confirmPromotion, setDropError, focusAfterCommit]
   );
 
-  const requestRemoveEntries = useCallback(
-    (targets: readonly PlanEntry[]) => {
+  const requestRemoveEntry = useCallback(
+    (target: PlanEntry) => {
       const before = editableRef.current;
-      const { skillTypeID } = targets[0];
-      const lowest = targets[0].targetLevel;
-      const highest = targets[targets.length - 1].targetLevel;
-      const [first, ...rest] = targets.map(entryId);
-      const doomed = new Set(rest);
       const landing = neighbourFocusCandidates(
-        mergedRowsRef.current.filter((row) => !doomed.has(row.id)),
-        first,
+        mergedRowsRef.current,
+        entryId(target),
         entriesHeadingRef
       );
       const snapshot: Required<SkillPlanEditable> = {
@@ -139,10 +133,10 @@ export function usePlanRowActions({
         markers: before.markers ?? [],
         markerAttributes: before.markerAttributes ?? [],
       };
-      const saved = onUpdate(removeEntries(before, targets));
+      const saved = onUpdate(removeEntries(before, [target]));
       setRemovedToast({
         message: t('plans.entryRemoved', {
-          name: `${nameFor(skillTypeID)} ${levelRange(lowest, highest)}`,
+          name: `${nameFor(target.skillTypeID)} ${romanLevel(target.targetLevel)}`,
         }),
         onUndo: () => {
           setRemovedToast(null);
@@ -180,7 +174,7 @@ export function usePlanRowActions({
     focusAfterCommit,
     handleDrop,
     handlePromotePrereq,
-    requestRemoveEntries,
+    requestRemoveEntry,
     handleRemoveMarker,
     handleSetPriority,
   };

@@ -1,7 +1,6 @@
 import type { FocusCandidate } from '@/lib/useFocusAfterCommit';
 
 export const PLAN_HANDLE_ATTR = 'data-plan-handle';
-export const PLAN_MEMBERS_ATTR = 'data-plan-members';
 
 export function planRowHandle(rowId: string): HTMLElement | null {
   const handles = document.querySelectorAll<HTMLElement>(`[${PLAN_HANDLE_ATTR}]`);

@@ -113,7 +113,7 @@ export function formatWeekdayDate(date: Date, timeZone?: string): string {
 
 const MONTH_YEAR_OPTIONS: Intl.DateTimeFormatOptions = { month: 'long', year: 'numeric' };
 
-export function formatMonthYear(date: Date, timeZone?: string): string {
+export function formatLongMonthYear(date: Date, timeZone?: string): string {
   return format(date, MONTH_YEAR_OPTIONS, timeZone);
 }
 

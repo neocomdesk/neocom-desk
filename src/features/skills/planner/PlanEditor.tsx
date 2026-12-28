@@ -342,7 +342,7 @@ export function PlanEditor({
                   onReorder={rowActions.handleDrop}
                   levels={skillLevels}
                   onPromotePrereq={rowActions.handlePromotePrereq}
-                  onRemove={rowActions.requestRemoveEntries}
+                  onRemove={rowActions.requestRemoveEntry}
                   onStageSkillDetail={handleStageSkillDetail}
                   removalBlockedReason={removalBlockedReason}
                   pinnedInProgress={pinnedInProgress}

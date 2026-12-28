@@ -109,7 +109,6 @@ export const PrereqRow = memo(function PrereqRow({
 
   return (
     <li
-      data-plan-members={id}
       ref={setNodeRef}
       style={style}
       className={`border-b border-line px-2 py-1 text-xs text-text-dim italic last:border-b-0 ${

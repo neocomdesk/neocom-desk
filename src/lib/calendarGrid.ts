@@ -1,3 +1,4 @@
+import { formatLongMonthYear } from '@/lib/timestamp';
 import { activeLocale } from '@/i18n/activeLocale';
 export type WeekStart = 'monday' | 'sunday';
 
@@ -86,9 +87,7 @@ export function weekdayLabels(weekStart: WeekStart = 'monday'): string[] {
 }
 
 export function formatMonthLabel(monthAnchor: Date): string {
-  return new Intl.DateTimeFormat(activeLocale(), { month: 'long', year: 'numeric' }).format(
-    monthAnchor
-  );
+  return formatLongMonthYear(monthAnchor);
 }
 
 export function formatFortnightLabel(anchor: Date, weekStart: WeekStart = 'monday'): string {

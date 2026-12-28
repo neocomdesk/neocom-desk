@@ -33,7 +33,6 @@ import type { SkillLevels } from './planEditor/useSkillLevels';
 import { ACTION_SPACER, TIME_CELL } from './entryList/rowChrome';
 
 const EMPTY_IMPLANTS: Implants = {};
-const NO_MILESTONES: readonly MilestoneStatus[] = [];
 
 interface EntryListProps {
   rows: readonly MergedRow[];
@@ -46,7 +45,7 @@ interface EntryListProps {
   alphaCappedSteps?: ReadonlySet<number>;
   startDate?: Date;
   onReorder: (activeId: string, overId: string) => void;
-  onRemove: (entries: readonly PlanEntry[]) => void;
+  onRemove: (entry: PlanEntry) => void;
   levels?: SkillLevels;
   onStageSkillDetail: (skillTypeID: number) => void;
   removalBlockedReason: (entries: readonly PlanEntry[]) => string | undefined;
@@ -107,7 +106,7 @@ export function EntryList({
           const { skillTypeID, targetLevel } = row.entry;
           const status = milestoneStatusFor(skillTypeID, targetLevel);
           const facts = {
-            milestones: status ? [status] : NO_MILESTONES,
+            milestoneStatus: status,
             blockedReason: removalBlockedReason([row.entry]),
           };
           return [[row.id, facts] as const];
@@ -182,7 +181,7 @@ export function EntryList({
                   {row.kind === 'entry' ? (
                     <EntryRow
                       row={row}
-                      milestones={entryFacts.get(row.id)?.milestones ?? NO_MILESTONES}
+                      milestoneStatus={entryFacts.get(row.id)?.milestoneStatus}
                       blockedReason={entryFacts.get(row.id)?.blockedReason}
                       name={nameFor(skillTypeID)}
                       attributes={attributesFor(skillTypeID)}

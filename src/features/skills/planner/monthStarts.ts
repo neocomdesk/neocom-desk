@@ -1,5 +1,5 @@
 import { stepFinish } from '@/lib/duration';
-import { formatMonthYear } from '@/lib/timestamp';
+import { formatLongMonthYear } from '@/lib/timestamp';
 import type { MergedRow } from './queueRows';
 
 export function monthStarts(
@@ -13,7 +13,7 @@ export function monthStarts(
   for (const row of rows) {
     if (row.kind === 'marker') continue;
     const seconds = row.kind === 'entry' ? row.cumulativeSeconds : row.step.cumulativeSeconds;
-    const month = formatMonthYear(stepFinish(seconds, startDate), timeZone);
+    const month = formatLongMonthYear(stepFinish(seconds, startDate), timeZone);
     if (month !== current) starts.set(row.id, month);
     current = month;
   }

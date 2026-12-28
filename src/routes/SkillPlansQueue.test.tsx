@@ -42,14 +42,16 @@ describe('SkillPlans editor: add-skill picker', () => {
     await user.click(screen.getByRole('button', { name: 'Done' }));
 
     const panel = screen.getByText('Your entries').closest('section')!;
-    await waitFor(() => expect(within(panel).getAllByRole('listitem')).toHaveLength(2));
+    await waitFor(() => expect(within(panel).getAllByRole('listitem')).toHaveLength(4));
     const items = within(panel).getAllByRole('listitem');
     expect(items.map((li) => li.textContent)).toEqual([
-      expect.stringContaining('Gunnery I–III'),
+      expect.stringMatching(/Gunnery\s*I(?!I)/),
+      expect.stringMatching(/Gunnery\s*II(?!I)/),
+      expect.stringMatching(/Gunnery\s*III/),
       expect.stringContaining('Small Hybrid Turret I'),
     ]);
     expect(items[0].textContent).toMatch(/prereq/i);
-    expect(items[1].textContent).not.toMatch(/prereq/i);
+    expect(items[3].textContent).not.toMatch(/prereq/i);
 
     expect(within(panel).getByText('Takes')).toBeInTheDocument();
     expect(within(panel).getByText('Done by')).toBeInTheDocument();
@@ -153,15 +155,13 @@ describe('SkillPlans: /skills is stale until the character logs in', () => {
   });
 
   it('does not credit a paused queue entry, which has no finish date at all', async () => {
-    const user = userEvent.setup({ delay: null });
     await db.skillPlans.add(seedPlan({ entries: [{ skillTypeID: 1, targetLevel: 3 }] }));
     goToPlanEditor();
     renderSkillsRoutes();
 
     const panel = (await screen.findByText('Your entries')).closest('section')!;
-    await user.click(await within(panel).findByRole('button', { name: 'Gunnery I–III levels' }));
-    const items = await within(panel).findAllByRole('listitem');
-    expect(items).toHaveLength(4);
+    await waitFor(() => expect(within(panel).getAllByRole('listitem')).toHaveLength(3));
+    const items = within(panel).getAllByRole('listitem');
     expect(within(items[0]).queryByText('0m')).not.toBeInTheDocument();
   });
 });

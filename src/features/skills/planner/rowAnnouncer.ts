@@ -4,10 +4,6 @@ import type { MergedRow } from './queueRows';
 
 export const SKILL_LEVELS = [1, 2, 3, 4, 5] as const;
 
-export function levelRange(first: number, last: number): string {
-  return first === last ? romanLevel(last) : `${romanLevel(first)}–${romanLevel(last)}`;
-}
-
 interface RowAnnouncer {
   describeRow: (id: string) => string;
   announcements: Announcements;

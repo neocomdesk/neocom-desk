@@ -743,7 +743,7 @@ describe('EntryList row menu (#2223: a later entry still needing this level)', (
     );
     await openMenu(user);
     await user.click(screen.getByRole('menuitem', { name: /remove skill 1/i }));
-    expect(removed).toEqual([[[{ skillTypeID: 1, targetLevel: 4 }]]]);
+    expect(removed).toEqual([[{ skillTypeID: 1, targetLevel: 4 }]]);
   });
 
   it('marks the item blocked via aria-disabled, so a click no-ops instead of accepting one that would silently undo itself', async () => {
@@ -973,5 +973,23 @@ describe('EntryList Done by on trained entries', () => {
       />
     );
     expect(screen.queryByText('Trained')).not.toBeInTheDocument();
+  });
+});
+
+describe('EntryList month headings', () => {
+  it('heads the first row of each month the plan finishes in', () => {
+    const later = entryRow(2, [0]) as Extract<MergedRow, { kind: 'entry' }>;
+    const rows = [entryRow(1, [0]), { ...later, cumulativeSeconds: 40 * 86_400 }];
+    renderInRouter(
+      <EntryList
+        rows={rows}
+        bandsAt={new Map()}
+        startDate={new Date('2027-01-15T12:00:00Z')}
+        {...defaultProps}
+      />
+    );
+
+    expect(screen.getByText('January 2027')).toBeInTheDocument();
+    expect(screen.getByText('February 2027')).toBeInTheDocument();
   });
 });

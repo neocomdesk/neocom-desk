@@ -1,3 +1,4 @@
+import { arrayMove } from '@dnd-kit/sortable';
 import { normalizePlanWithBoundaries } from '@/engine/skills/plan';
 import type { EngineSkill, PlanEntry, TrainedSkill } from '@/engine/types';
 import { entrySlices } from './entrySlices';
@@ -183,9 +184,7 @@ export function planDrop({
   const newIndex =
     overPrereq && oldIndex < targetIndex ? Math.max(oldIndex, targetIndex - 1) : targetIndex;
 
-  const next = rowsToState(
-    planRows.toSpliced(oldIndex, 1).toSpliced(newIndex, 0, planRows[oldIndex])
-  );
+  const next = rowsToState(arrayMove([...planRows], oldIndex, newIndex));
 
   if (!promoted && !next.entries.some((e) => entryId(e) === activeId)) {
     return { ok: true, ...next, promoted };
