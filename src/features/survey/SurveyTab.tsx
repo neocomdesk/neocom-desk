@@ -14,7 +14,7 @@ import {
 } from '@/components/ui';
 import { isShareId } from '@/engine/share/shareId';
 import { ownsSurvey } from '@/engine/survey/owner';
-import { countedScans, type SurveySummary } from '@/engine/survey/series';
+import { countedScans } from '@/engine/survey/series';
 import { parseSurveyScan } from '@/engine/survey/parseScan';
 import { classifyScan, lastSeenField, missingOres } from '@/engine/survey/scanUpdate';
 import { shareUrl } from '@/features/share/shareStore';
@@ -28,9 +28,7 @@ import { SurveyNameTitle } from './SurveyNameTitle';
 import { SurveyPicker } from './SurveyPicker';
 import { SurveyOwnerChange } from './SurveyOwnerChange';
 import { SurveyInfoLine } from './SurveyInfoLine';
-import { SurveyInfoReadout, type SurveyToConnect } from './SurveyInfoPanel';
 import { SurveyStarterDetails } from './SurveyStarterDetails';
-import { useHasMoonOre } from './useHasMoonOre';
 import { useScanIgnore } from './useScanIgnore';
 import { SurveyStartTemplates } from './SurveyStartTemplates';
 import { StartLinkHelp } from './StartLinkHelp';
@@ -46,14 +44,7 @@ import { submitterName } from './submitterName';
 import { rejectScanText, scanFailure, type AddScanResult } from './scanResult';
 import { noteSurvey } from './surveyHistory';
 import { useCurrentSurveyId } from './surveyPref';
-import {
-  addSurveyScan,
-  finishSurvey,
-  loadSurvey,
-  startSurvey,
-  type SurveyInfoShare,
-  type SurveyTaxShare,
-} from './surveyStore';
+import { addSurveyScan, finishSurvey, loadSurvey, startSurvey } from './surveyStore';
 import { useSurvey } from './useSurvey';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 
@@ -212,6 +203,7 @@ export function SurveyTab({ tabBar, tabsId }: SurveyTabProps) {
     });
   }, [hydrated, routed, navigate, location.pathname, location.search]);
 
+  const ready = currentId !== null && state.status === 'ready' ? { ...state, id: currentId } : null;
   const characterNames = useCharacters().map((c) => c.name);
   const scans = useMemo(() => (state.status === 'ready' ? state.scans : []), [state]);
   const owned = state.status === 'ready' && ownsSurvey(state.owner, characterNames);
@@ -305,33 +297,17 @@ export function SurveyTab({ tabBar, tabsId }: SurveyTabProps) {
               owned={owned}
               location={state.status === 'ready' ? (state.info?.location?.name ?? null) : null}
               panelTitle={currentId !== null ? <SurveyNameTitle id={currentId} /> : undefined}
-              afterPanel={(summary) => {
-                const ready = currentId !== null && state.status === 'ready' ? state : null;
-                if (starter && ready !== null) {
-                  return (
-                    <SurveyStarterDetails
-                      key={currentId}
-                      id={currentId!}
-                      expiresAt={ready.expiresAt}
-                      info={ready.info}
-                      tax={ready.tax}
-                      onStored={() => void refresh()}
-                    />
-                  );
-                }
-                const survey =
-                  ready === null ? undefined : { id: currentId!, expiresAt: ready.expiresAt };
-                if (characterId === null) {
-                  return (
-                    <SurveyInfoIfAny
-                      info={ready?.info ?? null}
-                      tax={ready?.tax ?? null}
-                      summary={summary}
-                      connect={survey && { ...survey, summary }}
-                    />
-                  );
-                }
-                return (
+              afterPanel={(summary) =>
+                starter && ready !== null ? (
+                  <SurveyStarterDetails
+                    key={ready.id}
+                    id={ready.id}
+                    expiresAt={ready.expiresAt}
+                    info={ready.info}
+                    tax={ready.tax}
+                    onStored={() => void refresh()}
+                  />
+                ) : (
                   <SurveyInfoLine
                     characterId={characterId}
                     summary={summary}
@@ -339,14 +315,23 @@ export function SurveyTab({ tabBar, tabsId }: SurveyTabProps) {
                     onStored={() => void refresh()}
                     tax={ready?.tax ?? null}
                     info={ready?.info ?? null}
-                    survey={survey && { ...survey, published: ready!.tax, info: ready!.info }}
+                    survey={
+                      ready === null
+                        ? undefined
+                        : {
+                            id: ready.id,
+                            expiresAt: ready.expiresAt,
+                            published: ready.tax,
+                            info: ready.info,
+                          }
+                    }
                   />
-                );
-              }}
+                )
+              }
               url={currentId !== null && state.status === 'ready' ? shareUrl(currentId) : null}
               expiresAt={expiresAt}
               emptyPaste={
-                currentId === null && characterId !== null ? (
+                currentId === null ? (
                   <TextArea
                     rows={3}
                     aria-label={t('survey.start.pasteTitle')}
@@ -412,19 +397,4 @@ export function SurveyTab({ tabBar, tabsId }: SurveyTabProps) {
       </TabPanel>
     </div>
   );
-}
-
-function SurveyInfoIfAny({
-  info,
-  tax,
-  summary,
-  connect,
-}: {
-  info: SurveyInfoShare | null;
-  tax: SurveyTaxShare | null;
-  summary: SurveySummary;
-  connect?: SurveyToConnect;
-}) {
-  const moon = useHasMoonOre(summary.oreNames);
-  return <SurveyInfoReadout info={info} tax={moon ? tax : null} connect={connect} />;
 }

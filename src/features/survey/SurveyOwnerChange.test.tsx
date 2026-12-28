@@ -12,6 +12,7 @@ vi.mock('@/features/character/mailRecipientSearch', () => ({
   searchMailRecipients,
 }));
 vi.mock('./surveyStore', () => ({ setSurveyOwner }));
+import { noteStartedHere, startedHere } from './startedHere';
 
 beforeEach(() => {
   searchMailRecipients.mockReset();
@@ -23,6 +24,7 @@ afterEach(cleanup);
 
 describe('SurveyOwnerChange', () => {
   it('finds a character, asks to confirm with the login warning, then hands over the survey', async () => {
+    noteStartedHere('abc123');
     const onChanged = vi.fn();
     render(<SurveyOwnerChange characterId={7} surveyId="abc123" onChanged={onChanged} />);
     fireEvent.click(screen.getByRole('button', { name: 'Change owner' }));
@@ -39,6 +41,7 @@ describe('SurveyOwnerChange', () => {
       owner: 'New Pilot',
       characterId: 7,
     });
+    expect(startedHere('abc123')).toBe(false);
   });
 
   it('renders its character search as a searchbox, like every other search-then-pick dialog', () => {

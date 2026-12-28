@@ -224,6 +224,30 @@ describe('SurveyTab on a shared link: owner and starter', () => {
 });
 
 describe('SurveyTab for a visitor', () => {
+  it('adds a pasted scan to the survey in view with no login', async () => {
+    render(
+      <MemoryRouter
+        initialEntries={[{ pathname: '/mining/survey', state: { surveyScanText: SHRUNK } }]}
+      >
+        <SurveyTab tabBar={<div />} tabsId="t" />
+      </MemoryRouter>
+    );
+    await waitFor(() =>
+      expect(addSurveyScan).toHaveBeenCalledWith({
+        id: ID,
+        text: SHRUNK,
+        expiresAt: EXPIRES,
+        by: null,
+      })
+    );
+  });
+
+  it('offers a paste box to start a survey when none is tracked', async () => {
+    await useCurrentSurveyId.getState().setValue(null);
+    renderTab();
+    expect(await screen.findByRole('textbox')).toBeTruthy();
+  });
+
   it('shows the details read-only', async () => {
     loadSurvey.mockResolvedValue({
       ok: true,

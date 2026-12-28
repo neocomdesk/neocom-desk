@@ -11,6 +11,7 @@ import {
   type RecipientSearchHit,
 } from '@/features/character/mailRecipientSearch';
 import { setSurveyOwner } from './surveyStore';
+import { forgetStartedHere } from './startedHere';
 import { DialogFooter } from '@/components/ui/DialogFooter';
 
 export function SurveyOwnerChange({
@@ -62,6 +63,7 @@ export function SurveyOwnerChange({
     setFailed(false);
     try {
       await setSurveyOwner({ id: surveyId, owner: chosen.name, characterId });
+      forgetStartedHere(surveyId);
       close();
       onChanged();
     } catch {

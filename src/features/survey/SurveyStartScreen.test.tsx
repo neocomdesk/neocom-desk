@@ -208,7 +208,7 @@ describe('SurveyStartScreen', () => {
     expect(startSurvey.mock.calls[0]![0].prefill.location).toEqual({ id: 30001, name: 'Efa' });
   });
 
-  it('starts anonymously with the first scan, then opens its public page', async () => {
+  it('starts anonymously with the first scan, then opens it on the Survey tab', async () => {
     renderScreen('?place=Efa&placeId=7');
     pasteScan();
     await waitFor(() =>
