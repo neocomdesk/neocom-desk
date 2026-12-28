@@ -626,6 +626,50 @@ describe('appraisalSellGroups refining and listing the minerals', () => {
     expect(ids(g.wait)).toEqual([1]);
   });
 
+  const fallbackRefined = () =>
+    oreStack(1, [ISOGEN], { buy: 150_000, sell: 150_000 }, { sell: null });
+
+  it('reserves no slot for a mineral that pays more sold now', () => {
+    const stack = oreStack(1, [ISOGEN, MEXALLON], { buy: 13_900, sell: 23_950 }, { buy: 1 });
+    stack.sell = null;
+    stack.refine!.detail!.materialPrices = { [ISOGEN]: 3.9, [MEXALLON]: 10 };
+    stack.refine!.detail!.materialSellPrices = { [ISOGEN]: 3.95, [MEXALLON]: 20 };
+    const g = plan([stack], { freeSlots: 1 });
+    expect(ids(g.refine)).toEqual([1]);
+    expect(rowsOf(g.list)).toEqual([[MEXALLON, 1_000]]);
+    expect(rowsOf(g.sellNow)).toEqual([[ISOGEN, 1_000]]);
+  });
+
+  it('values merged minerals only as deep as the buy orders go', () => {
+    const walk = { topBid: 200, topBidTakes: 100, filled: 100, unsold: 900, movedPrice: true };
+    const shallow = item({
+      typeId: ISOGEN,
+      name: 'Isogen',
+      quantity: 1_000,
+      buy: 200,
+      sell: null,
+      buyWalk: walk,
+    });
+    const g = plan([shallow, ore()], { nameOf });
+    expect(rowsOf(g.sellNow)).toEqual([[ISOGEN, 2_000]]);
+    expect(g.figures.get(g.sellNow[0]!)?.net).toBeCloseTo(100 * 200 * (1 - 0.075), 0);
+  });
+
+  it('gives a spare slot to a mineral that pays more listed', () => {
+    const g = plan([fallbackRefined()], { nameOf, freeSlots: 5 });
+    expect(rowsOf(g.list)).toEqual([[ISOGEN, 1_000]]);
+    expect(g.slotsUsed).toBe(1);
+  });
+
+  it('blames a sold mineral on the slots or the minimum gain, whichever it was', () => {
+    const reasonOf = (options: Partial<AppraisalSellPlanOptions>) => {
+      const g = plan([fallbackRefined()], { nameOf, ...options });
+      return g.figures.get(g.sellNow[0]!)?.reason;
+    };
+    expect(reasonOf({ freeSlots: 0 })).toBe('noSlot');
+    expect(reasonOf({ minGain: { unit: 'isk', value: 1_000_000 } })).toBe('belowMin');
+  });
+
   it('does not list what the broker fee would turn into a loss', () => {
     const g = plan([item({ typeId: 1, quantity: 2, buy: null, sell: 5 })]);
     expect(g.list).toEqual([]);

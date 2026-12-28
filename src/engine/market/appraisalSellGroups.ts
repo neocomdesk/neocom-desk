@@ -198,6 +198,33 @@ function listingOf(item: AppraisalItem, fees: AppraisalNetFees, pricePercent: nu
   return { undercut, net };
 }
 
+function listingGain(item: AppraisalItem, fees: AppraisalNetFees, pricePercent: number) {
+  const list = listingOf(item, fees, pricePercent).net;
+  return list === null ? null : list - Math.max(instantNetOf(item, fees, pricePercent) ?? 0, 0);
+}
+
+function claimSpareSlots(
+  minerals: readonly ProducedMineral[],
+  slotTypes: Set<number>,
+  { fees, pricePercent, freeSlots = null, minGain }: AppraisalSellPlanOptions
+): ReadonlySet<number> {
+  const claims = minerals.flatMap(({ mineral, kept }) => {
+    const part = { ...mineral, quantity: mineral.quantity - kept };
+    if (part.quantity === 0 || slotTypes.has(part.typeId)) return [];
+    const gain = listingGain(part, fees, pricePercent);
+    const instant = instantNetOf(part, fees, pricePercent);
+    return gain !== null && gain > 0 && clearsMinGain(gain, instant, minGain)
+      ? [{ typeId: part.typeId, gain }]
+      : [];
+  });
+  const turnedAway = new Set<number>();
+  for (const { typeId } of claims.sort((a, b) => b.gain - a.gain)) {
+    if (freeSlots === null || slotTypes.size < freeSlots) slotTypes.add(typeId);
+    else turnedAway.add(typeId);
+  }
+  return turnedAway;
+}
+
 function soldNowFigure(
   net: number,
   { undercut, net: list }: ReturnType<typeof listingOf>
@@ -232,7 +259,9 @@ function placeMineral(
     const at = groups[route].findIndex((row) => row.typeId === typeId);
     const own = at === -1 ? undefined : groups[route][at];
     const quantity = surplus + (own?.quantity ?? 0);
-    return { at, own, row: { ...(own ?? mineral), quantity, buyWalk: undefined } };
+    const walk = own?.buyWalk;
+    const buyWalk = walk?.unsold ? { ...walk, unsold: walk.unsold + surplus } : undefined;
+    return { at, own, row: { ...(own ?? mineral), quantity, buyWalk } };
   };
 
   const order = joining('list');
@@ -349,8 +378,7 @@ export function appraisalSellGroups(
     if (routes[index] === 'refine') ledger.add(item);
   });
   const slotTypes = new Set<number>();
-  const turnedAway = new Set<number>();
-  const listableOn = (part: AppraisalItem) => listingOf(part, fees, pricePercent).net !== null;
+  const listableOn = (part: AppraisalItem) => (listingGain(part, fees, pricePercent) ?? 0) > 0;
   const newOrders = (item: AppraisalItem, route: ListOption['route']) =>
     soldBy(item, route)
       .filter((sold) => route === 'list' || listableOn(sold))
@@ -389,7 +417,6 @@ export function appraisalSellGroups(
     } else if (clearOut && reward > (fallback?.net ?? 0)) {
       turnedIn(index, item, reward);
     } else if (clearOut && fallback !== null) {
-      for (const typeId of newOrders(item, chosen.route)) turnedAway.add(typeId);
       routes[index] = fallback.route;
       cleared.add(item);
       if (fallback.route === 'refine') {
@@ -425,6 +452,7 @@ export function appraisalSellGroups(
   items.forEach((item, index) => {
     groups[routes[index] ?? 'unsold'].push(item);
   });
+  const turnedAway = claimSpareSlots(minerals, slotTypes, options);
   const marks = { figures, slow, cleared, slotTypes, turnedAway };
   groups.minerals = minerals.map((mineral) => placeMineral(groups, mineral, marks, options));
   groups.slotsUsed = new Set(groups.list.map(({ typeId }) => typeId)).size;
