@@ -4,7 +4,7 @@ import type { Translate } from '@/lib/translate';
 
 export const REPORT = 'travel.pilot.report.';
 
-export type Audience = 'own' | 'public' | 'shared';
+export type Audience = 'own' | 'shared';
 
 export const voiceOf = (audience: Audience) => (audience === 'shared' ? 'shared' : undefined);
 

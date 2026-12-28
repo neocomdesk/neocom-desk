@@ -1,6 +1,6 @@
 import { STREAM_MODE_ATTR } from '@/lib/streamMode';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import type { MapSystem, StarMapModel } from '@/engine/starMap/model';
 import { layerById } from '../layers/registry';
@@ -26,6 +26,8 @@ const props = (layerId: string, values: Map<number, unknown>) => ({
 });
 
 describe('Facts panel section', () => {
+  afterEach(() => document.documentElement.removeAttribute(STREAM_MODE_ATTR));
+
   it('leaves out the Security figure the panel header already shows', () => {
     render(<FactsSection {...props('security', new Map())} />);
     expect(screen.queryByText('Security')).toBeNull();
@@ -36,7 +38,6 @@ describe('Facts panel section', () => {
     document.documentElement.setAttribute(STREAM_MODE_ATTR, '');
     render(<FactsSection {...props('security', new Map())} />);
     expect(screen.queryByText('Jumps from you')).toBeNull();
-    document.documentElement.removeAttribute(STREAM_MODE_ATTR);
   });
 
   it("shows another layer's figure for the system", () => {

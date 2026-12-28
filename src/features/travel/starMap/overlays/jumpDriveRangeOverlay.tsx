@@ -14,7 +14,7 @@ import { JumpDriveChip } from '../jumpDrive/JumpDriveChip';
 import { JumpPlan } from '../jumpDrive/JumpPlan';
 import { useJumpDriveRange } from '../jumpDrive/jumpDriveStore';
 import { useJumpDriveSetup } from '../jumpDrive/useJumpDriveSetup';
-import { NO_TRIP, useMapOverlay, useStarMap } from '../starMapContext';
+import { useMapOverlay, useStarMap } from '../starMapContext';
 import type { OverlayFrame } from './types';
 import { drawChevrons, drawRoadCasing, drawRoadLine, JUMP_DASH, ROUTE_COLOR } from './routeDrawing';
 
@@ -79,7 +79,6 @@ export default function JumpDriveRangeOverlay() {
   const sendable =
     drive?.hasFuel === true &&
     !!trip &&
-    trip !== NO_TRIP &&
     rangeLy !== null &&
     chain.length === hops.length &&
     chain.every((hop) => hop.kind === 'jump' && hop.distanceLy <= rangeLy);

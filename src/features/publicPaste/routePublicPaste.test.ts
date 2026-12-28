@@ -18,7 +18,7 @@ const classified = (destination: string | null) =>
 describe('routePublicPaste', () => {
   beforeEach(() => vi.resetAllMocks());
 
-  it('sends a cargo list to the public appraisal', async () => {
+  it('sends a cargo list to the appraisal', async () => {
     classified('appraisal');
     expect(await routePublicPaste('Tritanium 5')).toEqual({
       kind: 'appraisal',
