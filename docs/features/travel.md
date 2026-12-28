@@ -605,7 +605,7 @@ Yes. In **Route rules** on the Route Safety page, turn on routing through Thera 
 
 Go to Travel, then **Map**. Color it by security, kills, jumps, sovereignty, faction warfare, incursions or industry cost.
 
-- Page: `/share/map` (opens Travel › Map, logged out too)
+- Page: `/share/map`
 - Login: not needed
 - Also asked as: map, star map, kills map, sov map, faction warfare map, incursions
 - Answer id: `star-map`
