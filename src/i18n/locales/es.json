@@ -17413,11 +17413,6 @@
   "publicPaste": {
     "unreadable": "No se pudo leer este texto. Prueba con un fit EFT o una lista de objetos con cantidades."
   },
-  "publicScan": {
-    "dscanTitle": "D-Scan",
-    "localTitle": "Local",
-    "notSaved": "Este análisis no está guardado. Inicia sesión para conservarlo y obtener un enlace para compartir."
-  },
   "publicAppraisal": {
     "title": "Tasación",
     "hubLabel": "Centro comercial",
@@ -20569,10 +20564,8 @@
       "copyLink": "Copiar enlace público",
       "linkCopied": "Enlace copiado",
       "public": {
-        "title": "Mapa estelar",
         "pageTitle": "Mapa estelar de EVE Online",
-        "pageDescription": "Mapa estelar interactivo y gratuito de EVE Online sobre Nuevo Edén. Encuentra cualquier sistema o región y ábrelo. Sin iniciar sesión.",
-        "logIn": "Inicia sesión para ver tu ubicación, tus activos y tus viajes."
+        "pageDescription": "Mapa estelar interactivo y gratuito de EVE Online sobre Nuevo Edén. Encuentra cualquier sistema o región y ábrelo. Sin iniciar sesión."
       },
       "search": {
         "label": "Buscar un sistema o región",

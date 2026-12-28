@@ -16614,11 +16614,6 @@
   "publicPaste": {
     "unreadable": "Could not read this paste. Try an EFT fit or a list of items with amounts."
   },
-  "publicScan": {
-    "dscanTitle": "D-Scan",
-    "localTitle": "Local",
-    "notSaved": "This scan is not saved. Log in to keep it and get a share link."
-  },
   "publicAppraisal": {
     "title": "Appraisal",
     "hubLabel": "Trade hub",
@@ -19655,10 +19650,8 @@
       "copyLink": "Copy public link",
       "linkCopied": "Link copied",
       "public": {
-        "title": "Star Map",
         "pageTitle": "EVE Online Star Map",
-        "pageDescription": "Free interactive EVE Online Star Map of New Eden. Find any system or region and open it. No login needed.",
-        "logIn": "Log in for your own location, assets and trips."
+        "pageDescription": "Free interactive EVE Online Star Map of New Eden. Find any system or region and open it. No login needed."
       },
       "search": {
         "label": "Find a system or region",

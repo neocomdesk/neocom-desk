@@ -16613,11 +16613,6 @@
   "publicPaste": {
     "unreadable": "Diese Einfügung konnte nicht gelesen werden. Versuchen Sie ein EFT-Fitting oder eine Liste von Gegenständen mit Mengen."
   },
-  "publicScan": {
-    "dscanTitle": "D-Scan",
-    "localTitle": "Lokal",
-    "notSaved": "Dieser Scan ist nicht gespeichert. Melden Sie sich an, um ihn zu behalten und einen Freigabelink zu erhalten."
-  },
   "publicAppraisal": {
     "title": "Schätzung",
     "hubLabel": "Handelshub",
@@ -19654,10 +19649,8 @@
       "copyLink": "Öffentlichen Link kopieren",
       "linkCopied": "Link kopiert",
       "public": {
-        "title": "Sternenkarte",
         "pageTitle": "EVE Online Sternenkarte",
-        "pageDescription": "Kostenlose interaktive EVE Online Sternenkarte von New Eden. Finden und öffnen Sie jedes System oder jede Region. Keine Anmeldung nötig.",
-        "logIn": "Melden Sie sich an für Ihren eigenen Standort, Ihre Assets und Reisen."
+        "pageDescription": "Kostenlose interaktive EVE Online Sternenkarte von New Eden. Finden und öffnen Sie jedes System oder jede Region. Keine Anmeldung nötig."
       },
       "search": {
         "label": "System oder Region suchen",

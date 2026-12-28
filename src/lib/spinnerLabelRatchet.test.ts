@@ -111,7 +111,6 @@ const ALLOWED = new Set<string>([
   'src/features/travel/SavedRouteNetworkFields.tsx',
   'src/features/travel/TheraModal.tsx',
   'src/features/travel/starMap/MapLegend.tsx',
-  'src/features/travel/starMap/PublicStarMap.tsx',
   'src/features/travel/starMap/StarMapTab.tsx',
   'src/routes/Callback.tsx',
   'src/routes/Characters.tsx',

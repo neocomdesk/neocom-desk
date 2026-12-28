@@ -15755,11 +15755,6 @@
   "publicPaste": {
     "unreadable": "貼り付けた内容を読み取れませんでした。EFT形式のフィッティング、または数量付きのアイテム一覧をお試しください。"
   },
-  "publicScan": {
-    "dscanTitle": "Dスキャン",
-    "localTitle": "ローカル",
-    "notSaved": "このスキャンは保存されません。ログインすると、保存して共有リンクを取得できます。"
-  },
   "publicAppraisal": {
     "title": "鑑定",
     "hubLabel": "トレードハブ",
@@ -18681,10 +18676,8 @@
       "copyLink": "公開リンクをコピー",
       "linkCopied": "リンクをコピーしました",
       "public": {
-        "title": "スターマップ",
         "pageTitle": "EVE Online スターマップ",
-        "pageDescription": "ニューエデンの無料のインタラクティブなEVE Online スターマップ。システムやリージョンを検索して開けます。ログイン不要です。",
-        "logIn": "ログインすると、自分の現在地、アセット、旅程を表示できます。"
+        "pageDescription": "ニューエデンの無料のインタラクティブなEVE Online スターマップ。システムやリージョンを検索して開けます。ログイン不要です。"
       },
       "search": {
         "label": "システムまたはリージョンを検索",

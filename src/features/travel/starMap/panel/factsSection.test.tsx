@@ -1,3 +1,4 @@
+import { STREAM_MODE_ATTR } from '@/lib/streamMode';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -31,9 +32,11 @@ describe('Facts panel section', () => {
     expect(screen.getByText('Jumps from you')).toBeInTheDocument();
   });
 
-  it('leaves out Jumps from you in the public view', () => {
-    render(<FactsSection {...props('security', new Map())} publicView />);
+  it('leaves out Jumps from you on air', () => {
+    document.documentElement.setAttribute(STREAM_MODE_ATTR, '');
+    render(<FactsSection {...props('security', new Map())} />);
     expect(screen.queryByText('Jumps from you')).toBeNull();
+    document.documentElement.removeAttribute(STREAM_MODE_ATTR);
   });
 
   it("shows another layer's figure for the system", () => {

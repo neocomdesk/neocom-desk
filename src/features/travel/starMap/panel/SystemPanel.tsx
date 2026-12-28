@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ComponentType } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SecurityStatus } from '@/components/SecurityStatus';
 import { IconButton, SlideOver } from '@/components/ui';
@@ -29,7 +29,6 @@ const PLACEMENT_CLASS = {
 interface PanelProps extends Omit<PanelSectionProps, 'system'> {
   system: MapSystem | null;
   onClose: () => void;
-  sections?: readonly ComponentType<PanelSectionProps>[];
 }
 
 function SystemSubtitle({ system, model }: { system: MapSystem; model: StarMapModel }) {
@@ -41,20 +40,17 @@ function SystemSubtitle({ system, model }: { system: MapSystem; model: StarMapMo
   );
 }
 
-function SystemPanelBody({
-  sections = PANEL_SECTIONS,
-  ...props
-}: PanelSectionProps & { sections?: readonly ComponentType<PanelSectionProps>[] }) {
+function SystemPanelBody(props: PanelSectionProps) {
   return (
     <div className="space-y-4">
-      {sections.map((Section, i) => (
+      {PANEL_SECTIONS.map((Section, i) => (
         <Section key={i} {...props} />
       ))}
     </div>
   );
 }
 
-export function SystemSlideOver({ system, onClose, sections, ...rest }: PanelProps) {
+export function SystemSlideOver({ system, onClose, ...rest }: PanelProps) {
   const { model } = rest;
   return (
     <SlideOver
@@ -62,12 +58,12 @@ export function SystemSlideOver({ system, onClose, sections, ...rest }: PanelPro
       onClose={onClose}
       title={system && <PlaceLink id={system.id}>{system.name}</PlaceLink>}
       subtitle={system && <SystemSubtitle system={system} model={model} />}
-      actions={system && !sections && <SystemMoreMenu key={system.id} system={system} />}
+      actions={system && <SystemMoreMenu key={system.id} system={system} />}
       closeOnBack={false}
       contentKey={system?.id}
       maxWidthClassName={SIDE_PANEL_WIDTH}
     >
-      {system && <SystemPanelBody system={system} sections={sections} {...rest} />}
+      {system && <SystemPanelBody system={system} {...rest} />}
     </SlideOver>
   );
 }
@@ -76,13 +72,7 @@ interface DrawerProps extends PanelProps {
   placement?: keyof typeof PLACEMENT_CLASS;
 }
 
-export function SystemDrawer({
-  system,
-  onClose,
-  sections,
-  placement = 'map',
-  ...rest
-}: DrawerProps) {
+export function SystemDrawer({ system, onClose, placement = 'map', ...rest }: DrawerProps) {
   const { t } = useTranslation();
   const { model } = rest;
   const { setBottomCover } = useStarMap();
@@ -147,12 +137,12 @@ export function SystemDrawer({
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          {!sections && <SystemMoreMenu key={system.id} system={system} />}
+          <SystemMoreMenu key={system.id} system={system} />
           <IconButton size="md" icon={<Icon.Close />} label={t('common.close')} onClick={onClose} />
         </div>
       </div>
       <div key={system.id} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
-        <SystemPanelBody system={system} sections={sections} {...rest} />
+        <SystemPanelBody system={system} {...rest} />
       </div>
     </section>
   );
