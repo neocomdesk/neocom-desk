@@ -4,7 +4,7 @@ import { MakeItFitTrigger } from '../MakeItFitTrigger';
 import { type RingGauge } from '@/engine/fittings/ringLayout';
 import { type FittingItemState } from '@/engine/fittings/types';
 import { typeIconUrl, typeRenderUrl } from '@/lib/eveImages';
-import { RING_STATE_STYLE } from '../moduleStateStyle';
+import { RING_STATE_BORDER } from '../moduleStateStyle';
 import { type Budget, GaugeSwatch } from './RimGauge';
 import { budgetValue } from './ringFormat';
 import { eyebrowClassName as MICRO_LABEL } from '@/components/ui/eyebrowClassName';
@@ -79,7 +79,7 @@ export function ModuleStateLegend() {
         <li key={state} className="flex items-center gap-1.5">
           <span
             aria-hidden="true"
-            className={`size-3 shrink-0 border-2 bg-bg ${RING_STATE_STYLE[state].border}`}
+            className={`size-3 shrink-0 border-2 bg-bg ${RING_STATE_BORDER[state]}`}
           />
           {t(`fittings.ring.state.${state}`)}
         </li>

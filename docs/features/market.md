@@ -514,6 +514,7 @@ Summary
 | Currency offer profit | offer detail and list | When you hold enough of the currency, the detail leads with profit using yours; the buy-it-first figure and the list's Profit if bought column charge it at market price |
 | Use my materials / assets | filter bar toggle | Store-wide: nets owned build materials and required items out of every offer |
 | Spend my LP / components | list panel chip | Pressed while its panel is open; press again to close |
+| Spend plan | to-do list | One profit total, then Build then list / List on the market / Sell now. Built items are listed; others only when listing nets 10% more than buy orders; at most 7 days of sales listed per item. **Copy materials** puts every build material in Multibuy format |
 | Offer detail | right panel (desktop) / bottom-sheet `Modal` (phone) | Profit breakdown, View in Market, Plan in Industry, materials table |
 | Filters | `FilterBar` | Hub, price basis, affordable-only (default on), blueprints-only, search; all but hub/basis in URL |
 | Column picker | filter bar action | Optional cols `profit`, `iskPerLp`; device-local |
@@ -753,7 +754,7 @@ Go to Market, then **Orders**. Your orders are sorted by what is wrong with them
 
 ### How do I price my loot?
 
-Go to Market, then **Appraisal**, and paste your items, a cargo scan or a contract. It shows the value at your trade hub, and **Sell plan** sorts the pile into sell now, list, or reprocess.
+Go to Market, then **Appraisal**, and paste your items, a cargo scan or a contract. It shows the value at your trade hub, and **Sell plan** sorts the pile into sell now, list, or reprocess. For a blueprint copy it says whether to contract it or build from it, and which pasted materials to keep for the build.
 
 - Page: `/market/appraisal`
 - Login: not needed

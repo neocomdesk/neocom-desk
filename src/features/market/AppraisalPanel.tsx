@@ -59,6 +59,7 @@ import { useAppraisalShare } from './useAppraisalShare';
 import { RefineBreakdownModal } from './RefineBreakdownModal';
 import { TurnInBreakdown } from '@/features/campaigns/TurnInBreakdown';
 import { useAppraisalTurnIns } from './useAppraisalTurnIns';
+import { useAppraisalBlueprints } from './useAppraisalBlueprints';
 import { efficiencyText } from './refineFormat';
 import { useRefineMineralNames } from './useRefineMineralNames';
 import { useAltChord } from '@/lib/useChord';
@@ -243,9 +244,10 @@ export function AppraisalPanel({
   const [sellPlanOpen, setSellPlanOpen] = useState(false);
   const freeSlots = slotsOverride ?? orderSlots?.free ?? null;
   const salesOf = useCallback((typeId: number) => itemSales(demand, typeId), [demand]);
+  const blueprints = useAppraisalBlueprints(result?.appraisal.items ?? NO_ITEMS, hub);
   const sellPlanSettings: SellPlanSettings = useMemo(
-    () => ({ freeSlots, minGain, clearOut, sales: salesOf }),
-    [freeSlots, minGain, clearOut, salesOf]
+    () => ({ freeSlots, minGain, clearOut, sales: salesOf, blueprints }),
+    [freeSlots, minGain, clearOut, salesOf, blueprints]
   );
   const { copied, pending, copyLists, handleCopy } = useAppraisalCopyLists({
     result,

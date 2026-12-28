@@ -1,33 +1,53 @@
-import { useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  DataTable,
   EmptyState,
   FilterChip,
   IconButton,
+  LiveStatus,
   IskAmount,
   LoadFailedState,
   Panel,
-  type DataTableColumn,
   Spinner,
-  StatChip,
-  StatChips,
 } from '@/components/ui';
+import { HintText } from '@/components/ui/HintText';
 import * as Icon from '@/components/ui/icons';
 import {
   FALLBACK_FLOOR_SHARE,
+  LIST_PREMIUM,
   type SpendFloor,
   type SpendPlanRow,
   type SpendStop,
 } from '@/engine/loyalty/spendPlan';
+import { writeToClipboard } from '@/lib/clipboard';
+import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { formatCount } from '@/lib/formatCount';
 import { formatIskCompact } from '@/lib/isk';
 import type { AsyncLoad } from '@/lib/useAsyncLoad';
 import type { LoyaltyOfferRow } from './offerRows';
 import { formatIskPerLp } from './offerRowDisplay';
-import type { CurrencyPlanView, LpPlanView, SpendPlanView } from './useSpendPlan';
+import {
+  LISTING_DAYS,
+  type CurrencyPlanView,
+  type LpPlanView,
+  type SpendPlanView,
+} from './useSpendPlan';
 import { stockLocationLabel } from '@/features/industry/ownedStockDetection';
 import type { Translate } from '@/lib/translate';
+
+const ROUTE_KEYS = {
+  build: 'loyaltyStore.spendPlan.routeBuild',
+  list: 'loyaltyStore.spendPlan.routeList',
+  now: 'loyaltyStore.spendPlan.routeNow',
+} as const;
+
+type Step = keyof typeof ROUTE_KEYS;
+
+const STEPS = Object.keys(ROUTE_KEYS) as Step[];
+
+function lineName(row: LoyaltyOfferRow): string {
+  return row.isBlueprint ? (row.productName ?? row.itemName) : row.itemName;
+}
 
 const noteClassName = 'text-[0.6875rem] text-text-dim';
 
@@ -128,12 +148,16 @@ function ownedNote(r: PlanRow, view: LpPlanView, t: Translate): string | null {
 
 function StopLine({ stop, view }: { stop: SpendStop; view: LpPlanView }) {
   const { t } = useTranslation();
-  const name = stop.offerId === null ? null : (view.rowsById.get(stop.offerId)?.itemName ?? null);
+  const stopped = stop.offerId === null ? undefined : view.rowsById.get(stop.offerId);
+  const name = stopped ? lineName(stopped) : null;
   const rate = stop.iskPerLp === null ? '' : formatIskPerLp(stop.iskPerLp);
   let text: string;
   switch (stop.reason) {
     case 'lpExhausted':
       text = t('loyaltyStore.spendPlan.stopLp', { lp: formatCount(view.result.lpLeft), name });
+      break;
+    case 'marketFull':
+      text = t('loyaltyStore.spendPlan.stopMarketFull', { days: LISTING_DAYS });
       break;
     case 'nothingProfitable':
       text =
@@ -161,90 +185,215 @@ function StopLine({ stop, view }: { stop: SpendStop; view: LpPlanView }) {
       break;
     }
   }
-  return <p className={noteClassName}>{text}</p>;
+  return <p>{text}</p>;
+}
+
+interface TodoLine {
+  key: string;
+  step: Step;
+  name: string;
+  units: number;
+  unitPrice: number;
+  isk: number;
+  notes: string[];
+  row: LoyaltyOfferRow | null;
+}
+
+function todoLine(
+  line: SpendPlanRow,
+  row: LoyaltyOfferRow,
+  t: Translate,
+  currency: string,
+  owned: string | null
+): TodoLine {
+  const toBuy = turnInsToBuy({ ...line, row });
+  return {
+    key: `${line.offerId}:${line.route}`,
+    step: row.isBlueprint ? 'build' : line.route,
+    name: lineName(row),
+    units: line.units,
+    unitPrice: line.revenue / line.units,
+    isk: line.profit,
+    notes: [
+      t('loyaltyStore.spendPlan.tradeFor', {
+        times: formatCount(line.redemptions),
+        total: formatCount(line.lpSpent),
+        item: currency,
+      }),
+      ...(toBuy.length > 0
+        ? [t('loyaltyStore.spendPlan.buyFirst', { items: toBuy.join(', ') })]
+        : []),
+      ...(owned === null ? [] : [owned]),
+    ],
+    row,
+  };
+}
+
+function CopyMaterials({ text }: { text: string }) {
+  const { t } = useTranslation();
+  const { copied, flash } = useCopyFeedback<'ok' | 'failed'>(2000);
+  const feedback =
+    copied &&
+    t(copied === 'ok' ? 'loyaltyStore.spendPlan.copied' : 'loyaltyStore.spendPlan.copyFailed');
+  const label = t('loyaltyStore.spendPlan.copyMaterials');
+  return (
+    <>
+      <LiveStatus>{feedback}</LiveStatus>
+      <IconButton
+        size="sm"
+        icon={copied === 'ok' ? <Icon.Done /> : <Icon.CopyToClipboard />}
+        label={label}
+        tooltip={feedback ?? t('loyaltyStore.spendPlan.copyHint')}
+        visibleLabel={feedback ?? label}
+        onClick={() =>
+          void writeToClipboard(text).then(
+            () => flash('ok'),
+            () => flash('failed')
+          )
+        }
+      />
+    </>
+  );
+}
+
+function mergeSameItem(lines: readonly TodoLine[]): TodoLine[] {
+  const merged = new Map<string, TodoLine>();
+  for (const line of lines) {
+    const key = `${line.step}:${line.name}`;
+    const into = merged.get(key);
+    merged.set(
+      key,
+      into
+        ? {
+            ...into,
+            units: into.units + line.units,
+            isk: into.isk + line.isk,
+            notes: [...into.notes, ...line.notes],
+            row: into.row ?? line.row,
+          }
+        : line
+    );
+  }
+  return [...merged.values()];
+}
+
+function TodoList({
+  total,
+  spend,
+  lines,
+  footnote,
+  help,
+  multibuy,
+  onSelectOffer,
+}: {
+  multibuy: string;
+  total: number;
+  spend: number;
+  lines: readonly TodoLine[];
+  footnote: string | null;
+  help: ReactNode;
+  onSelectOffer: (row: LoyaltyOfferRow) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-3 px-3 py-2">
+      <div className="tabular-nums">
+        <p className="text-3xl font-semibold text-isk-pos">
+          <IskAmount value={total} decimals={1} />
+          <span className="ml-2 text-sm font-normal text-text-dim">
+            {t('loyaltyStore.spendPlan.totalIsk')}
+          </span>
+        </p>
+        <p className={noteClassName}>
+          {spend > 0 && (
+            <span className="mr-3">
+              {t('loyaltyStore.spendPlan.upFront', { value: formatIskCompact(spend) })}
+            </span>
+          )}
+          {footnote !== null && <span className="mr-3">{footnote}</span>}
+          <HintText content={help}>{t('loyaltyStore.spendPlan.how')}</HintText>
+        </p>
+      </div>
+      {STEPS.map((step) => {
+        const group = mergeSameItem(lines)
+          .filter((line) => line.step === step)
+          .sort((a, b) => b.isk - a.isk);
+        if (group.length === 0) return null;
+        return (
+          <section key={step} aria-label={t(ROUTE_KEYS[step])}>
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-1">
+              <h3 className="text-base font-semibold text-text">{t(ROUTE_KEYS[step])}</h3>
+              {step === 'build' && multibuy !== '' && <CopyMaterials text={multibuy} />}
+            </div>
+            <ul>
+              {group.map((line) => (
+                <li
+                  key={line.key}
+                  className="flex items-start gap-3 border-b border-line/50 py-1.5"
+                >
+                  <span className="w-14 shrink-0 text-right text-base font-semibold tabular-nums text-text">
+                    {formatCount(line.units)}×
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    {line.row ? (
+                      <button
+                        type="button"
+                        className="text-left text-sm text-accent hover:underline"
+                        onClick={() => onSelectOffer(line.row!)}
+                      >
+                        {line.name}
+                      </button>
+                    ) : (
+                      <span className="text-sm text-text">{line.name}</span>
+                    )}
+                    <span className={noteClassName}>
+                      {t(
+                        step === 'now'
+                          ? 'loyaltyStore.spendPlan.priceEach'
+                          : 'loyaltyStore.spendPlan.listAt',
+                        { price: formatIskCompact(line.unitPrice) }
+                      )}
+                    </span>
+                    {line.notes.map((note) => (
+                      <span key={note} className={noteClassName}>
+                        {note}
+                      </span>
+                    ))}
+                  </span>
+                  <span className="shrink-0 text-sm tabular-nums text-isk-pos">
+                    +{formatIskCompact(line.isk)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function Rules() {
+  const { t } = useTranslation();
+  return (
+    <p>
+      {t('loyaltyStore.spendPlan.planNote', {
+        percent: Math.round(LIST_PREMIUM * 100),
+        days: LISTING_DAYS,
+      })}
+    </p>
+  );
 }
 
 function PlanBody({
   view,
-  playerLp,
   onSelectOffer,
 }: {
   view: LpPlanView;
-  playerLp: number | null;
   onSelectOffer: (row: LoyaltyOfferRow) => void;
 }) {
   const { t } = useTranslation();
   const { result } = view;
-  const planRows = useMemo<PlanRow[]>(
-    () =>
-      result.rows.flatMap((r) => {
-        const row = view.rowsById.get(r.offerId);
-        return row ? [{ ...r, row }] : [];
-      }),
-    [result.rows, view.rowsById]
-  );
-  const columns = useMemo<DataTableColumn<PlanRow>[]>(
-    () => [
-      {
-        id: 'offer',
-        header: t('loyaltyStore.spendPlan.colOffer'),
-        primary: true,
-        render: (r) => <span className="truncate">{r.row.itemName}</span>,
-      },
-      {
-        id: 'times',
-        header: t('loyaltyStore.spendPlan.colTimes'),
-        align: 'right',
-        render: (r) => t('loyaltyStore.spendPlan.times', { count: r.redemptions }),
-      },
-      {
-        id: 'lp',
-        header: t('loyaltyStore.spendPlan.colLp'),
-        align: 'right',
-        stackAffix: { after: t('loyaltyStore.spendPlan.affixLp') },
-        render: (r) => formatCount(r.lpSpent),
-      },
-      {
-        id: 'iskCost',
-        header: t('loyaltyStore.spendPlan.colIskCost'),
-        align: 'right',
-        stackAffix: { after: t('loyaltyStore.spendPlan.affixIsk') },
-        render: (r) => <IskAmount value={r.iskCost} decimals={0} />,
-      },
-      {
-        id: 'turnIns',
-        header: t('loyaltyStore.spendPlan.colTurnIns'),
-        align: 'right',
-        stackEdge: 'below',
-        cellClassName: (r) => (r.turnIns.length === 0 ? '[.dt-stacked_&]:hidden!' : undefined),
-        render: (r) => {
-          if (r.turnIns.length === 0) return '—';
-          const ownedLabel = ownedNote(r, view, t);
-          const toBuy = turnInsToBuy(r);
-          return (
-            <span className="inline-flex flex-col items-end [.dt-stacked_&]:items-start">
-              <span>
-                <span className={`hidden [.dt-stacked_&]:inline ${noteClassName}`}>
-                  {t('loyaltyStore.spendPlan.colTurnIns')}{' '}
-                </span>
-                <IskAmount value={r.turnInsCost} decimals={0} />
-              </span>
-              {toBuy.length > 0 && <span className={noteClassName}>{toBuy.join(', ')}</span>}
-              {ownedLabel !== null && <span className={noteClassName}>{ownedLabel}</span>}
-            </span>
-          );
-        },
-      },
-      {
-        id: 'income',
-        header: t('loyaltyStore.spendPlan.colIncome'),
-        align: 'right',
-        cardCorner: true,
-        render: (r) => <IskAmount value={r.income} decimals={0} className="text-isk-pos" />,
-      },
-    ],
-    [t, view]
-  );
 
   if (result.rows.length === 0) {
     return (
@@ -259,63 +408,30 @@ function PlanBody({
     );
   }
 
+  const lines = result.rows.flatMap((line) => {
+    const row = view.rowsById.get(line.offerId);
+    return row ? [todoLine(line, row, t, 'LP', ownedNote({ ...line, row }, view, t))] : [];
+  });
   return (
-    <div className="flex flex-col">
-      <div className="px-3 py-1">
-        <StatChips>
-          <StatChip
-            label={t('loyaltyStore.spendPlan.statProfit')}
-            emphasis
-            tone="success"
-            value={
-              <>
-                <IskAmount value={result.totals.profit} decimals={0} />
-                {result.iskPerLp !== null &&
-                  ` ${t('loyaltyStore.spendPlan.statRate', { rate: formatIskPerLp(result.iskPerLp) })}`}
-              </>
-            }
-          />
-          <StatChip
-            label={t('loyaltyStore.spendPlan.colIncome')}
-            value={<IskAmount value={result.totals.income} decimals={0} />}
-          />
-          <StatChip
-            label={t('loyaltyStore.spendPlan.statPurchases')}
-            value={<IskAmount value={result.totals.purchases} decimals={0} />}
-          />
-          <StatChip
-            label={t('loyaltyStore.spendPlan.colLp')}
-            value={t('loyaltyStore.spendPlan.statLpValue', {
-              spent: formatCount(result.totals.lpSpent),
-              balance: formatCount(playerLp ?? 0),
-            })}
-          />
-        </StatChips>
-      </div>
-      <DataTable
-        label={t('loyaltyStore.spendPlan.title')}
-        columns={columns}
-        rows={planRows}
-        rowKey={(r) => r.offerId}
-        onRowClick={(r) => onSelectOffer(r.row)}
-        density="compact"
-        stackLayout="dense"
-      />
-      <div className="flex flex-col gap-0.5 border-t border-line px-3 py-1.5">
-        <StopLine stop={result.stop} view={view} />
-        <p className={noteClassName}>
-          {t('loyaltyStore.spendPlan.lpLeft', { lp: formatCount(result.lpLeft) })}
-        </p>
-        {view.walletBalance === null && (
-          <p className={noteClassName}>{t('loyaltyStore.spendPlan.walletUnknown')}</p>
-        )}
-        {result.unpriced.length > 0 && (
-          <p className={noteClassName}>
-            {t('loyaltyStore.spendPlan.unpriced', { count: result.unpriced.length })}
-          </p>
-        )}
-      </div>
-    </div>
+    <TodoList
+      total={result.totals.profit}
+      spend={result.totals.purchases}
+      lines={lines}
+      multibuy={view.multibuy}
+      footnote={t('loyaltyStore.spendPlan.lpLeft', { lp: formatCount(result.lpLeft) })}
+      help={
+        <div className="flex flex-col gap-1">
+          <Rules />
+          <p>{t('loyaltyStore.spendPlan.meta')}</p>
+          <StopLine stop={result.stop} view={view} />
+          {view.walletBalance === null && <p>{t('loyaltyStore.spendPlan.walletUnknown')}</p>}
+          {result.unpriced.length > 0 && (
+            <p>{t('loyaltyStore.spendPlan.unpriced', { count: result.unpriced.length })}</p>
+          )}
+        </div>
+      }
+      onSelectOffer={onSelectOffer}
+    />
   );
 }
 
@@ -329,80 +445,50 @@ function CurrencyPlanBody({
   const { t } = useTranslation();
   if (view.currencies.length === 0)
     return <EmptyState title={t('loyaltyStore.spendPlan.currencyNone')} />;
+  const lines = view.currencies.flatMap(({ typeId, name, left, result }) => [
+    ...result.rows.map((line) => todoLine(line, view.rowsById.get(line.offerId)!, t, name, null)),
+    ...left.parts.map((part) => ({
+      key: `left:${typeId}:${part.route}`,
+      step: part.route,
+      name,
+      units: part.units,
+      unitPrice: part.unitPrice,
+      isk: part.value,
+      notes: [t('loyaltyStore.spendPlan.alreadyYours', { total: formatCount(part.units) })],
+      row: null,
+    })),
+  ]);
   return (
-    <div className="flex flex-col divide-y divide-line">
-      {view.currencies.map(({ typeId, name, held, sale, leftValue, result }) => {
-        const left = result.lpLeft;
-        const total = result.totals.profit + leftValue;
-        return (
-          <div key={typeId} className="flex flex-wrap items-center gap-x-10 gap-y-3 px-3 py-2">
-            <h3 className="w-full text-xs text-text">
-              {t('loyaltyStore.spendPlan.spending', { amount: formatCount(held), item: name })}
-            </h3>
-            <div className="tabular-nums">
-              <div className="text-3xl font-semibold text-isk-pos">
-                <IskAmount value={total} decimals={1} />
-                <span className="ml-2 text-xs font-normal text-text-dim">
-                  {t('loyaltyStore.spendPlan.totalIsk')}
-                </span>
-              </div>
-              {sale.units > 0 && (
-                <p className={noteClassName}>
-                  {t('loyaltyStore.spendPlan.currencyVsSell', {
-                    value: formatIskCompact(sale.value),
-                    amount: formatCount(sale.units),
-                    item: name,
-                  })}
-                </p>
-              )}
-              {result.totals.purchases > 0 && (
-                <p className={noteClassName}>
-                  {t('loyaltyStore.spendPlan.upFront', {
-                    value: formatIskCompact(result.totals.purchases),
-                  })}
-                </p>
-              )}
-            </div>
-            <ol className="w-full max-w-md text-xs">
-              {result.rows.map((line) => {
-                const row = view.rowsById.get(line.offerId)!;
-                return (
-                  <li key={line.offerId} className="flex justify-between gap-4 py-0.5">
-                    <button
-                      type="button"
-                      className="text-left text-accent hover:underline"
-                      onClick={() => onSelectOffer(row)}
-                    >
-                      {formatCount(line.redemptions)} × {row.itemName}
-                    </button>
-                    <span className="tabular-nums text-text-dim">{formatCount(line.lpSpent)}</span>
-                  </li>
-                );
-              })}
-              {left > 0 && (
-                <li className="flex justify-between gap-4 py-0.5">
-                  <span className="text-text">{t('loyaltyStore.spendPlan.sellRest')}</span>
-                  <span className="tabular-nums text-text-dim">{formatCount(left)}</span>
-                </li>
-              )}
-            </ol>
-          </div>
-        );
-      })}
-    </div>
+    <TodoList
+      total={view.currencies.reduce((sum, c) => sum + c.result.totals.profit + c.left.value, 0)}
+      spend={view.currencies.reduce((sum, c) => sum + c.result.totals.purchases, 0)}
+      lines={lines}
+      multibuy={view.multibuy}
+      footnote={
+        view.currencies
+          .filter((c) => c.result.lpLeft > c.left.units)
+          .map((c) =>
+            t('loyaltyStore.spendPlan.unsold', {
+              total: formatCount(c.result.lpLeft - c.left.units),
+              item: c.name,
+            })
+          )
+          .join(' · ') || null
+      }
+      help={<Rules />}
+      onSelectOffer={onSelectOffer}
+    />
   );
 }
 
 export function SpendPlanPanel({
   plan,
-  playerLp,
   onSelectOffer,
   onClose,
   currency = false,
 }: {
   currency?: boolean;
   plan: AsyncLoad<SpendPlanView>;
-  playerLp: number | null;
   onSelectOffer: (row: LoyaltyOfferRow) => void;
   onClose: () => void;
 }) {
@@ -410,8 +496,6 @@ export function SpendPlanPanel({
   return (
     <Panel
       title={t(currency ? 'loyaltyStore.spendPlan.actionCurrency' : 'loyaltyStore.spendPlan.title')}
-      meta={currency ? undefined : t('loyaltyStore.spendPlan.meta')}
-      wrapMeta
       padded={false}
       actions={
         <IconButton
@@ -426,7 +510,7 @@ export function SpendPlanPanel({
         'currencies' in plan.data ? (
           <CurrencyPlanBody view={plan.data} onSelectOffer={onSelectOffer} />
         ) : (
-          <PlanBody view={plan.data} playerLp={playerLp} onSelectOffer={onSelectOffer} />
+          <PlanBody view={plan.data} onSelectOffer={onSelectOffer} />
         )
       ) : plan.status === 'failed' ? (
         <LoadFailedState onRetry={plan.retry} />

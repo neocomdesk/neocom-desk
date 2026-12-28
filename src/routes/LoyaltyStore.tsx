@@ -7,6 +7,7 @@ import {
   useMemo,
   useState,
   type ReactElement,
+  useRef,
 } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { industryTabHref } from '@/features/industry/industryTabs';
@@ -67,9 +68,11 @@ import {
 import { LoyaltyStoreLanding } from '@/features/loyalty/LoyaltyStoreLanding';
 import { NearestStationLine } from '@/features/loyalty/NearestStationLine';
 import { LpStoreActions } from '@/features/loyalty/LpStoreChrome';
+import { rankRates } from '@/features/loyalty/offerRows';
 import { SpendLpButton, SpendPlanPanel } from '@/features/loyalty/SpendPlan';
 import {
   hasSpendCandidates,
+  onListBasis,
   heldByActiveCharacter,
   useSpendPlan,
 } from '@/features/loyalty/useSpendPlan';
@@ -139,6 +142,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     reloadOffers,
     rows,
     instantRate,
+    listRows,
     catalog,
     catalogUnavailable,
     playerLp,
@@ -193,6 +197,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     corporationId,
     rows: filteredRows,
     instantRate,
+    listRows,
     catalog,
     hub,
     skills,
@@ -247,9 +252,20 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
       ?.scrollIntoView?.({ block: 'center' });
   }, [arrivedOfferId, arrivedRowPresent]);
 
+  const detailRef = useRef<HTMLDivElement>(null);
+
   function selectRow(row: LoyaltyOfferRow) {
     setFilterParams({ offer: row.offer.offer_id });
     if (!isDesktop) setSheetOpen(true);
+    if (spendPlan.open) {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      requestAnimationFrame(() =>
+        detailRef.current?.scrollIntoView?.({
+          behavior: reduced ? 'auto' : 'smooth',
+          block: 'nearest',
+        })
+      );
+    }
   }
 
   async function planInIndustry(row: LoyaltyOfferRow) {
@@ -409,7 +425,10 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
               lpAccess={
                 activeCharacterId === null ? 'signedOut' : lacksLoyaltyScope ? 'noScope' : null
               }
-              rankable={hasSpendCandidates(filteredRows, instantRate)}
+              rankable={
+                hasSpendCandidates(filteredRows, instantRate) ||
+                hasSpendCandidates(onListBasis(filteredRows, listRows), rankRates(listRows))
+              }
               loading={spendPlan.plan.status === 'loading'}
               onClick={spendPlan.open ? spendPlan.close : spendPlan.run}
             />
@@ -522,6 +541,15 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     </Panel>
   );
 
+  const planPanel = spendPlan.open && (
+    <SpendPlanPanel
+      plan={spendPlan.plan}
+      currency={!lpOffers}
+      onSelectOffer={selectRow}
+      onClose={spendPlan.close}
+    />
+  );
+
   const detail = selectedRow ? (
     <OfferDetail
       key={selectedRow.offer.offer_id}
@@ -582,15 +610,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
 
           {offersFromCache && <CachedNotice withBadge fetchedAt={offersFetchedAt} />}
 
-          {spendPlan.open && (
-            <SpendPlanPanel
-              plan={spendPlan.plan}
-              currency={!lpOffers}
-              playerLp={playerLp}
-              onSelectOffer={selectRow}
-              onClose={spendPlan.close}
-            />
-          )}
+          {!isDesktop && planPanel}
 
           {isDesktop ? (
             <div className="flex items-start gap-3">
@@ -599,7 +619,14 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
                 {selectedRow &&
                   t('loyaltyStore.selectedAnnouncement', { name: selectedRow.itemName })}
               </p>
-              <Panel className="min-w-0 flex-1">{detail}</Panel>
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                {planPanel}
+                {(selectedRow || !spendPlan.open) && (
+                  <div ref={detailRef}>
+                    <Panel>{detail}</Panel>
+                  </div>
+                )}
+              </div>
             </div>
           ) : (
             <>
