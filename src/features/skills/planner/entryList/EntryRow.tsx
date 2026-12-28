@@ -20,18 +20,15 @@ import type { AttributePair } from '../attributePairBands';
 import type { ColumnVisibility } from '../columnPreference';
 import type { MergedRow, PinnedInProgressEntry } from '../queueRows';
 import type { SkillLevels } from '../planEditor/useSkillLevels';
-import { levelRange } from '../rowAnnouncer';
-import { AttributePairBadge, MetaValue, PriorityPill, TimeCell } from './cells';
+import { romanLevel } from '@/engine/projection';
+import { AttributePairBadge, MetaTimes, PriorityPill, TimeCell } from './cells';
 import { AlphaCapMark, BoosterMark, MilestoneMark } from './marks';
-import { pressRow } from './pressRow';
-import { RunCaret } from './RunCaret';
 import { TrainUpToItems } from './TrainUpToItems';
 import { useFitGoalLocation } from './useFitGoalLocation';
-import { GRIP_BUTTON, NAME_CELL, useRowSortable } from './rowChrome';
+import { GRIP_BUTTON, META_LINE, NAME_CELL, useRowSortable } from './rowChrome';
 
 interface EntryRowProps {
-  id: string;
-  members: readonly Extract<MergedRow, { kind: 'entry' }>[];
+  row: Extract<MergedRow, { kind: 'entry' }>;
   milestones: readonly MilestoneStatus[];
   blockedReason: string | undefined;
   name: string;
@@ -43,9 +40,6 @@ interface EntryRowProps {
   columns: ColumnVisibility;
   isDesktop: boolean;
   reducedMotion: boolean;
-  continuation: boolean;
-  expanded: boolean | undefined;
-  onToggle: (memberIds: readonly string[]) => void;
   levels?: SkillLevels;
   onRemove: (entries: readonly PlanEntry[]) => void;
   onStageSkillDetail: (skillTypeID: number) => void;
@@ -57,8 +51,7 @@ interface EntryRowProps {
 }
 
 export const EntryRow = memo(function EntryRow({
-  id,
-  members,
+  row,
   milestones,
   blockedReason,
   name,
@@ -70,9 +63,6 @@ export const EntryRow = memo(function EntryRow({
   columns,
   isDesktop,
   reducedMotion,
-  continuation,
-  expanded,
-  onToggle,
   levels,
   onRemove,
   onStageSkillDetail,
@@ -84,34 +74,23 @@ export const EntryRow = memo(function EntryRow({
 }: EntryRowProps) {
   const { t } = useTranslation();
   const timeZone = useTimeZone();
-  const memberIds = members.map((m) => m.id);
-  const membersAttr = memberIds.join(' ');
-  const { setNodeRef, style, handleProps, isDragging } = useRowSortable(
-    id,
-    reducedMotion,
-    membersAttr
-  );
+  const { id, entry, cumulativeSeconds, stepIndices } = row;
+  const { setNodeRef, style, handleProps, isDragging } = useRowSortable(id, reducedMotion);
   const menu = useOpenAfterMenu();
   const navigate = useNavigate();
-  const { entry, cumulativeSeconds } = members[members.length - 1];
   const milestoneStatus = milestones[milestones.length - 1];
   const fitLocation = useFitGoalLocation(milestoneStatus?.milestone.fittingId);
-  const stepIndices = members.flatMap((m) => m.stepIndices);
-  const takesSeconds = members.reduce(
-    (total, m) => total + (pinnedInProgress?.id === m.id ? pinnedInProgress.seconds : m.seconds),
-    0
-  );
+  const takesSeconds = pinnedInProgress?.id === id ? pinnedInProgress.seconds : row.seconds;
   const boosted = stepIndices.some((i) => boostedSteps?.has(i) ?? false);
   const alphaCapped = stepIndices.some((i) => alphaCappedSteps?.has(i) ?? false);
   const doneBy = trained
     ? t('plans.csvStatusTrained')
     : doneByText(cumulativeSeconds, startDate, timeZone);
-  const levelText = levelRange(members[0].entry.targetLevel, entry.targetLevel);
+  const levelText = romanLevel(entry.targetLevel);
   const rowLabel = `${name} ${levelText}`;
   const milestoneMarks = milestones.map((status) => (
     <MilestoneMark key={status.milestone.id} status={status} />
   ));
-  const toggle = () => onToggle(memberIds);
 
   const dragHandle = (
     <button
@@ -124,17 +103,7 @@ export const EntryRow = memo(function EntryRow({
     </button>
   );
 
-  const nameSpan = continuation ? (
-    <span className={NAME_CELL}>
-      <span className="sr-only">{name} </span>
-      <span className="shrink-0">
-        <span>{levelText}</span>
-        {boosted && <BoosterMark />}
-        {alphaCapped && <AlphaCapMark />}
-      </span>
-      {isDesktop && milestoneMarks}
-    </span>
-  ) : (
+  const nameSpan = (
     <span className={NAME_CELL}>
       <SkillLink
         typeId={entry.skillTypeID}
@@ -153,20 +122,19 @@ export const EntryRow = memo(function EntryRow({
   );
 
   const attributeBadge =
-    columns.attributePair && attributes && !continuation ? (
+    columns.attributePair && attributes ? (
       <AttributePairBadge primary={attributes.primary} secondary={attributes.secondary} />
     ) : null;
 
-  const priorityControl =
-    columns.priority && !continuation ? (
-      <PriorityPill
-        skillTypeID={entry.skillTypeID}
-        name={rowLabel}
-        priority={entry.priority ?? 'normal'}
-        onSetPriority={onSetPriority}
-        touchTarget={!isDesktop}
-      />
-    ) : null;
+  const priorityControl = columns.priority ? (
+    <PriorityPill
+      skillTypeID={entry.skillTypeID}
+      name={rowLabel}
+      priority={entry.priority ?? 'normal'}
+      onSetPriority={onSetPriority}
+      touchTarget={!isDesktop}
+    />
+  ) : null;
 
   const rowMenuItems = (
     <>
@@ -203,10 +171,7 @@ export const EntryRow = memo(function EntryRow({
           {t('plans.removeEntry', { name: rowLabel })}
         </DisabledMenuItem>
       ) : (
-        <MenuItem
-          className="text-danger"
-          onSelect={() => menu.run(() => onRemove(members.map((m) => m.entry)))}
-        >
+        <MenuItem className="text-danger" onSelect={() => menu.run(() => onRemove([entry]))}>
           {t('plans.removeEntry', { name: rowLabel })}
         </MenuItem>
       )}
@@ -219,40 +184,32 @@ export const EntryRow = memo(function EntryRow({
     columns.perLevelTime ||
     columns.cumulativeTime ||
     milestones.length > 0 ? (
-      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-12 text-[0.6875rem] text-text-dim">
+      <div className={META_LINE}>
         {attributeBadge}
         {priorityControl}
-        {columns.perLevelTime && (
-          <MetaValue label={t('plans.columnTakes')} value={formatCountdown(takesSeconds)} />
-        )}
-        {columns.cumulativeTime &&
-          (trained ? (
-            <span className="whitespace-nowrap">{doneBy}</span>
-          ) : (
-            <MetaValue label={t('plans.columnDoneBy')} value={doneBy} />
-          ))}
+        <MetaTimes
+          takes={columns.perLevelTime ? formatCountdown(takesSeconds) : undefined}
+          doneBy={columns.cumulativeTime ? doneBy : undefined}
+        />
         {milestoneMarks}
       </div>
     ) : null;
 
-  const caret = <RunCaret name={rowLabel} expanded={expanded} onToggle={toggle} />;
-
   return (
     <li
-      data-plan-members={membersAttr}
+      data-plan-members={id}
       id={`plan-entry-${id}`}
       ref={setNodeRef}
       style={style}
-      className={`border-b border-line px-2 py-1.5 text-xs last:border-b-0 ${
-        continuation ? 'ml-6 border-l py-1' : ''
-      } ${isDragging ? 'bg-panel-2' : ''}`}
+      className={`border-b border-line px-2 py-1 text-xs last:border-b-0 ${
+        isDragging ? 'bg-panel-2' : ''
+      }`}
     >
       <RowActionsMenu name={rowLabel} items={rowMenuItems} onCloseAutoFocus={menu.onCloseAutoFocus}>
-        <div onClick={expanded === undefined ? undefined : pressRow(toggle)}>
+        <div className="flex items-center justify-between gap-2">
+          {dragHandle}
           {isDesktop ? (
-            <div className="flex items-center justify-between gap-2">
-              {dragHandle}
-              {caret}
+            <>
               {nameSpan}
               {attributeBadge}
               {priorityControl}
@@ -266,19 +223,14 @@ export const EntryRow = memo(function EntryRow({
               {columns.cumulativeTime && (
                 <TimeCell value={doneBy} dim={trained} label={t('plans.columnDoneBy')} />
               )}
-              <RowMoreActions className="lg:scroll-mt-40" />
-            </div>
-          ) : (
-            <>
-              <div className="flex items-center justify-between gap-2">
-                {dragHandle}
-                {caret}
-                {nameSpan}
-                <RowMoreActions className="lg:scroll-mt-40" />
-              </div>
-              {metaLine}
             </>
+          ) : (
+            <div className="min-w-0 flex-1">
+              {nameSpan}
+              {metaLine}
+            </div>
           )}
+          <RowMoreActions className="lg:scroll-mt-40" />
         </div>
       </RowActionsMenu>
     </li>

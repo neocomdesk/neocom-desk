@@ -1,5 +1,5 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { Fragment, useCallback, useMemo, useState } from 'react';
+import { Fragment, useMemo } from 'react';
 import { MD_UP_QUERY, useMediaQuery, usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import {
   DndContext,
@@ -27,7 +27,8 @@ import { BandHeader, type BandInfo } from './entryList/BandHeader';
 import { EntryRow } from './entryList/EntryRow';
 import { MarkerRow } from './entryList/MarkerRow';
 import { PrereqRow } from './entryList/PrereqRow';
-import { dragMove, groupRows, openRows, skillLevelOf } from './groupRows';
+import { monthStarts } from './monthStarts';
+import { useTimeZone } from '@/lib/timeFormat';
 import type { SkillLevels } from './planEditor/useSkillLevels';
 import { ACTION_SPACER, TIME_CELL } from './entryList/rowChrome';
 
@@ -44,7 +45,7 @@ interface EntryListProps {
   boostedSteps?: ReadonlySet<number>;
   alphaCappedSteps?: ReadonlySet<number>;
   startDate?: Date;
-  onReorder: (activeId: string, overId: string, span?: number) => void;
+  onReorder: (activeId: string, overId: string) => void;
   onRemove: (entries: readonly PlanEntry[]) => void;
   levels?: SkillLevels;
   onStageSkillDetail: (skillTypeID: number) => void;
@@ -96,56 +97,29 @@ export function EntryList({
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
-  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set());
-  const visibleRows = useMemo(
-    () =>
-      openRows(
-        groupRows(rows, (id) => bandsAt.has(id)),
-        openIds
-      ),
-    [rows, bandsAt, openIds]
-  );
+  const timeZone = useTimeZone();
+  const months = useMemo(() => monthStarts(rows, startDate, timeZone), [rows, startDate, timeZone]);
   const entryFacts = useMemo(
     () =>
       new Map(
-        visibleRows.flatMap((row) => {
+        rows.flatMap((row) => {
           if (row.kind !== 'entry') return [];
-          const entries = row.members.map((m) => m.entry);
+          const { skillTypeID, targetLevel } = row.entry;
+          const status = milestoneStatusFor(skillTypeID, targetLevel);
           const facts = {
-            milestones: entries.flatMap(
-              (e) => milestoneStatusFor(e.skillTypeID, e.targetLevel) ?? []
-            ),
-            blockedReason: removalBlockedReason(entries),
+            milestones: status ? [status] : NO_MILESTONES,
+            blockedReason: removalBlockedReason([row.entry]),
           };
           return [[row.id, facts] as const];
         })
       ),
-    [visibleRows, milestoneStatusFor, removalBlockedReason]
+    [rows, milestoneStatusFor, removalBlockedReason]
   );
-  const { announcements } = useMemo(
-    () => buildRowAnnouncer(visibleRows, nameFor, t),
-    [visibleRows, nameFor, t]
-  );
-  const sortableIds = useMemo(() => visibleRows.map((r) => r.id), [visibleRows]);
-
-  const toggleRun = useCallback(
-    (memberIds: readonly string[]) =>
-      setOpenIds((current) => {
-        const next = new Set(current);
-        const wasOpen = memberIds.some((id) => next.has(id));
-        for (const id of memberIds) {
-          if (wasOpen) next.delete(id);
-          else next.add(id);
-        }
-        return next;
-      }),
-    []
-  );
+  const { announcements } = useMemo(() => buildRowAnnouncer(rows, nameFor, t), [rows, nameFor, t]);
+  const sortableIds = useMemo(() => rows.map((r) => r.id), [rows]);
 
   function handleDragEnd({ active, over }: DragEndEvent) {
-    if (!over) return;
-    const move = dragMove(visibleRows, String(active.id), String(over.id));
-    if (move) onReorder(move.activeId, move.overId, move.span);
+    if (over && active.id !== over.id) onReorder(String(active.id), String(over.id));
   }
 
   if (rows.length === 0) {
@@ -164,7 +138,7 @@ export function EntryList({
       autoScroll={{ threshold: { x: 0.2, y: 0.25 }, acceleration: 20 }}
     >
       <SortableContext items={sortableIds} strategy={verticalListSortingStrategy}>
-        <div className="rounded-xs border border-line">
+        <div className="border-line max-md:-mx-3 max-md:border-t md:rounded-xs md:border">
           {isDesktop && (columns.perLevelTime || columns.cumulativeTime) && (
             <div
               className={`${eyebrowClassName} flex items-center justify-between gap-2 border-b border-line px-2 py-1`}
@@ -178,7 +152,7 @@ export function EntryList({
             </div>
           )}
           <ul>
-            {visibleRows.map((row) => {
+            {rows.map((row) => {
               if (row.kind === 'marker') {
                 return (
                   <MarkerRow
@@ -193,33 +167,34 @@ export function EntryList({
                   />
                 );
               }
-              const band = row.child ? undefined : bandsAt.get(row.members[0].id);
-              const expanded =
-                row.members.length > 1 ? row.members.some((m) => openIds.has(m.id)) : undefined;
-              const { skillTypeID } = skillLevelOf(row.members[0]);
+              const band = bandsAt.get(row.id);
+              const month = months.get(row.id);
+              const skillTypeID =
+                row.kind === 'entry' ? row.entry.skillTypeID : row.step.skillTypeID;
               return (
                 <Fragment key={row.id}>
+                  {month && (
+                    <li className={`${eyebrowClassName} border-b border-line px-2 py-1`}>
+                      {month}
+                    </li>
+                  )}
                   {band && <BandHeader band={band} />}
                   {row.kind === 'entry' ? (
                     <EntryRow
-                      id={row.id}
-                      members={row.members}
+                      row={row}
                       milestones={entryFacts.get(row.id)?.milestones ?? NO_MILESTONES}
                       blockedReason={entryFacts.get(row.id)?.blockedReason}
                       name={nameFor(skillTypeID)}
                       attributes={attributesFor(skillTypeID)}
-                      trained={row.members.every(
-                        (m) => (trainedSkills.get(skillTypeID)?.level ?? 0) >= m.entry.targetLevel
-                      )}
+                      trained={
+                        (trainedSkills.get(skillTypeID)?.level ?? 0) >= row.entry.targetLevel
+                      }
                       boostedSteps={boostedSteps}
                       alphaCappedSteps={alphaCappedSteps}
                       startDate={startDate}
                       columns={columns}
                       isDesktop={isDesktop}
                       reducedMotion={reducedMotion}
-                      continuation={row.child}
-                      expanded={expanded}
-                      onToggle={toggleRun}
                       levels={levels}
                       onRemove={onRemove}
                       onStageSkillDetail={onStageSkillDetail}
@@ -231,18 +206,15 @@ export function EntryList({
                     />
                   ) : (
                     <PrereqRow
-                      id={row.id}
-                      members={row.members}
+                      row={row}
                       name={nameFor(skillTypeID)}
                       attributes={attributesFor(skillTypeID)}
-                      boosted={row.members.some((m) => boostedSteps?.has(m.stepIndex))}
-                      alphaCapped={row.members.some((m) => alphaCappedSteps?.has(m.stepIndex))}
+                      boosted={boostedSteps?.has(row.stepIndex) ?? false}
+                      alphaCapped={alphaCappedSteps?.has(row.stepIndex) ?? false}
                       startDate={startDate}
                       columns={columns}
                       isDesktop={isDesktop}
                       reducedMotion={reducedMotion}
-                      expanded={expanded}
-                      onToggle={toggleRun}
                       onPromote={onPromotePrereq}
                       onStageSkillDetail={onStageSkillDetail}
                     />

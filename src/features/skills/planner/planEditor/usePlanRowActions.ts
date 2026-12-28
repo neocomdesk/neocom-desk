@@ -66,12 +66,11 @@ export function usePlanRowActions({
   );
 
   const handleDrop = useCallback(
-    (activeId: string, overId: string, span?: number) => {
+    (activeId: string, overId: string) => {
       const result = moveRow(editable, {
         rows: mergedRows,
         activeId,
         overId,
-        span,
         skills: engineSkills,
         trainedSkills,
       });

@@ -8,16 +8,13 @@ import { doneByText } from '../doneBy';
 import type { AttributePair } from '../attributePairBands';
 import type { ColumnVisibility } from '../columnPreference';
 import type { MergedRow } from '../queueRows';
-import { levelRange } from '../rowAnnouncer';
-import { AttributePairBadge, MetaValue, TimeCell } from './cells';
+import { romanLevel } from '@/engine/projection';
+import { AttributePairBadge, MetaTimes, TimeCell } from './cells';
 import { AlphaCapMark, BoosterMark } from './marks';
-import { pressRow } from './pressRow';
-import { RunCaret } from './RunCaret';
-import { GRIP_BUTTON, ICON_BUTTON, NAME_CELL, useRowSortable } from './rowChrome';
+import { GRIP_BUTTON, ICON_BUTTON, META_LINE, NAME_CELL, useRowSortable } from './rowChrome';
 
 interface PrereqRowProps {
-  id: string;
-  members: readonly Extract<MergedRow, { kind: 'prereq' }>[];
+  row: Extract<MergedRow, { kind: 'prereq' }>;
   name: string;
   attributes: AttributePair | undefined;
   boosted: boolean;
@@ -26,15 +23,12 @@ interface PrereqRowProps {
   columns: ColumnVisibility;
   isDesktop: boolean;
   reducedMotion: boolean;
-  expanded: boolean | undefined;
-  onToggle: (memberIds: readonly string[]) => void;
   onPromote: (rowId: string) => void;
   onStageSkillDetail: (skillTypeID: number) => void;
 }
 
 export const PrereqRow = memo(function PrereqRow({
-  id,
-  members,
+  row,
   name,
   attributes,
   boosted,
@@ -43,25 +37,15 @@ export const PrereqRow = memo(function PrereqRow({
   columns,
   isDesktop,
   reducedMotion,
-  expanded,
-  onToggle,
   onPromote,
   onStageSkillDetail,
 }: PrereqRowProps) {
   const { t } = useTranslation();
   const timeZone = useTimeZone();
-  const row = members[members.length - 1];
-  const memberIds = members.map((m) => m.id);
-  const membersAttr = memberIds.join(' ');
-  const { setNodeRef, style, handleProps, isDragging } = useRowSortable(
-    id,
-    reducedMotion,
-    membersAttr
-  );
-  const levelText = levelRange(members[0].step.level, row.step.level);
+  const { id, step } = row;
+  const { setNodeRef, style, handleProps, isDragging } = useRowSortable(id, reducedMotion);
+  const levelText = romanLevel(step.level);
   const label = `${name} ${levelText}`;
-  const seconds = members.reduce((total, m) => total + m.step.seconds, 0);
-  const toggle = () => onToggle(memberIds);
 
   const dragHandle = (
     <button
@@ -78,7 +62,7 @@ export const PrereqRow = memo(function PrereqRow({
     <button
       type="button"
       className={ICON_BUTTON}
-      onClick={() => onPromote(row.id)}
+      onClick={() => onPromote(id)}
       aria-label={t('plans.promotePrereq', { name: label })}
     >
       <Icon.AddToPlan size={Icon.ICON_SIZE.sm} aria-hidden="true" />
@@ -88,8 +72,8 @@ export const PrereqRow = memo(function PrereqRow({
   const nameSpan = (
     <span className={NAME_CELL}>
       <SkillLink
-        typeId={row.step.skillTypeID}
-        onClick={() => onStageSkillDetail(row.step.skillTypeID)}
+        typeId={step.skillTypeID}
+        onClick={() => onStageSkillDetail(step.skillTypeID)}
         className="truncate lg:scroll-mt-40"
       >
         {name}
@@ -110,60 +94,52 @@ export const PrereqRow = memo(function PrereqRow({
 
   const metaLine =
     attributeBadge || columns.perLevelTime || columns.cumulativeTime ? (
-      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-12 text-[0.6875rem]">
+      <div className={META_LINE}>
         {attributeBadge}
-        {columns.perLevelTime && (
-          <MetaValue label={t('plans.columnTakes')} value={formatCountdown(seconds)} />
-        )}
-        {columns.cumulativeTime && (
-          <MetaValue
-            label={t('plans.columnDoneBy')}
-            value={doneByText(row.step.cumulativeSeconds, startDate, timeZone)}
-          />
-        )}
+        <MetaTimes
+          takes={columns.perLevelTime ? formatCountdown(step.seconds) : undefined}
+          doneBy={
+            columns.cumulativeTime
+              ? doneByText(step.cumulativeSeconds, startDate, timeZone)
+              : undefined
+          }
+        />
       </div>
     ) : null;
 
-  const caret = <RunCaret name={label} expanded={expanded} onToggle={toggle} />;
-
   return (
     <li
-      data-plan-members={membersAttr}
+      data-plan-members={id}
       ref={setNodeRef}
       style={style}
-      onClick={expanded === undefined ? undefined : pressRow(toggle)}
-      className={`border-b border-line px-2 py-1.5 text-xs text-text-dim italic last:border-b-0 ${
+      className={`border-b border-line px-2 py-1 text-xs text-text-dim italic last:border-b-0 ${
         isDragging ? 'bg-panel-2' : ''
       }`}
     >
-      {isDesktop ? (
-        <div className="flex items-center justify-between gap-2">
-          {dragHandle}
-          {caret}
-          {nameSpan}
-          {attributeBadge}
-          {columns.perLevelTime && (
-            <TimeCell value={formatCountdown(seconds)} label={t('plans.columnTakes')} />
-          )}
-          {columns.cumulativeTime && (
-            <TimeCell
-              value={doneByText(row.step.cumulativeSeconds, startDate, timeZone)}
-              label={t('plans.columnDoneBy')}
-            />
-          )}
-          {promoteButton}
-        </div>
-      ) : (
-        <>
-          <div className="flex items-center justify-between gap-2">
-            {dragHandle}
-            {caret}
+      <div className="flex items-center justify-between gap-2">
+        {dragHandle}
+        {isDesktop ? (
+          <>
             {nameSpan}
-            {promoteButton}
+            {attributeBadge}
+            {columns.perLevelTime && (
+              <TimeCell value={formatCountdown(step.seconds)} label={t('plans.columnTakes')} />
+            )}
+            {columns.cumulativeTime && (
+              <TimeCell
+                value={doneByText(step.cumulativeSeconds, startDate, timeZone)}
+                label={t('plans.columnDoneBy')}
+              />
+            )}
+          </>
+        ) : (
+          <div className="min-w-0 flex-1">
+            {nameSpan}
+            {metaLine}
           </div>
-          {metaLine}
-        </>
-      )}
+        )}
+        {promoteButton}
+      </div>
     </li>
   );
 });

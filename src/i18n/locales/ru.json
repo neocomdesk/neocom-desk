@@ -3875,7 +3875,6 @@
     "showAllResults_many": "Показать все ({{count}})",
     "showAllResults_other": "Показать все ({{count}})",
     "trainUpTo": "Изучить до",
-    "levelsToggle": "Уровни навыка {{name}}",
     "certified": {
       "createLoading": "Ваши навыки ещё загружаются.",
       "createNeedsPick": "Сначала выберите сертифицированный план.",

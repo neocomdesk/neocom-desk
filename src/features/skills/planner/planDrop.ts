@@ -133,20 +133,12 @@ function ghostEntries(
   return ghosts;
 }
 
-function moveBlock<T>(rows: readonly T[], from: number, to: number, span: number): T[] {
-  if (to >= from && to < from + span) return [...rows];
-  const moved = rows.slice(from, from + span);
-  const rest = rows.toSpliced(from, span);
-  return rest.toSpliced(to > from ? to - span + 1 : to, 0, ...moved);
-}
-
 export function planDrop({
   entries,
   markers,
   rows,
   activeId,
   overId,
-  span = 1,
   skills,
   trainedSkills,
 }: {
@@ -155,7 +147,6 @@ export function planDrop({
   rows: readonly MergedRow[];
   activeId: string;
   overId: string;
-  span?: number;
   skills: ReadonlyMap<number, EngineSkill>;
   trainedSkills: ReadonlyMap<number, TrainedSkill>;
 }): PlanDropResult {
@@ -192,7 +183,9 @@ export function planDrop({
   const newIndex =
     overPrereq && oldIndex < targetIndex ? Math.max(oldIndex, targetIndex - 1) : targetIndex;
 
-  const next = rowsToState(moveBlock(planRows, oldIndex, newIndex, span));
+  const next = rowsToState(
+    planRows.toSpliced(oldIndex, 1).toSpliced(newIndex, 0, planRows[oldIndex])
+  );
 
   if (!promoted && !next.entries.some((e) => entryId(e) === activeId)) {
     return { ok: true, ...next, promoted };

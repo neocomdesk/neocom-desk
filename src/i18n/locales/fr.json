@@ -3736,7 +3736,6 @@
     "showAllResults_other": "Tout afficher ({{count}})",
     "showAllResults_many": "Tout afficher ({{count}})",
     "trainUpTo": "Entraîner jusqu’à",
-    "levelsToggle": "Niveaux de {{name}}",
     "certified": {
       "createLoading": "Vos compétences sont encore en cours de chargement.",
       "createNeedsPick": "Choisissez d'abord un plan certifié.",
