@@ -3597,7 +3597,6 @@
     "showAllResults_one": "Alle {{count}} anzeigen",
     "showAllResults_other": "Alle {{count}} anzeigen",
     "trainUpTo": "Trainieren bis",
-    "levelsToggle": "Stufen von {{name}}",
     "certified": {
       "createLoading": "Ihre Skills werden noch geladen.",
       "createNeedsPick": "Wählen Sie zuerst einen zertifizierten Plan.",

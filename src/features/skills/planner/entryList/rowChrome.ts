@@ -8,7 +8,7 @@ import {
   interactiveClassName,
 } from '@/components/ui/controlStyles';
 import type { AttributeName, PlanPriority } from '@/engine/types';
-import { PLAN_HANDLE_ATTR, PLAN_MEMBERS_ATTR } from '../focusNeighbour';
+import { PLAN_HANDLE_ATTR } from '../focusNeighbour';
 
 export const ICON_BUTTON = cx(iconButtonClassName({ size: 'sm' }), 'lg:scroll-mt-40');
 export const GRIP_BUTTON = cx(
@@ -25,6 +25,8 @@ export const DANGER_ICON_BUTTON = cx(
 export const TIME_CELL = 'w-24 shrink-0 whitespace-nowrap text-right';
 export const NAME_CELL = 'flex min-w-0 flex-1 items-center gap-1.5';
 export const ACTION_SPACER = 'w-7 shrink-0';
+export const META_LINE =
+  'flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.6875rem] text-text-dim [&>:first-child]:pl-0';
 
 export function priorityLabelKey(priority: PlanPriority): string {
   return `plans.priority${priority[0].toUpperCase()}${priority.slice(1)}`;
@@ -41,11 +43,7 @@ interface SortableRowChrome {
   isDragging: boolean;
 }
 
-export function useRowSortable(
-  id: string,
-  reducedMotion: boolean,
-  members?: string
-): SortableRowChrome {
+export function useRowSortable(id: string, reducedMotion: boolean): SortableRowChrome {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
     transition: reducedMotion ? null : undefined,
@@ -57,7 +55,6 @@ export function useRowSortable(
       ...attributes,
       ...listeners,
       [PLAN_HANDLE_ATTR]: id,
-      [PLAN_MEMBERS_ATTR]: members,
     },
     isDragging,
   };

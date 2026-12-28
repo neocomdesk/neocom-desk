@@ -3458,7 +3458,6 @@
     "prereqCount_other": "+{{count}} 项前置技能",
     "showAllResults_other": "显示全部 {{count}} 项",
     "trainUpTo": "训练至",
-    "levelsToggle": "{{name}} 各等级",
     "certified": {
       "createLoading": "你的技能仍在加载。",
       "createNeedsPick": "请先选择一个认证计划。",

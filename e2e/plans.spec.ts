@@ -15,7 +15,7 @@ test('create a plan, add a skill, see the computed queue with prereqs and times'
 
   const queue = page.locator('ul', { hasText: 'Caldari Cruiser I' });
   await expect(queue.getByText(/Spaceship Command I(?!I)/)).toBeVisible();
-  await expect(queue.getByText(/Caldari Destroyer\s*I–III/)).toBeVisible();
+  await expect(queue.getByText(/Caldari Destroyer\s*III/)).toBeVisible();
   await expect(queue.getByText('Prereq').first()).toBeVisible();
   await expect(queue.getByText(/\d+[dhm]/).first()).toBeVisible();
 });

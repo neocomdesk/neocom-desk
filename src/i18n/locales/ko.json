@@ -3458,7 +3458,6 @@
     "prereqCount_other": "선행 스킬 +{{count}}",
     "showAllResults_other": "{{count}}개 모두 보기",
     "trainUpTo": "목표 레벨까지 훈련",
-    "levelsToggle": "{{name}} 레벨별 보기",
     "certified": {
       "createLoading": "스킬을 아직 불러오는 중이에요.",
       "createNeedsPick": "먼저 인증 계획을 고르세요.",

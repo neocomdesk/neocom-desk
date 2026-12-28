@@ -3,7 +3,7 @@ import { normalizePlan } from '@/engine/skills/plan';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Caret, LiveStatus, SearchInput } from '@/components/ui';
-import { PLAN_HANDLE_ATTR, PLAN_MEMBERS_ATTR } from './focusNeighbour';
+import { PLAN_HANDLE_ATTR } from './focusNeighbour';
 import { LevelLegend, LevelPicker } from './LevelPicker';
 import { attributePairLabel } from './entryList/rowChrome';
 import type { SkillLevels } from './planEditor/useSkillLevels';
@@ -31,10 +31,7 @@ function isVerticallyInViewport(el: Element): boolean {
 }
 
 function addedRow(entryRowId: string): HTMLElement | null {
-  return (
-    document.getElementById(`plan-entry-${entryRowId}`) ??
-    document.querySelector<HTMLElement>(`li[${PLAN_MEMBERS_ATTR}~="${entryRowId}"]`)
-  );
+  return document.getElementById(`plan-entry-${entryRowId}`);
 }
 
 const ANNOUNCEMENT_VISIBLE_MS = 5000;

@@ -3597,7 +3597,6 @@
     "showAllResults_one": "Show all {{count}}",
     "showAllResults_other": "Show all {{count}}",
     "trainUpTo": "Train up to",
-    "levelsToggle": "{{name}} levels",
     "certified": {
       "createLoading": "Your skills are still loading.",
       "createNeedsPick": "Pick a certified plan first.",

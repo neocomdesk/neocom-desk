@@ -94,9 +94,7 @@ async function flow(page: Page, size: string): Promise<void> {
   const toEntries = () => heading.evaluate((node) => node.scrollIntoView({ block: 'start' }));
   await toEntries();
   await shoot(page, `${size}-rows`);
-  await page.getByRole('button', { name: /^Gallente Battleship III–IV levels/ }).click();
-  await shoot(page, `${size}-rows-open`);
-  await page.getByRole('button', { name: 'More actions for Drone Interfacing I–III' }).click();
+  await page.getByRole('button', { name: 'More actions for Drone Interfacing III' }).click();
   await shoot(page, `${size}-menu`);
   await page.keyboard.press('Escape');
   await page.getByPlaceholder('Search skills…').fill('Hybrid');
