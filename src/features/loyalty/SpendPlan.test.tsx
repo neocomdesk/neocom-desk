@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@/i18n';
 import type { SpendPlanResult, SpendStop } from '@/engine/loyalty/spendPlan';
 import type { LoyaltyOfferRow } from './offerRows';
@@ -16,6 +16,7 @@ function view(over: Partial<SpendPlanResult>, walletBalance: number | null = 1e9
         {
           offerId: 1,
           route: 'now',
+          units: 3,
           redemptions: 3,
           lpSpent: 300,
           iskCost: 0,
@@ -55,7 +56,6 @@ function renderPlan(data: LpPlanView, onSelectOffer = vi.fn()) {
   render(
     <SpendPlanPanel
       plan={{ status: 'ready', data, retry: () => {} }}
-      playerLp={350}
       onSelectOffer={onSelectOffer}
       onClose={() => {}}
     />
@@ -163,29 +163,37 @@ describe('SpendPlanPanel', () => {
     expect(screen.getByText('15 owned, in Amarr VIII and 1 more')).toBeInTheDocument();
   });
 
-  it('states LP left, and opens the offer from its row', () => {
+  async function help() {
+    fireEvent.pointerMove(screen.getByText('How this works'));
+    return screen.findByRole('tooltip');
+  }
+
+  it('leads with the profit and groups each line under what to do', () => {
     const onSelectOffer = vi.fn();
     renderPlan(view({}), onSelectOffer);
-    expect(
-      screen.getByText(/the 50 LP left isn't enough for the next offer, Caldari Navy Hookbill/)
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('cell', { name: /^Caldari Navy Hookbill/ }));
+    expect(screen.getByText('ISK profit').parentElement).toHaveTextContent(/^300/);
+    const step = screen.getByRole('region', { name: 'Sell now' });
+    expect(step).toHaveTextContent(/3×.*Caldari Navy Hookbill.*each/);
+    expect(screen.getByText('50 LP left over')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Caldari Navy Hookbill' }));
     expect(onSelectOffer).toHaveBeenCalledWith(hookbill);
   });
 
   it.each([
     ['yours', /under your LP value of 1,650/],
     ['market', /under this store's market rate of 1,650/],
-  ] as const)('names the %s floor and the offer it stopped at', (source, text) => {
+  ] as const)('names the %s floor and the offer it stopped at', async (source, text) => {
     renderPlan(
       view({
         stop: { reason: 'belowFloor', offerId: 1, iskPerLp: 1420, floor: { rate: 1650, source } },
       })
     );
-    expect(screen.getByText(text)).toHaveTextContent('Caldari Navy Hookbill at 1,420 ISK/LP');
+    const tooltip = await help();
+    expect(tooltip).toHaveTextContent(text);
+    expect(tooltip).toHaveTextContent('Caldari Navy Hookbill at 1,420 ISK/LP');
   });
 
-  it('names 70% of the best as the floor with no rate', () => {
+  it('names 70% of the best as the floor with no rate', async () => {
     renderPlan(
       view({
         stop: {
@@ -196,24 +204,23 @@ describe('SpendPlanPanel', () => {
         },
       })
     );
-    expect(screen.getByText(/under 70% of the best, 2,050/)).toBeInTheDocument();
+    expect(await help()).toHaveTextContent(/under 70% of the best, 2,050/);
   });
 
-  it('says the wallet stopped it, and says when the wallet is unknown', () => {
+  it('says the wallet stopped it', async () => {
     renderPlan(
       view({ stop: { reason: 'wallet', offerId: 1, iskPerLp: 900, floor: null } }, 12_400_000)
     );
-    expect(
-      screen.getByText(
-        /no offer left fits your wallet \(12.4M\); the best was Caldari Navy Hookbill/
-      )
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/wallet balance isn't known/)).toBeNull();
+    const tooltip = await help();
+    expect(tooltip).toHaveTextContent(
+      /no offer left fits your wallet \(12.4M\); the best was Caldari Navy Hookbill/
+    );
+    expect(tooltip).not.toHaveTextContent(/wallet balance isn't known/);
   });
 
-  it('says purchases are not capped when the wallet is unknown', () => {
+  it('says purchases are not capped when the wallet is unknown', async () => {
     renderPlan(view({}, null));
-    expect(screen.getByText(/wallet balance isn't known/)).toBeInTheDocument();
+    expect(await help()).toHaveTextContent(/wallet balance isn't known/);
   });
 
   it('shows the empty state when nothing is profitable', () => {
@@ -262,22 +269,7 @@ describe('SpendPlanPanel', () => {
     data.result.rows[0]!.turnIns = [{ typeId: 34, owned: 1, bought: 5 }];
     data.result.rows[0]!.turnInsCost = 5_000;
     renderPlan({ ...data, rowsById: new Map([[1, row]]) });
-    expect(screen.getByText('5× Caldari Navy Tag')).toBeInTheDocument();
+    expect(screen.getByText('Buy first: 5× Caldari Navy Tag')).toBeInTheDocument();
     expect(screen.getByText('1 owned')).toBeInTheDocument();
-  });
-
-  it('leads the totals with profit and its ISK/LP, and counts redemptions in words', () => {
-    renderPlan(view({}));
-    expect(screen.getByText('Profit').parentElement).toHaveTextContent(
-      /^Profit300K.*\(1,000 ISK\/LP\)$/
-    );
-    expect(screen.getByText('300 / 350')).toBeInTheDocument();
-    expect(screen.getByText('3 times')).toBeInTheDocument();
-    cleanup();
-    renderPlan({
-      ...view({}),
-      result: { ...view({}).result, rows: [{ ...view({}).result.rows[0]!, redemptions: 1_200 }] },
-    });
-    expect(screen.getByText('1,200 times')).toBeInTheDocument();
   });
 });

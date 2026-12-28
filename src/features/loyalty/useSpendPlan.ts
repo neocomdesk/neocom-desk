@@ -12,6 +12,7 @@ import {
   listingPays,
   planLpSpend,
   LIST_PREMIUM,
+  type SellRoute,
   type SpendListing,
   type SpendCandidate,
   type SpendPlanResult,
@@ -38,11 +39,17 @@ import { buildCostOf, outputUnitsOf, resolveLoyaltyRowItem } from './offerRowDis
 
 export const SPEND_PLAN_CANDIDATES = 10;
 
+export interface SalePart {
+  route: SellRoute;
+  units: number;
+  value: number;
+  unitPrice: number;
+}
+
 export interface CurrencySale {
   units: number;
   value: number;
-  listed: number;
-  soldNow: number;
+  parts: SalePart[];
 }
 
 export interface CurrencyPlan {
@@ -289,10 +296,20 @@ function saleOf(
     if (walked > 0 && !listingPays(ask.price * listed, walked, request)) listed = 0;
   }
   const now = walkSellIntoBuys(bids, units - listed);
-  const value =
-    netProceeds((ask?.price ?? 0) * listed, 'order', request.skills, request.standing) +
-    netProceeds(now.revenue, 'instant', request.skills, request.standing);
-  return { units: listed + now.filled, value, listed, soldNow: now.filled };
+  const parts: SalePart[] = [];
+  if (ask && listed > 0) {
+    const value = netProceeds(ask.price * listed, 'order', request.skills, request.standing);
+    parts.push({ route: 'list', units: listed, value, unitPrice: ask.price });
+  }
+  if (now.filled > 0) {
+    const value = netProceeds(now.revenue, 'instant', request.skills, request.standing);
+    parts.push({ route: 'now', units: now.filled, value, unitPrice: now.revenue / now.filled });
+  }
+  return {
+    units: listed + now.filled,
+    value: parts.reduce((sum, part) => sum + part.value, 0),
+    parts,
+  };
 }
 
 function instantUnitValue(

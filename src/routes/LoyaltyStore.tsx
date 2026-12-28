@@ -593,7 +593,6 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
             <SpendPlanPanel
               plan={spendPlan.plan}
               currency={!lpOffers}
-              playerLp={playerLp}
               onSelectOffer={selectRow}
               onClose={spendPlan.close}
             />

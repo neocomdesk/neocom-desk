@@ -70,6 +70,7 @@ export interface SpendTurnIn {
 export interface SpendPlanRow {
   offerId: number;
   route: SellRoute;
+  units: number;
   redemptions: number;
   lpSpent: number;
   iskCost: number;
@@ -332,6 +333,7 @@ export function planLpSpend(input: SpendPlanInput): SpendPlanResult {
     const row = rows.get(key) ?? {
       offerId: candidate.offerId,
       route: step.route,
+      units: 0,
       redemptions: 0,
       lpSpent: 0,
       iskCost: 0,
@@ -343,6 +345,7 @@ export function planLpSpend(input: SpendPlanInput): SpendPlanResult {
       profit: 0,
     };
     row.redemptions += 1;
+    row.units += candidate.outputUnits!;
     row.lpSpent += candidate.lpCost;
     row.iskCost += candidate.iskCost + candidate.buildCost;
     row.turnInsCost += step.turnInsCost;
