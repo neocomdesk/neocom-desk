@@ -50,7 +50,13 @@ export function TimeCell({ value, dim = false, fixedWidth = true, label }: TimeC
   );
 }
 
-export function MetaTimes({ takes, doneBy }: { takes?: string; doneBy?: string }) {
+interface MetaTimesProps {
+  takes?: string;
+  doneBy?: string;
+  trained?: boolean;
+}
+
+export function MetaTimes({ takes, doneBy, trained }: MetaTimesProps) {
   const { t } = useTranslation();
   if (takes === undefined && doneBy === undefined) return null;
   return (
@@ -64,7 +70,7 @@ export function MetaTimes({ takes, doneBy }: { takes?: string; doneBy?: string }
       {takes !== undefined && doneBy !== undefined && <span aria-hidden="true"> · </span>}
       {doneBy !== undefined && (
         <span>
-          <span className="sr-only"> {t('plans.columnDoneBy')}: </span>
+          {!trained && <span className="sr-only"> {t('plans.columnDoneBy')}: </span>}
           {doneBy}
         </span>
       )}

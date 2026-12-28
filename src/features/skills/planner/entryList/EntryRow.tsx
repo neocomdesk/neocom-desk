@@ -182,12 +182,13 @@ export const EntryRow = memo(function EntryRow({
     columns.cumulativeTime ||
     milestoneStatus ? (
       <div className={META_LINE}>
-        {attributeBadge}
-        {priorityControl}
         <MetaTimes
           takes={columns.perLevelTime ? formatCountdown(takesSeconds) : undefined}
           doneBy={columns.cumulativeTime ? doneBy : undefined}
+          trained={trained}
         />
+        {attributeBadge}
+        {priorityControl}
         {milestoneMark}
       </div>
     ) : null;

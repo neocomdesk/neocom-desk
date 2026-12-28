@@ -137,7 +137,7 @@ export function EntryList({
       autoScroll={{ threshold: { x: 0.2, y: 0.25 }, acceleration: 20 }}
     >
       <SortableContext items={sortableIds} strategy={verticalListSortingStrategy}>
-        <div className="border-line max-md:-mx-3 max-md:border-t md:rounded-xs md:border">
+        <div className="border-line max-md:-mx-3 max-md:-mb-3 max-md:border-t md:rounded-xs md:border">
           {isDesktop && (columns.perLevelTime || columns.cumulativeTime) && (
             <div
               className={`${eyebrowClassName} flex items-center justify-between gap-2 border-b border-line px-2 py-1`}

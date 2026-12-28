@@ -95,7 +95,6 @@ export const PrereqRow = memo(function PrereqRow({
   const metaLine =
     attributeBadge || columns.perLevelTime || columns.cumulativeTime ? (
       <div className={META_LINE}>
-        {attributeBadge}
         <MetaTimes
           takes={columns.perLevelTime ? formatCountdown(step.seconds) : undefined}
           doneBy={
@@ -104,6 +103,7 @@ export const PrereqRow = memo(function PrereqRow({
               : undefined
           }
         />
+        {attributeBadge}
       </div>
     ) : null;
 
