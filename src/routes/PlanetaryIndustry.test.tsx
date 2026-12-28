@@ -7,7 +7,7 @@ import {
   afterAll,
   beforeEach,
   afterEach,
-  onTestFailed,
+  onTestFinished,
   vi,
 } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -92,18 +92,14 @@ vi.mock('@/features/pi/planPrices', () => ({
   }),
 }));
 
-const probe = vi.hoisted(() => ({ on: false, log: [] as string[] }));
-vi.mock('@/features/character/useCharacters', async (importOriginal) => {
-  const real = await importOriginal<{ useCharacterCountOrLoading: () => number | undefined }>();
+const visitorRead = vi.hoisted(() => ({ lagging: false }));
+vi.mock('@/app/visitorMode', async (importOriginal) => {
+  const real = await importOriginal<{ useVisitorMode: () => boolean }>();
   return {
     ...real,
-    useCharacterCountOrLoading: () => {
-      const count = real.useCharacterCountOrLoading();
-      if (probe.on) {
-        const caller = new Error().stack?.split('\n')[2]?.trim().split(' ')[1];
-        probe.log.push(`${Math.round(performance.now())} ${caller} count=${count}`);
-      }
-      return count;
+    useVisitorMode: () => {
+      const visitor = real.useVisitorMode();
+      return visitorRead.lagging ? false : visitor;
     },
   };
 });
@@ -1524,15 +1520,6 @@ describe('PlanetaryIndustry in Visitor mode', () => {
 
   it('plans with no Character and makes no authed ESI request', async () => {
     await signOut();
-    probe.on = true;
-    const stamp = (what: string) => probe.log.push(`${Math.round(performance.now())} ${what}`);
-    db.characters.hook('creating', (_key, row) => {
-      stamp(`created ${row.characterId} during ${expect.getState().currentTestName}`);
-    });
-    const unsubscribe = useActiveCharacter.subscribe((state) =>
-      stamp(`store ${state.activeCharacterId} ${state.hydrated}`)
-    );
-    onTestFailed(() => console.warn(['PROBE', ...probe.log].join('\n')));
     const authed: string[] = [];
     server.events.on('request:start', ({ request }) => {
       if (/esi\.evetech\.net\/characters\//.test(request.url)) authed.push(request.url);
@@ -1540,13 +1527,24 @@ describe('PlanetaryIndustry in Visitor mode', () => {
     window.history.pushState({}, '', '/planetary-industry/plan');
     await renderIndustryRoutes();
 
-    await screen.findByRole('heading', { name: 'Best to build on one planet' });
-    stamp(`heading found, path ${window.location.pathname}`);
+    expect(
+      await screen.findByRole('heading', { name: 'Best to build on one planet' })
+    ).toBeVisible();
     expect(await screen.findByTestId('pi-price-line')).toHaveTextContent(/% customs \(assumed\)/);
-    probe.on = false;
-    unsubscribe();
     server.events.removeAllListeners();
     expect(authed).toEqual([]);
+  });
+
+  it('stays on the page when a second visitor read lags the character count', async () => {
+    await signOut();
+    visitorRead.lagging = true;
+    onTestFinished(() => {
+      visitorRead.lagging = false;
+    });
+    window.history.pushState({}, '', '/planetary-industry/plan');
+    await renderIndustryRoutes();
+
+    await screen.findByRole('heading', { name: 'Best to build on one planet' });
   });
 
   it('shows the log-in card in place of the colonies', async () => {
