@@ -17089,7 +17089,7 @@
         "columnItem": "Предмет",
         "columnQuantity": "Кол.",
         "quantityAffix": "×",
-        "columnListing": "Ордер на продажу",
+        "columnListing": "Выгода ордера",
         "columnListingHelp": "Сколько добавил бы ордер на продажу по этому маршруту, после брокерской комиссии и налога с продаж.",
         "columnValue": "Стоимость",
         "noFigure": "—",
@@ -17109,7 +17109,6 @@
           "noRoomAboveBuy": "Нет запаса над ордером на покупку",
           "reprocessFirst": "Сначала переработать"
         },
-        "amount": "{{amount}} ISK",
         "copyList": "Копировать список",
         "copied": "Скопировано",
         "copyFailed": "Не удалось скопировать",
@@ -17149,11 +17148,13 @@
         "columnToList": "На выставление",
         "columnToSellNow": "На продажу сразу",
         "asIsAffix": "сверх продажи как есть",
-        "fromReprocessing": "Включая полученное переработкой: {{list}}",
         "total": "Итого",
         "totalHelp": "Всё, что продаётся по плану, включая «Подождать», за вычетом сборов и материалов, которые ещё нужно купить.",
         "listingAffix": "за счёт ордера",
-        "buildGainAffix": "к контракту"
+        "buildGainAffix": "к контракту",
+        "stepHelp": "Как работает «{{step}}»",
+        "reprocessedPill": "Из переработки",
+        "reprocessedHint": "{{amount}} из них получены переработкой."
       },
       "settingsShipTitle": "Грузовой корабль",
       "settingsShipNone": "Корабль не задан. Выберите его, чтобы увидеть, как список помещается в трюм.",

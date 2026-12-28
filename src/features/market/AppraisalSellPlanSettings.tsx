@@ -10,7 +10,8 @@ import {
   SegmentedControl,
   TextInput,
 } from '@/components/ui';
-import { plainTextActionClassName } from '@/components/ui/plainTextActionClassName';
+import { fieldBaseClassName, tappableRowClassName } from '@/components/ui/controlStyles';
+import * as Icon from '@/components/ui/icons';
 import type { MinListGain } from '@/engine/market/appraisalSellGroups';
 import { parseLocalizedNumber } from '@/engine/numbers/parseLocalizedNumber';
 import { formatPercent } from '@/features/refining/formatPercent';
@@ -173,14 +174,24 @@ export function AppraisalSellPlanSettings(props: SellPlanSettingsValue) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" className={plainTextActionClassName('min-h-9 md:min-h-6')}>
-          {t('market.appraisal.sellPlan.settingsSummary', {
-            hub: hub.systemName,
-            yield: formatPercent(stationRate * (multiplier ?? 1)),
-            tax: formatPercent(taxRate),
-            gain,
-            slots,
-          })}
+        <button
+          type="button"
+          className={`${fieldBaseClassName} ${tappableRowClassName} flex items-center gap-2 px-2 py-1 text-left text-xs`}
+        >
+          <span>
+            {t('market.appraisal.sellPlan.settingsSummary', {
+              hub: hub.systemName,
+              yield: formatPercent(stationRate * (multiplier ?? 1)),
+              tax: formatPercent(taxRate),
+              gain,
+              slots,
+            })}
+          </span>
+          <Icon.Expanded
+            size={Icon.ICON_SIZE.sm}
+            aria-hidden="true"
+            className="shrink-0 text-text-dim"
+          />
         </button>
       </PopoverTrigger>
       <PopoverContent

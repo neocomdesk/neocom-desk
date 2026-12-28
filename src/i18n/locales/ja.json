@@ -14711,7 +14711,7 @@
         "columnItem": "アイテム",
         "columnQuantity": "数量",
         "quantityAffix": "×",
-        "columnListing": "売り注文",
+        "columnListing": "出品での差額",
         "columnListingHelp": "ブローカー手数料と売上税を差し引いた後、このルートで売り注文を出すと上乗せされる額です。",
         "columnValue": "価値",
         "noFigure": "—",
@@ -14731,7 +14731,6 @@
           "noRoomAboveBuy": "買い注文より上に余地なし",
           "reprocessFirst": "先にリプロセス"
         },
-        "amount": "{{amount}} ISK",
         "copyList": "一覧をコピー",
         "copied": "コピーしました",
         "copyFailed": "コピーに失敗しました",
@@ -14768,11 +14767,13 @@
         "columnToList": "出品数",
         "columnToSellNow": "即時売却数",
         "asIsAffix": "（そのまま売るより）",
-        "fromReprocessing": "リプロセス分を含む: {{list}}",
         "total": "合計",
         "totalHelp": "プランで売るすべて（「保留」を含む）の手数料差し引き後の金額から、まだ買う必要がある素材の費用を引いた額です。",
         "listingAffix": "（売り注文との差）",
-        "buildGainAffix": "（契約との差）"
+        "buildGainAffix": "（契約との差）",
+        "stepHelp": "{{step}}の進め方",
+        "reprocessedPill": "リプロセス分",
+        "reprocessedHint": "このうち{{amount}}はリプロセスで得たものです。"
       },
       "settingsShipTitle": "輸送船",
       "settingsShipNone": "艦船が未設定です。選ぶと、一覧がカーゴに収まるかを確認できます。",

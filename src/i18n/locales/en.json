@@ -15524,7 +15524,7 @@
         "columnItem": "Item",
         "columnQuantity": "Qty",
         "quantityAffix": "×",
-        "columnListing": "Sell order",
+        "columnListing": "Listing gain",
         "columnListingHelp": "What a sell order would add over this route, after broker fee and sales tax.",
         "columnValue": "Value",
         "noFigure": "—",
@@ -15544,7 +15544,6 @@
           "noRoomAboveBuy": "No room above buy",
           "reprocessFirst": "Reprocess first"
         },
-        "amount": "{{amount}} ISK",
         "copyList": "Copy list",
         "copied": "Copied",
         "copyFailed": "Copy failed",
@@ -15582,11 +15581,13 @@
         "columnToList": "To list",
         "columnToSellNow": "To sell now",
         "asIsAffix": "over as is",
-        "fromReprocessing": "Includes from reprocessing: {{list}}",
         "total": "Total",
         "totalHelp": "Everything the plan sells, Wait included, after fees, less the materials you still have to buy.",
         "listingAffix": "by listing",
-        "buildGainAffix": "vs contract"
+        "buildGainAffix": "vs contract",
+        "stepHelp": "How {{step}} works",
+        "reprocessedPill": "Reprocessed",
+        "reprocessedHint": "{{amount}} of these come from reprocessing."
       },
       "settingsShipTitle": "Hauling ship",
       "settingsShipNone": "No ship set. Pick one to see how the list fits its hold.",

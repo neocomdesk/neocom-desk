@@ -14711,7 +14711,7 @@
         "columnItem": "아이템",
         "columnQuantity": "수량",
         "quantityAffix": "×",
-        "columnListing": "판매 주문",
+        "columnListing": "주문 차익",
         "columnListingHelp": "중개 수수료와 판매세를 뺀 후, 판매 주문이 이 경로 대비 더하는 금액이에요.",
         "columnValue": "가치",
         "noFigure": "—",
@@ -14731,7 +14731,6 @@
           "noRoomAboveBuy": "구매가 위 여유 없음",
           "reprocessFirst": "먼저 정제"
         },
-        "amount": "{{amount}} ISK",
         "copyList": "목록 복사",
         "copied": "복사됨",
         "copyFailed": "복사 실패",
@@ -14768,11 +14767,13 @@
         "columnToList": "등록 수량",
         "columnToSellNow": "즉시 판매 수량",
         "asIsAffix": "(그대로 팔 때보다)",
-        "fromReprocessing": "정제 산출물 포함: {{list}}",
         "total": "합계",
         "totalHelp": "대기 항목을 포함해 플랜에서 판매하는 모든 금액(수수료 차감 후)에서 아직 구매해야 하는 재료비를 뺀 값입니다.",
         "listingAffix": "(판매 주문 대비)",
-        "buildGainAffix": "(계약 대비)"
+        "buildGainAffix": "(계약 대비)",
+        "stepHelp": "{{step}} 사용 방법",
+        "reprocessedPill": "정제분",
+        "reprocessedHint": "이 중 {{amount}}개는 정제에서 나옵니다."
       },
       "settingsShipTitle": "운송 함선",
       "settingsShipNone": "설정된 함선이 없어요. 함선을 선택하면 목록이 화물창에 맞는지 볼 수 있어요.",

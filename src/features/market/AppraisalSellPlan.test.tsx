@@ -158,7 +158,7 @@ describe('AppraisalSellPlan reprocessing', () => {
     },
   };
 
-  it('names what comes out and sends listed minerals to the Sell order step', () => {
+  it('names what comes out and sends listed minerals to the Sell order step', async () => {
     render(plan(lists('Isogen\t299.90', [ore], { nameOf: () => 'Isogen' })));
     const reprocess = within(screen.getByRole('region', { name: /\. Reprocess/ }));
     const cells = within(reprocess.getByRole('table', { name: 'What comes out' })).getAllByRole(
@@ -172,15 +172,21 @@ describe('AppraisalSellPlan reprocessing', () => {
       })
     ).toBeInTheDocument();
     const sell = within(screen.getByRole('region', { name: /Sell order/ }));
-    expect(sell.getByText('Includes from reprocessing: 1,000 Isogen')).toBeInTheDocument();
     expect(sell.getByRole('button', { name: 'Copy list' })).toBeInTheDocument();
-    expect(sell.getByRole('row', { name: /Isogen/ })).toHaveTextContent('1,000');
+    const row = sell.getByRole('row', { name: /Isogen/ });
+    expect(row).toHaveTextContent('1,000');
+    await userEvent.hover(within(row).getByText('Reprocessed'));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      '1,000 of these come from reprocessing.'
+    );
   });
 
   it('totals reprocessed ISK only where the minerals are sold', () => {
     render(plan(lists('Isogen\t299.90', [ore], { nameOf: () => 'Isogen' })));
-    expect(screen.getByRole('link', { name: /^Reprocess/ })).not.toHaveTextContent('ISK');
-    expect(screen.getByRole('link', { name: /^Sell order/ })).toHaveTextContent('ISK');
+    const header = (name: RegExp) =>
+      within(screen.getByRole('region', { name })).getByRole('heading', { level: 3 }).parentElement;
+    expect(header(/\. Reprocess/)).not.toHaveTextContent('ISK');
+    expect(header(/Sell order/)).toHaveTextContent('ISK');
   });
 
   it('blocks copying while new prices load', () => {
@@ -245,7 +251,7 @@ describe('AppraisalSellPlan blueprints', () => {
     const toBuy = within(screen.getByRole('table', { name: 'To buy' }));
     expect(toBuy.queryByText('Pyerite')).not.toBeInTheDocument();
     expect(toBuy.getByText('Mexallon')).toBeInTheDocument();
-    expect(toBuy.getByText('3,000 ISK')).toBeInTheDocument();
+    expect(toBuy.getByText('3,000.00 ISK')).toBeInTheDocument();
     expect(section(/Contract/).getByText('Phantasm Blueprint')).toBeInTheDocument();
   });
 });
@@ -287,7 +293,7 @@ describe('AppraisalSellPlan figures and phone layout', () => {
   it('states what the whole plan brings in', () => {
     render(plan(lists('', [{ ...ITEM, sell: null }])));
     expect(screen.getByText('Total').parentElement?.parentElement).toHaveTextContent(
-      '1,850,000 ISK'
+      '1,850,000.00 ISK'
     );
   });
 
@@ -305,23 +311,30 @@ describe('AppraisalSellPlan figures and phone layout', () => {
     render(plan(withToBuy(7)));
     const section = within(screen.getByRole('region', { name: /\. Build/ }));
     expect(section.queryByRole('table', { name: 'To buy' })).not.toBeInTheDocument();
-    expect(section.getByRole('heading', { name: /^To buy/ })).toHaveTextContent('7 · 70 ISK');
+    expect(section.getByRole('heading', { name: /^To buy/ })).toHaveTextContent('7 · 70');
     await userEvent.click(section.getByRole('button', { name: 'To buy', expanded: false }));
     expect(section.getByRole('table', { name: 'To buy' })).toBeInTheDocument();
   });
 
-  it('puts each step total and a label on each gain on a phone', () => {
+  it('labels each gain on a phone, where the column headers are gone', () => {
     phone.value = true;
     render(plan(lists('', [ITEM])));
     const step = within(screen.getByRole('region', { name: /Sell order/ }));
-    expect(step.getByRole('heading', { name: /Sell order/ })).toHaveTextContent('ISK');
-    expect(step.getByText(/ISK by listing$/)).toBeInTheDocument();
+    expect(step.getByText('by listing')).toBeInTheDocument();
   });
 
-  it('leaves totals to the tiles and labels to the columns on desktop', () => {
+  it('puts each step total in its header and leaves labels to the columns on desktop', () => {
     render(plan(lists('', [ITEM])));
     const step = within(screen.getByRole('region', { name: /Sell order/ }));
-    expect(step.getByRole('heading', { name: /Sell order/ })).not.toHaveTextContent('ISK');
-    expect(step.queryByText(/by listing$/)).not.toBeInTheDocument();
+    expect(step.getByRole('heading', { level: 3 }).parentElement).toHaveTextContent('ISK');
+    expect(step.queryByText('by listing')).not.toBeInTheDocument();
+  });
+
+  it('keeps how to act on a step behind its help button', async () => {
+    render(plan(lists('', [ITEM])));
+    const step = within(screen.getByRole('region', { name: /Sell order/ }));
+    expect(screen.queryByText(/Paste into a bulk sell order/)).not.toBeInTheDocument();
+    await userEvent.hover(step.getByRole('button', { name: 'How Sell order works' }));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(/Paste into a bulk sell order/);
   });
 });

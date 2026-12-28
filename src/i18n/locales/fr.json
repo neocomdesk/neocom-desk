@@ -16277,7 +16277,7 @@
         "columnItem": "Objet",
         "columnQuantity": "Qté",
         "quantityAffix": "×",
-        "columnListing": "Ordre de vente",
+        "columnListing": "Gain par ordre",
         "columnListingHelp": "Ce qu'un ordre de vente ajouterait par rapport à cette voie, après frais de courtage et taxe de vente.",
         "columnValue": "Valeur",
         "noFigure": "—",
@@ -16297,7 +16297,6 @@
           "noRoomAboveBuy": "Pas de marge au-dessus de l'achat",
           "reprocessFirst": "Retraiter d'abord"
         },
-        "amount": "{{amount}} ISK",
         "copyList": "Copier la liste",
         "copied": "Copié",
         "copyFailed": "Échec de la copie",
@@ -16336,11 +16335,13 @@
         "columnToList": "À publier",
         "columnToSellNow": "À vendre tout de suite",
         "asIsAffix": "de plus qu'en l'état",
-        "fromReprocessing": "Comprend, issu du retraitement : {{list}}",
         "total": "Total",
         "totalHelp": "Tout ce que le plan vend, « Attendre » compris, après les frais, moins les matériaux qu'il vous reste à acheter.",
         "listingAffix": "par ordre de vente",
-        "buildGainAffix": "vs contrat"
+        "buildGainAffix": "vs contrat",
+        "stepHelp": "Fonctionnement : {{step}}",
+        "reprocessedPill": "Retraité",
+        "reprocessedHint": "{{amount}} d'entre eux viennent du retraitement."
       },
       "settingsShipTitle": "Vaisseau de transport",
       "settingsShipNone": "Aucun vaisseau défini. Choisissez-en un pour voir comment la liste tient dans sa soute.",

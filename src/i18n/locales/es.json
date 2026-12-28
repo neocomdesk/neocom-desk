@@ -16277,7 +16277,7 @@
         "columnItem": "Objeto",
         "columnQuantity": "Cant.",
         "quantityAffix": "×",
-        "columnListing": "Orden de venta",
+        "columnListing": "Ganancia con orden",
         "columnListingHelp": "Lo que añadiría una orden de venta en esta ruta, tras la tarifa de corretaje y el impuesto de ventas.",
         "columnValue": "Valor",
         "noFigure": "—",
@@ -16297,7 +16297,6 @@
           "noRoomAboveBuy": "Sin margen sobre la compra",
           "reprocessFirst": "Reprocesar antes"
         },
-        "amount": "{{amount}} ISK",
         "copyList": "Copiar lista",
         "copied": "Copiado",
         "copyFailed": "Error al copiar",
@@ -16336,11 +16335,13 @@
         "columnToList": "A publicar",
         "columnToSellNow": "A vender ya",
         "asIsAffix": "más que tal cual",
-        "fromReprocessing": "Incluye del reprocesado: {{list}}",
         "total": "Total",
         "totalHelp": "Todo lo que vende el plan, Esperar incluido, tras las comisiones, menos los materiales que aún tienes que comprar.",
         "listingAffix": "con orden de venta",
-        "buildGainAffix": "frente a contrato"
+        "buildGainAffix": "frente a contrato",
+        "stepHelp": "Cómo funciona {{step}}",
+        "reprocessedPill": "Reprocesado",
+        "reprocessedHint": "{{amount}} de estos vienen del reprocesado."
       },
       "settingsShipTitle": "Nave de transporte",
       "settingsShipNone": "Ninguna nave fijada. Elige una para ver cómo encaja la lista en su bodega.",

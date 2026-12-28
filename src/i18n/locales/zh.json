@@ -14711,7 +14711,7 @@
         "columnItem": "物品",
         "columnQuantity": "数量",
         "quantityAffix": "×",
-        "columnListing": "卖单",
+        "columnListing": "挂单增益",
         "columnListingHelp": "扣除经纪人费用和销售税后，卖单在此路线上能增加的收益。",
         "columnValue": "价值",
         "noFigure": "—",
@@ -14731,7 +14731,6 @@
           "noRoomAboveBuy": "没有高于买单的空间",
           "reprocessFirst": "先精炼"
         },
-        "amount": "{{amount}} ISK",
         "copyList": "复制清单",
         "copied": "已复制",
         "copyFailed": "复制失败",
@@ -14768,11 +14767,13 @@
         "columnToList": "待挂单",
         "columnToSellNow": "待立即出售",
         "asIsAffix": "（相比原样出售）",
-        "fromReprocessing": "包含精炼产出：{{list}}",
         "total": "合计",
         "totalHelp": "计划中出售的全部收入（含“等待”），扣除费用，再减去仍需购买的材料。",
         "listingAffix": "（相比挂单）",
-        "buildGainAffix": "（相比合同）"
+        "buildGainAffix": "（相比合同）",
+        "stepHelp": "{{step}}的操作方法",
+        "reprocessedPill": "精炼所得",
+        "reprocessedHint": "其中 {{amount}} 来自精炼。"
       },
       "settingsShipTitle": "运输舰船",
       "settingsShipNone": "未设置舰船。选择一艘以查看清单如何装入其货舱。",

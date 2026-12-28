@@ -15523,7 +15523,7 @@
         "columnItem": "Gegenstand",
         "columnQuantity": "Menge",
         "quantityAffix": "×",
-        "columnListing": "Verkaufsauftrag",
+        "columnListing": "Gewinn per Auftrag",
         "columnListingHelp": "Was ein Verkaufsauftrag auf dieser Strecke nach Maklergebühr und Verkaufssteuer zusätzlich einbringen würde.",
         "columnValue": "Wert",
         "noFigure": "—",
@@ -15543,7 +15543,6 @@
           "noRoomAboveBuy": "Kein Spielraum über Kauf",
           "reprocessFirst": "Erst wiederaufbereiten"
         },
-        "amount": "{{amount}} ISK",
         "copyList": "Liste kopieren",
         "copied": "Kopiert",
         "copyFailed": "Kopieren fehlgeschlagen",
@@ -15581,11 +15580,13 @@
         "columnToList": "Einzustellen",
         "columnToSellNow": "Sofort zu verkaufen",
         "asIsAffix": "mehr als unverändert",
-        "fromReprocessing": "Enthält aus der Wiederaufbereitung: {{list}}",
         "total": "Gesamt",
         "totalHelp": "Alles, was der Plan verkauft, „Warten“ inbegriffen, nach Gebühren, abzüglich der Materialien, die du noch kaufen musst.",
         "listingAffix": "durch Verkaufsauftrag",
-        "buildGainAffix": "ggü. Vertrag"
+        "buildGainAffix": "ggü. Vertrag",
+        "stepHelp": "So funktioniert {{step}}",
+        "reprocessedPill": "Aufbereitet",
+        "reprocessedHint": "{{amount}} davon stammen aus der Wiederaufbereitung."
       },
       "settingsShipTitle": "Transportschiff",
       "settingsShipNone": "Kein Schiff festgelegt. Wählen Sie eines, um zu sehen, wie die Liste in dessen Laderaum passt.",

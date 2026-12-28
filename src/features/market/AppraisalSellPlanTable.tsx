@@ -1,7 +1,16 @@
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CaretToggle, DataTable, GlyphMark, Tooltip, type DataTableColumn } from '@/components/ui';
+import {
+  CaretToggle,
+  DataTable,
+  GlyphMark,
+  IskAmount,
+  Tooltip,
+  TypeIcon,
+  type DataTableColumn,
+} from '@/components/ui';
 import { focusRingClassName } from '@/components/ui/controlStyles';
+import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { GlyphSlash } from '@/components/ui/GlyphSlash';
 import * as Icon from '@/components/ui/icons';
 import type { IconProps } from '@/components/ui/icons';
@@ -19,7 +28,7 @@ import type { ItemSales } from '@/engine/market/haulingMarket';
 import { sum } from '@/engine/math';
 import { formatCount } from '@/lib/formatCount';
 import { formatIsk } from '@/lib/isk';
-import { signedMarketIsk } from '@/lib/signedIsk';
+import { iskTone } from '@/lib/signedIsk';
 import type { Translate } from '@/lib/translate';
 import { useIsPhone } from '@/lib/useIsPhone';
 
@@ -82,22 +91,33 @@ function slowHint(quantity: number, reason: SlowReason, sold: ItemSales | null, 
   });
 }
 
-function SlowPill({
-  sold: { typeId, quantity },
-  reason,
-  sales,
-}: {
-  sold: { typeId: number; quantity: number };
-  reason: SlowReason;
-  sales: Sales;
-}) {
-  const { t } = useTranslation();
+function HintPill({ label, hint }: { label: string; hint: string }) {
   return (
-    <Tooltip openOnTap content={slowHint(quantity, reason, sales(typeId), t)}>
+    <Tooltip openOnTap content={hint}>
       <span tabIndex={0} className={`inline-flex shrink-0 align-middle ${focusRingClassName}`}>
-        <Pill outlined>{t('market.appraisal.sellPlan.slowPill')}</Pill>
+        <Pill outlined>{label}</Pill>
       </span>
     </Tooltip>
+  );
+}
+
+function ItemName({
+  typeId,
+  name,
+  children,
+}: {
+  typeId: number;
+  name: string;
+  children?: ReactNode;
+}) {
+  return (
+    <span className="inline-flex items-center gap-2 align-middle">
+      <TypeIcon typeId={typeId} size={32} className="size-6 shrink-0" />
+      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <span>{name}</span>
+        {children}
+      </span>
+    </span>
   );
 }
 
@@ -118,6 +138,7 @@ function GainCell({
   if (gain === null && !isMarked(reason)) {
     return <span data-dense-omit>{t('market.appraisal.sellPlan.noFigure')}</span>;
   }
+  const tone = gain === null ? undefined : iskTone(gain, 0);
   return (
     <span className="inline-flex items-center justify-end gap-1.5 tabular-nums">
       {isMarked(reason) && (
@@ -130,9 +151,14 @@ function GainCell({
           className="text-text-dim"
         />
       )}
-      {gain === null
-        ? t('market.appraisal.sellPlan.noFigure')
-        : t('market.appraisal.sellPlan.amount', { amount: signedMarketIsk(gain) })}
+      {gain === null ? (
+        t('market.appraisal.sellPlan.noFigure')
+      ) : (
+        <span className={tone}>
+          {tone === 'text-isk-pos' && '+'}
+          <IskAmount value={gain} />
+        </span>
+      )}
       {phone && gain !== null && ` ${t(GAIN_TEXT[kind].affix)}`}
     </span>
   );
@@ -150,7 +176,7 @@ export function SellPlanLegend({
   const reasons = MARKED_ORDER.filter((reason) => shown.has(reason));
   if (reasons.length === 0) return null;
   return (
-    <ul className="flex flex-wrap gap-x-3 gap-y-1">
+    <ul className="flex flex-wrap gap-x-3 gap-y-1 px-2 text-xs text-text-dim">
       {reasons.map((reason) => {
         const { icon: Glyph, off } = REASON_MARK[reason];
         return (
@@ -173,12 +199,14 @@ export function SellPlanTable({
   label,
   gain,
   sales,
+  reprocessed,
 }: {
   items: readonly AppraisalItem[];
   groups: AppraisalSellGroups;
   label: string;
   gain: SellPlanGain | null;
   sales: Sales;
+  reprocessed?: ReadonlyMap<number, number>;
 }) {
   const { t } = useTranslation();
   const net = (item: AppraisalItem) => groups.figures.get(item)?.net ?? 0;
@@ -190,17 +218,25 @@ export function SellPlanTable({
       primary: true,
       render: (item) => {
         const slow = groups.slow.get(item);
+        const sold = groups.figures.get(item)?.sells ?? item;
+        const fromOre = reprocessed?.get(item.typeId);
         return (
-          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span>{item.name}</span>
-            {slow && (
-              <SlowPill
-                sold={groups.figures.get(item)?.sells ?? item}
-                reason={slow}
-                sales={sales}
+          <ItemName typeId={item.typeId} name={item.name}>
+            {fromOre !== undefined && (
+              <HintPill
+                label={t('market.appraisal.sellPlan.reprocessedPill')}
+                hint={t('market.appraisal.sellPlan.reprocessedHint', {
+                  amount: formatCount(fromOre),
+                })}
               />
             )}
-          </span>
+            {slow && (
+              <HintPill
+                label={t('market.appraisal.sellPlan.slowPill')}
+                hint={slowHint(sold.quantity, slow, sales(sold.typeId), t)}
+              />
+            )}
+          </ItemName>
         );
       },
       sortValue: (item) => item.name,
@@ -222,7 +258,7 @@ export function SellPlanTable({
             header: t(GAIN_TEXT[gain].header),
             headerTooltip: t(GAIN_TEXT[gain].help),
             align: 'right' as const,
-            width: '11rem',
+            width: '13rem',
             render: (item: AppraisalItem) => <GainCell item={item} groups={groups} kind={gain} />,
             sortValue: (item: AppraisalItem) => groups.figures.get(item)?.gain ?? undefined,
             sortFirst: 'desc' as const,
@@ -233,8 +269,8 @@ export function SellPlanTable({
       header: t('market.appraisal.sellPlan.columnValue'),
       align: 'right',
       cardCorner: true,
-      width: '10rem',
-      render: (item) => t('market.appraisal.sellPlan.amount', { amount: formatIsk(net(item)) }),
+      width: '7rem',
+      render: (item) => <IskAmount value={net(item)} />,
       sortValue: net,
       sortFirst: 'desc',
     },
@@ -265,7 +301,7 @@ function SubTable<T extends { typeId: number }>({
   fold,
 }: {
   heading: string;
-  figure?: string;
+  figure?: ReactNode;
   columns: DataTableColumn<T>[];
   rows: readonly T[];
   sort: { columnId: string; direction: 'asc' | 'desc' };
@@ -276,11 +312,9 @@ function SubTable<T extends { typeId: number }>({
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-x-1">
         {fold && <CaretToggle dense expanded={fold.open} label={heading} onClick={fold.onToggle} />}
-        <h4 className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-xs font-semibold">
-          {heading}
-          {figure !== undefined && (
-            <span className="font-normal tabular-nums text-text-dim">{figure}</span>
-          )}
+        <h4 className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 px-2 text-xs">
+          <span className={eyebrowClassName}>{heading}</span>
+          {figure !== undefined && <span className="tabular-nums text-text-dim">{figure}</span>}
         </h4>
         {action}
       </div>
@@ -311,15 +345,13 @@ export function SellPlanToBuy({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const long = materials.length > LONG_TO_BUY;
-  const amount = (value: number) =>
-    t('market.appraisal.sellPlan.amount', { amount: formatIsk(value) });
   const heading = t('market.appraisal.sellPlan.toBuy');
   const columns: DataTableColumn<MaterialToBuy>[] = [
     {
       id: 'item',
       header: t('market.appraisal.sellPlan.columnItem'),
       primary: true,
-      render: (material) => material.name,
+      render: (material) => <ItemName typeId={material.typeId} name={material.name} />,
       sortValue: (material) => material.name,
     },
     {
@@ -336,17 +368,25 @@ export function SellPlanToBuy({
       header: t('market.appraisal.sellPlan.columnCost'),
       align: 'right',
       cardCorner: true,
-      width: '10rem',
-      render: (material) => amount(material.cost),
+      width: '7rem',
+      render: (material) => <IskAmount value={material.cost} />,
       sortValue: (material) => material.cost,
       sortFirst: 'desc',
     },
   ];
-  const cost = amount(sum(materials.map((material) => material.cost)));
+  const cost = <IskAmount value={sum(materials.map((material) => material.cost))} />;
   return (
     <SubTable
       heading={heading}
-      figure={long ? `${formatCount(materials.length)} · ${cost}` : cost}
+      figure={
+        long ? (
+          <>
+            {formatCount(materials.length)} · {cost}
+          </>
+        ) : (
+          cost
+        )
+      }
       columns={columns}
       rows={materials}
       sort={{ columnId: 'cost', direction: 'desc' }}
@@ -387,7 +427,7 @@ export function SellPlanMinerals({
       id: 'mineral',
       header: t('market.appraisal.sellPlan.columnMineral'),
       primary: true,
-      render: name,
+      render: (mineral) => <ItemName typeId={mineral.typeId} name={name(mineral)} />,
       sortValue: name,
     },
     {

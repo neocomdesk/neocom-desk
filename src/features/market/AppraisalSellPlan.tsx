@@ -1,6 +1,14 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Checkbox, Disclosure, InfoTooltip, Modal } from '@/components/ui';
+import {
+  Button,
+  Checkbox,
+  Disclosure,
+  InfoTooltip,
+  IskAmount,
+  IskFigureGroup,
+  Modal,
+} from '@/components/ui';
 import { tappableRowClassName } from '@/components/ui/controlStyles';
 import * as Icon from '@/components/ui/icons';
 import type { AppraisalItem } from '@/engine/market/appraisal';
@@ -8,8 +16,6 @@ import type { AppraisalSellGroups, SellRoute } from '@/engine/market/appraisalSe
 import type { ItemSales } from '@/engine/market/haulingMarket';
 import { formatCount } from '@/lib/formatCount';
 import { cx } from '@/lib/cx';
-import { formatIsk } from '@/lib/isk';
-import { formatList } from '@/lib/listFormat';
 import type { Translate } from '@/lib/translate';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { useIsPhone } from '@/lib/useIsPhone';
@@ -124,19 +130,18 @@ function CopiedMark() {
   );
 }
 
-function fromReprocessing(
+function reprocessedUnits(
   key: SellRoute,
-  groups: AppraisalSellGroups,
-  names: ReadonlyMap<number, string>
-): string {
-  if (key !== 'list' && key !== 'sellNow') return '';
-  const lines = groups.minerals
-    .filter(({ surplus, to }) => surplus > 0 && to === key)
-    .map(({ typeId, surplus }) => `${formatCount(surplus)} ${names.get(typeId) ?? typeId}`);
-  return lines.length === 0 ? '' : formatList(lines);
+  groups: AppraisalSellGroups
+): ReadonlyMap<number, number> {
+  return new Map(
+    groups.minerals
+      .filter(({ surplus, to }) => surplus > 0 && to === key)
+      .map(({ typeId, surplus }) => [typeId, surplus])
+  );
 }
 
-function sectionNotes(
+function helpLines(
   key: SellRoute,
   items: readonly AppraisalItem[],
   groups: AppraisalSellGroups,
@@ -164,27 +169,22 @@ function PlanTotal({ total }: { total: number }) {
   const { t } = useTranslation();
   const label = t('market.appraisal.sellPlan.total');
   return (
-    <div className="flex items-baseline gap-x-2 text-xs sm:flex-col sm:gap-x-0">
-      <span className="flex items-center gap-1 text-text-dim">
+    <div className="flex items-center gap-x-2">
+      <span className="flex items-center gap-1 text-xs text-text-dim">
         <span>{label}</span>
         <InfoTooltip label={label} content={t('market.appraisal.sellPlan.totalHelp')} />
       </span>
-      <span className="text-sm font-semibold tabular-nums">
-        {t('market.appraisal.sellPlan.amount', { amount: formatIsk(total) })}
-      </span>
+      <IskAmount value={total} className="text-base font-semibold tabular-nums" />
     </div>
   );
 }
 
 function SummaryTiles({
   shown,
-  groups,
 }: {
   shown: readonly { key: SellRoute; items: readonly AppraisalItem[] }[];
-  groups: AppraisalSellGroups;
 }) {
   const { t } = useTranslation();
-  const phone = useIsPhone();
   return (
     <nav aria-label={t('market.appraisal.sellPlan.groupsNav')} className="flex flex-wrap gap-1.5">
       {shown.map(({ key, items }) => (
@@ -195,20 +195,64 @@ function SummaryTiles({
             e.preventDefault();
             document.getElementById(sectionId(key))?.scrollIntoView({ block: 'start' });
           }}
-          className={`flex flex-col justify-center rounded-xs border border-line px-2 py-1 text-xs hover:bg-panel-2 ${tappableRowClassName}`}
+          className={`inline-flex items-center gap-1.5 rounded-xs border border-line px-2 text-xs hover:bg-panel-2 ${tappableRowClassName}`}
         >
-          <span>
-            <span className="text-accent">{t(`market.appraisal.sellPlan.section.${key}`)}</span>
-            <span className="tabular-nums text-text-dim"> · {formatCount(items.length)}</span>
-          </span>
-          {!phone && key !== 'refine' && (
-            <span className="tabular-nums">
-              {t('market.appraisal.sellPlan.amount', { amount: formatIsk(netOf(groups, items)) })}
-            </span>
-          )}
+          <span className="text-accent">{t(`market.appraisal.sellPlan.section.${key}`)}</span>
+          <span className="tabular-nums text-text-dim">{formatCount(items.length)}</span>
         </a>
       ))}
     </nav>
+  );
+}
+
+function StepHeader({
+  number,
+  name,
+  count,
+  total,
+  titleId,
+  current,
+  done,
+  help,
+  action,
+}: {
+  number: number;
+  name: string;
+  count: number;
+  total: number | null;
+  titleId: string;
+  current: boolean;
+  done: boolean;
+  help: readonly string[];
+  action: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div
+      className={`flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 rounded-xs border-l-2 bg-panel-2 px-2 py-1 ${current ? 'border-accent' : 'border-transparent'}`}
+    >
+      <h3 id={titleId} className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
+        {number}. {name}
+        <span className="text-xs font-normal tabular-nums text-text-dim">{formatCount(count)}</span>
+        {done && <CopiedMark />}
+      </h3>
+      <InfoTooltip
+        label={t('market.appraisal.sellPlan.stepHelp', { step: name })}
+        content={
+          <span className="flex flex-col gap-1">
+            {help.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </span>
+        }
+      />
+      <span className="ml-auto flex items-center gap-3">
+        {total !== null && (
+          <IskAmount value={total} className="text-sm font-semibold tabular-nums" />
+        )}
+        {action}
+      </span>
+    </div>
   );
 }
 
@@ -259,7 +303,7 @@ export function AppraisalSellPlan({
       title={t('market.appraisal.sellPlan.title')}
       placement={phone ? 'sheet-full' : 'wide'}
     >
-      <div className="relative">
+      <IskFigureGroup className="relative">
         <div className="z-10 -mx-2 mb-4 border-line bg-panel px-2 py-2 max-sm:contents sm:sticky sm:-top-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2 sm:border-b">
           <div inert={repricing} className={cx('max-sm:mb-2', repricing && 'opacity-50')}>
             <PlanTotal total={groups.total} />
@@ -271,9 +315,9 @@ export function AppraisalSellPlan({
               repricing && 'opacity-50'
             )}
           >
-            <SummaryTiles shown={shown} groups={groups} />
+            <SummaryTiles shown={shown} />
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 max-sm:mt-2 max-sm:mb-4 sm:ml-auto">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 max-sm:mt-2 max-sm:mb-4">
             <AppraisalSellPlanSettings {...settings} />
             <span className="flex items-center gap-1">
               <label className={`flex items-center gap-2 text-xs ${tappableRowClassName}`}>
@@ -301,43 +345,27 @@ export function AppraisalSellPlan({
               const done =
                 targets.length > 0 && targets.every((target) => copied.has(copiedId(target)));
               const titleId = `${sectionId(key)}-title`;
-              const reprocessed = fromReprocessing(key, groups, mineralNames);
               return (
                 <section
                   key={key}
                   id={sectionId(key)}
                   aria-labelledby={titleId}
-                  className={`flex scroll-mt-24 flex-col gap-2 border-l-2 pl-3 sm:scroll-mt-28 ${current ? 'border-accent' : 'border-transparent'}`}
+                  className="flex scroll-mt-24 flex-col gap-2 sm:scroll-mt-28"
                 >
-                  <div className="flex items-start gap-2">
-                    <h3
-                      id={titleId}
-                      className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-sm font-semibold"
-                    >
-                      {index + 1}. {t(`market.appraisal.sellPlan.section.${key}`)}
-                      <span className="text-xs font-normal tabular-nums text-text-dim">
-                        {formatCount(items.length)}
-                        {phone &&
-                          key !== 'refine' &&
-                          ` · ${t('market.appraisal.sellPlan.amount', { amount: formatIsk(netOf(groups, items)) })}`}
-                      </span>
-                      {done && <CopiedMark />}
-                    </h3>
-                    {key !== 'turnIn' && key !== 'build' && targets[0] && (
-                      <div className="shrink-0">{copyButton(targets[0])}</div>
-                    )}
-                  </div>
-                  <div className="text-xs text-text-dim">
-                    {sectionNotes(key, items, groups, settings, t).map((note) => (
-                      <p key={note}>{note}</p>
-                    ))}
-                    {reprocessed !== '' && (
-                      <p>
-                        {t('market.appraisal.sellPlan.fromReprocessing', { list: reprocessed })}
-                      </p>
-                    )}
-                    {key !== 'turnIn' && <SellPlanLegend items={items} groups={groups} />}
-                  </div>
+                  <StepHeader
+                    number={index + 1}
+                    name={t(`market.appraisal.sellPlan.section.${key}`)}
+                    count={items.length}
+                    total={key === 'refine' ? null : netOf(groups, items)}
+                    titleId={titleId}
+                    current={current}
+                    done={done}
+                    help={helpLines(key, items, groups, settings, t)}
+                    action={
+                      key !== 'turnIn' && key !== 'build' && targets[0] && copyButton(targets[0])
+                    }
+                  />
+                  {key !== 'turnIn' && <SellPlanLegend items={items} groups={groups} />}
                   {key === 'turnIn' ? (
                     targets.map((target) => (
                       <div key={target.key} className="flex flex-col gap-1">
@@ -368,6 +396,7 @@ export function AppraisalSellPlan({
                       label={t(`market.appraisal.sellPlan.section.${key}`)}
                       gain={GAIN_COLUMN[key]}
                       sales={sales}
+                      reprocessed={reprocessedUnits(key, groups)}
                     />
                   )}
                   {key === 'refine' && groups.minerals.length > 0 && (
@@ -405,7 +434,7 @@ export function AppraisalSellPlan({
             ))}
           </Disclosure>
         )}
-      </div>
+      </IskFigureGroup>
     </Modal>
   );
 }
