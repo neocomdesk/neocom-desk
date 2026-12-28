@@ -257,6 +257,15 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
   function selectRow(row: LoyaltyOfferRow) {
     setFilterParams({ offer: row.offer.offer_id });
     if (!isDesktop) setSheetOpen(true);
+    if (spendPlan.open) {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      requestAnimationFrame(() =>
+        detailRef.current?.scrollIntoView?.({
+          behavior: reduced ? 'auto' : 'smooth',
+          block: 'nearest',
+        })
+      );
+    }
   }
 
   async function planInIndustry(row: LoyaltyOfferRow) {
@@ -536,12 +545,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     <SpendPlanPanel
       plan={spendPlan.plan}
       currency={!lpOffers}
-      onSelectOffer={(row) => {
-        selectRow(row);
-        requestAnimationFrame(() =>
-          detailRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
-        );
-      }}
+      onSelectOffer={selectRow}
       onClose={spendPlan.close}
     />
   );

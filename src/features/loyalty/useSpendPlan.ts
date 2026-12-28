@@ -8,6 +8,7 @@ import {
 } from '@/engine/industry/ownedStock';
 import type { SkillLevels } from '@/engine/industry/types';
 import { planShopping } from '@/engine/loyalty/planShopping';
+import { subtractJobConsumption, type JobConsumption } from '@/engine/industry/jobConsumedStock';
 import { lpRate } from '@/engine/loyalty/marketLpValue';
 import {
   listingPays,
@@ -83,7 +84,8 @@ export type SpendPlanView = LpPlanView | CurrencyPlanView;
 export function activeCharacterTurnIns(
   sources: readonly OwnedStockSource[],
   activeCharacterId: number | null,
-  typeIds: ReadonlySet<number>
+  typeIds: ReadonlySet<number>,
+  jobConsumption: readonly JobConsumption[] = []
 ): {
   owned: Map<number, number>;
   placements: Map<number, readonly OwnedStockPlacement[]>;
@@ -94,7 +96,8 @@ export function activeCharacterTurnIns(
   const own = sources.filter(
     (s) => s.characterId === activeCharacterId && s.corporationId === undefined
   );
-  for (const [typeId, entry] of detectOwnedStock(own, typeIds)) {
+  const { stock } = subtractJobConsumption(detectOwnedStock(own, typeIds), jobConsumption);
+  for (const [typeId, entry] of stock) {
     owned.set(typeId, entry.quantity);
     placements.set(typeId, entry.placements);
   }
@@ -334,7 +337,12 @@ function materialsToBuy(
   );
   const ids = new Set(lines.flatMap((line) => line.materials.map((m) => m.typeID)));
   const owned = request.useOwn
-    ? activeCharacterTurnIns(request.ownedStock.sources, request.activeCharacterId, ids).owned
+    ? activeCharacterTurnIns(
+        request.ownedStock.sources,
+        request.activeCharacterId,
+        ids,
+        request.ownedStock.jobConsumption
+      ).owned
     : new Map<number, number>();
   return multibuyText(
     planShopping(lines, owned).map(({ typeID, quantity }) => ({
