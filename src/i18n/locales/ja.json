@@ -9104,7 +9104,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "経過時間: {duration}"
-    }
+    },
+    "pasteHint": "このページのどこにでもサーベイスキャナーのコピーを貼り付けると、スキャンを追加できます。"
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",

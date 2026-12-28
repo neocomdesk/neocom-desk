@@ -9624,7 +9624,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "Dauer: {duration}"
-    }
+    },
+    "pasteHint": "Fügen Sie eine Kopie des Vermessungsscanners an beliebiger Stelle dieser Seite ein, um einen Scan hinzuzufügen."
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",

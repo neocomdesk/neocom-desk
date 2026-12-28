@@ -9104,7 +9104,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "소요 시간: {duration}"
-    }
+    },
+    "pasteHint": "이 페이지 어디에든 서베이 스캐너 복사본을 붙여 넣으면 스캔이 추가돼요."
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",

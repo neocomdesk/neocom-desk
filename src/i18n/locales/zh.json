@@ -9104,7 +9104,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "时长：{duration}"
-    }
+    },
+    "pasteHint": "在此页面任意位置粘贴勘测扫描仪的复制内容即可添加扫描。"
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",

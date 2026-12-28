@@ -246,7 +246,7 @@ export function SurveyTab({ tabBar, tabsId }: SurveyTabProps) {
       />
       {tabBar}
       <TabPanel tabsId={tabsId} tabId="survey" className="space-y-4">
-        {state.status === 'loading' ? null : (
+        {!hydrated || adopt !== null || state.status === 'loading' ? null : (
           <>
             {state.status === 'failed' && (
               <LoadFailedState
@@ -280,6 +280,7 @@ export function SurveyTab({ tabBar, tabsId }: SurveyTabProps) {
                 onCancel={() => setChecking(null)}
               />
             )}
+            {ready !== null && <p className="text-xs text-text-dim">{t('survey.pasteHint')}</p>}
             <ScanFeedback busy={busy} error={error} />
             {ignoreFailed && (
               <p role="alert" className="text-sm text-danger">

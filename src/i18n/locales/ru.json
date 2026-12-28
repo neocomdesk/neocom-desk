@@ -10664,7 +10664,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "Длительность: {duration}"
-    }
+    },
+    "pasteHint": "Вставьте копию Survey Scanner в любом месте этой страницы, чтобы добавить скан."
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",
