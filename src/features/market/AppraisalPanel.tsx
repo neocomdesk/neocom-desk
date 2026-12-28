@@ -722,6 +722,8 @@ export function AppraisalPanel({
           copyLists={copyLists}
           onCopy={handleCopy}
           settings={{
+            hub,
+            onHubPicked,
             minGain,
             onMinGainChange: (next) => void setMinGain(next),
             freeSlots,
@@ -733,8 +735,6 @@ export function AppraisalPanel({
           clearOut={clearOut}
           onClearOutChange={setClearOut}
           sales={salesOf}
-          hub={hub}
-          onHubPicked={onHubPicked}
           mineralNames={mineralNames}
           repricing={controller.loading}
         />

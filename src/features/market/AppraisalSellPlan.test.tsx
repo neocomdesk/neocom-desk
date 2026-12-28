@@ -50,6 +50,8 @@ function plan(copyLists: CopyListTexts) {
       copyLists={copyLists}
       onCopy={async () => true}
       settings={{
+        hub: TRADE_HUBS[0]!,
+        onHubPicked: () => {},
         minGain: { unit: 'isk', value: 0 },
         onMinGainChange: () => {},
         freeSlots: null,
@@ -60,8 +62,6 @@ function plan(copyLists: CopyListTexts) {
       clearOut={false}
       onClearOutChange={() => {}}
       sales={() => null}
-      hub={TRADE_HUBS[0]!}
-      onHubPicked={() => {}}
       mineralNames={new Map([[37, 'Isogen']])}
     />
   );
@@ -169,6 +169,12 @@ describe('AppraisalSellPlan reprocessing', () => {
     expect(sell.getByText('Includes from reprocessing: 1,000 Isogen')).toBeInTheDocument();
     expect(sell.getByRole('button', { name: 'Copy list' })).toBeInTheDocument();
     expect(sell.getByRole('row', { name: /Isogen/ })).toHaveTextContent('1,000');
+  });
+
+  it('totals reprocessed ISK only where the minerals are sold', () => {
+    render(plan(lists('Isogen\t299.90', [ore], { nameOf: () => 'Isogen' })));
+    expect(screen.getByRole('link', { name: /^Reprocess/ })).not.toHaveTextContent('ISK');
+    expect(screen.getByRole('link', { name: /^Sell order/ })).toHaveTextContent('ISK');
   });
 
   it('blocks copying while new prices load', () => {

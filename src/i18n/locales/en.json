@@ -15510,7 +15510,7 @@
           "turnIn": "Hand these to a Military Campaign Item Trader, one list each.",
           "wait": "Listing pays more, but your order slots are full. List these when a slot frees up."
         },
-        "fills": "Fills {{used}} of {{free}} slots, biggest gain first.",
+        "fills": "Fills {{used}} of {{free}} slots, biggest gain per slot first.",
         "fillsNoLimit": "Biggest gain first. Set your free order slots to cap this list.",
         "slow_one": "{{count}} slow seller lists after fast ones.",
         "slow_other": "{{count}} slow sellers list after fast ones.",

@@ -16260,7 +16260,7 @@
           "turnIn": "Remettez-les à un Marchand d'objets de campagne militaire, une liste chacun.",
           "wait": "Publier rapporte plus, mais vos emplacements d'ordres sont pleins. Publiez-les quand un emplacement se libère."
         },
-        "fills": "Remplit {{used}} emplacements sur {{free}}, plus gros gain d'abord.",
+        "fills": "Remplit {{used}} emplacements sur {{free}}, plus gros gain par emplacement d'abord.",
         "fillsNoLimit": "Plus gros gain d'abord. Définissez vos emplacements d'ordres libres pour plafonner cette liste.",
         "slow_one": "{{count}} objet lent à vendre passe après les plus rapides.",
         "slow_many": "{{count}} objets lents à vendre passent après les plus rapides.",

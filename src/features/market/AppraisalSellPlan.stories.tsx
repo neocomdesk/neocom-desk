@@ -213,6 +213,8 @@ function Harness({
       copyLists={copyLists}
       onCopy={handleCopy}
       settings={{
+        hub: TRADE_HUBS[0]!,
+        onHubPicked: () => {},
         minGain,
         onMinGainChange: setMinGain,
         freeSlots,
@@ -223,8 +225,6 @@ function Harness({
       clearOut={clearOut}
       onClearOutChange={setClearOut}
       sales={sales}
-      hub={TRADE_HUBS[0]!}
-      onHubPicked={() => {}}
       mineralNames={MINERAL_NAMES}
     />
   );

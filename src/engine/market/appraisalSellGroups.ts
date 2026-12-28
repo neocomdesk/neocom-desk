@@ -1,5 +1,4 @@
 import { salesTax } from '@/engine/industry/fees';
-import { reprocessingYield, type ReprocessingMaterial } from '@/engine/industry/reprocessing';
 import { rowFigures } from './appraisalRowFigures';
 import { tradesOnFewDays, type ItemSales } from './haulingMarket';
 import {
@@ -7,9 +6,8 @@ import {
   type BlueprintLine,
   type BlueprintLookup,
   type BlueprintPlan,
-  type MaterialToBuy,
 } from './appraisalBlueprints';
-import { buildRefineBreakdown, type RefineMineralLine } from './refineBreakdown';
+import { sellPlanMineralLedger, type ProducedMineral } from './sellPlanMinerals';
 import {
   appraisalUndercut,
   buildAppraisal,
@@ -72,7 +70,7 @@ export interface RefinedMineral {
   typeId: number;
   kept: number;
   surplus: number;
-  listed: boolean;
+  to: 'list' | 'sellNow' | null;
 }
 
 export interface AppraisalSellGroups extends Record<SellRoute, AppraisalItem[]> {
@@ -134,6 +132,7 @@ interface ListCandidate {
   options: [ListOption, ...ListOption[]];
   fallback: Fallback;
   asIs: number | null;
+  reward: number;
 }
 
 function refineNetOf(
@@ -148,13 +147,6 @@ function refineNetOf(
   return (
     withLeftover - salesTax(withLeftover, accountingLevel, standing.feeDiscountFactor) - broker
   );
-}
-
-function outputsOf({ refine, quantity }: AppraisalItem): ReprocessingMaterial[] {
-  const detail = refine?.detail;
-  if (!detail) return [];
-  const { portionSize, materials, efficiency } = detail;
-  return reprocessingYield({ portionSize, materials, efficiency, units: quantity }).outputs;
 }
 
 function fallbackOf(instant: number | null, refine: number | null): Fallback {
@@ -173,16 +165,14 @@ function listOptions(
   minerals: number | null,
   fallback: Fallback,
   minGain: MinListGain | undefined
-): { route: 'refine' | 'list'; net: number }[] {
-  const options: { route: 'refine' | 'list'; net: number }[] = [];
-  if (list !== null) options.push({ route: 'list', net: list });
-  if (minerals !== null) {
-    const beatsList =
-      list === null || (minerals > list && clearsMinGain(minerals - list, list, minGain));
-    options.splice(beatsList ? 0 : options.length, 0, { route: 'refine', net: minerals });
-  }
+): Pick<ListOption, 'route' | 'net'>[] {
+  const asIs = list === null ? [] : [{ route: 'list' as const, net: list }];
+  const refined = minerals === null ? [] : [{ route: 'refine' as const, net: minerals }];
+  const refineFirst =
+    minerals !== null &&
+    (list === null || (minerals > list && clearsMinGain(minerals - list, list, minGain)));
   const base = fallback?.net ?? null;
-  return options.filter(
+  return (refineFirst ? [...refined, ...asIs] : [...asIs, ...refined]).filter(
     ({ net }) => net > Math.max(base ?? 0, 0) && clearsMinGain(net - (base ?? 0), base, minGain)
   );
 }
@@ -220,78 +210,65 @@ function soldNowFigure(
   return { net, gain, reason: gain > 0 ? 'belowMin' : 'listLess' };
 }
 
-function mineralsOf(
-  lines: readonly RefineMineralLine[],
-  toBuy: readonly MaterialToBuy[],
-  ordered: ReadonlySet<number>
-): { minerals: RefinedMineral[]; toBuy: MaterialToBuy[] } {
-  const found = new Map<number, RefinedMineral>(
-    lines.map(({ typeId, quantity }) => [
-      typeId,
-      { typeId, kept: 0, surplus: quantity, listed: ordered.has(typeId) },
-    ])
-  );
-  const stillToBuy: MaterialToBuy[] = [];
-  for (const material of toBuy) {
-    const mineral = found.get(material.typeId);
-    const kept = Math.min(material.quantity, mineral?.surplus ?? 0);
-    if (mineral && kept > 0) {
-      found.set(material.typeId, { ...mineral, kept, surplus: mineral.surplus - kept });
-    }
-    const quantity = material.quantity - kept;
-    if (quantity > 0) {
-      const cost = (material.cost * quantity) / material.quantity;
-      stillToBuy.push({ ...material, quantity, cost });
-    }
-  }
-  return { minerals: [...found.values()], toBuy: stillToBuy };
-}
-
 interface PlanMarks {
   figures: Map<AppraisalItem, SellPlanFigure>;
   slow: Map<AppraisalItem, SlowReason>;
   cleared: Set<AppraisalItem>;
+  slotTypes: ReadonlySet<number>;
+  turnedAway: ReadonlySet<number>;
 }
 
-function addMineralRows(
-  groups: AppraisalSellGroups,
-  { figures, slow, cleared }: PlanMarks,
-  lines: readonly RefineMineralLine[],
-  { fees, pricePercent, clearOut, nameOf, sales }: AppraisalSellPlanOptions
-): void {
-  for (const { typeId, surplus, listed } of groups.minerals) {
-    const rows = groups[listed ? 'list' : 'sellNow'];
-    const at = rows.findIndex((row) => row.typeId === typeId);
-    const own = rows[at];
-    const name = own?.name ?? nameOf?.(typeId);
-    const price = lines.find((line) => line.typeId === typeId);
-    if (surplus === 0 || name === undefined || !price) continue;
-    const part = { typeId, name, quantity: surplus, buy: price.buyPrice, sell: price.sellPrice };
-    const listing = listingOf(part, fees, pricePercent);
-    const instant = instantNetOf(part, fees, pricePercent);
-    const net = listed ? listing.net : instant;
-    if (net === null) continue;
-    let figure: SellPlanFigure = listed
-      ? { net, gain: instant === null ? null : net - instant, reason: 'listed' }
-      : soldNowFigure(net, listing);
-    if (clearOut && figure.reason === 'belowMin') figure = { ...figure, reason: 'noSlot' };
-    const row = own ? { ...own, quantity: own.quantity + surplus } : part;
-    const before = own && figures.get(own);
-    if (before) {
-      const gain =
-        before.gain === null && figure.gain === null
-          ? null
-          : (before.gain ?? 0) + (figure.gain ?? 0);
-      figure = { ...before, net: before.net + figure.net, gain };
+function placeMineral(
+  groups: Record<'list' | 'sellNow' | 'unsold', AppraisalItem[]>,
+  { mineral, kept }: ProducedMineral,
+  { figures, slow, cleared, slotTypes, turnedAway }: PlanMarks,
+  { fees, pricePercent, sales }: AppraisalSellPlanOptions
+): RefinedMineral {
+  const { typeId } = mineral;
+  const surplus = mineral.quantity - kept;
+  const placed = (to: RefinedMineral['to']) => ({ typeId, kept, surplus, to });
+  if (surplus === 0) return placed(null);
+  const joining = (route: 'list' | 'sellNow') => {
+    const at = groups[route].findIndex((row) => row.typeId === typeId);
+    const own = at === -1 ? undefined : groups[route][at];
+    const quantity = surplus + (own?.quantity ?? 0);
+    return { at, own, row: { ...(own ?? mineral), quantity, buyWalk: undefined } };
+  };
+
+  const order = joining('list');
+  const listNet = listingOf(order.row, fees, pricePercent).net;
+  const listed =
+    listNet !== null &&
+    (order.own !== undefined ||
+      (slotTypes.has(typeId) &&
+        listNet > Math.max(instantNetOf(order.row, fees, pricePercent) ?? 0, 0)));
+  const { at, own, row } = listed ? order : joining('sellNow');
+  const instant = instantNetOf(row, fees, pricePercent);
+
+  let figure: SellPlanFigure;
+  if (listed) {
+    const gain = instant === null ? null : listNet - instant;
+    figure = { net: listNet, gain, reason: 'listed' };
+  } else if (!instant) {
+    if (!groups.unsold.some((other) => other.typeId === typeId)) groups.unsold.push(row);
+    return placed(null);
+  } else {
+    figure = soldNowFigure(instant, listingOf(row, fees, pricePercent));
+    if (turnedAway.has(typeId) && figure.reason === 'belowMin') {
+      figure = { ...figure, reason: 'noSlot' };
     }
-    figures.set(row, figure);
-    const reason = (own && slow.get(own)) ?? slowReason(typeId, surplus, sales);
-    if (reason) slow.set(row, reason);
-    if (own) {
-      rows[at] = row;
-      if (cleared.has(own)) cleared.add(row);
-    } else rows.push(row);
   }
+
+  const rows = groups[listed ? 'list' : 'sellNow'];
+  if (own) {
+    rows[at] = row;
+    slow.delete(own);
+    if (cleared.has(own)) cleared.add(row);
+  } else rows.push(row);
+  figures.set(row, figure);
+  const reason = listed ? slowReason(typeId, row.quantity, sales) : null;
+  if (reason) slow.set(row, reason);
+  return placed(listed ? 'list' : 'sellNow');
 }
 
 export function appraisalSellGroups(
@@ -323,36 +300,43 @@ export function appraisalSellGroups(
     figures.set(item, { net, gain: null, reason: 'keep' });
   }
 
-  const need = new Map(blueprints.toBuy.map((m) => [m.typeId, m.quantity]));
-  const neededOf = (typeId: number) => need.get(typeId) ?? 0;
+  const ledger = sellPlanMineralLedger(items, blueprints.toBuy, options.nameOf);
+  const soldBy = (item: AppraisalItem, route: ListOption['route']) =>
+    route === 'refine' ? ledger.spareOf(item) : [item];
   const reprocessed = (item: AppraisalItem, net: number, asIs: number | null) =>
     figures.set(item, { net, gain: asIs === null ? null : net - asIs, reason: 'reprocessed' });
+
+  const turnedIn = (index: number, item: AppraisalItem, net: number) => {
+    routes[index] = 'turnIn';
+    figures.set(item, { net, gain: null, reason: 'turnIn' });
+  };
 
   items.forEach((item, index) => {
     const row = rows[index];
     routes.push(null);
+    const yieldsNothing = item.refine?.detail && ledger.outputsOf(item).length === 0;
+    const refinable = row && !yieldsNothing ? row : null;
     const instant = instantNetOf(item, fees, pricePercent);
-    const fallback = fallbackOf(instant, row ? refineNetOf(row, 'buy', fees) : null);
+    const fallback = fallbackOf(instant, refinable && refineNetOf(refinable, 'buy', fees));
     const listing = listingOf(item, fees, pricePercent);
     const list = listing.net;
-    const minerals = row ? refineNetOf(row, 'sell', fees) : null;
-    const reward = row && turnIn ? appraisalRowTurnIn(row, 'buy', turnIn)?.reward : undefined;
-    if (reward && reward.total > Math.max(list ?? 0, minerals ?? 0, fallback?.net ?? 0)) {
-      routes[index] = 'turnIn';
-      figures.set(item, { net: reward.total, gain: null, reason: 'turnIn' });
+    const minerals = refinable && refineNetOf(refinable, 'sell', fees);
+    const offered = listOptions(list, minerals, fallback, minGain).map((option): ListOption => {
+      const reasons = soldBy(item, option.route).map((sold) =>
+        slowReason(sold.typeId, sold.quantity, options.sales)
+      );
+      return { ...option, slow: reasons.find((reason) => reason !== null) ?? null };
+    });
+    const reward = row && turnIn ? appraisalRowTurnIn(row, 'buy', turnIn)?.reward.total : undefined;
+    if (reward && reward > Math.max(fallback?.net ?? 0, ...offered.map(({ net }) => net))) {
+      turnedIn(index, item, reward);
       return;
     }
     const asIs = instant === null && list === null ? null : Math.max(instant ?? 0, list ?? 0);
-    const listable = listOptions(list, minerals, fallback, minGain).map((option): ListOption => {
-      const outputs = option.route === 'refine' ? outputsOf(item) : [];
-      const sold =
-        outputs.length === 0 ? [item] : outputs.filter((o) => o.quantity > neededOf(o.typeId));
-      const reasons = sold.map((s) => slowReason(s.typeId, s.quantity, options.sales));
-      return { ...option, slow: reasons.find((reason) => reason !== null) ?? null };
-    });
-    const [preferred, ...others] = listable;
+    const [preferred, ...others] = offered;
     if (preferred) {
-      candidates.push({ index, item, options: [preferred, ...others], fallback, asIs });
+      const options: ListCandidate['options'] = [preferred, ...others];
+      candidates.push({ index, item, options, fallback, asIs, reward: reward ?? 0 });
       return;
     }
     if (fallback === null) return;
@@ -361,52 +345,55 @@ export function appraisalSellGroups(
     else figures.set(item, soldNowFigure(fallback.net, listing));
   });
 
-  const gainOf = ({ options: [best], fallback }: ListCandidate) => best.net - (fallback?.net ?? 0);
-  const ranked = [...candidates].sort(
-    (a, b) =>
-      Number(a.options[0].slow !== null) - Number(b.options[0].slow !== null) ||
-      gainOf(b) - gainOf(a)
-  );
-  const ordered = new Set<number>();
-  const produced = new Map<number, number>();
-  const producedOf = (typeId: number) => produced.get(typeId) ?? 0;
-  const produce = (item: AppraisalItem) => {
-    for (const { typeId, quantity } of outputsOf(item)) {
-      produced.set(typeId, producedOf(typeId) + quantity);
-    }
-  };
   items.forEach((item, index) => {
-    if (routes[index] === 'refine') produce(item);
+    if (routes[index] === 'refine') ledger.add(item);
   });
-  const newOrders = (item: AppraisalItem, route: ListOption['route']) => {
-    const outputs = route === 'refine' ? outputsOf(item) : [];
-    const sold =
-      outputs.length === 0
-        ? [item]
-        : outputs.filter((o) => producedOf(o.typeId) + o.quantity > neededOf(o.typeId));
-    return sold.map((s) => s.typeId).filter((typeId) => !ordered.has(typeId));
-  };
-  for (const candidate of ranked) {
-    const { index, item, fallback, asIs } = candidate;
+  const slotTypes = new Set<number>();
+  const turnedAway = new Set<number>();
+  const listableOn = (part: AppraisalItem) => listingOf(part, fees, pricePercent).net !== null;
+  const newOrders = (item: AppraisalItem, route: ListOption['route']) =>
+    soldBy(item, route)
+      .filter((sold) => route === 'list' || listableOn(sold))
+      .map((sold) => sold.typeId)
+      .filter((typeId) => !slotTypes.has(typeId));
+
+  const gainOf = ({ options: [best], fallback }: ListCandidate) => best.net - (fallback?.net ?? 0);
+  const ranked = candidates
+    .map((candidate) => {
+      const orders = newOrders(candidate.item, candidate.options[0].route).length;
+      return { candidate, perOrder: gainOf(candidate) / Math.max(1, orders) };
+    })
+    .sort(
+      (a, b) =>
+        Number(a.candidate.options[0].slow !== null) -
+          Number(b.candidate.options[0].slow !== null) || b.perOrder - a.perOrder
+    );
+
+  for (const { candidate } of ranked) {
+    const { index, item, fallback, asIs, reward } = candidate;
     const fits = candidate.options.find(
-      ({ route }) => freeSlots === null || ordered.size + newOrders(item, route).length <= freeSlots
+      ({ route }) =>
+        freeSlots === null || slotTypes.size + newOrders(item, route).length <= freeSlots
     );
     const chosen = fits ?? candidate.options[0];
     const gain = chosen.net - (fallback?.net ?? 0);
     if (fits) {
-      for (const typeId of newOrders(item, fits.route)) ordered.add(typeId);
-      if (fits.route === 'refine') produce(item);
+      for (const typeId of newOrders(item, fits.route)) slotTypes.add(typeId);
+      if (fits.route === 'refine') ledger.add(item);
       routes[index] = fits.route;
       figures.set(item, {
         net: fits.net,
         gain: fits.route === 'refine' && asIs !== null ? fits.net - asIs : gain,
         reason: 'listed',
       });
+    } else if (clearOut && reward > (fallback?.net ?? 0)) {
+      turnedIn(index, item, reward);
     } else if (clearOut && fallback !== null) {
+      for (const typeId of newOrders(item, chosen.route)) turnedAway.add(typeId);
       routes[index] = fallback.route;
       cleared.add(item);
       if (fallback.route === 'refine') {
-        produce(item);
+        ledger.add(item);
         reprocessed(item, fallback.net, asIs);
       } else figures.set(item, { net: fallback.net, gain, reason: 'noSlot' });
     } else {
@@ -414,9 +401,10 @@ export function appraisalSellGroups(
       const reason = chosen.route === 'refine' ? 'reprocessFirst' : 'listed';
       figures.set(item, { net: chosen.net, gain, reason });
     }
-    if (chosen.slow && !cleared.has(item)) slow.set(item, chosen.slow);
+    if (chosen.route === 'list' && chosen.slow && !cleared.has(item)) slow.set(item, chosen.slow);
   }
 
+  const { minerals, toBuy } = ledger.settle();
   const groups: AppraisalSellGroups = {
     sellNow: [],
     list: [],
@@ -426,9 +414,9 @@ export function appraisalSellGroups(
     build: blueprintLines(blueprints.build, 'build'),
     contract: blueprintLines(blueprints.contract, 'contract'),
     keep: blueprints.keep,
-    toBuy: [],
+    toBuy,
     minerals: [],
-    slotsUsed: ordered.size,
+    slotsUsed: 0,
     unsold: [],
     slow,
     cleared,
@@ -437,13 +425,8 @@ export function appraisalSellGroups(
   items.forEach((item, index) => {
     groups[routes[index] ?? 'unsold'].push(item);
   });
-  const refined = items.flatMap((_, i) => (routes[i] === 'refine' ? [i] : []));
-  const { minerals: lines } = buildRefineBreakdown({
-    appraisal: { items: refined.map((i) => items[i]!), rows: refined.map((i) => rows[i]!) },
-    pricePercent,
-    taxRate: 0,
-  });
-  const planned = { ...groups, ...mineralsOf(lines, blueprints.toBuy, ordered) };
-  addMineralRows(planned, { figures, slow, cleared }, lines, options);
-  return planned;
+  const marks = { figures, slow, cleared, slotTypes, turnedAway };
+  groups.minerals = minerals.map((mineral) => placeMineral(groups, mineral, marks, options));
+  groups.slotsUsed = new Set(groups.list.map(({ typeId }) => typeId)).size;
+  return groups;
 }

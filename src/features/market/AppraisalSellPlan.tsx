@@ -10,7 +10,6 @@ import { formatCount } from '@/lib/formatCount';
 import { cx } from '@/lib/cx';
 import { formatIsk } from '@/lib/isk';
 import { formatList } from '@/lib/listFormat';
-import type { TradeHub } from '@/market/hubs';
 import type { Translate } from '@/lib/translate';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { useIsPhone } from '@/lib/useIsPhone';
@@ -47,12 +46,10 @@ export interface AppraisalSellPlanProps {
   onClose: () => void;
   copyLists: CopyListTexts;
   onCopy: (list: CopyList, trader?: string) => Promise<boolean>;
-  settings: Omit<SellPlanSettingsValue, 'hub' | 'onHubPicked'>;
+  settings: SellPlanSettingsValue;
   clearOut: boolean;
   onClearOutChange: (next: boolean) => void;
   sales: (typeId: number) => ItemSales | null;
-  hub: TradeHub;
-  onHubPicked: () => void;
   mineralNames: ReadonlyMap<number, string>;
   repricing?: boolean;
 }
@@ -134,7 +131,7 @@ function fromReprocessing(
 ): string {
   if (key !== 'list' && key !== 'sellNow') return '';
   const lines = groups.minerals
-    .filter(({ surplus, listed }) => surplus > 0 && listed === (key === 'list'))
+    .filter(({ surplus, to }) => surplus > 0 && to === key)
     .map(({ typeId, surplus }) => `${formatCount(surplus)} ${names.get(typeId) ?? typeId}`);
   return lines.length === 0 ? '' : formatList(lines);
 }
@@ -188,7 +185,7 @@ function SummaryTiles({
             <span className="text-accent">{t(`market.appraisal.sellPlan.section.${key}`)}</span>
             <span className="tabular-nums text-text-dim"> · {formatCount(items.length)}</span>
           </span>
-          {!phone && (
+          {!phone && key !== 'refine' && (
             <span className="tabular-nums">
               {t('market.appraisal.sellPlan.amount', { amount: formatIsk(netOf(groups, items)) })}
             </span>
@@ -208,8 +205,6 @@ export function AppraisalSellPlan({
   clearOut,
   onClearOutChange,
   sales,
-  hub,
-  onHubPicked,
   mineralNames,
   repricing = false,
 }: AppraisalSellPlanProps) {
@@ -253,7 +248,7 @@ export function AppraisalSellPlan({
           <SummaryTiles shown={shown} groups={groups} />
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <AppraisalSellPlanSettings {...settings} hub={hub} onHubPicked={onHubPicked} />
+          <AppraisalSellPlanSettings {...settings} />
           <span className="flex items-center gap-1">
             <label className={`flex items-center gap-2 text-xs ${tappableRowClassName}`}>
               <Checkbox checked={clearOut} onChange={(e) => onClearOutChange(e.target.checked)} />

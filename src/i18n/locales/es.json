@@ -16260,7 +16260,7 @@
           "turnIn": "Entrégalos a un Comerciante de objetos de Campaña militar, una lista cada uno.",
           "wait": "Publicar paga más, pero tus espacios de orden están llenos. Publícalos cuando se libere un espacio."
         },
-        "fills": "Ocupa {{used}} de {{free}} espacios, primero la mayor ganancia.",
+        "fills": "Ocupa {{used}} de {{free}} espacios, primero la mayor ganancia por espacio.",
         "fillsNoLimit": "Primero la mayor ganancia. Fija tus espacios de orden libres para limitar esta lista.",
         "slow_one": "{{count}} objeto de venta lenta se publica después de los rápidos.",
         "slow_many": "{{count}} objetos de venta lenta se publican después de los rápidos.",

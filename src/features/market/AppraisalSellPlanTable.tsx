@@ -330,17 +330,17 @@ export function SellPlanMinerals({
     {
       id: 'kept',
       header: t('market.appraisal.sellPlan.section.keep'),
-      of: (mineral: RefinedMineral) => mineral.kept,
+      amountOf: (mineral: RefinedMineral) => mineral.kept,
     },
     {
       id: 'list',
       header: t('market.appraisal.sellPlan.columnToList'),
-      of: (mineral: RefinedMineral) => (mineral.listed ? mineral.surplus : 0),
+      amountOf: (mineral: RefinedMineral) => (mineral.to === 'list' ? mineral.surplus : 0),
     },
     {
       id: 'sellNow',
       header: t('market.appraisal.sellPlan.columnToSellNow'),
-      of: (mineral: RefinedMineral) => (mineral.listed ? 0 : mineral.surplus),
+      amountOf: (mineral: RefinedMineral) => (mineral.to === 'sellNow' ? mineral.surplus : 0),
     },
   ];
   const columns: DataTableColumn<RefinedMineral>[] = [
@@ -362,20 +362,20 @@ export function SellPlanMinerals({
       sortFirst: 'desc',
     },
     ...parts
-      .filter(({ of }) => minerals.some((mineral) => of(mineral) > 0))
-      .map(({ id, header, of }): DataTableColumn<RefinedMineral> => ({
+      .filter(({ amountOf }) => minerals.some((mineral) => amountOf(mineral) > 0))
+      .map(({ id, header, amountOf }): DataTableColumn<RefinedMineral> => ({
         id,
         header,
         align: 'right',
         width: '10rem',
         stackAffix: { before: `${header} ` },
         render: (mineral) =>
-          of(mineral) > 0 ? (
-            formatCount(of(mineral))
+          amountOf(mineral) > 0 ? (
+            formatCount(amountOf(mineral))
           ) : (
             <span data-dense-omit>{t('market.appraisal.sellPlan.noFigure')}</span>
           ),
-        sortValue: of,
+        sortValue: amountOf,
         sortFirst: 'desc',
       })),
   ];

@@ -15509,7 +15509,7 @@
           "turnIn": "Geben Sie diese einem Händler für Militärkampagnen-Gegenstände ab, eine Liste je Händler.",
           "wait": "Einstellen zahlt mehr, aber Ihre Auftragsplätze sind voll. Stellen Sie diese ein, sobald ein Platz frei wird."
         },
-        "fills": "Füllt {{used}} von {{free}} Plätzen, größter Gewinn zuerst.",
+        "fills": "Füllt {{used}} von {{free}} Plätzen, größter Gewinn pro Platz zuerst.",
         "fillsNoLimit": "Größter Gewinn zuerst. Legen Sie Ihre freien Auftragsplätze fest, um diese Liste zu begrenzen.",
         "slow_one": "{{count}} langsam verkaufter Gegenstand wird nach den schnellen eingestellt.",
         "slow_other": "{{count}} langsam verkaufte Gegenstände werden nach den schnellen eingestellt.",
@@ -15572,7 +15572,7 @@
         "columnBuildGainHelp": "Was Bauen und Einstellen des Produkts nach Material und Gebühren mehr bringt als der Vertrag für die Kopie.",
         "toBuy": "Zu kaufen",
         "columnCost": "Kosten",
-        "columnAsIs": "Gegenüber Direktverkauf",
+        "columnAsIs": "Gegenüber unverändertem Verkauf",
         "columnAsIsHelp": "Was das Wiederaufbereiten gegenüber dem besten Verkauf des Gegenstands im jetzigen Zustand zusätzlich bringt, nach Steuern und Gebühren.",
         "minerals": "Ausbeute",
         "columnMineral": "Mineral",
