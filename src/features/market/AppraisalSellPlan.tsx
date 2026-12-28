@@ -27,6 +27,7 @@ import {
   SellPlanToBuy,
   type SellPlanGain,
 } from './AppraisalSellPlanTable';
+import type { BuildSite } from './useAppraisalBlueprints';
 import type { CopyList, CopyListTexts } from './useAppraisalCopyLists';
 
 const GROUP_ORDER: readonly SellRoute[] = [
@@ -58,6 +59,7 @@ export interface AppraisalSellPlanProps {
   sales: (typeId: number) => ItemSales | null;
   mineralNames: ReadonlyMap<number, string>;
   repricing?: boolean;
+  buildSite: BuildSite;
 }
 
 const sectionId = (key: SellRoute) => `sell-plan-${key}`;
@@ -145,10 +147,11 @@ function helpLines(
   key: SellRoute,
   items: readonly AppraisalItem[],
   groups: AppraisalSellGroups,
-  { freeSlots, hub }: Pick<SellPlanSettingsValue, 'freeSlots' | 'hub'>,
+  freeSlots: number | null,
+  buildSite: BuildSite,
   t: Translate
 ): string[] {
-  const notes = [t(`market.appraisal.sellPlan.how.${key}`, { system: hub.systemName })];
+  const notes = [t(`market.appraisal.sellPlan.how.${key}`, { ...buildSite })];
   if (key === 'list') {
     notes.push(
       freeSlots === null
@@ -274,6 +277,7 @@ export function AppraisalSellPlan({
   sales,
   mineralNames,
   repricing = false,
+  buildSite,
 }: AppraisalSellPlanProps) {
   const { t } = useTranslation();
   const phone = useIsPhone();
@@ -367,7 +371,7 @@ export function AppraisalSellPlan({
                     titleId={titleId}
                     current={current}
                     done={done}
-                    help={helpLines(key, items, groups, settings, t)}
+                    help={helpLines(key, items, groups, settings.freeSlots, buildSite, t)}
                     action={
                       key !== 'turnIn' && key !== 'build' && targets[0] && copyButton(targets[0])
                     }

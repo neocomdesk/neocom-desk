@@ -18,9 +18,14 @@ export interface AppraisalContracts {
   contractOnly: ContractOnlyLine[];
   unmatched: AppraisalUnmatched[];
   asks: ReadonlyMap<number, number>;
+  runAsks: ReadonlyMap<number, number>;
 }
 
-const NONE: Omit<AppraisalContracts, 'unmatched'> = { contractOnly: [], asks: new Map() };
+const NONE: Omit<AppraisalContracts, 'unmatched'> = {
+  contractOnly: [],
+  asks: new Map(),
+  runAsks: new Map(),
+};
 
 const typesByLowerName = memoizeAsync(async () => {
   const types = await loadTypes();
@@ -65,7 +70,12 @@ export async function loadAppraisalContracts(
       )
     );
     const rows = wanted.size === 0 ? [] : ((await loadOffersForTypes(index, wanted)) ?? []);
-    return { contractOnly, unmatched: stillUnmatched, asks: lowestBuyNowAsks(rows) };
+    return {
+      contractOnly,
+      unmatched: stillUnmatched,
+      asks: lowestBuyNowAsks(rows),
+      runAsks: lowestBuyNowAsks(rows, Date.now(), 'run'),
+    };
   } catch {
     return { ...NONE, unmatched: [...unmatched] };
   }

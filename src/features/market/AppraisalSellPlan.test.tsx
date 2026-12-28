@@ -68,6 +68,7 @@ function plan(copyLists: CopyListTexts) {
       clearOut={false}
       onClearOutChange={() => {}}
       sales={() => null}
+      buildSite={{ facility: 'Raitaru', system: 'Somewhere' }}
       mineralNames={new Map([[37, 'Isogen']])}
     />
   );
@@ -294,6 +295,18 @@ describe('AppraisalSellPlan figures and phone layout', () => {
     render(plan(lists('', [{ ...ITEM, sell: null }])));
     expect(screen.getByText('Total').parentElement?.parentElement).toHaveTextContent(
       '1,850,000.00 ISK'
+    );
+  });
+
+  it('says which copy a build assumed, and where the job runs', async () => {
+    const options = build(1);
+    const held = { ...options.blueprints(), copy: { copies: 1, runs: 5, me: 10 } };
+    render(plan(lists('', [blueprint], { blueprints: () => held })));
+    const section = within(screen.getByRole('region', { name: /\. Build/ }));
+    expect(section.getByText('BPC 5 runs, ME 10')).toBeInTheDocument();
+    await userEvent.hover(section.getByRole('button', { name: 'How Build works' }));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Job fee at Raitaru in Somewhere.'
     );
   });
 

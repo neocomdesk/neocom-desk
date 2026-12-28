@@ -47,3 +47,19 @@ describe('lowestBuyNowAsks', () => {
     expect(asks.get(100)).toBe(600);
   });
 });
+
+describe('lowestBuyNowAsks per run', () => {
+  it('takes the cheapest price of one run, and skips offers with no runs', () => {
+    const asks = lowestBuyNowAsks(
+      [
+        offer({ price: 900, runs: 10 }),
+        offer({ contractId: 2, price: 200, runs: 1 }),
+        offer({ contractId: 3, price: 600, quantity: 2, runs: 5 }),
+        offer({ contractId: 4, price: 1 }),
+      ],
+      NOW,
+      'run'
+    );
+    expect(asks.get(100)).toBe(60);
+  });
+});

@@ -61,6 +61,7 @@ export interface AppraisalItem {
   priceState?: PriceState;
   buyWalk?: AppraisalBuyWalk;
   contractEach?: number;
+  contractPerRun?: number;
   contractOnly?: true;
 }
 
@@ -97,6 +98,7 @@ export interface AppraisalRow {
   priceState?: PriceState;
   buyWalk?: AppraisalBuyWalk;
   contractEach?: number;
+  contractPerRun?: number;
   contractOnly?: true;
 }
 
@@ -205,6 +207,7 @@ export function buildAppraisal(items: readonly AppraisalItem[], pricePercent: nu
       volume: rowVolume,
       priceState: item.priceState,
       contractEach: item.contractEach,
+      contractPerRun: item.contractPerRun,
       contractOnly: item.contractOnly,
     };
 

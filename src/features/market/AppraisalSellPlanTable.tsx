@@ -199,10 +199,16 @@ export function SellPlanTable({
         const slow = groups.slow.get(item);
         const sold = groups.figures.get(item)?.sells ?? item;
         const fromOre = reprocessed?.get(item.typeId);
+        const copy = groups.figures.get(item)?.copy;
         return (
           <TypeIconLabel typeId={item.typeId} size="md">
             <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <span>{item.name}</span>
+              {copy && (
+                <span className="text-xs text-text-dim tabular-nums">
+                  {t('stockTargets.builder.bpc', { count: copy.runs, me: copy.me })}
+                </span>
+              )}
               {fromOre !== undefined && (
                 <HintPill
                   label={t('market.appraisal.sellPlan.reprocessedPill')}

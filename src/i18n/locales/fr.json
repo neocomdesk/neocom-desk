@@ -16251,7 +16251,7 @@
           "wait": "Attendre"
         },
         "how": {
-          "build": "Construisez-le puis vendez le produit. Suppose ME 0, un cycle par copie et les frais de tâche dans une station PNJ de {{system}}. Collez la liste « À acheter » dans Multibuy.",
+          "build": "Construisez-le puis vendez le produit. Le ME et les cycles viennent de vos copies de plan, sinon ME 0 et un cycle. Frais de tâche : {{facility}} à {{system}}. Collez la liste « À acheter » dans Multibuy.",
           "keep": "Gardez-les pour la construction.",
           "contract": "Vendez par contrat d'échange, au plus bas prix d'achat immédiat.",
           "refine": "Sélectionnez-les dans votre hangar, faites un clic droit et choisissez Retraiter. La liste copiée vous sert de liste de contrôle.",
