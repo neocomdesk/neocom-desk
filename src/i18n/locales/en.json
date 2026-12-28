@@ -14152,11 +14152,12 @@
       "routeList": "List on the market",
       "routeBuild": "Build, then list",
       "how": "How this works",
-      "copies": "Blueprint copies to redeem: {{total}}",
       "buyFirst": "Buy first: {{items}}",
       "priceEach": "{{price}} each",
-      "tradeFor": "Trade in {{total}} {{item}}",
-      "alreadyYours": "Already yours"
+      "tradeFor": "Redeem {{times}}× at the store ({{total}} {{item}})",
+      "alreadyYours": "Already yours",
+      "listAt": "List at {{price}} each",
+      "unsold": "No buyers for {{total}} {{item}}"
     },
     "catalogUnavailable": "Blueprint data couldn't load, so blueprint offers show no build-versus-buy figures. Connect once to get them.",
     "csvIskCost": "ISK cost",

@@ -213,12 +213,10 @@ function todoLine(
     isk: line.profit,
     notes: [
       t('loyaltyStore.spendPlan.tradeFor', {
+        times: formatCount(line.redemptions),
         total: formatCount(line.lpSpent),
         item: currency,
       }),
-      ...(row.isBlueprint && line.redemptions !== line.units
-        ? [t('loyaltyStore.spendPlan.copies', { total: formatCount(line.redemptions) })]
-        : []),
       ...(toBuy.length > 0
         ? [t('loyaltyStore.spendPlan.buyFirst', { items: toBuy.join(', ') })]
         : []),
@@ -226,6 +224,27 @@ function todoLine(
     ],
     row,
   };
+}
+
+function mergeSameItem(lines: readonly TodoLine[]): TodoLine[] {
+  const merged = new Map<string, TodoLine>();
+  for (const line of lines) {
+    const key = `${line.step}:${line.name}`;
+    const into = merged.get(key);
+    merged.set(
+      key,
+      into
+        ? {
+            ...into,
+            units: into.units + line.units,
+            isk: into.isk + line.isk,
+            notes: [...into.notes, ...line.notes],
+            row: into.row ?? line.row,
+          }
+        : line
+    );
+  }
+  return [...merged.values()];
 }
 
 function TodoList({
@@ -264,11 +283,13 @@ function TodoList({
         </p>
       </div>
       {STEPS.map((step) => {
-        const group = lines.filter((line) => line.step === step).sort((a, b) => b.isk - a.isk);
+        const group = mergeSameItem(lines)
+          .filter((line) => line.step === step)
+          .sort((a, b) => b.isk - a.isk);
         if (group.length === 0) return null;
         return (
           <section key={step} aria-label={t(ROUTE_KEYS[step])}>
-            <h3 className="border-b border-line pb-1 text-sm font-semibold uppercase tracking-widest text-accent">
+            <h3 className="border-b border-line pb-1 text-base font-semibold text-text">
               {t(ROUTE_KEYS[step])}
             </h3>
             <ul>
@@ -293,9 +314,12 @@ function TodoList({
                       <span className="text-sm text-text">{line.name}</span>
                     )}
                     <span className={noteClassName}>
-                      {t('loyaltyStore.spendPlan.priceEach', {
-                        price: formatIskCompact(line.unitPrice),
-                      })}
+                      {t(
+                        step === 'now'
+                          ? 'loyaltyStore.spendPlan.priceEach'
+                          : 'loyaltyStore.spendPlan.listAt',
+                        { price: formatIskCompact(line.unitPrice) }
+                      )}
                     </span>
                     {line.notes.map((note) => (
                       <span key={note} className={noteClassName}>
@@ -405,7 +429,17 @@ function CurrencyPlanBody({
       total={view.currencies.reduce((sum, c) => sum + c.result.totals.profit + c.left.value, 0)}
       spend={view.currencies.reduce((sum, c) => sum + c.result.totals.purchases, 0)}
       lines={lines}
-      footnote={null}
+      footnote={
+        view.currencies
+          .filter((c) => c.result.lpLeft > c.left.units)
+          .map((c) =>
+            t('loyaltyStore.spendPlan.unsold', {
+              total: formatCount(c.result.lpLeft - c.left.units),
+              item: c.name,
+            })
+          )
+          .join(' · ') || null
+      }
       help={<Rules />}
       onSelectOffer={onSelectOffer}
     />

@@ -56,7 +56,6 @@ export interface CurrencyPlan {
   typeId: number;
   name: string;
   held: number;
-  sale: CurrencySale;
   left: CurrencySale;
   result: SpendPlanResult;
 }
@@ -341,7 +340,6 @@ async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
   const market = await loadPlanMarket(request, requiredIds, soldIds);
   let wallet = market.wallet;
   const currencies = holdings.map(({ typeId, name, held, picked }) => {
-    const sale = saleOf(market, typeId, held, request);
     const result = planLpSpend({
       candidates: picked.map((p) => p.candidate),
       lpBalance: held,
@@ -368,7 +366,10 @@ async function loadCurrencyPlan(request: Request): Promise<CurrencyPlanView> {
         });
     }
     const left = saleOf(market, typeId, result.lpLeft, request);
-    return { typeId, name, held, sale, left, result };
+    const own = market.listing.get(typeId);
+    const listed = left.parts.find((part) => part.route === 'list')?.units ?? 0;
+    if (own) market.listing.set(typeId, { ...own, maxUnits: own.maxUnits - listed });
+    return { typeId, name, held, left, result };
   });
   return {
     currencies,

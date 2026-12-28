@@ -268,7 +268,7 @@ describe('useSpendPlan in a store paid in its own currency', () => {
       expect.objectContaining({ offerId: 1, redemptions: 2, lpSpent: 200 }),
     ]);
     expect(currency!.result.lpLeft).toBe(50);
-    expect(currency!.sale.units).toBe(250);
+    expect(currency!.left.units).toBe(50);
     expect(currency!.left.value).toBeGreaterThan(0);
     expect(currency!.left.value).toBeLessThanOrEqual(50 * 1_000);
 

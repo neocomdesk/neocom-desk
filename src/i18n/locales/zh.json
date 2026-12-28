@@ -13387,11 +13387,12 @@
       "routeList": "在市场挂单",
       "routeBuild": "制造后挂单",
       "how": "计算方式",
-      "copies": "需兑换的蓝图拷贝：{{total}}",
       "buyFirst": "先购买：{{items}}",
       "priceEach": "每个{{price}}",
-      "tradeFor": "交出{{total}} {{item}}",
-      "alreadyYours": "已持有"
+      "tradeFor": "在商店兑换{{times}}次（{{total}} {{item}}）",
+      "alreadyYours": "已持有",
+      "listAt": "每个{{price}}挂单",
+      "unsold": "{{total}} {{item}}没有买家"
     },
     "catalogUnavailable": "无法加载蓝图数据，因此蓝图兑换项不显示自制与购买的对比数据。请联网一次以获取。",
     "csvIskCost": "ISK 费用",

@@ -14857,11 +14857,12 @@
       "routeList": "Mettre sur le marché",
       "routeBuild": "Fabriquer puis vendre",
       "how": "Comment ça marche",
-      "copies": "Copies de plan à échanger : {{total}}",
       "buyFirst": "Achetez d’abord : {{items}}",
       "priceEach": "{{price}} l’unité",
-      "tradeFor": "Échangez {{total}} {{item}}",
-      "alreadyYours": "Déjà à vous"
+      "tradeFor": "Échangez {{times}}× en boutique ({{total}} {{item}})",
+      "alreadyYours": "Déjà à vous",
+      "listAt": "Mettez en vente à {{price}} l’unité",
+      "unsold": "Aucun acheteur pour {{total}} {{item}}"
     },
     "catalogUnavailable": "Les données de blueprints n'ont pas pu se charger : les offres de blueprints n'affichent donc pas de chiffres fabrication contre achat. Connectez-vous une fois pour les obtenir.",
     "csvIskCost": "Coût en ISK",

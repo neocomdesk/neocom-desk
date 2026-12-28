@@ -14151,11 +14151,12 @@
       "routeList": "Am Markt einstellen",
       "routeBuild": "Bauen, dann einstellen",
       "how": "So wird gerechnet",
-      "copies": "Einzulösende Blaupausenkopien: {{total}}",
       "buyFirst": "Zuerst kaufen: {{items}}",
       "priceEach": "{{price}} je Stück",
-      "tradeFor": "{{total}} {{item}} eintauschen",
-      "alreadyYours": "Gehört dir schon"
+      "tradeFor": "{{times}}× im Laden einlösen ({{total}} {{item}})",
+      "alreadyYours": "Gehört dir schon",
+      "listAt": "Für je {{price}} einstellen",
+      "unsold": "Keine Käufer für {{total}} {{item}}"
     },
     "catalogUnavailable": "Blaupausendaten konnten nicht geladen werden, daher zeigen Blaupausenangebote keine Werte für Selbstbau gegen Kauf. Verbinden Sie sich einmal, um sie zu erhalten.",
     "csvIskCost": "ISK-Kosten",

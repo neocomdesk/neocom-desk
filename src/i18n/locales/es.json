@@ -14857,11 +14857,12 @@
       "routeList": "Publicar en el mercado",
       "routeBuild": "Fabricar y publicar",
       "how": "Cómo funciona",
-      "copies": "Copias de plano a canjear: {{total}}",
       "buyFirst": "Compra antes: {{items}}",
       "priceEach": "{{price}} cada uno",
-      "tradeFor": "Entrega {{total}} {{item}}",
-      "alreadyYours": "Ya es tuyo"
+      "tradeFor": "Canjea {{times}}× en la tienda ({{total}} {{item}})",
+      "alreadyYours": "Ya es tuyo",
+      "listAt": "Publica a {{price}} cada uno",
+      "unsold": "Sin compradores para {{total}} {{item}}"
     },
     "catalogUnavailable": "No se pudieron cargar los datos de planos, así que las ofertas de planos no muestran cifras de fabricar frente a comprar. Conéctate una vez para obtenerlos.",
     "csvIskCost": "Coste en ISK",

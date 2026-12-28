@@ -13387,11 +13387,12 @@
       "routeList": "マーケットに出品",
       "routeBuild": "製造して出品",
       "how": "計算方法",
-      "copies": "交換する設計図コピー：{{total}}",
       "buyFirst": "先に購入：{{items}}",
       "priceEach": "1個{{price}}",
-      "tradeFor": "{{total}} {{item}}と交換",
-      "alreadyYours": "所持済み"
+      "tradeFor": "ストアで{{times}}回交換（{{total}} {{item}}）",
+      "alreadyYours": "所持済み",
+      "listAt": "1個{{price}}で出品",
+      "unsold": "{{total}} {{item}}の買い手なし"
     },
     "catalogUnavailable": "ブループリントのデータを読み込めなかったため、ブループリントのオファーには製造と購入の比較が表示されません。一度接続すると取得できます。",
     "csvIskCost": "ISKコスト",

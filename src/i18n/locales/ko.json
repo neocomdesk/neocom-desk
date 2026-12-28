@@ -13387,11 +13387,12 @@
       "routeList": "시장에 등록",
       "routeBuild": "제작 후 등록",
       "how": "계산 방식",
-      "copies": "교환할 블루프린트 사본: {{total}}",
       "buyFirst": "먼저 구매: {{items}}",
       "priceEach": "개당 {{price}}",
-      "tradeFor": "{{total}} {{item}} 교환",
-      "alreadyYours": "이미 보유"
+      "tradeFor": "상점에서 {{times}}회 교환 ({{total}} {{item}})",
+      "alreadyYours": "이미 보유",
+      "listAt": "개당 {{price}}에 등록",
+      "unsold": "{{total}} {{item}} 구매자 없음"
     },
     "catalogUnavailable": "블루프린트 데이터를 불러오지 못해서 블루프린트 제안에 제작 대 구매 수치가 표시되지 않아요. 한 번 연결하면 받아와요.",
     "csvIskCost": "ISK 비용",
