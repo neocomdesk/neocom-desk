@@ -14691,10 +14691,10 @@
           "wait": "等待"
         },
         "how": {
-          "build": "制造后出售产品。按 ME 0、每份拷贝一流程计算；未计入作业费。复制清单为需要购买的材料。",
+          "build": "先制造，再出售成品。假设 ME 0、每份拷贝一轮，作业费按 {{system}} 的 NPC 空间站计算。",
           "keep": "为制造预留。",
           "contract": "用物品交换合同出售，参考最低一口价。",
-          "refine": "在游戏中精炼这些物品。",
+          "refine": "在机库中选中这些物品，右键选择“精炼”。复制的清单用作核对清单。",
           "list": "粘贴到批量卖单中。价格比最低卖家低一档。",
           "sellNow": "粘贴到批量购买中，以卖给买单。",
           "turnIn": "把这些交给军事战役物品商人，每份清单分别交。",
@@ -14768,7 +14768,11 @@
         "columnToList": "待挂单",
         "columnToSellNow": "待立即出售",
         "asIsAffix": "（相比原样出售）",
-        "fromReprocessing": "包含精炼产出：{{list}}"
+        "fromReprocessing": "包含精炼产出：{{list}}",
+        "total": "合计",
+        "totalHelp": "计划中出售的全部收入（含“等待”），扣除费用，再减去仍需购买的材料。",
+        "listingAffix": "（相比挂单）",
+        "buildGainAffix": "（相比合同）"
       },
       "settingsShipTitle": "运输舰船",
       "settingsShipNone": "未设置舰船。选择一艘以查看清单如何装入其货舱。",

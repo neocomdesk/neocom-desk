@@ -137,7 +137,9 @@ const blueprints = (typeId: number) =>
           quantity: 1,
           buy: 443_800_000,
           sell: 624_600_000,
+          recentSale: 605_000_000,
         },
+        jobFee: 4_200_000,
         materials: [
           { typeId: 35, name: 'Pyerite', quantity: 9_000, sell: 12 },
           { typeId: 11399, name: 'Morphite', quantity: 30, sell: 18_000 },

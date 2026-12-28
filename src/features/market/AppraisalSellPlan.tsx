@@ -140,10 +140,10 @@ function sectionNotes(
   key: SellRoute,
   items: readonly AppraisalItem[],
   groups: AppraisalSellGroups,
-  freeSlots: number | null,
+  { freeSlots, hub }: Pick<SellPlanSettingsValue, 'freeSlots' | 'hub'>,
   t: Translate
 ): string[] {
-  const notes = [t(`market.appraisal.sellPlan.how.${key}`)];
+  const notes = [t(`market.appraisal.sellPlan.how.${key}`, { system: hub.systemName })];
   if (key === 'list') {
     notes.push(
       freeSlots === null
@@ -158,6 +158,22 @@ function sectionNotes(
   const moved = items.filter((item) => groups.cleared.has(item)).length;
   if (moved > 0) notes.push(t('market.appraisal.sellPlan.moved', { count: moved }));
   return notes;
+}
+
+function PlanTotal({ total }: { total: number }) {
+  const { t } = useTranslation();
+  const label = t('market.appraisal.sellPlan.total');
+  return (
+    <div className="flex items-baseline gap-x-2 text-xs sm:flex-col sm:gap-x-0">
+      <span className="flex items-center gap-1 text-text-dim">
+        <span>{label}</span>
+        <InfoTooltip label={label} content={t('market.appraisal.sellPlan.totalHelp')} />
+      </span>
+      <span className="text-sm font-semibold tabular-nums">
+        {t('market.appraisal.sellPlan.amount', { amount: formatIsk(total) })}
+      </span>
+    </div>
+  );
 }
 
 function SummaryTiles({
@@ -243,132 +259,153 @@ export function AppraisalSellPlan({
       title={t('market.appraisal.sellPlan.title')}
       placement={phone ? 'sheet-full' : 'wide'}
     >
-      <div className="z-10 -mx-2 sm:sticky sm:-top-3 mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-panel px-2 pt-2 pb-2">
-        <div inert={repricing} className={cx(repricing && 'opacity-50')}>
-          <SummaryTiles shown={shown} groups={groups} />
+      <div className="relative">
+        <div className="z-10 -mx-2 mb-4 border-line bg-panel px-2 py-2 max-sm:contents sm:sticky sm:-top-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2 sm:border-b">
+          <div inert={repricing} className={cx('max-sm:mb-2', repricing && 'opacity-50')}>
+            <PlanTotal total={groups.total} />
+          </div>
+          <div
+            inert={repricing}
+            className={cx(
+              'max-sm:sticky max-sm:-top-3 max-sm:z-10 max-sm:-mx-3 max-sm:border-b max-sm:border-line max-sm:bg-panel max-sm:px-3 max-sm:py-2',
+              repricing && 'opacity-50'
+            )}
+          >
+            <SummaryTiles shown={shown} groups={groups} />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 max-sm:mt-2 max-sm:mb-4 sm:ml-auto">
+            <AppraisalSellPlanSettings {...settings} />
+            <span className="flex items-center gap-1">
+              <label className={`flex items-center gap-2 text-xs ${tappableRowClassName}`}>
+                <Checkbox checked={clearOut} onChange={(e) => onClearOutChange(e.target.checked)} />
+                {t('market.appraisal.sellPlan.sellEverything')}
+              </label>
+              <InfoTooltip
+                label={t('market.appraisal.sellPlan.sellEverything')}
+                content={t('market.appraisal.sellPlan.sellEverythingHelp')}
+              />
+            </span>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <AppraisalSellPlanSettings {...settings} />
-          <span className="flex items-center gap-1">
-            <label className={`flex items-center gap-2 text-xs ${tappableRowClassName}`}>
-              <Checkbox checked={clearOut} onChange={(e) => onClearOutChange(e.target.checked)} />
-              {t('market.appraisal.sellPlan.sellEverything')}
-            </label>
-            <InfoTooltip
-              label={t('market.appraisal.sellPlan.sellEverything')}
-              content={t('market.appraisal.sellPlan.sellEverythingHelp')}
-            />
-          </span>
-        </div>
-      </div>
-      {shown.length === 0 ? (
-        <p className="text-sm text-text-dim">{t('market.appraisal.sellPlan.empty')}</p>
-      ) : (
-        <div
-          inert={repricing}
-          aria-busy={repricing}
-          className={cx('flex flex-col gap-6', repricing && 'opacity-50')}
-        >
-          {shown.map(({ key, items }, index) => {
-            const targets = copyTargets(key, copyLists);
-            const current = targets.some((target) => target.key === nextKey);
-            const done =
-              targets.length > 0 && targets.every((target) => copied.has(copiedId(target)));
-            const titleId = `${sectionId(key)}-title`;
-            const reprocessed = fromReprocessing(key, groups, mineralNames);
-            return (
-              <section
-                key={key}
-                id={sectionId(key)}
-                aria-labelledby={titleId}
-                className={`flex flex-col sm:scroll-mt-28 gap-2 border-l-2 pl-3 ${current ? 'border-accent' : 'border-transparent'}`}
-              >
-                <div className="flex items-start gap-2">
-                  <h3
-                    id={titleId}
-                    className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-sm font-semibold"
-                  >
-                    {index + 1}. {t(`market.appraisal.sellPlan.section.${key}`)}
-                    <span className="text-xs font-normal tabular-nums text-text-dim">
-                      {formatCount(items.length)}
-                    </span>
-                    {done && <CopiedMark />}
-                  </h3>
-                  {key !== 'turnIn' && targets[0] && (
-                    <div className="shrink-0">{copyButton(targets[0])}</div>
-                  )}
-                </div>
-                <div className="text-xs text-text-dim">
-                  {sectionNotes(key, items, groups, settings.freeSlots, t).map((note) => (
-                    <p key={note}>{note}</p>
-                  ))}
-                  {reprocessed !== '' && (
-                    <p>{t('market.appraisal.sellPlan.fromReprocessing', { list: reprocessed })}</p>
-                  )}
-                  {key !== 'turnIn' && <SellPlanLegend items={items} groups={groups} />}
-                </div>
-                {key === 'turnIn' ? (
-                  targets.map((target) => (
-                    <div key={target.key} className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2 text-xs">
-                        <span className="flex flex-1 flex-wrap items-baseline gap-x-2 font-medium">
-                          {target.trader?.label}
-                          {copied.has(copiedId(target)) && <CopiedMark />}
-                        </span>
-                        {copyButton(target)}
+        {shown.length === 0 ? (
+          <p className="text-sm text-text-dim">{t('market.appraisal.sellPlan.empty')}</p>
+        ) : (
+          <div
+            inert={repricing}
+            aria-busy={repricing}
+            className={cx('flex flex-col gap-6', repricing && 'opacity-50')}
+          >
+            {shown.map(({ key, items }, index) => {
+              const targets = copyTargets(key, copyLists);
+              const current = targets.some((target) => target.key === nextKey);
+              const done =
+                targets.length > 0 && targets.every((target) => copied.has(copiedId(target)));
+              const titleId = `${sectionId(key)}-title`;
+              const reprocessed = fromReprocessing(key, groups, mineralNames);
+              return (
+                <section
+                  key={key}
+                  id={sectionId(key)}
+                  aria-labelledby={titleId}
+                  className={`flex scroll-mt-24 flex-col gap-2 border-l-2 pl-3 sm:scroll-mt-28 ${current ? 'border-accent' : 'border-transparent'}`}
+                >
+                  <div className="flex items-start gap-2">
+                    <h3
+                      id={titleId}
+                      className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-sm font-semibold"
+                    >
+                      {index + 1}. {t(`market.appraisal.sellPlan.section.${key}`)}
+                      <span className="text-xs font-normal tabular-nums text-text-dim">
+                        {formatCount(items.length)}
+                        {phone &&
+                          key !== 'refine' &&
+                          ` · ${t('market.appraisal.sellPlan.amount', { amount: formatIsk(netOf(groups, items)) })}`}
+                      </span>
+                      {done && <CopiedMark />}
+                    </h3>
+                    {key !== 'turnIn' && key !== 'build' && targets[0] && (
+                      <div className="shrink-0">{copyButton(targets[0])}</div>
+                    )}
+                  </div>
+                  <div className="text-xs text-text-dim">
+                    {sectionNotes(key, items, groups, settings, t).map((note) => (
+                      <p key={note}>{note}</p>
+                    ))}
+                    {reprocessed !== '' && (
+                      <p>
+                        {t('market.appraisal.sellPlan.fromReprocessing', { list: reprocessed })}
+                      </p>
+                    )}
+                    {key !== 'turnIn' && <SellPlanLegend items={items} groups={groups} />}
+                  </div>
+                  {key === 'turnIn' ? (
+                    targets.map((target) => (
+                      <div key={target.key} className="flex flex-col gap-1">
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="flex flex-1 flex-wrap items-baseline gap-x-2 font-medium">
+                            {target.trader?.label}
+                            {copied.has(copiedId(target)) && <CopiedMark />}
+                          </span>
+                          {copyButton(target)}
+                        </div>
+                        <SellPlanTable
+                          items={items.filter((item) =>
+                            target.trader?.typeIds.includes(item.typeId)
+                          )}
+                          groups={groups}
+                          label={
+                            target.trader?.label ?? t('market.appraisal.sellPlan.section.turnIn')
+                          }
+                          gain={null}
+                          sales={sales}
+                        />
                       </div>
-                      <SellPlanTable
-                        items={items.filter((item) => target.trader?.typeIds.includes(item.typeId))}
-                        groups={groups}
-                        label={
-                          target.trader?.label ?? t('market.appraisal.sellPlan.section.turnIn')
-                        }
-                        gain={null}
-                        sales={sales}
-                      />
-                    </div>
-                  ))
-                ) : (
-                  <SellPlanTable
-                    items={items}
-                    groups={groups}
-                    label={t(`market.appraisal.sellPlan.section.${key}`)}
-                    gain={GAIN_COLUMN[key]}
-                    sales={sales}
-                  />
-                )}
-                {key === 'refine' && groups.minerals.length > 0 && (
-                  <SellPlanMinerals minerals={groups.minerals} names={mineralNames} />
-                )}
-                {key === 'build' && groups.toBuy.length > 0 && (
-                  <SellPlanToBuy materials={groups.toBuy} />
-                )}
-              </section>
-            );
-          })}
-        </div>
-      )}
-      {groups.unsold.length > 0 && (
-        <Disclosure
-          className="mt-6"
-          label={t('market.appraisal.sellPlan.unsold')}
-          labelAccessory={
-            <InfoTooltip
-              label={t('market.appraisal.sellPlan.unsold')}
-              content={t('market.appraisal.sellPlan.unsoldHelp')}
-            />
-          }
-          trailing={formatCount(groups.unsold.length)}
-          expanded={unsoldOpen}
-          onToggle={() => setUnsoldOpen((value) => !value)}
-        >
-          {groups.unsold.map((item) => (
-            <p key={item.typeId} className="px-2.5 py-1.5 text-xs">
-              {item.name}
-            </p>
-          ))}
-        </Disclosure>
-      )}
+                    ))
+                  ) : (
+                    <SellPlanTable
+                      items={items}
+                      groups={groups}
+                      label={t(`market.appraisal.sellPlan.section.${key}`)}
+                      gain={GAIN_COLUMN[key]}
+                      sales={sales}
+                    />
+                  )}
+                  {key === 'refine' && groups.minerals.length > 0 && (
+                    <SellPlanMinerals minerals={groups.minerals} names={mineralNames} />
+                  )}
+                  {key === 'build' && groups.toBuy.length > 0 && (
+                    <SellPlanToBuy
+                      materials={groups.toBuy}
+                      action={targets[0] && copyButton(targets[0])}
+                    />
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        )}
+        {groups.unsold.length > 0 && (
+          <Disclosure
+            className="mt-6"
+            label={t('market.appraisal.sellPlan.unsold')}
+            labelAccessory={
+              <InfoTooltip
+                label={t('market.appraisal.sellPlan.unsold')}
+                content={t('market.appraisal.sellPlan.unsoldHelp')}
+              />
+            }
+            trailing={formatCount(groups.unsold.length)}
+            expanded={unsoldOpen}
+            onToggle={() => setUnsoldOpen((value) => !value)}
+          >
+            {groups.unsold.map((item) => (
+              <p key={item.typeId} className="px-2.5 py-1.5 text-xs">
+                {item.name}
+              </p>
+            ))}
+          </Disclosure>
+        )}
+      </div>
     </Modal>
   );
 }

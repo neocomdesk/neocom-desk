@@ -15501,10 +15501,10 @@
           "wait": "Wait"
         },
         "how": {
-          "build": "Build it, then sell the product. Assumes ME 0, one run per copy; job fee not counted. Copy list is what to buy.",
+          "build": "Build it, then sell the product. Assumes ME 0, one run per copy, job fee at an NPC station in {{system}}.",
           "keep": "Hold these back for the build.",
           "contract": "Sell by item exchange contract, at the lowest buy-now ask.",
-          "refine": "Reprocess these in game.",
+          "refine": "Select these in your hangar, right-click and choose Reprocess. The copied list is your checklist.",
           "list": "Paste into a bulk sell order. Prices are one tick under the cheapest seller.",
           "sellNow": "Paste into Multibuy to sell to buy orders.",
           "turnIn": "Hand these to a Military Campaign Item Trader, one list each.",
@@ -15582,7 +15582,11 @@
         "columnToList": "To list",
         "columnToSellNow": "To sell now",
         "asIsAffix": "over as is",
-        "fromReprocessing": "Includes from reprocessing: {{list}}"
+        "fromReprocessing": "Includes from reprocessing: {{list}}",
+        "total": "Total",
+        "totalHelp": "Everything the plan sells, Wait included, after fees, less the materials you still have to buy.",
+        "listingAffix": "by listing",
+        "buildGainAffix": "vs contract"
       },
       "settingsShipTitle": "Hauling ship",
       "settingsShipNone": "No ship set. Pick one to see how the list fits its hold.",

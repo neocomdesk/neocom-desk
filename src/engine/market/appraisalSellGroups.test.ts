@@ -408,7 +408,15 @@ function blueprintNeeding(
   quantity: number
 ): AppraisalSellPlanOptions['blueprints'] {
   return () => ({
-    product: { typeId: 900, name: 'Product', quantity: 1, buy: 1, sell: 10_000_000 },
+    product: {
+      typeId: 900,
+      name: 'Product',
+      quantity: 1,
+      buy: 1,
+      sell: 10_000_000,
+      recentSale: null,
+    },
+    jobFee: 0,
     materials: [{ typeId, name: 'Isogen', quantity, sell: 50 }],
   });
 }
@@ -724,5 +732,53 @@ describe('appraisalRowTurnIn', () => {
     expect(
       appraisalRowTurnIn(rowOf(item({ typeId: 1, buy: 60 })), 'buy', lookup([offer()]))?.beats
     ).toBe(false);
+  });
+});
+
+describe('appraisalSellGroups total', () => {
+  const netSum = (g: ReturnType<typeof plan>, lists: readonly (readonly AppraisalItem[])[]) =>
+    lists.flat().reduce((total, row) => total + (g.figures.get(row)?.net ?? 0), 0);
+
+  it('adds up what every sale step brings in', () => {
+    const g = plan([item({ typeId: 1 }), item({ typeId: 2, sell: null })]);
+    expect(g.total).toBeCloseTo(netSum(g, [g.list, g.sellNow]), 6);
+  });
+
+  it('counts reprocessed minerals once, on the rows that sell them', () => {
+    const g = plan([oreStack(1, [ISOGEN], { buy: 150_000, sell: 300_000 })]);
+    expect(ids(g.refine)).toEqual([1]);
+    expect(g.total).toBeCloseTo(netSum(g, [g.list, g.sellNow]), 6);
+  });
+
+  it('counts a build as its sale less only what has to be bought and the fee', () => {
+    const owned: AppraisalItem = {
+      typeId: ISOGEN,
+      name: 'Isogen',
+      quantity: 40,
+      buy: 40,
+      sell: 50,
+    };
+    const g = plan([BLUEPRINT, owned], { blueprints: blueprintNeeding(ISOGEN, 100) });
+    const built = g.figures.get(g.build[0]!)!.net;
+    expect(g.toBuy.map((material) => material.quantity)).toEqual([60]);
+    expect(g.total).toBeCloseTo(built + 40 * 50, 6);
+  });
+});
+
+describe('appraisalSellGroups slow build products and own mineral orders', () => {
+  it('tags a build whose product hardly sells, and says which product', () => {
+    const g = plan([BLUEPRINT], {
+      blueprints: blueprintNeeding(ISOGEN, 1),
+      sales: (typeId) => (typeId === 900 ? sold(0, { daysWithTrades: 0 }) : sold(1_000_000)),
+    });
+    expect([...g.slow]).toEqual([[g.build[0], 'fewDays']]);
+    expect(g.figures.get(g.build[0]!)?.sells).toEqual({ typeId: 900, quantity: 1 });
+  });
+
+  it('matches a mineral order of your own instead of undercutting it', () => {
+    const stack = oreStack(1, [ISOGEN], { buy: 150_000, sell: 300_000 });
+    const detail = { ...stack.refine!.detail!, ownSellTypeIds: [ISOGEN] };
+    const g = plan([{ ...stack, refine: { ...stack.refine!, detail } }]);
+    expect(g.list).toMatchObject([{ typeId: ISOGEN, sellIsOwn: true }]);
   });
 });

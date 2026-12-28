@@ -15500,10 +15500,10 @@
           "wait": "Warten"
         },
         "how": {
-          "build": "Bauen, dann das Produkt verkaufen. ME 0 und ein Lauf je Kopie angenommen; ohne Jobgebühr. Die Kopierliste enthält, was zu kaufen ist.",
+          "build": "Baue es und verkaufe dann das Produkt. Annahme: ME 0, ein Durchlauf pro Kopie, Auftragsgebühr an einer NPC-Station in {{system}}.",
           "keep": "Für den Bau zurückhalten.",
           "contract": "Per Tauschvertrag verkaufen, zum niedrigsten Sofortkaufpreis.",
-          "refine": "Im Spiel wiederaufbereiten.",
+          "refine": "Wähle diese im Hangar aus, klicke mit rechts und wähle „Wiederaufbereiten“. Die kopierte Liste ist deine Checkliste.",
           "list": "In einen Massenverkaufsauftrag einfügen. Die Preise liegen einen Preisschritt unter dem günstigsten Verkäufer.",
           "sellNow": "In Multibuy einfügen, um an Kaufaufträge zu verkaufen.",
           "turnIn": "Geben Sie diese einem Händler für Militärkampagnen-Gegenstände ab, eine Liste je Händler.",
@@ -15581,7 +15581,11 @@
         "columnToList": "Einzustellen",
         "columnToSellNow": "Sofort zu verkaufen",
         "asIsAffix": "mehr als unverändert",
-        "fromReprocessing": "Enthält aus der Wiederaufbereitung: {{list}}"
+        "fromReprocessing": "Enthält aus der Wiederaufbereitung: {{list}}",
+        "total": "Gesamt",
+        "totalHelp": "Alles, was der Plan verkauft, „Warten“ inbegriffen, nach Gebühren, abzüglich der Materialien, die du noch kaufen musst.",
+        "listingAffix": "durch Verkaufsauftrag",
+        "buildGainAffix": "ggü. Vertrag"
       },
       "settingsShipTitle": "Transportschiff",
       "settingsShipNone": "Kein Schiff festgelegt. Wählen Sie eines, um zu sehen, wie die Liste in dessen Laderaum passt.",

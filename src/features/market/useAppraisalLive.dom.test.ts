@@ -43,7 +43,50 @@ beforeEach(() => {
   loadOrders.mockResolvedValue({ entries: [{ orders: [{ order_id: 77 }] }] });
 });
 
+const ORE: AppraisalItem = {
+  typeId: 3,
+  name: 'Ore',
+  quantity: 100,
+  buy: 1,
+  sell: 2,
+  refine: {
+    valueAtFullPrice: 100,
+    pricedAll: true,
+    unitsLeftOver: 0,
+    detail: {
+      portionSize: 100,
+      materials: [{ typeId: 36, quantity: 10 }],
+      efficiency: 1,
+      materialPrices: { 36: 10 },
+      materialSellPrices: { 36: 12 },
+    },
+  },
+};
+
 describe('useAppraisalLive', () => {
+  it('prices the minerals from their own live books and counts only the pasted items', async () => {
+    loadLiveBooks.mockImplementation(
+      async (
+        requests: LiveBookRequest[],
+        onSettled: (r: LiveBookRequest, b: LiveBook | 'failed') => void
+      ) => {
+        for (const request of requests) onSettled(request, book(5, request.typeId === 36 ? 40 : 3));
+      }
+    );
+    const base = outcome([ORE]);
+    const { result } = renderHook(() =>
+      useAppraisalLive({ base, baseCompare: null, hub, pricePercent: 100, compareOpen: false })
+    );
+
+    await waitFor(() => expect(result.current.live.checking).toBe(false));
+    expect(result.current.live).toMatchObject({ done: 1, total: 1 });
+    const settled = await result.current.settle();
+    for (const outcome of [result.current.result, settled]) {
+      expect(outcome?.appraisal.items[0]?.refine?.detail?.materialSellPrices).toEqual({ 36: 40 });
+      expect(outcome?.appraisal.rows[0]?.refineSellTotal).toBe(400);
+    }
+  });
+
   it('goes live most valuable row first and marks a failed row', async () => {
     const order: number[] = [];
     loadLiveBooks.mockImplementation(

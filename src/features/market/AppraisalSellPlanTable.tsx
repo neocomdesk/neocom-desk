@@ -1,6 +1,6 @@
-import type { ComponentType } from 'react';
+import { useState, type ComponentType, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DataTable, GlyphMark, Tooltip, type DataTableColumn } from '@/components/ui';
+import { CaretToggle, DataTable, GlyphMark, Tooltip, type DataTableColumn } from '@/components/ui';
 import { focusRingClassName } from '@/components/ui/controlStyles';
 import { GlyphSlash } from '@/components/ui/GlyphSlash';
 import * as Icon from '@/components/ui/icons';
@@ -21,6 +21,7 @@ import { formatCount } from '@/lib/formatCount';
 import { formatIsk } from '@/lib/isk';
 import { signedMarketIsk } from '@/lib/signedIsk';
 import type { Translate } from '@/lib/translate';
+import { useIsPhone } from '@/lib/useIsPhone';
 
 type Sales = (typeId: number) => ItemSales | null;
 type MarkedReason = Exclude<
@@ -29,20 +30,25 @@ type MarkedReason = Exclude<
 >;
 export type SellPlanGain = 'listing' | 'buildGain' | 'asIs';
 
-const GAIN_HEADER = {
+const GAIN_TEXT = {
   listing: {
     header: 'market.appraisal.sellPlan.columnListing',
     help: 'market.appraisal.sellPlan.columnListingHelp',
+    affix: 'market.appraisal.sellPlan.listingAffix',
   },
   buildGain: {
     header: 'market.appraisal.sellPlan.columnBuildGain',
     help: 'market.appraisal.sellPlan.columnBuildGainHelp',
+    affix: 'market.appraisal.sellPlan.buildGainAffix',
   },
   asIs: {
     header: 'market.appraisal.sellPlan.columnAsIs',
     help: 'market.appraisal.sellPlan.columnAsIsHelp',
+    affix: 'market.appraisal.sellPlan.asIsAffix',
   },
 } as const;
+
+const LONG_TO_BUY = 6;
 
 const REASON_MARK: Record<MarkedReason, { icon: ComponentType<IconProps>; off: boolean }> = {
   listLess: { icon: Icon.PaysLess, off: false },
@@ -59,7 +65,7 @@ function isMarked(reason: SellPlanReason | undefined): reason is MarkedReason {
   return reason !== undefined && reason in REASON_MARK;
 }
 
-function slowHint(item: AppraisalItem, reason: SlowReason, sold: ItemSales | null, t: Translate) {
+function slowHint(quantity: number, reason: SlowReason, sold: ItemSales | null, t: Translate) {
   if (sold === null || sold.daysWithTrades === 0) {
     return t('market.appraisal.sellPlan.slowHintNone');
   }
@@ -71,23 +77,23 @@ function slowHint(item: AppraisalItem, reason: SlowReason, sold: ItemSales | nul
   }
   return t('market.appraisal.sellPlan.slowHint', {
     perDay: formatCount(Math.round(sold.perDay)),
-    quantity: formatCount(item.quantity),
-    days: formatCount(daysToClear(item.quantity, sold.perDay) ?? 0),
+    quantity: formatCount(quantity),
+    days: formatCount(daysToClear(quantity, sold.perDay) ?? 0),
   });
 }
 
 function SlowPill({
-  item,
+  sold: { typeId, quantity },
   reason,
   sales,
 }: {
-  item: AppraisalItem;
+  sold: { typeId: number; quantity: number };
   reason: SlowReason;
   sales: Sales;
 }) {
   const { t } = useTranslation();
   return (
-    <Tooltip openOnTap content={slowHint(item, reason, sales(item.typeId), t)}>
+    <Tooltip openOnTap content={slowHint(quantity, reason, sales(typeId), t)}>
       <span tabIndex={0} className={`inline-flex shrink-0 align-middle ${focusRingClassName}`}>
         <Pill outlined>{t('market.appraisal.sellPlan.slowPill')}</Pill>
       </span>
@@ -95,8 +101,17 @@ function SlowPill({
   );
 }
 
-function GainCell({ item, groups }: { item: AppraisalItem; groups: AppraisalSellGroups }) {
+function GainCell({
+  item,
+  groups,
+  kind,
+}: {
+  item: AppraisalItem;
+  groups: AppraisalSellGroups;
+  kind: SellPlanGain;
+}) {
   const { t } = useTranslation();
+  const phone = useIsPhone();
   const figure = groups.figures.get(item);
   const gain = figure?.gain ?? null;
   const reason = figure?.reason;
@@ -118,6 +133,7 @@ function GainCell({ item, groups }: { item: AppraisalItem; groups: AppraisalSell
       {gain === null
         ? t('market.appraisal.sellPlan.noFigure')
         : t('market.appraisal.sellPlan.amount', { amount: signedMarketIsk(gain) })}
+      {phone && gain !== null && ` ${t(GAIN_TEXT[kind].affix)}`}
     </span>
   );
 }
@@ -177,7 +193,13 @@ export function SellPlanTable({
         return (
           <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span>{item.name}</span>
-            {slow && <SlowPill item={item} reason={slow} sales={sales} />}
+            {slow && (
+              <SlowPill
+                sold={groups.figures.get(item)?.sells ?? item}
+                reason={slow}
+                sales={sales}
+              />
+            )}
           </span>
         );
       },
@@ -197,15 +219,11 @@ export function SellPlanTable({
       : [
           {
             id: gain,
-            header: t(GAIN_HEADER[gain].header),
-            headerTooltip: t(GAIN_HEADER[gain].help),
+            header: t(GAIN_TEXT[gain].header),
+            headerTooltip: t(GAIN_TEXT[gain].help),
             align: 'right' as const,
             width: '11rem',
-            stackAffix:
-              gain === 'asIs'
-                ? { after: ` ${t('market.appraisal.sellPlan.asIsAffix')}` }
-                : undefined,
-            render: (item: AppraisalItem) => <GainCell item={item} groups={groups} />,
+            render: (item: AppraisalItem) => <GainCell item={item} groups={groups} kind={gain} />,
             sortValue: (item: AppraisalItem) => groups.figures.get(item)?.gain ?? undefined,
             sortFirst: 'desc' as const,
           },
@@ -243,38 +261,56 @@ function SubTable<T extends { typeId: number }>({
   columns,
   rows,
   sort,
+  action,
+  fold,
 }: {
   heading: string;
   figure?: string;
   columns: DataTableColumn<T>[];
   rows: readonly T[];
   sort: { columnId: string; direction: 'asc' | 'desc' };
+  action?: ReactNode;
+  fold?: { open: boolean; onToggle: () => void };
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <h4 className="flex flex-wrap items-baseline gap-x-2 text-xs font-semibold">
-        {heading}
-        {figure !== undefined && (
-          <span className="font-normal tabular-nums text-text-dim">{figure}</span>
-        )}
-      </h4>
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(row) => row.typeId}
-        label={heading}
-        defaultSort={sort}
-        density="compact"
-        hugColumns
-        stackLayout="dense"
-        stickyHeader={false}
-      />
+      <div className="flex items-center gap-x-1">
+        {fold && <CaretToggle dense expanded={fold.open} label={heading} onClick={fold.onToggle} />}
+        <h4 className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-xs font-semibold">
+          {heading}
+          {figure !== undefined && (
+            <span className="font-normal tabular-nums text-text-dim">{figure}</span>
+          )}
+        </h4>
+        {action}
+      </div>
+      {(fold === undefined || fold.open) && (
+        <DataTable
+          columns={columns}
+          rows={rows}
+          rowKey={(row) => row.typeId}
+          label={heading}
+          defaultSort={sort}
+          density="compact"
+          hugColumns
+          stackLayout="dense"
+          stickyHeader={false}
+        />
+      )}
     </div>
   );
 }
 
-export function SellPlanToBuy({ materials }: { materials: readonly MaterialToBuy[] }) {
+export function SellPlanToBuy({
+  materials,
+  action,
+}: {
+  materials: readonly MaterialToBuy[];
+  action?: ReactNode;
+}) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const long = materials.length > LONG_TO_BUY;
   const amount = (value: number) =>
     t('market.appraisal.sellPlan.amount', { amount: formatIsk(value) });
   const heading = t('market.appraisal.sellPlan.toBuy');
@@ -306,13 +342,16 @@ export function SellPlanToBuy({ materials }: { materials: readonly MaterialToBuy
       sortFirst: 'desc',
     },
   ];
+  const cost = amount(sum(materials.map((material) => material.cost)));
   return (
     <SubTable
       heading={heading}
-      figure={amount(sum(materials.map((material) => material.cost)))}
+      figure={long ? `${formatCount(materials.length)} · ${cost}` : cost}
       columns={columns}
       rows={materials}
       sort={{ columnId: 'cost', direction: 'desc' }}
+      action={action}
+      fold={long ? { open, onToggle: () => setOpen((value) => !value) } : undefined}
     />
   );
 }

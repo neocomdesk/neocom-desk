@@ -1,4 +1,5 @@
 import { salesTax } from '@/engine/industry/fees';
+import { sum } from '@/engine/math';
 import { rowFigures } from './appraisalRowFigures';
 import { tradesOnFewDays, type ItemSales } from './haulingMarket';
 import {
@@ -59,6 +60,7 @@ export interface SellPlanFigure {
   net: number;
   gain: number | null;
   reason: SellPlanReason;
+  sells?: BlueprintLine['sells'];
 }
 
 export type SlowReason = 'fewDays' | 'volume';
@@ -81,6 +83,7 @@ export interface AppraisalSellGroups extends Record<SellRoute, AppraisalItem[]> 
   cleared: ReadonlySet<AppraisalItem>;
   figures: ReadonlyMap<AppraisalItem, SellPlanFigure>;
   toBuy: BlueprintPlan['toBuy'];
+  total: number;
 }
 
 export interface AppraisalTurnInLookup<O extends TurnInOffer = TurnInOffer> {
@@ -320,8 +323,10 @@ export function appraisalSellGroups(
   );
   const { items, rows } = buildAppraisal(blueprints.rest, pricePercent);
   const blueprintLines = (lines: readonly BlueprintLine[], reason: 'build' | 'contract') =>
-    lines.map(({ item, net, gain }) => {
-      figures.set(item, { net, gain, reason });
+    lines.map(({ item, net, gain, sells }) => {
+      figures.set(item, { net, gain, reason, sells });
+      const slowness = sells && slowReason(sells.typeId, sells.quantity, options.sales);
+      if (slowness) slow.set(item, slowness);
       return item;
     });
   for (const item of blueprints.keep) {
@@ -448,6 +453,7 @@ export function appraisalSellGroups(
     slow,
     cleared,
     figures,
+    total: 0,
   };
   items.forEach((item, index) => {
     groups[routes[index] ?? 'unsold'].push(item);
@@ -456,5 +462,11 @@ export function appraisalSellGroups(
   const marks = { figures, slow, cleared, slotTypes, turnedAway };
   groups.minerals = minerals.map((mineral) => placeMineral(groups, mineral, marks, options));
   groups.slotsUsed = new Set(groups.list.map(({ typeId }) => typeId)).size;
+  const { build, contract, list, sellNow, turnIn: handIn, wait } = groups;
+  const sold = [build, contract, list, sellNow, handIn, wait].flat();
+  groups.total =
+    sum(sold.map((item) => figures.get(item)?.net ?? 0)) +
+    blueprints.materialsCost -
+    sum(toBuy.map((material) => material.cost));
   return groups;
 }

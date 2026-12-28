@@ -34,7 +34,7 @@ export function sellPlanMineralLedger(
         quantity: output.quantity,
         buy: own ? own.buy : (detail.materialPrices[output.typeId] ?? null),
         sell: own ? own.sell : (detail.materialSellPrices?.[output.typeId] ?? null),
-        sellIsOwn: own?.sellIsOwn,
+        sellIsOwn: own ? own.sellIsOwn : detail.ownSellTypeIds?.includes(output.typeId),
       };
     });
   }

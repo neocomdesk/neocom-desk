@@ -244,7 +244,7 @@ export function AppraisalPanel({
   const [sellPlanOpen, setSellPlanOpen] = useState(false);
   const freeSlots = slotsOverride ?? orderSlots?.free ?? null;
   const salesOf = useCallback((typeId: number) => itemSales(demand, typeId), [demand]);
-  const blueprints = useAppraisalBlueprints(result?.appraisal.items ?? NO_ITEMS, hub);
+  const blueprints = useAppraisalBlueprints(result?.appraisal.items ?? NO_ITEMS, hub, demand);
   const sellPlanSettings: SellPlanSettings = useMemo(
     () => ({ freeSlots, minGain, clearOut, sales: salesOf, blueprints }),
     [freeSlots, minGain, clearOut, salesOf, blueprints]

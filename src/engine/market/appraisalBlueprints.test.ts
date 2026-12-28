@@ -18,7 +18,15 @@ const blueprint = (contractEach: number): AppraisalItem => ({
 const pyerite: AppraisalItem = { typeId: 35, name: 'Pyerite', quantity: 500, buy: 8, sell: 10 };
 
 const build: BlueprintBuild = {
-  product: { typeId: 200, name: 'Widget', quantity: 1, buy: 900_000, sell: 1_000_000 },
+  product: {
+    typeId: 200,
+    name: 'Widget',
+    quantity: 1,
+    buy: 900_000,
+    sell: 1_000_000,
+    recentSale: null,
+  },
+  jobFee: 0,
   materials: [
     { typeId: 35, name: 'Pyerite', quantity: 200, sell: 10 },
     { typeId: 36, name: 'Mexallon', quantity: 30, sell: 100 },
@@ -104,5 +112,36 @@ describe('planBlueprints edges', () => {
     };
     const plan = run([blueprint(1), ore]);
     expect(plan.rest[0]?.refine).toMatchObject({ valueAtFullPrice: 0, unitsLeftOver: 50 });
+  });
+});
+
+describe('planBlueprints what a build really brings in', () => {
+  const netOf = (entry: BlueprintBuild, items = [blueprint(1)]) =>
+    planBlueprints(items, () => entry, fees, 100, false).build[0]?.net;
+  const free = netOf(build)!;
+
+  it('takes the job fee off every run', () => {
+    expect(netOf({ ...build, jobFee: 5_000 })).toBeCloseTo(free - 5_000, 6);
+    expect(netOf({ ...build, jobFee: 5_000 }, [{ ...blueprint(1), quantity: 3 }])).toBeCloseTo(
+      netOf(build, [{ ...blueprint(1), quantity: 3 }])! - 15_000,
+      6
+    );
+  });
+
+  it('does not build when the job fee is unknown', () => {
+    expect(netOf({ ...build, jobFee: null })).toBeUndefined();
+  });
+
+  it('prices the product no higher than it last sold for', () => {
+    const sold = { ...build, product: { ...build.product, recentSale: 500_000 } };
+    const cheaper = { ...build, product: { ...build.product, sell: 500_000 } };
+    expect(netOf(sold)).toBe(netOf(cheaper));
+    expect(netOf({ ...build, product: { ...build.product, recentSale: 2_000_000 } })).toBe(free);
+  });
+
+  it('names what each build sells, and what all its materials cost', () => {
+    const plan = run([{ ...blueprint(1), quantity: 2 }, pyerite]);
+    expect(plan.build[0]?.sells).toEqual({ typeId: 200, quantity: 2 });
+    expect(plan.materialsCost).toBe(2 * (200 * 10 + 30 * 100));
   });
 });

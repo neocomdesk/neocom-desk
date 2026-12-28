@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
@@ -11,6 +11,12 @@ import { ZERO_STANDINGS } from '@/engine/market/standings';
 import { TRADE_HUBS } from '@/market/hubs';
 import { AppraisalSellPlan } from './AppraisalSellPlan';
 import type { CopyListTexts } from './useAppraisalCopyLists';
+
+const phone = vi.hoisted(() => ({ value: false }));
+vi.mock('@/lib/useIsPhone', () => ({ useIsPhone: () => phone.value }));
+beforeEach(() => {
+  phone.value = false;
+});
 
 const ITEM: AppraisalItem = {
   typeId: 1,
@@ -223,7 +229,9 @@ describe('AppraisalSellPlan blueprints', () => {
               quantity: 1,
               buy: 900_000,
               sell: 1_000_000,
+              recentSale: null,
             },
+            jobFee: 0,
             materials: [
               { typeId: 35, name: 'Pyerite', quantity: 200, sell: 10 },
               { typeId: 36, name: 'Mexallon', quantity: 30, sell: 100 },
@@ -239,5 +247,81 @@ describe('AppraisalSellPlan blueprints', () => {
     expect(toBuy.getByText('Mexallon')).toBeInTheDocument();
     expect(toBuy.getByText('3,000 ISK')).toBeInTheDocument();
     expect(section(/Contract/).getByText('Phantasm Blueprint')).toBeInTheDocument();
+  });
+});
+
+describe('AppraisalSellPlan figures and phone layout', () => {
+  const blueprint: AppraisalItem = {
+    typeId: 100,
+    name: 'Widget Blueprint',
+    quantity: 1,
+    buy: null,
+    sell: null,
+    contractOnly: true,
+    contractEach: 1_000,
+  };
+  const build = (materials: number) => ({
+    blueprints: () => ({
+      product: {
+        typeId: 200,
+        name: 'Widget',
+        quantity: 1,
+        buy: 1,
+        sell: 1_000_000,
+        recentSale: null,
+      },
+      jobFee: 0,
+      materials: Array.from({ length: materials }, (_, at) => ({
+        typeId: 300 + at,
+        name: `Part ${at + 1}`,
+        quantity: 1,
+        sell: 10,
+      })),
+    }),
+  });
+  const withToBuy = (materials: number): CopyListTexts => {
+    const texts = lists('', [blueprint], build(materials));
+    return { ...texts, build: { count: materials, text: 'Part 1 1' } };
+  };
+
+  it('states what the whole plan brings in', () => {
+    render(plan(lists('', [{ ...ITEM, sell: null }])));
+    expect(screen.getByText('Total').parentElement?.parentElement).toHaveTextContent(
+      '1,850,000 ISK'
+    );
+  });
+
+  it('copies the shopping list from beside To buy, not from the step heading', () => {
+    render(plan(withToBuy(2)));
+    const section = within(screen.getByRole('region', { name: /\. Build/ }));
+    const button = section.getByRole('button', { name: 'Copy list' });
+    expect(button.closest('div')?.parentElement).toContainElement(
+      section.getByRole('heading', { name: /^To buy/ })
+    );
+    expect(section.getByRole('table', { name: 'To buy' })).toBeInTheDocument();
+  });
+
+  it('folds a long To buy list away until asked', async () => {
+    render(plan(withToBuy(7)));
+    const section = within(screen.getByRole('region', { name: /\. Build/ }));
+    expect(section.queryByRole('table', { name: 'To buy' })).not.toBeInTheDocument();
+    expect(section.getByRole('heading', { name: /^To buy/ })).toHaveTextContent('7 · 70 ISK');
+    await userEvent.click(section.getByRole('button', { name: 'To buy', expanded: false }));
+    expect(section.getByRole('table', { name: 'To buy' })).toBeInTheDocument();
+  });
+
+  it('puts each step total and a label on each gain on a phone', () => {
+    phone.value = true;
+    render(plan(lists('', [ITEM])));
+    const step = within(screen.getByRole('region', { name: /Sell order/ }));
+    expect(step.getByRole('heading', { name: /Sell order/ })).toHaveTextContent('ISK');
+    expect(step.getByText(/ISK by listing$/)).toBeInTheDocument();
+  });
+
+  it('leaves totals to the tiles and labels to the columns on desktop', () => {
+    render(plan(lists('', [ITEM])));
+    const step = within(screen.getByRole('region', { name: /Sell order/ }));
+    expect(step.getByRole('heading', { name: /Sell order/ })).not.toHaveTextContent('ISK');
+    expect(step.queryByText(/by listing$/)).not.toBeInTheDocument();
   });
 });

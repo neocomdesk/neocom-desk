@@ -16251,10 +16251,10 @@
           "wait": "Attendre"
         },
         "how": {
-          "build": "Construisez puis vendez le produit. ME 0 et un cycle par copie supposés ; frais de tâche non comptés. La liste copiée est ce qu'il faut acheter.",
+          "build": "Fabriquez-le puis vendez le produit. Suppose ME 0, une exécution par copie et les frais de travail dans une station PNJ de {{system}}.",
           "keep": "Gardez-les pour la construction.",
           "contract": "Vendez par contrat d'échange, au plus bas prix d'achat immédiat.",
-          "refine": "Retraitez ceci en jeu.",
+          "refine": "Sélectionnez-les dans votre hangar, faites un clic droit et choisissez Retraiter. La liste copiée vous sert de liste de contrôle.",
           "list": "Collez dans un ordre de vente groupé. Les prix sont un cran sous le vendeur le moins cher.",
           "sellNow": "Collez dans Multibuy pour vendre aux ordres d'achat.",
           "turnIn": "Remettez-les à un Marchand d'objets de campagne militaire, une liste chacun.",
@@ -16336,7 +16336,11 @@
         "columnToList": "À publier",
         "columnToSellNow": "À vendre tout de suite",
         "asIsAffix": "de plus qu'en l'état",
-        "fromReprocessing": "Comprend, issu du retraitement : {{list}}"
+        "fromReprocessing": "Comprend, issu du retraitement : {{list}}",
+        "total": "Total",
+        "totalHelp": "Tout ce que le plan vend, « Attendre » compris, après les frais, moins les matériaux qu'il vous reste à acheter.",
+        "listingAffix": "par ordre de vente",
+        "buildGainAffix": "vs contrat"
       },
       "settingsShipTitle": "Vaisseau de transport",
       "settingsShipNone": "Aucun vaisseau défini. Choisissez-en un pour voir comment la liste tient dans sa soute.",

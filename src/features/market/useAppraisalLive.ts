@@ -5,7 +5,13 @@ import {
   type AppraisalItem,
   type PriceState,
 } from '@/engine/market/appraisal';
-import { applyLiveBooks, liveStationBook, type LiveBookLookup } from '@/engine/market/liveBook';
+import {
+  applyLiveBooks,
+  applyLiveMinerals,
+  liveStationBook,
+  mineralUnits,
+  type LiveBookLookup,
+} from '@/engine/market/liveBook';
 import { COMPARED_HUBS, type TradeHub } from '@/market/hubs';
 import type { AppraisalOutcome, HubComparisonRow } from './appraisalData';
 import { loadLiveBooks, peekLiveBook, type LiveBook, type LiveBookRequest } from './liveBooks';
@@ -55,9 +61,10 @@ function valueOrdered(items: readonly AppraisalItem[]): number[] {
 function mergeOutcome(
   base: AppraisalOutcome,
   pricePercent: number,
+  taxRate: number,
   lookup: (typeId: number, quantity: number) => LiveBookLookup
 ): AppraisalOutcome {
-  const items = applyLiveBooks(base.appraisal.items, lookup);
+  const items = applyLiveMinerals(applyLiveBooks(base.appraisal.items, lookup), lookup, taxRate);
   const allLive = items.every((item) => item.priceState === 'live');
   return {
     ...base,
@@ -111,12 +118,14 @@ export function useAppraisalLive({
   baseCompare,
   hub,
   pricePercent,
+  taxRate = 0,
   compareOpen,
 }: {
   base: AppraisalOutcome | null;
   baseCompare: HubComparisonRow[] | null;
   hub: TradeHub;
   pricePercent: number;
+  taxRate?: number;
   compareOpen: boolean;
 }): AppraisalLive {
   const [books, setBooks] = useState<Books>(NO_BOOKS);
@@ -129,6 +138,7 @@ export function useAppraisalLive({
   const baseRef = useRef<AppraisalOutcome | null>(base);
   const compareOpenRef = useRef(compareOpen);
   const percentRef = useRef(pricePercent);
+  const taxRef = useRef(taxRate);
   const run = useRef<Promise<AppraisalOutcome | null> | null>(null);
   const latest = useRef<AppraisalOutcome | null>(null);
 
@@ -137,6 +147,13 @@ export function useAppraisalLive({
     () => typeIds.map((typeId) => ({ hub, typeId })),
     [typeIds, hub]
   );
+  const mineralRequests = useMemo<LiveBookRequest[]>(() => {
+    if (base === null) return [];
+    const pasted = new Set(typeIds);
+    return [...mineralUnits(base.appraisal.items).keys()]
+      .filter((typeId) => !pasted.has(typeId))
+      .map((typeId) => ({ hub, typeId }));
+  }, [base, typeIds, hub]);
   const compareRequests = useMemo<LiveBookRequest[]>(
     () =>
       COMPARED_HUBS.filter((h) => h.id !== hub.id).flatMap((other) =>
@@ -148,8 +165,9 @@ export function useAppraisalLive({
   useEffect(() => {
     compareOpenRef.current = compareOpen;
     percentRef.current = pricePercent;
+    taxRef.current = taxRate;
     baseRef.current = base;
-  }, [compareOpen, pricePercent, base]);
+  }, [compareOpen, pricePercent, taxRate, base]);
 
   useEffect(() => {
     const pending = forcePrimary.current;
@@ -164,14 +182,15 @@ export function useAppraisalLive({
 
     const promise = (async (): Promise<AppraisalOutcome | null> => {
       const settled = new Map<string, LiveBook | 'failed'>();
-      for (const request of requests) {
+      const every = [...requests, ...mineralRequests];
+      for (const request of every) {
         const cached = force ? undefined : peekLiveBook(request);
         if (cached) settled.set(bookKey(hub, request.typeId), cached);
       }
-      const wanted = requests.filter((r) => !settled.has(bookKey(hub, r.typeId)));
+      const wanted = every.filter((r) => !settled.has(bookKey(hub, r.typeId)));
       setBooks((previous) => {
         const next = new Map(previous);
-        for (const request of requests) {
+        for (const request of every) {
           const key = bookKey(hub, request.typeId);
           const book = settled.get(key);
           if (book) next.set(key, book);
@@ -208,7 +227,8 @@ export function useAppraisalLive({
       if (cancelled) return null;
       setChecking(false);
       const hubJumpsNow = jumps ? new Map([[hub.systemId, jumps]]) : NO_JUMPS;
-      return mergeOutcome(base, percentRef.current, lookupFrom(settled, hub, ownIds, hubJumpsNow));
+      const lookup = lookupFrom(settled, hub, ownIds, hubJumpsNow);
+      return mergeOutcome(base, percentRef.current, taxRef.current, lookup);
     })();
     run.current = promise;
     void promise.finally(() => {
@@ -220,7 +240,7 @@ export function useAppraisalLive({
       if (run.current === promise) run.current = null;
       setChecking(false);
     };
-  }, [base, requests, hub]);
+  }, [base, requests, mineralRequests, hub]);
 
   useEffect(() => {
     const pending = forceCompare.current;
@@ -270,8 +290,8 @@ export function useAppraisalLive({
 
   const result = useMemo(() => {
     if (base === null || base.appraisal.items.length === 0 || own === null) return base;
-    return mergeOutcome(base, pricePercent, lookupFrom(books, hub, own, hubJumps));
-  }, [base, books, hub, own, pricePercent, hubJumps]);
+    return mergeOutcome(base, pricePercent, taxRate, lookupFrom(books, hub, own, hubJumps));
+  }, [base, books, hub, own, pricePercent, taxRate, hubJumps]);
 
   useEffect(() => {
     latest.current = result;

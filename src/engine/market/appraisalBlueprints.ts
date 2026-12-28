@@ -13,8 +13,10 @@ export interface BlueprintBuild {
     quantity: number;
     buy: number | null;
     sell: number | null;
+    recentSale: number | null;
   };
   materials: readonly { typeId: number; name: string; quantity: number; sell: number | null }[];
+  jobFee: number | null;
 }
 
 export type BlueprintLookup = (typeId: number) => BlueprintBuild | null;
@@ -23,6 +25,7 @@ export interface BlueprintLine {
   item: AppraisalItem;
   net: number;
   gain: number | null;
+  sells?: { typeId: number; quantity: number };
 }
 
 export interface MaterialToBuy {
@@ -38,17 +41,23 @@ export interface BlueprintPlan {
   keep: AppraisalItem[];
   rest: AppraisalItem[];
   toBuy: MaterialToBuy[];
+  materialsCost: number;
 }
 
 function buildNetOf(
-  { product, materials }: BlueprintBuild,
+  { product, materials, jobFee }: BlueprintBuild,
   runs: number,
   fees: AppraisalNetFees,
   pricePercent: number
 ): number | null {
-  const revenue = listNetOf({ ...product, quantity: product.quantity * runs }, fees, pricePercent);
-  if (revenue === null) return null;
-  let cost = 0;
+  const sell =
+    product.sell === null || product.recentSale === null
+      ? product.sell
+      : Math.min(product.sell, product.recentSale);
+  const quantity = product.quantity * runs;
+  const revenue = listNetOf({ ...product, sell, quantity }, fees, pricePercent);
+  if (revenue === null || jobFee === null) return null;
+  let cost = jobFee * runs;
   for (const material of materials) {
     if (material.sell === null) return null;
     cost += material.sell * material.quantity * runs;
@@ -99,7 +108,14 @@ export function planBlueprints(
   pricePercent: number,
   clearOut: boolean
 ): BlueprintPlan {
-  const plan: BlueprintPlan = { build: [], contract: [], keep: [], rest: [], toBuy: [] };
+  const plan: BlueprintPlan = {
+    build: [],
+    contract: [],
+    keep: [],
+    rest: [],
+    toBuy: [],
+    materialsCost: 0,
+  };
   const needed = new Map<number, { name: string; quantity: number; each: number }>();
   const others: AppraisalItem[] = [];
 
@@ -119,10 +135,16 @@ export function planBlueprints(
       }
       continue;
     }
-    plan.build.push({ item, net: built, gain: contract === null ? null : built - contract });
+    const sells = {
+      typeId: build.product.typeId,
+      quantity: build.product.quantity * item.quantity,
+    };
+    const gain = contract === null ? null : built - contract;
+    plan.build.push({ item, net: built, gain, sells });
     for (const { typeId, name, quantity, sell } of build.materials) {
       const total = (needed.get(typeId)?.quantity ?? 0) + quantity * item.quantity;
       needed.set(typeId, { name, quantity: total, each: sell ?? 0 });
+      plan.materialsCost += (sell ?? 0) * quantity * item.quantity;
     }
   }
 
