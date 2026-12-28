@@ -31,6 +31,7 @@ import type { LoyaltyStoreOffer } from '@/esi/endpoints';
 import {
   collectNameableTypeIds,
   computeLoyaltyOfferRows,
+  rankRates,
   offerPriceTypeIds,
   type LoyaltyOfferRow,
 } from './offerRows';
@@ -43,6 +44,7 @@ export interface LoyaltyStoreResult {
   reloadOffers: () => void;
   rows: LoyaltyOfferRow[];
   instantRate: ReadonlyMap<number, number | null>;
+  listRows: LoyaltyOfferRow[];
   skills: SkillLevels;
   standing: ResolvedStandings | undefined;
   catalog: BlueprintCatalog | null;
@@ -246,14 +248,12 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
     ]
   );
   const rows = useMemo(() => rowsOn(priceBasis), [rowsOn, priceBasis]);
+  const listRows = useMemo(
+    () => (priceBasis === 'sell' ? rows : rowsOn('sell')),
+    [rows, rowsOn, priceBasis]
+  );
   const instantRate = useMemo(
-    () =>
-      new Map(
-        (priceBasis === 'buy' ? rows : rowsOn('buy')).map((row) => [
-          row.offer.offer_id,
-          row.offer.lp_cost > 0 ? row.profit.iskPerLp : (row.currency?.worth ?? null),
-        ])
-      ),
+    () => rankRates(priceBasis === 'buy' ? rows : rowsOn('buy')),
     [rows, rowsOn, priceBasis]
   );
 
@@ -273,6 +273,7 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
     },
     rows,
     instantRate,
+    listRows,
     catalog,
     playerLp,
     lpTyped: typedLp !== undefined,

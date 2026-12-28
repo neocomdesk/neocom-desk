@@ -62,6 +62,7 @@ function useDesktopViewport(): void {
 beforeEach(() => {
   useLoyaltyStoreOffers.mockReturnValue({
     instantRate: new Map(),
+    listRows: [],
     corpName: 'Federal Navy Academy',
     offersFetchedAt: null,
     offersFromCache: false,
@@ -233,6 +234,7 @@ describe('LoyaltyStore with an unreachable price source (offline)', () => {
   function mockOffers(pricesUnreachable: boolean) {
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -331,6 +333,7 @@ describe('LoyaltyStore filters', () => {
     useDesktopViewport();
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -359,6 +362,7 @@ describe('LoyaltyStore filters', () => {
     const reloadOffers = vi.fn();
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: null,
       offersFetchedAt: null,
       offersFromCache: false,
@@ -397,6 +401,7 @@ describe('LoyaltyStore Affordable default (issue #6004)', () => {
   function mockLp(playerLp: number | null) {
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -479,6 +484,7 @@ describe('LoyaltyStore selected offer (issue #1490)', () => {
     useDesktopViewport();
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -502,6 +508,7 @@ describe('LoyaltyStore selected offer (issue #1490)', () => {
     useDesktopViewport();
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -534,6 +541,7 @@ describe('LoyaltyStore linked offer', () => {
     useDesktopViewport();
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -559,6 +567,7 @@ describe('LoyaltyStore linked offer', () => {
   function mockRows(rows: LoyaltyOfferRow[]) {
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -619,6 +628,7 @@ describe('LoyaltyStore item context menu (issue #716)', () => {
   beforeEach(() => {
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -679,6 +689,7 @@ describe('LoyaltyStore blueprint badge (issue #882)', () => {
   it('renders the BP badge at the shared 0.6875rem chip rung', () => {
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -751,6 +762,7 @@ describe('LoyaltyStore required items breakdown (issue #1068)', () => {
   function mockRows(rows: LoyaltyOfferRow[]) {
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -916,6 +928,7 @@ describe('LoyaltyStore offer detail market links (issue #2205)', () => {
   function mockRows(rows: LoyaltyOfferRow[]) {
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,
@@ -1180,6 +1193,7 @@ describe('LoyaltyStore switching stores through the search', () => {
     useDesktopViewport();
     useLoyaltyStoreOffers.mockReturnValue({
       instantRate: new Map(),
+      listRows: [],
       corpName: 'Federal Navy Academy',
       offersFetchedAt: null,
       offersFromCache: false,

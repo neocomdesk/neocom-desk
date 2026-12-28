@@ -108,6 +108,7 @@ describe('useSpendPlan', () => {
     corporationId: 1000125,
     rows: [offerRow(1, 900)],
     instantRate: new Map([[1, 900]]),
+    listRows: [],
     catalog: null,
     hub: DEFAULT_TRADE_HUB,
     skills: {},
@@ -224,8 +225,9 @@ describe('useSpendPlan in a store paid in its own currency', () => {
     );
     const args = {
       corporationId: 1000513,
-      rows: [paid],
+      rows: [{ ...paid, sellsPerDay: 0.15 }],
       instantRate: new Map([[1, 5_000]]),
+      listRows: [{ ...paid, sellsPerDay: 0.15 }],
       catalog: null,
       hub: DEFAULT_TRADE_HUB,
       skills: {},
@@ -266,8 +268,31 @@ describe('useSpendPlan in a store paid in its own currency', () => {
       expect.objectContaining({ offerId: 1, redemptions: 2, lpSpent: 200 }),
     ]);
     expect(currency!.result.lpLeft).toBe(50);
-    expect(currency!.sale.units).toBe(250);
-    expect(currency!.leftValue).toBeGreaterThan(0);
-    expect(currency!.leftValue).toBeLessThanOrEqual(50 * 1_000);
+    expect(currency!.left.units).toBe(50);
+    expect(currency!.left.value).toBeGreaterThan(0);
+    expect(currency!.left.value).toBeLessThanOrEqual(50 * 1_000);
+
+    loadLiveBooks.mockImplementation(
+      (requests: { typeId: number }[], onSettled: (r: unknown, b: unknown) => void) => {
+        for (const request of requests)
+          onSettled(request, {
+            fetchedAt: 0,
+            orders: [
+              {
+                ...order(request.typeId, request.typeId === CURRENCY ? 1_000 : 900_000, 10),
+                is_buy_order: false,
+              },
+              order(request.typeId, 1_000, 10_000),
+            ],
+          });
+        return Promise.resolve();
+      }
+    );
+    act(() => result.current.run());
+    await waitFor(() => expect(result.current.plan.status).toBe('ready'));
+
+    const [listed] = (result.current.plan.data as CurrencyPlanView).currencies;
+    expect(listed!.result.totals.revenue).toBe(900_000);
+    expect(listed!.result.lpLeft).toBe(150);
   });
 });
