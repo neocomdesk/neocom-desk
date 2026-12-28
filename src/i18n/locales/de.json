@@ -8927,7 +8927,6 @@
       "corpDivisions": "Die Wallet-Kontostände der Corporation konnten nicht geladen werden",
       "interactions": "Ihre Interaktionen konnten nicht geladen werden",
       "survey": "Diese Vermessung konnte nicht geladen werden",
-      "surveyShare": "Diese Vermessung konnte nicht geladen werden",
       "publicContract": "Die Gegenstände dieses Kontrakts konnten nicht geladen werden",
       "communityInvite": "Diese Einladung konnte nicht geladen werden",
       "vettingApplication": "Diese Bewerbung konnte nicht geladen werden",
@@ -9330,7 +9329,6 @@
       "payeeNameNotFound": "Keine Corporation, keine Allianz und kein Pilot hat genau diesen Namen. Er wird wie eingetippt verwendet.",
       "inAppNote": "Suchen Sie nach Systemen, Stationen und Ihren Strukturen. Alle mit dem Link sehen diese.",
       "copyLink": "Kopieren",
-      "newFromShare": "Neue Vermessung starten",
       "starterNote": "Sie haben diese Vermessung gestartet, daher können Sie diese festlegen. Alle mit dem Link sehen sie.",
       "copied": "Kopiert",
       "copyFailed": "Kopieren nicht möglich",
@@ -9363,7 +9361,6 @@
         "findLoggedIn": "Wenn Sie angemeldet sind, verwendet der Link oben in diesem Abschnitt die Zusatzinformationen auf diesem Tab sowie den gewählten Ort und den eingetippten Empfänger."
       }
     },
-    "differentOnShare": "Dieser Scan gehört zu einem anderen Feld als diese Vermessung und wurde daher nicht hinzugefügt. Machen Sie in Neocom Desk weiter, um damit eine neue Vermessung zu starten.",
     "historyLabel": "Ihre Vermessungen",
     "historyPlaceholder": "Vermessung wechseln",
     "historyEntry": "{{ore}} · {{percent}}% abgebaut · {{time}}",
@@ -9612,9 +9609,6 @@
     "valueLow": "günstiger",
     "valueHigh": "teurer",
     "legendRate": "Abbaurate",
-    "sharePanelTitle": "Feldfortschritt",
-    "shareTitle": "Bergbau-Vermessung",
-    "shareHint": "Fügen Sie eine Kopie des Vermessungsscanners an beliebiger Stelle dieser Seite ein, um einen Scan hinzuzufügen. Das kann jeder mit diesem Link. Die Seite aktualisiert sich alle 60 Sekunden.",
     "gone": "Diese Vermessung ist abgelaufen",
     "goneHint": "Ein Vermessungslink gilt 7 Tage.",
     "message": {
@@ -9630,7 +9624,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "Dauer: {duration}"
-    }
+    },
+    "pasteHint": "Fügen Sie eine Kopie des Vermessungsscanners an beliebiger Stelle dieser Seite ein, um einen Scan hinzuzufügen."
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",

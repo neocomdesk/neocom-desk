@@ -23,11 +23,6 @@ const FittingSharedView = lazy(() =>
     default: m.FittingSharedView,
   }))
 );
-const SurveyShareScreen = lazy(() =>
-  guarded(() => import('@/features/survey/SurveyShareScreen')).then((m) => ({
-    default: m.SurveyShareScreen,
-  }))
-);
 
 type LoadState = { shareId: string; result: LoadShareResult } | null;
 
@@ -72,7 +67,7 @@ function SharedScreen({ share, shareId }: { share: StoredShare; shareId: string 
     case 'dscan':
       return <DscanSharedView share={share} shareId={shareId} />;
     case 'survey':
-      return <SurveyShareScreen shareId={shareId} />;
+      return <Navigate to={`/mining/survey?survey=${shareId}`} replace />;
     case 'fitting':
       return <FittingSharedView share={share} />;
     case 'survey-start':

@@ -27,6 +27,8 @@ export const VISITOR_OPEN_PREFIXES: readonly string[] = [
   '/wallet/loyalty',
 ];
 
+export const SCOPE_FREE_PATHS: readonly string[] = ['/mining/survey'];
+
 const LP_STORE_REQUIREMENT: GatedRoute = {
   endpoints: ['getCharacterLoyaltyPoints'],
 };

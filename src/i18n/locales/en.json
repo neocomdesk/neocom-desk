@@ -8927,7 +8927,6 @@
       "corpDivisions": "Couldn't load the Corporation's wallet balances",
       "interactions": "Couldn't load your interactions",
       "survey": "Couldn't load this survey",
-      "surveyShare": "Couldn't load this survey",
       "publicContract": "Couldn't load this contract's items",
       "communityInvite": "Couldn't load this invite",
       "vettingApplication": "Couldn't load this application",
@@ -9330,7 +9329,6 @@
       "payeeNameNotFound": "No corporation, alliance or pilot has exactly that name. It is used as typed.",
       "inAppNote": "Search systems, stations and your structures. Everyone with the link sees these.",
       "copyLink": "Copy",
-      "newFromShare": "Start a new survey",
       "starterNote": "You started this survey, so you can set these. Everyone with the link sees them.",
       "copied": "Copied",
       "copyFailed": "Couldn't copy",
@@ -9363,7 +9361,6 @@
         "findLoggedIn": "When you're logged in, the link at the top of this section uses the Additional information on this tab, plus the location you picked and the Payee you typed."
       }
     },
-    "differentOnShare": "That scan is a different field than this survey, so it wasn't added. Continue in Neocom Desk to start a new survey with it.",
     "historyLabel": "Your surveys",
     "historyPlaceholder": "Switch survey",
     "historyEntry": "{{ore}} · {{percent}}% mined · {{time}}",
@@ -9612,9 +9609,6 @@
     "valueLow": "cheaper",
     "valueHigh": "pricier",
     "legendRate": "Mining rate",
-    "sharePanelTitle": "Field progress",
-    "shareTitle": "Mining Survey",
-    "shareHint": "Paste a Survey Scanner copy anywhere on this page to add a scan. Anyone with this link can. The page updates every 60 seconds.",
     "gone": "This survey has expired",
     "goneHint": "A survey link works for 7 days.",
     "message": {
@@ -9630,7 +9624,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "Duration: {duration}"
-    }
+    },
+    "pasteHint": "Paste a Survey Scanner copy anywhere on this page to add a scan."
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",

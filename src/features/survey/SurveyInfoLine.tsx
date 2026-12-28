@@ -13,7 +13,7 @@ export function SurveyInfoLine({
   survey,
   onStored,
 }: {
-  characterId: number;
+  characterId: number | null;
   summary: SurveySummary;
   owned: boolean;
   tax: SurveyTaxShare | null;
@@ -23,7 +23,7 @@ export function SurveyInfoLine({
 }) {
   const moon = useHasMoonOre(summary.oreNames);
   const connect = survey && { id: survey.id, expiresAt: survey.expiresAt, summary };
-  if (owned) {
+  if (owned && characterId !== null) {
     return (
       <>
         {survey && (

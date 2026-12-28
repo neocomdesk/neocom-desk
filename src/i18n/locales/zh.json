@@ -8426,7 +8426,6 @@
       "corpDivisions": "无法加载军团钱包余额",
       "interactions": "无法加载你的互动",
       "survey": "无法加载此勘测",
-      "surveyShare": "无法加载此勘测",
       "publicContract": "无法加载此合同的物品",
       "communityInvite": "无法加载此邀请",
       "vettingApplication": "无法加载此申请",
@@ -8814,7 +8813,6 @@
       "payeeNameNotFound": "没有军团、联盟或飞行员的名称与此完全一致。将按输入的内容使用。",
       "inAppNote": "搜索星系、空间站和你的建筑。所有拿到链接的人都能看到这些。",
       "copyLink": "复制",
-      "newFromShare": "开始新勘测",
       "starterNote": "这次勘测由你发起，所以你可以设置这些。所有拿到链接的人都能看到。",
       "copied": "已复制",
       "copyFailed": "无法复制",
@@ -8845,7 +8843,6 @@
         "findLoggedIn": "登录后，本节顶部的链接会使用此标签页上的“附加信息”，以及你选择的位置和输入的收款人。"
       }
     },
-    "differentOnShare": "该扫描与此勘测不是同一个矿场，因此没有添加。请在 Neocom Desk 中继续，用它开始新的勘测。",
     "historyLabel": "你的勘测",
     "historyPlaceholder": "切换勘测",
     "historyEntry": "{{ore}} · 已开采 {{percent}}% · {{time}}",
@@ -9092,9 +9089,6 @@
     "valueLow": "更便宜",
     "valueHigh": "更贵",
     "legendRate": "采矿速率",
-    "sharePanelTitle": "矿场进度",
-    "shareTitle": "采矿勘测",
-    "shareHint": "在此页面任意位置粘贴勘测扫描仪的复制内容即可添加扫描。任何拥有此链接的人都可以。页面每 60 秒更新一次。",
     "gone": "此勘测已过期",
     "goneHint": "勘测链接有效期为 7 天。",
     "message": {
@@ -9110,7 +9104,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "时长：{duration}"
-    }
+    },
+    "pasteHint": "在此页面任意位置粘贴勘测扫描仪的复制内容即可添加扫描。"
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",

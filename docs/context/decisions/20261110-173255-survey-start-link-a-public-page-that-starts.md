@@ -13,8 +13,8 @@ _Recorded 2026-11-10._
 - **Anyone can start a Survey, signed in or not.** The first valid scan creates it.
   `firestore.rules` now lets a `survey` share (only that type) be created with no
   session, with the payload's keys and sizes bounded. Signed-out starts have no
-  owner and land on `/s/<id>`. A logged-in pilot starts it as their Character and
-  lands on `/mining/survey` with it open. **Rules need deploying by hand** before
+  owner; a logged-in pilot starts it as their Character. Both land on
+  `/mining/survey` with it open. **Rules need deploying by hand** before
   an anonymous start works.
 - **A start link is a template, not a shared Survey.** Each opener starts their own
   Survey; the Survey's `/s/<id>` link is what the fleet then shares. Joining a
@@ -41,10 +41,8 @@ _Recorded 2026-11-10._
 - **Same trust as any Survey link:** whoever writes a link chooses the payee shown
   to those who open it, as a Survey's owner already does.
 - **Survey details come first on `/survey`, and stay editable on the result page.**
-  A pasted scan opens the normal result page: the public `/s/<id>` for a visitor
-  with no account, the Survey tab for a logged-in pilot. On the public page the
-  device that started the Survey gets the same details form (location, moon tax,
-  notes) and stores them as they are set; everyone else gets the read-only panel.
+  On the result page the device that started the Survey gets a details form and
+  stores them as they are set.
 - **"This device started it" is a local record, not a cookie.** `startedHere.ts`
   keeps the ids in browser storage for a week, as the app does for every other
   device-local preference. It is a UI guard, not a credential: the rules cannot

@@ -19,11 +19,6 @@ _Recorded 2026-10-09._
 - **An update always joins the Survey in view, for anyone.** A different scan
   from the owner asks: "Create new survey" (primary) or "Add to existing
   survey". From a pilot who is not the owner it starts a new survey at once.
-- **A new survey needs a session, so a different scan on a share page asks for
-  login.** The pasted text waits in local storage (short life, taken once) and
-  the pilot lands on Mining › Survey after login, where the survey is created
-  under their name. They carry on there rather than on a short URL. A pilot who
-  is already signed in takes the same path without the login step.
 - **History is a synced list of ids, not survey copies.** Each entry is
   `{id, addedAt}`, added when the pilot creates or opens a Survey in the app and
   dropped once its link is gone or past 7 days. Labels load from the share link

@@ -9428,7 +9428,6 @@
       "corpDivisions": "No se pudieron cargar los saldos de cartera de la corporación",
       "interactions": "No se pudieron cargar tus interacciones",
       "survey": "No se pudo cargar esta prospección",
-      "surveyShare": "No se pudo cargar esta prospección",
       "publicContract": "No se pudieron cargar los objetos de este contrato",
       "communityInvite": "No se pudo cargar esta invitación",
       "vettingApplication": "No se pudo cargar esta solicitud",
@@ -9846,7 +9845,6 @@
       "payeeNameNotFound": "Ninguna corporación, alianza o piloto tiene exactamente ese nombre. Se usa tal como lo escribiste.",
       "inAppNote": "Busca sistemas, estaciones y tus estructuras. Todos los que tengan el enlace lo verán.",
       "copyLink": "Copiar",
-      "newFromShare": "Iniciar una prospección nueva",
       "starterNote": "Iniciaste esta prospección, así que puedes definir esto. Todos los que tengan el enlace lo verán.",
       "copied": "Copiado",
       "copyFailed": "No se pudo copiar",
@@ -9881,7 +9879,6 @@
         "findLoggedIn": "Con la sesión iniciada, el enlace en la parte superior de esta sección usa la Información adicional de esta pestaña, más la ubicación que elegiste y el beneficiario que escribiste."
       }
     },
-    "differentOnShare": "Ese escaneo es de un campo distinto al de esta prospección, así que no se añadió. Continúa en Neocom Desk para iniciar una prospección nueva con él.",
     "historyLabel": "Tus prospecciones",
     "historyPlaceholder": "Cambiar de prospección",
     "historyEntry": "{{ore}} · {{percent}}% minado · {{time}}",
@@ -10132,9 +10129,6 @@
     "valueLow": "más barato",
     "valueHigh": "más caro",
     "legendRate": "Ritmo de minería",
-    "sharePanelTitle": "Progreso del campo",
-    "shareTitle": "Prospección minera",
-    "shareHint": "Pega una copia del Survey Scanner en cualquier parte de esta página para añadir un escaneo. Cualquiera con este enlace puede hacerlo. La página se actualiza cada 60 segundos.",
     "gone": "Esta prospección ha caducado",
     "goneHint": "El enlace de una prospección funciona durante 7 días.",
     "message": {
@@ -10150,7 +10144,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "Duración: {duration}"
-    }
+    },
+    "pasteHint": "Pega una copia del Survey Scanner en cualquier parte de esta página para añadir un escaneo."
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",
