@@ -19,7 +19,6 @@ const FEES = { accountingLevel: 0, brokerRelationsLevel: 0, standing: ZERO_STAND
 
 function plan(items: AppraisalItem[], options: Partial<AppraisalSellPlanOptions> = {}) {
   return appraisalSellGroups(buildAppraisal(items, 100), {
-    refineBasis: 'buy',
     fees: FEES,
     pricePercent: 100,
     ...options,
@@ -353,7 +352,7 @@ describe('appraisalSellGroups against every route', () => {
     expect(ids(g.sellNow)).toEqual([1]);
   });
 
-  it('takes the broker fee off a refine priced on sell orders', () => {
+  it('takes the broker fee and sales tax off minerals it lists', () => {
     const refinable = bulk({
       typeId: 1,
       buy: 100,
@@ -366,10 +365,209 @@ describe('appraisalSellGroups against every route', () => {
         sellPricedAll: true,
       },
     });
-    expect(plan([refinable], { refineBasis: 'sell' }).figures.get(refinable)?.net).toBeCloseTo(
+    expect(plan([refinable]).figures.get(refinable)?.net).toBeCloseTo(
       120_000 * (1 - 0.075 - 0.03),
       0
     );
+  });
+});
+
+const ISOGEN = 37;
+const MEXALLON = 36;
+
+function oreStack(
+  typeId: number,
+  minerals: readonly number[],
+  values: { buy: number; sell: number },
+  overrides: Partial<AppraisalItem> = {}
+): AppraisalItem {
+  return bulk({
+    typeId,
+    buy: 100,
+    sell: 200,
+    refine: {
+      valueAtFullPrice: values.buy,
+      pricedAll: true,
+      unitsLeftOver: 0,
+      sellValueAtFullPrice: values.sell,
+      sellPricedAll: true,
+      detail: {
+        portionSize: 100,
+        materials: minerals.map((mineral) => ({ typeId: mineral, quantity: 100 })),
+        efficiency: 1,
+        materialPrices: {},
+      },
+    },
+    ...overrides,
+  });
+}
+
+function blueprintNeeding(
+  typeId: number,
+  quantity: number
+): AppraisalSellPlanOptions['blueprints'] {
+  return () => ({
+    product: { typeId: 900, name: 'Product', quantity: 1, buy: 1, sell: 10_000_000 },
+    materials: [{ typeId, name: 'Isogen', quantity, sell: 50 }],
+  });
+}
+
+const BLUEPRINT: AppraisalItem = {
+  typeId: 500,
+  name: 'Some Blueprint',
+  quantity: 1,
+  buy: null,
+  sell: null,
+  contractOnly: true,
+  contractEach: 1_000,
+};
+
+describe('appraisalSellGroups refining and listing the minerals', () => {
+  it('reprocesses a stack whose minerals pay more listed than the stack itself', () => {
+    const stack = oreStack(1, [ISOGEN], { buy: 150_000, sell: 300_000 });
+    const g = plan([stack]);
+    expect(ids(g.refine)).toEqual([1]);
+    expect(g.list).toEqual([]);
+    expect(g.figures.get(stack)?.net).toBeCloseTo(300_000 * (1 - 0.075 - 0.03), 0);
+    expect(g.minerals).toEqual([
+      expect.objectContaining({ typeId: ISOGEN, kept: 0, surplus: 1_000, listed: true }),
+    ]);
+  });
+
+  it('lists the stack when that pays more than listing its minerals', () => {
+    const g = plan([oreStack(1, [ISOGEN], { buy: 100_000, sell: 120_000 })]);
+    expect(ids(g.list)).toEqual([1]);
+    expect(g.refine).toEqual([]);
+    expect(g.minerals).toEqual([]);
+  });
+
+  it('never counts on listed minerals when selling everything now', () => {
+    const stack = oreStack(1, [ISOGEN], { buy: 150_000, sell: 300_000 });
+    const g = plan([stack], { freeSlots: 0, clearOut: true });
+    expect(ids(g.refine)).toEqual([1]);
+    expect(g.figures.get(stack)?.net).toBeCloseTo(150_000 * (1 - 0.075), 0);
+    expect(g.minerals).toEqual([expect.objectContaining({ typeId: ISOGEN, listed: false })]);
+    expect(g.slotsUsed).toBe(0);
+  });
+
+  it('counts one order slot for a mineral, however many stacks yield it', () => {
+    const g = plan(
+      [
+        oreStack(1, [ISOGEN], { buy: 150_000, sell: 300_000 }),
+        oreStack(2, [ISOGEN], { buy: 150_000, sell: 300_000 }),
+      ],
+      { freeSlots: 1 }
+    );
+    expect(ids(g.refine)).toEqual([1, 2]);
+    expect(g.wait).toEqual([]);
+    expect(g.slotsUsed).toBe(1);
+  });
+
+  it('lists the stack itself when its minerals need more order slots than are free', () => {
+    const g = plan([oreStack(1, [ISOGEN, MEXALLON], { buy: 150_000, sell: 300_000 })], {
+      freeSlots: 1,
+    });
+    expect(ids(g.list)).toEqual([1]);
+    expect(g.refine).toEqual([]);
+  });
+
+  it('keeps the minerals a build needs and takes them off what to buy', () => {
+    const g = plan([BLUEPRINT, oreStack(1, [ISOGEN], { buy: 150_000, sell: 300_000 })], {
+      blueprints: blueprintNeeding(ISOGEN, 1_200),
+    });
+    expect(g.minerals).toEqual([
+      expect.objectContaining({ typeId: ISOGEN, kept: 1_000, surplus: 0 }),
+    ]);
+    expect(g.toBuy).toEqual([expect.objectContaining({ typeId: ISOGEN, quantity: 200 })]);
+    expect(g.toBuy[0].cost).toBe(200 * 50);
+  });
+
+  it('takes no order slot for a mineral the build uses up', () => {
+    const g = plan([BLUEPRINT, oreStack(1, [ISOGEN], { buy: 150_000, sell: 300_000 })], {
+      blueprints: blueprintNeeding(ISOGEN, 5_000),
+      freeSlots: 0,
+    });
+    expect(ids(g.refine)).toEqual([1]);
+    expect(g.slotsUsed).toBe(0);
+    expect(g.minerals).toEqual([expect.objectContaining({ kept: 1_000, surplus: 0 })]);
+  });
+
+  it('counts a stack as slow when one of its minerals takes over a week to sell', () => {
+    const stack = oreStack(1, [ISOGEN], { buy: 150_000, sell: 300_000 });
+    const g = plan([stack], { sales: (typeId) => sold(typeId === ISOGEN ? 10 : 5_000) });
+    expect(g.slow.get(stack)).toBe('volume');
+  });
+
+  it('gives a mineral the build uses up no slot, even when a stack listed as is could have made more', () => {
+    const listed = oreStack(1, [ISOGEN], { buy: 100_000, sell: 120_000 });
+    const refined = oreStack(2, [ISOGEN], { buy: 150_000, sell: 300_000 });
+    const g = plan([listed, refined, BLUEPRINT], {
+      freeSlots: 1,
+      blueprints: blueprintNeeding(ISOGEN, 1_000),
+    });
+    expect(ids(g.list)).toEqual([1]);
+    expect(ids(g.refine)).toEqual([2]);
+    expect(g.wait).toEqual([]);
+    expect(g.slotsUsed).toBe(1);
+  });
+
+  const priced = (values: { buy: number; sell: number }) => {
+    const stack = oreStack(1, [ISOGEN], values);
+    return {
+      ...stack,
+      refine: {
+        ...stack.refine!,
+        detail: {
+          ...stack.refine!.detail!,
+          materialPrices: { [ISOGEN]: 200 },
+          materialSellPrices: { [ISOGEN]: 300 },
+        },
+      },
+    };
+  };
+  const nameOf = () => 'Isogen';
+
+  it('adds a row to the sell order list for each mineral it lists', () => {
+    const g = plan([priced({ buy: 150_000, sell: 300_000 })], { nameOf, pricePercent: 90 });
+    expect(g.list).toEqual([
+      { typeId: ISOGEN, name: 'Isogen', quantity: 1_000, buy: 200, sell: 300 },
+    ]);
+    expect(g.figures.get(g.list[0]!)?.net).toBeCloseTo(1_000 * 299.9 * 0.9 * (1 - 0.105), -3);
+    expect(g.slotsUsed).toBe(1);
+  });
+
+  it('merges a listed mineral into the pasted stack of the same type', () => {
+    const pasted = item({ typeId: ISOGEN, name: 'Isogen', quantity: 500, buy: 200, sell: 300 });
+    const alone = plan([pasted]).figures.get(pasted)!;
+    const g = plan([pasted, priced({ buy: 150_000, sell: 300_000 })], { nameOf });
+    expect(g.list.map((i) => [i.typeId, i.quantity])).toEqual([[ISOGEN, 1_500]]);
+    expect(g.figures.get(g.list[0]!)?.net).toBeCloseTo(alone.net * 3, -3);
+    expect(g.slotsUsed).toBe(1);
+  });
+
+  it('adds sell-now minerals to the sell now list', () => {
+    const g = plan([priced({ buy: 150_000, sell: 300_000 })], {
+      nameOf,
+      freeSlots: 0,
+      clearOut: true,
+    });
+    expect(g.sellNow.map((i) => [i.typeId, i.quantity])).toEqual([[ISOGEN, 1_000]]);
+    expect(g.figures.get(g.sellNow[0]!)?.reason).toBe('noSlot');
+  });
+
+  it('never says to reprocess a stack too small to give anything back', () => {
+    const stub = oreStack(1, [ISOGEN], { buy: 0, sell: 0 }, { quantity: 2, buy: null, sell: 5 });
+    const g = plan([stub]);
+    expect(g.refine).toEqual([]);
+    expect(g.unsold).toEqual([stub]);
+  });
+
+  it('does not list what the broker fee would turn into a loss', () => {
+    const g = plan([item({ typeId: 1, quantity: 2, buy: null, sell: 5 })]);
+    expect(g.list).toEqual([]);
+    expect(g.wait).toEqual([]);
+    expect(g.slotsUsed).toBe(0);
+    expect(g.unsold.map((i) => i.typeId)).toEqual([1]);
   });
 });
 

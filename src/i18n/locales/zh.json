@@ -14694,7 +14694,7 @@
           "build": "制造后出售产品。按 ME 0、每份拷贝一流程计算；未计入作业费。复制清单为需要购买的材料。",
           "keep": "为制造预留。",
           "contract": "用物品交换合同出售，参考最低一口价。",
-          "refine": "在游戏中精炼，然后将矿物粘贴到估价中。",
+          "refine": "在游戏中精炼这些物品。",
           "list": "粘贴到批量卖单中。价格比最低卖家低一档。",
           "sellNow": "粘贴到批量购买中，以卖给买单。",
           "turnIn": "把这些交给军事战役物品商人，每份清单分别交。",
@@ -14720,14 +14720,16 @@
           "belowMin": "挂卖单仅增加 {{amount}} ISK，低于你设定的最低收益。",
           "noSlot": "挂卖单可增加 {{amount}} ISK，但没有空闲订单位。",
           "noSellOrders": "这里没有人出售此物品，因此没有可压价的价格。",
-          "noRoomAboveBuy": "比最低卖家低一档的价格等于或低于最佳买单。"
+          "noRoomAboveBuy": "比最低卖家低一档的价格等于或低于最佳买单。",
+          "reprocessFirst": "精炼并挂单出售矿物可多赚 {{amount}} ISK，但没有空闲订单位。"
         },
         "legend": {
           "listLess": "挂单收益更低",
           "belowMin": "低于你的最低值",
           "noSlot": "没有空闲订单位",
           "noSellOrders": "没有卖单",
-          "noRoomAboveBuy": "没有高于买单的空间"
+          "noRoomAboveBuy": "没有高于买单的空间",
+          "reprocessFirst": "先精炼"
         },
         "amount": "{{amount}} ISK",
         "copyList": "复制清单",
@@ -14736,7 +14738,7 @@
         "sellEverything": "立即全部出售",
         "sellEverythingHelp": "将“等待”移入“立即出售”，或在精炼收益更高的地方移入“精炼”，例如跳跃克隆之前。",
         "settingsLabel": "出售计划设置",
-        "settingsSummary": "{{gain}} · {{slots}}",
+        "settingsSummary": "{{hub}} · 产率 {{yield}} · 税率 {{tax}} · {{gain}} · {{slots}}",
         "anyGain": "任何收益",
         "minIsk": "最低 {{amount}} ISK",
         "minPct": "最低 {{amount}}%",
@@ -14756,7 +14758,17 @@
         "columnBuildGain": "制造对比合同",
         "columnBuildGainHelp": "扣除材料和费用后，制造并挂单出售产品比用合同出售拷贝多赚的金额。",
         "toBuy": "需购买",
-        "columnCost": "成本"
+        "columnCost": "成本",
+        "columnAsIs": "相比原样出售",
+        "columnAsIsHelp": "扣除税费后，精炼比原样出售的最佳方式多赚的金额。",
+        "minerals": "产出",
+        "columnMineral": "矿物",
+        "unsold": "未列入计划",
+        "unsoldHelp": "这里没有买家或价格，或者挂卖单的费用高于所得。",
+        "columnToList": "待挂单",
+        "columnToSellNow": "待立即出售",
+        "asIsAffix": "（相比原样出售）",
+        "fromReprocessing": "包含精炼产出：{{list}}"
       },
       "settingsShipTitle": "运输舰船",
       "settingsShipNone": "未设置舰船。选择一艘以查看清单如何装入其货舱。",

@@ -253,7 +253,7 @@ export function AppraisalPanel({
     result,
     owned,
     settleLive: controller.settleLive,
-    refineBasis,
+    mineralNames,
     standing,
     pricePercent,
     turnIn: turnIns.lookup,
@@ -733,6 +733,10 @@ export function AppraisalPanel({
           clearOut={clearOut}
           onClearOutChange={setClearOut}
           sales={salesOf}
+          hub={hub}
+          onHubPicked={onHubPicked}
+          mineralNames={mineralNames}
+          repricing={controller.loading}
         />
       )}
       {turnInOpen && turnIns.pile.length > 0 && (

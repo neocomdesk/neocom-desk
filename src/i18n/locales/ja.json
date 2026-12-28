@@ -14694,7 +14694,7 @@
           "build": "製造して製品を販売します。ME0、コピー1枚につき1ランと想定し、ジョブ費用は含みません。コピーされるリストは購入する資材です。",
           "keep": "製造用に取り置きます。",
           "contract": "アイテム交換コントラクトで、即時購入の最安値を目安に売ります。",
-          "refine": "ゲーム内でリプロセスしてから、ミネラルを鑑定に貼り付けてください。",
+          "refine": "ゲーム内でリプロセスしてください。",
           "list": "一括売り注文に貼り付けてください。価格は最安の売り手より1刻み下です。",
           "sellNow": "マルチバイに貼り付けて、買い注文に売却してください。",
           "turnIn": "ミリタリーキャンペーンのアイテムトレーダーに渡してください。一覧ごとに1回です。",
@@ -14720,14 +14720,16 @@
           "belowMin": "売り注文で増えるのは{{amount}} ISKのみで、最小利益額を下回ります。",
           "noSlot": "売り注文で{{amount}} ISK増えますが、空き注文枠がありません。",
           "noSellOrders": "ここでは誰も売っていないため、値下げする基準の価格がありません。",
-          "noRoomAboveBuy": "最安の売り手より1刻み下の価格が、最良の買い注文以下です。"
+          "noRoomAboveBuy": "最安の売り手より1刻み下の価格が、最良の買い注文以下です。",
+          "reprocessFirst": "リプロセスしてミネラルを出品すると{{amount}} ISK増えますが、空き注文枠がありません。"
         },
         "legend": {
           "listLess": "出品すると少なくなる",
           "belowMin": "下限を下回る",
           "noSlot": "空き枠なし",
           "noSellOrders": "売り注文なし",
-          "noRoomAboveBuy": "買い注文より上に余地なし"
+          "noRoomAboveBuy": "買い注文より上に余地なし",
+          "reprocessFirst": "先にリプロセス"
         },
         "amount": "{{amount}} ISK",
         "copyList": "一覧をコピー",
@@ -14736,7 +14738,7 @@
         "sellEverything": "すべて今すぐ売却",
         "sellEverythingHelp": "「保留」を「即時売却」に移します。リプロセスのほうが高いものは「リプロセス」に移します。ジャンプクローンに移る前などに使えます。",
         "settingsLabel": "売却プランの設定",
-        "settingsSummary": "{{gain}} · {{slots}}",
+        "settingsSummary": "{{hub}} · 収率{{yield}} · 税{{tax}} · {{gain}} · {{slots}}",
         "anyGain": "利益の大小を問わない",
         "minIsk": "最小{{amount}} ISK",
         "minPct": "最小{{amount}}%",
@@ -14756,7 +14758,17 @@
         "columnBuildGain": "製造とコントラクトの差",
         "columnBuildGainHelp": "資材と手数料を引いたうえで、製品を製造して出品する方がコピーをコントラクトで売るより多く得られる額です。",
         "toBuy": "購入する資材",
-        "columnCost": "費用"
+        "columnCost": "費用",
+        "columnAsIs": "そのまま売る場合との差",
+        "columnAsIsHelp": "税と手数料を差し引いた後、アイテムをそのまま売る最良の方法よりリプロセスで上乗せされる額です。",
+        "minerals": "出てくるもの",
+        "columnMineral": "ミネラル",
+        "unsold": "プラン対象外",
+        "unsoldHelp": "ここには買い手も価格もないか、売り注文の費用が受取額を上回ります。",
+        "columnToList": "出品数",
+        "columnToSellNow": "即時売却数",
+        "asIsAffix": "（そのまま売るより）",
+        "fromReprocessing": "リプロセス分を含む: {{list}}"
       },
       "settingsShipTitle": "輸送船",
       "settingsShipNone": "艦船が未設定です。選ぶと、一覧がカーゴに収まるかを確認できます。",

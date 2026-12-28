@@ -16254,7 +16254,7 @@
           "build": "Construisez puis vendez le produit. ME 0 et un cycle par copie supposés ; frais de tâche non comptés. La liste copiée est ce qu'il faut acheter.",
           "keep": "Gardez-les pour la construction.",
           "contract": "Vendez par contrat d'échange, au plus bas prix d'achat immédiat.",
-          "refine": "Retraitez en jeu, puis collez les minéraux dans Évaluation.",
+          "refine": "Retraitez ceci en jeu.",
           "list": "Collez dans un ordre de vente groupé. Les prix sont un cran sous le vendeur le moins cher.",
           "sellNow": "Collez dans Multibuy pour vendre aux ordres d'achat.",
           "turnIn": "Remettez-les à un Marchand d'objets de campagne militaire, une liste chacun.",
@@ -16286,14 +16286,16 @@
           "belowMin": "Un ordre de vente n'ajoute que {{amount}} ISK, sous votre gain minimum.",
           "noSlot": "Un ordre de vente ajoute {{amount}} ISK, mais aucun emplacement d'ordre n'est libre.",
           "noSellOrders": "Personne ne vend cela ici : il n'y a donc pas de prix à sous-coter.",
-          "noRoomAboveBuy": "Un cran sous le vendeur le moins cher est au niveau ou sous le meilleur ordre d'achat."
+          "noRoomAboveBuy": "Un cran sous le vendeur le moins cher est au niveau ou sous le meilleur ordre d'achat.",
+          "reprocessFirst": "Retraiter et publier les minéraux ajoute {{amount}} ISK, mais aucun emplacement d'ordre n'est libre."
         },
         "legend": {
           "listLess": "Moins en publiant",
           "belowMin": "Sous votre minimum",
           "noSlot": "Aucun emplacement libre",
           "noSellOrders": "Aucun ordre de vente",
-          "noRoomAboveBuy": "Pas de marge au-dessus de l'achat"
+          "noRoomAboveBuy": "Pas de marge au-dessus de l'achat",
+          "reprocessFirst": "Retraiter d'abord"
         },
         "amount": "{{amount}} ISK",
         "copyList": "Copier la liste",
@@ -16302,7 +16304,7 @@
         "sellEverything": "Tout vendre maintenant",
         "sellEverythingHelp": "Déplace Attendre vers Vente immédiate, ou vers Retraiter quand le retraitement rapporte plus, par exemple avant un clone de saut.",
         "settingsLabel": "Paramètres du plan de vente",
-        "settingsSummary": "{{gain}} · {{slots}}",
+        "settingsSummary": "{{hub}} · rendement {{yield}} · taxe {{tax}} · {{gain}} · {{slots}}",
         "anyGain": "Tout gain",
         "minIsk": "{{amount}} ISK min.",
         "minPct": "{{amount}} % min.",
@@ -16324,7 +16326,17 @@
         "columnBuildGain": "Construire vs contrat",
         "columnBuildGainHelp": "Ce que construire et mettre en vente le produit rapporte de plus que le contrat de la copie, matériaux et frais déduits.",
         "toBuy": "À acheter",
-        "columnCost": "Coût"
+        "columnCost": "Coût",
+        "columnAsIs": "Par rapport à la vente en l'état",
+        "columnAsIsHelp": "Ce que le retraitement ajoute à la meilleure façon de vendre l'objet en l'état, après taxes et frais.",
+        "minerals": "Ce qui en sort",
+        "columnMineral": "Minéral",
+        "unsold": "Hors du plan",
+        "unsoldHelp": "Ni acheteur ni prix ici, ou un ordre de vente coûterait plus qu'il ne rapporte.",
+        "columnToList": "À publier",
+        "columnToSellNow": "À vendre tout de suite",
+        "asIsAffix": "de plus qu'en l'état",
+        "fromReprocessing": "Comprend, issu du retraitement : {{list}}"
       },
       "settingsShipTitle": "Vaisseau de transport",
       "settingsShipNone": "Aucun vaisseau défini. Choisissez-en un pour voir comment la liste tient dans sa soute.",

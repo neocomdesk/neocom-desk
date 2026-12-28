@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { AppraisalNetFees, RefineBasis } from '@/engine/market/appraisal';
+import type { AppraisalNetFees } from '@/engine/market/appraisal';
 import { subtractOwned } from '@/engine/market/appraisalOwned';
 import type { ResolvedStandings } from '@/engine/market/standings';
 import {
@@ -46,7 +46,7 @@ function copyListOf<T>(items: readonly T[], toText: (items: readonly T[]) => str
 type Result = AppraisalController['result'];
 
 interface PlanInputs extends SellPlanSettings {
-  refineBasis: RefineBasis;
+  mineralNames: ReadonlyMap<number, string>;
   standing: ResolvedStandings;
   pricePercent: number;
   turnIn: AppraisalTurnInLookup<TurnInOfferDetail> | null;
@@ -63,12 +63,16 @@ function feesOf(result: NonNullable<Result>, standing: ResolvedStandings): Appra
 function listsFor(
   result: Result,
   owned: ReadonlyMap<number, number> | null,
-  { standing, ...plan }: PlanInputs
+  { standing, mineralNames, ...plan }: PlanInputs
 ): CopyListTexts {
   const sellGroups =
     result === null
       ? null
-      : appraisalSellGroups(result.appraisal, { ...plan, fees: feesOf(result, standing) });
+      : appraisalSellGroups(result.appraisal, {
+          ...plan,
+          nameOf: (typeId) => mineralNames.get(typeId),
+          fees: feesOf(result, standing),
+        });
   const items = result?.appraisal.items ?? [];
   const multibuyItems = owned ? subtractOwned(items, owned) : items;
   const traders = traderListsFor(sellGroups?.turnIn ?? [], plan.turnIn);
@@ -116,6 +120,7 @@ function traderListsFor(
 }
 
 const NO_SETTINGS: SellPlanSettings = {};
+const NO_NAMES: ReadonlyMap<number, string> = new Map();
 
 function textOf(lists: CopyListTexts, list: CopyList, trader?: string) {
   if (list !== 'turnIn' || trader === undefined) return lists[list];
@@ -126,7 +131,7 @@ export function useAppraisalCopyLists({
   result,
   owned,
   settleLive,
-  refineBasis,
+  mineralNames = NO_NAMES,
   standing,
   pricePercent,
   turnIn = null,
@@ -134,7 +139,7 @@ export function useAppraisalCopyLists({
 }: {
   result: Result;
   owned: ReadonlyMap<number, number> | null;
-  refineBasis: RefineBasis;
+  mineralNames?: ReadonlyMap<number, string>;
   standing: ResolvedStandings;
   pricePercent: number;
   settleLive: AppraisalController['settleLive'];
@@ -151,8 +156,8 @@ export function useAppraisalCopyLists({
   }, [copied]);
 
   const plan = useMemo(
-    () => ({ ...settings, refineBasis, standing, pricePercent, turnIn }),
-    [settings, refineBasis, standing, pricePercent, turnIn]
+    () => ({ ...settings, mineralNames, standing, pricePercent, turnIn }),
+    [settings, mineralNames, standing, pricePercent, turnIn]
   );
   const copyLists = useMemo(() => listsFor(result, owned, plan), [result, owned, plan]);
 

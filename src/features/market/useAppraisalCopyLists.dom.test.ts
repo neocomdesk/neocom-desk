@@ -31,7 +31,6 @@ describe('useAppraisalCopyLists with live prices', () => {
       useAppraisalCopyLists({
         result: cached,
         owned: null,
-        refineBasis: 'buy',
         standing: ZERO_STANDINGS,
         pricePercent: 100,
         settleLive: async () => live,
@@ -51,7 +50,6 @@ describe('useAppraisalCopyLists with live prices', () => {
       useAppraisalCopyLists({
         result: own,
         owned: null,
-        refineBasis: 'buy',
         standing: ZERO_STANDINGS,
         pricePercent: 100,
         settleLive: async () => own,
@@ -71,7 +69,6 @@ describe('useAppraisalCopyLists with live prices', () => {
       useAppraisalCopyLists({
         result: cached,
         owned: null,
-        refineBasis: 'buy',
         standing: ZERO_STANDINGS,
         pricePercent: 100,
         settleLive,
@@ -93,5 +90,64 @@ describe('useAppraisalCopyLists with live prices', () => {
     expect(result.current.pending).toBeNull();
     expect(write).toHaveBeenCalledTimes(1);
     expect(result.current.copied?.list).toBe('list');
+  });
+});
+
+const REFINABLE: AppraisalItem['refine'] = {
+  valueAtFullPrice: 200_000,
+  pricedAll: true,
+  unitsLeftOver: 0,
+  sellValueAtFullPrice: 300_000,
+  sellPricedAll: true,
+  detail: {
+    portionSize: 100,
+    materials: [{ typeId: 37, quantity: 100 }],
+    efficiency: 1,
+    materialPrices: { 37: 200 },
+    materialSellPrices: { 37: 300 },
+  },
+};
+
+const NAMES = new Map([[37, 'Isogen']]);
+
+async function copied(items: AppraisalItem[], list: 'list' | 'sellNow'): Promise<string> {
+  const write = vi.fn<(text: string) => Promise<void>>(async () => {});
+  configureClipboard(write);
+  const appraised = { ...outcome({}), appraisal: buildAppraisal(items, 100) };
+  const { result } = renderHook(() =>
+    useAppraisalCopyLists({
+      result: appraised,
+      owned: null,
+      mineralNames: NAMES,
+      standing: ZERO_STANDINGS,
+      pricePercent: 100,
+      settleLive: async () => appraised,
+    })
+  );
+  await act(async () => result.current.handleCopy(list));
+  return write.mock.calls[0]?.[0] ?? '';
+}
+
+const ORE: AppraisalItem = {
+  typeId: 1,
+  name: 'Compressed Omber',
+  quantity: 1_000,
+  buy: 100,
+  sell: 150,
+  refine: REFINABLE,
+};
+
+describe('useAppraisalCopyLists and reprocessed minerals', () => {
+  it('prices the minerals it lists in the sell order list', async () => {
+    expect(await copied([ORE], 'list')).toContain('Isogen\t299');
+  });
+
+  it('adds sell-now minerals to the same type already sold now', async () => {
+    const pasted = { typeId: 37, name: 'Isogen', quantity: 500, buy: 200, sell: null };
+    const unlistable = {
+      ...ORE,
+      refine: { ...REFINABLE, sellValueAtFullPrice: undefined, sellPricedAll: undefined },
+    };
+    expect(await copied([pasted, unlistable], 'sellNow')).toMatch(/^Isogen\D+1500$/);
   });
 });

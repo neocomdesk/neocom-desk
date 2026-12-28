@@ -8,6 +8,7 @@ import {
   type AppraisalSellPlanOptions,
 } from '@/engine/market/appraisalSellGroups';
 import { ZERO_STANDINGS } from '@/engine/market/standings';
+import { TRADE_HUBS } from '@/market/hubs';
 import { AppraisalSellPlan } from './AppraisalSellPlan';
 import type { CopyListTexts } from './useAppraisalCopyLists';
 
@@ -34,7 +35,6 @@ function lists(
     build: empty,
     traders: [],
     groups: appraisalSellGroups(buildAppraisal(items, 100), {
-      refineBasis: 'buy',
       fees: { accountingLevel: 0, brokerRelationsLevel: 0, standing: ZERO_STANDINGS },
       pricePercent: 100,
       ...options,
@@ -60,6 +60,9 @@ function plan(copyLists: CopyListTexts) {
       clearOut={false}
       onClearOutChange={() => {}}
       sales={() => null}
+      hub={TRADE_HUBS[0]!}
+      onHubPicked={() => {}}
+      mineralNames={new Map([[37, 'Isogen']])}
     />
   );
 }
@@ -123,6 +126,69 @@ describe('AppraisalSellPlan', () => {
       expect.stringContaining('Acolyte II'),
       expect.stringContaining('Warrior II'),
     ]);
+  });
+});
+
+describe('AppraisalSellPlan reprocessing', () => {
+  const ore: AppraisalItem = {
+    typeId: 1,
+    name: 'Compressed Omber',
+    quantity: 1_000,
+    buy: 100,
+    sell: 150,
+    refine: {
+      valueAtFullPrice: 200_000,
+      pricedAll: true,
+      unitsLeftOver: 0,
+      sellValueAtFullPrice: 300_000,
+      sellPricedAll: true,
+      detail: {
+        portionSize: 100,
+        materials: [{ typeId: 37, quantity: 100 }],
+        efficiency: 1,
+        materialPrices: { 37: 200 },
+        materialSellPrices: { 37: 300 },
+      },
+    },
+  };
+
+  it('names what comes out and sends listed minerals to the Sell order step', () => {
+    render(plan(lists('Isogen\t299.90', [ore], { nameOf: () => 'Isogen' })));
+    const reprocess = within(screen.getByRole('region', { name: /\. Reprocess/ }));
+    const cells = within(reprocess.getByRole('table', { name: 'What comes out' })).getAllByRole(
+      'row'
+    )[1]!.textContent;
+    expect(cells).toContain('Isogen');
+    expect(cells).toContain('1,000');
+    expect(
+      within(reprocess.getByRole('table', { name: 'What comes out' })).getByRole('columnheader', {
+        name: /To list/,
+      })
+    ).toBeInTheDocument();
+    const sell = within(screen.getByRole('region', { name: /Sell order/ }));
+    expect(sell.getByText('Includes from reprocessing: 1,000 Isogen')).toBeInTheDocument();
+    expect(sell.getByRole('button', { name: 'Copy list' })).toBeInTheDocument();
+    expect(sell.getByRole('row', { name: /Isogen/ })).toHaveTextContent('1,000');
+  });
+
+  it('blocks copying while new prices load', () => {
+    render(<AppraisalSellPlan {...plan(lists('Hobgoblin II\t199900')).props} repricing />);
+    const section = within(screen.getByRole('region', { name: /Sell order/ }));
+    expect(section.getByRole('button', { name: 'Copy list' }).closest('[inert]')).not.toBeNull();
+  });
+
+  it('names the stacks it leaves out', async () => {
+    const unpriced = { typeId: 9, name: 'Old Booster', quantity: 1, buy: null, sell: null };
+    render(plan(lists('', [ITEM, unpriced])));
+    await userEvent.click(
+      screen.getByRole('button', { name: /^Left out of the plan/, expanded: false })
+    );
+    expect(screen.getByText('Old Booster')).toBeInTheDocument();
+  });
+
+  it('states the hub, yield and tax the plan assumes', () => {
+    render(plan(lists('', [ore])));
+    expect(screen.getByRole('button', { name: /Jita · 50% yield · 0% tax/ })).toBeInTheDocument();
   });
 });
 

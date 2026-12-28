@@ -15504,7 +15504,7 @@
           "build": "Build it, then sell the product. Assumes ME 0, one run per copy; job fee not counted. Copy list is what to buy.",
           "keep": "Hold these back for the build.",
           "contract": "Sell by item exchange contract, at the lowest buy-now ask.",
-          "refine": "Reprocess in game, then paste the minerals into Appraisal.",
+          "refine": "Reprocess these in game.",
           "list": "Paste into a bulk sell order. Prices are one tick under the cheapest seller.",
           "sellNow": "Paste into Multibuy to sell to buy orders.",
           "turnIn": "Hand these to a Military Campaign Item Trader, one list each.",
@@ -15533,14 +15533,16 @@
           "belowMin": "A sell order adds only {{amount}} ISK, below your minimum gain.",
           "noSlot": "A sell order adds {{amount}} ISK, but no order slot is free.",
           "noSellOrders": "Nobody sells this here, so there is no price to undercut.",
-          "noRoomAboveBuy": "One tick under the cheapest seller is at or below the best buy order."
+          "noRoomAboveBuy": "One tick under the cheapest seller is at or below the best buy order.",
+          "reprocessFirst": "Reprocessing and listing the minerals adds {{amount}} ISK, but no order slot is free."
         },
         "legend": {
           "listLess": "Less by listing",
           "belowMin": "Below your minimum",
           "noSlot": "No free slot",
           "noSellOrders": "No sell orders",
-          "noRoomAboveBuy": "No room above buy"
+          "noRoomAboveBuy": "No room above buy",
+          "reprocessFirst": "Reprocess first"
         },
         "amount": "{{amount}} ISK",
         "copyList": "Copy list",
@@ -15549,7 +15551,7 @@
         "sellEverything": "Sell everything now",
         "sellEverythingHelp": "Moves Wait into Sell now, or Reprocess where reprocessing pays more, e.g. before a jump clone.",
         "settingsLabel": "Sell plan settings",
-        "settingsSummary": "{{gain}} · {{slots}}",
+        "settingsSummary": "{{hub}} · {{yield}} yield · {{tax}} tax · {{gain}} · {{slots}}",
         "anyGain": "Any gain",
         "minIsk": "{{amount}} ISK min",
         "minPct": "{{amount}}% min",
@@ -15570,7 +15572,17 @@
         "columnBuildGain": "Build vs contract",
         "columnBuildGainHelp": "What building and listing the product pays over contracting the copy, after materials and fees.",
         "toBuy": "To buy",
-        "columnCost": "Cost"
+        "columnCost": "Cost",
+        "columnAsIs": "Over selling as is",
+        "columnAsIsHelp": "What reprocessing adds over the best way to sell the item as it is, after tax and fees.",
+        "minerals": "What comes out",
+        "columnMineral": "Mineral",
+        "unsold": "Left out of the plan",
+        "unsoldHelp": "No buyer or price here, or a sell order would cost more than it pays.",
+        "columnToList": "To list",
+        "columnToSellNow": "To sell now",
+        "asIsAffix": "over as is",
+        "fromReprocessing": "Includes from reprocessing: {{list}}"
       },
       "settingsShipTitle": "Hauling ship",
       "settingsShipNone": "No ship set. Pick one to see how the list fits its hold.",

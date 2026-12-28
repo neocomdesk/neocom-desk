@@ -1,25 +1,34 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Checkbox, InfoTooltip, Modal } from '@/components/ui';
+import { Button, Checkbox, Disclosure, InfoTooltip, Modal } from '@/components/ui';
 import { tappableRowClassName } from '@/components/ui/controlStyles';
 import * as Icon from '@/components/ui/icons';
 import type { AppraisalItem } from '@/engine/market/appraisal';
 import type { AppraisalSellGroups, SellRoute } from '@/engine/market/appraisalSellGroups';
 import type { ItemSales } from '@/engine/market/haulingMarket';
 import { formatCount } from '@/lib/formatCount';
+import { cx } from '@/lib/cx';
 import { formatIsk } from '@/lib/isk';
+import { formatList } from '@/lib/listFormat';
+import type { TradeHub } from '@/market/hubs';
 import type { Translate } from '@/lib/translate';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { AppraisalSellPlanSettings, type SellPlanSettingsValue } from './AppraisalSellPlanSettings';
-import { SellPlanLegend, SellPlanTable, SellPlanToBuy } from './AppraisalSellPlanTable';
+import {
+  SellPlanLegend,
+  SellPlanMinerals,
+  SellPlanTable,
+  SellPlanToBuy,
+  type SellPlanGain,
+} from './AppraisalSellPlanTable';
 import type { CopyList, CopyListTexts } from './useAppraisalCopyLists';
 
 const GROUP_ORDER: readonly SellRoute[] = [
+  'refine',
   'build',
   'keep',
   'contract',
-  'refine',
   'list',
   'sellNow',
   'turnIn',
@@ -38,13 +47,28 @@ export interface AppraisalSellPlanProps {
   onClose: () => void;
   copyLists: CopyListTexts;
   onCopy: (list: CopyList, trader?: string) => Promise<boolean>;
-  settings: SellPlanSettingsValue;
+  settings: Omit<SellPlanSettingsValue, 'hub' | 'onHubPicked'>;
   clearOut: boolean;
   onClearOutChange: (next: boolean) => void;
   sales: (typeId: number) => ItemSales | null;
+  hub: TradeHub;
+  onHubPicked: () => void;
+  mineralNames: ReadonlyMap<number, string>;
+  repricing?: boolean;
 }
 
 const sectionId = (key: SellRoute) => `sell-plan-${key}`;
+
+const GAIN_COLUMN: Record<SellRoute, SellPlanGain | null> = {
+  refine: 'asIs',
+  build: 'buildGain',
+  keep: null,
+  contract: 'buildGain',
+  list: 'listing',
+  sellNow: 'listing',
+  turnIn: null,
+  wait: 'listing',
+};
 
 function copyTargets(key: SellRoute, copyLists: CopyListTexts): CopyTarget[] {
   if (key === 'wait' || key === 'keep' || key === 'contract') return [];
@@ -103,6 +127,18 @@ function CopiedMark() {
   );
 }
 
+function fromReprocessing(
+  key: SellRoute,
+  groups: AppraisalSellGroups,
+  names: ReadonlyMap<number, string>
+): string {
+  if (key !== 'list' && key !== 'sellNow') return '';
+  const lines = groups.minerals
+    .filter(({ surplus, listed }) => surplus > 0 && listed === (key === 'list'))
+    .map(({ typeId, surplus }) => `${formatCount(surplus)} ${names.get(typeId) ?? typeId}`);
+  return lines.length === 0 ? '' : formatList(lines);
+}
+
 function sectionNotes(
   key: SellRoute,
   items: readonly AppraisalItem[],
@@ -115,7 +151,7 @@ function sectionNotes(
     notes.push(
       freeSlots === null
         ? t('market.appraisal.sellPlan.fillsNoLimit')
-        : t('market.appraisal.sellPlan.fills', { used: items.length, free: freeSlots })
+        : t('market.appraisal.sellPlan.fills', { used: groups.slotsUsed, free: freeSlots })
     );
   }
   const slow = items.filter((item) => groups.slow.has(item)).length;
@@ -172,10 +208,15 @@ export function AppraisalSellPlan({
   clearOut,
   onClearOutChange,
   sales,
+  hub,
+  onHubPicked,
+  mineralNames,
+  repricing = false,
 }: AppraisalSellPlanProps) {
   const { t } = useTranslation();
   const phone = useIsPhone();
   const [copied, setCopied] = useState<ReadonlySet<string>>(new Set());
+  const [unsoldOpen, setUnsoldOpen] = useState(false);
   const groups = copyLists.groups;
   if (groups === null) return null;
   const shown = GROUP_ORDER.map((key) => ({ key, items: groups[key] })).filter(
@@ -192,7 +233,12 @@ export function AppraisalSellPlan({
   }
 
   const copyButton = (target: CopyTarget) => (
-    <CopyListButton target={target} primary={target.key === nextKey} onCopy={copy} />
+    <CopyListButton
+      key={target.key}
+      target={target}
+      primary={target.key === nextKey}
+      onCopy={copy}
+    />
   );
 
   return (
@@ -202,10 +248,12 @@ export function AppraisalSellPlan({
       title={t('market.appraisal.sellPlan.title')}
       placement={phone ? 'sheet-full' : 'wide'}
     >
-      <div className="sticky -top-3 z-10 -mx-2 mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-panel px-2 pt-2 pb-2">
-        <SummaryTiles shown={shown} groups={groups} />
+      <div className="z-10 -mx-2 sm:sticky sm:-top-3 mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-panel px-2 pt-2 pb-2">
+        <div inert={repricing} className={cx(repricing && 'opacity-50')}>
+          <SummaryTiles shown={shown} groups={groups} />
+        </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <AppraisalSellPlanSettings {...settings} />
+          <AppraisalSellPlanSettings {...settings} hub={hub} onHubPicked={onHubPicked} />
           <span className="flex items-center gap-1">
             <label className={`flex items-center gap-2 text-xs ${tappableRowClassName}`}>
               <Checkbox checked={clearOut} onChange={(e) => onClearOutChange(e.target.checked)} />
@@ -221,19 +269,24 @@ export function AppraisalSellPlan({
       {shown.length === 0 ? (
         <p className="text-sm text-text-dim">{t('market.appraisal.sellPlan.empty')}</p>
       ) : (
-        <div className="flex flex-col gap-6">
+        <div
+          inert={repricing}
+          aria-busy={repricing}
+          className={cx('flex flex-col gap-6', repricing && 'opacity-50')}
+        >
           {shown.map(({ key, items }, index) => {
             const targets = copyTargets(key, copyLists);
             const current = targets.some((target) => target.key === nextKey);
             const done =
               targets.length > 0 && targets.every((target) => copied.has(copiedId(target)));
             const titleId = `${sectionId(key)}-title`;
+            const reprocessed = fromReprocessing(key, groups, mineralNames);
             return (
               <section
                 key={key}
                 id={sectionId(key)}
                 aria-labelledby={titleId}
-                className={`flex scroll-mt-28 flex-col gap-2 border-l-2 pl-3 ${current ? 'border-accent' : 'border-transparent'}`}
+                className={`flex flex-col sm:scroll-mt-28 gap-2 border-l-2 pl-3 ${current ? 'border-accent' : 'border-transparent'}`}
               >
                 <div className="flex items-start gap-2">
                   <h3
@@ -254,6 +307,9 @@ export function AppraisalSellPlan({
                   {sectionNotes(key, items, groups, settings.freeSlots, t).map((note) => (
                     <p key={note}>{note}</p>
                   ))}
+                  {reprocessed !== '' && (
+                    <p>{t('market.appraisal.sellPlan.fromReprocessing', { list: reprocessed })}</p>
+                  )}
                   {key !== 'turnIn' && <SellPlanLegend items={items} groups={groups} />}
                 </div>
                 {key === 'turnIn' ? (
@@ -272,7 +328,7 @@ export function AppraisalSellPlan({
                         label={
                           target.trader?.label ?? t('market.appraisal.sellPlan.section.turnIn')
                         }
-                        showListing={false}
+                        gain={null}
                         sales={sales}
                       />
                     </div>
@@ -282,10 +338,12 @@ export function AppraisalSellPlan({
                     items={items}
                     groups={groups}
                     label={t(`market.appraisal.sellPlan.section.${key}`)}
-                    showListing={key !== 'keep' && key !== 'build' && key !== 'contract'}
-                    showBuildGain={key === 'build' || key === 'contract'}
+                    gain={GAIN_COLUMN[key]}
                     sales={sales}
                   />
+                )}
+                {key === 'refine' && groups.minerals.length > 0 && (
+                  <SellPlanMinerals minerals={groups.minerals} names={mineralNames} />
                 )}
                 {key === 'build' && groups.toBuy.length > 0 && (
                   <SellPlanToBuy materials={groups.toBuy} />
@@ -294,6 +352,27 @@ export function AppraisalSellPlan({
             );
           })}
         </div>
+      )}
+      {groups.unsold.length > 0 && (
+        <Disclosure
+          className="mt-6"
+          label={t('market.appraisal.sellPlan.unsold')}
+          labelAccessory={
+            <InfoTooltip
+              label={t('market.appraisal.sellPlan.unsold')}
+              content={t('market.appraisal.sellPlan.unsoldHelp')}
+            />
+          }
+          trailing={formatCount(groups.unsold.length)}
+          expanded={unsoldOpen}
+          onToggle={() => setUnsoldOpen((value) => !value)}
+        >
+          {groups.unsold.map((item) => (
+            <p key={item.typeId} className="px-2.5 py-1.5 text-xs">
+              {item.name}
+            </p>
+          ))}
+        </Disclosure>
       )}
     </Modal>
   );

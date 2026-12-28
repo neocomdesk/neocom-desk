@@ -15503,7 +15503,7 @@
           "build": "Bauen, dann das Produkt verkaufen. ME 0 und ein Lauf je Kopie angenommen; ohne Jobgebühr. Die Kopierliste enthält, was zu kaufen ist.",
           "keep": "Für den Bau zurückhalten.",
           "contract": "Per Tauschvertrag verkaufen, zum niedrigsten Sofortkaufpreis.",
-          "refine": "Im Spiel wiederaufbereiten, dann die Mineralien in Schätzung einfügen.",
+          "refine": "Im Spiel wiederaufbereiten.",
           "list": "In einen Massenverkaufsauftrag einfügen. Die Preise liegen einen Preisschritt unter dem günstigsten Verkäufer.",
           "sellNow": "In Multibuy einfügen, um an Kaufaufträge zu verkaufen.",
           "turnIn": "Geben Sie diese einem Händler für Militärkampagnen-Gegenstände ab, eine Liste je Händler.",
@@ -15532,14 +15532,16 @@
           "belowMin": "Ein Verkaufsauftrag bringt nur {{amount}} ISK zusätzlich, unter Ihrem Mindestgewinn.",
           "noSlot": "Ein Verkaufsauftrag bringt {{amount}} ISK zusätzlich, aber es ist kein Auftragsplatz frei.",
           "noSellOrders": "Hier verkauft das niemand, daher gibt es keinen Preis zum Unterbieten.",
-          "noRoomAboveBuy": "Ein Preisschritt unter dem günstigsten Verkäufer liegt auf oder unter dem besten Kaufauftrag."
+          "noRoomAboveBuy": "Ein Preisschritt unter dem günstigsten Verkäufer liegt auf oder unter dem besten Kaufauftrag.",
+          "reprocessFirst": "Wiederaufbereiten und die Mineralien einstellen bringt {{amount}} ISK zusätzlich, aber es ist kein Auftragsplatz frei."
         },
         "legend": {
           "listLess": "Weniger durch Einstellen",
           "belowMin": "Unter Ihrem Minimum",
           "noSlot": "Kein freier Platz",
           "noSellOrders": "Keine Verkaufsaufträge",
-          "noRoomAboveBuy": "Kein Spielraum über Kauf"
+          "noRoomAboveBuy": "Kein Spielraum über Kauf",
+          "reprocessFirst": "Erst wiederaufbereiten"
         },
         "amount": "{{amount}} ISK",
         "copyList": "Liste kopieren",
@@ -15548,7 +15550,7 @@
         "sellEverything": "Alles jetzt verkaufen",
         "sellEverythingHelp": "Verschiebt „Warten“ in „Sofortverkauf“, oder in „Wiederaufbereiten“, wo Wiederaufbereitung mehr zahlt, z. B. vor einem Klonsprung.",
         "settingsLabel": "Einstellungen des Verkaufsplans",
-        "settingsSummary": "{{gain}} · {{slots}}",
+        "settingsSummary": "{{hub}} · {{yield}} Ausbeute · {{tax}} Steuer · {{gain}} · {{slots}}",
         "anyGain": "Beliebiger Gewinn",
         "minIsk": "min. {{amount}} ISK",
         "minPct": "min. {{amount}} %",
@@ -15569,7 +15571,17 @@
         "columnBuildGain": "Bauen ggü. Vertrag",
         "columnBuildGainHelp": "Was Bauen und Einstellen des Produkts nach Material und Gebühren mehr bringt als der Vertrag für die Kopie.",
         "toBuy": "Zu kaufen",
-        "columnCost": "Kosten"
+        "columnCost": "Kosten",
+        "columnAsIs": "Gegenüber Direktverkauf",
+        "columnAsIsHelp": "Was das Wiederaufbereiten gegenüber dem besten Verkauf des Gegenstands im jetzigen Zustand zusätzlich bringt, nach Steuern und Gebühren.",
+        "minerals": "Ausbeute",
+        "columnMineral": "Mineral",
+        "unsold": "Nicht im Plan",
+        "unsoldHelp": "Hier gibt es keinen Käufer oder Preis, oder ein Verkaufsauftrag würde mehr kosten, als er einbringt.",
+        "columnToList": "Einzustellen",
+        "columnToSellNow": "Sofort zu verkaufen",
+        "asIsAffix": "mehr als unverändert",
+        "fromReprocessing": "Enthält aus der Wiederaufbereitung: {{list}}"
       },
       "settingsShipTitle": "Transportschiff",
       "settingsShipNone": "Kein Schiff festgelegt. Wählen Sie eines, um zu sehen, wie die Liste in dessen Laderaum passt.",

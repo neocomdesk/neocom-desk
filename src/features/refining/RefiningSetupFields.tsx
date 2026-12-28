@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Field } from '@/components/ui';
+import { Field, InfoTooltip } from '@/components/ui';
 import { facilityBaseYieldFor } from '@/engine/industry/refiningSetup';
 import { formatPercent } from './formatPercent';
 import { InlinePercent } from './InlinePercent';
@@ -8,17 +8,32 @@ import type { useRefiningSetup } from './useRefiningSetup';
 
 const ON_COLUMN_EDGE = 'md:-ml-[5px]';
 
+export function HintedLabel({ label, hint }: { label: string; hint: string }) {
+  return (
+    <span className="inline-flex items-center gap-1">
+      {label}
+      <InfoTooltip label={label} content={hint} />
+    </span>
+  );
+}
+
 export function RefiningSetupFields({
   refining,
+  hints = 'inline',
 }: {
   refining: ReturnType<typeof useRefiningSetup>;
+  hints?: 'inline' | 'tooltip';
 }) {
   const { t } = useTranslation();
   const multiplier = useReferenceSkillsMultiplier();
+  const described = (label: string, hint: string) =>
+    hints === 'inline'
+      ? { label, note: hint }
+      : { label: <HintedLabel label={label} hint={hint} /> };
   return (
     <>
       {multiplier === null ? (
-        <Field label={t('settings.refiningYieldLabel')} note={t('settings.refiningYieldHint')}>
+        <Field {...described(t('settings.refiningYieldLabel'), t('settings.refiningYieldHint'))}>
           <InlinePercent
             className={ON_COLUMN_EDGE}
             fraction={refining.setup.stationRate}
@@ -30,11 +45,13 @@ export function RefiningSetupFields({
         </Field>
       ) : (
         <Field
-          label={t('settings.reprocessingYieldLabel')}
-          note={t('settings.reprocessingYieldHint', {
-            base: formatPercent(refining.setup.stationRate),
-            multiplier: multiplier.toFixed(3),
-          })}
+          {...described(
+            t('settings.reprocessingYieldLabel'),
+            t('settings.reprocessingYieldHint', {
+              base: formatPercent(refining.setup.stationRate),
+              multiplier: multiplier.toFixed(3),
+            })
+          )}
         >
           <InlinePercent
             className={ON_COLUMN_EDGE}
@@ -49,7 +66,7 @@ export function RefiningSetupFields({
           />
         </Field>
       )}
-      <Field label={t('settings.refiningTaxLabel')} note={t('settings.refiningTaxHint')}>
+      <Field {...described(t('settings.refiningTaxLabel'), t('settings.refiningTaxHint'))}>
         <InlinePercent
           className={ON_COLUMN_EDGE}
           fraction={refining.setup.taxRate}

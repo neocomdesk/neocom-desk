@@ -16254,7 +16254,7 @@
           "build": "Fabrícalo y vende el producto. Se asume ME 0 y una serie por copia; sin contar la tasa del trabajo. La lista copiada es lo que hay que comprar.",
           "keep": "Resérvalos para la fabricación.",
           "contract": "Véndelo con un contrato de intercambio, al precio de compra inmediata más bajo.",
-          "refine": "Reprocesa en el juego y luego pega los minerales en Tasación.",
+          "refine": "Reprocesa esto en el juego.",
           "list": "Pega en una orden de venta masiva. Los precios están un escalón por debajo del vendedor más barato.",
           "sellNow": "Pega en Multicompra para vender a órdenes de compra.",
           "turnIn": "Entrégalos a un Comerciante de objetos de Campaña militar, una lista cada uno.",
@@ -16286,14 +16286,16 @@
           "belowMin": "Una orden de venta solo añade {{amount}} ISK, por debajo de tu ganancia mínima.",
           "noSlot": "Una orden de venta añade {{amount}} ISK, pero no hay espacio de orden libre.",
           "noSellOrders": "Nadie vende esto aquí, así que no hay precio que superar.",
-          "noRoomAboveBuy": "Un escalón por debajo del vendedor más barato está a la altura o por debajo de la mejor orden de compra."
+          "noRoomAboveBuy": "Un escalón por debajo del vendedor más barato está a la altura o por debajo de la mejor orden de compra.",
+          "reprocessFirst": "Reprocesar y publicar los minerales añade {{amount}} ISK, pero no hay espacio de orden libre."
         },
         "legend": {
           "listLess": "Menos al publicar",
           "belowMin": "Por debajo de tu mínimo",
           "noSlot": "Sin espacio libre",
           "noSellOrders": "Sin órdenes de venta",
-          "noRoomAboveBuy": "Sin margen sobre la compra"
+          "noRoomAboveBuy": "Sin margen sobre la compra",
+          "reprocessFirst": "Reprocesar antes"
         },
         "amount": "{{amount}} ISK",
         "copyList": "Copiar lista",
@@ -16302,7 +16304,7 @@
         "sellEverything": "Vender todo ya",
         "sellEverythingHelp": "Mueve Esperar a Vender ya, o a Reprocesar donde reprocesar paga más, p. ej. antes de un clon de salto.",
         "settingsLabel": "Ajustes del plan de venta",
-        "settingsSummary": "{{gain}} · {{slots}}",
+        "settingsSummary": "{{hub}} · {{yield}} de rendimiento · {{tax}} de impuesto · {{gain}} · {{slots}}",
         "anyGain": "Cualquier ganancia",
         "minIsk": "{{amount}} ISK mín.",
         "minPct": "{{amount}}% mín.",
@@ -16324,7 +16326,17 @@
         "columnBuildGain": "Fabricar frente a contrato",
         "columnBuildGainHelp": "Lo que fabricar y poner en venta el producto paga de más que el contrato de la copia, tras materiales y comisiones.",
         "toBuy": "Por comprar",
-        "columnCost": "Coste"
+        "columnCost": "Coste",
+        "columnAsIs": "Frente a vender tal cual",
+        "columnAsIsHelp": "Lo que añade reprocesar sobre la mejor forma de vender el objeto tal cual, tras impuestos y tarifas.",
+        "minerals": "Lo que sale",
+        "columnMineral": "Mineral",
+        "unsold": "Fuera del plan",
+        "unsoldHelp": "Aquí no hay comprador ni precio, o una orden de venta costaría más de lo que paga.",
+        "columnToList": "A publicar",
+        "columnToSellNow": "A vender ya",
+        "asIsAffix": "más que tal cual",
+        "fromReprocessing": "Incluye del reprocesado: {{list}}"
       },
       "settingsShipTitle": "Nave de transporte",
       "settingsShipNone": "Ninguna nave fijada. Elige una para ver cómo encaja la lista en su bodega.",

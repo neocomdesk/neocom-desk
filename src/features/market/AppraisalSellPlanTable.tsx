@@ -11,6 +11,7 @@ import type { MaterialToBuy } from '@/engine/market/appraisalBlueprints';
 import {
   daysToClear,
   type AppraisalSellGroups,
+  type RefinedMineral,
   type SellPlanReason,
   type SlowReason,
 } from '@/engine/market/appraisalSellGroups';
@@ -22,7 +23,26 @@ import { signedMarketIsk } from '@/lib/signedIsk';
 import type { Translate } from '@/lib/translate';
 
 type Sales = (typeId: number) => ItemSales | null;
-type MarkedReason = Exclude<SellPlanReason, 'listed' | 'turnIn' | 'build' | 'contract' | 'keep'>;
+type MarkedReason = Exclude<
+  SellPlanReason,
+  'listed' | 'reprocessed' | 'turnIn' | 'build' | 'contract' | 'keep'
+>;
+export type SellPlanGain = 'listing' | 'buildGain' | 'asIs';
+
+const GAIN_HEADER = {
+  listing: {
+    header: 'market.appraisal.sellPlan.columnListing',
+    help: 'market.appraisal.sellPlan.columnListingHelp',
+  },
+  buildGain: {
+    header: 'market.appraisal.sellPlan.columnBuildGain',
+    help: 'market.appraisal.sellPlan.columnBuildGainHelp',
+  },
+  asIs: {
+    header: 'market.appraisal.sellPlan.columnAsIs',
+    help: 'market.appraisal.sellPlan.columnAsIsHelp',
+  },
+} as const;
 
 const REASON_MARK: Record<MarkedReason, { icon: ComponentType<IconProps>; off: boolean }> = {
   listLess: { icon: Icon.PaysLess, off: false },
@@ -30,6 +50,7 @@ const REASON_MARK: Record<MarkedReason, { icon: ComponentType<IconProps>; off: b
   noSlot: { icon: Icon.Orders, off: true },
   noSellOrders: { icon: Icon.Market, off: true },
   noRoomAboveBuy: { icon: Icon.Blocked, off: false },
+  reprocessFirst: { icon: Icon.Industry, off: false },
 };
 
 const MARKED_ORDER = Object.keys(REASON_MARK) as MarkedReason[];
@@ -74,11 +95,14 @@ function SlowPill({
   );
 }
 
-function ListingCell({ item, groups }: { item: AppraisalItem; groups: AppraisalSellGroups }) {
+function GainCell({ item, groups }: { item: AppraisalItem; groups: AppraisalSellGroups }) {
   const { t } = useTranslation();
   const figure = groups.figures.get(item);
   const gain = figure?.gain ?? null;
   const reason = figure?.reason;
+  if (gain === null && !isMarked(reason)) {
+    return <span data-dense-omit>{t('market.appraisal.sellPlan.noFigure')}</span>;
+  }
   return (
     <span className="inline-flex items-center justify-end gap-1.5 tabular-nums">
       {isMarked(reason) && (
@@ -131,15 +155,13 @@ export function SellPlanTable({
   items,
   groups,
   label,
-  showListing,
-  showBuildGain = false,
+  gain,
   sales,
 }: {
   items: readonly AppraisalItem[];
   groups: AppraisalSellGroups;
   label: string;
-  showListing: boolean;
-  showBuildGain?: boolean;
+  gain: SellPlanGain | null;
   sales: Sales;
 }) {
   const { t } = useTranslation();
@@ -170,39 +192,24 @@ export function SellPlanTable({
       render: (item) => formatCount(item.quantity),
       sortValue: (item) => item.quantity,
     },
-    ...(showListing
-      ? [
+    ...(gain === null
+      ? []
+      : [
           {
-            id: 'listing',
-            header: t('market.appraisal.sellPlan.columnListing'),
-            headerTooltip: t('market.appraisal.sellPlan.columnListingHelp'),
+            id: gain,
+            header: t(GAIN_HEADER[gain].header),
+            headerTooltip: t(GAIN_HEADER[gain].help),
             align: 'right' as const,
             width: '11rem',
-            render: (item: AppraisalItem) => <ListingCell item={item} groups={groups} />,
+            stackAffix:
+              gain === 'asIs'
+                ? { after: ` ${t('market.appraisal.sellPlan.asIsAffix')}` }
+                : undefined,
+            render: (item: AppraisalItem) => <GainCell item={item} groups={groups} />,
             sortValue: (item: AppraisalItem) => groups.figures.get(item)?.gain ?? undefined,
             sortFirst: 'desc' as const,
           },
-        ]
-      : []),
-    ...(showBuildGain
-      ? [
-          {
-            id: 'buildGain',
-            header: t('market.appraisal.sellPlan.columnBuildGain'),
-            headerTooltip: t('market.appraisal.sellPlan.columnBuildGainHelp'),
-            align: 'right' as const,
-            width: '11rem',
-            render: (item: AppraisalItem) => {
-              const gain = groups.figures.get(item)?.gain ?? null;
-              return gain === null
-                ? t('market.appraisal.sellPlan.noFigure')
-                : t('market.appraisal.sellPlan.amount', { amount: signedMarketIsk(gain) });
-            },
-            sortValue: (item: AppraisalItem) => groups.figures.get(item)?.gain ?? undefined,
-            sortFirst: 'desc' as const,
-          },
-        ]
-      : []),
+        ]),
     {
       id: 'value',
       header: t('market.appraisal.sellPlan.columnValue'),
@@ -224,9 +231,45 @@ export function SellPlanTable({
       density="compact"
       hugColumns
       stackLayout="dense"
-      mobileSort={showListing}
+      mobileSort={gain === 'listing'}
       stickyHeader={false}
     />
+  );
+}
+
+function SubTable<T extends { typeId: number }>({
+  heading,
+  figure,
+  columns,
+  rows,
+  sort,
+}: {
+  heading: string;
+  figure?: string;
+  columns: DataTableColumn<T>[];
+  rows: readonly T[];
+  sort: { columnId: string; direction: 'asc' | 'desc' };
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <h4 className="flex flex-wrap items-baseline gap-x-2 text-xs font-semibold">
+        {heading}
+        {figure !== undefined && (
+          <span className="font-normal tabular-nums text-text-dim">{figure}</span>
+        )}
+      </h4>
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.typeId}
+        label={heading}
+        defaultSort={sort}
+        density="compact"
+        hugColumns
+        stackLayout="dense"
+        stickyHeader={false}
+      />
+    </div>
   );
 }
 
@@ -264,24 +307,84 @@ export function SellPlanToBuy({ materials }: { materials: readonly MaterialToBuy
     },
   ];
   return (
-    <div className="flex flex-col gap-1">
-      <h4 className="flex flex-wrap items-baseline gap-x-2 text-xs font-semibold">
-        {heading}
-        <span className="font-normal tabular-nums text-text-dim">
-          {amount(sum(materials.map((material) => material.cost)))}
-        </span>
-      </h4>
-      <DataTable
-        columns={columns}
-        rows={materials}
-        rowKey={(material) => material.typeId}
-        label={heading}
-        defaultSort={{ columnId: 'cost', direction: 'desc' }}
-        density="compact"
-        hugColumns
-        stackLayout="dense"
-        stickyHeader={false}
-      />
-    </div>
+    <SubTable
+      heading={heading}
+      figure={amount(sum(materials.map((material) => material.cost)))}
+      columns={columns}
+      rows={materials}
+      sort={{ columnId: 'cost', direction: 'desc' }}
+    />
+  );
+}
+
+export function SellPlanMinerals({
+  minerals,
+  names,
+}: {
+  minerals: readonly RefinedMineral[];
+  names: ReadonlyMap<number, string>;
+}) {
+  const { t } = useTranslation();
+  const name = (mineral: RefinedMineral) => names.get(mineral.typeId) ?? String(mineral.typeId);
+  const parts = [
+    {
+      id: 'kept',
+      header: t('market.appraisal.sellPlan.section.keep'),
+      of: (mineral: RefinedMineral) => mineral.kept,
+    },
+    {
+      id: 'list',
+      header: t('market.appraisal.sellPlan.columnToList'),
+      of: (mineral: RefinedMineral) => (mineral.listed ? mineral.surplus : 0),
+    },
+    {
+      id: 'sellNow',
+      header: t('market.appraisal.sellPlan.columnToSellNow'),
+      of: (mineral: RefinedMineral) => (mineral.listed ? 0 : mineral.surplus),
+    },
+  ];
+  const columns: DataTableColumn<RefinedMineral>[] = [
+    {
+      id: 'mineral',
+      header: t('market.appraisal.sellPlan.columnMineral'),
+      primary: true,
+      render: name,
+      sortValue: name,
+    },
+    {
+      id: 'quantity',
+      header: t('market.appraisal.sellPlan.columnQuantity'),
+      align: 'right',
+      width: '8rem',
+      stackAffix: { before: t('market.appraisal.sellPlan.quantityAffix') },
+      render: (mineral) => formatCount(mineral.kept + mineral.surplus),
+      sortValue: (mineral) => mineral.kept + mineral.surplus,
+      sortFirst: 'desc',
+    },
+    ...parts
+      .filter(({ of }) => minerals.some((mineral) => of(mineral) > 0))
+      .map(({ id, header, of }): DataTableColumn<RefinedMineral> => ({
+        id,
+        header,
+        align: 'right',
+        width: '10rem',
+        stackAffix: { before: `${header} ` },
+        render: (mineral) =>
+          of(mineral) > 0 ? (
+            formatCount(of(mineral))
+          ) : (
+            <span data-dense-omit>{t('market.appraisal.sellPlan.noFigure')}</span>
+          ),
+        sortValue: of,
+        sortFirst: 'desc',
+      })),
+  ];
+  return (
+    <SubTable
+      heading={t('market.appraisal.sellPlan.minerals')}
+      columns={columns}
+      rows={minerals}
+      sort={{ columnId: 'mineral', direction: 'asc' }}
+    />
   );
 }

@@ -1,6 +1,8 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Field,
+  Fields,
   IskInput,
   Popover,
   PopoverContent,
@@ -11,10 +13,18 @@ import {
 import { plainTextActionClassName } from '@/components/ui/plainTextActionClassName';
 import type { MinListGain } from '@/engine/market/appraisalSellGroups';
 import { parseLocalizedNumber } from '@/engine/numbers/parseLocalizedNumber';
+import { formatPercent } from '@/features/refining/formatPercent';
+import { HintedLabel, RefiningSetupFields } from '@/features/refining/RefiningSetupFields';
+import { useReferenceSkillsMultiplier } from '@/features/refining/useReferenceSkillsMultiplier';
+import { useRefiningSetup } from '@/features/refining/useRefiningSetup';
 import { formatIsk, parseIskAmount } from '@/lib/isk';
+import type { TradeHub } from '@/market/hubs';
+import { HubField } from './HubMenu';
 import type { OrderSlotsReadout } from './useAppraisalOrderSlots';
 
 export interface SellPlanSettingsValue {
+  hub: TradeHub;
+  onHubPicked: () => void;
   minGain: MinListGain;
   onMinGainChange: (next: MinListGain) => void;
   freeSlots: number | null;
@@ -29,12 +39,15 @@ function wholeNumber(text: string): number | null {
 }
 
 function SettingsFields({
+  hub,
+  onHubPicked,
+  refining,
   minGain,
   onMinGainChange,
   slotsOverride,
   orderSlots,
   onFreeSlotsChange,
-}: SellPlanSettingsValue) {
+}: SellPlanSettingsValue & { refining: ReturnType<typeof useRefiningSetup> }) {
   const { t } = useTranslation();
   const slotsId = useId();
   const [gainText, setGainText] = useState(minGain.value === 0 ? '' : String(minGain.value));
@@ -59,49 +72,74 @@ function SettingsFields({
   }
 
   return (
-    <div className="flex flex-col gap-4 text-sm">
-      <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium">{t('market.appraisal.sellPlan.minGainTitle')}</span>
-        <div className="flex items-center gap-2">
-          <SegmentedControl
-            label={t('market.appraisal.sellPlan.minGainUnit')}
-            size="sm"
-            uppercase={false}
-            options={[
-              { value: 'isk', label: t('market.appraisal.sellPlan.unitIsk') },
-              { value: 'pct', label: t('market.appraisal.sellPlan.unitPct') },
-            ]}
-            value={minGain.unit}
-            onChange={(unit) => {
-              setGainText('');
-              onMinGainChange({ unit, value: 0 });
-            }}
+    <Fields>
+      <Field label={t('market.tradeHub')}>
+        <HubField
+          area="appraisal"
+          shownHubId={hub.id}
+          onPicked={onHubPicked}
+          size="sm"
+          label={t('market.tradeHub')}
+        />
+      </Field>
+      <RefiningSetupFields refining={refining} hints="tooltip" />
+      <Field
+        label={
+          <HintedLabel
+            label={t('market.appraisal.sellPlan.minGainTitle')}
+            hint={t('market.appraisal.sellPlan.minGainHelp')}
           />
-          {minGain.unit === 'isk' ? (
-            <IskInput
-              size="sm"
-              aria-label={t('market.appraisal.sellPlan.minGainIsk')}
-              value={gainText}
-              onChange={changeGain}
-              className="min-w-0 flex-1 text-right"
-            />
-          ) : (
-            <TextInput
-              size="sm"
-              inputMode="decimal"
-              aria-label={t('market.appraisal.sellPlan.minGainPct')}
-              value={gainText}
-              onChange={(e) => changeGain(e.target.value)}
-              className="min-w-0 flex-1 text-right"
-            />
-          )}
-        </div>
-        <p className="text-xs text-text-dim">{t('market.appraisal.sellPlan.minGainHelp')}</p>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={slotsId} className="text-xs font-medium">
-          {t('market.appraisal.sellPlan.slotsTitle')}
-        </label>
+        }
+      >
+        <SegmentedControl
+          label={t('market.appraisal.sellPlan.minGainUnit')}
+          size="sm"
+          uppercase={false}
+          options={[
+            { value: 'isk', label: t('market.appraisal.sellPlan.unitIsk') },
+            { value: 'pct', label: t('market.appraisal.sellPlan.unitPct') },
+          ]}
+          value={minGain.unit}
+          onChange={(unit) => {
+            setGainText('');
+            onMinGainChange({ unit, value: 0 });
+          }}
+        />
+        {minGain.unit === 'isk' ? (
+          <IskInput
+            size="sm"
+            aria-label={t('market.appraisal.sellPlan.minGainIsk')}
+            value={gainText}
+            onChange={changeGain}
+            className="w-20 text-right"
+          />
+        ) : (
+          <TextInput
+            size="sm"
+            inputMode="decimal"
+            aria-label={t('market.appraisal.sellPlan.minGainPct')}
+            value={gainText}
+            onChange={(e) => changeGain(e.target.value)}
+            className="w-20 text-right"
+          />
+        )}
+      </Field>
+      <Field
+        htmlFor={slotsId}
+        label={
+          <HintedLabel
+            label={t('market.appraisal.sellPlan.slotsTitle')}
+            hint={
+              orderSlots === null
+                ? t('market.appraisal.sellPlan.slotsHelpUnknown')
+                : t('market.appraisal.sellPlan.slotsHelp', {
+                    limit: orderSlots.limit,
+                    open: orderSlots.open,
+                  })
+            }
+          />
+        }
+      >
         <TextInput
           id={slotsId}
           size="sm"
@@ -111,22 +149,17 @@ function SettingsFields({
           onChange={(e) => changeSlots(e.target.value)}
           className="w-20 text-right"
         />
-        <p className="text-xs text-text-dim">
-          {orderSlots === null
-            ? t('market.appraisal.sellPlan.slotsHelpUnknown')
-            : t('market.appraisal.sellPlan.slotsHelp', {
-                limit: orderSlots.limit,
-                open: orderSlots.open,
-              })}
-        </p>
-      </div>
-    </div>
+      </Field>
+    </Fields>
   );
 }
 
 export function AppraisalSellPlanSettings(props: SellPlanSettingsValue) {
   const { t } = useTranslation();
-  const { minGain, freeSlots } = props;
+  const { hub, minGain, freeSlots } = props;
+  const refining = useRefiningSetup();
+  const multiplier = useReferenceSkillsMultiplier();
+  const { stationRate, taxRate } = refining.setup;
   const gain =
     minGain.value === 0
       ? t('market.appraisal.sellPlan.anyGain')
@@ -141,16 +174,22 @@ export function AppraisalSellPlanSettings(props: SellPlanSettingsValue) {
     <Popover>
       <PopoverTrigger asChild>
         <button type="button" className={plainTextActionClassName('min-h-9 md:min-h-6')}>
-          {t('market.appraisal.sellPlan.settingsSummary', { gain, slots })}
+          {t('market.appraisal.sellPlan.settingsSummary', {
+            hub: hub.systemName,
+            yield: formatPercent(stationRate * (multiplier ?? 1)),
+            tax: formatPercent(taxRate),
+            gain,
+            slots,
+          })}
         </button>
       </PopoverTrigger>
       <PopoverContent
         align="end"
         collisionPadding={12}
         aria-label={t('market.appraisal.sellPlan.settingsLabel')}
-        className="w-[min(20rem,calc(100vw-1.5rem))] p-2"
+        className="w-[min(23rem,calc(100vw-2.5rem))] p-2"
       >
-        <SettingsFields {...props} />
+        <SettingsFields {...props} refining={refining} />
       </PopoverContent>
     </Popover>
   );
