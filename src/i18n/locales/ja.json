@@ -3458,7 +3458,6 @@
     "prereqCount_other": "前提スキル+{{count}}",
     "showAllResults_other": "{{count}}件すべて表示",
     "trainUpTo": "指定レベルまで訓練",
-    "levelsToggle": "{{name}}のレベル別表示",
     "certified": {
       "createLoading": "スキルをまだ読み込み中です。",
       "createNeedsPick": "先に認定プランを選んでください。",
@@ -8427,7 +8426,6 @@
       "corpDivisions": "コーポレーションのウォレット残高を読み込めませんでした",
       "interactions": "やり取りを読み込めませんでした",
       "survey": "このサーベイを読み込めませんでした",
-      "surveyShare": "このサーベイを読み込めませんでした",
       "publicContract": "このコントラクトのアイテムを読み込めませんでした",
       "communityInvite": "この招待を読み込めませんでした",
       "vettingApplication": "この申請を読み込めませんでした",
@@ -8815,7 +8813,6 @@
       "payeeNameNotFound": "その名前と完全に一致するコーポレーション、アライアンス、パイロットはありません。入力のまま使用します。",
       "inAppNote": "システム、ステーション、自分のストラクチャを検索できます。リンクを知っている全員に表示されます。",
       "copyLink": "コピー",
-      "newFromShare": "新しいサーベイを開始",
       "starterNote": "このサーベイを開始したのはあなたなので、これらを設定できます。リンクを知っている全員に表示されます。",
       "copied": "コピーしました",
       "copyFailed": "コピーできませんでした",
@@ -8846,7 +8843,6 @@
         "findLoggedIn": "ログインしている場合、このセクション上部のリンクには、このタブの追加情報と、選択した場所、入力した受取人が使われます。"
       }
     },
-    "differentOnShare": "そのスキャンはこのサーベイとは別の鉱床のため、追加されませんでした。Neocom Deskで続けると、それを使って新しいサーベイを開始できます。",
     "historyLabel": "自分のサーベイ",
     "historyPlaceholder": "サーベイを切り替え",
     "historyEntry": "{{ore}} · {{percent}}%採掘済み · {{time}}",
@@ -9093,9 +9089,6 @@
     "valueLow": "低価格",
     "valueHigh": "高価格",
     "legendRate": "採掘レート",
-    "sharePanelTitle": "鉱床の進捗",
-    "shareTitle": "採掘サーベイ",
-    "shareHint": "このページのどこにでもサーベイスキャナーのコピーを貼り付けると、スキャンを追加できます。このリンクを知っている人なら誰でも追加できます。ページは60秒ごとに更新されます。",
     "gone": "このサーベイは期限切れです",
     "goneHint": "サーベイのリンクは7日間有効です。",
     "message": {
@@ -9111,7 +9104,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "経過時間: {duration}"
-    }
+    },
+    "pasteHint": "このページのどこにでもサーベイスキャナーのコピーを貼り付けると、スキャンを追加できます。"
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",
@@ -14692,16 +14686,16 @@
           "wait": "保留"
         },
         "how": {
-          "build": "製造して製品を販売します。ME0、コピー1枚につき1ランと想定し、ジョブ費用は含みません。コピーされるリストは購入する資材です。",
+          "build": "製造してから製品を売ります。MEとラン数は所持しているブループリントコピーの値を使い、なければME 0・1ランです。ジョブ費用は{{system}}の{{facility}}で計算します。「購入する資材」のリストはマルチバイに貼り付けてください。",
           "keep": "製造用に取り置きます。",
-          "contract": "アイテム交換コントラクトで、即時購入の最安値を目安に売ります。",
-          "refine": "ゲーム内でリプロセスしてから、ミネラルを鑑定に貼り付けてください。",
+          "contract": "アイテム交換コントラクトで、即時購入の最安値を目安に売ります。所持しているコピーは1ランあたりの価格×ラン数で計算します。",
+          "refine": "ハンガーでこれらを選択し、右クリックして「リプロセス」を選びます。コピーしたリストはチェックリストとして使えます。",
           "list": "一括売り注文に貼り付けてください。価格は最安の売り手より1刻み下です。",
           "sellNow": "マルチバイに貼り付けて、買い注文に売却してください。",
           "turnIn": "ミリタリーキャンペーンのアイテムトレーダーに渡してください。一覧ごとに1回です。",
           "wait": "出品のほうが高く売れますが、注文枠が埋まっています。枠が空いたら出品してください。"
         },
-        "fills": "{{free}}枠中{{used}}枠を使用、利益の大きい順。",
+        "fills": "{{free}}枠中{{used}}枠を使用、1枠あたりの利益が大きい順。",
         "fillsNoLimit": "利益の大きい順。この一覧を絞るには、空き注文枠を設定してください。",
         "slow_other": "売れ行きの遅いもの{{count}}個は、速いものより後に出品します。",
         "moved_other": "「保留」から移動した{{count}}個のアイテムを含みます。",
@@ -14712,7 +14706,7 @@
         "columnItem": "アイテム",
         "columnQuantity": "数量",
         "quantityAffix": "×",
-        "columnListing": "売り注文",
+        "columnListing": "出品での差額",
         "columnListingHelp": "ブローカー手数料と売上税を差し引いた後、このルートで売り注文を出すと上乗せされる額です。",
         "columnValue": "価値",
         "noFigure": "—",
@@ -14721,23 +14715,24 @@
           "belowMin": "売り注文で増えるのは{{amount}} ISKのみで、最小利益額を下回ります。",
           "noSlot": "売り注文で{{amount}} ISK増えますが、空き注文枠がありません。",
           "noSellOrders": "ここでは誰も売っていないため、値下げする基準の価格がありません。",
-          "noRoomAboveBuy": "最安の売り手より1刻み下の価格が、最良の買い注文以下です。"
+          "noRoomAboveBuy": "最安の売り手より1刻み下の価格が、最良の買い注文以下です。",
+          "reprocessFirst": "リプロセスしてミネラルを出品すると{{amount}} ISK増えますが、空き注文枠がありません。"
         },
         "legend": {
           "listLess": "出品すると少なくなる",
           "belowMin": "下限を下回る",
           "noSlot": "空き枠なし",
           "noSellOrders": "売り注文なし",
-          "noRoomAboveBuy": "買い注文より上に余地なし"
+          "noRoomAboveBuy": "買い注文より上に余地なし",
+          "reprocessFirst": "先にリプロセス"
         },
-        "amount": "{{amount}} ISK",
         "copyList": "一覧をコピー",
         "copied": "コピーしました",
         "copyFailed": "コピーに失敗しました",
         "sellEverything": "すべて今すぐ売却",
         "sellEverythingHelp": "「保留」を「即時売却」に移します。リプロセスのほうが高いものは「リプロセス」に移します。ジャンプクローンに移る前などに使えます。",
         "settingsLabel": "売却プランの設定",
-        "settingsSummary": "{{gain}} · {{slots}}",
+        "settingsSummary": "{{hub}} · 収率{{yield}} · 税{{tax}} · {{gain}} · {{slots}}",
         "anyGain": "利益の大小を問わない",
         "minIsk": "最小{{amount}} ISK",
         "minPct": "最小{{amount}}%",
@@ -14757,7 +14752,24 @@
         "columnBuildGain": "製造とコントラクトの差",
         "columnBuildGainHelp": "資材と手数料を引いたうえで、製品を製造して出品する方がコピーをコントラクトで売るより多く得られる額です。",
         "toBuy": "購入する資材",
-        "columnCost": "費用"
+        "columnCost": "費用",
+        "columnAsIs": "そのまま売る場合との差",
+        "columnAsIsHelp": "税と手数料を差し引いた後、アイテムをそのまま売る最良の方法よりリプロセスで上乗せされる額です。",
+        "minerals": "出てくるもの",
+        "columnMineral": "ミネラル",
+        "unsold": "プラン対象外",
+        "unsoldHelp": "ここには買い手も価格もないか、売り注文の費用が受取額を上回ります。",
+        "columnToList": "出品数",
+        "columnToSellNow": "即時売却数",
+        "asIsAffix": "（そのまま売るより）",
+        "total": "合計",
+        "totalHelp": "プランで売るすべて（「保留」を含む）の市場手数料とジョブ費用を差し引いた金額から、まだ買う必要がある素材の費用を引いた額です。",
+        "listingAffix": "（出品での差額）",
+        "buildGainAffix": "（製造での差額）",
+        "stepHelp": "{{step}}の進め方",
+        "reprocessedPill": "リプロセス分",
+        "reprocessedHint_other": "このうち{{amount}}はリプロセスで得たものです。",
+        "npcStation": "NPCステーション"
       },
       "settingsShipTitle": "輸送船",
       "settingsShipNone": "艦船が未設定です。選ぶと、一覧がカーゴに収まるかを確認できます。",
@@ -15742,11 +15754,6 @@
   },
   "publicPaste": {
     "unreadable": "貼り付けた内容を読み取れませんでした。EFT形式のフィッティング、または数量付きのアイテム一覧をお試しください。"
-  },
-  "publicScan": {
-    "dscanTitle": "Dスキャン",
-    "localTitle": "ローカル",
-    "notSaved": "このスキャンは保存されません。ログインすると、保存して共有リンクを取得できます。"
   },
   "publicAppraisal": {
     "title": "鑑定",
@@ -18669,10 +18676,8 @@
       "copyLink": "公開リンクをコピー",
       "linkCopied": "リンクをコピーしました",
       "public": {
-        "title": "スターマップ",
         "pageTitle": "EVE Online スターマップ",
-        "pageDescription": "ニューエデンの無料のインタラクティブなEVE Online スターマップ。システムやリージョンを検索して開けます。ログイン不要です。",
-        "logIn": "ログインすると、自分の現在地、アセット、旅程を表示できます。"
+        "pageDescription": "ニューエデンの無料のインタラクティブなEVE Online スターマップ。システムやリージョンを検索して開けます。ログイン不要です。"
       },
       "search": {
         "label": "システムまたはリージョンを検索",

@@ -5,8 +5,7 @@ _Recorded 2026-10-08._
 - **"Your share" comes from the viewer's own ESI mining ledger.** It sums the
   survey's ore types mined in one system, on the UTC date(s) the survey's scans
   fall on, in m³ (units times the SDE's unit volume), and gives it as a percent
-  of the volume the survey says has been mined. It sits on the Survey tab only:
-  the public page has no Character.
+  of the volume the survey says has been mined. A visitor has no Character, so sees none.
 - **It is a running total, not a per-scan figure, and it says so.** The ledger
   has days and systems, no times, and runs a few minutes behind the game, so ore
   mined before the first scan counts and two sessions in one system on one day

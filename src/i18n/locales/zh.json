@@ -3458,7 +3458,6 @@
     "prereqCount_other": "+{{count}} 项前置技能",
     "showAllResults_other": "显示全部 {{count}} 项",
     "trainUpTo": "训练至",
-    "levelsToggle": "{{name}} 各等级",
     "certified": {
       "createLoading": "你的技能仍在加载。",
       "createNeedsPick": "请先选择一个认证计划。",
@@ -8427,7 +8426,6 @@
       "corpDivisions": "无法加载军团钱包余额",
       "interactions": "无法加载你的互动",
       "survey": "无法加载此勘测",
-      "surveyShare": "无法加载此勘测",
       "publicContract": "无法加载此合同的物品",
       "communityInvite": "无法加载此邀请",
       "vettingApplication": "无法加载此申请",
@@ -8815,7 +8813,6 @@
       "payeeNameNotFound": "没有军团、联盟或飞行员的名称与此完全一致。将按输入的内容使用。",
       "inAppNote": "搜索星系、空间站和你的建筑。所有拿到链接的人都能看到这些。",
       "copyLink": "复制",
-      "newFromShare": "开始新勘测",
       "starterNote": "这次勘测由你发起，所以你可以设置这些。所有拿到链接的人都能看到。",
       "copied": "已复制",
       "copyFailed": "无法复制",
@@ -8846,7 +8843,6 @@
         "findLoggedIn": "登录后，本节顶部的链接会使用此标签页上的“附加信息”，以及你选择的位置和输入的收款人。"
       }
     },
-    "differentOnShare": "该扫描与此勘测不是同一个矿场，因此没有添加。请在 Neocom Desk 中继续，用它开始新的勘测。",
     "historyLabel": "你的勘测",
     "historyPlaceholder": "切换勘测",
     "historyEntry": "{{ore}} · 已开采 {{percent}}% · {{time}}",
@@ -9093,9 +9089,6 @@
     "valueLow": "更便宜",
     "valueHigh": "更贵",
     "legendRate": "采矿速率",
-    "sharePanelTitle": "矿场进度",
-    "shareTitle": "采矿勘测",
-    "shareHint": "在此页面任意位置粘贴勘测扫描仪的复制内容即可添加扫描。任何拥有此链接的人都可以。页面每 60 秒更新一次。",
     "gone": "此勘测已过期",
     "goneHint": "勘测链接有效期为 7 天。",
     "message": {
@@ -9111,7 +9104,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "时长：{duration}"
-    }
+    },
+    "pasteHint": "在此页面任意位置粘贴勘测扫描仪的复制内容即可添加扫描。"
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",
@@ -14692,16 +14686,16 @@
           "wait": "等待"
         },
         "how": {
-          "build": "制造后出售产品。按 ME 0、每份拷贝一流程计算；未计入作业费。复制清单为需要购买的材料。",
+          "build": "先制造，再出售成品。ME 和运行次数取自你持有的蓝图拷贝，否则按 ME 0、1 次运行。作业费按 {{system}} 的 {{facility}} 计算。将“需购买”清单粘贴到批量购买中。",
           "keep": "为制造预留。",
-          "contract": "用物品交换合同出售，参考最低一口价。",
-          "refine": "在游戏中精炼，然后将矿物粘贴到估价中。",
+          "contract": "用物品交换合同出售，参考最低一口价。你持有的拷贝按每次运行的价格乘以运行次数计算。",
+          "refine": "在机库中选中这些物品，右键选择“精炼”。复制的清单用作核对清单。",
           "list": "粘贴到批量卖单中。价格比最低卖家低一档。",
           "sellNow": "粘贴到批量购买中，以卖给买单。",
           "turnIn": "把这些交给军事战役物品商人，每份清单分别交。",
           "wait": "挂单收益更高，但你的订单位已满。待有订单位空出时再挂出这些。"
         },
-        "fills": "占用 {{free}} 个订单位中的 {{used}} 个，收益最大的优先。",
+        "fills": "占用 {{free}} 个订单位中的 {{used}} 个，单个订单位收益最大的优先。",
         "fillsNoLimit": "收益最大的优先。设置你的空闲订单位数以限制此清单。",
         "slow_other": "{{count}} 个滞销物品排在畅销物品之后挂出。",
         "moved_other": "包含从“等待”移入的 {{count}} 个物品。",
@@ -14712,7 +14706,7 @@
         "columnItem": "物品",
         "columnQuantity": "数量",
         "quantityAffix": "×",
-        "columnListing": "卖单",
+        "columnListing": "挂单增益",
         "columnListingHelp": "扣除经纪人费用和销售税后，卖单在此路线上能增加的收益。",
         "columnValue": "价值",
         "noFigure": "—",
@@ -14721,23 +14715,24 @@
           "belowMin": "挂卖单仅增加 {{amount}} ISK，低于你设定的最低收益。",
           "noSlot": "挂卖单可增加 {{amount}} ISK，但没有空闲订单位。",
           "noSellOrders": "这里没有人出售此物品，因此没有可压价的价格。",
-          "noRoomAboveBuy": "比最低卖家低一档的价格等于或低于最佳买单。"
+          "noRoomAboveBuy": "比最低卖家低一档的价格等于或低于最佳买单。",
+          "reprocessFirst": "精炼并挂单出售矿物可多赚 {{amount}} ISK，但没有空闲订单位。"
         },
         "legend": {
           "listLess": "挂单收益更低",
           "belowMin": "低于你的最低值",
           "noSlot": "没有空闲订单位",
           "noSellOrders": "没有卖单",
-          "noRoomAboveBuy": "没有高于买单的空间"
+          "noRoomAboveBuy": "没有高于买单的空间",
+          "reprocessFirst": "先精炼"
         },
-        "amount": "{{amount}} ISK",
         "copyList": "复制清单",
         "copied": "已复制",
         "copyFailed": "复制失败",
         "sellEverything": "立即全部出售",
         "sellEverythingHelp": "将“等待”移入“立即出售”，或在精炼收益更高的地方移入“精炼”，例如跳跃克隆之前。",
         "settingsLabel": "出售计划设置",
-        "settingsSummary": "{{gain}} · {{slots}}",
+        "settingsSummary": "{{hub}} · 产率 {{yield}} · 税率 {{tax}} · {{gain}} · {{slots}}",
         "anyGain": "任何收益",
         "minIsk": "最低 {{amount}} ISK",
         "minPct": "最低 {{amount}}%",
@@ -14757,7 +14752,24 @@
         "columnBuildGain": "制造对比合同",
         "columnBuildGainHelp": "扣除材料和费用后，制造并挂单出售产品比用合同出售拷贝多赚的金额。",
         "toBuy": "需购买",
-        "columnCost": "成本"
+        "columnCost": "成本",
+        "columnAsIs": "相比原样出售",
+        "columnAsIsHelp": "扣除税费后，精炼比原样出售的最佳方式多赚的金额。",
+        "minerals": "产出",
+        "columnMineral": "矿物",
+        "unsold": "未列入计划",
+        "unsoldHelp": "这里没有买家或价格，或者挂卖单的费用高于所得。",
+        "columnToList": "待挂单",
+        "columnToSellNow": "待立即出售",
+        "asIsAffix": "（相比原样出售）",
+        "total": "合计",
+        "totalHelp": "计划中出售的全部收入（含“等待”），扣除市场费用和作业费，再减去仍需购买的材料。",
+        "listingAffix": "（挂单增益）",
+        "buildGainAffix": "（制造增益）",
+        "stepHelp": "{{step}}的操作方法",
+        "reprocessedPill": "精炼所得",
+        "reprocessedHint_other": "其中 {{amount}} 来自精炼。",
+        "npcStation": "NPC 空间站"
       },
       "settingsShipTitle": "运输舰船",
       "settingsShipNone": "未设置舰船。选择一艘以查看清单如何装入其货舱。",
@@ -15742,11 +15754,6 @@
   },
   "publicPaste": {
     "unreadable": "无法读取此粘贴内容。请尝试 EFT 装配或带数量的物品清单。"
-  },
-  "publicScan": {
-    "dscanTitle": "方向扫描",
-    "localTitle": "本地",
-    "notSaved": "此扫描未保存。登录以保留它并获取分享链接。"
   },
   "publicAppraisal": {
     "title": "估价",
@@ -18669,10 +18676,8 @@
       "copyLink": "复制公开链接",
       "linkCopied": "链接已复制",
       "public": {
-        "title": "星图",
         "pageTitle": "EVE Online 星图",
-        "pageDescription": "免费的 EVE Online 新伊甸交互式星图。查找任意星系或星域并打开。无需登录。",
-        "logIn": "登录后可查看你自己的位置、资产和行程。"
+        "pageDescription": "免费的 EVE Online 新伊甸交互式星图。查找任意星系或星域并打开。无需登录。"
       },
       "search": {
         "label": "查找星系或星域",

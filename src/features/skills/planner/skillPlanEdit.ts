@@ -135,7 +135,6 @@ export function moveRow(
     rows: readonly MergedRow[];
     activeId: string;
     overId: string;
-    span?: number;
     skills: ReadonlyMap<number, EngineSkill>;
     trainedSkills: ReadonlyMap<number, TrainedSkill>;
   }

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import i18next from '@/i18n';
 import type { MergedRow } from './queueRows';
-import { groupRows } from './groupRows';
 import { buildRowAnnouncer } from './rowAnnouncer';
 
 const nameFor = (id: number) => `Skill ${id}`;
@@ -27,11 +26,7 @@ const rows: MergedRow[] = [
 ];
 
 describe('buildRowAnnouncer (#1493)', () => {
-  const { describeRow, announcements } = buildRowAnnouncer(
-    groupRows(rows, () => false),
-    nameFor,
-    t
-  );
+  const { describeRow, announcements } = buildRowAnnouncer(rows, nameFor, t);
 
   it('names an entry row by skill and level', () => {
     expect(describeRow('e1')).toBe('Skill 1 IV');

@@ -65,19 +65,6 @@ export function mapTrip(
   };
 }
 
-export const NO_TRIP: MapTrip = {
-  fromId: null,
-  stops: [],
-  stopRefs: [],
-  legs: null,
-  rows: null,
-  stopIndexes: null,
-  jumps: null,
-  setStops: () => {},
-  setStart: () => {},
-  setJumpPlan: () => {},
-};
-
 export interface BottomCover {
   el: HTMLElement;
   settled: boolean;

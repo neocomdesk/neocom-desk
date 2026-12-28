@@ -29,6 +29,7 @@ export interface AppraisalRefineDetail {
   efficiency: number;
   materialPrices: Readonly<Record<number, number>>;
   materialSellPrices?: Readonly<Record<number, number>>;
+  ownSellTypeIds?: readonly number[];
 }
 
 export const REFINE_BASES = ['buy', 'split', 'sell'] as const;
@@ -60,6 +61,7 @@ export interface AppraisalItem {
   priceState?: PriceState;
   buyWalk?: AppraisalBuyWalk;
   contractEach?: number;
+  contractPerRun?: number;
   contractOnly?: true;
 }
 

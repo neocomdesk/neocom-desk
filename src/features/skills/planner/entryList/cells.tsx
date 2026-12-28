@@ -50,10 +50,30 @@ export function TimeCell({ value, dim = false, fixedWidth = true, label }: TimeC
   );
 }
 
-export function MetaValue({ label, value }: { label: string; value: string }) {
+interface MetaTimesProps {
+  takes?: string;
+  doneBy?: string;
+  trained?: boolean;
+}
+
+export function MetaTimes({ takes, doneBy, trained }: MetaTimesProps) {
+  const { t } = useTranslation();
+  if (takes === undefined && doneBy === undefined) return null;
   return (
     <span className="whitespace-nowrap tabular-nums">
-      <span className="text-text-dim">{label}</span> {value}
+      {takes !== undefined && (
+        <span className="text-text">
+          <span className="sr-only">{t('plans.columnTakes')}: </span>
+          {takes}
+        </span>
+      )}
+      {takes !== undefined && doneBy !== undefined && <span aria-hidden="true"> · </span>}
+      {doneBy !== undefined && (
+        <span>
+          {!trained && <span className="sr-only"> {t('plans.columnDoneBy')}: </span>}
+          {doneBy}
+        </span>
+      )}
     </span>
   );
 }

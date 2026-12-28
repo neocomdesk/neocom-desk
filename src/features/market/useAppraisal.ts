@@ -145,7 +145,7 @@ export function useAppraisal(
     compareLive,
     settle: settleLive,
     forceNextRun,
-  } = useAppraisalLive({ base, baseCompare, hub, pricePercent, compareOpen });
+  } = useAppraisalLive({ base, baseCompare, hub, pricePercent, taxRate, compareOpen });
 
   const refresh = useCallback(() => {
     forced.current = true;

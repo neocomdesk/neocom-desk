@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Toast } from '@/components/ui';
 import { isTypingTarget } from '@/lib/shortcuts';
 import { SKILL_PLANS_PATH } from '@/app/pasteRouting';
-import { TRAVEL_TABS } from '@/app/pageTabs';
+import { MARKET_TABS, TRAVEL_TABS } from '@/app/pageTabs';
 import { tabPath } from '@/lib/pageTabs';
 import type {
   BattleLinkState,
@@ -40,7 +40,7 @@ export function PublicPasteListener() {
       if (result.kind === 'fitting') {
         void navigate(`/share/fitting?${new URLSearchParams({ f: result.code }).toString()}`);
       } else if (result.kind === 'appraisal') {
-        void navigate('/share/appraisal', {
+        void navigate(tabPath(MARKET_TABS, 'appraisal'), {
           state: { appraiseText: result.text } satisfies MarketAppraiseState,
         });
       } else if (result.kind === 'survey') {
@@ -52,7 +52,7 @@ export function PublicPasteListener() {
           state: { battleLinkText: result.text } satisfies BattleLinkState,
         });
       } else if (result.kind === 'dscan' || result.kind === 'local') {
-        void navigate(`/share/${result.kind}`, {
+        void navigate(tabPath(TRAVEL_TABS, 'pilot'), {
           state: { pilotListText: result.text } satisfies PilotListState,
         });
       } else if (result.kind === 'skillPlan') {

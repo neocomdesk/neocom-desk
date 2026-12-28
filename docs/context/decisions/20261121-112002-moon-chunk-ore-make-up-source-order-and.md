@@ -7,4 +7,4 @@ _Recorded 2026-11-21._
 - **Correction happens only after the extraction has ended** (Expired, or flagged Fully Mined after fracture), per ore, never in total: each survey ore becomes `max(estimate, mined)`. Ores mined that the survey does not list are not added. While the chunk is active nothing is corrected; an ore mined past its figure simply shows no loss. A corrected row says its figure is a floor.
 - **No notification and no survey, chunk ended:** the make-up is rebuilt from the mined ore (`oreSource: 'mined'`, "From what was mined"). Its ore loss is unknowable (everything mined would read as 100% of an invented total), so the loss panel says Unknown, never 0%.
 - **Nothing is stored.** All of it is derived in the pure engine at view time; a notification or survey link that arrives later replaces it automatically. No Firestore field, no migration.
-- **The survey share page's ISK tile reads "ISK left at last scan"**, which is what it has always computed.
+- **The Survey's ISK tile reads "ISK left at last scan"**, which is what it has always computed.

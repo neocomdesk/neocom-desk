@@ -46,7 +46,7 @@ Add `embed=1` to any link here (`/?info=type-34&embed=1`, `/share/map?colorBy=sh
 - A read that failed or found nothing shows a blank frame, not an error.
 - `/` shows only the `?info=` dialog, never the landing page or a signed-in pilot's Overview.
 
-Use a browser with no Character added: a signed-in one still opens `/share/map` and `/share/fitting` in the app with that pilot's data. The boot script `stream-mode-boot` (`index.html`) marks `<html>` for the whole page load, `isStreamMode()` (`src/lib/streamMode.ts`) reads the mark, and the Tailwind variant `stream:` styles for it. Decision: `docs/context/decisions/20261224-014618-stream-mode-hides-controls-and-login-prompts-for.md`.
+Use a browser with no Character added: a signed-in one opens `/share/map` and `/share/fitting` with that pilot's data. The boot script `stream-mode-boot` (`index.html`) marks `<html>` for the whole page load, `isStreamMode()` (`src/lib/streamMode.ts`) reads the mark, and the Tailwind variant `stream:` styles for it. Decision: `docs/context/decisions/20261224-014618-stream-mode-hides-controls-and-login-prompts-for.md`.
 
 ## News
 

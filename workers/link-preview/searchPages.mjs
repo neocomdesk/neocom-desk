@@ -73,6 +73,12 @@ export const SEARCH_PAGES = {
     description:
       'Plan an EVE Online route and check recent kills on the way before you undock. Free, no login needed.',
   },
+  '/travel/map': {
+    title: 'EVE Online star map: kills, jumps and sovereignty',
+    headline: ['New Eden', 'at a glance.'],
+    description:
+      'See kills, jumps, sovereignty and faction warfare on an EVE Online star map of New Eden. Free, no login needed.',
+  },
   '/travel/pilot': {
     title: 'EVE Online pilot lookup and Local scan',
     headline: ['Who is in Local?', 'Paste and see.'],
@@ -119,6 +125,7 @@ const ALIASES = {
   '/ships': '/ships/fittings',
   '/travel': '/travel/route',
   '/pilot-lookup': '/travel/pilot',
+  '/share/map': '/travel/map',
   '/wallet/loyalty': '/wallet/lp-store',
 };
 
@@ -139,7 +146,7 @@ export function searchEntry(path) {
   };
 }
 
-const STATIC_PAGES = ['/share/map', '/privacy.html', '/terms.html', '/data-credit.html'];
+const STATIC_PAGES = ['/privacy.html', '/terms.html', '/data-credit.html'];
 
 export function sitemapXml(homes) {
   const alternates = [...homes, { code: 'x-default', path: '/' }]

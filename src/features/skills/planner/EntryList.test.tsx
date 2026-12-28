@@ -281,7 +281,7 @@ describe('EntryList column visibility', () => {
 });
 
 describe('EntryList narrow vs desktop layout (#114)', () => {
-  it('folds a row to two lines below the desktop breakpoint, with every optional value labelled on line two', () => {
+  it('folds a row to two lines below the desktop breakpoint, with both times on line two', () => {
     const restore = mockDesktop(false);
     try {
       const rows = [entryRow(1, [5])];
@@ -294,14 +294,14 @@ describe('EntryList narrow vs desktop layout (#114)', () => {
           columns={{ ...DEFAULT_COLUMN_VISIBILITY, priority: true }}
         />
       );
-      const nameLine = screen.getByText(/^Skill 1\b/).closest('div');
+      const nameLine = screen.getByText(/^Skill 1\b/).closest('span');
       expect(nameLine).not.toBeNull();
       expect(within(nameLine as HTMLElement).queryByText('10m')).toBeNull();
       expect(screen.getByText('PER/WIL')).toBeInTheDocument();
       expect(screen.getByLabelText(/normal priority, skill 1/i)).toBeInTheDocument();
-      expect(screen.getByText('Takes')).toBeInTheDocument();
+      expect(screen.getByText('Takes:')).toBeInTheDocument();
       expect(screen.getByText('1m')).toBeInTheDocument();
-      expect(screen.getByText('Done by')).toBeInTheDocument();
+      expect(screen.getByText('Done by:')).toBeInTheDocument();
       expect(screen.getByText('10m')).toBeInTheDocument();
     } finally {
       restore();
@@ -412,7 +412,7 @@ describe('EntryList narrow vs desktop layout (#114)', () => {
     }
   });
 
-  it("labels a prereq row's cells too, and drops the sr-only labels on the narrow layout (already labelled inline)", () => {
+  it("labels a prereq row's cells too, and keeps the sr-only labels on the narrow layout", () => {
     const rows: MergedRow[] = [
       {
         kind: 'prereq',
@@ -438,8 +438,8 @@ describe('EntryList narrow vs desktop layout (#114)', () => {
     restore = mockDesktop(false);
     try {
       renderInRouter(<EntryList rows={rows} bandsAt={new Map()} {...defaultProps} />);
-      expect(screen.queryByText('Takes:')).not.toBeInTheDocument();
-      expect(screen.queryByText('Done by:')).not.toBeInTheDocument();
+      expect(screen.getAllByText('Takes:')).toHaveLength(2);
+      expect(screen.getAllByText('Done by:')).toHaveLength(2);
     } finally {
       restore();
     }
@@ -670,7 +670,42 @@ describe('EntryList one row per level', () => {
     expect(handle).not.toHaveAttribute('aria-expanded');
   });
 
-  it('marks a joined row when the Booster speeds up any of its levels', () => {
+  it('keeps neighbouring levels of one skill as separate rows', () => {
+    renderInRouter(
+      <EntryList
+        rows={[entryRow(1, [0], [4]), entryRow(1, [1], [5])]}
+        bandsAt={new Map()}
+        {...defaultProps}
+      />
+    );
+    expect(screen.getAllByRole('button', { name: /^Reorder Skill 1/ })).toHaveLength(2);
+  });
+
+  it('offers the levels above what is planned, with the time each adds', async () => {
+    const user = userEvent.setup();
+    const add = vi.fn();
+    renderInRouter(
+      <EntryList
+        rows={[entryRow(1, [0], [3])]}
+        bandsAt={new Map()}
+        {...defaultProps}
+        levels={{
+          trainedLevel: () => 0,
+          trainingLevel: () => 0,
+          plannedLevel: () => 3,
+          higherLevels: () => [4, 5],
+          addedSeconds: (_, level) => level * 3600,
+          add,
+          preview: () => ({ addedSeconds: 0, totalSeconds: 0, secondsBySkill: new Map() }),
+        }}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: /more actions/i }));
+    await user.click(screen.getByRole('menuitem', { name: /^V\s*\+5h/ }));
+    expect(add).toHaveBeenCalledWith(1, 5);
+  });
+
+  it('marks only the level the Booster speeds up', () => {
     renderInRouter(
       <EntryList
         rows={[entryRow(1, [0], [4]), entryRow(1, [1], [5])]}
@@ -708,7 +743,7 @@ describe('EntryList row menu (#2223: a later entry still needing this level)', (
     );
     await openMenu(user);
     await user.click(screen.getByRole('menuitem', { name: /remove skill 1/i }));
-    expect(removed).toEqual([[[{ skillTypeID: 1, targetLevel: 4 }]]]);
+    expect(removed).toEqual([[{ skillTypeID: 1, targetLevel: 4 }]]);
   });
 
   it('marks the item blocked via aria-disabled, so a click no-ops instead of accepting one that would silently undo itself', async () => {
@@ -938,5 +973,23 @@ describe('EntryList Done by on trained entries', () => {
       />
     );
     expect(screen.queryByText('Trained')).not.toBeInTheDocument();
+  });
+});
+
+describe('EntryList month headings', () => {
+  it('heads the first row of each month the plan finishes in', () => {
+    const later = entryRow(2, [0]) as Extract<MergedRow, { kind: 'entry' }>;
+    const rows = [entryRow(1, [0]), { ...later, cumulativeSeconds: 40 * 86_400 }];
+    renderInRouter(
+      <EntryList
+        rows={rows}
+        bandsAt={new Map()}
+        startDate={new Date('2027-01-15T12:00:00Z')}
+        {...defaultProps}
+      />
+    );
+
+    expect(screen.getByText('January 2027')).toBeInTheDocument();
+    expect(screen.getByText('February 2027')).toBeInTheDocument();
   });
 });

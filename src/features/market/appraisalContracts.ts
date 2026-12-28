@@ -1,4 +1,4 @@
-import { lowestBuyNowAsks } from '@/engine/contracts/buyNowAsk';
+import { lowestBuyNowAsks, type BuyNowAsk } from '@/engine/contracts/buyNowAsk';
 import type { AppraisalUnmatched } from '@/engine/market/appraisalMatch';
 import type { AppraisalPasteEntry } from '@/engine/market/appraisalPaste';
 import {
@@ -17,10 +17,13 @@ export interface ContractOnlyLine {
 export interface AppraisalContracts {
   contractOnly: ContractOnlyLine[];
   unmatched: AppraisalUnmatched[];
-  asks: ReadonlyMap<number, number>;
+  asks: ReadonlyMap<number, BuyNowAsk>;
 }
 
-const NONE: Omit<AppraisalContracts, 'unmatched'> = { contractOnly: [], asks: new Map() };
+const NONE: Omit<AppraisalContracts, 'unmatched'> = {
+  contractOnly: [],
+  asks: new Map(),
+};
 
 const typesByLowerName = memoizeAsync(async () => {
   const types = await loadTypes();
@@ -65,7 +68,11 @@ export async function loadAppraisalContracts(
       )
     );
     const rows = wanted.size === 0 ? [] : ((await loadOffersForTypes(index, wanted)) ?? []);
-    return { contractOnly, unmatched: stillUnmatched, asks: lowestBuyNowAsks(rows) };
+    return {
+      contractOnly,
+      unmatched: stillUnmatched,
+      asks: lowestBuyNowAsks(rows),
+    };
   } catch {
     return { ...NONE, unmatched: [...unmatched] };
   }

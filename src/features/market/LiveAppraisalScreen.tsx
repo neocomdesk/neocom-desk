@@ -79,7 +79,7 @@ export function LiveAppraisalScreen({
   text: string;
   choice: RepriceChoice;
   onChange: (next: RepriceChoice) => void;
-  openInApp?: OpenInApp;
+  openInApp: OpenInApp;
 }) {
   const { t } = useTranslation();
   const hub = getTradeHub(choice.hubId) ?? DEFAULT_TRADE_HUB;

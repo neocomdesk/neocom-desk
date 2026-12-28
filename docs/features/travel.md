@@ -63,7 +63,7 @@ Hauling is a Market tab again (`/market/hauling`, `20261021-211648-hauling-moves
 
 ## Routing, access, scopes
 
-- Route `/travel` gating `ungated` (`src/app/routeScopes.ts:216`): public ESI + local stargate graph, no scope can lock it. Still requires a signed-in Character: `Travel.tsx` waits for `hydrated`, then `Navigate to /characters` when `activeCharacterId === null` (`src/routes/Travel.tsx:35-40`). Logged-out access noted as a possible follow-up (`20260929-234357`).
+- Route `/travel` gating `ungated` (`src/app/routeScopes.ts:216`): public ESI + local stargate graph, no scope can lock it. Opens logged out (`visitor` mark).
 - Nav: Progression group, last, `mobileTab: true` (`src/app/navDestinations.ts:234`). Document title `travel.title`.
 - Legacy: a defaulted `/travel?pilot=<id>` link redirects to `/travel/pilot` (only when the tab was defaulted, not explicit): `src/routes/Travel.tsx:25-31`.
 - Optional scopes:
@@ -466,7 +466,7 @@ Sequence = each leg's end Stop in flying order (optimized order, plus home with 
 
 | Feature | Scope | Missing grant |
 | --- | --- | --- |
-| Route, Thera, strip, kills | none (public ESI, zKillboard, EVE-Scout) | n/a; page still needs an active Character (`Travel.tsx:36`, else redirects to `/characters`) |
+| Route, Thera, strip, kills | none (public ESI, zKillboard, EVE-Scout) | n/a; works logged out |
 | Current System (default From) | `esi-location.read_location.v1` (group characterDetails) | 403 not treated as auth failure; user picks a system by hand |
 | Set waypoints | `esi-ui.write_waypoint.v1` (Permission "Autopilot waypoints", default-on) | button `aria-disabled` + tooltip; GrantBanner with Grant for chosen Character |
 | Ansiblex find | `esi-search.search_structures.v1` + `esi-universe.read_structures.v1` | Character shows "needs grant" + Grant; never searched; paste works |

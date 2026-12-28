@@ -3597,7 +3597,6 @@
     "showAllResults_one": "Alle {{count}} anzeigen",
     "showAllResults_other": "Alle {{count}} anzeigen",
     "trainUpTo": "Trainieren bis",
-    "levelsToggle": "Stufen von {{name}}",
     "certified": {
       "createLoading": "Ihre Skills werden noch geladen.",
       "createNeedsPick": "Wählen Sie zuerst einen zertifizierten Plan.",
@@ -8928,7 +8927,6 @@
       "corpDivisions": "Die Wallet-Kontostände der Corporation konnten nicht geladen werden",
       "interactions": "Ihre Interaktionen konnten nicht geladen werden",
       "survey": "Diese Vermessung konnte nicht geladen werden",
-      "surveyShare": "Diese Vermessung konnte nicht geladen werden",
       "publicContract": "Die Gegenstände dieses Kontrakts konnten nicht geladen werden",
       "communityInvite": "Diese Einladung konnte nicht geladen werden",
       "vettingApplication": "Diese Bewerbung konnte nicht geladen werden",
@@ -9331,7 +9329,6 @@
       "payeeNameNotFound": "Keine Corporation, keine Allianz und kein Pilot hat genau diesen Namen. Er wird wie eingetippt verwendet.",
       "inAppNote": "Suchen Sie nach Systemen, Stationen und Ihren Strukturen. Alle mit dem Link sehen diese.",
       "copyLink": "Kopieren",
-      "newFromShare": "Neue Vermessung starten",
       "starterNote": "Sie haben diese Vermessung gestartet, daher können Sie diese festlegen. Alle mit dem Link sehen sie.",
       "copied": "Kopiert",
       "copyFailed": "Kopieren nicht möglich",
@@ -9364,7 +9361,6 @@
         "findLoggedIn": "Wenn Sie angemeldet sind, verwendet der Link oben in diesem Abschnitt die Zusatzinformationen auf diesem Tab sowie den gewählten Ort und den eingetippten Empfänger."
       }
     },
-    "differentOnShare": "Dieser Scan gehört zu einem anderen Feld als diese Vermessung und wurde daher nicht hinzugefügt. Machen Sie in Neocom Desk weiter, um damit eine neue Vermessung zu starten.",
     "historyLabel": "Ihre Vermessungen",
     "historyPlaceholder": "Vermessung wechseln",
     "historyEntry": "{{ore}} · {{percent}}% abgebaut · {{time}}",
@@ -9613,9 +9609,6 @@
     "valueLow": "günstiger",
     "valueHigh": "teurer",
     "legendRate": "Abbaurate",
-    "sharePanelTitle": "Feldfortschritt",
-    "shareTitle": "Bergbau-Vermessung",
-    "shareHint": "Fügen Sie eine Kopie des Vermessungsscanners an beliebiger Stelle dieser Seite ein, um einen Scan hinzuzufügen. Das kann jeder mit diesem Link. Die Seite aktualisiert sich alle 60 Sekunden.",
     "gone": "Diese Vermessung ist abgelaufen",
     "goneHint": "Ein Vermessungslink gilt 7 Tage.",
     "message": {
@@ -9631,7 +9624,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "Dauer: {duration}"
-    }
+    },
+    "pasteHint": "Fügen Sie eine Kopie des Vermessungsscanners an beliebiger Stelle dieser Seite ein, um einen Scan hinzuzufügen."
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",
@@ -15501,16 +15495,16 @@
           "wait": "Warten"
         },
         "how": {
-          "build": "Bauen, dann das Produkt verkaufen. ME 0 und ein Lauf je Kopie angenommen; ohne Jobgebühr. Die Kopierliste enthält, was zu kaufen ist.",
+          "build": "Bauen Sie es und verkaufen Sie dann das Produkt. ME und Durchläufe stammen aus Ihren eigenen Blaupausenkopien, sonst ME 0 und ein Durchlauf. Auftragsgebühr: {{facility}} in {{system}}. Fügen Sie die Liste „Zu kaufen“ in Multibuy ein.",
           "keep": "Für den Bau zurückhalten.",
-          "contract": "Per Tauschvertrag verkaufen, zum niedrigsten Sofortkaufpreis.",
-          "refine": "Im Spiel wiederaufbereiten, dann die Mineralien in Schätzung einfügen.",
+          "contract": "Per Tauschvertrag verkaufen, zum niedrigsten Sofortkaufpreis. Eigene Kopien werden je Durchlauf bewertet, mal ihre Durchläufe.",
+          "refine": "Wählen Sie diese im Hangar aus, klicken Sie mit rechts und wählen Sie „Wiederaufbereiten“. Die kopierte Liste ist Ihre Checkliste.",
           "list": "In einen Massenverkaufsauftrag einfügen. Die Preise liegen einen Preisschritt unter dem günstigsten Verkäufer.",
           "sellNow": "In Multibuy einfügen, um an Kaufaufträge zu verkaufen.",
           "turnIn": "Geben Sie diese einem Händler für Militärkampagnen-Gegenstände ab, eine Liste je Händler.",
           "wait": "Einstellen zahlt mehr, aber Ihre Auftragsplätze sind voll. Stellen Sie diese ein, sobald ein Platz frei wird."
         },
-        "fills": "Füllt {{used}} von {{free}} Plätzen, größter Gewinn zuerst.",
+        "fills": "Füllt {{used}} von {{free}} Plätzen, größter Gewinn pro Platz zuerst.",
         "fillsNoLimit": "Größter Gewinn zuerst. Legen Sie Ihre freien Auftragsplätze fest, um diese Liste zu begrenzen.",
         "slow_one": "{{count}} langsam verkaufter Gegenstand wird nach den schnellen eingestellt.",
         "slow_other": "{{count}} langsam verkaufte Gegenstände werden nach den schnellen eingestellt.",
@@ -15524,7 +15518,7 @@
         "columnItem": "Gegenstand",
         "columnQuantity": "Menge",
         "quantityAffix": "×",
-        "columnListing": "Verkaufsauftrag",
+        "columnListing": "Gewinn per Auftrag",
         "columnListingHelp": "Was ein Verkaufsauftrag auf dieser Strecke nach Maklergebühr und Verkaufssteuer zusätzlich einbringen würde.",
         "columnValue": "Wert",
         "noFigure": "—",
@@ -15533,23 +15527,24 @@
           "belowMin": "Ein Verkaufsauftrag bringt nur {{amount}} ISK zusätzlich, unter Ihrem Mindestgewinn.",
           "noSlot": "Ein Verkaufsauftrag bringt {{amount}} ISK zusätzlich, aber es ist kein Auftragsplatz frei.",
           "noSellOrders": "Hier verkauft das niemand, daher gibt es keinen Preis zum Unterbieten.",
-          "noRoomAboveBuy": "Ein Preisschritt unter dem günstigsten Verkäufer liegt auf oder unter dem besten Kaufauftrag."
+          "noRoomAboveBuy": "Ein Preisschritt unter dem günstigsten Verkäufer liegt auf oder unter dem besten Kaufauftrag.",
+          "reprocessFirst": "Wiederaufbereiten und die Mineralien einstellen bringt {{amount}} ISK zusätzlich, aber es ist kein Auftragsplatz frei."
         },
         "legend": {
           "listLess": "Weniger durch Einstellen",
           "belowMin": "Unter Ihrem Minimum",
           "noSlot": "Kein freier Platz",
           "noSellOrders": "Keine Verkaufsaufträge",
-          "noRoomAboveBuy": "Kein Spielraum über Kauf"
+          "noRoomAboveBuy": "Kein Spielraum über Kauf",
+          "reprocessFirst": "Erst wiederaufbereiten"
         },
-        "amount": "{{amount}} ISK",
         "copyList": "Liste kopieren",
         "copied": "Kopiert",
         "copyFailed": "Kopieren fehlgeschlagen",
         "sellEverything": "Alles jetzt verkaufen",
         "sellEverythingHelp": "Verschiebt „Warten“ in „Sofortverkauf“, oder in „Wiederaufbereiten“, wo Wiederaufbereitung mehr zahlt, z. B. vor einem Klonsprung.",
         "settingsLabel": "Einstellungen des Verkaufsplans",
-        "settingsSummary": "{{gain}} · {{slots}}",
+        "settingsSummary": "{{hub}} · {{yield}} Ausbeute · {{tax}} Steuer · {{gain}} · {{slots}}",
         "anyGain": "Beliebiger Gewinn",
         "minIsk": "min. {{amount}} ISK",
         "minPct": "min. {{amount}} %",
@@ -15570,7 +15565,25 @@
         "columnBuildGain": "Bauen ggü. Vertrag",
         "columnBuildGainHelp": "Was Bauen und Einstellen des Produkts nach Material und Gebühren mehr bringt als der Vertrag für die Kopie.",
         "toBuy": "Zu kaufen",
-        "columnCost": "Kosten"
+        "columnCost": "Kosten",
+        "columnAsIs": "Gegenüber unverändertem Verkauf",
+        "columnAsIsHelp": "Was das Wiederaufbereiten gegenüber dem besten Verkauf des Gegenstands im jetzigen Zustand zusätzlich bringt, nach Steuern und Gebühren.",
+        "minerals": "Ausbeute",
+        "columnMineral": "Mineral",
+        "unsold": "Nicht im Plan",
+        "unsoldHelp": "Hier gibt es keinen Käufer oder Preis, oder ein Verkaufsauftrag würde mehr kosten, als er einbringt.",
+        "columnToList": "Einzustellen",
+        "columnToSellNow": "Sofort zu verkaufen",
+        "asIsAffix": "mehr als unverändert",
+        "total": "Gesamt",
+        "totalHelp": "Alles, was der Plan verkauft, „Warten“ inbegriffen, nach Markt- und Auftragsgebühren, abzüglich der Materialien, die Sie noch kaufen müssen.",
+        "listingAffix": "durch Verkaufsauftrag",
+        "buildGainAffix": "durch Bauen",
+        "stepHelp": "So funktioniert {{step}}",
+        "reprocessedPill": "Wiederaufbereitet",
+        "reprocessedHint_one": "{{amount}} davon stammt aus der Wiederaufbereitung.",
+        "reprocessedHint_other": "{{amount}} davon stammen aus der Wiederaufbereitung.",
+        "npcStation": "NPC-Station"
       },
       "settingsShipTitle": "Transportschiff",
       "settingsShipNone": "Kein Schiff festgelegt. Wählen Sie eines, um zu sehen, wie die Liste in dessen Laderaum passt.",
@@ -16599,11 +16612,6 @@
   },
   "publicPaste": {
     "unreadable": "Diese Einfügung konnte nicht gelesen werden. Versuchen Sie ein EFT-Fitting oder eine Liste von Gegenständen mit Mengen."
-  },
-  "publicScan": {
-    "dscanTitle": "D-Scan",
-    "localTitle": "Lokal",
-    "notSaved": "Dieser Scan ist nicht gespeichert. Melden Sie sich an, um ihn zu behalten und einen Freigabelink zu erhalten."
   },
   "publicAppraisal": {
     "title": "Schätzung",
@@ -19641,10 +19649,8 @@
       "copyLink": "Öffentlichen Link kopieren",
       "linkCopied": "Link kopiert",
       "public": {
-        "title": "Sternenkarte",
         "pageTitle": "EVE Online Sternenkarte",
-        "pageDescription": "Kostenlose interaktive EVE Online Sternenkarte von New Eden. Finden und öffnen Sie jedes System oder jede Region. Keine Anmeldung nötig.",
-        "logIn": "Melden Sie sich an für Ihren eigenen Standort, Ihre Assets und Reisen."
+        "pageDescription": "Kostenlose interaktive EVE Online Sternenkarte von New Eden. Finden und öffnen Sie jedes System oder jede Region. Keine Anmeldung nötig."
       },
       "search": {
         "label": "System oder Region suchen",

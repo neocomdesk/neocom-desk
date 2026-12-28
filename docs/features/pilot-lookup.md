@@ -212,7 +212,7 @@ Folder is `features/travel/`, where the tab lives.
 
 | Feature | Scope | Missing |
 | --- | --- | --- |
-| Exact-name lookup, profile, stats, kills, fits | none (public ESI, zKillboard, ESI killmail) | n/a; page still needs a signed-in Character |
+| Exact-name lookup, profile, stats, kills, fits | none (public ESI, zKillboard, ESI killmail) | n/a; works logged out, and a paste on the front page lands here |
 | Name suggestions | `esi-search.search_structures.v1` (`getCharacterSearch`) | hint text only; no Grant button |
 | Scan report, default "Your ship" | `esi-location.read_ship_type.v1` (`getCharacterShip`, Permission "Current ship", default-on) via `useCharacterShipTypeId` (`features/character/ship.ts`, 90 s cache) | `needsScope`: existing Grant flow, pick a hull by hand; a 403 never trips the re-auth banner |
 | Scan report, your fleet | `esi-fleets.read_fleet.v1` (`getCharacterFleet`, `getFleetMembers`, Permission "Fleet", default-on) via `report/useEsiFleet.ts`; at most once a minute unless you are boss | nothing is read; the header offers the paste |

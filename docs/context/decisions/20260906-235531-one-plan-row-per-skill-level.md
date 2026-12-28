@@ -9,7 +9,7 @@ _Recorded 2026-09-06._
   neither separate nor train anything between. `entryId` is now
   `skillTypeID-targetLevel`, so a skill can own several rows, and the entry
   list matches both the shape ESI sends (one queue row per level) and the
-  shape the scheduler already expanded to internally. The list joins neighbouring levels of one skill into one row (`20261223-191735`).
+  shape the scheduler already expanded to internally.
 - **Promotion and adding are additive, never a level raise.** Promoting a
   prereq row, or picking a skill the plan already trains lower, appends the
   new level as its own row instead of raising an existing row's target. The

@@ -43,6 +43,7 @@ import { routePatternFor } from './pageTabs';
 import { configureAppEsi, featureRouteElement, useAppStateHydration } from './appWiring';
 import { InfoModals } from './InfoModals';
 import { isStreamMode } from '@/lib/streamMode';
+import { SharedStarMap } from '@/routes/SharedStarMap';
 import { FleetCommandHost } from '@/features/fleets/FleetCommandHost';
 import { AuthFailureRedirect } from './AuthFailureNotice';
 import { LegacyPathRedirect } from './LegacyPathRedirect';
@@ -104,11 +105,7 @@ const EmploymentHistory = lazy(routeChunks.loadEmploymentHistory);
 const Settings = lazy(routeChunks.loadSettings);
 const Help = lazy(routeChunks.loadHelp);
 const FittingShared = lazy(routeChunks.loadFittingShared);
-const SharedStarMap = lazy(routeChunks.loadSharedStarMap);
 const SharedLink = lazy(routeChunks.loadSharedLink);
-const PublicAppraisal = lazy(routeChunks.loadPublicAppraisal);
-const PublicDscan = lazy(routeChunks.loadPublicDscan);
-const PublicLocal = lazy(routeChunks.loadPublicLocal);
 const SurveyStart = lazy(routeChunks.loadSurveyStart);
 const CorpTaxBookVerify = lazy(routeChunks.loadCorpTaxBookVerify);
 const DiscordLink = lazy(routeChunks.loadDiscordLink);
@@ -298,9 +295,6 @@ export function App() {
                 </Route>
               </Route>
               <Route path="/share/fitting" element={<FittingShared />} />
-              <Route path="/share/appraisal" element={<PublicAppraisal />} />
-              <Route path="/share/dscan" element={<PublicDscan />} />
-              <Route path="/share/local" element={<PublicLocal />} />
               <Route path="/share/map" element={<SharedStarMap />} />
               <Route path="/s/:shareId" element={<SharedLink />} />
               <Route path="/survey" element={<SurveyStart />} />

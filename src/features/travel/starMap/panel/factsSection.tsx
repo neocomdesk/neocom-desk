@@ -4,6 +4,7 @@ import { useCurrentSystem, useJumpRangeFilter } from '@/features/route/currentSy
 import { loadSystemActivity } from '@/features/route/routeSafetyData';
 import { formatNumber } from '@/lib/numberLocale';
 import { STALE_AFTER } from '@/esi/cache';
+import { isStreamMode } from '@/lib/streamMode';
 import { useWindowedLoad } from '@/lib/useAsyncLoad';
 import type { PanelSectionProps } from './types';
 
@@ -20,7 +21,7 @@ function Fact({ caption, children }: { caption: string; children: ReactNode }) {
   );
 }
 
-export default function FactsSection({ system, layer, data, publicView }: PanelSectionProps) {
+export default function FactsSection({ system, layer, data }: PanelSectionProps) {
   const { t } = useTranslation();
   const current = useCurrentSystem();
   const { jumps, jumpsStatus } = useJumpRangeFilter(current, 'any');
@@ -32,7 +33,7 @@ export default function FactsSection({ system, layer, data, publicView }: PanelS
         t(layer.noneKey ?? 'travel.starMap.panel.none'))
       : NO_DATA;
   const cells = [
-    ...(publicView
+    ...(isStreamMode()
       ? []
       : [
           {

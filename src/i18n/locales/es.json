@@ -3736,7 +3736,6 @@
     "showAllResults_other": "Mostrar los {{count}}",
     "showAllResults_many": "Mostrar los {{count}}",
     "trainUpTo": "Entrenar hasta",
-    "levelsToggle": "Niveles de {{name}}",
     "certified": {
       "createLoading": "Tus habilidades aún se están cargando.",
       "createNeedsPick": "Elige primero un plan certificado.",
@@ -9429,7 +9428,6 @@
       "corpDivisions": "No se pudieron cargar los saldos de cartera de la corporación",
       "interactions": "No se pudieron cargar tus interacciones",
       "survey": "No se pudo cargar esta prospección",
-      "surveyShare": "No se pudo cargar esta prospección",
       "publicContract": "No se pudieron cargar los objetos de este contrato",
       "communityInvite": "No se pudo cargar esta invitación",
       "vettingApplication": "No se pudo cargar esta solicitud",
@@ -9847,7 +9845,6 @@
       "payeeNameNotFound": "Ninguna corporación, alianza o piloto tiene exactamente ese nombre. Se usa tal como lo escribiste.",
       "inAppNote": "Busca sistemas, estaciones y tus estructuras. Todos los que tengan el enlace lo verán.",
       "copyLink": "Copiar",
-      "newFromShare": "Iniciar una prospección nueva",
       "starterNote": "Iniciaste esta prospección, así que puedes definir esto. Todos los que tengan el enlace lo verán.",
       "copied": "Copiado",
       "copyFailed": "No se pudo copiar",
@@ -9882,7 +9879,6 @@
         "findLoggedIn": "Con la sesión iniciada, el enlace en la parte superior de esta sección usa la Información adicional de esta pestaña, más la ubicación que elegiste y el beneficiario que escribiste."
       }
     },
-    "differentOnShare": "Ese escaneo es de un campo distinto al de esta prospección, así que no se añadió. Continúa en Neocom Desk para iniciar una prospección nueva con él.",
     "historyLabel": "Tus prospecciones",
     "historyPlaceholder": "Cambiar de prospección",
     "historyEntry": "{{ore}} · {{percent}}% minado · {{time}}",
@@ -10133,9 +10129,6 @@
     "valueLow": "más barato",
     "valueHigh": "más caro",
     "legendRate": "Ritmo de minería",
-    "sharePanelTitle": "Progreso del campo",
-    "shareTitle": "Prospección minera",
-    "shareHint": "Pega una copia del Survey Scanner en cualquier parte de esta página para añadir un escaneo. Cualquiera con este enlace puede hacerlo. La página se actualiza cada 60 segundos.",
     "gone": "Esta prospección ha caducado",
     "goneHint": "El enlace de una prospección funciona durante 7 días.",
     "message": {
@@ -10151,7 +10144,8 @@
       "value": "{isk} ISK",
       "volume": "{left} m³",
       "elapsed": "Duración: {duration}"
-    }
+    },
+    "pasteHint": "Pega una copia del Survey Scanner en cualquier parte de esta página para añadir un escaneo."
   },
   "miningTax": {
     "iskFigure": "<value/><unit> ISK</unit>",
@@ -16252,16 +16246,16 @@
           "wait": "Esperar"
         },
         "how": {
-          "build": "Fabrícalo y vende el producto. Se asume ME 0 y una serie por copia; sin contar la tasa del trabajo. La lista copiada es lo que hay que comprar.",
+          "build": "Fabrícalo y vende el producto. El ME y las ejecuciones salen de tus copias de plano; si no, ME 0 y una ejecución. Tasa del trabajo en {{facility}}, {{system}}. Pega la lista «Por comprar» en Multicompra.",
           "keep": "Resérvalos para la fabricación.",
-          "contract": "Véndelo con un contrato de intercambio, al precio de compra inmediata más bajo.",
-          "refine": "Reprocesa en el juego y luego pega los minerales en Tasación.",
+          "contract": "Véndelo con un contrato de intercambio, al precio de compra inmediata más bajo. Tus copias se valoran por ejecución, por sus ejecuciones.",
+          "refine": "Selecciónalos en tu hangar, haz clic derecho y elige Reprocesar. La lista copiada es tu lista de comprobación.",
           "list": "Pega en una orden de venta masiva. Los precios están un escalón por debajo del vendedor más barato.",
           "sellNow": "Pega en Multicompra para vender a órdenes de compra.",
           "turnIn": "Entrégalos a un Comerciante de objetos de Campaña militar, una lista cada uno.",
           "wait": "Publicar paga más, pero tus espacios de orden están llenos. Publícalos cuando se libere un espacio."
         },
-        "fills": "Ocupa {{used}} de {{free}} espacios, primero la mayor ganancia.",
+        "fills": "Ocupa {{used}} de {{free}} espacios, primero la mayor ganancia por espacio.",
         "fillsNoLimit": "Primero la mayor ganancia. Fija tus espacios de orden libres para limitar esta lista.",
         "slow_one": "{{count}} objeto de venta lenta se publica después de los rápidos.",
         "slow_many": "{{count}} objetos de venta lenta se publican después de los rápidos.",
@@ -16278,7 +16272,7 @@
         "columnItem": "Objeto",
         "columnQuantity": "Cant.",
         "quantityAffix": "×",
-        "columnListing": "Orden de venta",
+        "columnListing": "Ganancia con orden",
         "columnListingHelp": "Lo que añadiría una orden de venta en esta ruta, tras la tarifa de corretaje y el impuesto de ventas.",
         "columnValue": "Valor",
         "noFigure": "—",
@@ -16287,23 +16281,24 @@
           "belowMin": "Una orden de venta solo añade {{amount}} ISK, por debajo de tu ganancia mínima.",
           "noSlot": "Una orden de venta añade {{amount}} ISK, pero no hay espacio de orden libre.",
           "noSellOrders": "Nadie vende esto aquí, así que no hay precio que superar.",
-          "noRoomAboveBuy": "Un escalón por debajo del vendedor más barato está a la altura o por debajo de la mejor orden de compra."
+          "noRoomAboveBuy": "Un escalón por debajo del vendedor más barato está a la altura o por debajo de la mejor orden de compra.",
+          "reprocessFirst": "Reprocesar y publicar los minerales añade {{amount}} ISK, pero no hay espacio de orden libre."
         },
         "legend": {
           "listLess": "Menos al publicar",
           "belowMin": "Por debajo de tu mínimo",
           "noSlot": "Sin espacio libre",
           "noSellOrders": "Sin órdenes de venta",
-          "noRoomAboveBuy": "Sin margen sobre la compra"
+          "noRoomAboveBuy": "Sin margen sobre la compra",
+          "reprocessFirst": "Reprocesar antes"
         },
-        "amount": "{{amount}} ISK",
         "copyList": "Copiar lista",
         "copied": "Copiado",
         "copyFailed": "Error al copiar",
         "sellEverything": "Vender todo ya",
         "sellEverythingHelp": "Mueve Esperar a Vender ya, o a Reprocesar donde reprocesar paga más, p. ej. antes de un clon de salto.",
         "settingsLabel": "Ajustes del plan de venta",
-        "settingsSummary": "{{gain}} · {{slots}}",
+        "settingsSummary": "{{hub}} · {{yield}} de rendimiento · {{tax}} de impuesto · {{gain}} · {{slots}}",
         "anyGain": "Cualquier ganancia",
         "minIsk": "{{amount}} ISK mín.",
         "minPct": "{{amount}}% mín.",
@@ -16325,7 +16320,26 @@
         "columnBuildGain": "Fabricar frente a contrato",
         "columnBuildGainHelp": "Lo que fabricar y poner en venta el producto paga de más que el contrato de la copia, tras materiales y comisiones.",
         "toBuy": "Por comprar",
-        "columnCost": "Coste"
+        "columnCost": "Coste",
+        "columnAsIs": "Frente a vender tal cual",
+        "columnAsIsHelp": "Lo que añade reprocesar sobre la mejor forma de vender el objeto tal cual, tras impuestos y tarifas.",
+        "minerals": "Lo que sale",
+        "columnMineral": "Mineral",
+        "unsold": "Fuera del plan",
+        "unsoldHelp": "Aquí no hay comprador ni precio, o una orden de venta costaría más de lo que paga.",
+        "columnToList": "A publicar",
+        "columnToSellNow": "A vender ya",
+        "asIsAffix": "más que tal cual",
+        "total": "Total",
+        "totalHelp": "Todo lo que vende el plan, Esperar incluido, tras las comisiones de mercado y de trabajo, menos los materiales que aún tienes que comprar.",
+        "listingAffix": "con orden de venta",
+        "buildGainAffix": "al fabricar",
+        "stepHelp": "Cómo funciona {{step}}",
+        "reprocessedPill": "Reprocesado",
+        "reprocessedHint_one": "{{amount}} de estos viene del reprocesado.",
+        "reprocessedHint_many": "{{amount}} de estos vienen del reprocesado.",
+        "reprocessedHint_other": "{{amount}} de estos vienen del reprocesado.",
+        "npcStation": "una estación NPC"
       },
       "settingsShipTitle": "Nave de transporte",
       "settingsShipNone": "Ninguna nave fijada. Elige una para ver cómo encaja la lista en su bodega.",
@@ -17398,11 +17412,6 @@
   },
   "publicPaste": {
     "unreadable": "No se pudo leer este texto. Prueba con un fit EFT o una lista de objetos con cantidades."
-  },
-  "publicScan": {
-    "dscanTitle": "D-Scan",
-    "localTitle": "Local",
-    "notSaved": "Este análisis no está guardado. Inicia sesión para conservarlo y obtener un enlace para compartir."
   },
   "publicAppraisal": {
     "title": "Tasación",
@@ -20555,10 +20564,8 @@
       "copyLink": "Copiar enlace público",
       "linkCopied": "Enlace copiado",
       "public": {
-        "title": "Mapa estelar",
         "pageTitle": "Mapa estelar de EVE Online",
-        "pageDescription": "Mapa estelar interactivo y gratuito de EVE Online sobre Nuevo Edén. Encuentra cualquier sistema o región y ábrelo. Sin iniciar sesión.",
-        "logIn": "Inicia sesión para ver tu ubicación, tus activos y tus viajes."
+        "pageDescription": "Mapa estelar interactivo y gratuito de EVE Online sobre Nuevo Edén. Encuentra cualquier sistema o región y ábrelo. Sin iniciar sesión."
       },
       "search": {
         "label": "Buscar un sistema o región",

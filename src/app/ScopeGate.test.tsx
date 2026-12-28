@@ -27,9 +27,9 @@ function GrantProbe() {
   );
 }
 
-function renderGate(path: AppRoutePath = '/mail') {
+function renderGate(path: AppRoutePath = '/mail', url: string = path) {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <GrantProbe />
       <ScopeGate path={path}>
         <ViewContent />
@@ -106,6 +106,15 @@ describe('ScopeGate', () => {
     await user.click(await screen.findByRole('button', { name: 'Grant in EVE' }));
 
     expect(beginEveLogin).toHaveBeenCalledWith({ source: 'locked_page', groups: ['mail'] });
+  });
+
+  it('lets the Survey tab of the gated Mining route open without its scope', async () => {
+    await seedGrant(CHARACTER_ID, []);
+    renderGate('/mining', '/mining/survey');
+    await grantResolved();
+
+    expect(screen.getByText('Mail from Aura')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Grant in EVE' })).not.toBeInTheDocument();
   });
 
   it('never gates an ungated route, even on an empty grant', async () => {

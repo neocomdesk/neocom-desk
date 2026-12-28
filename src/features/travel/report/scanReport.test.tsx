@@ -518,7 +518,7 @@ describe('facts the report must not get wrong', () => {
     expect(document.body.textContent).not.toContain('#21094');
   });
 
-  it('warns that an old D-Scan is old on the signed-out page too', async () => {
+  it('warns that an old D-Scan is old for a pilot with no Character too', async () => {
     const read = readDscanText(scan(SABRE));
     if (read === null) throw new Error('expected a D-Scan');
     const half = { id: 1, at: Date.now() - 3 * 60_000, system: null, previous: null };
@@ -526,7 +526,7 @@ describe('facts the report must not get wrong', () => {
       <MemoryRouter>
         <ScanReport
           report={{ local: null, scan: { ...half, paste: read }, latest: 'scan' }}
-          audience="public"
+          audience="own"
         />
       </MemoryRouter>
     );

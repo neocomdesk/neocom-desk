@@ -244,7 +244,12 @@ export function AppraisalPanel({
   const [sellPlanOpen, setSellPlanOpen] = useState(false);
   const freeSlots = slotsOverride ?? orderSlots?.free ?? null;
   const salesOf = useCallback((typeId: number) => itemSales(demand, typeId), [demand]);
-  const blueprints = useAppraisalBlueprints(result?.appraisal.items ?? NO_ITEMS, hub);
+  const { lookup: blueprints, site: buildSite } = useAppraisalBlueprints(
+    result?.appraisal.items ?? NO_ITEMS,
+    hub,
+    demand,
+    characterId
+  );
   const sellPlanSettings: SellPlanSettings = useMemo(
     () => ({ freeSlots, minGain, clearOut, sales: salesOf, blueprints }),
     [freeSlots, minGain, clearOut, salesOf, blueprints]
@@ -253,7 +258,7 @@ export function AppraisalPanel({
     result,
     owned,
     settleLive: controller.settleLive,
-    refineBasis,
+    mineralNames,
     standing,
     pricePercent,
     turnIn: turnIns.lookup,
@@ -722,6 +727,8 @@ export function AppraisalPanel({
           copyLists={copyLists}
           onCopy={handleCopy}
           settings={{
+            hub,
+            onHubPicked,
             minGain,
             onMinGainChange: (next) => void setMinGain(next),
             freeSlots,
@@ -733,6 +740,9 @@ export function AppraisalPanel({
           clearOut={clearOut}
           onClearOutChange={setClearOut}
           sales={salesOf}
+          mineralNames={mineralNames}
+          repricing={controller.loading}
+          buildSite={buildSite}
         />
       )}
       {turnInOpen && turnIns.pile.length > 0 && (
