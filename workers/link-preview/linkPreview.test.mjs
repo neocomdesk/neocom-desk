@@ -179,6 +179,7 @@ describe('search pages', () => {
     expect(locs).toEqual(
       expect.arrayContaining([...HOMES.map((h) => h.path), ...paths].map((p) => SITE + p))
     );
+    expect(locs).not.toContain(`${SITE}/share/map`);
   });
 });
 
