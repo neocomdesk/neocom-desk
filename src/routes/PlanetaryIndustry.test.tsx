@@ -1,5 +1,15 @@
 import { SYNCED_PI_COLONY_CUSTOMS_KEY } from '@/features/pi/customsOverride';
-import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  afterEach,
+  onTestFinished,
+  vi,
+} from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -81,6 +91,18 @@ vi.mock('@/features/pi/planPrices', () => ({
     return { prices, buyPrices, unpriced: [], failed: false, fetchedAt: new Date() };
   }),
 }));
+
+const visitorRead = vi.hoisted(() => ({ lagging: false }));
+vi.mock('@/app/visitorMode', async (importOriginal) => {
+  const real = await importOriginal<{ useVisitorMode: () => boolean }>();
+  return {
+    ...real,
+    useVisitorMode: () => {
+      const visitor = real.useVisitorMode();
+      return visitorRead.lagging ? false : visitor;
+    },
+  };
+});
 
 const JUMP_BASIS = vi.hoisted(() => ({
   rules: {},
@@ -1511,6 +1533,18 @@ describe('PlanetaryIndustry in Visitor mode', () => {
     expect(await screen.findByTestId('pi-price-line')).toHaveTextContent(/% customs \(assumed\)/);
     server.events.removeAllListeners();
     expect(authed).toEqual([]);
+  });
+
+  it('stays on the page when a second visitor read lags the character count', async () => {
+    await signOut();
+    visitorRead.lagging = true;
+    onTestFinished(() => {
+      visitorRead.lagging = false;
+    });
+    window.history.pushState({}, '', '/planetary-industry/plan');
+    await renderIndustryRoutes();
+
+    await screen.findByRole('heading', { name: 'Best to build on one planet' });
   });
 
   it('shows the log-in card in place of the colonies', async () => {

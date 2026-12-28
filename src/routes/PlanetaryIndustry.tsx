@@ -5,7 +5,6 @@ import { ItemActionsProvider } from '@/features/market/ItemActionsProvider';
 import { JumpBasisProvider } from '@/features/route/jumpBasis';
 import { usePageItemActions } from '@/features/market/usePageItemActions';
 import { hrefWithout, MAP_ONLY_PARAMS } from '@/features/pi/piPlanLink';
-import { useVisitorMode } from '@/app/visitorMode';
 import { VisitorSignInCard } from '@/app/VisitorSignInCard';
 import { ownerIdFor } from '@/lib/visitorOwner';
 import { useTranslation } from 'react-i18next';
@@ -133,7 +132,7 @@ export function PlanetaryIndustry() {
   const [explainerOpen, setExplainerOpen] = useState(false);
   const [{ type: seedTypeId, goals, off: disabledColonies, colony: linkedColonyId }, setPiParams] =
     useUrlParams(PI_URL_PARAMS);
-  const visitor = useVisitorMode();
+  const visitor = characterCount === 0;
   const {
     data,
     error,
