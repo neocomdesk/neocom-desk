@@ -1,21 +1,27 @@
 import type { PublicContractOfferRow } from '@/engine/contracts/contractOffers';
 import { buyoutOf, offerUnitPrice } from '@/engine/contracts/contractSearch';
 
+export interface BuyNowAsk {
+  each: number;
+  perRun?: number;
+}
+
 export function lowestBuyNowAsks(
   offers: readonly PublicContractOfferRow[],
-  now: number = Date.now(),
-  per: 'copy' | 'run' = 'copy'
-): Map<number, number> {
-  const lowest = new Map<number, number>();
+  now: number = Date.now()
+): Map<number, BuyNowAsk> {
+  const lowest = new Map<number, BuyNowAsk>();
   for (const row of offers) {
     if (row.requestsItems || row.dateExpired <= now) continue;
     if (row.isAuction && buyoutOf(row) === null) continue;
     const each = offerUnitPrice(row, null);
-    const runs = per === 'run' ? (row.runs ?? 0) : 1;
-    const ask = each === undefined || runs <= 0 ? undefined : each / runs;
-    if (ask === undefined || !(ask > 0)) continue;
+    if (each === undefined || !(each > 0)) continue;
     const best = lowest.get(row.typeId);
-    if (best === undefined || ask < best) lowest.set(row.typeId, ask);
+    const perRun = row.runs !== undefined && row.runs > 0 ? each / row.runs : undefined;
+    lowest.set(row.typeId, {
+      each: Math.min(each, best?.each ?? each),
+      perRun: perRun === undefined ? best?.perRun : Math.min(perRun, best?.perRun ?? perRun),
+    });
   }
   return lowest;
 }

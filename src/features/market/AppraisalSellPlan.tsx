@@ -1,3 +1,4 @@
+import { FACILITY_PRESETS } from '@/engine/industry/types';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -151,7 +152,11 @@ function helpLines(
   buildSite: BuildSite,
   t: Translate
 ): string[] {
-  const notes = [t(`market.appraisal.sellPlan.how.${key}`, { ...buildSite })];
+  const facility =
+    buildSite.facility === 'npcStation'
+      ? t('market.appraisal.sellPlan.npcStation')
+      : FACILITY_PRESETS[buildSite.facility].name;
+  const notes = [t(`market.appraisal.sellPlan.how.${key}`, { system: buildSite.system, facility })];
   if (key === 'list') {
     notes.push(
       freeSlots === null

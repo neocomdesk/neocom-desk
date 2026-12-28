@@ -204,7 +204,7 @@ export function SellPlanTable({
           <TypeIconLabel typeId={item.typeId} size="md">
             <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <span>{item.name}</span>
-              {copy && (
+              {copy && copy.copies === item.quantity && copy.me !== null && (
                 <span className="text-xs text-text-dim tabular-nums">
                   {t('stockTargets.builder.bpc', { count: copy.runs, me: copy.me })}
                 </span>

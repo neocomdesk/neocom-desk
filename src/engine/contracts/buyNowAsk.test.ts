@@ -29,8 +29,8 @@ describe('lowestBuyNowAsks', () => {
       ],
       NOW
     );
-    expect(asks.get(100)).toBe(700);
-    expect(asks.get(200)).toBe(10);
+    expect(asks.get(100)?.each).toBe(700);
+    expect(asks.get(200)?.each).toBe(10);
   });
 
   it('skips bids, expired, wanted-item and bundle contracts', () => {
@@ -44,12 +44,12 @@ describe('lowestBuyNowAsks', () => {
       ],
       NOW
     );
-    expect(asks.get(100)).toBe(600);
+    expect(asks.get(100)?.each).toBe(600);
   });
 });
 
 describe('lowestBuyNowAsks per run', () => {
-  it('takes the cheapest price of one run, and skips offers with no runs', () => {
+  it('takes the cheapest price of one run, ignoring offers with no runs for it', () => {
     const asks = lowestBuyNowAsks(
       [
         offer({ price: 900, runs: 10 }),
@@ -57,9 +57,8 @@ describe('lowestBuyNowAsks per run', () => {
         offer({ contractId: 3, price: 600, quantity: 2, runs: 5 }),
         offer({ contractId: 4, price: 1 }),
       ],
-      NOW,
-      'run'
+      NOW
     );
-    expect(asks.get(100)).toBe(60);
+    expect(asks.get(100)).toEqual({ each: 1, perRun: 60 });
   });
 });

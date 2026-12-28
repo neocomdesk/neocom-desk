@@ -27,10 +27,14 @@ vi.mock('@/features/industry/facilityDefaults', () => ({
   loadActivityFacilityDefaults: facility,
 }));
 
+const latestPlan = vi.hoisted(() => vi.fn());
+vi.mock('@/features/industry/buildPlanStore', () => ({ loadLatestBuildPlan: latestPlan }));
+
 const npcStation = { facility: 'npcStation', rigFit: [], facilityTaxPct: null };
 beforeEach(() => {
   held.mockResolvedValue(new Map());
   facility.mockResolvedValue({ manufacturing: npcStation });
+  latestPlan.mockResolvedValue(null);
 });
 
 const prices = {
@@ -62,7 +66,9 @@ const items = [100, 101].map((typeId) => ({
 describe('useAppraisalBlueprints', () => {
   it('prices a manufacturing blueprint and skips other activities', async () => {
     snapshot.mockResolvedValue(prices);
-    const { result } = renderHook(() => useAppraisalBlueprints(items, DEFAULT_TRADE_HUB, demand));
+    const { result } = renderHook(() =>
+      useAppraisalBlueprints(items, DEFAULT_TRADE_HUB, demand, 1)
+    );
     await waitFor(() => expect(result.current.lookup(100, 1)).not.toBeNull());
     const build = result.current.lookup(100, 1)!;
     expect(build).toMatchObject({
@@ -80,7 +86,7 @@ describe('useAppraisalBlueprints', () => {
 
   it('leaves the job fee unknown when its inputs did not load', async () => {
     snapshot.mockResolvedValue({ ...prices, systemCostIndex: null });
-    const { result } = renderHook(() => useAppraisalBlueprints(items, DEFAULT_TRADE_HUB, null));
+    const { result } = renderHook(() => useAppraisalBlueprints(items, DEFAULT_TRADE_HUB, null, 1));
     await waitFor(() => expect(result.current.lookup(100, 1)).not.toBeNull());
     expect(result.current.lookup(100, 1)).toMatchObject({
       jobFee: null,
@@ -91,7 +97,7 @@ describe('useAppraisalBlueprints', () => {
   it('builds with the runs and ME of a copy the pilot holds', async () => {
     snapshot.mockResolvedValue(prices);
     held.mockResolvedValue(new Map([[100, [{ runs: 10, me: 10 }]]]));
-    const { result } = renderHook(() => useAppraisalBlueprints(items, DEFAULT_TRADE_HUB, null));
+    const { result } = renderHook(() => useAppraisalBlueprints(items, DEFAULT_TRADE_HUB, null, 1));
     await waitFor(() => expect(result.current.lookup(100, 1)).not.toBeNull());
     const build = result.current.lookup(100, 1)!;
     expect(build).toMatchObject({
@@ -100,6 +106,27 @@ describe('useAppraisalBlueprints', () => {
       copy: { copies: 1, runs: 10, me: 10 },
     });
     expect(build.jobFee).toBeCloseTo(350 * (0.05 + 0.04 + 0.0025), 6);
+  });
+
+  it('builds nothing with a fee when the system has no cost index', async () => {
+    snapshot.mockResolvedValue({ ...prices, systemCostIndex: 0, systemCostIndexMissing: true });
+    const { result } = renderHook(() => useAppraisalBlueprints(items, DEFAULT_TRADE_HUB, null, 1));
+    await waitFor(() => expect(result.current.lookup(100, 1)).not.toBeNull());
+    expect(result.current.lookup(100, 1)?.jobFee).toBeNull();
+  });
+
+  it('takes the location of the latest plan when none was set by hand', async () => {
+    snapshot.mockResolvedValue(prices);
+    latestPlan.mockResolvedValue({
+      facility: 'azbel',
+      rigFit: [],
+      buildSystemId: 30000002,
+      buildSystemName: 'Elsewhere',
+    });
+    const { result } = renderHook(() => useAppraisalBlueprints(items, DEFAULT_TRADE_HUB, null, 1));
+    await waitFor(() => expect(result.current.lookup(100, 1)).not.toBeNull());
+    expect(latestPlan).toHaveBeenCalledWith(1);
+    expect(result.current.site).toEqual({ facility: 'azbel', system: 'Elsewhere' });
   });
 
   it('runs the job where the pilot last built', async () => {
@@ -113,10 +140,10 @@ describe('useAppraisalBlueprints', () => {
         buildSystemName: 'Somewhere',
       },
     });
-    const { result } = renderHook(() => useAppraisalBlueprints(items, DEFAULT_TRADE_HUB, null));
+    const { result } = renderHook(() => useAppraisalBlueprints(items, DEFAULT_TRADE_HUB, null, 1));
     await waitFor(() => expect(result.current.lookup(100, 1)).not.toBeNull());
     expect(snapshot).toHaveBeenLastCalledWith(DEFAULT_TRADE_HUB, expect.anything(), 30000001);
-    expect(result.current.site).toEqual({ facility: 'Raitaru', system: 'Somewhere' });
+    expect(result.current.site).toEqual({ facility: 'raitaru', system: 'Somewhere' });
     expect(result.current.lookup(100, 10)!.materials[0]?.quantity).toBe(70);
   });
 });

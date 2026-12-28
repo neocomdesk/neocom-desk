@@ -89,11 +89,9 @@ async function loadAbyssalTypeNames(): Promise<Set<string>> {
   );
 }
 
-function contractPrices({ asks, runAsks }: AppraisalContracts, typeId: number) {
-  return {
-    ...(asks.has(typeId) ? { contractEach: asks.get(typeId) } : {}),
-    ...(runAsks.has(typeId) ? { contractPerRun: runAsks.get(typeId) } : {}),
-  };
+function contractPrices({ asks }: Pick<AppraisalContracts, 'asks'>, typeId: number) {
+  const ask = asks.get(typeId);
+  return ask ? { contractEach: ask.each, contractPerRun: ask.perRun } : {};
 }
 
 export async function appraisePaste(

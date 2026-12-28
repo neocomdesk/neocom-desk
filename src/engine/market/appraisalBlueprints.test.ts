@@ -222,4 +222,20 @@ describe('stackBuild', () => {
     ];
     expect(stackBuild(recipe, held, 1, ctx).copy).toEqual({ copies: 1, runs: 3, me: 2 });
   });
+
+  it('names no single ME when the copies used differ', () => {
+    const held = [
+      { runs: 10, me: 10 },
+      { runs: 10, me: 2 },
+    ];
+    expect(stackBuild(recipe, held, 2, ctx).copy).toEqual({ copies: 2, runs: 20, me: null });
+  });
+
+  it('handles a pasted quantity far past the copies held without one job each', () => {
+    expect(stackBuild(recipe, [], 5_000_000_000, ctx)).toEqual({
+      runs: 5_000_000_000,
+      materials: [{ typeID: 35, quantity: 500_000_000_000 }],
+      copy: undefined,
+    });
+  });
 });

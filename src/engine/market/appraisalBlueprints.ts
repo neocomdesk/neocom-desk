@@ -17,7 +17,7 @@ export interface BlueprintCopy {
 export interface HeldCopies {
   copies: number;
   runs: number;
-  me: number;
+  me: number | null;
 }
 
 export interface BlueprintBuild {
@@ -43,16 +43,18 @@ export function stackBuild(
   ctx: FacilityContext
 ): { runs: number; materials: { typeID: number; quantity: number }[]; copy?: HeldCopies } {
   const used = [...held].sort((a, b) => a.me - b.me || a.runs - b.runs).slice(0, quantity);
-  const unknown: BlueprintCopy = { runs: 1, me: 0 };
-  const jobs = [...used, ...Array.from({ length: quantity - used.length }, () => unknown)];
+  const spare = quantity - used.length;
+  const jobs = used.map((copy) => ({ ...copy, times: 1 }));
+  if (spare > 0) jobs.push({ runs: 1, me: 0, times: spare });
   const materials = new Map<number, number>();
-  for (const { runs, me } of jobs) {
+  for (const { runs, me, times } of jobs) {
     for (const material of effectiveMaterials(blueprint, runs, me, ctx)) {
-      materials.set(material.typeID, (materials.get(material.typeID) ?? 0) + material.quantity);
+      const before = materials.get(material.typeID) ?? 0;
+      materials.set(material.typeID, before + material.quantity * times);
     }
   }
   return {
-    runs: sum(jobs.map((job) => job.runs)),
+    runs: sum(jobs.map((job) => job.runs * job.times)),
     materials: [...materials].map(([typeID, total]) => ({ typeID, quantity: total })),
     copy:
       used.length === 0
@@ -60,7 +62,7 @@ export function stackBuild(
         : {
             copies: used.length,
             runs: sum(used.map((job) => job.runs)),
-            me: Math.min(...used.map((job) => job.me)),
+            me: used.every((job) => job.me === used[0]!.me) ? used[0]!.me : null,
           },
   };
 }

@@ -68,7 +68,7 @@ function plan(copyLists: CopyListTexts) {
       clearOut={false}
       onClearOutChange={() => {}}
       sales={() => null}
-      buildSite={{ facility: 'Raitaru', system: 'Somewhere' }}
+      buildSite={{ facility: 'raitaru', system: 'Somewhere' }}
       mineralNames={new Map([[37, 'Isogen']])}
     />
   );
@@ -308,6 +308,13 @@ describe('AppraisalSellPlan figures and phone layout', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
       'Job fee at Raitaru in Somewhere.'
     );
+  });
+
+  it('names no copy when only some of the pasted ones are held', () => {
+    const options = build(1);
+    const held = { ...options.blueprints(), copy: { copies: 1, runs: 5, me: 10 } };
+    render(plan(lists('', [{ ...blueprint, quantity: 2 }], { blueprints: () => held })));
+    expect(screen.queryByText(/BPC/)).not.toBeInTheDocument();
   });
 
   it('copies the shopping list from beside To buy, not from the step heading', () => {
