@@ -16251,9 +16251,9 @@
           "wait": "Attendre"
         },
         "how": {
-          "build": "Construisez-le puis vendez le produit. Suppose ME 0, un cycle par copie et les frais de tâche dans une station PNJ de {{system}}. Collez la liste « À acheter » dans Multibuy.",
+          "build": "Construisez-le puis vendez le produit. Le ME et les cycles viennent de vos copies de plan, sinon ME 0 et un cycle. Frais de tâche : {{facility}} à {{system}}. Collez la liste « À acheter » dans Multibuy.",
           "keep": "Gardez-les pour la construction.",
-          "contract": "Vendez par contrat d'échange, au plus bas prix d'achat immédiat.",
+          "contract": "Vendez par contrat d'échange, au plus bas prix d'achat immédiat. Vos copies sont évaluées par cycle, multiplié par leurs cycles.",
           "refine": "Sélectionnez-les dans votre hangar, faites un clic droit et choisissez Retraiter. La liste copiée vous sert de liste de contrôle.",
           "list": "Collez dans un ordre de vente groupé. Les prix sont un cran sous le vendeur le moins cher.",
           "sellNow": "Collez dans Multibuy pour vendre aux ordres d'achat.",
@@ -16343,7 +16343,8 @@
         "reprocessedPill": "Retraité",
         "reprocessedHint_one": "{{amount}} d'entre eux vient du retraitement.",
         "reprocessedHint_many": "{{amount}} d'entre eux viennent du retraitement.",
-        "reprocessedHint_other": "{{amount}} d'entre eux viennent du retraitement."
+        "reprocessedHint_other": "{{amount}} d'entre eux viennent du retraitement.",
+        "npcStation": "station PNJ"
       },
       "settingsShipTitle": "Vaisseau de transport",
       "settingsShipNone": "Aucun vaisseau défini. Choisissez-en un pour voir comment la liste tient dans sa soute.",

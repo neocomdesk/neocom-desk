@@ -5,6 +5,20 @@ import {
   type AppraisalNetFees,
   type AppraisalRefine,
 } from './appraisal';
+import { effectiveMaterials } from '@/engine/industry/materials';
+import type { FacilityContext, IndustryBlueprint } from '@/engine/industry/types';
+import { sum } from '@/engine/math';
+
+export interface BlueprintCopy {
+  runs: number;
+  me: number;
+}
+
+export interface HeldCopies {
+  copies: number;
+  runs: number;
+  me: number | null;
+}
 
 export interface BlueprintBuild {
   product: {
@@ -17,15 +31,48 @@ export interface BlueprintBuild {
   };
   materials: readonly { typeId: number; name: string; quantity: number; sell: number | null }[];
   jobFee: number | null;
+  copy?: HeldCopies;
 }
 
-export type BlueprintLookup = (typeId: number) => BlueprintBuild | null;
+export type BlueprintLookup = (typeId: number, copies: number) => BlueprintBuild | null;
+
+export function stackBuild(
+  blueprint: IndustryBlueprint,
+  held: readonly BlueprintCopy[],
+  quantity: number,
+  ctx: FacilityContext
+): { runs: number; materials: { typeID: number; quantity: number }[]; copy?: HeldCopies } {
+  const used = [...held].sort((a, b) => a.me - b.me || a.runs - b.runs).slice(0, quantity);
+  const spare = quantity - used.length;
+  const jobs = used.map((copy) => ({ ...copy, times: 1 }));
+  if (spare > 0) jobs.push({ runs: 1, me: 0, times: spare });
+  const materials = new Map<number, number>();
+  for (const { runs, me, times } of jobs) {
+    for (const material of effectiveMaterials(blueprint, runs, me, ctx)) {
+      const before = materials.get(material.typeID) ?? 0;
+      materials.set(material.typeID, before + material.quantity * times);
+    }
+  }
+  return {
+    runs: sum(jobs.map((job) => job.runs * job.times)),
+    materials: [...materials].map(([typeID, total]) => ({ typeID, quantity: total })),
+    copy:
+      used.length === 0
+        ? undefined
+        : {
+            copies: used.length,
+            runs: sum(used.map((job) => job.runs)),
+            me: used.every((job) => job.me === used[0]!.me) ? used[0]!.me : null,
+          },
+  };
+}
 
 export interface BlueprintLine {
   item: AppraisalItem;
   net: number;
   gain: number | null;
   sells?: { typeId: number; quantity: number };
+  copy?: HeldCopies;
 }
 
 export interface MaterialToBuy {
@@ -46,7 +93,6 @@ export interface BlueprintPlan {
 
 function buildNetOf(
   { product, materials, jobFee }: BlueprintBuild,
-  runs: number,
   fees: AppraisalNetFees,
   pricePercent: number
 ): number | null {
@@ -54,15 +100,23 @@ function buildNetOf(
     product.sell === null || product.recentSale === null
       ? product.sell
       : Math.min(product.sell, product.recentSale);
-  const quantity = product.quantity * runs;
-  const revenue = listNetOf({ ...product, sell, quantity }, fees, pricePercent);
+  const revenue = listNetOf({ ...product, sell }, fees, pricePercent);
   if (revenue === null || jobFee === null) return null;
-  let cost = jobFee * runs;
+  let cost = jobFee;
   for (const material of materials) {
     if (material.sell === null) return null;
-    cost += material.sell * material.quantity * runs;
+    cost += material.sell * material.quantity;
   }
   return revenue - cost;
+}
+
+function contractOf(item: AppraisalItem, copy: HeldCopies | undefined): number | null {
+  if (item.contractEach === undefined) return null;
+  const cheapest = item.contractEach * item.quantity;
+  if (copy === undefined || item.contractPerRun === undefined) return cheapest;
+  const byRuns =
+    item.contractPerRun * copy.runs + item.contractEach * (item.quantity - copy.copies);
+  return Math.max(cheapest, byRuns);
 }
 
 function refineOfQuantity(refine: AppraisalRefine, from: number, to: number): AppraisalRefine {
@@ -124,27 +178,24 @@ export function planBlueprints(
       others.push(item);
       continue;
     }
-    const contract = item.contractEach === undefined ? null : item.contractEach * item.quantity;
-    const build = lookup(item.typeId);
-    const built = build && buildNetOf(build, item.quantity, fees, pricePercent);
+    const build = lookup(item.typeId, item.quantity);
+    const contract = contractOf(item, build?.copy);
+    const built = build && buildNetOf(build, fees, pricePercent);
     if (clearOut || build === null || built === null || built <= (contract ?? 0)) {
       if (contract === null) others.push(item);
       else {
         const gain = built === null ? null : built - contract;
-        plan.contract.push({ item, net: contract, gain });
+        plan.contract.push({ item, net: contract, gain, copy: build?.copy });
       }
       continue;
     }
-    const sells = {
-      typeId: build.product.typeId,
-      quantity: build.product.quantity * item.quantity,
-    };
+    const sells = { typeId: build.product.typeId, quantity: build.product.quantity };
     const gain = contract === null ? null : built - contract;
-    plan.build.push({ item, net: built, gain, sells });
+    plan.build.push({ item, net: built, gain, sells, copy: build.copy });
     for (const { typeId, name, quantity, sell } of build.materials) {
-      const total = (needed.get(typeId)?.quantity ?? 0) + quantity * item.quantity;
+      const total = (needed.get(typeId)?.quantity ?? 0) + quantity;
       needed.set(typeId, { name, quantity: total, each: sell ?? 0 });
-      plan.materialsCost += (sell ?? 0) * quantity * item.quantity;
+      plan.materialsCost += (sell ?? 0) * quantity;
     }
   }
 

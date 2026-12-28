@@ -61,6 +61,7 @@ export interface AppraisalItem {
   priceState?: PriceState;
   buyWalk?: AppraisalBuyWalk;
   contractEach?: number;
+  contractPerRun?: number;
   contractOnly?: true;
 }
 

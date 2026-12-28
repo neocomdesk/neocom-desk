@@ -25,7 +25,10 @@ import { loadCharacterModifiers } from '@/features/character/characterModifiers'
 import { findLpOfferMatches, toLpOfferInputs } from '@/features/market/appraisalLpAcquisition';
 import { COMPARED_HUBS, type TradeHub } from '@/market/hubs';
 import { getHubPricesWithStatus, invalidateHubPrices } from '@/market/prices';
-import { loadAppraisalContracts } from '@/features/market/appraisalContracts';
+import {
+  loadAppraisalContracts,
+  type AppraisalContracts,
+} from '@/features/market/appraisalContracts';
 import { loadMarketTypes } from '@/sde/loadMarketSde';
 import { knownPackagedVolumeOf } from '@/sde/marketTypes';
 import { loadMarketTypesById } from '@/sde/marketTypesById';
@@ -84,6 +87,11 @@ async function loadAbyssalTypeNames(): Promise<Set<string>> {
   return new Set(
     data.abyssalTypeIds.flatMap((typeId) => types[String(typeId)]?.name.toLowerCase() ?? [])
   );
+}
+
+function contractPrices({ asks }: Pick<AppraisalContracts, 'asks'>, typeId: number) {
+  const ask = asks.get(typeId);
+  return ask ? { contractEach: ask.each, contractPerRun: ask.perRun } : {};
 }
 
 export async function appraisePaste(
@@ -208,9 +216,7 @@ export async function appraisePaste(
       buy: aggregate?.buyMax ?? null,
       sell: aggregate?.sellMin ?? null,
       unitVolume: knownPackagedVolumeOf(typesById.get(match.typeId)),
-      ...(contracts.asks.has(match.typeId)
-        ? { contractEach: contracts.asks.get(match.typeId) }
-        : {}),
+      ...contractPrices(contracts, match.typeId),
       ...(refine ? { refine } : {}),
       ...(lpOption ? { lpOption } : {}),
     };
@@ -223,7 +229,7 @@ export async function appraisePaste(
     buy: null,
     sell: null,
     contractOnly: true,
-    ...(contracts.asks.has(line.typeId) ? { contractEach: contracts.asks.get(line.typeId) } : {}),
+    ...contractPrices(contracts, line.typeId),
   }));
 
   return {

@@ -61,6 +61,7 @@ export interface SellPlanFigure {
   gain: number | null;
   reason: SellPlanReason;
   sells?: BlueprintLine['sells'];
+  copy?: BlueprintLine['copy'];
 }
 
 export type SlowReason = 'fewDays' | 'volume';
@@ -323,8 +324,8 @@ export function appraisalSellGroups(
   );
   const { items, rows } = buildAppraisal(blueprints.rest, pricePercent);
   const blueprintLines = (lines: readonly BlueprintLine[], reason: 'build' | 'contract') =>
-    lines.map(({ item, net, gain, sells }) => {
-      figures.set(item, { net, gain, reason, sells });
+    lines.map(({ item, net, gain, sells, copy }) => {
+      figures.set(item, { net, gain, reason, sells, copy });
       const slowness = sells && slowReason(sells.typeId, sells.quantity, options.sales);
       if (slowness) slow.set(item, slowness);
       return item;

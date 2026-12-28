@@ -50,7 +50,7 @@ describe('loadAppraisalContracts', () => {
     vi.mocked(loadOfferIndex).mockResolvedValue(indexOf([BLUEPRINT, 34]));
     vi.mocked(loadOffersForTypes).mockResolvedValue([
       offer({ price: 7_000_000 }),
-      offer({ contractId: 2, price: 5_000_000 }),
+      offer({ contractId: 2, price: 5_000_000, runs: 10 }),
       offer({ contractId: 3, price: 1, isAuction: true }),
     ]);
     const result = await loadAppraisalContracts(
@@ -68,7 +68,7 @@ describe('loadAppraisalContracts', () => {
       { typeId: BLUEPRINT, name: 'Cryonic Sensor Booster Blueprint', quantity: 2 },
     ]);
     expect(result.unmatched.map((line) => line.name)).toEqual(['Nonsense']);
-    expect(result.asks.get(BLUEPRINT)).toBe(5_000_000);
+    expect(result.asks.get(BLUEPRINT)).toEqual({ each: 5_000_000, perRun: 500_000 });
   });
 
   it('leaves everything unmatched when the offer index is unavailable', async () => {

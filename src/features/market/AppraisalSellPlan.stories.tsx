@@ -228,6 +228,7 @@ function Harness({
       onClearOutChange={setClearOut}
       sales={sales}
       mineralNames={MINERAL_NAMES}
+      buildSite={{ facility: 'npcStation', system: 'Jita' }}
     />
   );
 }

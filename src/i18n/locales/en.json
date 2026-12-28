@@ -15501,9 +15501,9 @@
           "wait": "Wait"
         },
         "how": {
-          "build": "Build it, then sell the product. Assumes ME 0, one run per copy, job fee at an NPC station in {{system}}. Paste the To buy list into Multibuy.",
+          "build": "Build it, then sell the product. ME and runs come from blueprint copies you hold, else ME 0 and one run. Job fee at {{facility}} in {{system}}. Paste the To buy list into Multibuy.",
           "keep": "Hold these back for the build.",
-          "contract": "Sell by item exchange contract, at the lowest buy-now ask.",
+          "contract": "Sell by item exchange contract, at the lowest buy-now ask. A copy you hold is priced per run, times its runs.",
           "refine": "Select these in your hangar, right-click and choose Reprocess. The copied list is your checklist.",
           "list": "Paste into a bulk sell order. Prices are one tick under the cheapest seller.",
           "sellNow": "Paste into Multibuy to sell to buy orders.",
@@ -15588,7 +15588,8 @@
         "stepHelp": "How {{step}} works",
         "reprocessedPill": "Reprocessed",
         "reprocessedHint_one": "{{amount}} of these comes from reprocessing.",
-        "reprocessedHint_other": "{{amount}} of these come from reprocessing."
+        "reprocessedHint_other": "{{amount}} of these come from reprocessing.",
+        "npcStation": "an NPC station"
       },
       "settingsShipTitle": "Hauling ship",
       "settingsShipNone": "No ship set. Pick one to see how the list fits its hold.",

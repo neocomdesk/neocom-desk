@@ -14691,9 +14691,9 @@
           "wait": "等待"
         },
         "how": {
-          "build": "先制造，再出售成品。假设 ME 0、每份拷贝一个流程，作业费按 {{system}} 的 NPC 空间站计算。将“需购买”清单粘贴到批量购买中。",
+          "build": "先制造，再出售成品。ME 和运行次数取自你持有的蓝图拷贝，否则按 ME 0、1 次运行。作业费按 {{system}} 的 {{facility}} 计算。将“需购买”清单粘贴到批量购买中。",
           "keep": "为制造预留。",
-          "contract": "用物品交换合同出售，参考最低一口价。",
+          "contract": "用物品交换合同出售，参考最低一口价。你持有的拷贝按每次运行的价格乘以运行次数计算。",
           "refine": "在机库中选中这些物品，右键选择“精炼”。复制的清单用作核对清单。",
           "list": "粘贴到批量卖单中。价格比最低卖家低一档。",
           "sellNow": "粘贴到批量购买中，以卖给买单。",
@@ -14773,7 +14773,8 @@
         "buildGainAffix": "（制造增益）",
         "stepHelp": "{{step}}的操作方法",
         "reprocessedPill": "精炼所得",
-        "reprocessedHint_other": "其中 {{amount}} 来自精炼。"
+        "reprocessedHint_other": "其中 {{amount}} 来自精炼。",
+        "npcStation": "NPC 空间站"
       },
       "settingsShipTitle": "运输舰船",
       "settingsShipNone": "未设置舰船。选择一艘以查看清单如何装入其货舱。",

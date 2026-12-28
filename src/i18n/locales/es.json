@@ -16251,9 +16251,9 @@
           "wait": "Esperar"
         },
         "how": {
-          "build": "Fabrícalo y vende el producto. Supone ME 0, una ejecución por copia y la tasa del trabajo en una estación NPC de {{system}}. Pega la lista «Por comprar» en Multicompra.",
+          "build": "Fabrícalo y vende el producto. El ME y las ejecuciones salen de tus copias de plano; si no, ME 0 y una ejecución. Tasa del trabajo en {{facility}}, {{system}}. Pega la lista «Por comprar» en Multicompra.",
           "keep": "Resérvalos para la fabricación.",
-          "contract": "Véndelo con un contrato de intercambio, al precio de compra inmediata más bajo.",
+          "contract": "Véndelo con un contrato de intercambio, al precio de compra inmediata más bajo. Tus copias se valoran por ejecución, por sus ejecuciones.",
           "refine": "Selecciónalos en tu hangar, haz clic derecho y elige Reprocesar. La lista copiada es tu lista de comprobación.",
           "list": "Pega en una orden de venta masiva. Los precios están un escalón por debajo del vendedor más barato.",
           "sellNow": "Pega en Multicompra para vender a órdenes de compra.",
@@ -16343,7 +16343,8 @@
         "reprocessedPill": "Reprocesado",
         "reprocessedHint_one": "{{amount}} de estos viene del reprocesado.",
         "reprocessedHint_many": "{{amount}} de estos vienen del reprocesado.",
-        "reprocessedHint_other": "{{amount}} de estos vienen del reprocesado."
+        "reprocessedHint_other": "{{amount}} de estos vienen del reprocesado.",
+        "npcStation": "una estación NPC"
       },
       "settingsShipTitle": "Nave de transporte",
       "settingsShipNone": "Ninguna nave fijada. Elige una para ver cómo encaja la lista en su bodega.",

@@ -244,7 +244,12 @@ export function AppraisalPanel({
   const [sellPlanOpen, setSellPlanOpen] = useState(false);
   const freeSlots = slotsOverride ?? orderSlots?.free ?? null;
   const salesOf = useCallback((typeId: number) => itemSales(demand, typeId), [demand]);
-  const blueprints = useAppraisalBlueprints(result?.appraisal.items ?? NO_ITEMS, hub, demand);
+  const { lookup: blueprints, site: buildSite } = useAppraisalBlueprints(
+    result?.appraisal.items ?? NO_ITEMS,
+    hub,
+    demand,
+    characterId
+  );
   const sellPlanSettings: SellPlanSettings = useMemo(
     () => ({ freeSlots, minGain, clearOut, sales: salesOf, blueprints }),
     [freeSlots, minGain, clearOut, salesOf, blueprints]
@@ -737,6 +742,7 @@ export function AppraisalPanel({
           sales={salesOf}
           mineralNames={mineralNames}
           repricing={controller.loading}
+          buildSite={buildSite}
         />
       )}
       {turnInOpen && turnIns.pile.length > 0 && (
