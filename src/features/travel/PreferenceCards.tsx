@@ -44,7 +44,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 const DASH = '—';
 
-function CardBody({ card }: { card: PreferenceCard }) {
+function CardBody({ card, showFacts }: { card: PreferenceCard; showFacts: boolean }) {
   const { t } = useTranslation();
   const { summary } = card;
   return (
@@ -62,32 +62,38 @@ function CardBody({ card }: { card: PreferenceCard }) {
           </span>
         )}
       </span>
-      <Strip securities={card.securities} />
-      <dl className="flex flex-wrap justify-between gap-x-4 gap-y-2">
-        <Fact label={t('travel.summary.jumpsLabel')}>{summary?.jumps ?? DASH}</Fact>
-        <Fact label={t('travel.summary.lowestLabel')}>
-          {summary?.lowestSecurity == null ? (
-            DASH
-          ) : (
-            <SecurityStatus security={summary.lowestSecurity} />
-          )}
-        </Fact>
-        <Fact label={t('travel.summary.killsLabel')}>
-          {card.kills === null ? DASH : formatNumber(card.kills)}
-        </Fact>
-        <Fact label={t('travel.summary.chokepointsLabel')}>
-          {summary === null ? DASH : summary.chokepoints.length}
-        </Fact>
-      </dl>
+      {showFacts && (
+        <>
+          <Strip securities={card.securities} />
+          <dl className="flex flex-wrap justify-between gap-x-4 gap-y-2">
+            <Fact label={t('travel.summary.jumpsLabel')}>{summary?.jumps ?? DASH}</Fact>
+            <Fact label={t('travel.summary.lowestLabel')}>
+              {summary?.lowestSecurity == null ? (
+                DASH
+              ) : (
+                <SecurityStatus security={summary.lowestSecurity} />
+              )}
+            </Fact>
+            <Fact label={t('travel.summary.killsLabel')}>
+              {card.kills === null ? DASH : formatNumber(card.kills)}
+            </Fact>
+            <Fact label={t('travel.summary.chokepointsLabel')}>
+              {summary === null ? DASH : summary.chokepoints.length}
+            </Fact>
+          </dl>
+        </>
+      )}
     </>
   );
 }
 
 export function PreferenceCards({
   cards,
+  showFacts,
   onSelect,
 }: {
   cards: readonly PreferenceCard[];
+  showFacts: boolean;
   onSelect: (preference: RoutePreferenceKind) => void;
 }) {
   const { t } = useTranslation();
@@ -128,9 +134,9 @@ export function PreferenceCards({
           }))}
           onChange={onSelect}
         />
-        {chosen && (
+        {showFacts && chosen && (
           <div className="flex flex-col gap-3 rounded-xs border border-line bg-panel p-3">
-            <CardBody card={chosen} />
+            <CardBody card={chosen} showFacts />
           </div>
         )}
       </div>
@@ -160,7 +166,7 @@ export function PreferenceCards({
             card.active ? 'border-accent bg-panel-2' : 'border-line hover:border-line-bright'
           )}
         >
-          <CardBody card={card} />
+          <CardBody card={card} showFacts={showFacts} />
         </button>
       ))}
     </div>

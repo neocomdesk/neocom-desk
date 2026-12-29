@@ -59,12 +59,11 @@ describe('Travel › Route Safety', () => {
       ).toBeInTheDocument();
     });
 
-    it('shows the three preference cards with dashes, the saved one selected', async () => {
+    it('offers the three preferences with no empty figures, the saved one selected', async () => {
       visit(`?from=${JITA}`);
 
       const group = await screen.findByRole('radiogroup', { name: 'Route preference' });
-      const cards = within(group).getAllByRole('radio');
-      expect(cards).toHaveLength(3);
+      expect(within(group).getAllByRole('radio')).toHaveLength(3);
       for (const name of [/^Safer/, /^Shorter/, /^Less secure/]) {
         expect(within(group).getByRole('radio', { name })).toBeInTheDocument();
       }
@@ -72,7 +71,8 @@ describe('Travel › Route Safety', () => {
         'aria-checked',
         'true'
       );
-      expect(within(cards[0]).getAllByText('—')).toHaveLength(4);
+      expect(within(group).queryByText('—')).toBeNull();
+      expect(within(group).queryByText('Jumps')).toBeNull();
     });
 
     it('offers the trade hubs as quick picks and starts a route from one', async () => {
