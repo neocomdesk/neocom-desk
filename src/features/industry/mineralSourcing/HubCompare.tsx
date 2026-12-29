@@ -6,6 +6,7 @@ import { ORDER_BOOK_TTL_MS } from '@/features/market/orderBook';
 import { formatAge } from '@/lib/age';
 import { formatCount } from '@/lib/formatCount';
 import { useNow } from '@/lib/useNow';
+import { useIsPhone } from '@/lib/useIsPhone';
 import { COMPARED_HUBS, getTradeHub, type TradeHub } from '@/market/hubs';
 import { formatVolume } from '../format';
 import type { HubCompareInput, HubComparison } from './useHubComparison';
@@ -34,6 +35,19 @@ export function HubCompare({
 }) {
   const { t } = useTranslation();
   const now = useNow();
+  const isPhone = useIsPhone();
+  const phoneColumnGroups = [
+    {
+      id: 'cost',
+      label: t('industry.minerals.compareGroupCost'),
+      columnIds: ['total', 'delta'],
+    },
+    {
+      id: 'haul',
+      label: t('industry.minerals.compareGroupHaul'),
+      columnIds: ['volume', 'age'],
+    },
+  ];
   const status = comparison.status(input);
   const quotes = comparison.quotes(input);
   const rows = quotes ? compareQuotes(quotes, baseline.id, now, ORDER_BOOK_TTL_MS) : [];
@@ -44,6 +58,8 @@ export function HubCompare({
     {
       id: 'hub',
       header: t('industry.minerals.hubField'),
+      stickyStart: isPhone,
+      stickyStartOnPanel: true,
       render: (r) => (
         <span>
           <span className="font-semibold">{hubName(r.hubId)}</span>
@@ -61,7 +77,9 @@ export function HubCompare({
       className: 'whitespace-nowrap',
       render: (r) =>
         r.total === null ? (
-          <span className="text-warning">{t(PROBLEM_KEY[r.problem!])}</span>
+          <span className="text-warning max-sm:whitespace-normal">
+            {t(PROBLEM_KEY[r.problem!])}
+          </span>
         ) : (
           <IskAmount value={r.total} decimals={0} />
         ),
@@ -120,7 +138,8 @@ export function HubCompare({
         <>
           <DataTable
             stickyHeader={false}
-            mobileSort
+            responsive="table"
+            phoneColumnGroups={phoneColumnGroups}
             defaultSort={{ columnId: 'total', direction: 'asc' }}
             columns={columns.filter((c) => baselineCompared || c.id !== 'delta')}
             rows={rows}

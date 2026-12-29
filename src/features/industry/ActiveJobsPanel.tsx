@@ -862,6 +862,7 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
                 onSortChange={setHistorySort}
                 highlightRowKey={highlightedJobId}
                 density="compact"
+                stackLayout="dense"
                 mobileSort
                 rowClassName={(job) =>
                   isLoggableHistoryJob(job) &&

@@ -5099,7 +5099,9 @@
       "compareNoOrders": "No sell orders",
       "compareShort": "Not enough supply",
       "compareStale": "Data too old",
-      "compareButton": "Check prices"
+      "compareButton": "Check prices",
+      "compareGroupCost": "Cost",
+      "compareGroupHaul": "Volume & age"
     },
     "errands": {
       "toBuy": "To buy",
@@ -5537,7 +5539,9 @@
     "bpAcqSourceNpc": "NPC vendor",
     "bpAcqOriginalsHint": "Originals for sale in every region, on the market and on contracts.",
     "bpAcqOriginalsTitle": "Original: {{name}}",
-    "bpAcqNoOriginals": "No originals for sale in any region."
+    "bpAcqNoOriginals": "No originals for sale in any region.",
+    "productionLogGroupProfit": "Profit",
+    "productionLogGroupUnits": "Units"
   },
   "login": {
     "button": "Log in with EVE Online",
@@ -16113,7 +16117,9 @@
       "groupCount_one": "{{count}} item",
       "groupCount_other": "{{count}} items",
       "groupNoneSold_one": "{{count}} item · none sold at {{scope}}",
-      "groupNoneSold_other": "{{count}} items · none sold at {{scope}}"
+      "groupNoneSold_other": "{{count}} items · none sold at {{scope}}",
+      "phoneGroupPrices": "Prices",
+      "versusShort": "vs this"
     },
     "itemDetail": {
       "tabInfo": "Info",

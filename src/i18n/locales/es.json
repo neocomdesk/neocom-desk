@@ -5282,7 +5282,9 @@
       "compareNoOrders": "Sin órdenes de venta",
       "compareShort": "Oferta insuficiente",
       "compareStale": "Datos demasiado antiguos",
-      "compareButton": "Consultar precios"
+      "compareButton": "Consultar precios",
+      "compareGroupCost": "Coste",
+      "compareGroupHaul": "Volumen y antigüedad"
     },
     "errands": {
       "toBuy": "Por comprar",
@@ -5774,7 +5776,9 @@
     "jobOfferBody_many": "{{quantity}} unidades siguen en trabajos. Si cancelas un trabajo, actualiza «Tienes» manualmente. Otros grupos y planes no relacionados pueden contar la misma producción.",
     "jobOfferBody_one": "{{quantity}} unidad sigue en trabajos. Si cancelas un trabajo, actualiza «Tienes» manualmente. Otros grupos y planes no relacionados pueden contar la misma producción.",
     "jobOfferBody_other": "{{quantity}} unidades siguen en trabajos. Si cancelas un trabajo, actualiza «Tienes» manualmente. Otros grupos y planes no relacionados pueden contar la misma producción.",
-    "jobOfferAccept": "Incluir producción"
+    "jobOfferAccept": "Incluir producción",
+    "productionLogGroupProfit": "Beneficio",
+    "productionLogGroupUnits": "Unidades"
   },
   "login": {
     "button": "Iniciar sesión con EVE Online",
@@ -16892,7 +16896,9 @@
       "groupCount_other": "{{count}} objetos",
       "groupNoneSold_one": "{{count}} objeto · ninguno vendido en {{scope}}",
       "groupNoneSold_many": "{{count}} objetos · ninguno vendido en {{scope}}",
-      "groupNoneSold_other": "{{count}} objetos · ninguno vendido en {{scope}}"
+      "groupNoneSold_other": "{{count}} objetos · ninguno vendido en {{scope}}",
+      "phoneGroupPrices": "Precios",
+      "versusShort": "vs. este"
     },
     "itemDetail": {
       "tabInfo": "Información",

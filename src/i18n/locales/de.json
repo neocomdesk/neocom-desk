@@ -5081,7 +5081,9 @@
       "compareNoOrders": "Keine Verkaufsorders",
       "compareShort": "Angebot reicht nicht",
       "compareStale": "Daten zu alt",
-      "compareButton": "Preise prüfen"
+      "compareButton": "Preise prüfen",
+      "compareGroupCost": "Kosten",
+      "compareGroupHaul": "Volumen & Alter"
     },
     "errands": {
       "toBuy": "Zu kaufen",
@@ -5537,7 +5539,9 @@
     "jobOfferTitle": "Laufende Produktion mitzählen?",
     "jobOfferBody_one": "{{quantity}} Einheit steckt noch in Jobs. Wenn Sie einen Job abbrechen, passen Sie „Vorhanden“ manuell an. Andere Gruppen und unabhängige Pläne können denselben Output mitzählen.",
     "jobOfferBody_other": "{{quantity}} Einheiten stecken noch in Jobs. Wenn Sie einen Job abbrechen, passen Sie „Vorhanden“ manuell an. Andere Gruppen und unabhängige Pläne können denselben Output mitzählen.",
-    "jobOfferAccept": "Job-Output einbeziehen"
+    "jobOfferAccept": "Job-Output einbeziehen",
+    "productionLogGroupProfit": "Gewinn",
+    "productionLogGroupUnits": "Einheiten"
   },
   "login": {
     "button": "Mit EVE Online anmelden",
@@ -16112,7 +16116,9 @@
       "groupCount_one": "{{count}} Gegenstand",
       "groupCount_other": "{{count}} Gegenstände",
       "groupNoneSold_one": "{{count}} Gegenstand · keiner verkauft bei {{scope}}",
-      "groupNoneSold_other": "{{count}} Gegenstände · keiner verkauft bei {{scope}}"
+      "groupNoneSold_other": "{{count}} Gegenstände · keiner verkauft bei {{scope}}",
+      "phoneGroupPrices": "Preise",
+      "versusShort": "ggü. diesem"
     },
     "itemDetail": {
       "tabInfo": "Info",

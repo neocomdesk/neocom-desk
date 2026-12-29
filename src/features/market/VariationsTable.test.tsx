@@ -1,8 +1,10 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, onTestFinished } from 'vitest';
 import { render, screen, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
+import { PHONE_QUERY } from '@/lib/useIsPhone';
+import { stubViewport } from '@/test/viewport';
 import { VariationsTable, type VariationsTableProps } from './VariationsTable';
 import { fakeItemActions, FakeItemActions } from './__fixtures__/itemActions';
 import type { VariationRow } from './variations';
@@ -378,5 +380,25 @@ describe('VariationsTable', () => {
     } finally {
       demandState.failed = false;
     }
+  });
+
+  it('on a phone, offers a column chip for prices and one for the comparison', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    const user = userEvent.setup();
+    renderTable({ soldPerDayHub: FORGE });
+    const headers = () => screen.getAllByRole('columnheader').map((header) => header.textContent);
+    expect(headers()).toEqual([
+      expect.stringContaining('Name'),
+      expect.stringContaining('Sell'),
+      expect.stringContaining('Buy'),
+      'Actions',
+    ]);
+    await user.click(screen.getByRole('button', { name: 'vs this' }));
+    expect(headers()).toEqual([
+      expect.stringContaining('Name'),
+      expect.stringContaining('vs this'),
+      expect.stringContaining('Sold/day'),
+      'Actions',
+    ]);
   });
 });
