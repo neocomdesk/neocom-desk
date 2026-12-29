@@ -322,7 +322,7 @@ export function ShipHologram({
         )}
         style={{ inset: `${padding * 50}%` }}
       >
-        <ShipRender typeId={typeId} eager />
+        <ShipRender typeId={typeId} size={phone ? 256 : 512} eager />
       </div>
       {status === 'shown' && (
         <div

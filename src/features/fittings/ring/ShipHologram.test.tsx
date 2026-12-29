@@ -493,6 +493,18 @@ describe('ShipHologram', () => {
       expect(container.firstElementChild?.firstElementChild).toHaveClass('opacity-100');
     });
 
+    it('asks a phone for the small render, which arrives sooner', () => {
+      const restore = stubViewport(PHONE_QUERY);
+      try {
+        vi.stubGlobal('WebGL2RenderingContext', class {});
+        show.mockReturnValue(new Promise(() => {}));
+        const { container } = render(<ShipHologram typeId={587} name="Rifter" />);
+        expect(posterOf(container)).toContain('types/587/render?size=256');
+      } finally {
+        restore();
+      }
+    });
+
     it('reveals the canvas without waiting for the ship’s warp pose or SKIN list', async () => {
       vi.stubGlobal('WebGL2RenderingContext', class {});
       shows();

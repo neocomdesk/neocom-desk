@@ -88,7 +88,15 @@ export function ModuleStateLegend() {
   );
 }
 
-export function ShipRender({ typeId, eager = false }: { typeId: number; eager?: boolean }) {
+export function ShipRender({
+  typeId,
+  size = 512,
+  eager = false,
+}: {
+  typeId: number;
+  size?: 256 | 512;
+  eager?: boolean;
+}) {
   const [failed, setFailed] = useState(false);
   const [renderedTypeId, setRenderedTypeId] = useState(typeId);
   if (typeId !== renderedTypeId) {
@@ -97,7 +105,7 @@ export function ShipRender({ typeId, eager = false }: { typeId: number; eager?: 
   }
   return (
     <img
-      src={failed ? typeIconUrl(typeId, 128) : typeRenderUrl(typeId, 512)}
+      src={failed ? typeIconUrl(typeId, 128) : typeRenderUrl(typeId, size)}
       crossOrigin="anonymous"
       alt=""
       aria-hidden="true"
