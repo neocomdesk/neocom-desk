@@ -5,6 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import en from '@/i18n/locales/en.json';
 import { App } from '@/app/App';
+import { PHONE_QUERY } from '@/lib/useIsPhone';
+import { stubViewport } from '@/test/viewport';
 import { useDefaultRoutePreference } from '@/features/route/routeRules';
 import { CHAR_ID, ESI, server, routeFact, visit, installTravelHarness } from '@/test/travelPage';
 import { usePickedSystems } from '@/features/route/currentSystem';
@@ -73,6 +75,18 @@ describe('Travel › Route Safety', () => {
       );
       expect(within(group).queryByText('—')).toBeNull();
       expect(within(group).queryByText('Jumps')).toBeNull();
+    });
+
+    it('shows only the preference picker on a phone, with no card of empty figures', async () => {
+      const restoreViewport = stubViewport(PHONE_QUERY);
+      try {
+        visit(`?from=${JITA}`);
+
+        expect(await screen.findByLabelText('Route preference')).toBeInTheDocument();
+        expect(screen.queryByText('Chokepoints')).toBeNull();
+      } finally {
+        restoreViewport();
+      }
     });
 
     it('offers the trade hubs as quick picks and starts a route from one', async () => {

@@ -122,7 +122,7 @@ Link builders: `routeToHref(systemId, fromId?, preference?)` (View route / jump 
 
 | State | Shown |
 | --- | --- |
-| `incomplete` | `RouteSkeleton`: pickTitle, pickHint (or `ways.pickDestination` when a pin awaits a stop) and `aria-hidden` ghost rows; the preference cards state no facts |
+| `incomplete` | `RouteSkeleton`: pickTitle, pickHint (or `ways.pickDestination` when a pin awaits a stop) and `aria-hidden` ghost rows |
 | `same-system` | EmptyState (one stop = start) |
 | `no-route` | EmptyState (no stargate route; single stop) |
 | `unknown` | EmptyState (stargate snapshot unreadable) |
@@ -134,7 +134,7 @@ Multi-stop: an unreachable stop shows its leg's no-route message while other leg
 
 ### Preference cards (`PreferenceCards.tsx`, `usePreferenceRoutes.ts`)
 
-Three cards, Safer / Shorter / Less secure (`ROUTE_PREFERENCES`), each the same trip planned under that Route Preference by `useRouteSafety`'s `planWithPreference` (local graph routing, never an ESI call, with the activity the page shows). A card states jumps, lowest security, last hour's kills (ships + pods over the route's k-space systems, since ESI reports none in J-space; a dash when the kills feed is down, never 0) and Gank Chokepoints, with a strip of the route's security bands, and says "Same route as X" when its route is exactly an earlier card's (`engine/route/routePreferenceCards.ts`). The cards are a `radiogroup` and the page's only Route Preference picker (decision `20261205-230142`): choosing one saves the pilot's default and drops `pref` (decision `20261006-143832`). No card is marked best or recommended. A card states its facts and strip only once a route is asked for (loading or drawn); with no destination, one stop on the start, no route or an unreadable snapshot it is just its name. A phone shows a segmented control with the chosen card under it, and only the control while there are no facts.
+Three cards, Safer / Shorter / Less secure (`ROUTE_PREFERENCES`), each the same trip planned under that Route Preference by `useRouteSafety`'s `planWithPreference` (local graph routing, never an ESI call, with the activity the page shows). A card states jumps, lowest security, last hour's kills (ships + pods over the route's k-space systems, since ESI reports none in J-space; a dash when the kills feed is down, never 0) and Gank Chokepoints, with a strip of the route's security bands, and says "Same route as X" when its route is exactly an earlier card's (`engine/route/routePreferenceCards.ts`). The cards are a `radiogroup` and the page's only Route Preference picker (decision `20261205-230142`): choosing one saves the pilot's default and drops `pref` (decision `20261006-143832`). No card is marked best or recommended. A card states its facts and strip only once a route is asked for (loading or drawn); with no destination, one stop on the start, no route (including any unreachable stop) or an unreadable snapshot it is just its name. A phone shows a segmented control with the chosen card under it, and only the control while there are no facts.
 
 ### Empty route
 

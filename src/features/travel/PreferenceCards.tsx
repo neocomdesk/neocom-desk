@@ -44,45 +44,47 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 const DASH = '—';
 
-function CardBody({ card, showFacts }: { card: PreferenceCard; showFacts: boolean }) {
+function CardName({ card }: { card: PreferenceCard }) {
+  const { t } = useTranslation();
+  return (
+    <span className="flex items-center justify-between gap-2">
+      <span className="flex items-center gap-1.5 font-semibold">
+        {card.active && <Icon.Select aria-hidden="true" className="text-accent" />}
+        {t(ROUTE_PREFERENCE_SHORT_LABEL_KEYS[card.preference])}
+      </span>
+      {card.sameRouteAs !== null && (
+        <span className="text-xs text-text-dim">
+          {t('travel.options.sameRoute', {
+            preference: t(ROUTE_PREFERENCE_SHORT_LABEL_KEYS[card.sameRouteAs]),
+          })}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function CardFacts({ card }: { card: PreferenceCard }) {
   const { t } = useTranslation();
   const { summary } = card;
   return (
     <>
-      <span className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 font-semibold">
-          {card.active && <Icon.Select aria-hidden="true" className="text-accent" />}
-          {t(ROUTE_PREFERENCE_SHORT_LABEL_KEYS[card.preference])}
-        </span>
-        {card.sameRouteAs !== null && (
-          <span className="text-xs text-text-dim">
-            {t('travel.options.sameRoute', {
-              preference: t(ROUTE_PREFERENCE_SHORT_LABEL_KEYS[card.sameRouteAs]),
-            })}
-          </span>
-        )}
-      </span>
-      {showFacts && (
-        <>
-          <Strip securities={card.securities} />
-          <dl className="flex flex-wrap justify-between gap-x-4 gap-y-2">
-            <Fact label={t('travel.summary.jumpsLabel')}>{summary?.jumps ?? DASH}</Fact>
-            <Fact label={t('travel.summary.lowestLabel')}>
-              {summary?.lowestSecurity == null ? (
-                DASH
-              ) : (
-                <SecurityStatus security={summary.lowestSecurity} />
-              )}
-            </Fact>
-            <Fact label={t('travel.summary.killsLabel')}>
-              {card.kills === null ? DASH : formatNumber(card.kills)}
-            </Fact>
-            <Fact label={t('travel.summary.chokepointsLabel')}>
-              {summary === null ? DASH : summary.chokepoints.length}
-            </Fact>
-          </dl>
-        </>
-      )}
+      <Strip securities={card.securities} />
+      <dl className="flex flex-wrap justify-between gap-x-4 gap-y-2">
+        <Fact label={t('travel.summary.jumpsLabel')}>{summary?.jumps ?? DASH}</Fact>
+        <Fact label={t('travel.summary.lowestLabel')}>
+          {summary?.lowestSecurity == null ? (
+            DASH
+          ) : (
+            <SecurityStatus security={summary.lowestSecurity} />
+          )}
+        </Fact>
+        <Fact label={t('travel.summary.killsLabel')}>
+          {card.kills === null ? DASH : formatNumber(card.kills)}
+        </Fact>
+        <Fact label={t('travel.summary.chokepointsLabel')}>
+          {summary === null ? DASH : summary.chokepoints.length}
+        </Fact>
+      </dl>
     </>
   );
 }
@@ -136,7 +138,8 @@ export function PreferenceCards({
         />
         {showFacts && chosen && (
           <div className="flex flex-col gap-3 rounded-xs border border-line bg-panel p-3">
-            <CardBody card={chosen} showFacts />
+            <CardName card={chosen} />
+            <CardFacts card={chosen} />
           </div>
         )}
       </div>
@@ -166,7 +169,8 @@ export function PreferenceCards({
             card.active ? 'border-accent bg-panel-2' : 'border-line hover:border-line-bright'
           )}
         >
-          <CardBody card={card} showFacts={showFacts} />
+          <CardName card={card} />
+          {showFacts && <CardFacts card={card} />}
         </button>
       ))}
     </div>

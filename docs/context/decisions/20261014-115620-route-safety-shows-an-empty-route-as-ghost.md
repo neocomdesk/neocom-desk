@@ -11,8 +11,7 @@ _Recorded 2026-10-14._
   This is not loading: nothing is coming until a destination is picked, so the
   page shows what it will hold, with the existing "Pick where the route starts
   and ends" heading and hint kept as the message. The ghosts are `aria-hidden`.
-  It is the one skeleton in the app, and it applies only to an empty Route
-  Safety.
+  It applies only to an empty Route Safety.
 - **The destination is a search field on the page, and a trip with no stops
   offers quick picks: the five trade hubs and the nearest Incursion's staging
   system.** The add-stop button hid the only thing a new visitor can do behind
