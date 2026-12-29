@@ -268,7 +268,6 @@ export interface KindView {
   to: string | null;
   emptyMessage?: string;
   emptyHint?: string;
-  emptyHealthy?: boolean;
   grantEndpoints?: readonly EsiEndpointId[];
   grantCharacterId?: number;
   grantCharacterName?: string;

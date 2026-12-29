@@ -445,7 +445,6 @@ describe('structures', () => {
     it('reads as good news when nothing needs attention', () => {
       const view = buildView('structures', feeds([source(1, 'Efa - Helios Prime')]), problems);
       expect(view.status.isEmpty).toBe(true);
-      expect(view.emptyHealthy).toBe(true);
       expect(view.emptyMessage).toBe('overview.widgets.structures.noProblems');
     });
 

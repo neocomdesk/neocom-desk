@@ -6686,7 +6686,6 @@
         "title": "Fleet ops",
         "description": "Live and planned fleet ops, and how many turned out",
         "empty": "No fleet ops planned",
-        "emptyHint": "Ops you plan and track show here.",
         "plan": "Plan a fleet op",
         "live_one": "{{count}} live",
         "live_other": "{{count}} live",
@@ -6713,8 +6712,7 @@
       "corpFleetOps": {
         "title": "Corp fleet ops",
         "description": "Live and planned ops for your corp and alliance",
-        "empty": "No corp fleet ops planned",
-        "emptyHint": "Ops shared with your corp or alliance show here."
+        "empty": "No corp fleet ops planned"
       },
       "corpFleetRoles": {
         "title": "Live op roles",
@@ -7356,7 +7354,6 @@
           "approved": "Approved"
         },
         "empty": "No open claims",
-        "emptyHint": "Pilots file claims on the SRP page. New ones show here while Pending.",
         "open": "Open SRP",
         "off": "SRP is not turned on",
         "offHintDirector": "A Director turns it on and sets the rules in SRP settings.",
@@ -7381,7 +7378,6 @@
         },
         "unknownPilot": "Unknown pilot",
         "empty": "No losses this week",
-        "emptyHint": "New corporation losses appear here shortly after they happen.",
         "summary_one": "{{count}} corporation loss this week, {{amount}} lost.",
         "summary_other": "{{count}} corporation losses this week, {{amount}} lost.",
         "latest": "Latest: {{pilot}}, {{ship}}, {{age}}"

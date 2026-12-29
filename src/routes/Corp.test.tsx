@@ -1,5 +1,5 @@
 import { DAY_MS } from '@/lib/age';
-import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach, onTestFinished } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -28,6 +28,8 @@ import { CORP_DEFAULT_SEEDS } from '@/features/corp/grid/corpGrid';
 import { seedKind } from '@/features/overview/widgets/layout';
 import { resetRouteSnapshots } from '@/lib/routeSnapshotCache';
 import { setStatus } from '@/sync/status';
+import { stubViewport } from '@/test/viewport';
+import { NARROW_QUERY } from '@/lib/useIsNarrow';
 import { Corp } from './Corp';
 
 vi.mock('@/features/corp/useCorpAccess', () => ({ useCorpAccess: vi.fn() }));
@@ -365,6 +367,22 @@ describe('the layout', () => {
         'corpMembers',
       ])
     );
+  });
+
+  it('folds Customize and Refresh all into one menu on a phone, so the title keeps its room', async () => {
+    onTestFinished(stubViewport(NARROW_QUERY));
+    const user = userEvent.setup();
+    mockedAccess.mockReturnValue(accessOf('ready', { canReadMembers: true }));
+    mocked.loadCorporationMemberTracking.mockResolvedValue(cached([]));
+    mocked.loadCorporationMemberIds.mockResolvedValue(cached([]));
+
+    renderCorp();
+    await user.click(await screen.findByRole('button', { name: 'More actions' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Customize' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /Refresh all/ })).toBeInTheDocument();
+    expect(screen.getByText(/EVE updates corporation data/)).toBeInTheDocument();
+    expect(screen.queryByText('Data updated')).not.toBeInTheDocument();
   });
 
   it('draws no sub-nav of its own', async () => {

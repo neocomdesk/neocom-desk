@@ -6686,7 +6686,6 @@
         "title": "Flotten-Ops",
         "description": "Laufende und geplante Flotten-Ops und wie viele erschienen sind",
         "empty": "Keine Flotten-Ops geplant",
-        "emptyHint": "Ops, die Sie planen und verfolgen, erscheinen hier.",
         "plan": "Eine Flotten-Op planen",
         "live_one": "{{count}} läuft",
         "live_other": "{{count}} laufen",
@@ -6713,8 +6712,7 @@
       "corpFleetOps": {
         "title": "Corp-Flotten-Ops",
         "description": "Laufende und geplante Ops für Ihre Corp und Allianz",
-        "empty": "Keine Corp-Flotten-Ops geplant",
-        "emptyHint": "Mit Ihrer Corp oder Allianz geteilte Ops erscheinen hier."
+        "empty": "Keine Corp-Flotten-Ops geplant"
       },
       "corpFleetRoles": {
         "title": "Rollen der laufenden Op",
@@ -7356,7 +7354,6 @@
           "approved": "Genehmigt"
         },
         "empty": "Keine offenen Anträge",
-        "emptyHint": "Piloten reichen Anträge auf der SRP-Seite ein. Neue erscheinen hier, solange sie ausstehen.",
         "open": "SRP öffnen",
         "off": "SRP ist nicht aktiviert",
         "offHintDirector": "Ein Director aktiviert es und legt die Regeln in den SRP-Einstellungen fest.",
@@ -7381,7 +7378,6 @@
         },
         "unknownPilot": "Unbekannter Pilot",
         "empty": "Keine Verluste diese Woche",
-        "emptyHint": "Neue Corporation-Verluste erscheinen hier kurz nach dem Ereignis.",
         "summary_one": "{{count}} Corporation-Verlust diese Woche, {{amount}} verloren.",
         "summary_other": "{{count}} Corporation-Verluste diese Woche, {{amount}} verloren.",
         "latest": "Zuletzt: {{pilot}}, {{ship}}, {{age}}"

@@ -170,9 +170,9 @@ hauling, incursions, location.
 - **needs permission** — "Needs permission", the ESI permission name, **Grant
   access** (reuses the app's existing Grant note / `beginGrant`).
 - **failed** — "Could not load", last good value (dimmed), **Retry**.
-- **empty** — the kind's message ("No colonies yet"), then what the kind is for
-  (its Gallery description) and its **Open …** link if it has one. No Remove
-  button: Remove lives in the ⋮ menu.
+- **empty** — the kind's message ("No colonies yet"), a hint only where it says
+  what to do next, and its **Open …** link if it has one. Never the Gallery
+  description. No Remove button: Remove lives in the ⋮ menu.
 
 ### Charts
 Honest and accessible: Orders chart is Undercut, Outbid, Not checked and Not
@@ -364,7 +364,7 @@ Customize, Gallery and menu are shared.
   it carries no capability and no gate.
 - **Cache window.** No countdown shorter than the read's cache window: 1 h for
   the corp reads, 5 min for corp contracts (ESI caches that route for 300 s).
-  The data-age popover carries the hourly note.
+  The data-age popover (on a phone, the header ⋮) carries the hourly note.
 - **Corp assets** (`corpAssets`, `canReadAssets`): lines for Asset safety and Impounded (danger), Corp deliveries waiting and Below target (warning), each hidden at zero and linking to its `/corp/assets` tab; all-clear when none. Reads the page's cached asset read; not in the default layout, like the other Director ledgers (orders, contracts, customs).
 - **No Show info links** from rows; tables link rows to pages.
 - **Coming soon (one):** SRP, which needs app-owned data and an ADR first (#4608).

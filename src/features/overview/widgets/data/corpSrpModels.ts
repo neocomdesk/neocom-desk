@@ -95,7 +95,6 @@ export const corpSrp: Builder = (feeds, { t }) => {
     },
     summary: t(`${C}.summary`, { count: pending, owed: owedText }),
     emptyMessage: t(`${C}.empty`),
-    emptyHint: t(`${C}.emptyHint`),
     emptyLinkLabel: t(`${C}.open`),
   };
 };

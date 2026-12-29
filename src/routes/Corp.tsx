@@ -10,6 +10,7 @@ import {
   OverviewCachedNotice,
   OverviewCustomize,
   OverviewDataAge,
+  OverviewMoreMenu,
 } from '@/features/overview/OverviewHeader';
 import { useOverviewSummary } from '@/features/overview/useOverviewSummary';
 import { readScope, WidgetBoardContext } from '@/features/overview/widgets/board';
@@ -34,6 +35,7 @@ import type { CorpCapabilities } from '@/engine/corpRoles';
 import { WarBanner } from '@/features/wars/WarBanner';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
+import { useIsNarrow } from '@/lib/useIsNarrow';
 import { corporationsReading, loadAccountCorpAccess } from '@/features/corp/corpReadAccess';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 
@@ -57,14 +59,21 @@ function CorpGrid({ layout }: { layout: OverviewLayout }) {
   const summary = useOverviewSummary(layout.widgets);
   const pageScope = usePageScopeControl();
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
+  const narrow = useIsNarrow();
 
   return (
     <div className="mx-auto max-w-page space-y-4">
       <PageHeader
         title={t('nav.corpBoard')}
-        meta={<OverviewDataAge summary={summary} note={t('corp.dataAgeNote')} />}
+        meta={!narrow && <OverviewDataAge summary={summary} note={t('corp.dataAgeNote')} />}
         scope={pageScope && <CharacterFilterControl {...pageScope} />}
-        actions={<OverviewCustomize />}
+        actions={
+          narrow ? (
+            <OverviewMoreMenu summary={summary} note={t('corp.dataAgeNote')} />
+          ) : (
+            <OverviewCustomize />
+          )
+        }
       />
       {characterId !== null && <WarBanner characterId={characterId} />}
       <OverviewCachedNotice summary={summary} />

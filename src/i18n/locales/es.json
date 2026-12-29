@@ -6997,7 +6997,6 @@
         "title": "Operaciones de flota",
         "description": "Operaciones de flota en vivo y planificadas, y cuántos acudieron",
         "empty": "No hay operaciones de flota planificadas",
-        "emptyHint": "Las operaciones que planifiques y sigas se muestran aquí.",
         "plan": "Planificar una operación de flota",
         "live_one": "{{count}} en vivo",
         "live_many": "{{count}} en vivo",
@@ -7030,8 +7029,7 @@
       "corpFleetOps": {
         "title": "Operaciones de flota de la corp.",
         "description": "Operaciones en vivo y planificadas de tu corporación y alianza",
-        "empty": "No hay operaciones de flota de la corp. planificadas",
-        "emptyHint": "Las operaciones compartidas con tu corporación o alianza se muestran aquí."
+        "empty": "No hay operaciones de flota de la corp. planificadas"
       },
       "corpFleetRoles": {
         "title": "Roles de la operación en vivo",
@@ -7719,7 +7717,6 @@
           "approved": "Aprobada"
         },
         "empty": "No hay reclamaciones abiertas",
-        "emptyHint": "Los pilotos presentan reclamaciones en la página de SRP. Las nuevas se muestran aquí mientras están Pendientes.",
         "open": "Abrir SRP",
         "off": "SRP no está activado",
         "offHintDirector": "Un Director lo activa y fija las reglas en los ajustes de SRP.",
@@ -7746,7 +7743,6 @@
         },
         "unknownPilot": "Piloto desconocido",
         "empty": "Sin pérdidas esta semana",
-        "emptyHint": "Las nuevas pérdidas de la corporación aparecen aquí poco después de ocurrir.",
         "summary_one": "{{count}} pérdida de la corporación esta semana, {{amount}} perdidos.",
         "summary_many": "{{count}} pérdidas de la corporación esta semana, {{amount}} perdidos.",
         "summary_other": "{{count}} pérdidas de la corporación esta semana, {{amount}} perdidos.",
