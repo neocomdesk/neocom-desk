@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { useIsPhone } from './useIsPhone';
 import { createLocalSetting } from './useLocalSetting';
 
 export type HintCounts = Readonly<Record<string, number>>;
@@ -72,9 +73,11 @@ export function useSessionHintShown(owner: string): boolean {
 
 export function useOneTimeHint(
   id: string,
-  active = true
+  wanted = true
 ): [shown: boolean, dismiss: () => void, anchor: (element: HTMLElement | null) => void] {
   const owner = `${id}:${useId()}`;
+  const isPhone = useIsPhone();
+  const active = wanted && !isPhone;
   const anchorRef = useRef<HTMLElement | null>(null);
   const observerRef = useRef<ResizeObserver | null>(null);
   const [anchorHidden, setAnchorHidden] = useState(false);
