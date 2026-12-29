@@ -230,6 +230,24 @@ describe('StarMap', () => {
     ).not.toHaveLength(0);
   });
 
+  it('folds the legend behind a button in the row of map controls', async () => {
+    render(
+      <StarMap
+        model={model}
+        layer={securityLayer}
+        data={{ values: new Map(), fetchedAt: null, status: 'ready' }}
+        selectedId={null}
+        onSelect={() => {}}
+        legend={<p>Key</p>}
+      />
+    );
+    expect(screen.queryByText('Key')).toBeNull();
+    const button = screen.getByRole('button', { name: 'Legend' });
+    expect(button.parentElement).toContainElement(screen.getByRole('button', { name: 'Zoom in' }));
+    fireEvent.click(button);
+    expect(await screen.findByRole('dialog', { name: 'Legend' })).toHaveTextContent('Key');
+  });
+
   it('offers no 2D / 3D toggle without a handler', async () => {
     renderMap(null);
     await waitFor(() => expect(renderFrame).toHaveBeenCalled());
