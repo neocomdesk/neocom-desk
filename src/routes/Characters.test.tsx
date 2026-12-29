@@ -10,6 +10,7 @@ import { writeCached } from '@/esi/cache';
 import type { SkillQueueEntry } from '@/esi/endpoints';
 import { ACTIVE_CHARACTER_KEY, useActiveCharacter } from '@/stores/activeCharacter';
 import { usePublicInfo } from '@/stores/publicInfo';
+import { gripHitAreaClassName } from '@/components/ui/controlStyles';
 import {
   OVERVIEW_GROUPS_SETTING_KEY,
   useOverviewGroups,
@@ -382,6 +383,12 @@ describe('Characters', () => {
     await screen.findByText('Test Corp');
     expect(screen.queryByRole('link', { name: 'Test Corp' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Test Alliance' })).not.toBeInTheDocument();
+  });
+
+  it('makes the select button 36px tall to a finger', async () => {
+    renderCharacters();
+    const button = await screen.findByRole('button', { name: 'Select Pilot One' });
+    for (const cls of gripHitAreaClassName.split(' ')) expect(button).toHaveClass(cls);
   });
 
   it('selecting a character persists it as active and stays on Characters', async () => {

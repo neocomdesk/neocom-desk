@@ -70,6 +70,9 @@ export const touchCheckboxLabelClassName =
 export const gripHitAreaClassName =
   "touch:relative touch:before:absolute touch:before:inset-x-0 touch:before:top-1/2 touch:before:h-9 touch:before:-translate-y-1/2 touch:before:content-['']";
 
+export const hitAreaBelowClassName =
+  "touch:relative touch:before:absolute touch:before:inset-x-0 touch:before:top-0 touch:before:h-9 touch:before:content-['']";
+
 export const resizeHandleTouchClassName = 'touch:h-9';
 
 export const grabberClassName = 'h-1 w-10 rounded-full bg-line-bright';
