@@ -1151,6 +1151,21 @@ describe('Characters table view', () => {
     );
   });
 
+  it('on a phone, opens the accelerator editor from the value and returns focus to it', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    useVisibleCharacterColumns.setState({ value: ['name', 'accelerator'], hydrated: true });
+    const user = userEvent.setup();
+    renderCharacters();
+    await user.click(await screen.findByRole('button', { name: 'Table' }));
+
+    const [value] = await screen.findAllByRole('button', { name: /accelerator.*Pilot One.*No/i });
+    await user.click(value!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(value).toHaveFocus());
+  });
+
   it('the Columns picker adds and removes columns from the table, and persists the choice device-locally', async () => {
     const user = userEvent.setup();
     renderCharacters();

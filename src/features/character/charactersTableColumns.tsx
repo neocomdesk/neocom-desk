@@ -294,6 +294,7 @@ export function buildColumns(
     accelerator: {
       id: 'accelerator',
       header: t('characters.column.accelerator'),
+      stackSpan: 2,
       render: (row, gridCard) => (
         <AcceleratorCell
           compact={gridCard}
@@ -434,6 +435,7 @@ export function buildColumns(
     spReady: {
       id: 'spReady',
       header: t('characters.column.spReady'),
+      stackSpan: 2,
       sortValue: (row) =>
         row.totalSp === undefined || !row.spFarm
           ? undefined
@@ -474,13 +476,14 @@ export function buildColumns(
       sortFirst: 'asc',
       stackSpan: 2,
       sortValue: (row) => corpRolesRank(row.corpStanding),
-      render: (row) => {
+      render: (row, gridCard) => {
         const standing = row.corpStanding;
         if (!standing) return '—';
         if (standing.kind === 'notGranted') {
           return <span className="text-text-dim">{t('characters.corpRolesNotGranted')}</span>;
         }
-        return standing.kind === 'roles' ? rolesText(standing.roles) : '';
+        const roles = standing.kind === 'roles' ? rolesText(standing.roles) : '';
+        return roles || (gridCard ? '—' : '');
       },
     },
     corpAccess: {
@@ -489,10 +492,10 @@ export function buildColumns(
       sortFirst: 'asc',
       stackSpan: 2,
       sortValue: (row) => corpAccessRank(row.corpStanding),
-      render: (row) => {
+      render: (row, gridCard) => {
         const standing = row.corpStanding;
         if (!standing) return '—';
-        if (standing.kind === 'none') return '';
+        if (standing.kind === 'none') return gridCard ? '—' : '';
         if (standing.kind === 'notGranted') {
           return corpPermissionsLink(row, t('characters.corpAccessMissingUnknown'));
         }

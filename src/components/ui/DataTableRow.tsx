@@ -184,8 +184,8 @@ function DataTableRowImpl<T>({
         const edge = dense ? column.stackEdge : undefined;
         const meta =
           dense && !edge && i !== primaryIndex && i !== cardCornerIndex && i !== cardActionsIndex;
-        const gridded = grid && i !== primaryIndex;
-        const inTitle = gridded && column.stackSlot === 'title';
+        const gridded = grid && i !== primaryIndex && i !== cardActionsIndex;
+        const inTitle = gridded && (column.stackSlot === 'title' || i === cardCornerIndex);
         const gridCard = grid && isStacked;
         return (
           <td

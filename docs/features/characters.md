@@ -21,10 +21,10 @@ Route `/characters` (`src/routes/Characters.tsx`). The roster of every Character
 
 ## Purpose and user goal
 
-See which alts need attention (queue idle/ending, PI stopped, free job slots, alerts) and jump to one; manage the roster. Decisions: `20260907-092320-starred-characters-on-the-characters-page.md`, `20260909-130638-characters-table-view-mobile-scroll-roster-overview-split.md`, `20260925-230353-character-cards-gain-a-non-zero-attention-chip.md`, `20260927-071415-characters-table-gets-a-group-column-and-remove.md`, `20261005-202754-characters-table-remove-folds-into-the-row-menu.md`, `20260926-220722-character-removal-leaves-remote-data-to-the-inactivity.md`, `20260829-094708-multi-character-from-day-one.md`.
+See which alts need attention (queue idle/ending, PI stopped, free job slots, alerts) and jump to one; manage the roster. Decisions: `20260907-092320-starred-characters-on-the-characters-page.md`, `20260909-130638-characters-table-view-mobile-scroll-roster-overview-split.md`, `20261222-090207-characters-table-stacks-into-cards-on-a-phone.md`, `20260925-230353-character-cards-gain-a-non-zero-attention-chip.md`, `20260927-071415-characters-table-gets-a-group-column-and-remove.md`, `20261005-202754-characters-table-remove-folds-into-the-row-menu.md`, `20260926-220722-character-removal-leaves-remote-data-to-the-inactivity.md`, `20260829-094708-multi-character-from-day-one.md`.
 
 - **Top jobs (ranked):** 1. "Which alt needs attention?" (queue idle or ending, PI stopped, free job slots, alerts). The attention scan in the table is the main reason to open the page: someone with 20 Characters scrolls the list and sees what is going on with each (owner, 2026-10-11). 2. "Switch to that Character and land back where I was" (#1764). 3. "Manage the roster": add, group, star, remove.
-- **Device and cadence:** desktop primary (owner, 2026-10-11). Phone parity: #1764 names "every multi-boxer on a phone" and made Characters a tab-bar choice; the table view scrolls sideways on a phone at the owner's request (`20260909-130638`). Characters answers "how is my whole roster doing", Overview the single Character (same decision). Cadence: likely per session.
+- **Device and cadence:** desktop primary (owner, 2026-10-11). Phone parity: #1764 names "every multi-boxer on a phone" and made Characters a tab-bar choice; the table view is a comparison grid on a phone, never sideways (`20261222-090207`). Characters answers "how is my whole roster doing", Overview the single Character (same decision). Cadence: likely per session.
 - **Above the fold:** the table: one dense row per Character with its attention columns (training, open job slots, PI, alerts), sticky name, sortable, scrollable for 20+ Characters; search and Add in the header. Cards are the default view (`Characters.tsx:1751`) and the choice is remembered per device (`charactersViewMode`), so a first visit opens on cards, not the scan view.
 - **Not for:** one Character's full state (Overview); changing a Character's grants (Settings › Permissions).
 - **Sources:** owner, 2026-10-11 (attention scan in the table is the main reason; desktop use); decisions above; #1764, #2318.
@@ -104,7 +104,7 @@ Modal copy states local deletion and that the synced copy stays. `removeCharacte
 7. URL contract? Params above, ADR 0015.
 8. Return after select? `from` state or Overview.
 9. Dangling ids? Prune effects.
-10. Why horizontal scroll on phone? `20260909-130638`.
+10. Why a grid on a phone, not the desktop table? No sideways or squeezed table on a phone (`20261222-090207`), and the columns must still line up across Characters.
 
 ## Observed gaps
 

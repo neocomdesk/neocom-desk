@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EditableValue, IconButton } from '@/components/ui';
 import { HintText } from '@/components/ui/HintText';
@@ -33,21 +33,39 @@ export function AcceleratorCell({
   const state = resolveAccelerator(record, detectedBonus, now);
 
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const editLabel = t('characters.acceleratorEdit', { name });
   let value;
+  let hint;
   if (state.kind === 'manual') {
     value = t('characters.acceleratorManual', {
       bonus: state.bonus,
       left: formatCountdown((state.expiresAt - now) / 1000),
     });
+    hint = t('characters.acceleratorEnds', {
+      at: formatTimestamp(new Date(state.expiresAt), timeZone),
+    });
   } else if (state.kind === 'detected') {
     value = t('characters.acceleratorDetected', { bonus: state.bonus });
+    hint = t('characters.acceleratorDetectedHint');
   } else {
     value = <span className="text-text-dim">{t('characters.acceleratorNone')}</span>;
   }
 
   const content = (
-    <PopoverContent align="start" aria-label={editLabel} className="w-80 space-y-3 p-3">
+    <PopoverContent
+      align="start"
+      aria-label={editLabel}
+      className="w-80 space-y-3 p-3"
+      onCloseAutoFocus={
+        compact
+          ? (event) => {
+              event.preventDefault();
+              triggerRef.current?.focus();
+            }
+          : undefined
+      }
+    >
       <CharacterAcceleratorEditor
         characterId={characterId}
         record={isAcceleratorLive(record, now) ? record : undefined}
@@ -61,7 +79,12 @@ export function AcceleratorCell({
     return (
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverAnchor asChild>
-          <EditableValue label={editLabel} onEdit={() => setOpen(true)} className="-mx-1 -my-2.5">
+          <EditableValue
+            ref={triggerRef}
+            label={editLabel}
+            onEdit={() => setOpen(true)}
+            className="-mx-1 -my-2.5"
+          >
             {value}
           </EditableValue>
         </PopoverAnchor>
@@ -72,19 +95,7 @@ export function AcceleratorCell({
 
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap">
-      {state.kind === 'manual' ? (
-        <HintText
-          content={t('characters.acceleratorEnds', {
-            at: formatTimestamp(new Date(state.expiresAt), timeZone),
-          })}
-        >
-          {value}
-        </HintText>
-      ) : state.kind === 'detected' ? (
-        <HintText content={t('characters.acceleratorDetectedHint')}>{value}</HintText>
-      ) : (
-        value
-      )}
+      {hint ? <HintText content={hint}>{value}</HintText> : value}
       <Popover>
         <PopoverTrigger asChild>
           <IconButton

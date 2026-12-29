@@ -1125,7 +1125,7 @@
     font-weight: 700;
   }
 
-  .dt-stacked.dt-stack-grid tr:not(.dt-full-row) {
+  .dt-stacked.dt-stack-grid tr:not(.dt-full-row, .dt-group-header, .dt-row-detail, .dt-spacer) {
     flex-direction: row;
     flex-wrap: wrap;
     align-content: flex-start;
@@ -1134,7 +1134,8 @@
     padding: 0.25rem 0.75rem 0.375rem;
   }
 
-  .dt-stacked.dt-stack-grid tr:not(.dt-full-row)::before {
+  .dt-stacked.dt-stack-grid
+    tr:not(.dt-full-row, .dt-group-header, .dt-row-detail, .dt-spacer)::before {
     content: '';
     order: 0;
     flex-basis: 100%;
@@ -1150,7 +1151,24 @@
     padding: 0;
   }
 
+  .dt-stacked.dt-stack-grid tr.dt-group-member {
+    padding-left: 2rem;
+  }
+
+  .dt-stacked.dt-stack-grid td.dt-disclosure {
+    order: -1;
+    flex: none;
+    align-self: center;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .dt-stacked.dt-stack-grid td.dt-disclosure::before {
+    content: none;
+  }
+
   .dt-stacked.dt-stack-grid td.dt-title-slot {
+    position: static;
     order: -2;
     flex: 0 1 auto;
     max-width: 35%;
@@ -1203,6 +1221,7 @@
     line-height: 0.875rem;
     letter-spacing: normal;
     text-transform: none;
+    white-space: normal;
   }
 
   .dt-stacked.dt-stack-grid td.dt-grid-cell.dt-sorted {
