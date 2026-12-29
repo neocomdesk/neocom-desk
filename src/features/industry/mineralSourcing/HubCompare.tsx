@@ -74,10 +74,12 @@ export function HubCompare({
       id: 'total',
       header: t('industry.minerals.compareTotal'),
       align: 'right',
-      className: 'sm:whitespace-nowrap',
+      className: 'whitespace-nowrap',
       render: (r) =>
         r.total === null ? (
-          <span className="whitespace-normal text-warning">{t(PROBLEM_KEY[r.problem!])}</span>
+          <span className="text-warning max-sm:whitespace-normal">
+            {t(PROBLEM_KEY[r.problem!])}
+          </span>
         ) : (
           <IskAmount value={r.total} decimals={0} />
         ),

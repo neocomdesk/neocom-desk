@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { composeStories, setProjectAnnotations } from '@storybook/react-vite';
+import { PHONE_QUERY } from '@/lib/useIsPhone';
+import { stubViewport } from '@/test/viewport';
 import * as preview from '../../../.storybook/preview';
 import * as breakdownStories from './TurnInBreakdown.stories';
 import * as detailStories from './TurnInDetail.stories';
@@ -33,6 +35,12 @@ describe('turn-in stories', () => {
     unmount();
     render(<breakdown.NotParticipating />);
     expect(screen.getByText(line)).toBeInTheDocument();
+  });
+
+  it('keeps each line note on a phone card', () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(<breakdown.Participating />);
+    expect(screen.getByText('+1.4M over Sell now')).toBeInTheDocument();
   });
 
   it.each(Object.entries(breakdown))('draws the %s breakdown', (_name, Story) => {

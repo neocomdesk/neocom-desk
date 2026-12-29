@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { formatCount } from '@/lib/formatCount';
 import { ProgressBar, Tooltip } from '@/components/ui';
 import { CharacterLink } from '@/features/entities';
 import { useTicker } from '@/lib/ticker';
@@ -40,6 +42,16 @@ export function JobEndsInCell({
 }) {
   const now = useTicker(JOBS_TICK_MS);
   return isJobDone(job, now) ? doneLabel : formatDuration(secondsRemaining(job, now));
+}
+
+export function RunsCount({ runs }: { runs: number }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {formatCount(runs)}
+      <span className="sm:hidden"> {t('industry.jobsRunsUnit', { count: runs })}</span>
+    </>
+  );
 }
 
 export function JobCharacterChip({ id, name }: { id: number; name: string }) {

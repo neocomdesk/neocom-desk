@@ -9,7 +9,7 @@ import type { BuildPlanRecord } from '@/db';
 import { ItemInfoLink } from '@/features/entities';
 import { formatEveDateTime } from '@/lib/eveTime';
 import { activityI18nKey, jobProgress, type ActiveJob } from './jobs';
-import { JobCharacterChip, JobEndsInCell, JobProgressCell } from './JobCells';
+import { JobCharacterChip, JobEndsInCell, JobProgressCell, RunsCount } from './JobCells';
 import { inventionOutcome, isLoggableHistoryJob, type HistoryJobState } from './jobHistory';
 
 export type JobRow = ActiveJob & {
@@ -129,12 +129,7 @@ export function activeJobColumns({
       align: 'right',
       className: 'tabular-nums',
       sortValue: (job) => job.runs,
-      render: (job) => (
-        <>
-          {formatCount(job.runs)}
-          <span className="sm:hidden"> {t('industry.jobsRunsUnit', { count: job.runs })}</span>
-        </>
-      ),
+      render: (job) => <RunsCount runs={job.runs} />,
     },
     {
       id: 'progress',
@@ -265,13 +260,7 @@ export function historyColumns({
       sortValue: (job) => job.runs,
       render: (job) => {
         const outcome = inventionOutcome(job);
-        if (!outcome)
-          return (
-            <>
-              {formatCount(job.runs)}
-              <span className="sm:hidden"> {t('industry.jobsRunsUnit', { count: job.runs })}</span>
-            </>
-          );
+        if (!outcome) return <RunsCount runs={job.runs} />;
         return t('industry.historyInventionSucceeded', {
           succeeded: formatCount(outcome.succeeded),
           runs: formatCount(outcome.runs),
@@ -282,6 +271,7 @@ export function historyColumns({
       id: 'delivered',
       header: t('industry.historyColDelivered'),
       width: COL_DATETIME,
+      stackAffix: { before: `${t('industry.historyColDelivered')} ` },
       className: 'whitespace-nowrap text-text-dim',
       sortValue: (job) => Date.parse(job.end_date),
       render: (job) => {

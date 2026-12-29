@@ -152,8 +152,8 @@ export function TurnInBreakdownView({
         stackAffix: { before: `${t('campaigns.turnIn.breakdown.each')} ` },
         render: (line) => (
           <span className="tabular-nums sm:flex sm:flex-col sm:items-end">
-            <span>{approxIsk(line.offer.totalPerItem)}</span>
-            {isPhone ? ': ' : ' '}
+            <span>{approxIsk(line.offer.totalPerItem)}</span>{' '}
+            {isPhone && <span aria-hidden="true">· </span>}
             <span className="text-[0.6875rem] text-text-dim">{rewardSplitText(line.offer, t)}</span>
           </span>
         ),
