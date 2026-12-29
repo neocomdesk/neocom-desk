@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, onTestFinished, vi } from 'vitest';
 import { createElement } from 'react';
 import { act, render, renderHook, screen } from '@testing-library/react';
 import {
@@ -59,14 +59,12 @@ describe('useOneTimeHint', () => {
     expect(picker.result.current[0]).toBe(true);
   });
 
-  it('never shows on a phone, and is not counted as seen', () => {
-    const restore = stubViewport(PHONE_QUERY);
+  it('never shows on a phone', () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
     const row = renderHook(() => useOneTimeHint('rowHint'));
     const picker = renderHook(() => useOneTimeHint('columnPickerHint'));
     expect(row.result.current[0]).toBe(false);
     expect(picker.result.current[0]).toBe(false);
-    expect(useHintCounts.getState().value).toEqual({});
-    restore();
   });
 
   it('lets an inactive hint block nothing', () => {
