@@ -57,6 +57,7 @@ export function DoctrineFitsPanel({
     setAdding(source);
   };
 
+  const coverageHeader = t('srp.settings.doctrines.coverage', { hub: coverage.hub.systemName });
   const columns: DataTableColumn<DoctrineFit>[] = [
     {
       id: 'name',
@@ -80,14 +81,12 @@ export function DoctrineFitsPanel({
     },
     {
       id: 'coverage',
-      header: t('srp.settings.doctrines.coverage', { hub: coverage.hub.systemName }),
+      header: coverageHeader,
       className: 'text-text-dim',
-      stackAffix: {
-        before: `${t('srp.settings.doctrines.coverage', { hub: coverage.hub.systemName })} `,
-      },
       render: (f) => {
         const c = coverages.get(f.id);
-        if (!c) return coverage.loading ? t('common.loading') : <span data-dense-omit />;
+        if (!c)
+          return coverage.loading ? t('common.loading') : <span className="sm:hidden">—</span>;
         const name = typeName(c.shortOn);
         const args = {
           ships: t('srp.settings.doctrines.coverageShips', { count: c.ships }),
@@ -138,13 +137,17 @@ export function DoctrineFitsPanel({
   else if (fits.length === 0) body = <EmptyState title={t('srp.settings.doctrines.empty')} />;
   else
     body = (
-      <DataTable
-        label={t('srp.settings.doctrines.tableLabel')}
-        columns={columns}
-        rows={fits}
-        rowKey={(f) => f.id}
-        stackLayout="dense"
-      />
+      <>
+        <p className="text-xs text-text-dim sm:hidden">{coverageHeader}</p>
+        <DataTable
+          label={t('srp.settings.doctrines.tableLabel')}
+          columns={columns}
+          rows={fits}
+          rowKey={(f) => f.id}
+          stackLayout="dense"
+          className="dt-sep-trailing"
+        />
+      </>
     );
 
   return (

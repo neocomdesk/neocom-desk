@@ -19,6 +19,7 @@ import { exportFitting } from '@/features/fittings/fittingExportText';
 import { writeToClipboard } from '@/lib/clipboard';
 import { formatCount } from '@/lib/formatCount';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
+import { useIsPhone } from '@/lib/useIsPhone';
 import { beginEveLogin } from '@/app/loginFlow';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useFleetCatalog } from '../fleetFits';
@@ -38,6 +39,7 @@ export function ShoppingListDialog({
   const { t } = useTranslation();
   const id = useId();
   const clock = useFleetClock();
+  const isPhone = useIsPhone();
   const catalog = useFleetCatalog();
   const eft = pilotEft(op, signUp)!;
   const { characterId } = signUp;
@@ -107,7 +109,8 @@ export function ShoppingListDialog({
     {
       id: 'item',
       header: t('fleets.readiness.item'),
-      primary: true,
+      stickyStart: true,
+      stickyStartOnPanel: true,
       sortValue: (r) => catalog!.typeName(r.typeId),
       render: (r) => (
         <span className="break-words">
@@ -120,31 +123,18 @@ export function ShoppingListDialog({
         </span>
       ),
     },
-    ...(['required', 'available', 'missing'] as const).map((key) => {
-      const header = t(`fleets.readiness.${key}`);
-      return {
-        id: key,
-        header,
-        align: 'right' as const,
-        ...(key === 'missing'
-          ? { cardCorner: true as const }
-          : { stackAffix: { before: `${header} ` } }),
-        sortValue: (r: ShoppingRow) => r[key],
-        render: (r: ShoppingRow) =>
-          key !== 'missing' ? (
-            formatCount(r[key])
-          ) : (
-            <>
-              <span className="text-xs font-normal text-text-dim sm:hidden">{header} </span>
-              {r.missing > 0 ? (
-                <span className="font-semibold text-warning">{formatCount(r.missing)}</span>
-              ) : (
-                formatCount(r.missing)
-              )}
-            </>
-          ),
-      };
-    }),
+    ...(['required', 'available', 'missing'] as const).map((key) => ({
+      id: key,
+      header: t(`fleets.readiness.${isPhone && key !== 'missing' ? `${key}Short` : key}`),
+      align: 'right' as const,
+      sortValue: (r: ShoppingRow) => r[key],
+      render: (r: ShoppingRow) =>
+        key === 'missing' && r.missing > 0 ? (
+          <span className="font-semibold text-warning">{formatCount(r.missing)}</span>
+        ) : (
+          formatCount(r[key])
+        ),
+    })),
   ];
 
   return (
@@ -222,8 +212,8 @@ export function ShoppingListDialog({
                 defaultSort={{ columnId: 'missing', direction: 'desc' }}
                 rows={rows}
                 rowKey={(r) => r.typeId}
-                stackLayout="dense"
-                mobileSort
+                responsive="table"
+                phoneColumnGroups={[{ id: 'all', label: t('fleets.readiness.listTitle') }]}
               />
             )}
           </>

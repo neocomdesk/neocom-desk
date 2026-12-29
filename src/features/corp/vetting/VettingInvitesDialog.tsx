@@ -220,8 +220,7 @@ export function VettingInvitesDialog({
       header: t('vetting.invites.columns.uses'),
       align: 'right',
       className: 'tabular-nums',
-      stackAffix: { before: `${t('vetting.invites.columns.uses')} ` },
-      render: (row) => row.uses,
+      render: (row) => (phone ? t('vetting.invites.startedCount', { count: row.uses }) : row.uses),
     },
     {
       id: 'copy',
