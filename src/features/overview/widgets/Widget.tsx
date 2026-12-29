@@ -431,6 +431,7 @@ function WidgetFrame({
     estimatedBodyHeight(widget, isPhone);
 
   if (!kind) return null;
+  const titleFit = isPhone ? 'line-clamp-2 min-w-0 wrap-anywhere' : 'block min-w-0 truncate';
   const keys = widgetKeys(kind, widget.show);
   const title = widget.title ?? t(keys.titleKey);
   const endpoints = endpointsOf(widget.kind, widget);
@@ -591,7 +592,7 @@ function WidgetFrame({
           <h2 className="min-w-0 text-[0.6875rem] font-semibold tracking-widest uppercase">
             {view.to !== null && inertTitle ? (
               <span className="flex min-w-0 items-center gap-0.5 text-text">
-                <span className="min-w-0 truncate">{title}</span>
+                <span className={titleFit}>{title}</span>
                 <Icon.Descend size={Icon.ICON_SIZE.sm} aria-hidden="true" className="shrink-0" />
               </span>
             ) : view.to !== null ? (
@@ -602,12 +603,12 @@ function WidgetFrame({
                     cx('flex min-w-0 items-center gap-0.5 text-text', tappableRowClassName)
                   )}
                 >
-                  <span className="min-w-0 truncate">{title}</span>
+                  <span className={titleFit}>{title}</span>
                   <Icon.Descend size={Icon.ICON_SIZE.sm} aria-hidden="true" className="shrink-0" />
                 </Link>
               </Tooltip>
             ) : (
-              <span className="block truncate text-text">{title}</span>
+              <span className={cx(titleFit, 'text-text')}>{title}</span>
             )}
           </h2>
           {view.headerMark && (state === 'ok' || state === 'empty') && (
