@@ -14,6 +14,7 @@ import type { useWalletDrill } from '@/features/character/useWalletDrill';
 import type { useWalletLoyalty } from '@/features/character/useWalletLoyalty';
 import type { CachedResult } from '@/esi/cache';
 import type { CharacterLoyaltyPoints } from '@/esi/endpoints';
+import { hitAreaAboveClassName } from '@/components/ui/controlStyles';
 
 interface WalletBalanceTabProps {
   activeCharacterId: number;
@@ -105,6 +106,7 @@ export function WalletBalanceTab({
         <InfoTooltip
           label={t('wallet.everMarksTooltipLabel')}
           content={t('wallet.everMarksTooltip')}
+          className={hitAreaAboveClassName}
         />
       </p>
       <p className="text-xl font-medium tabular-nums">

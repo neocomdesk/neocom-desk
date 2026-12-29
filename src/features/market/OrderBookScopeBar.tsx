@@ -1,3 +1,4 @@
+import { hitAreaBelowClassName } from '@/components/ui/controlStyles';
 import { JumpsLink } from '@/features/route/JumpsLink';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -262,7 +263,7 @@ export function OrderBookScopeBar({
             {scope.security !== null && <SecurityStatus security={scope.security} />}
             {scope.jumpsAway !== null && originName !== null && (
               <span className="whitespace-nowrap text-text-dim">
-                <JumpsLink systemId={scope.systemId}>
+                <JumpsLink systemId={scope.systemId} className={hitAreaBelowClassName}>
                   {scope.jumpsAway === 0 && currentSystem.source === 'default'
                     ? t('market.scope.inSystem', { system: originName })
                     : t('market.scope.jumpsAway', { count: scope.jumpsAway, system: originName })}
