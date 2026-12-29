@@ -114,7 +114,6 @@ function opsView(
     return {
       ...base,
       emptyMessage: t(`${emptyKey}.empty`),
-      emptyHint: t(`${emptyKey}.emptyHint`),
       emptyLinkLabel: t('overview.widgets.fleetOps.plan'),
     };
   }

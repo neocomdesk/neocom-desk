@@ -6375,7 +6375,6 @@
         "title": "舰队行动",
         "description": "进行中和已计划的舰队行动，以及出勤人数",
         "empty": "没有计划中的舰队行动",
-        "emptyHint": "你计划和追踪的行动会显示在这里。",
         "plan": "计划舰队行动",
         "live_other": "{{count}} 个进行中",
         "planned_other": "{{count}} 个已计划",
@@ -6396,8 +6395,7 @@
       "corpFleetOps": {
         "title": "军团舰队行动",
         "description": "你的军团和联盟的进行中和已计划行动",
-        "empty": "没有计划中的军团舰队行动",
-        "emptyHint": "与你的军团或联盟共享的行动会显示在这里。"
+        "empty": "没有计划中的军团舰队行动"
       },
       "corpFleetRoles": {
         "title": "进行中行动的职责",
@@ -6993,7 +6991,6 @@
           "approved": "已批准"
         },
         "empty": "没有未完成的申请",
-        "emptyHint": "飞行员在 SRP 页面提交申请。新申请在待处理期间显示在这里。",
         "open": "打开 SRP",
         "off": "SRP 未开启",
         "offHintDirector": "由董事开启，并在 SRP 设置中设定规则。",
@@ -7016,7 +7013,6 @@
         },
         "unknownPilot": "未知飞行员",
         "empty": "本周没有损失",
-        "emptyHint": "军团的新损失会在发生后不久显示在这里。",
         "summary_other": "本周军团损失 {{count}} 件，损失 {{amount}}。",
         "latest": "最近：{{pilot}}，{{ship}}，{{age}}"
       },

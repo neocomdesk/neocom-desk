@@ -67,7 +67,13 @@ function CorpGrid({ layout }: { layout: OverviewLayout }) {
         title={t('nav.corpBoard')}
         meta={!narrow && <OverviewDataAge summary={summary} note={t('corp.dataAgeNote')} />}
         scope={pageScope && <CharacterFilterControl {...pageScope} />}
-        actions={narrow ? <OverviewMoreMenu summary={summary} /> : <OverviewCustomize />}
+        actions={
+          narrow ? (
+            <OverviewMoreMenu summary={summary} note={t('corp.dataAgeNote')} />
+          ) : (
+            <OverviewCustomize />
+          )
+        }
       />
       {characterId !== null && <WarBanner characterId={characterId} />}
       <OverviewCachedNotice summary={summary} />

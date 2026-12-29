@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Button,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   HeaderMoreMenu,
   SEVERITY_TEXT,
   SeverityIcon,
@@ -92,7 +93,7 @@ export function OverviewCustomize() {
   );
 }
 
-export function OverviewMoreMenu({ summary }: { summary: OverviewSummary }) {
+export function OverviewMoreMenu({ summary, note }: { summary: OverviewSummary; note?: string }) {
   const { t } = useTranslation();
   const { editing, startEditing } = useOverviewEdit();
   const { refresh } = useOverviewRefresh();
@@ -111,6 +112,12 @@ export function OverviewMoreMenu({ summary }: { summary: OverviewSummary }) {
           {formatAge(Math.max(0, now - fetchedAt.getTime()), t)}
         </span>
       </DropdownMenuItem>
+      {note && (
+        <>
+          <DropdownMenuSeparator />
+          <p className="max-w-64 px-2 py-1.5 text-xs text-text-dim">{note}</p>
+        </>
+      )}
     </HeaderMoreMenu>
   );
 }

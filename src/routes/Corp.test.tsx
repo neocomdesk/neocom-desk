@@ -1,5 +1,5 @@
 import { DAY_MS } from '@/lib/age';
-import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach, onTestFinished } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -370,7 +370,7 @@ describe('the layout', () => {
   });
 
   it('folds Customize and Refresh all into one menu on a phone, so the title keeps its room', async () => {
-    const restore = stubViewport(NARROW_QUERY);
+    onTestFinished(stubViewport(NARROW_QUERY));
     const user = userEvent.setup();
     mockedAccess.mockReturnValue(accessOf('ready', { canReadMembers: true }));
     mocked.loadCorporationMemberTracking.mockResolvedValue(cached([]));
@@ -381,8 +381,8 @@ describe('the layout', () => {
 
     expect(screen.getByRole('menuitem', { name: 'Customize' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Refresh all/ })).toBeInTheDocument();
+    expect(screen.getByText(/EVE updates corporation data/)).toBeInTheDocument();
     expect(screen.queryByText('Data updated')).not.toBeInTheDocument();
-    restore();
   });
 
   it('draws no sub-nav of its own', async () => {
