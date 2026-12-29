@@ -28,6 +28,8 @@ import { CORP_DEFAULT_SEEDS } from '@/features/corp/grid/corpGrid';
 import { seedKind } from '@/features/overview/widgets/layout';
 import { resetRouteSnapshots } from '@/lib/routeSnapshotCache';
 import { setStatus } from '@/sync/status';
+import { stubViewport } from '@/test/viewport';
+import { NARROW_QUERY } from '@/lib/useIsNarrow';
 import { Corp } from './Corp';
 
 vi.mock('@/features/corp/useCorpAccess', () => ({ useCorpAccess: vi.fn() }));
@@ -365,6 +367,22 @@ describe('the layout', () => {
         'corpMembers',
       ])
     );
+  });
+
+  it('folds Customize and Refresh all into one menu on a phone, so the title keeps its room', async () => {
+    const restore = stubViewport(NARROW_QUERY);
+    const user = userEvent.setup();
+    mockedAccess.mockReturnValue(accessOf('ready', { canReadMembers: true }));
+    mocked.loadCorporationMemberTracking.mockResolvedValue(cached([]));
+    mocked.loadCorporationMemberIds.mockResolvedValue(cached([]));
+
+    renderCorp();
+    await user.click(await screen.findByRole('button', { name: 'More actions' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Customize' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /Refresh all/ })).toBeInTheDocument();
+    expect(screen.queryByText('Data updated')).not.toBeInTheDocument();
+    restore();
   });
 
   it('draws no sub-nav of its own', async () => {

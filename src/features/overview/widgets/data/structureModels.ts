@@ -184,7 +184,7 @@ export const structures: Builder = (feeds, { t, now, zone, show, scopeAll }) => 
       ...(raw.partlyFailed || towerData?.partlyFailed ? { error: true } : {}),
     }),
     ...(problemsOnly && rows.length === 0 && structureCount > 0
-      ? { emptyMessage: t('overview.widgets.structures.noProblems'), emptyHealthy: true }
+      ? { emptyMessage: t('overview.widgets.structures.noProblems') }
       : {}),
     fetchedAt: view.fetchedAt,
     number: problemsOnly

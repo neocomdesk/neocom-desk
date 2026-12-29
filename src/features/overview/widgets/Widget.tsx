@@ -506,9 +506,7 @@ function WidgetFrame({
     body = (
       <div className="grid gap-2 p-3 text-sm">
         <b>{view.emptyMessage ?? t(keys.emptyMessageKey)}</b>
-        {!view.emptyHealthy && (
-          <span className="text-text-dim">{view.emptyHint ?? t(kind.descKey)}</span>
-        )}
+        {view.emptyHint !== undefined && <span className="text-text-dim">{view.emptyHint}</span>}
         {view.to !== null && view.emptyLinkLabel !== undefined && (
           <Link to={view.to} className={entityLinkClassName('w-fit')}>
             {view.emptyLinkLabel}

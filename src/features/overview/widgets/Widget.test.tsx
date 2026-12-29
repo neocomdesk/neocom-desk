@@ -308,7 +308,7 @@ describe('Widget states', () => {
     expect(within(region).getByText('Nothing saved to show yet.')).toBeInTheDocument();
   });
 
-  it('says what the kind has nothing of and what it is for, with no Remove widget button', () => {
+  it('says only what the kind has nothing of, with no description and no Remove button', () => {
     renderWidget(model({ kind: 'priceWatch' }), (store) =>
       store.set('priceAlerts', {
         data: { alerts: [], checkedAt: null },
@@ -319,8 +319,8 @@ describe('Widget states', () => {
     const region = screen.getByRole('region', { name: 'Price watch' });
     expect(within(region).getByText(/No Quickbar item has a price target/)).toBeInTheDocument();
     expect(
-      within(region).getByText('Prices you track and the alerts that fired')
-    ).toBeInTheDocument();
+      within(region).queryByText('Prices you track and the alerts that fired')
+    ).not.toBeInTheDocument();
     expect(
       within(region).queryByText('This widget has no data for this Character.')
     ).not.toBeInTheDocument();
@@ -338,8 +338,8 @@ describe('Widget states', () => {
     const region = screen.getByRole('region', { name: 'Mining survey' });
     expect(within(region).getByText('No survey yet')).toBeInTheDocument();
     expect(
-      within(region).getByText('When your survey will be mined out, and what is left')
-    ).toBeInTheDocument();
+      within(region).queryByText('When your survey will be mined out, and what is left')
+    ).not.toBeInTheDocument();
     expect(within(region).queryByRole('button', { name: /remove/i })).not.toBeInTheDocument();
     expect(within(region).getByRole('link', { name: 'Open Mining Survey' })).toHaveAttribute(
       'href',
@@ -357,7 +357,7 @@ describe('Widget states', () => {
     );
     const region = screen.getByRole('region', { name: 'Hauling' });
     expect(within(region).getByText('No scan yet')).toBeInTheDocument();
-    expect(within(region).getByText('Profitable hauls near you')).toBeInTheDocument();
+    expect(within(region).queryByText('Profitable hauls near you')).not.toBeInTheDocument();
     expect(within(region).queryByRole('button', { name: /remove/i })).not.toBeInTheDocument();
     expect(within(region).getByRole('link', { name: 'Open Hauling' })).toHaveAttribute(
       'href',
