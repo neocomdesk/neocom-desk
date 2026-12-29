@@ -8567,6 +8567,12 @@
     "stationsByName": "名前",
     "stationsByTrades": "取引数",
     "stationTrades_other": "{{count}}件の取引",
+    "stackAffix": {
+      "quantity": "×",
+      "unitPrice": "@ ",
+      "margin": "利益 ",
+      "unitCost": "購入単価 "
+    },
     "sideFilterLabel": "売買",
     "sideFilterAll": "すべて",
     "transactionsSearchPlaceholder": "アイテムを検索…",

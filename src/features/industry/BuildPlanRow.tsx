@@ -219,7 +219,9 @@ export const PlanRow = memo(function PlanRow({
                   if (!guard.swallowClick(event)) onSelect(plan.id);
                 }}
                 onDoubleClick={() => setRenaming(true)}
-                className={entityLinkClassName('dt-primary min-w-0 truncate text-left')}
+                className={entityLinkClassName(
+                  'dt-primary min-w-0 text-left max-sm:line-clamp-2 sm:truncate'
+                )}
               >
                 {plan.name}
               </button>

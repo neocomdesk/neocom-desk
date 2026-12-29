@@ -111,12 +111,10 @@ describe('TableBody grow column', () => {
     rows: [{ key: 'a', cells: ['Bob', '12d ago', 'A very long subject line that would overflow'] }],
   };
 
-  it('truncates the grow column instead of letting it overflow the card', () => {
+  it('wraps the grow column to two lines instead of letting it overflow the card', () => {
     renderTable(mail);
-    expect(screen.getByRole('cell', { name: /very long subject/ })).toHaveClass(
-      'truncate',
-      'max-w-0'
-    );
+    expect(screen.getByRole('cell', { name: /very long subject/ })).toHaveClass('max-w-0');
+    expect(screen.getByText(/very long subject/)).toHaveClass('line-clamp-2');
     expect(screen.getByRole('cell', { name: 'Bob' })).not.toHaveClass('w-full');
   });
 
@@ -127,6 +125,28 @@ describe('TableBody grow column', () => {
       </MemoryRouter>
     );
     expect(screen.getByRole('cell', { name: 'Bob' })).toHaveClass('w-full');
+  });
+});
+
+describe('TableBody names', () => {
+  const ends: TableModel = {
+    columns: [
+      { key: 'product', label: 'Product', priority: 0 },
+      { key: 'ends', label: 'Ends in', align: 'end', priority: 1 },
+      { key: 'installer', label: 'Installer', priority: 2, hideNarrow: true },
+    ],
+    rows: [{ key: 'a', cells: ['Rapid Light Missile Launcher II', '1d', 'Zed'] }],
+  };
+
+  it('wraps a long row name to two lines', () => {
+    renderTable(ends);
+    expect(screen.getByText('Rapid Light Missile Launcher II')).toHaveClass('@md:line-clamp-2');
+  });
+
+  it('pads the header of the last column a narrow card shows, like its cells', () => {
+    renderTable(ends);
+    expect(screen.getByRole('columnheader', { name: 'Ends in' })).toHaveClass('pr-3');
+    expect(screen.getByRole('cell', { name: '1d' })).toHaveClass('pr-3');
   });
 });
 

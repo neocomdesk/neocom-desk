@@ -1,13 +1,12 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IskAmount, Tooltip, type DataTableColumn } from '@/components/ui';
+import { IskAmount, type DataTableColumn } from '@/components/ui';
 import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import { useColumnVisibility } from '@/lib/columnVisibility';
 import { cx } from '@/lib/cx';
 import { useTimeZone } from '@/lib/timeFormat';
 import { courierDeliveryDeadlineMs } from '@/engine/contracts/courierDeadline';
 import type { CharacterAffiliation, Contract } from '@/esi/endpoints';
-import { CharacterLink, CorporationLink } from '@/features/entities';
 import { contractAmount } from '@/features/character/contractAmount';
 import { contractIssuer, contractReceiver } from '@/features/character/contractCounterparty';
 import { ContractIdentity } from '@/features/character/ContractIdentity';
@@ -18,7 +17,6 @@ import {
   type ContactStandingIndex,
 } from '@/features/character/contactStandings';
 import type { NameCategory } from '@/features/character/names';
-import { StandingTag } from '@/features/character/StandingTag';
 import {
   CONTRACTS_HISTORY_COLUMN_IDS,
   CONTRACTS_HISTORY_DEFAULT_COLUMN_IDS,
@@ -97,7 +95,7 @@ export function useContractsHistoryColumns({
       status: {
         id: 'status',
         header: t('contracts.status'),
-        width: '18ch',
+        width: '16ch',
         className: 'font-semibold whitespace-nowrap',
         cellClassName: (contract) => STATUS_TONE[contract.status],
         sortValue: (contract) => t(CONTRACT_STATUS_KEY[contract.status]),
@@ -106,38 +104,26 @@ export function useContractsHistoryColumns({
       issuer: {
         id: 'issuer',
         header: t('contracts.issuer'),
-        width: '20ch',
-        className: 'truncate',
+        width: '18ch',
         sortValue: (contract) => {
           const { id } = contractIssuer(contract);
           return issuerNames.get(id) ?? `#${id}`;
         },
         render: (contract) => {
           const issuer = contractIssuer(contract);
-          const name = issuerNames.get(issuer.id) ?? `#${issuer.id}`;
           return (
-            <span className="inline-flex items-center gap-1.5">
-              {issuer.kind === 'corporation' ? (
-                <CorporationLink id={issuer.id} className="text-left">
-                  {name}
-                </CorporationLink>
-              ) : (
-                <CharacterLink id={issuer.id} className="text-left">
-                  {name}
-                </CharacterLink>
-              )}
-              {issuer.kind === 'character' && (
-                <StandingTag standing={standingFor(contract, issuer.id)} />
-              )}
-            </span>
+            <ContractReceiverLink
+              receiver={issuer}
+              name={issuerNames.get(issuer.id) ?? `#${issuer.id}`}
+              standing={issuer.kind === 'character' ? standingFor(contract, issuer.id) : null}
+            />
           );
         },
       },
       receiver: {
         id: 'receiver',
         header: t('contracts.receiver'),
-        width: '20ch',
-        className: 'truncate',
+        width: '18ch',
         sortValue: (contract) => {
           const receiver = receiverFor(contract);
           return receiver ? (issuerNames.get(receiver.id) ?? `#${receiver.id}`) : '';
@@ -203,8 +189,8 @@ export function useContractsHistoryColumns({
       expires: {
         id: 'expires',
         header: t('contracts.expires'),
-        width: '26ch',
-        className: 'whitespace-nowrap text-text-dim',
+        width: '18ch',
+        className: 'text-text-dim',
         sortValue: (contract) =>
           courierDeliveryDeadlineMs(contract) ?? new Date(contract.date_expired).getTime(),
         render: (contract) => {
@@ -227,18 +213,14 @@ export function useContractsHistoryColumns({
       {
         id: 'contract',
         header: t('contracts.contract'),
-        className: 'truncate',
         sortValue: (contract) => contract.title || t(CONTRACT_TYPE_KEY[contract.type]),
         render: (contract) => {
-          const opener = (
+          return (
             <button
               type="button"
               onClick={() => onOpen(contract)}
               className={entityLinkClassName(
-                cx(
-                  'flex min-h-9 w-full items-center text-left font-medium md:block md:min-h-0 md:w-auto',
-                  contract.title && 'md:max-w-72 md:truncate'
-                )
+                'flex min-h-9 w-full items-center text-left font-medium md:block md:min-h-0 md:w-auto'
               )}
             >
               <span
@@ -251,7 +233,6 @@ export function useContractsHistoryColumns({
               <ContractIdentity contract={contract} characterId={ownerOf(contract)} />
             </button>
           );
-          return contract.title ? <Tooltip content={contract.title}>{opener}</Tooltip> : opener;
         },
       },
       ...(characterNameOf
@@ -259,8 +240,7 @@ export function useContractsHistoryColumns({
             {
               id: 'character',
               header: t('contracts.character'),
-              width: '20ch',
-              className: 'truncate',
+              width: '18ch',
               sortValue: characterNameOf,
               render: (contract: Contract) => characterNameOf(contract),
             } satisfies DataTableColumn<Contract>,

@@ -8567,6 +8567,12 @@
     "stationsByName": "이름",
     "stationsByTrades": "거래 수",
     "stationTrades_other": "거래 {{count}}건",
+    "stackAffix": {
+      "quantity": "×",
+      "unitPrice": "@ ",
+      "margin": "마진 ",
+      "unitCost": "단위 비용 "
+    },
     "sideFilterLabel": "구분",
     "sideFilterAll": "모든 구분",
     "transactionsSearchPlaceholder": "아이템 검색…",

@@ -9573,6 +9573,12 @@
     "stationTrades_one": "{{count}} operación",
     "stationTrades_many": "{{count}} operaciones",
     "stationTrades_other": "{{count}} operaciones",
+    "stackAffix": {
+      "quantity": "×",
+      "unitPrice": "@ ",
+      "margin": "margen ",
+      "unitCost": "coste unitario "
+    },
     "sideFilterLabel": "Lado",
     "sideFilterAll": "Todos los lados",
     "transactionsSearchPlaceholder": "Buscar objeto…",

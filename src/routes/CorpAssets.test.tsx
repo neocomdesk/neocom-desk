@@ -361,7 +361,11 @@ describe('group by item', () => {
     await ledger();
     expect(await screen.findByText('Jita IV · Ships ×5,000')).toBeInTheDocument();
     expect(screen.getByText('Jita IV · Corp deliveries ×200')).toBeInTheDocument();
-    expect(screen.getByText('Jita IV · Impounded ×1')).toBeInTheDocument();
+  });
+
+  it('leaves the quantity off the place when an item sits in one place only', async () => {
+    await ledger();
+    expect(await screen.findByText('Jita IV · Impounded')).toBeInTheDocument();
   });
 
   it('sorts by any column from its header, writing the sort to the query', async () => {

@@ -18,7 +18,6 @@ import {
   CachedNotice,
   IncompleteNotice,
 } from '@/components/ui';
-import { useIsPhone } from '@/lib/useIsPhone';
 import { fitColumnWidth } from './transactionColumnWidths';
 import * as Icon from '@/components/ui/icons';
 import { GrantBanner } from '@/app/GrantNote';
@@ -138,7 +137,6 @@ interface TransactionsPanelProps {
 export function TransactionsPanel({ headerSlots }: TransactionsPanelProps) {
   const { t } = useTranslation();
   const timeZone = useTimeZone();
-  const isPhone = useIsPhone();
   const { data, error, loading, hydrated, activeCharacterId, refreshCount, refresh } =
     useRouteSnapshot(loadTransactionsSnapshot, undefined, { cacheKey: 'market:transactions' });
   const highlightTypeId = useHighlightParam();
@@ -364,30 +362,25 @@ export function TransactionsPanel({ headerSlots }: TransactionsPanelProps) {
     const [date, item, ...base] = walletTransactionBaseColumns<WalletTransaction>({
       t,
       timeZone,
-      isPhone,
       nameFor,
       widths: numberWidths,
-      stickyStartOnPanel: true,
     });
     const character: DataTableColumn<WalletTransaction>[] = allScope
       ? [
           {
             id: 'character',
             header: t('wallet.character'),
-            width: isPhone ? '12ch' : '22ch',
-            className: 'sm:truncate',
-            render: (txn) => (
-              <span className="max-sm:line-clamp-2 max-sm:break-words">
-                {(txn as PooledTransaction).characterName}
-              </span>
-            ),
+            width: '22ch',
+            className: 'truncate',
+            render: (txn) => (txn as PooledTransaction).characterName,
             sortValue: (txn) => (txn as PooledTransaction).characterName,
           },
         ]
       : [];
     return [
       date,
-      ...(isPhone ? [item, ...character] : [...character, item]),
+      ...character,
+      item,
       ...base,
       {
         id: 'margin',
@@ -396,16 +389,17 @@ export function TransactionsPanel({ headerSlots }: TransactionsPanelProps) {
         width: numberWidths.margin,
         align: 'right',
         className: 'tabular-nums',
+        stackAffix: { before: t('wallet.stackAffix.margin') },
         cellClassName: (txn) => {
           const margin = margins.get(txn.transaction_id);
           return margin ? iskToneClass(margin.margin) : 'text-text-dim';
         },
         render: (txn) => {
-          if (txn.is_buy) return null;
+          if (txn.is_buy) return <span data-dense-omit />;
           const margin = margins.get(txn.transaction_id);
           if (!margin) {
             const gap = gaps.get(txn.transaction_id);
-            if (!gap) return '—';
+            if (!gap) return <span data-dense-omit>—</span>;
             return (
               <HintText content={t(MARGIN_GAP_COPY[gap].hint)}>
                 <span className="text-xs text-text-dim">{t(MARGIN_GAP_COPY[gap].label)}</span>
@@ -437,9 +431,9 @@ export function TransactionsPanel({ headerSlots }: TransactionsPanelProps) {
           return margin ? iskToneClass(margin.margin) : 'text-text-dim';
         },
         render: (txn) => {
-          if (txn.is_buy) return null;
+          if (txn.is_buy) return <span data-dense-omit />;
           const percent = marginPercentOf(txn, margins.get(txn.transaction_id));
-          return percent === null ? '—' : formatPercent(percent);
+          return percent === null ? <span data-dense-omit>—</span> : formatPercent(percent);
         },
         sortValue: (txn) => marginPercentOf(txn, margins.get(txn.transaction_id)) ?? undefined,
       },
@@ -450,10 +444,11 @@ export function TransactionsPanel({ headerSlots }: TransactionsPanelProps) {
         width: numberWidths.unitCost,
         align: 'right',
         className: 'tabular-nums',
+        stackAffix: { before: t('wallet.stackAffix.unitCost') },
         render: (txn) => {
-          if (txn.is_buy) return null;
+          if (txn.is_buy) return <span data-dense-omit />;
           const margin = margins.get(txn.transaction_id);
-          return margin ? formatMarketIsk(margin.unitCost) : '—';
+          return margin ? formatMarketIsk(margin.unitCost) : <span data-dense-omit>—</span>;
         },
         sortValue: (txn) => margins.get(txn.transaction_id)?.unitCost,
       },
@@ -465,7 +460,7 @@ export function TransactionsPanel({ headerSlots }: TransactionsPanelProps) {
         sortValue: (txn) => placeNameFor(txn),
       },
     ];
-  }, [t, timeZone, nameFor, margins, gaps, allScope, placeNameFor, isPhone, numberWidths]);
+  }, [t, timeZone, nameFor, margins, gaps, allScope, placeNameFor, numberWidths]);
 
   const columnsById = useMemo(
     () =>
@@ -658,7 +653,8 @@ export function TransactionsPanel({ headerSlots }: TransactionsPanelProps) {
                   virtualize="auto"
                   hugColumns
                   groupBy={stationGroupBy}
-                  responsive="table"
+                  stackLayout="dense"
+                  mobileSort
                   defaultSort={{ columnId: 'date', direction: 'desc' }}
                 />
               </TableScroll>

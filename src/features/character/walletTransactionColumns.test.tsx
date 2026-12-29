@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { COL_DATETIME, COL_DATETIME_STACKED, COL_ISK } from '@/components/ui/dataTableWidths';
+import { COL_DATETIME, COL_ISK } from '@/components/ui/dataTableWidths';
 import type { WalletTransactionCommon } from '@/esi/endpoints';
 import { walletTransactionBaseColumns } from './walletTransactionColumns';
 
@@ -18,11 +18,10 @@ const txn = (overrides: Partial<WalletTransactionCommon> = {}): WalletTransactio
   ...overrides,
 });
 
-function build(isPhone = false, widths?: { quantity?: string }) {
+function build(widths?: { quantity?: string }) {
   const columns = walletTransactionBaseColumns<WalletTransactionCommon>({
     t: (key) => key,
     timeZone: 'UTC',
-    isPhone,
     nameFor: () => 'Damage Control II',
     widths,
   });
@@ -36,7 +35,6 @@ describe('walletTransactionBaseColumns', () => {
     const columns = walletTransactionBaseColumns<WalletTransactionCommon>({
       t: (key) => key,
       timeZone: 'UTC',
-      isPhone: false,
       nameFor: () => '',
     });
     expect(columns.map((column) => column.id)).toEqual([
@@ -64,18 +62,17 @@ describe('walletTransactionBaseColumns', () => {
     expect(columns.total!.cellClassName!(buy)).toBe('text-isk-neg');
   });
 
-  it('stacks the date over the time on a phone and wraps the item name to two lines', () => {
-    const phone = build(true);
-    expect(phone.date!.width).toBe(COL_DATETIME_STACKED);
-    expect(build(false).date!.width).toBe(COL_DATETIME);
-    const { container } = render(<>{phone.date!.render(txn())}</>);
-    expect(container.querySelectorAll('.max-sm\\:block')).toHaveLength(2);
-    expect(phone.item!.className).toBe('sm:truncate');
-    expect(phone.item!.minWidth).toBe('18ch');
+  it('titles a phone card with the item, puts the total in its corner and prefixes bare numbers', () => {
+    const columns = build();
+    expect(columns.date!.width).toBe(COL_DATETIME);
+    expect(columns.item!.primary).toBe(true);
+    expect(columns.total!.cardCorner).toBe(true);
+    expect(columns.quantity!.stackAffix).toEqual({ before: 'wallet.stackAffix.quantity' });
+    expect(columns.unitPrice!.stackAffix).toEqual({ before: 'wallet.stackAffix.unitPrice' });
   });
 
   it('takes fitted number widths, falling back to the shared worst case', () => {
-    const columns = build(false, { quantity: '5ch' });
+    const columns = build({ quantity: '5ch' });
     expect(columns.quantity!.width).toBe('5ch');
     expect(columns.unitPrice!.width).toBe(COL_ISK);
   });

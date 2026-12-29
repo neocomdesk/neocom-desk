@@ -110,7 +110,7 @@ export function CorpAssetItemTable({
       primary: true,
       stickyStart: true,
       stickyStartOnPanel: true,
-      width: '30ch',
+      width: '36ch',
       sortValue: (r) => r.name.toLowerCase(),
       render: (r) => {
         const kind = assetBlueprintKind(
@@ -119,7 +119,7 @@ export function CorpAssetItemTable({
         );
         return (
           <span className="flex min-w-0 items-center">
-            <span className="truncate">{r.name}</span>
+            <span className="line-clamp-2">{r.name}</span>
             {kind && <BlueprintBadge kind={kind} t={t} />}
           </span>
         );
@@ -162,8 +162,8 @@ export function CorpAssetItemTable({
       id: 'shortBy',
       header: t('corp.assets.column.shortBy'),
       align: 'right',
-      width: '22ch',
-      className: 'tabular-nums whitespace-nowrap',
+      width: '14ch',
+      className: 'tabular-nums',
       sortValue: (r) => r.ledger.stock?.shortBy,
       render: (r) => {
         const stock = r.ledger.stock;
@@ -182,6 +182,7 @@ export function CorpAssetItemTable({
       id: 'where',
       header: t('corp.assets.column.where'),
       stackEdge: 'below',
+      width: '30ch',
       sortValue: (r) => {
         return placementLabels(r.ledger.placements, labels)[0]?.toLowerCase();
       },
@@ -194,12 +195,8 @@ export function CorpAssetItemTable({
         return (
           <span className="inline-flex flex-wrap gap-1">
             {shown.map((p, i) => (
-              <Pill
-                key={`${p.state}|${p.locationId}|${p.division}`}
-                tone={placementTone(p.state)}
-                className="sm:whitespace-nowrap"
-              >
-                {texts[i]} ×{formatCount(p.quantity)}
+              <Pill key={`${p.state}|${p.locationId}|${p.division}`} tone={placementTone(p.state)}>
+                {placements.length === 1 ? texts[i] : `${texts[i]} ×${formatCount(p.quantity)}`}
               </Pill>
             ))}
             {hidden > 0 && <Pill>{t('corp.assets.morePlacements', { count: hidden })}</Pill>}
@@ -294,6 +291,7 @@ export function CorpAssetItemTable({
             density="compact"
             responsive="stack"
             stackLayout="dense"
+            className={selectMode ? undefined : 'dt-actions-pinned-only'}
             mobileSort
             virtualize="auto"
             expandableRow={{

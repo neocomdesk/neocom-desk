@@ -9070,6 +9070,12 @@
     "stationsByTrades": "Geschäfte",
     "stationTrades_one": "{{count}} Geschäft",
     "stationTrades_other": "{{count}} Geschäfte",
+    "stackAffix": {
+      "quantity": "×",
+      "unitPrice": "@ ",
+      "margin": "Marge ",
+      "unitCost": "Stückkosten "
+    },
     "sideFilterLabel": "Seite",
     "sideFilterAll": "Alle Seiten",
     "transactionsSearchPlaceholder": "Gegenstand suchen…",

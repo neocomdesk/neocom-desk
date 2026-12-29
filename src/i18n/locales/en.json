@@ -9070,6 +9070,12 @@
     "stationsByTrades": "Trades",
     "stationTrades_one": "{{count}} trade",
     "stationTrades_other": "{{count}} trades",
+    "stackAffix": {
+      "quantity": "×",
+      "unitPrice": "@ ",
+      "margin": "margin ",
+      "unitCost": "unit cost "
+    },
     "sideFilterLabel": "Side",
     "sideFilterAll": "All sides",
     "transactionsSearchPlaceholder": "Search item…",
