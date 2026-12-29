@@ -454,8 +454,8 @@ here — they go one per file in `docs/context/decisions/`.
 - **Detected Accelerator** — a cerebral accelerator inferred from a base sheet
   that is over budget, by the size of the excess. Shown in the plan's Accelerator
   section with its bonus fixed; the pilot sets only the time left.
-- **Day Ticker**: The **Calendar Map** on a phone — two rows of seven day
-  columns, rolling from the anchor day, each with its weekday, date, a count and a bar segmented
+- **Day Ticker**: The **Calendar Map** on a phone — one horizontally scrolled
+  row of day columns, each with its weekday, date, a count and a bar segmented
   by **Clock Kind**, in place of a grid that would take the width the **Coming
   Up Rail** needs.
 - **Deadline Strip**: The bar per calendar day (on the Time format clock: local, or UTC under EVE time) in the **Corp Board**'s

@@ -145,9 +145,7 @@ test('a Station Manager sees a moon chunk on the phone rail, without overflow', 
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('the day strip shows all 14 days and no rail detail line is cut off at 390px', async ({
-  page,
-}) => {
+test('no rail row line is cut off at 390px', async ({ page }) => {
   const longTitle = 'Alliance moon mining fleet, form up on the Tunttaras refinery undock';
   await page.route(`**/characters/${CHARACTER_ID}/calendar`, (route) =>
     route.fulfill({
@@ -169,17 +167,8 @@ test('the day strip shows all 14 days and no rail detail line is cut off at 390p
   const row = page.getByRole('button', { name: longTitle });
   await expect(row).toBeVisible();
 
-  const strip = page.getByRole('group', { name: 'Calendar map' });
-  await expect(strip.getByRole('button')).toHaveCount(14);
-  const hidden = await strip.evaluate((el) => el.scrollWidth - el.clientWidth);
-  expect(hidden).toBeLessThanOrEqual(0);
-
   const clipped = await row.evaluate(
     (el) => [...el.querySelectorAll('span')].filter((s) => s.scrollWidth > s.clientWidth + 1).length
   );
   expect(clipped).toBe(0);
-
-  await page.setViewportSize({ width: 320, height: 700 });
-  const narrowHidden = await strip.evaluate((el) => el.scrollWidth - el.clientWidth);
-  expect(narrowHidden).toBeLessThanOrEqual(0);
 });

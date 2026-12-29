@@ -9,7 +9,7 @@ Code: `src/routes/Calendar.tsx`; `src/features/character/{calendarBoardData,cale
 | Feature | What | Where |
 | --- | --- | --- |
 | Calendar Map | 7-col grid of day buttons, count + kind dots per day; Month (42 cells) or Fortnight (14) density | `CalendarMap.tsx`, `Calendar.tsx:~330` |
-| Day Ticker | Phone replacement: rolling 14 days from anchor, in two rows of seven | `CalendarDayTicker.tsx` |
+| Day Ticker | Phone replacement: horizontally scrolling rolling 14 days from anchor | `CalendarDayTicker.tsx` |
 | Coming Up Rail | List grouped by day (sticky headings, Today/Tomorrow), sorted by deadline | `ComingUpRail.tsx` |
 | Day select | Click a day to filter the rail; click again or "Show all days" to clear | `Calendar.tsx:selectedDayMs` |
 | Period nav | Prev / Today / Next (month or fortnight; phone steps 14 days), URL `anchor=YYYY-MM-DD` | `Calendar.tsx:step` |
@@ -84,7 +84,7 @@ Overdue rows show a kind-specific past label ("overdue" / "Started" / "ready to 
 - Each day cell is a button (`aria-pressed`, label like "<date> - N due: <kinds>" or "nothing due"); shows day number, count, and a dot per kind present. Today ring, selected tint, out-of-month tint, hatched past days with no load.
 - Plain grid of buttons, not `role="grid"` (a11y decision in code comment). No arrow-key grid navigation; each cell is its own tab stop.
 - Weekday header row hidden from AT. Week alignment from `weekStart` (monday default). Fortnight density = 14 days containing the anchor, week aligned. Month = 42-cell grid.
-- Ticker cells (phone): weekday + date + one segment per kind + count; today ringed in the accent colour; two rows of seven, all 14 days in view.
+- Ticker cells (phone): weekday + date + one segment per kind + count; today labelled "Today"; scrolls horizontally.
 - "Today" button resets anchor and clears the day selection. Prev/Next label switches between month and fortnight; anchor lives in URL `anchor` (invalid date -> today; equals today -> param omitted). Two quick clicks step from each other (anchor ref).
 
 ## Coming Up Rail
@@ -92,7 +92,7 @@ Overdue rows show a kind-specific past label ("overdue" / "Started" / "ready to 
 - Title "Coming Up", count in meta, "Show all days" when a day is selected.
 - Day groups: heading "Today · Tue 6 Oct" / "Tomorrow · ..." / short date, with item count; `ul aria-label`.
 - Within today, more than three personal industry jobs already ready to deliver fold into one collapsed row at the top of the group, "Industry jobs · ready to deliver" with their count (`splitDueIndustryJobs`). It expands to the same linked rows. The day heading and the rail's count still include them; a picked day folds nothing, and the Overview Calendar widget still lists them all.
-- Row (`CharacterBoardRow`): kind glyph, countdown, optional "Important" tag, response label (calendar events: accepted/declined/tentative/not responded, colour-toned), subject, time of day, kind label, detail.
+- Row (`CharacterBoardRow`): kind glyph, countdown, optional "Important" tag, response label (calendar events: accepted/declined/tentative/not responded, colour-toned), subject, time of day, kind label, detail. The subject and detail lines wrap rather than truncate.
 - Only calendar-event rows are buttons (open detail modal). Contract rows are links to the contract history row. Every other kind is read-only text.
 - **Corporation events** (`calendarCorpDeadlines.ts`): the four corp kinds are Due soon's own deadline rows (`loadCorpDeadlinesAll` → `buildCorpBoard` with running jobs → `mergeCorpBoards` → `engine/character/corpCalendar.ts`), read for every corporation `corpReadersFor` returns, one reader Character per corporation and source, gated before any fetch. Each row names its corporation on the third line. Personal kinds and skyhook raids stay on the active Character. Starbases and sovereignty windows are not read. A corporation that cannot be read (or needs a new login) is left out; corp kinds never raise the re-auth notice. Scope decision `20261112-062106-calendar-shows-corporation-deadlines-for-every-readable-corporation`.
 - No forward window cap: everything each source returns is on the board.
