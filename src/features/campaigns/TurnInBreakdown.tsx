@@ -12,6 +12,7 @@ import {
 import { writeToClipboard } from '@/lib/clipboard';
 import { createNumberFormat } from '@/lib/numberLocale';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
+import { useIsPhone } from '@/lib/useIsPhone';
 import { TurnInDestination, TurnInParticipateLine } from './TurnInDetail';
 import {
   approxIsk,
@@ -72,8 +73,12 @@ function ParticipateCell({ state }: { state: ParticipateState | undefined }) {
   const { t } = useTranslation();
   if (state === 'participating') {
     return (
-      <span className="inline-flex items-center gap-1 text-success">
-        <Icon.Done size={Icon.ICON_SIZE.sm} aria-hidden="true" className="shrink-0" />
+      <span className="text-success sm:inline-flex sm:items-center sm:gap-1">
+        <Icon.Done
+          size={Icon.ICON_SIZE.sm}
+          aria-hidden="true"
+          className="shrink-0 max-sm:mr-1 max-sm:inline"
+        />
         {t('campaigns.turnIn.breakdown.participating')}
       </span>
     );
@@ -81,7 +86,11 @@ function ParticipateCell({ state }: { state: ParticipateState | undefined }) {
   if (state === 'notParticipating') {
     return <span className="text-warning">{t('campaigns.turnIn.breakdown.notParticipating')}</span>;
   }
-  return <span className="text-text-dim">—</span>;
+  return (
+    <span className="text-text-dim" data-dense-omit>
+      —
+    </span>
+  );
 }
 
 export interface TurnInBreakdownViewProps {
@@ -110,6 +119,8 @@ export function TurnInBreakdownView({
   const { t } = useTranslation();
   const pile = useMemo(() => groupTurnInPile(items), [items]);
   const perItem = participate.kind === 'perItem';
+  const isPhone = useIsPhone();
+  const hasNotes = items.some((item) => Boolean(item.note));
   const columns = useMemo<DataTableColumn<Line>[]>(
     () => [
       {
@@ -122,6 +133,7 @@ export function TurnInBreakdownView({
         id: 'quantity',
         header: t('campaigns.turnIn.breakdown.quantity'),
         align: 'right',
+        stackAffix: { before: `${t('campaigns.turnIn.breakdown.quantity')} ` },
         render: (line) => (
           <span className="tabular-nums">
             {countFormat(line.reward.quantity)}
@@ -137,9 +149,11 @@ export function TurnInBreakdownView({
         id: 'each',
         header: t('campaigns.turnIn.breakdown.each'),
         align: 'right',
+        stackAffix: { before: `${t('campaigns.turnIn.breakdown.each')} ` },
         render: (line) => (
-          <span className="flex flex-col items-end tabular-nums max-sm:items-start">
+          <span className="tabular-nums sm:flex sm:flex-col sm:items-end">
             <span>{approxIsk(line.offer.totalPerItem)}</span>
+            {isPhone ? ': ' : ' '}
             <span className="text-[0.6875rem] text-text-dim">{rewardSplitText(line.offer, t)}</span>
           </span>
         ),
@@ -148,10 +162,11 @@ export function TurnInBreakdownView({
         id: 'turnedIn',
         header: t('campaigns.turnIn.breakdown.turnedIn'),
         align: 'right',
+        cardCorner: true,
         render: (line) => (
-          <span className="flex flex-col items-end tabular-nums max-sm:items-start">
+          <span className="flex flex-col items-end tabular-nums">
             <span className="font-semibold">{approxIsk(line.reward.total)}</span>
-            {line.note && <span className="text-[0.6875rem]">{line.note}</span>}
+            {!isPhone && line.note && <span className="text-[0.6875rem]">{line.note}</span>}
           </span>
         ),
       },
@@ -159,6 +174,7 @@ export function TurnInBreakdownView({
         id: 'filled',
         header: t('campaigns.turnIn.breakdown.filled'),
         align: 'right',
+        stackAffix: { before: `${t('campaigns.turnIn.breakdown.filled')} ` },
         render: (line) => <span className="tabular-nums">{filledPercent(line.offer)}%</span>,
       },
       ...(perItem
@@ -170,8 +186,19 @@ export function TurnInBreakdownView({
             },
           ]
         : []),
+      ...(isPhone && hasNotes
+        ? [
+            {
+              id: 'note',
+              header: '',
+              stackEdge: 'below' as const,
+              render: (line: Line) =>
+                line.note ? <span className="text-[0.6875rem]">{line.note}</span> : null,
+            },
+          ]
+        : []),
     ],
-    [t, perItem, stateOf]
+    [t, perItem, stateOf, isPhone, hasNotes]
   );
   const states = pile.groups.flatMap((g) => g.lines.map((l) => stateOf(l.offer.objectiveId)));
   const noneParticipating =
@@ -221,6 +248,7 @@ export function TurnInBreakdownView({
               rowKey={(line) => line.offer.typeId}
               label={t('campaigns.turnIn.breakdown.tableLabel', { trader: group.traderName })}
               stickyHeader={false}
+              stackLayout="dense"
             />
           </section>
         ))}

@@ -34,6 +34,7 @@ function planColumn(t: TFunction, { plansFor, openPlan }: JobPlanLinks): DataTab
   return {
     id: 'plan',
     header: t('industry.inventionLinks.planColumn'),
+    stackAffix: { before: `${t('industry.inventionLinks.planColumn')} ` },
     sortValue: (job) => plansFor(job)[0]?.name ?? '',
     render: (job) => {
       const plans = plansFor(job);
@@ -264,7 +265,13 @@ export function historyColumns({
       sortValue: (job) => job.runs,
       render: (job) => {
         const outcome = inventionOutcome(job);
-        if (!outcome) return formatCount(job.runs);
+        if (!outcome)
+          return (
+            <>
+              {formatCount(job.runs)}
+              <span className="sm:hidden"> {t('industry.jobsRunsUnit', { count: job.runs })}</span>
+            </>
+          );
         return t('industry.historyInventionSucceeded', {
           succeeded: formatCount(outcome.succeeded),
           runs: formatCount(outcome.runs),
@@ -287,6 +294,7 @@ export function historyColumns({
       header: '',
       align: 'right',
       width: '38ch',
+      stackEdge: 'below',
       cellClassName: () => 'dt-action-row',
       render: (job) => {
         if (!isLoggableHistoryJob(job)) return null;

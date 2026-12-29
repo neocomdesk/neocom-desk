@@ -25,12 +25,6 @@ const avoidsLabelledStack = (tag: string) =>
   /responsive="table"|stackLayout=(?:"dense"|\{[^}]*\?\s*'dense')/.test(tag);
 
 const STILL_LABELLED: Record<string, number> = {
-  'src/features/campaigns/TurnInBreakdown.tsx': 1,
-  'src/features/communities/SharedBlueprintTable.tsx': 1,
-  'src/features/market/VariationsTable.tsx': 1,
-  'src/features/industry/ActiveJobsPanel.tsx': 1,
-  'src/features/industry/ProductionLogPanel.tsx': 1,
-  'src/features/industry/mineralSourcing/HubCompare.tsx': 1,
   'src/features/corp/moons/ExtractionsTab.tsx': 2,
   'src/features/corp/moons/LateNoticesTab.tsx': 1,
   'src/features/corp/moons/MoonDetail.tsx': 1,

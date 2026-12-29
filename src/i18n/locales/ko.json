@@ -4879,7 +4879,9 @@
       "compareNoOrders": "판매 주문 없음",
       "compareShort": "공급 부족",
       "compareStale": "데이터가 너무 오래됨",
-      "compareButton": "가격 확인"
+      "compareButton": "가격 확인",
+      "compareGroupCost": "비용",
+      "compareGroupHaul": "부피 및 경과"
     },
     "errands": {
       "toBuy": "구매 필요",
@@ -5300,7 +5302,9 @@
     "useAllWithJobs": "작업 포함 모두 사용",
     "jobOfferTitle": "생산 중인 결과물도 셀까요?",
     "jobOfferBody_other": "{{quantity}}개가 아직 작업 중이에요. 작업을 취소하면 '보유'를 직접 수정하세요. 다른 그룹이나 관련 없는 계획도 같은 결과물을 셀 수 있어요.",
-    "jobOfferAccept": "작업 결과물 포함"
+    "jobOfferAccept": "작업 결과물 포함",
+    "productionLogGroupProfit": "수익",
+    "productionLogGroupUnits": "수량"
   },
   "login": {
     "button": "EVE Online으로 로그인",
@@ -8375,7 +8379,8 @@
       "actionsHeader": "작업",
       "columnGroups": "열 그룹",
       "earlierColumns": "이전 열로 스크롤",
-      "moreColumns": "다음 열로 스크롤"
+      "moreColumns": "다음 열로 스크롤",
+      "allColumns": "전체"
     },
     "offlineTitle": "캐시된 데이터를 표시 중",
     "refreshFailedTitle": "새로고침 실패 — 캐시된 데이터를 표시 중",
@@ -15273,7 +15278,9 @@
       "pricedAt": "{{scope}} 기준 가격",
       "thisItem": "이 아이템",
       "groupCount_other": "아이템 {{count}}개",
-      "groupNoneSold_other": "아이템 {{count}}개 · {{scope}}에서 판매되는 것 없음"
+      "groupNoneSold_other": "아이템 {{count}}개 · {{scope}}에서 판매되는 것 없음",
+      "phoneGroupPrices": "가격",
+      "versusShort": "이 품목 대비"
     },
     "itemDetail": {
       "tabInfo": "정보",

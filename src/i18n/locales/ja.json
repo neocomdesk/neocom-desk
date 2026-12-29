@@ -4880,7 +4880,9 @@
       "compareNoOrders": "売り注文なし",
       "compareShort": "供給不足",
       "compareStale": "データが古すぎます",
-      "compareButton": "価格を確認"
+      "compareButton": "価格を確認",
+      "compareGroupCost": "費用",
+      "compareGroupHaul": "容量と経過時間"
     },
     "errands": {
       "toBuy": "購入するもの",
@@ -5300,7 +5302,9 @@
     "useAllWithJobs": "ジョブ分も含めてすべて使う",
     "jobOfferTitle": "納品前の産出物も数えますか?",
     "jobOfferBody_other": "{{quantity}}個はまだジョブ中です。ジョブをキャンセルした場合は、「所有」を手動で更新してください。他のグループや無関係のプランも同じ産出物を数えることがあります。",
-    "jobOfferAccept": "ジョブの産出物を含める"
+    "jobOfferAccept": "ジョブの産出物を含める",
+    "productionLogGroupProfit": "利益",
+    "productionLogGroupUnits": "数量"
   },
   "login": {
     "button": "EVE Onlineでログイン",
@@ -8375,7 +8379,8 @@
       "actionsHeader": "操作",
       "columnGroups": "列グループ",
       "earlierColumns": "前の列へスクロール",
-      "moreColumns": "次の列へスクロール"
+      "moreColumns": "次の列へスクロール",
+      "allColumns": "すべて"
     },
     "offlineTitle": "キャッシュしたデータを表示中",
     "refreshFailedTitle": "更新に失敗しました — キャッシュしたデータを表示中",
@@ -15273,7 +15278,9 @@
       "pricedAt": "価格の基準：{{scope}}",
       "thisItem": "このアイテム",
       "groupCount_other": "{{count}}個のアイテム",
-      "groupNoneSold_other": "{{count}}個のアイテム · {{scope}}で販売なし"
+      "groupNoneSold_other": "{{count}}個のアイテム · {{scope}}で販売なし",
+      "phoneGroupPrices": "価格",
+      "versusShort": "この品比"
     },
     "itemDetail": {
       "tabInfo": "情報",

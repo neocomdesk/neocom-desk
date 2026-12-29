@@ -5282,7 +5282,9 @@
       "compareNoOrders": "Aucun ordre de vente",
       "compareShort": "Offre insuffisante",
       "compareStale": "Données trop anciennes",
-      "compareButton": "Vérifier les prix"
+      "compareButton": "Vérifier les prix",
+      "compareGroupCost": "Coût",
+      "compareGroupHaul": "Volume et âge"
     },
     "errands": {
       "toBuy": "À acheter",
@@ -5774,7 +5776,9 @@
     "jobOfferBody_many": "{{quantity}} unités sont encore en tâche. Si vous annulez une tâche, mettez à jour Possédé manuellement. D'autres groupes et des plans sans lien peuvent compter la même production.",
     "jobOfferBody_one": "{{quantity}} unité est encore en tâche. Si vous annulez une tâche, mettez à jour Possédé manuellement. D'autres groupes et des plans sans lien peuvent compter la même production.",
     "jobOfferBody_other": "{{quantity}} unités sont encore en tâche. Si vous annulez une tâche, mettez à jour Possédé manuellement. D'autres groupes et des plans sans lien peuvent compter la même production.",
-    "jobOfferAccept": "Inclure la production"
+    "jobOfferAccept": "Inclure la production",
+    "productionLogGroupProfit": "Bénéfice",
+    "productionLogGroupUnits": "Unités"
   },
   "login": {
     "button": "Se connecter avec EVE Online",
@@ -9377,7 +9381,8 @@
       "actionsHeader": "Actions",
       "columnGroups": "Groupe de colonnes",
       "earlierColumns": "Défiler vers les colonnes précédentes",
-      "moreColumns": "Défiler vers les autres colonnes"
+      "moreColumns": "Défiler vers les autres colonnes",
+      "allColumns": "Toutes"
     },
     "offlineTitle": "Affichage des données en cache",
     "refreshFailedTitle": "Échec de l’actualisation — affichage des données en cache",
@@ -16891,7 +16896,9 @@
       "groupCount_other": "{{count}} objets",
       "groupNoneSold_one": "{{count}} objet · aucun vendu à {{scope}}",
       "groupNoneSold_many": "{{count}} objets · aucun vendu à {{scope}}",
-      "groupNoneSold_other": "{{count}} objets · aucun vendu à {{scope}}"
+      "groupNoneSold_other": "{{count}} objets · aucun vendu à {{scope}}",
+      "phoneGroupPrices": "Prix",
+      "versusShort": "vs celui-ci"
     },
     "itemDetail": {
       "tabInfo": "Infos",

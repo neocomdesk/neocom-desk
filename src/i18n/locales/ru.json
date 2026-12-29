@@ -5483,7 +5483,9 @@
       "compareNoOrders": "Нет ордеров на продажу",
       "compareShort": "Недостаточно товара",
       "compareStale": "Данные устарели",
-      "compareButton": "Проверить цены"
+      "compareButton": "Проверить цены",
+      "compareGroupCost": "Стоимость",
+      "compareGroupHaul": "Объём и давность"
     },
     "errands": {
       "toBuy": "Купить",
@@ -6011,7 +6013,9 @@
     "jobOfferBody_many": "Ещё в заданиях: {{quantity}} ед. Если отмените задание, обновите «Есть» вручную. Другие группы и несвязанные планы могут учитывать тот же выпуск.",
     "jobOfferBody_one": "Ещё в заданиях: {{quantity}} ед. Если отмените задание, обновите «Есть» вручную. Другие группы и несвязанные планы могут учитывать тот же выпуск.",
     "jobOfferBody_other": "Ещё в заданиях: {{quantity}} ед. Если отмените задание, обновите «Есть» вручную. Другие группы и несвязанные планы могут учитывать тот же выпуск.",
-    "jobOfferAccept": "Учесть выпуск заданий"
+    "jobOfferAccept": "Учесть выпуск заданий",
+    "productionLogGroupProfit": "Прибыль",
+    "productionLogGroupUnits": "Штуки"
   },
   "login": {
     "button": "Войти через EVE Online",
@@ -9878,7 +9882,8 @@
       "actionsHeader": "Действия",
       "columnGroups": "Группа столбцов",
       "earlierColumns": "Прокрутить к предыдущим столбцам",
-      "moreColumns": "Прокрутить к следующим столбцам"
+      "moreColumns": "Прокрутить к следующим столбцам",
+      "allColumns": "Все"
     },
     "offlineTitle": "Показаны кэшированные данные",
     "refreshFailedTitle": "Не удалось обновить — показаны кэшированные данные",
@@ -17729,7 +17734,9 @@
       "groupNoneSold_one": "{{count}} предмет · не продаётся в {{scope}}",
       "groupNoneSold_few": "{{count}} предмета · не продаются в {{scope}}",
       "groupNoneSold_many": "{{count}} предметов · не продаются в {{scope}}",
-      "groupNoneSold_other": "{{count}} предмета · не продаются в {{scope}}"
+      "groupNoneSold_other": "{{count}} предмета · не продаются в {{scope}}",
+      "phoneGroupPrices": "Цены",
+      "versusShort": "к этому"
     },
     "itemDetail": {
       "tabInfo": "Информация",
