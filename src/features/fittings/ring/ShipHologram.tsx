@@ -272,7 +272,6 @@ export function ShipHologram({
       .catch(() => setPngFailed(true));
   };
 
-  if (unavailable) return <ShipRender typeId={typeId} />;
   const appearanceButton = (size: 'sm' | 'md') => (
     <IconButton
       icon={<ShipSkin />}
@@ -308,23 +307,28 @@ export function ShipHologram({
     />
   );
   const controlsClass = cx(CONTROLS_CLASS, appearanceOpen && 'opacity-100');
+  const shown = status === 'shown';
   return (
     <div className="group absolute inset-0">
-      <div
-        ref={holder}
-        aria-hidden="true"
-        className={cx('absolute inset-0', status === 'shown' ? 'opacity-100' : 'opacity-0')}
-      />
+      {!unavailable && (
+        <div
+          ref={holder}
+          aria-hidden="true"
+          className={cx('absolute inset-0', shown ? 'opacity-100' : 'opacity-0')}
+        />
+      )}
       <div
         className={cx(
-          'pointer-events-none absolute overflow-hidden rounded-full transition-opacity duration-150 motion-reduce:transition-none',
-          status === 'shown' ? 'opacity-0' : 'opacity-100'
+          'pointer-events-none absolute overflow-hidden rounded-full',
+          shown
+            ? 'opacity-0 transition-opacity duration-150 motion-reduce:transition-none'
+            : 'opacity-100'
         )}
         style={{ inset: `${padding * 50}%` }}
       >
         <ShipRender typeId={typeId} size={phone ? 256 : 512} eager />
       </div>
-      {status === 'shown' && (
+      {shown && (
         <div
           className={cx(
             'absolute left-1/2 -translate-x-1/2 [&_button]:max-h-[10cqw] [&_button]:max-w-[10cqw] [&_svg]:size-[min(1.25rem,3.5cqw)]',

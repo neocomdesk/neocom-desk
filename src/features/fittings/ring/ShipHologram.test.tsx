@@ -472,6 +472,28 @@ describe('ShipHologram', () => {
       await waitFor(() => expect(downloadBlob).toHaveBeenCalledWith('Rifter Navy.png', blob));
     });
 
+    it('keeps the render where it is when the ship cannot be shown', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      show.mockRejectedValue(new Error('no context'));
+      const { container } = render(<ShipHologram typeId={641} name="Megathron" />);
+      const poster = container.querySelector('img')!;
+      await waitFor(() => expect(show).toHaveBeenCalled());
+      await waitFor(() => expect(container.querySelector('canvas')).toBeNull());
+      expect(container.querySelector('img')).toBe(poster);
+      expect(poster.parentElement).toHaveClass('opacity-100');
+    });
+
+    it('brings the render back while the ship is drawn again', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      const { container, rerender } = render(<ShipHologram typeId={641} name="Megathron" />);
+      const poster = container.querySelector('img')!;
+      await waitFor(() => expect(poster.parentElement).toHaveClass('opacity-0'));
+      show.mockReturnValue(new Promise(() => {}));
+      rerender(<ShipHologram typeId={641} name="Megathron" compact />);
+      expect(poster.parentElement).toHaveClass('opacity-100');
+    });
+
     it('shows CCP’s render, at the size of the ring’s centre, until the ship is on the canvas', async () => {
       vi.stubGlobal('WebGL2RenderingContext', class {});
       let finish: (view: unknown) => void = () => {};
