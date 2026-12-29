@@ -70,7 +70,6 @@ function Mark({
   axis,
   labelled,
   offset,
-  nextStartMs,
   marks,
   plotPx,
   tipBind,
@@ -80,13 +79,13 @@ function Mark({
   axis: TimelineChartModel['axis'];
   labelled: boolean;
   offset: number;
-  nextStartMs: number | undefined;
   marks: readonly PlacedSpan[];
   plotPx: number;
   tipBind: MarkTipBind;
 }) {
   const top = `${(mark.row + offset) * ROW_REM}rem`;
   if (mark.startMs !== undefined) {
+    const nextStartMs = nextBarStart(mark, marks);
     const bar = ganttBar(mark.startMs, mark.atMs, axis, nextStartMs);
     const named = barNameShows(mark.label, (bar.width / 100) * plotPx);
     return (
@@ -279,7 +278,6 @@ export function Timeline({ model }: { model: TimelineChartModel }) {
                     axis={model.axis}
                     labelled={labelled.has(mark.key)}
                     offset={offset}
-                    nextStartMs={nextBarStart(mark, track.marks)}
                     marks={track.marks}
                     plotPx={plotPx}
                     tipBind={bind(id, ({ t }) => timelineTip(mark, place, model.axis.now, t))}

@@ -35,6 +35,8 @@ export function walletTransactionBaseColumns<T extends WalletTransactionCommon>(
       id: 'item',
       header: t('wallet.item'),
       primary: true,
+      stickyStart: true,
+      stickyStartOnPanel: true,
       minWidth: '18ch',
       className: 'truncate',
       render: (txn) => <ItemInfoLink typeId={txn.type_id}>{nameFor(txn.type_id)}</ItemInfoLink>,

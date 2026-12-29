@@ -162,8 +162,8 @@ export function CorpAssetItemTable({
       id: 'shortBy',
       header: t('corp.assets.column.shortBy'),
       align: 'right',
-      width: '22ch',
-      className: 'tabular-nums whitespace-nowrap',
+      width: '14ch',
+      className: 'tabular-nums',
       sortValue: (r) => r.ledger.stock?.shortBy,
       render: (r) => {
         const stock = r.ledger.stock;
@@ -182,6 +182,7 @@ export function CorpAssetItemTable({
       id: 'where',
       header: t('corp.assets.column.where'),
       stackEdge: 'below',
+      width: '30ch',
       sortValue: (r) => {
         return placementLabels(r.ledger.placements, labels)[0]?.toLowerCase();
       },
@@ -290,6 +291,7 @@ export function CorpAssetItemTable({
             density="compact"
             responsive="stack"
             stackLayout="dense"
+            className={selectMode ? undefined : 'dt-actions-pinned-only'}
             mobileSort
             virtualize="auto"
             expandableRow={{

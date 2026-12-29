@@ -7,7 +7,6 @@ import { cx } from '@/lib/cx';
 import { useTimeZone } from '@/lib/timeFormat';
 import { courierDeliveryDeadlineMs } from '@/engine/contracts/courierDeadline';
 import type { CharacterAffiliation, Contract } from '@/esi/endpoints';
-import { CharacterLink, CorporationLink } from '@/features/entities';
 import { contractAmount } from '@/features/character/contractAmount';
 import { contractIssuer, contractReceiver } from '@/features/character/contractCounterparty';
 import { ContractIdentity } from '@/features/character/ContractIdentity';
@@ -18,7 +17,6 @@ import {
   type ContactStandingIndex,
 } from '@/features/character/contactStandings';
 import type { NameCategory } from '@/features/character/names';
-import { StandingTag } from '@/features/character/StandingTag';
 import {
   CONTRACTS_HISTORY_COLUMN_IDS,
   CONTRACTS_HISTORY_DEFAULT_COLUMN_IDS,
@@ -113,22 +111,12 @@ export function useContractsHistoryColumns({
         },
         render: (contract) => {
           const issuer = contractIssuer(contract);
-          const name = issuerNames.get(issuer.id) ?? `#${issuer.id}`;
           return (
-            <span className="*:align-middle [&>*+*]:ml-1.5">
-              {issuer.kind === 'corporation' ? (
-                <CorporationLink id={issuer.id} className="text-left">
-                  {name}
-                </CorporationLink>
-              ) : (
-                <CharacterLink id={issuer.id} className="text-left">
-                  {name}
-                </CharacterLink>
-              )}
-              {issuer.kind === 'character' && (
-                <StandingTag standing={standingFor(contract, issuer.id)} />
-              )}
-            </span>
+            <ContractReceiverLink
+              receiver={issuer}
+              name={issuerNames.get(issuer.id) ?? `#${issuer.id}`}
+              standing={issuer.kind === 'character' ? standingFor(contract, issuer.id) : null}
+            />
           );
         },
       },

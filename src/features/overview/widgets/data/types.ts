@@ -123,6 +123,7 @@ export interface TableColumn {
   grow?: boolean;
   capped?: boolean;
   hideNarrow?: boolean;
+  wrapNarrow?: boolean;
   minWidth?: number;
   nameFloor?: boolean;
   sortable?: boolean;

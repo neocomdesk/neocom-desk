@@ -160,5 +160,5 @@ it('names a moment only where its label fits before the next mark on its row', (
       '[data-mark="moment"] > span'
     );
   expect(label(5)).toBeNull();
-  expect(label(20)?.style.maxWidth).toBe('min(9rem, 62px)');
+  expect(label(20)?.style.maxWidth).toBe('min(9rem, 54px)');
 });

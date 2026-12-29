@@ -28,7 +28,7 @@ import type { WidgetSize } from './kinds';
 import { fractionBar, type CellTone } from './data/cellKit';
 import { RowDetailModal } from './RowDetailModal';
 import { fitColumns, visibleColumns } from './tableModel';
-import { ROW_TARGET_WRAP_CLASS } from './rowTarget';
+import { ROW_TARGET_CLASS } from './rowTarget';
 import {
   ROWS_PER_PAGE_OPTIONS,
   clampPage,
@@ -121,14 +121,10 @@ const CARET_WIDTH = 20;
 const HIDE_NARROW = 'hidden @md:table-cell';
 const NARROW_LAST = 'pr-3 @md:pr-0';
 
-const NAME_CLASS = 'line-clamp-2 break-words';
-
-const beforeNarrowHidden = (columns: readonly TableColumn[], index: number) => {
-  const after = columns.slice(index + 1);
-  return after.length > 0 && after.every((column) => column.hideNarrow);
-};
+const NAME_CLASS = 'line-clamp-3 break-words @md:line-clamp-2';
 
 const FIRST_BESIDE_GROW = 'min-w-28 max-w-40 @sm:min-w-40';
+const FIRST_BESIDE_GROW_ICON = 'min-w-28 max-w-40 @min-[21rem]:min-w-40';
 const FIRST_BESIDE_CAPPED = 'max-w-[60cqw]';
 const FIRST_BESIDE_NARROW_CAPPED = 'w-full max-w-0 @md:w-auto @md:max-w-[60cqw]';
 
@@ -140,6 +136,7 @@ function Row({
   compact,
   rowHeader,
   growKey,
+  narrowLast,
   firstCellClass,
   nameClass,
   iconSlot,
@@ -152,6 +149,7 @@ function Row({
   compact: boolean;
   rowHeader: boolean;
   growKey: string | undefined;
+  narrowLast: number;
   firstCellClass: string;
   nameClass: string;
   iconSlot: boolean;
@@ -186,7 +184,7 @@ function Row({
             className={cx(
               cellPad,
               column.hideNarrow && HIDE_NARROW,
-              beforeNarrowHidden(columns, i) && NARROW_LAST,
+              i === narrowLast && NARROW_LAST,
               'py-0.5 text-sm tabular-nums',
               column.key === growKey
                 ? 'w-full max-w-0'
@@ -194,7 +192,9 @@ function Row({
                   ? growKey === undefined
                     ? cx('w-full max-w-0', column.nameFloor && 'min-w-28')
                     : firstCellClass
-                  : 'whitespace-nowrap',
+                  : column.wrapNarrow
+                    ? '@md:whitespace-nowrap'
+                    : 'whitespace-nowrap',
               column.align === 'end' && 'text-right',
               Cell === 'th' && 'text-left',
               first && 'font-semibold',
@@ -216,11 +216,11 @@ function Row({
                 {row.badge !== undefined && <Pill className="shrink-0">{row.badge}</Pill>}
                 {turnIn !== undefined ? (
                   <Suspense fallback={<span className={cx('min-w-0', nameClass)}>{text}</span>}>
-                    <TurnInRowTrigger turnIn={turnIn} text={text} />
+                    <TurnInRowTrigger turnIn={turnIn} text={text} nameClass={nameClass} />
                   </Suspense>
                 ) : linked && row.to !== undefined ? (
                   <RowTappableContext.Provider value>
-                    <Link to={row.to} className={cx(ROW_TARGET_WRAP_CLASS, nameClass)}>
+                    <Link to={row.to} className={cx(ROW_TARGET_CLASS, nameClass)}>
                       {text}
                     </Link>
                   </RowTappableContext.Provider>
@@ -230,9 +230,7 @@ function Row({
                       type="button"
                       aria-haspopup="dialog"
                       onClick={onOpen}
-                      className={entityLinkClassName(
-                        cx(ROW_TARGET_WRAP_CLASS, nameClass, 'text-left')
-                      )}
+                      className={entityLinkClassName(cx(ROW_TARGET_CLASS, nameClass, 'text-left'))}
                     >
                       {text}
                     </button>
@@ -242,7 +240,7 @@ function Row({
                 )}
               </span>
             ) : (
-              <span className={cx(column.key === growKey && nameClass)}>
+              <span className={column.key === growKey ? nameClass : undefined}>
                 <CellValue cell={cell} compact={compact} />
                 {tone !== undefined && !SIGNS.some((sign) => text.startsWith(sign)) && (
                   <>
@@ -432,13 +430,17 @@ export function TableBody({
   const hasHeader = columns.some((column) => column.label !== '');
   const growColumn = columns.find((column, i) => i > 0 && (column.grow || column.capped));
   const growKey = growColumn?.key;
+  const iconSlot = table.rows.some(isFlagged);
   const firstCellClass = !growColumn?.capped
-    ? FIRST_BESIDE_GROW
+    ? iconSlot
+      ? FIRST_BESIDE_GROW_ICON
+      : FIRST_BESIDE_GROW
     : growColumn.hideNarrow
       ? FIRST_BESIDE_NARROW_CAPPED
       : FIRST_BESIDE_CAPPED;
+  const lastKept = columns.findLastIndex((column) => !column.hideNarrow);
+  const narrowLast = lastKept < columns.length - 1 ? lastKept : -1;
   const caret = shown.some((row) => row.to !== undefined);
-  const iconSlot = table.rows.some(isFlagged);
   return (
     <div ref={setBox} className={cx('@container', className)}>
       <table aria-label={ariaLabel} className="w-full border-collapse">
@@ -463,7 +465,7 @@ export function TableBody({
                     className={cx(
                       i === 0 && iconSlot ? ICON_SLOT_INDENT : cellPad,
                       column.hideNarrow && HIDE_NARROW,
-                      beforeNarrowHidden(columns, i) && NARROW_LAST,
+                      i === narrowLast && NARROW_LAST,
                       eyebrowClassName,
                       'py-1 whitespace-nowrap',
                       i === 0 ? 'text-left' : column.align === 'end' ? 'text-right' : 'text-left'
@@ -508,6 +510,7 @@ export function TableBody({
               compact={columnsFor === 'S'}
               rowHeader={!hasHeader}
               growKey={growKey}
+              narrowLast={narrowLast}
               firstCellClass={firstCellClass}
               nameClass={growColumn?.capped ? 'block truncate' : NAME_CLASS}
               iconSlot={iconSlot}

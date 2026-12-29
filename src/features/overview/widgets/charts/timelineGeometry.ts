@@ -24,14 +24,15 @@ export function barNameShows(
   return chartLabelWidthPx(shortest, scale) + BAR_PAD_PX * scale <= barPx;
 }
 
-const DIAMOND_GAP_PX = 10;
+const DIAMOND_GAP_PX = 18;
 
 export function momentLabelRoomPx(
   mark: PlacedSpan,
   marks: readonly PlacedSpan[],
   axis: TickAxis,
   plotPx: number,
-  before: boolean
+  before: boolean,
+  scale: number = rootFontScale()
 ): number {
   if (plotPx <= 0) return Infinity;
   const px = (ms: number) => (axisPercent(ms, axis) / 100) * plotPx;
@@ -40,7 +41,7 @@ export function momentLabelRoomPx(
     .filter((other) => other !== mark && other.row === mark.row)
     .map((other) => (before ? at - px(other.atMs) : px(other.startMs ?? other.atMs) - at))
     .filter((gap) => gap > 0);
-  return Math.min(Infinity, ...gaps) - DIAMOND_GAP_PX;
+  return Math.min(Infinity, ...gaps) - DIAMOND_GAP_PX * scale;
 }
 
 interface Tick {
