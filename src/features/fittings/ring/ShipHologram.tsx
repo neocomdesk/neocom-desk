@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton, Modal } from '@/components/ui';
 import { Download, Fullscreen, ShipSkin, Warp } from '@/components/ui/icons';
@@ -6,9 +6,10 @@ import { cx } from '@/lib/cx';
 import { downloadBlob, safeFileName } from '@/lib/download';
 import { OutcomeNote } from '@/components/OutcomeNote';
 import { usePrefersReducedMotion } from '@/lib/useMediaQuery';
+import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { readLocal, removeLocal, writeLocal } from '@/lib/safeLocalStorage';
-import type { ShipView, SkinChoice } from '@neocomdesk/eve-ship-hologram';
+import type { ShipView } from '@neocomdesk/eve-ship-hologram';
 import { loadHologram } from './hologramRuntime';
 import type { TacticalModeKind } from '@/engine/fittings/tacticalModes';
 import type { FittingModule } from '@/engine/fittings/types';
@@ -69,15 +70,7 @@ export function ShipHologram({
   const subsystemsKey = JSON.stringify(subsystemTypes(modules));
   const subsystemsNow = useRef<number[]>(JSON.parse(subsystemsKey));
   const [warp, setWarp] = useState(false);
-  const [warpable, setWarpable] = useState<number | null>(null);
-  const canWarp = warpable === typeId;
-  const [skinChoices, setSkinChoices] = useState<{ typeId: number; list: SkinChoice[] } | null>(
-    null
-  );
-  const skins = skinChoices?.typeId === typeId ? skinChoices.list : [];
   const [picked, setPicked] = useState<{ typeId: number; skin: number | null } | null>(null);
-  const wanted = picked?.typeId === typeId ? picked.skin : readSkin(typeId);
-  const skin = skins.some((choice) => choice.materialSetId === wanted) ? wanted : null;
   const pickedNow = useRef(picked);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [wearing, setWearing] = useState(false);
@@ -101,6 +94,20 @@ export function ShipHologram({
     typeof WebGL2RenderingContext === 'undefined' ? 'failed' : 'loading'
   );
   const unavailable = status === 'failed';
+  const loadChoices = useCallback(
+    () =>
+      loadHologram().then((hologram) =>
+        Promise.all([
+          hologram.hasWarp(typeId).catch(() => false),
+          hologram.skinsFor(typeId).catch(() => []),
+        ])
+      ),
+    [typeId]
+  );
+  const choices = useKeyedLoad(unavailable ? null : String(typeId), loadChoices);
+  const [canWarp, skins] = choices.data ?? [false, []];
+  const wanted = picked?.typeId === typeId ? picked.skin : readSkin(typeId);
+  const skin = skins.some((choice) => choice.materialSetId === wanted) ? wanted : null;
   const open = expanded && !unavailable;
 
   useEffect(() => {
@@ -153,30 +160,24 @@ export function ShipHologram({
     const sentBackground = backgroundNow.current;
     loadHologram()
       .then((hologram) =>
-        Promise.all([
-          hologram.show(drawn, typeId, {
-            signal,
-            stance: stanceNow.current,
-            warp: warpNow.current,
-            highSlots: sentHighSlots,
-            subsystems: sentSubsystems,
-            animate: animate.current,
-            glide: false,
-            compact,
-            padding,
-            background: sentBackground,
-            onLost: () => setStatus('failed'),
-            skin: pickedNow.current?.typeId === typeId ? pickedNow.current.skin : readSkin(typeId),
-          }),
-          hologram.hasWarp(typeId).catch(() => false),
-          hologram.skinsFor(typeId).catch(() => []),
-        ])
+        hologram.show(drawn, typeId, {
+          signal,
+          stance: stanceNow.current,
+          warp: warpNow.current,
+          highSlots: sentHighSlots,
+          subsystems: sentSubsystems,
+          animate: animate.current,
+          glide: false,
+          compact,
+          padding,
+          background: sentBackground,
+          onLost: () => setStatus('failed'),
+          skin: pickedNow.current?.typeId === typeId ? pickedNow.current.skin : readSkin(typeId),
+        })
       )
-      .then(([shown, hasWarp, list]) => {
+      .then((shown) => {
         if (signal.aborted) return;
         shownShip.current = shown;
-        setWarpable(hasWarp ? typeId : null);
-        setSkinChoices({ typeId, list });
         setStatus('shown');
         if (stanceNow.current) shown.setStance(stanceNow.current, false);
         if (warpNow.current) shown.setWarp(true, false);
@@ -193,6 +194,7 @@ export function ShipHologram({
       shownShip.current = null;
       drawn.remove();
       setCanvas(null);
+      setStatus((now) => (now === 'shown' ? 'loading' : now));
     };
   }, [typeId, unavailable, compact, backgroundReady, padding]);
 
@@ -311,8 +313,17 @@ export function ShipHologram({
       <div
         ref={holder}
         aria-hidden="true"
-        className={`absolute inset-0 transition-opacity duration-150 motion-reduce:transition-none ${status === 'shown' ? 'opacity-100' : 'opacity-0'}`}
+        className={cx('absolute inset-0', status === 'shown' ? 'opacity-100' : 'opacity-0')}
       />
+      <div
+        className={cx(
+          'pointer-events-none absolute overflow-hidden rounded-full transition-opacity duration-150 motion-reduce:transition-none',
+          status === 'shown' ? 'opacity-0' : 'opacity-100'
+        )}
+        style={{ inset: `${padding * 50}%` }}
+      >
+        <ShipRender typeId={typeId} eager />
+      </div>
       {status === 'shown' && (
         <div
           className={cx(

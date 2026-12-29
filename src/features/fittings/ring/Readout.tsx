@@ -88,7 +88,7 @@ export function ModuleStateLegend() {
   );
 }
 
-export function ShipRender({ typeId }: { typeId: number }) {
+export function ShipRender({ typeId, eager = false }: { typeId: number; eager?: boolean }) {
   const [failed, setFailed] = useState(false);
   const [renderedTypeId, setRenderedTypeId] = useState(typeId);
   if (typeId !== renderedTypeId) {
@@ -101,7 +101,8 @@ export function ShipRender({ typeId }: { typeId: number }) {
       crossOrigin="anonymous"
       alt=""
       aria-hidden="true"
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
       onError={() => setFailed(true)}
       className="h-full w-full object-cover"
     />
