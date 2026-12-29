@@ -186,7 +186,7 @@ function DataTableRowImpl<T>({
           dense && !edge && i !== primaryIndex && i !== cardCornerIndex && i !== cardActionsIndex;
         const gridded = grid && i !== primaryIndex && i !== cardActionsIndex;
         const inTitle = gridded && (column.stackSlot === 'title' || i === cardCornerIndex);
-        const gridCard = grid && isStacked;
+        const content = () => (grid && isStacked ? column.render(row, true) : column.render(row));
         return (
           <td
             key={column.id}
@@ -245,10 +245,10 @@ function DataTableRowImpl<T>({
                       <Caret expanded={expanded} />
                     </span>
                   )}
-                  {column.render(row, gridCard)}
+                  {content()}
                 </span>
               ) : (
-                column.render(row, gridCard)
+                content()
               )}
             </RowTappableContext.Provider>
           </td>

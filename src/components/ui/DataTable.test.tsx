@@ -1280,6 +1280,12 @@ describe('DataTable opt-in phone features', () => {
       restore();
     });
 
+    it('passes render nothing but the row outside a grid card', () => {
+      const render = vi.fn(() => 'x');
+      renderTable({ columns: [{ id: 'mark', header: 'Mark', render }] });
+      expect(render.mock.calls[0]).toHaveLength(1);
+    });
+
     it('tells a column it is not a grid card while the table is not stacked', () => {
       renderTable({
         columns: [
