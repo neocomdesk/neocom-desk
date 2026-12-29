@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
+import { NARROW_QUERY } from '@/lib/useIsNarrow';
+import { stubViewport } from '@/test/viewport';
 import { ContextMenuContent, ContextMenuItem } from '@/components/ui/ContextMenu';
 import type { StarMapModel } from '@/engine/starMap/model';
 import securityLayer from './layers/securityLayer';
@@ -246,6 +248,18 @@ describe('StarMap', () => {
     expect(button.parentElement).toContainElement(screen.getByRole('button', { name: 'Zoom in' }));
     fireEvent.click(button);
     expect(await screen.findByRole('dialog', { name: 'Legend' })).toHaveTextContent('Key');
+  });
+
+  it('fits a trip above the row of controls on a narrow screen', async () => {
+    stubViewport(NARROW_QUERY);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(50);
+    overlays.list = [TripFit];
+    renderMap(null);
+    await waitFor(() => {
+      const cam = lastCamera();
+      expect(900 * cam.z + cam.y).toBeLessThanOrEqual(300 - 50 - 24 + 1);
+    });
+    expect((vi.mocked(renderFrame).mock.lastCall![1] as FrameState).overlays).toHaveLength(1);
   });
 
   it('offers no 2D / 3D toggle without a handler', async () => {

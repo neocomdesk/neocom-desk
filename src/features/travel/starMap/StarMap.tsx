@@ -256,10 +256,11 @@ export function StarMap({
   const coverInsets = useCallback(
     (): Insets => ({
       ...NO_COVER,
-      bottom: sheetCover(sheetRef.current),
+      bottom:
+        sheetCover(sheetRef.current) + (narrow ? (controlsRef.current?.offsetHeight ?? 0) : 0),
       right: cover === 'right' ? sidePanelCover(rootRef.current) : 0,
     }),
-    [cover, sheetCover]
+    [cover, sheetCover, narrow]
   );
   const aim = useCallback(
     (intent: CameraIntent, covered = true): Camera | null =>
