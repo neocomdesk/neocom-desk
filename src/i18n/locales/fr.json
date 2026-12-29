@@ -6022,7 +6022,7 @@
     "unsyncedPendingTip": "Par sécurité, attendez la fin de la synchronisation",
     "removeFailed": "Impossible de retirer {{name}}. Rien n'a été supprimé — réessayez.",
     "cancel": "Annuler",
-    "searchPlaceholder": "Rechercher par nom ou corporation…",
+    "searchPlaceholder": "Nom ou corporation…",
     "noSearchMatches": "Aucun personnage ne correspond à cette recherche ou à ce filtre.",
     "filterQueueLabel": "État de la file",
     "filterCorpLabel": "Corporation",
