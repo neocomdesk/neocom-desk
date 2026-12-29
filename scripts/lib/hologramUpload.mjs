@@ -12,6 +12,7 @@ const FOLDERS = [
   'normals',
   'stances',
   'warps',
+  'siege',
   'turrets',
   'paints',
 ];

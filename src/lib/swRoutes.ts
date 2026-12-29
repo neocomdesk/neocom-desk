@@ -80,6 +80,7 @@ const HOLOGRAM_FOLDERS = [
   'normals',
   'stances',
   'warps',
+  'siege',
   'turrets',
   'paints',
 ];
