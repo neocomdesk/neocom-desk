@@ -2193,6 +2193,24 @@ describe('phone column groups', () => {
     expect(screen.queryByRole('button', { name: 'None' })).not.toBeInTheDocument();
   });
 
+  it('draws no picker bar for a single group that fits', () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(
+      <DataTable
+        columns={groupColumns}
+        rows={rows}
+        rowKey={(row) => row.id}
+        label="Ledger"
+        responsive="table"
+        phoneColumnGroups={[{ id: 'all', label: 'All' }]}
+      />
+    );
+    expect(screen.queryByRole('button', { name: 'All' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Scroll to more columns' })
+    ).not.toBeInTheDocument();
+  });
+
   it('shows every column and no group picker off the phone', () => {
     render(table());
     expect(headers()).toEqual(['Item', 'Amount', 'Expired']);
