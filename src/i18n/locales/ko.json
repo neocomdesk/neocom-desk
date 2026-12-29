@@ -23933,6 +23933,7 @@
       "characters": {
         "title": "신고된 캐릭터",
         "character": "캐릭터",
+        "history": "이력",
         "born": "생성일",
         "skillPoints": "스킬 포인트",
         "corporations": "코퍼레이션",

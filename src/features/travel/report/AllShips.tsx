@@ -57,6 +57,7 @@ export function AllShips({
       <DataTable
         label={label}
         rows={listed}
+        stackLayout="dense"
         rowKey={(row) => `${row.typeId}-${row.where}`}
         groupBy={{
           key: (row) => row.where,
@@ -88,7 +89,8 @@ export function AllShips({
             id: 'role',
             header: t(`${REPORT}all.class`),
             render: (row) => {
-              if (row.groupId === null) return '—';
+              const none = <span data-dense-omit>—</span>;
+              if (row.groupId === null) return none;
               const size = wormholeSpace ? wormholeSizeForShipGroup(row.groupId) : null;
               const parts = [
                 groupLabel(row.groupId),
@@ -96,14 +98,16 @@ export function AllShips({
                   ? ''
                   : t('travel.pilot.dscan.holeSize', { size: t(`travel.thera.size.${size}`) }),
               ].filter(Boolean);
-              return parts.join(' · ') || '—';
+              return parts.join(' · ') || none;
             },
           },
           {
             id: 'where',
             header: t(`${REPORT}all.distance`),
+            cardCorner: true,
             render: (row) =>
-              formatDistanceRange(row.minKm, row.maxKm) ?? (row.where === 'unread' ? '?' : '—'),
+              formatDistanceRange(row.minKm, row.maxKm) ??
+              (row.where === 'unread' ? '?' : <span className="max-sm:hidden">—</span>),
           },
         ]}
       />

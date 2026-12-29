@@ -157,7 +157,7 @@ function CharactersPanel({ characters }: { characters: readonly VettingReportCha
     {
       id: 'name',
       header: t('vetting.report.characters.character'),
-      primary: true,
+      stickyStart: true,
       render: (row) => (
         <span className="flex min-w-0 items-center gap-2">
           <CharacterAvatar characterId={row.characterId} size="sm" loading="lazy" />
@@ -218,6 +218,19 @@ function CharactersPanel({ characters }: { characters: readonly VettingReportCha
           columns={columns}
           rows={characters}
           rowKey={(row) => row.characterId}
+          responsive="table"
+          phoneColumnGroups={[
+            {
+              id: 'skills',
+              label: t('vetting.report.characters.skillPoints'),
+              columnIds: ['born', 'sp'],
+            },
+            {
+              id: 'history',
+              label: t('vetting.report.characters.history'),
+              columnIds: ['corps', 'shared'],
+            },
+          ]}
         />
       </TableScroll>
     </Panel>

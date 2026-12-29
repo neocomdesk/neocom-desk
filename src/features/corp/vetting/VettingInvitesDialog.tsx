@@ -220,6 +220,7 @@ export function VettingInvitesDialog({
       header: t('vetting.invites.columns.uses'),
       align: 'right',
       className: 'tabular-nums',
+      stackAffix: { before: `${t('vetting.invites.columns.uses')} ` },
       render: (row) => row.uses,
     },
     {
@@ -227,7 +228,6 @@ export function VettingInvitesDialog({
       header: '',
       align: 'right',
       stackEdge: 'end',
-      cellClassName: () => 'dt-action-row',
       render: (row) => copyButton(row, true),
     },
   ];
@@ -262,6 +262,7 @@ export function VettingInvitesDialog({
                     rowKey={(row) => row.code}
                     rowContextMenu={rowMenu}
                     rowMoreActions
+                    stackLayout="dense"
                   />
                 </div>
               )}

@@ -53,7 +53,6 @@ export function CommunityFleetOpsTab({
     {
       id: 'creator',
       header: t('fleets.integrations.community.columns.creator'),
-      phoneHidden: true,
       sortValue: (op) => op.creatorName,
       render: (op) => op.creatorName,
     },
@@ -100,6 +99,8 @@ export function CommunityFleetOpsTab({
           rows={[...ops]}
           rowKey={(op) => op.id}
           defaultSort={{ columnId: 'start', direction: 'desc' }}
+          stackLayout="dense"
+          mobileSort
         />
       )}
     </Panel>

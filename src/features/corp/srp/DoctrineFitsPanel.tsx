@@ -61,6 +61,7 @@ export function DoctrineFitsPanel({
     {
       id: 'name',
       header: t('srp.settings.doctrines.name'),
+      primary: true,
       render: (f) => <span className="font-semibold">{f.name}</span>,
     },
     {
@@ -82,9 +83,10 @@ export function DoctrineFitsPanel({
       id: 'coverage',
       header: t('srp.settings.doctrines.coverage', { hub: coverage.hub.systemName }),
       className: 'text-text-dim',
+      stackAffix: { before: `${coverage.hub.systemName}: ` },
       render: (f) => {
         const c = coverages.get(f.id);
-        if (!c) return coverage.loading ? t('common.loading') : null;
+        if (!c) return coverage.loading ? t('common.loading') : <span data-dense-omit />;
         const name = typeName(c.shortOn);
         const args = {
           ships: t('srp.settings.doctrines.coverageShips', { count: c.ships }),
@@ -108,6 +110,7 @@ export function DoctrineFitsPanel({
       id: 'delete',
       header: '',
       align: 'right',
+      stackEdge: 'end',
       render: (f) => (
         <button
           type="button"
@@ -139,7 +142,7 @@ export function DoctrineFitsPanel({
         columns={columns}
         rows={fits}
         rowKey={(f) => f.id}
-        stackColumns={1}
+        stackLayout="dense"
       />
     );
 

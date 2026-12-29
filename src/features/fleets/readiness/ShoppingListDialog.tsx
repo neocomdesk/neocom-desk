@@ -124,6 +124,9 @@ export function ShoppingListDialog({
       id: key,
       header: t(`fleets.readiness.${key}`),
       align: 'right' as const,
+      ...(key === 'missing'
+        ? { cardCorner: true as const }
+        : { stackAffix: { before: `${t(`fleets.readiness.${key}`)} ` } }),
       sortValue: (r: ShoppingRow) => r[key],
       render: (r: ShoppingRow) =>
         key === 'missing' && r.missing > 0 ? (
@@ -209,6 +212,8 @@ export function ShoppingListDialog({
                 defaultSort={{ columnId: 'missing', direction: 'desc' }}
                 rows={rows}
                 rowKey={(r) => r.typeId}
+                stackLayout="dense"
+                mobileSort
               />
             )}
           </>

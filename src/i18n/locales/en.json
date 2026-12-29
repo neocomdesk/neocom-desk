@@ -25118,6 +25118,7 @@
       "characters": {
         "title": "Declared characters",
         "character": "Character",
+        "history": "History",
         "born": "Born",
         "skillPoints": "Skill points",
         "corporations": "Corporations",
