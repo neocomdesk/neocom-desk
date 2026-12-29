@@ -1,11 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { cx } from '@/lib/cx';
 import { Button, plainTextActionClassName } from '@/components/ui';
 import { formatIsk } from '@/lib/isk';
 import { Well } from '@/components/ui/Well';
 import type { LeftCorpBook } from './leftCorpBooks';
 
-const textAction = plainTextActionClassName('min-h-9 md:min-h-6');
+const textAction = plainTextActionClassName('min-h-9 text-left md:min-h-6');
 
 export function LeftCorpNotice({
   book,
@@ -37,11 +36,7 @@ export function LeftCorpNotice({
             {t('miningTax.corpBook.leftCorp.pay', { amount })}
           </Button>
         )}
-        <button
-          type="button"
-          className={cx(textAction, 'text-left')}
-          onClick={() => onStopShowing(corporationId)}
-        >
+        <button type="button" className={textAction} onClick={() => onStopShowing(corporationId)}>
           {t('miningTax.corpBook.leftCorp.stop', { corp: corpName })}
         </button>
       </div>

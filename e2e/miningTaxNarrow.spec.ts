@@ -472,8 +472,8 @@ test.describe('Mining Tax ledger — long Payee name overflow', () => {
   });
 });
 
-test.describe('Mining Tax attention strip — collapsed header stays one line', () => {
-  for (const viewport of [PHONE, { width: 1024, height: 768 }, DESKTOP]) {
+test.describe('Mining Tax attention strip — collapsed header stays one line from md up', () => {
+  for (const viewport of [{ width: 1024, height: 768 }, DESKTOP]) {
     test(`one control row tall, no overflow at ${viewport.width}px`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await signInAndGoto(page);
@@ -832,6 +832,7 @@ test.describe('Mining Tax banners — the Payee name is read in full on a phone'
 
     const strip = page.getByRole('button', { name: /needs? attention/ });
     await expect(strip).toBeVisible();
+    await expect(strip.locator('span', { hasText: /\S/ }).last()).toBeVisible();
     const clipped = await strip.evaluate((button) =>
       [...button.querySelectorAll('span')].some((span) => span.scrollWidth > span.clientWidth)
     );

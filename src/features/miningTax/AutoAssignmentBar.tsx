@@ -61,7 +61,7 @@ export function AutoAssignmentBar({
               <span className="shrink-0 text-[0.6875rem] font-semibold tracking-widest text-accent uppercase">
                 {t('miningTax.surveyConnections.title')}
               </span>
-              <span className="order-last min-w-0 basis-full wrap-break-word text-text-dim md:order-none md:flex-1 md:basis-0 md:truncate">
+              <span className="order-last min-w-0 basis-full wrap-break-word text-text-dim md:order-none md:flex-1 md:truncate">
                 <HintText content={detail} onlyWhenTruncated>
                   {detail}
                 </HintText>

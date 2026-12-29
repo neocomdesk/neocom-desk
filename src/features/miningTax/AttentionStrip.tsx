@@ -38,11 +38,11 @@ export function AttentionStrip({ items }: { items: readonly AttentionItem[] }) {
             </span>
             {!expanded && (
               <>
-                <span className="order-last min-w-0 basis-full font-normal tracking-normal wrap-break-word text-text-dim normal-case md:order-none md:basis-auto md:truncate">
+                <span className="min-w-0 basis-full font-normal tracking-normal wrap-break-word text-text-dim normal-case md:basis-auto md:truncate">
                   {first.title}
                 </span>
                 {items.length > 1 && (
-                  <span className="order-last shrink-0 font-normal tracking-normal text-text-dim normal-case md:order-none">
+                  <span className="hidden shrink-0 font-normal tracking-normal text-text-dim normal-case md:inline">
                     {t('miningTax.attention.more', { count: items.length - 1 })}
                   </span>
                 )}
