@@ -199,6 +199,19 @@ describe('MineralSourcingDialog', () => {
     expect(await screen.findByRole('button', { name: 'Copy buy list' })).toBeTruthy();
   });
 
+  it('compares hubs on a phone by cost, then by volume and age', async () => {
+    phone.value = true;
+    renderDialog();
+    const ask = await screen.findByRole('button', { name: 'Check prices' });
+    await waitFor(() => expect(ask).toHaveProperty('disabled', false));
+    fireEvent.click(ask);
+    const table = await screen.findByRole('table', { name: 'Compare hubs' });
+    expect(table.textContent).toContain('Before freight');
+    expect(table.textContent).not.toContain('Data age');
+    fireEvent.click(screen.getByRole('button', { name: 'Volume & age' }));
+    expect(screen.getByRole('table', { name: 'Compare hubs' }).textContent).toContain('Data age');
+  });
+
   it('picks what to buy from select boxes and groups minerals by source on a phone', async () => {
     phone.value = true;
     renderDialog();

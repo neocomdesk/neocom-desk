@@ -72,6 +72,7 @@ import { iskToneClass } from '@/features/character/format';
 import { AssumesBaseStandingsNote } from '@/features/character/AssumesBaseStandingsNote';
 import { formatIsk } from '@/lib/isk';
 import { useTimeZone } from '@/lib/timeFormat';
+import { useIsPhone } from '@/lib/useIsPhone';
 import { formatPercent } from './format';
 import { useUrlParam, useUrlParams } from '@/lib/useUrlState';
 import { isoDateParam, optionalSortParam, type UrlSort } from '@/lib/urlState';
@@ -296,6 +297,23 @@ export function ProductionLogPanel({
 }: ProductionLogPanelProps) {
   const { t } = useTranslation();
   const timeZone = useTimeZone();
+  const isPhone = useIsPhone();
+  const itemPhoneGroups = useMemo(
+    () => [
+      {
+        id: 'profit',
+        label: t('industry.productionLogGroupProfit'),
+        columnIds: ['realizedProfit', 'avgMargin', 'soldUnitsMargin', 'unsoldCost'],
+      },
+      {
+        id: 'units',
+        label: t('industry.productionLogGroupUnits'),
+        columnIds: ['runsLogged', 'unitsProduced', 'unitsSold'],
+      },
+      { id: 'all', label: t('common.dataTable.allColumns') },
+    ],
+    [t]
+  );
   const [dateRange, setDateRange] = useUrlParams(DATE_RANGE_PARAMS);
   const filter: ProductionLogFilter = useMemo(
     () => ({ startDate: dateRange['records.from'], endDate: dateRange['records.to'] }),
@@ -379,8 +397,14 @@ export function ProductionLogPanel({
         id: 'item',
         header: t('industry.product'),
         primary: true,
+        stickyStart: isPhone,
+        stickyStartOnPanel: true,
         sortValue: (r) => r.itemName,
-        render: (r) => <ItemInfoLink typeId={r.productTypeID}>{r.itemName}</ItemInfoLink>,
+        render: (r) => (
+          <span className="max-sm:block max-sm:min-w-24">
+            <ItemInfoLink typeId={r.productTypeID}>{r.itemName}</ItemInfoLink>
+          </span>
+        ),
       },
       {
         id: 'runsLogged',
@@ -441,7 +465,7 @@ export function ProductionLogPanel({
         render: (r) => formatIsk(r.unsoldCost),
       },
     ],
-    [t]
+    [t, isPhone]
   );
 
   const baseRunColumns = useMemo<DataTableColumn<RunRow>[]>(
@@ -621,7 +645,8 @@ export function ProductionLogPanel({
                 label={t('industry.byItem')}
                 sort={knownSort(itemSort, shownItemColumns)}
                 onSortChange={setItemSort}
-                mobileSort
+                responsive="table"
+                phoneColumnGroups={itemPhoneGroups}
                 density="compact"
               />
             </div>

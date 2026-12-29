@@ -4879,7 +4879,9 @@
       "compareNoOrders": "没有卖单",
       "compareShort": "供应不足",
       "compareStale": "数据过旧",
-      "compareButton": "查询价格"
+      "compareButton": "查询价格",
+      "compareGroupCost": "成本",
+      "compareGroupHaul": "体积与时效"
     },
     "errands": {
       "toBuy": "待购买",
@@ -5300,7 +5302,9 @@
     "useAllWithJobs": "全部使用（含任务中）",
     "jobOfferTitle": "计入待交付产出？",
     "jobOfferBody_other": "仍有 {{quantity}} 个单位在任务中。如果取消任务，请手动更新“已有”。其他分组和无关方案可能重复计入同一产出。",
-    "jobOfferAccept": "计入任务产出"
+    "jobOfferAccept": "计入任务产出",
+    "productionLogGroupProfit": "利润",
+    "productionLogGroupUnits": "数量"
   },
   "login": {
     "button": "使用 EVE Online 登录",
@@ -15274,7 +15278,9 @@
       "pricedAt": "定价于 {{scope}}",
       "thisItem": "此物品",
       "groupCount_other": "{{count}} 个物品",
-      "groupNoneSold_other": "{{count}} 个物品 · {{scope}} 无人出售"
+      "groupNoneSold_other": "{{count}} 个物品 · {{scope}} 无人出售",
+      "phoneGroupPrices": "价格",
+      "versusShort": "对比本品"
     },
     "itemDetail": {
       "tabInfo": "信息",

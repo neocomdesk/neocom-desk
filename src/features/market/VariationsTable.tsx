@@ -17,6 +17,7 @@ import { soldPerDayColumn } from './appraisalVolume';
 import type { TradeHub } from '@/market/hubs';
 import type { Translate } from '@/lib/translate';
 import { TableScroll } from '@/components/ui/TableScroll';
+import { useIsPhone } from '@/lib/useIsPhone';
 
 const KNOWN_TIER_RANK: Record<string, number> = { T1: 0, T2: 1, T3: 2 };
 
@@ -73,6 +74,23 @@ export function VariationsTable({
     retry: retryDemand,
   } = useHaulingDemand(soldPerDayHub?.regionId ?? null);
   const soldRegionName = soldPerDayHub?.regionName ?? null;
+  const isPhone = useIsPhone();
+  const phoneColumnGroups = useMemo(
+    () => [
+      {
+        id: 'prices',
+        label: t('market.variations.phoneGroupPrices'),
+        columnIds: ['sell', 'buy'],
+      },
+      {
+        id: 'versus',
+        label: t('market.variations.versusShort'),
+        columnIds: ['delta', 'soldPerDay'],
+      },
+      { id: 'all', label: t('common.dataTable.allColumns') },
+    ],
+    [t]
+  );
   const csvColumns = useMemo(
     () =>
       variationsCsvColumns(t, prices, {
@@ -105,10 +123,12 @@ export function VariationsTable({
     {
       id: 'name',
       header: t('market.variations.name'),
+      stickyStart: isPhone,
+      stickyStartOnPanel: true,
       sortValue: (row) => row.name,
       render: (row) => (
         <span className="flex items-center gap-1.5 font-medium">
-          <TypeIcon typeId={row.typeId} size={32} className="h-4 w-4 shrink-0" />
+          <TypeIcon typeId={row.typeId} size={32} className="h-4 w-4 shrink-0 max-sm:hidden" />
           <MarketItemLink
             typeId={row.typeId}
             onClick={(event) => {
@@ -153,7 +173,9 @@ export function VariationsTable({
     },
     {
       id: 'delta',
-      header: t('market.variations.versus', { name: selfName }),
+      header: isPhone
+        ? t('market.variations.versusShort')
+        : t('market.variations.versus', { name: selfName }),
       headerTooltip: t('market.variations.versusHint', { name: selfName }),
       align: 'right',
       className: 'tabular-nums',
@@ -228,10 +250,11 @@ export function VariationsTable({
           label={t('market.variations.title')}
           defaultSort={{ columnId: 'sell', direction: 'asc' }}
           density="compact"
+          responsive="table"
+          phoneColumnGroups={phoneColumnGroups}
           onRowClick={(row) => onSelect(row.typeId)}
           rowContextMenu={rowContextMenu}
           rowMoreActions
-          mobileSort
           groupBy={
             hasTier
               ? {
