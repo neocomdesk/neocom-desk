@@ -1,7 +1,18 @@
 import type { ReactElement } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MenuItem, MenuSeparator, RowActionsMenu } from '@/components/ui';
+import {
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  RowActionsMenu,
+} from '@/components/ui';
+import type { CharacterGroup } from '@/features/character/groups';
+import { UNGROUPED_VALUE } from '@/features/character/rosterQueueChip';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 
 export interface CharacterRowContextMenuProps {
@@ -9,6 +20,11 @@ export interface CharacterRowContextMenuProps {
   name: string;
   spFarm?: boolean;
   onToggleSpFarm?: () => void;
+  groupChoice?: {
+    groups: readonly CharacterGroup[];
+    groupId: string | null;
+    onMoveToGroup: (groupId: string | null) => void;
+  };
   onRemove: () => void;
   children: ReactElement;
 }
@@ -26,6 +42,7 @@ export function CharacterRowContextMenu({
   name,
   spFarm,
   onToggleSpFarm,
+  groupChoice,
   onRemove,
   children,
 }: CharacterRowContextMenuProps) {
@@ -52,6 +69,26 @@ export function CharacterRowContextMenu({
             <MenuItem onSelect={onToggleSpFarm}>
               {t(spFarm ? 'characters.unmarkSpFarmMenuLabel' : 'characters.markSpFarmMenuLabel')}
             </MenuItem>
+          )}
+          {groupChoice && (
+            <MenuSub>
+              <MenuSubTrigger>{t('characters.moveToGroup')}</MenuSubTrigger>
+              <MenuSubContent>
+                <MenuRadioGroup
+                  value={groupChoice.groupId ?? UNGROUPED_VALUE}
+                  onValueChange={(value) =>
+                    groupChoice.onMoveToGroup(value === UNGROUPED_VALUE ? null : value)
+                  }
+                >
+                  <MenuRadioItem value={UNGROUPED_VALUE}>{t('characters.ungrouped')}</MenuRadioItem>
+                  {groupChoice.groups.map((group) => (
+                    <MenuRadioItem key={group.id} value={group.id}>
+                      {group.name}
+                    </MenuRadioItem>
+                  ))}
+                </MenuRadioGroup>
+              </MenuSubContent>
+            </MenuSub>
           )}
           <MenuSeparator />
           <MenuItem className="text-danger" onSelect={() => setTimeout(onRemove, 0)}>

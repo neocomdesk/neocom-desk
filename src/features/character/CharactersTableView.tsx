@@ -4,6 +4,8 @@ import { DataTable } from '@/components/ui';
 import type { DataTableColumn, DataTableSort } from '@/components/ui/DataTable';
 import type { useTableExport } from '@/components/ui/useTableExport';
 import { CharacterRowContextMenu } from '@/features/character/CharacterRowContextMenu';
+import type { CharacterGroup } from '@/features/character/groups';
+import { useIsPhone } from '@/lib/useIsPhone';
 import type { CharacterRow } from '@/features/character/charactersTableColumns';
 
 export function CharactersTableView({
@@ -17,6 +19,8 @@ export function CharactersTableView({
   onRemove,
   spExtractionEnabled,
   onToggleSpFarm,
+  groups,
+  onMoveToGroup,
 }: {
   rows: readonly CharacterRow[];
   columns: DataTableColumn<CharacterRow>[];
@@ -28,8 +32,11 @@ export function CharactersTableView({
   onRemove: (characterId: number, name: string) => void;
   spExtractionEnabled: boolean;
   onToggleSpFarm: (characterId: number) => void;
+  groups: readonly CharacterGroup[];
+  onMoveToGroup: (characterId: number, groupId: string | null) => void;
 }) {
   const { t } = useTranslation();
+  const isPhone = useIsPhone();
   const rowContextMenu = useCallback(
     (row: CharacterRow, tr: ReactElement) => (
       <CharacterRowContextMenu
@@ -38,11 +45,20 @@ export function CharactersTableView({
         spFarm={spExtractionEnabled ? row.spFarm : undefined}
         onToggleSpFarm={() => onToggleSpFarm(row.character.characterId)}
         onRemove={() => onRemove(row.character.characterId, row.character.name)}
+        groupChoice={
+          isPhone && groups.length > 0
+            ? {
+                groups,
+                groupId: row.groupId,
+                onMoveToGroup: (groupId) => onMoveToGroup(row.character.characterId, groupId),
+              }
+            : undefined
+        }
       >
         {tr}
       </CharacterRowContextMenu>
     ),
-    [spExtractionEnabled, onToggleSpFarm, onRemove]
+    [spExtractionEnabled, onToggleSpFarm, onRemove, isPhone, groups, onMoveToGroup]
   );
   return (
     <div className="overflow-x-auto">
@@ -55,7 +71,7 @@ export function CharactersTableView({
         rows={rows}
         rowKey={(row) => row.character.characterId}
         label={t('characters.title')}
-        stackColumns={2}
+        stackLayout="grid"
         mobileSort
         sort={sort}
         onSortChange={onSortChange}

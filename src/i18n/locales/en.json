@@ -5770,6 +5770,7 @@
     "groupDeleted": "Deleted {{name}}. Its characters are ungrouped.",
     "moveGroupUp": "Move {{name}} up",
     "moveGroupDown": "Move {{name}} down",
+    "moveToGroup": "Move to group",
     "ungrouped": "Ungrouped",
     "emptyGroup": "No characters in this group yet. Assign one from its card.",
     "groupFor": "Group for {{name}}",

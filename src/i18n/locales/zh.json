@@ -5533,6 +5533,7 @@
     "groupDeleted": "已删除{{name}}。其中的角色已变为未分组。",
     "moveGroupUp": "上移{{name}}",
     "moveGroupDown": "下移{{name}}",
+    "moveToGroup": "移至分组",
     "ungrouped": "未分组",
     "emptyGroup": "此分组中还没有角色。请在角色卡片上分配一个。",
     "groupFor": "{{name}}的分组",

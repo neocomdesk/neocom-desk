@@ -122,6 +122,29 @@ export const PhoneDenseCards: Story = {
   ...phone,
 };
 
+const gridColumns = [
+  { id: 'name', header: 'Item', render: (r: Row) => r.name, primary: true },
+  { id: 'quantity', header: 'Quantity', render: (r: Row) => r.quantity.toLocaleString('en') },
+  {
+    id: 'halved',
+    header: 'Half',
+    render: (r: Row) => Math.round(r.quantity / 2).toLocaleString('en'),
+  },
+  { id: 'doubled', header: 'Double', render: (r: Row) => (r.quantity * 2).toLocaleString('en') },
+  {
+    id: 'station',
+    header: 'Station',
+    stackSpan: 'full',
+    render: () => 'Jita IV - Moon 4 - Caldari Navy Assembly Plant',
+  },
+] as DataTableColumn<Row>[] as unknown as DataTableColumn<unknown>[];
+
+/** @summary Phone comparison grid: every column in the same place on every card. */
+export const PhoneGridCards: Story = {
+  args: { stacked: true, stackLayout: 'grid', mobileSort: true, columns: gridColumns },
+  ...phone,
+};
+
 /** @summary Phone cards that open in place: a trailing chevron says so and turns when open. */
 export const PhoneCardsExpandable: Story = {
   args: {

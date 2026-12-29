@@ -5770,6 +5770,7 @@
     "groupDeleted": "{{name}} gelöscht. Die zugehörigen Charaktere haben keine Gruppe mehr.",
     "moveGroupUp": "{{name}} nach oben verschieben",
     "moveGroupDown": "{{name}} nach unten verschieben",
+    "moveToGroup": "In Gruppe verschieben",
     "ungrouped": "Ohne Gruppe",
     "emptyGroup": "Noch keine Charaktere in dieser Gruppe. Weisen Sie über die Karte eines zu.",
     "groupFor": "Gruppe für {{name}}",

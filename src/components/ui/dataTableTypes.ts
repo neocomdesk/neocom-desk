@@ -21,7 +21,7 @@ export interface DataTableColumn<T> {
   headerTooltip?: string;
   headerContent?: ReactNode;
   phoneHidden?: boolean;
-  render: (row: T) => ReactNode;
+  render: (row: T, gridCard?: boolean) => ReactNode;
   sortValue?: (row: T) => string | number | undefined;
   sortFirst?: 'asc' | 'desc';
   primary?: boolean;
@@ -29,6 +29,8 @@ export interface DataTableColumn<T> {
   cardActions?: boolean;
   stackAffix?: { before?: string; after?: string };
   stackEdge?: 'start' | 'end' | 'below';
+  stackSlot?: 'title';
+  stackSpan?: 2 | 'full';
 }
 
 export interface DataTableExpandableRow<T> {
@@ -75,7 +77,7 @@ export interface DataTableProps<T> {
   expandableRow?: DataTableExpandableRow<T>;
   responsive?: 'stack' | 'table';
   stackColumns?: 1 | 2;
-  stackLayout?: 'labelled' | 'dense';
+  stackLayout?: 'labelled' | 'dense' | 'grid';
   stacked?: boolean;
   mobileSort?: boolean;
   stackSummary?: ReactNode;

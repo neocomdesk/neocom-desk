@@ -32,6 +32,7 @@ export interface DataTableRowProps<T> {
   cardActionsIndex: number;
   firstMetaIndex: number;
   dense: boolean;
+  grid: boolean;
   isStacked: boolean;
   activeSortId: string | undefined;
   highlighted: boolean;
@@ -73,6 +74,7 @@ function DataTableRowImpl<T>({
   cardActionsIndex,
   firstMetaIndex,
   dense,
+  grid,
   isStacked,
   activeSortId,
   highlighted,
@@ -182,6 +184,9 @@ function DataTableRowImpl<T>({
         const edge = dense ? column.stackEdge : undefined;
         const meta =
           dense && !edge && i !== primaryIndex && i !== cardCornerIndex && i !== cardActionsIndex;
+        const gridded = grid && i !== primaryIndex;
+        const inTitle = gridded && column.stackSlot === 'title';
+        const gridCard = grid && isStacked;
         return (
           <td
             key={column.id}
@@ -199,6 +204,10 @@ function DataTableRowImpl<T>({
               edge && `dt-edge dt-edge-${edge}`,
               meta && 'dt-meta',
               meta && i === firstMetaIndex && 'dt-meta-first',
+              inTitle && 'dt-title-slot',
+              gridded && !inTitle && 'dt-grid-cell',
+              gridded && !inTitle && column.stackSpan === 2 && 'dt-grid-span-2',
+              gridded && !inTitle && column.stackSpan === 'full' && 'dt-grid-span-full',
               column.id === activeSortId && 'dt-sorted',
               column.cellClassName?.(row)
             )}
@@ -236,10 +245,10 @@ function DataTableRowImpl<T>({
                       <Caret expanded={expanded} />
                     </span>
                   )}
-                  {column.render(row)}
+                  {column.render(row, gridCard)}
                 </span>
               ) : (
-                column.render(row)
+                column.render(row, gridCard)
               )}
             </RowTappableContext.Provider>
           </td>

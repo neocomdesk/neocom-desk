@@ -6,6 +6,8 @@ import { http, HttpResponse } from 'msw';
 import { mswServer } from '@/test/msw';
 import '@/i18n';
 import { db } from '@/db';
+import { PHONE_QUERY } from '@/lib/useIsPhone';
+import { stubViewport } from '@/test/viewport';
 import { writeCached } from '@/esi/cache';
 import type { SkillQueueEntry } from '@/esi/endpoints';
 import { ACTIVE_CHARACTER_KEY, useActiveCharacter } from '@/stores/activeCharacter';
@@ -1117,6 +1119,36 @@ describe('Characters table view', () => {
 
     await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(91));
     expect(screen.queryByText('overview page')).not.toBeInTheDocument();
+  });
+
+  it('on a phone, names the group on the grid card and moves a Character from its row menu', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    await db.settings.put({
+      key: OVERVIEW_GROUPS_SETTING_KEY,
+      value: { groups: [{ id: 'g1', name: 'Miners', characterIds: [] }], updatedAt: 1 },
+    });
+    const user = userEvent.setup();
+    renderCharacters();
+    await user.click(await screen.findByRole('button', { name: 'Table' }));
+
+    const table = await screen.findByRole('table');
+    expect(table).toHaveClass('dt-stacked', 'dt-stack-grid');
+    expect(screen.queryByRole('combobox', { name: 'Group for Pilot One' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'More actions for Pilot One' }));
+    fireEvent.keyDown(await screen.findByRole('menuitem', { name: 'Move to group' }), {
+      key: 'ArrowRight',
+    });
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Miners' }));
+
+    await waitForSettingsValue(OVERVIEW_GROUPS_SETTING_KEY, (value) =>
+      (value as { groups: { characterIds: number[] }[] }).groups[0].characterIds.includes(91)
+    );
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('table', { hidden: true })).getByText('Miners')
+      ).toBeInTheDocument()
+    );
   });
 
   it('the Columns picker adds and removes columns from the table, and persists the choice device-locally', async () => {

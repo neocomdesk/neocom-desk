@@ -5533,6 +5533,7 @@
     "groupDeleted": "{{name}}을(를) 삭제했어요. 소속 캐릭터는 그룹 없음이 돼요.",
     "moveGroupUp": "{{name}} 위로 이동",
     "moveGroupDown": "{{name}} 아래로 이동",
+    "moveToGroup": "그룹으로 이동",
     "ungrouped": "그룹 없음",
     "emptyGroup": "이 그룹에는 아직 캐릭터가 없어요. 캐릭터 카드에서 지정하세요.",
     "groupFor": "{{name}}의 그룹",

@@ -6007,6 +6007,7 @@
     "groupDeleted": "{{name}} eliminado. Sus personajes quedan sin grupo.",
     "moveGroupUp": "Subir {{name}}",
     "moveGroupDown": "Bajar {{name}}",
+    "moveToGroup": "Mover a un grupo",
     "ungrouped": "Sin grupo",
     "emptyGroup": "Aún no hay personajes en este grupo. Asigna uno desde su tarjeta.",
     "groupFor": "Grupo de {{name}}",

@@ -49,6 +49,7 @@ import { formatCompactNumber } from '@/lib/compactNumber';
 import { AffiliationName } from '@/features/character/CharacterCard';
 import { NeedsLoginAction } from '@/features/character/NeedsLoginAction';
 import { achievementColumn } from '@/features/character/achievementColumn';
+import { AchievementLine } from '@/features/character/AchievementLine';
 import type { AchievementLookup } from '@/features/character/useCharacterAchievements';
 import {
   UNGROUPED_VALUE,
@@ -149,6 +150,12 @@ export function buildColumns(
       {label}
     </GrantMissingLink>
   );
+  const achievement = achievementColumn<CharacterRow>(
+    t,
+    (row) => row.character.characterId,
+    achievements,
+    false
+  );
   return {
     name: {
       id: 'name',
@@ -173,17 +180,27 @@ export function buildColumns(
         </span>
       ),
     },
-    achievement: achievementColumn(t, (row) => row.character.characterId, achievements, false),
+    achievement: {
+      ...achievement,
+      stackSpan: 2,
+      render: (row, gridCard) => {
+        if (!gridCard) return achievement.render(row);
+        const parts = achievements.partsOf(row.character.characterId);
+        return parts ? <AchievementLine parts={parts} /> : '—';
+      },
+    },
     corp: {
       id: 'corp',
       header: t('characters.column.corp'),
       className: 'text-text-dim',
       sortValue: (row) => row.corporationName ?? '',
+      stackSpan: 2,
       render: (row) => <AffiliationName name={row.corporationName} />,
     },
     dockedAt: {
       id: 'dockedAt',
       header: t('characters.column.dockedAt'),
+      stackSpan: 'full',
       sortValue: (row) => placeSortText(row.whereabouts?.place ?? null),
       render: (row) => {
         if (!row.locationGranted)
@@ -206,6 +223,7 @@ export function buildColumns(
     ship: {
       id: 'ship',
       header: t('characters.column.ship'),
+      stackSpan: 2,
       sortValue: (row) => row.whereabouts?.shipName ?? undefined,
       render: (row) =>
         !row.shipGranted
@@ -217,31 +235,37 @@ export function buildColumns(
       header: t('characters.column.group'),
       sortValue: (row) =>
         row.groupId ? (groups.find((group) => group.id === row.groupId)?.name ?? '') : undefined,
-      render: (row) => (
-        <Select
-          value={row.groupId ?? UNGROUPED_VALUE}
-          onValueChange={(value) =>
-            onMoveToGroup(row.character.characterId, value === UNGROUPED_VALUE ? null : value)
-          }
-        >
-          <SelectTrigger
-            size="sm"
-            aria-label={t('characters.groupFor', { name: row.character.name })}
-            data-group-select={row.character.characterId}
-            className="w-32"
+      stackSlot: 'title',
+      render: (row, gridCard) =>
+        gridCard ? (
+          <span className="block truncate">
+            {groups.find((group) => group.id === row.groupId)?.name}
+          </span>
+        ) : (
+          <Select
+            value={row.groupId ?? UNGROUPED_VALUE}
+            onValueChange={(value) =>
+              onMoveToGroup(row.character.characterId, value === UNGROUPED_VALUE ? null : value)
+            }
           >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={UNGROUPED_VALUE}>{t('characters.ungrouped')}</SelectItem>
-            {groups.map((group) => (
-              <SelectItem key={group.id} value={group.id}>
-                {group.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      ),
+            <SelectTrigger
+              size="sm"
+              aria-label={t('characters.groupFor', { name: row.character.name })}
+              data-group-select={row.character.characterId}
+              className="w-32"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={UNGROUPED_VALUE}>{t('characters.ungrouped')}</SelectItem>
+              {groups.map((group) => (
+                <SelectItem key={group.id} value={group.id}>
+                  {group.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ),
     },
     spTotal: {
       id: 'spTotal',
@@ -270,8 +294,9 @@ export function buildColumns(
     accelerator: {
       id: 'accelerator',
       header: t('characters.column.accelerator'),
-      render: (row) => (
+      render: (row, gridCard) => (
         <AcceleratorCell
+          compact={gridCard}
           characterId={row.character.characterId}
           name={row.character.name}
           record={row.acceleratorRecord}
@@ -346,7 +371,7 @@ export function buildColumns(
         row.attention?.piAttention === undefined
           ? undefined
           : ATTENTION_RANK[row.attention.piAttention],
-      render: (row) => {
+      render: (row, gridCard) => {
         const attention = row.attention?.piAttention;
         if (attention === undefined) return '—';
         const expiryMs = row.attention?.piSoonestExpiryMs;
@@ -368,7 +393,13 @@ export function buildColumns(
         const label = formatDuration((expiryMs - now) / 1000);
         return (
           <HintText content={formatTimestamp(new Date(expiryMs), timeZone)} className={tone}>
-            {t(`pi.attention.${attention}`)} · {label}
+            {gridCard && attention === 'healthy' ? (
+              label
+            ) : (
+              <>
+                {t(`pi.attention.${attention}`)} · {label}
+              </>
+            )}
           </HintText>
         );
       },
@@ -377,17 +408,28 @@ export function buildColumns(
       id: 'spFarm',
       header: t('characters.column.spFarm'),
       sortValue: (row) => Number(row.spFarm),
-      render: (row) => (
-        <IconButton
-          size="sm"
-          icon={<Icon.SpFarm weight={row.spFarm ? 'fill' : 'light'} />}
-          label={t(row.spFarm ? 'characters.unmarkSpFarm' : 'characters.markSpFarm', {
-            name: row.character.name,
-          })}
-          pressed={row.spFarm}
-          onClick={() => onToggleSpFarm(row.character.characterId)}
-        />
-      ),
+      render: (row, gridCard) => {
+        if (!gridCard) {
+          return (
+            <IconButton
+              size="sm"
+              icon={<Icon.SpFarm weight={row.spFarm ? 'fill' : 'light'} />}
+              label={t(row.spFarm ? 'characters.unmarkSpFarm' : 'characters.markSpFarm', {
+                name: row.character.name,
+              })}
+              pressed={row.spFarm}
+              onClick={() => onToggleSpFarm(row.character.characterId)}
+            />
+          );
+        }
+        if (!row.spFarm) return '—';
+        return (
+          <>
+            <Icon.SpFarm weight="fill" size={Icon.ICON_SIZE.sm} aria-hidden />
+            <span className="sr-only">{t('characters.column.spFarm')}</span>
+          </>
+        );
+      },
     },
     spReady: {
       id: 'spReady',
@@ -430,6 +472,7 @@ export function buildColumns(
       id: 'corpRoles',
       header: t('characters.column.corpRoles'),
       sortFirst: 'asc',
+      stackSpan: 2,
       sortValue: (row) => corpRolesRank(row.corpStanding),
       render: (row) => {
         const standing = row.corpStanding;
@@ -444,6 +487,7 @@ export function buildColumns(
       id: 'corpAccess',
       header: t('characters.column.corpAccess'),
       sortFirst: 'asc',
+      stackSpan: 2,
       sortValue: (row) => corpAccessRank(row.corpStanding),
       render: (row) => {
         const standing = row.corpStanding;
@@ -469,6 +513,7 @@ export function buildColumns(
       id: 'alertsWhenClosed',
       header: t('characters.column.alertsWhenClosed'),
       sortFirst: 'asc',
+      stackSpan: 2,
       sortValue: (row) => alertsWhenClosedRank(row.alertsWhenClosed),
       render: (row) => {
         const label = t(`settings.notifications.alertsWhenClosed.state.${row.alertsWhenClosed}`);
@@ -485,9 +530,11 @@ export function buildColumns(
       header: t('characters.column.starred'),
       align: 'right',
       sortValue: (row) => Number(row.starred),
-      render: (row) => (
+      stackSlot: 'title',
+      render: (row, gridCard) => (
         <IconButton
           size="sm"
+          variant={gridCard ? 'plain' : 'ghost'}
           icon={<Icon.Pin weight={row.starred ? 'fill' : 'light'} />}
           label={t(row.starred ? 'characters.unstar' : 'characters.star', {
             name: row.character.name,

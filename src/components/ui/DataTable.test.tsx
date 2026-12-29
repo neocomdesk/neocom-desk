@@ -1245,6 +1245,50 @@ describe('DataTable opt-in phone features', () => {
       expect(document.querySelector('.dt-meta')).toBeNull();
     });
 
+    it('lays a grid card out as title-line cells and fixed grid slots', () => {
+      const restore = stubViewport(PHONE_QUERY);
+      renderTable({
+        columns: [
+          { id: 'item', header: 'Item', primary: true, render: (row) => row.item },
+          {
+            id: 'mark',
+            header: 'Mark',
+            stackSlot: 'title',
+            render: (_row, gridCard) => (gridCard ? 'phone mark' : 'desk mark'),
+          },
+          { id: 'amount', header: 'Amount', render: (row) => String(row.amount) },
+          { id: 'place', header: 'Place', stackSpan: 'full', render: () => '' },
+          { id: 'ship', header: 'Ship', stackSpan: 2, render: () => '—' },
+        ],
+        stackLayout: 'grid',
+        stackColumns: 2,
+      });
+      const table = screen.getByRole('table');
+      expect(table).toHaveClass('dt-stacked', 'dt-stack-grid');
+      expect(table).not.toHaveClass('dt-stack-2col', 'dt-stack-dense');
+      const [item, mark, amount, place, ship] = screen.getAllByRole('cell');
+      expect(item).toHaveClass('dt-primary');
+      expect(item).not.toHaveClass('dt-grid-cell');
+      expect(mark).toHaveClass('dt-title-slot');
+      expect(mark).not.toHaveClass('dt-grid-cell');
+      expect(mark).toHaveTextContent('phone mark');
+      expect(amount).toHaveClass('dt-grid-cell');
+      expect(amount).toHaveAttribute('data-label', 'Amount');
+      expect(place).toHaveClass('dt-grid-cell', 'dt-grid-span-full');
+      expect(ship).toHaveClass('dt-grid-cell', 'dt-grid-span-2');
+      restore();
+    });
+
+    it('tells a column it is not a grid card while the table is not stacked', () => {
+      renderTable({
+        columns: [
+          { id: 'mark', header: 'Mark', render: (_row, gridCard) => (gridCard ? 'phone' : 'desk') },
+        ],
+        stackLayout: 'grid',
+      });
+      expect(screen.getAllByRole('cell')[0]).toHaveTextContent('desk');
+    });
+
     it('DataTableDenseCell stays inline-flex, never flex, so it can sit on the meta line', () => {
       render(<DataTableDenseCell>content</DataTableDenseCell>);
       const cell = screen.getByText('content');

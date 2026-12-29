@@ -5533,6 +5533,7 @@
     "groupDeleted": "{{name}}を削除しました。所属していたキャラクターはグループなしになります。",
     "moveGroupUp": "{{name}}を上へ移動",
     "moveGroupDown": "{{name}}を下へ移動",
+    "moveToGroup": "グループに移動",
     "ungrouped": "グループなし",
     "emptyGroup": "このグループにはまだキャラクターがいません。キャラクターのカードから割り当ててください。",
     "groupFor": "{{name}}のグループ",

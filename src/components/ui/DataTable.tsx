@@ -72,7 +72,7 @@ function fixedLayoutMinWidth<T>(
   return `calc(${[...sized, ...floors, `${trailingRem}rem`].join(' + ')})`;
 }
 
-/** @summary The dense, sortable table every list page uses; collapses to labelled cards on a phone. */
+/** @summary The dense, sortable table every list page uses; collapses to cards on a phone. */
 export function DataTable<T>({
   columns: allColumns,
   rows,
@@ -138,6 +138,7 @@ export function DataTable<T>({
   const isStacked = responsive === 'stack' && cardsWanted;
   const tableRef = useRef<HTMLTableElement>(null);
   const dense = responsive === 'stack' && stackLayout === 'dense';
+  const grid = responsive === 'stack' && stackLayout === 'grid';
   const stickyHeader = useStickyTableHeader(
     tableRef,
     stickyHeaderWanted && responsive === 'table' && isPhone
@@ -248,7 +249,9 @@ export function DataTable<T>({
         : 29
       : dense
         ? 52
-        : 16 + (stackColumns === 2 ? Math.ceil(columns.length / 2) * 36 : columns.length * 20));
+        : grid
+          ? 48 + Math.ceil(columns.length / 4) * 36
+          : 16 + (stackColumns === 2 ? Math.ceil(columns.length / 2) * 36 : columns.length * 20));
   const rowVirtualizerState = useDataTableVirtualizer({
     windowed,
     expandable,
@@ -346,6 +349,7 @@ export function DataTable<T>({
         cardActionsIndex={cardActionsIndex}
         firstMetaIndex={firstMetaIndex}
         dense={dense}
+        grid={grid}
         isStacked={isStacked}
         activeSortId={activeSortId}
         highlighted={highlightRowKey !== null && key === highlightRowKey}
@@ -433,8 +437,9 @@ export function DataTable<T>({
         fixedLayout && 'table-fixed',
         responsive === 'stack' && 'dt-stack',
         isStacked && 'dt-stacked',
-        responsive === 'stack' && !dense && stackColumns === 2 && 'dt-stack-2col',
+        responsive === 'stack' && !dense && !grid && stackColumns === 2 && 'dt-stack-2col',
         dense && 'dt-stack-dense',
+        grid && 'dt-stack-grid',
         className
       )}
     >

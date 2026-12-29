@@ -572,6 +572,8 @@ export function Characters() {
               extractionSummary={extractionSummary}
               spExtractionEnabled={spExtractionEnabled}
               onToggleSpFarm={onToggleSpFarm}
+              groups={shownGroups}
+              onMoveToGroup={onMoveToGroup}
               tableProps={charactersExport.tableProps}
               sort={tableSort}
               onSortChange={setTableSort}
