@@ -5,6 +5,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 import { useTranslation } from 'react-i18next';
 import { Button, IconButton, Tooltip } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
+import { cx } from '@/lib/cx';
 import { useFontScale } from '@/lib/fontScale';
 import { wheelZoomFactor, zoomAround, type Camera, type Size } from '@/engine/mapCamera';
 import type { ShipTreeEdge, ShipTreeHullStatus, ShipTreeLayout } from '@/engine/shipTree/types';
@@ -22,6 +23,7 @@ import {
   fitCamera,
   focusCamera,
   initialCamera,
+  openingCamera,
   cameraToPlace,
   placeToCamera,
   shipTreeZoomBounds,
@@ -46,7 +48,8 @@ export function ShipTreeMap({
   onFaction,
   onOpenShip,
   viewSwitch,
-  showFactionGrid,
+  factionBar,
+  phone,
 }: {
   source: ShipTreeSource;
   tree: FactionTree;
@@ -55,7 +58,8 @@ export function ShipTreeMap({
   onFaction: (factionID: number) => void;
   onOpenShip: (ship: ShipTreeShip) => void;
   viewSwitch: ReactNode;
-  showFactionGrid: boolean;
+  factionBar: ReactNode;
+  phone: boolean;
 }) {
   const { t } = useTranslation();
   const hasPilot = useHasPilotData();
@@ -65,11 +69,9 @@ export function ShipTreeMap({
   const [hover, setHover] = useState<{ ship: ShipTreeShip; rect: DOMRect } | null>(null);
   const [viewport, setViewport] = useState<Size>({ width: 0, height: 0 });
   const [coveredRight, setCoveredRight] = useState(0);
-  const rightInset = windowOpen && showFactionGrid ? coveredRight : 0;
+  const rightInset = windowOpen && !phone ? coveredRight : 0;
   const fitInset =
-    showFactionGrid && viewport.width - FACTION_PANEL_SPACE >= MIN_FIT_WIDTH
-      ? FACTION_PANEL_SPACE
-      : 0;
+    !phone && viewport.width - FACTION_PANEL_SPACE >= MIN_FIT_WIDTH ? FACTION_PANEL_SPACE : 0;
   const scale = useFontScale((state) => state.value);
   const [moved, setMoved] = useState(readShipTreeCamera);
   const [focus, setFocus] = useState<{ factionID: number; typeID: number } | null>(null);
@@ -86,7 +88,9 @@ export function ShipTreeMap({
     return ship ? (nodeById.get(ship.treeGroupID) ?? null) : null;
   }, [focusShip, data, nodeById]);
 
-  const initial = initialCamera(world, viewport, fitInset, scale);
+  const initial = phone
+    ? openingCamera(layout.nodes, viewport, scale)
+    : initialCamera(world, viewport, fitInset, scale);
   const chosen =
     moved?.factionID === factionID
       ? placeToCamera(moved, viewport, scale)
@@ -94,11 +98,11 @@ export function ShipTreeMap({
         ? focusCamera(focusNode, viewport, initial.z, scale, rightInset)
         : null;
   const cam = chosen ?? initial;
-  const { cx, cy, zoom } = chosen ? cameraToPlace(chosen, viewport, scale) : {};
+  const { cx: placeX, cy: placeY, zoom } = chosen ? cameraToPlace(chosen, viewport, scale) : {};
   useEffect(() => {
-    if (cx === undefined || cy === undefined || zoom === undefined) return;
-    writeShipTreeCamera({ factionID, cx, cy, zoom });
-  }, [factionID, cx, cy, zoom]);
+    if (placeX === undefined || placeY === undefined || zoom === undefined) return;
+    writeShipTreeCamera({ factionID, cx: placeX, cy: placeY, zoom });
+  }, [factionID, placeX, placeY, zoom]);
 
   useObservedMeasure(
     () => (viewportRef.current ? [viewportRef.current] : null),
@@ -199,8 +203,7 @@ export function ShipTreeMap({
       onFaction(ship.factionID);
     } else {
       const node = nodeById.get(ship.treeGroupID);
-      if (node)
-        moveTo(focusCamera(node, viewport, cam.z, scale, showFactionGrid ? coveredRight : 0));
+      if (node) moveTo(focusCamera(node, viewport, cam.z, scale, phone ? 0 : coveredRight));
     }
     onOpenShip(ship);
   }
@@ -224,54 +227,82 @@ export function ShipTreeMap({
     [data, factionID, statuses]
   );
 
+  const namesButton = (
+    <IconButton
+      size="md"
+      icon={<Icon.ShowLabels />}
+      label={t('ships.tree.showNames')}
+      pressed={showNames}
+      onClick={() => setShowNames((v) => !v)}
+    />
+  );
+  const zoomOutButton = (
+    <IconButton
+      size="md"
+      icon={<Icon.ZoomOut />}
+      label={t('ships.tree.zoomOut')}
+      disabled={cam.z <= MIN_ZOOM * scale}
+      onClick={() => zoomBy(1 / BUTTON_STEP)}
+    />
+  );
+  const zoomInButton = (
+    <IconButton
+      size="md"
+      icon={<Icon.ZoomIn />}
+      label={t('ships.tree.zoomIn')}
+      disabled={cam.z >= MAX_ZOOM * scale}
+      onClick={() => zoomBy(BUTTON_STEP)}
+    />
+  );
+  const fitButton = (
+    <Tooltip content={t('ships.tree.fitLabel')}>
+      <Button
+        size="md"
+        onClick={() => {
+          setFocus(null);
+          moveTo(fitCamera(world, viewport, fitInset, scale));
+        }}
+      >
+        {t('ships.tree.fit')}
+      </Button>
+    </Tooltip>
+  );
+
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        {viewSwitch}
-        <MapSearch data={data} statuses={statuses} onPick={pickResult} />
-        {hasPilot && (
-          <span className="text-xs text-text-dim">
-            {t('ships.tree.flyableCount', { flyable, total })}
+      {phone ? (
+        <>
+          <div className="flex items-center gap-2">
+            <span className="shrink-0">{viewSwitch}</span>
+            <MapSearch
+              data={data}
+              statuses={statuses}
+              onPick={pickResult}
+              className="min-w-0 flex-1"
+            />
+          </div>
+          {factionBar}
+        </>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          {viewSwitch}
+          <MapSearch data={data} statuses={statuses} onPick={pickResult} />
+          {hasPilot && (
+            <span className="text-xs text-text-dim">
+              {t('ships.tree.flyableCount', { flyable, total })}
+            </span>
+          )}
+          <span className="flex-1" />
+          {namesButton}
+          {zoomOutButton}
+          <span className="w-10 text-center text-xs text-text-dim tabular-nums">
+            <span className="sr-only">{t('ships.tree.zoomLevel')}: </span>
+            {Math.round((cam.z / scale) * 100)}%
           </span>
-        )}
-        <span className="flex-1" />
-        <IconButton
-          size="md"
-          icon={<Icon.ShowLabels />}
-          label={t('ships.tree.showNames')}
-          pressed={showNames}
-          onClick={() => setShowNames((v) => !v)}
-        />
-        <IconButton
-          size="md"
-          icon={<Icon.ZoomOut />}
-          label={t('ships.tree.zoomOut')}
-          disabled={cam.z <= MIN_ZOOM * scale}
-          onClick={() => zoomBy(1 / BUTTON_STEP)}
-        />
-        <span className="w-10 text-center text-xs text-text-dim tabular-nums">
-          <span className="sr-only">{t('ships.tree.zoomLevel')}: </span>
-          {Math.round((cam.z / scale) * 100)}%
-        </span>
-        <IconButton
-          size="md"
-          icon={<Icon.ZoomIn />}
-          label={t('ships.tree.zoomIn')}
-          disabled={cam.z >= MAX_ZOOM * scale}
-          onClick={() => zoomBy(BUTTON_STEP)}
-        />
-        <Tooltip content={t('ships.tree.fitLabel')}>
-          <Button
-            size="md"
-            onClick={() => {
-              setFocus(null);
-              moveTo(fitCamera(world, viewport, fitInset, scale));
-            }}
-          >
-            {t('ships.tree.fit')}
-          </Button>
-        </Tooltip>
-      </div>
+          {zoomInButton}
+          {fitButton}
+        </div>
+      )}
 
       <div
         ref={viewportRef}
@@ -279,7 +310,10 @@ export function ShipTreeMap({
         aria-label={t('ships.tree.mapLabel', { faction: factionNameOf(data.factions, factionID) })}
         data-testid="ship-tree-map"
         data-zoom={cam.z.toFixed(2)}
-        className="isis-viewport relative h-[calc(100dvh-17rem)] min-h-[28rem] cursor-grab touch-none overflow-hidden rounded-xs border border-line active:cursor-grabbing"
+        className={cx(
+          phone ? 'h-[calc(100dvh-17rem)] min-h-80' : 'h-[calc(100dvh-17rem)] min-h-[28rem]',
+          'isis-viewport relative cursor-grab touch-none overflow-hidden rounded-xs border border-line active:cursor-grabbing'
+        )}
         style={{
           backgroundSize: `${40 * cam.z}px ${40 * cam.z}px`,
           backgroundPosition: `${cam.x}px ${cam.y}px`,
@@ -307,7 +341,7 @@ export function ShipTreeMap({
             onHover={hoverShip}
           />
         </div>
-        {showFactionGrid && (
+        {!phone && (
           <FactionGrid
             data={data}
             factionID={factionID}
@@ -315,11 +349,18 @@ export function ShipTreeMap({
             onFaction={switchFaction}
           />
         )}
-        <div
-          className="isis-overlay pointer-events-none absolute right-3 bottom-3 z-10 px-2.5 py-1.5"
-          data-testid="ship-tree-legend"
-        >
-          <Legend className="max-w-[16rem]" />
+        <div className="pointer-events-none absolute right-3 bottom-3 z-10 flex flex-col items-end gap-2">
+          {phone && (
+            <div className="pointer-events-auto flex gap-1">
+              {namesButton}
+              {zoomOutButton}
+              {zoomInButton}
+              {fitButton}
+            </div>
+          )}
+          <div className="isis-overlay px-2.5 py-1.5" data-testid="ship-tree-legend">
+            <Legend className="max-w-[16rem]" />
+          </div>
         </div>
       </div>
       {hover && hover.ship.factionID === factionID && (

@@ -86,7 +86,9 @@ Scopes: none gate the page. Skills/attributes/implants reads are the Skills area
 
 States (`ShipTreeTab.tsx`): loading spinner `ships.tree.loading`; failed (tree or catalog) `EmptyState` `ships.tree.loadFailed` + "Check your connection, then reload the page"; no Character: banner `ships.tree.noCharacter` ("every hull shows as untrained"), tree still drawn dim; credit footer (`ships.tree.credit`, CCP art via EVE University wiki). Masteries failing to load is swallowed (`useShipTreeData.ts:70-71`): the tree reads, badges are just empty, no notice.
 
-View switch (`SegmentedControl`, label "Ship tree view"): Map | Ladder. Default Map on desktop, Ladder on phone (`resolveShipTreeView`, `shipTreeViewPreference.ts`); choice stored per device and never in the URL. On phone, or whenever view is Ladder, `FactionBar` shows above the view; on the desktop Map the faction picker is the in-canvas grid.
+View switch (`SegmentedControl`, label "Ship tree view"): Map | Ladder. Default Map on desktop, Ladder on phone (`resolveShipTreeView`, `shipTreeViewPreference.ts`); choice stored per device and never in the URL. On phone, or whenever view is Ladder, `FactionBar` shows under the toolbar; on the desktop Map the faction picker is the in-canvas grid.
+
+On a phone the Map toolbar is one row (view switch, search), the zoom, names and Fit buttons sit bottom-right on the map above the Legend, and the Map opens at 100% on the first class after the Corvette (`openingCamera`) instead of centring the whole tree.
 
 ### Map (`ShipTreeMap.tsx`)
 

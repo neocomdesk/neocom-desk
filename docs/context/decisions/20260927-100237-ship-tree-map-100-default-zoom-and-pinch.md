@@ -7,6 +7,16 @@ _Recorded 2026-09-27._
   used to auto-Fit). The manual **Fit** button is unchanged and still resets
   to the shrunk-to-fit view on demand. `initialCamera` in `mapCamera.ts`
   holds this; `fitCamera` is now only reached from the Fit button.
+- **A phone opens the Map on the first class, not the middle of the tree.**
+  Centring a whole tree in a phone's width opens on empty grid with tiles cut
+  at both edges, and fitting it to that width makes every hull unreadable. The
+  first class after the Corvette, with the specialised classes above it, fills
+  the screen at 100%. Desktop still opens centred, and a remembered position
+  still wins.
+- **On a phone the zoom, names and Fit buttons sit on the map**, above the
+  Legend, and the flyable count and zoom percentage are dropped: the faction
+  bar already carries the count and pinch needs no readout. The toolbar is one
+  row (view switch and search) with the faction bar under it, as on the Ladder.
 - **The Ladder view is untouched.** No zoom concept was added to it — it
   isn't a canvas, it's a scrollable disclosure list, and the reader who asked
   for this said explicitly it doesn't need one. Pinch-zoom is Map-only. The
