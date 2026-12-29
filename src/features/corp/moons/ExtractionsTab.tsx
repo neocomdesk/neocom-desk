@@ -90,11 +90,20 @@ export function ExtractionsTab() {
     .filter((r) => r.state !== 'expired' && r.state !== 'cancelled')
     .reduce((sum, r) => sum + (r.estimatedValue ?? 0), 0);
 
+  const phoneColumnGroups = [
+    { id: 'state', label: t('corpTaxBook.moons.cols.state'), columnIds: ['state', 'when'] },
+    { id: 'value', label: t('corpTaxBook.moons.cols.estValue'), columnIds: ['isk', 'mined'] },
+    { id: 'ore', label: t('corpTaxBook.moons.cols.ore'), columnIds: ['ore'] },
+    { id: 'all', label: t('common.dataTable.allColumns') },
+  ];
+
   const columns: DataTableColumn<ExtractionRow>[] = [
     {
       id: 'moon',
       header: t('corpTaxBook.moons.cols.moon'),
       primary: true,
+      stickyStart: phone,
+      stickyStartOnPanel: true,
       render: (row) => (
         <>
           <span className="flex min-w-0 items-center gap-1.5">
@@ -182,7 +191,17 @@ export function ExtractionsTab() {
         states={states}
         filter={<ExtractionStateFilter rows={rows} states={states} onToggle={toggleState} />}
       />
-      <Panel title={t('corpTaxBook.moons.tabs.extractions')} padded={false}>
+      <Panel
+        title={t('corpTaxBook.moons.tabs.extractions')}
+        meta={
+          phone && listed.length > 0 ? (
+            <span className="text-xs text-text-dim">
+              {t('corpTaxBook.moons.extractionsSummary', { count: listed.length })}
+            </span>
+          ) : undefined
+        }
+        padded={false}
+      >
         {listed.length === 0 ? (
           <EmptyState
             title={t(
@@ -206,9 +225,8 @@ export function ExtractionsTab() {
               rowMoreActions={canEdit}
               sort={sort}
               onSortChange={onSortChange}
-              mobileSort
-              stackColumns={2}
-              stackSummary={t('corpTaxBook.moons.extractionsSummary', { count: listed.length })}
+              responsive="table"
+              phoneColumnGroups={phoneColumnGroups}
             />
           </TableScroll>
         )}
@@ -239,8 +257,8 @@ export function ExtractionsTab() {
                 rowClassName={() => 'group'}
                 rowContextMenu={rowContextMenu}
                 rowMoreActions={canEdit}
-                mobileSort
-                stackColumns={2}
+                responsive="table"
+                phoneColumnGroups={phoneColumnGroups}
                 {...table}
               />
             </TableScroll>
