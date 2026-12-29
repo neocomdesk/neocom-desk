@@ -5549,7 +5549,7 @@
     "unsyncedPendingTip": "안전하게 동기화가 끝날 때까지 기다리세요",
     "removeFailed": "{{name}}을(를) 제거하지 못했어요. 아무것도 삭제되지 않았어요 — 다시 시도하세요.",
     "cancel": "취소",
-    "searchPlaceholder": "이름 또는 코퍼레이션으로 검색…",
+    "searchPlaceholder": "이름 또는 코퍼레이션…",
     "noSearchMatches": "이 검색이나 필터에 맞는 캐릭터가 없어요.",
     "filterQueueLabel": "큐 상태",
     "filterCorpLabel": "코퍼레이션",

@@ -14,6 +14,8 @@ import { WidgetGrid } from './WidgetGrid';
 import { Widget } from './Widget';
 import type { Widget as WidgetModel } from './layout';
 import type { KillsEntry } from './data/kindLoaders';
+import { stubViewport } from '@/test/viewport';
+import { PHONE_QUERY } from '@/lib/useIsPhone';
 import { heightKey, rememberedBodyHeight, resetRememberedHeights } from './skeletonHeight';
 import { allKindIds, ensureBuilders } from './data/models';
 
@@ -747,6 +749,14 @@ describe('Widget header', () => {
     expect(screen.getByText('Menu here')).toBeInTheDocument();
     expect(within(region).getByText('Handle here')).toBeInTheDocument();
     expect(within(region).getByText('Controls here')).toBeInTheDocument();
+  });
+
+  it('wraps a long title on a phone, where two widgets share the row', () => {
+    stubViewport(PHONE_QUERY);
+    renderWidget(model({ kind: 'location', size: 'S' }), () => undefined);
+    const title = screen.getByText('Location and ship');
+    expect(title).toHaveClass('line-clamp-2');
+    expect(title).not.toHaveClass('truncate');
   });
 
   it('draws nothing for a kind from a newer build', () => {

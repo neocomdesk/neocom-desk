@@ -5786,7 +5786,7 @@
     "unsyncedPendingTip": "Warten Sie sicherheitshalber, bis die Synchronisierung abgeschlossen ist",
     "removeFailed": "{{name}} konnte nicht entfernt werden. Es wurde nichts gelöscht — versuchen Sie es erneut.",
     "cancel": "Abbrechen",
-    "searchPlaceholder": "Nach Name oder Corporation suchen…",
+    "searchPlaceholder": "Name oder Corporation…",
     "noSearchMatches": "Keine Charaktere passen zu dieser Suche oder diesem Filter.",
     "filterQueueLabel": "Warteschlangenstatus",
     "filterCorpLabel": "Corporation",

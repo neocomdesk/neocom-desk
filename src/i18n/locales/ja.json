@@ -5549,7 +5549,7 @@
     "unsyncedPendingTip": "安全のため、同期が終わるまでお待ちください",
     "removeFailed": "{{name}}を削除できませんでした。何も削除されていません — もう一度お試しください。",
     "cancel": "キャンセル",
-    "searchPlaceholder": "名前またはコーポレーションで検索…",
+    "searchPlaceholder": "名前・コーポ名…",
     "noSearchMatches": "この検索や絞り込みに合うキャラクターはいません。",
     "filterQueueLabel": "キューの状態",
     "filterCorpLabel": "コーポレーション",
