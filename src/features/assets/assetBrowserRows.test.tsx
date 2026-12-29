@@ -364,6 +364,7 @@ describe('names on a phone', () => {
       </MemoryRouter>
     );
     expect(screen.getByRole('heading', { name: 'Halcyon Drake 1' })).toHaveClass(...phoneWrap);
-    expect(screen.getByRole('link')).toHaveTextContent('Halcyon Drake 1');
+    const totals = screen.getByText(/assets\./, { selector: 'span.shrink-0' });
+    expect(totals.parentElement).toHaveClass('flex-col', 'md:flex-row');
   });
 });

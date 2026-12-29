@@ -406,7 +406,7 @@ export function AssetsList({
                   </span>
                 )}
                 {crumbs.length > 1 && (
-                  <span className="flex min-w-0 items-center gap-1 truncate text-[0.6875rem] text-text-dim">
+                  <span className="flex min-w-0 flex-wrap items-center gap-1 text-[0.6875rem] text-text-dim md:flex-nowrap md:truncate">
                     {crumbs.slice(0, -1).map((crumb, index) => (
                       <span key={crumb.href} className="flex min-w-0 items-center gap-1">
                         {index > 0 && <span aria-hidden="true">›</span>}
@@ -414,7 +414,7 @@ export function AssetsList({
                           to={crumb.href}
                           title={crumb.title}
                           aria-label={crumb.title ? `${crumb.label} (${crumb.title})` : undefined}
-                          className="truncate hover:text-accent"
+                          className={cx(nameWrapClassName, 'hover:text-accent')}
                         >
                           {crumb.label}
                         </Link>

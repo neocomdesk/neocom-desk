@@ -248,7 +248,7 @@ export function LocationRow({
             name={label}
             nickname={nickname}
             className="text-sm font-medium"
-            truncate
+            truncateFromMd
           />
           <span className="flex flex-wrap items-center gap-x-1.5 text-[0.6875rem] text-text-dim">
             {unresolvedParent ? (

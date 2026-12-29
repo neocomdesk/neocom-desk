@@ -179,7 +179,7 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 
 ## Mobile behaviour
 
-- Names (station, container, ship, item, search result and its path) wrap below md instead of being cut; a container or ship row's totals sit under its name there.
+- On the Items tab, names (station, container, ship, item, breadcrumb, search result and its path) wrap below md instead of being cut; a container or ship row's totals sit under its name there.
 - Rows wrap to a name + one metadata line; no fixed-width columns below md, no horizontal scroll; item figures become table cells only at md+.
 - Back button steps up a drill level; level header shows a Back `IconButton`.
 - Security/jumps in the drilled header hidden below `sm`; item count too (aggregate value stays).

@@ -8,16 +8,18 @@ export function NicknamedName({
   name,
   nickname,
   className = '',
-  truncate = false,
+  truncateFromMd = false,
 }: {
   name: string;
   nickname: string | undefined;
   className?: string;
-  truncate?: boolean;
+  truncateFromMd?: boolean;
 }) {
   if (nickname === undefined)
-    return <span className={`${truncate ? nameWrapClassName : ''} ${className}`}>{name}</span>;
-  const wrap = truncate ? nameWrapClassName : '[overflow-wrap:anywhere]';
+    return (
+      <span className={`${truncateFromMd ? nameWrapClassName : ''} ${className}`}>{name}</span>
+    );
+  const wrap = truncateFromMd ? nameWrapClassName : '[overflow-wrap:anywhere]';
   return (
     <Tooltip content={name}>
       <span className={`flex min-w-0 flex-col ${className}`}>
