@@ -2,7 +2,14 @@ import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { ItemRow, JumpsAwayText, SearchResultRow, SectionHeading } from './assetBrowserRows';
+import {
+  ContainerRow,
+  ItemRow,
+  JumpsAwayText,
+  LocationRow,
+  SearchResultRow,
+  SectionHeading,
+} from './assetBrowserRows';
 
 function renderRow(unitVolume: number | undefined) {
   render(
@@ -148,11 +155,12 @@ describe('ItemRow name', () => {
     );
   });
 
-  it('caps the name cell at md+ and truncates a long name, leaving phone layout alone', () => {
+  it('caps the name cell at md+ and truncates a long name, wrapping it on a phone', () => {
     const long = 'A very long item name that cannot possibly fit inside the capped name cell';
     renderItemRow({ name: long });
     const text = screen.getByText(long);
-    expect(text).toHaveClass('truncate');
+    expect(text).toHaveClass('[overflow-wrap:anywhere]', 'md:truncate');
+    expect(text).not.toHaveClass('truncate');
     const cell = text.parentElement;
     expect(cell).toHaveClass('md:flex-[0_1_24rem]');
     expect(cell).not.toBeNull();
@@ -304,5 +312,59 @@ describe('SectionHeading', () => {
   it('is a level 3 heading', () => {
     render(<SectionHeading>Pinned</SectionHeading>);
     expect(screen.getByRole('heading', { level: 3, name: 'Pinned' })).toBeInTheDocument();
+  });
+});
+
+describe('names on a phone', () => {
+  const station = 'Amarr VIII (Oris) - Emperor Family Academy';
+  const phoneWrap = ['[overflow-wrap:anywhere]', 'md:truncate'];
+
+  it('gives a station name its room instead of cutting it', () => {
+    render(
+      <MemoryRouter>
+        <LocationRow
+          locationId={60008494}
+          href="/assets/items"
+          label={station}
+          security={0.9}
+          jumpsAway={undefined}
+          itemCount={1}
+          estimatedValue={1}
+          ownerNames={[]}
+          pinState="unpinned"
+          onTogglePin={vi.fn()}
+          selectMode={false}
+          selectionState="unchecked"
+          onToggleSelection={vi.fn()}
+          t={(key) => key}
+        />
+      </MemoryRouter>
+    );
+    expect(screen.getByText(station)).toHaveClass(...phoneWrap);
+    expect(screen.getByText(station)).not.toHaveClass('truncate');
+  });
+
+  it('wraps a container name and puts its totals under it', () => {
+    render(
+      <MemoryRouter>
+        <ContainerRow
+          href="/assets/items"
+          label="Drake"
+          gameName="Halcyon Drake 1"
+          itemCount={1294}
+          estimatedValue={1}
+          characterBadge={null}
+          stationId={null}
+          named
+          selectMode={false}
+          selectionState="unchecked"
+          onToggleSelection={vi.fn()}
+          t={(key) => key}
+        />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('heading', { name: 'Halcyon Drake 1' })).toHaveClass(...phoneWrap);
+    const totals = screen.getByText(/assets\./, { selector: 'span.shrink-0' });
+    expect(totals.parentElement).toHaveClass('flex-col', 'md:flex-row');
   });
 });

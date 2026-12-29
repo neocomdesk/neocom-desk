@@ -43,6 +43,7 @@ import { BrowseRowView } from '@/features/assets/AssetBrowseRows';
 import { officeStock } from '@/engine/pi/customsOfficeStock';
 import { LinkCustomsOfficeDialog } from '@/features/assets/LinkCustomsOfficeDialog';
 import { StationHeading } from '@/features/assets/StationHeading';
+import { nameWrapClassName } from '@/features/assets/PlaceName';
 import {
   AssetItemActionsContext,
   assetHref,
@@ -238,8 +239,10 @@ export function AssetsList({
     : nothingOwned
       ? { title: t('assets.emptyRootTitle'), hint: t('assets.emptyRootHint') }
       : { title: t('assets.emptyLocation') };
-  const headingClassName =
-    'min-w-0 truncate text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  const headingClassName = cx(
+    nameWrapClassName,
+    'min-w-0 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+  );
   const parentHref =
     crumbs.length > 1 ? crumbs[crumbs.length - 2].href : assetHref(null, [], query);
   const currentTotals =
@@ -403,7 +406,7 @@ export function AssetsList({
                   </span>
                 )}
                 {crumbs.length > 1 && (
-                  <span className="flex min-w-0 items-center gap-1 truncate text-[0.6875rem] text-text-dim">
+                  <span className="flex min-w-0 flex-wrap items-center gap-1 text-[0.6875rem] text-text-dim md:flex-nowrap md:truncate">
                     {crumbs.slice(0, -1).map((crumb, index) => (
                       <span key={crumb.href} className="flex min-w-0 items-center gap-1">
                         {index > 0 && <span aria-hidden="true">›</span>}
@@ -411,7 +414,7 @@ export function AssetsList({
                           to={crumb.href}
                           title={crumb.title}
                           aria-label={crumb.title ? `${crumb.label} (${crumb.title})` : undefined}
-                          className="truncate hover:text-accent"
+                          className={cx(nameWrapClassName, 'hover:text-accent')}
                         >
                           {crumb.label}
                         </Link>
