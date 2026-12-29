@@ -9092,7 +9092,6 @@
     "valueHigh": "高価格",
     "legendRate": "採掘レート",
     "gone": "このサーベイは期限切れです",
-    "goneHint": "サーベイのリンクは7日間有効です。",
     "message": {
       "heading": "Neocom Desk Report",
       "done": "完了予定: {time} EVE (約{left})",

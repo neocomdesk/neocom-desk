@@ -9092,7 +9092,6 @@
     "valueHigh": "更贵",
     "legendRate": "采矿速率",
     "gone": "此勘测已过期",
-    "goneHint": "勘测链接有效期为 7 天。",
     "message": {
       "heading": "Neocom Desk 报告",
       "done": "预计完成：{time} EVE（约 {left}）",

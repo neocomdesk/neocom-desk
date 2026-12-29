@@ -10132,7 +10132,6 @@
     "valueHigh": "plus cher",
     "legendRate": "Taux de minage",
     "gone": "Ce relevé a expiré",
-    "goneHint": "Un lien de relevé fonctionne pendant 7 jours.",
     "message": {
       "heading": "Neocom Desk Report",
       "done": "ETA : {time} EVE (~{left})",

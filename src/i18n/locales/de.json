@@ -9612,7 +9612,6 @@
     "valueHigh": "teurer",
     "legendRate": "Abbaurate",
     "gone": "Diese Vermessung ist abgelaufen",
-    "goneHint": "Ein Vermessungslink gilt 7 Tage.",
     "message": {
       "heading": "Neocom Desk Report",
       "done": "ETA: {time} EVE (~{left})",
