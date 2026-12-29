@@ -187,7 +187,7 @@ export function VettingSettingsView({
       header: '',
       align: 'right',
       className: 'whitespace-nowrap',
-      stackEdge: 'end',
+      stackEdge: 'side',
       render: (row) => (
         <Button
           ref={control(`watch:${row.id}`)}

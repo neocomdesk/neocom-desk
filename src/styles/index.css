@@ -910,6 +910,23 @@
     padding-left: 0.5rem;
   }
 
+  /* `side` (a lone button such as Remove or Delete): pinned to the right edge
+     and centred across the whole card, in a gutter the text wraps short of.
+     Pinned because no flex item can span the title and meta lines, and the
+     meta cells must stay one inline run. */
+  .dt-stacked.dt-stack-dense td.dt-edge-side {
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    transform: translateY(-50%);
+    max-width: 6.5rem;
+    text-align: right;
+  }
+
+  .dt-stacked.dt-stack-dense tr:has(> td.dt-edge-side) {
+    padding-right: var(--dt-side-gutter, 8rem);
+  }
+
   /* `below` (Thera's signature pair and Copy): a third line of its own,
      after the meta line and anything closing it. Full basis, so it can
      never share a line with the meta values however short they are. */

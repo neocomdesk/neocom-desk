@@ -1217,6 +1217,25 @@ describe('DataTable opt-in phone features', () => {
       expect(amount).toHaveClass('dt-meta', 'dt-meta-first');
     });
 
+    it('takes a side stackEdge cell off the meta line', () => {
+      onTestFinished(stubViewport(PHONE_QUERY));
+      render(
+        <DataTable
+          columns={[
+            { id: 'item', header: 'Item', render: (row: Row) => row.item },
+            { id: 'remove', header: '', stackEdge: 'side', render: () => 'remove' },
+          ]}
+          rows={rows.slice(0, 1)}
+          rowKey={(row) => row.id}
+          label="Ledger"
+          stackLayout="dense"
+        />
+      );
+      const remove = screen.getByRole('cell', { name: 'remove' });
+      expect(remove).toHaveClass('dt-edge', 'dt-edge-side');
+      expect(remove).not.toHaveClass('dt-meta');
+    });
+
     it('puts a below stackEdge cell on its own line under the meta line', () => {
       renderTable({
         columns: [

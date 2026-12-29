@@ -110,7 +110,7 @@ export function DoctrineFitsPanel({
       id: 'delete',
       header: '',
       align: 'right',
-      stackEdge: 'end',
+      stackEdge: 'side',
       render: (f) => (
         <button
           type="button"
@@ -145,7 +145,7 @@ export function DoctrineFitsPanel({
           rows={fits}
           rowKey={(f) => f.id}
           stackLayout="dense"
-          className="dt-sep-trailing"
+          className="dt-sep-trailing [--dt-side-gutter:6rem]"
         />
       </>
     );
