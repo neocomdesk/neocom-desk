@@ -65,12 +65,20 @@ export function CharacterBoardRow({
             </span>
           )}
         </span>
-        <span className="mt-0.5 block truncate text-sm font-semibold">{item.subject}</span>
-        <span className="mt-0.5 block truncate text-xs text-text-dim">
+        <span className="mt-0.5 block text-sm font-semibold break-words">{item.subject}</span>
+        <span className="mt-0.5 block text-xs break-words text-text-dim">
           {formatTimeOfDay(new Date(item.deadlineMs), zone)} · {t(KIND_LABEL[item.kind])}
           {item.detail && ` · ${t(`calendar.detail.${item.kind}.${item.detail}`, item.detail)}`}
-          {item.extra &&
-            ` · ${t(`calendar.detail.${item.kind}.${item.extra.detail}`, item.extra.detail)}${item.extra.atMs === undefined ? '' : ` ${formatTimeOfDay(new Date(item.extra.atMs), zone)}`}`}
+          {item.extra && (
+            <>
+              {' · '}
+              <span className="whitespace-nowrap">
+                {t(`calendar.detail.${item.kind}.${item.extra.detail}`, item.extra.detail)}
+                {item.extra.atMs !== undefined &&
+                  ` ${formatTimeOfDay(new Date(item.extra.atMs), zone)}`}
+              </span>
+            </>
+          )}
           {item.corporation && ` · ${item.corporation.name}`}
           {item.sharedBy && !hideSharedBy && ` · ${item.sharedBy.name}`}
           {item.characterName && ` · ${item.characterName}`}
