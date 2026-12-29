@@ -125,6 +125,7 @@ export function AppShell({ shell, children }: { shell: AppShellParameters; child
       setReady(false);
       stopWatching();
       uninstallFetch();
+      useActiveCharacter.setState({ activeCharacterId: null, hydrated: false });
     };
   }, [shell.routes, shell.scopes, shell.seed]);
 
