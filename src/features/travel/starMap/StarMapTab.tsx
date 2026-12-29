@@ -210,8 +210,7 @@ export function StarMapTab({ tabBar, tabsId }: TravelTabProps) {
               onOpenRegion={openRegion}
               systemMenu={(target) => <SystemMenu key={target.system.id} {...target} trip={trip} />}
               onUserMove={followed ? () => setFollowPaused(true) : undefined}
-              footer={!isNarrow && <MapLegend layer={layer} data={data} filter={legendFilter} />}
-              legend={isNarrow && <MapLegend layer={layer} data={data} filter={legendFilter} />}
+              legend={<MapLegend layer={layer} data={data} filter={legendFilter} />}
             >
               {followed && (
                 <FollowStrip

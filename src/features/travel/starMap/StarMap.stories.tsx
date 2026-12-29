@@ -106,7 +106,7 @@ function MapHarness({
         selectedId={selectedId}
         onSelect={setSelectedId}
         homeId={30000142}
-        footer={<MapLegend layer={layer} data={data} />}
+        legend={<MapLegend layer={layer} data={data} />}
       />
     </div>
   );

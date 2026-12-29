@@ -24,7 +24,8 @@ Scope: `docs/context/decisions/20261201-150551-star-map-is-a-travel-tab-over-the
 Below `md` the legend, 2D / 3D switch, My location, zoom and Fit are one row along the map's
 bottom edge. The legend is an info button that opens a popover, as on the Ship Tree map, so no
 control sits over the upper part of the map. At `md` and up the legend is under the map and the
-zoom controls are a column in its corner.
+zoom controls are a column in its corner. Faction Warfare's warzone maps use the same
+component, so their zoom and Fit are a bottom row too.
 
 ## Region view
 

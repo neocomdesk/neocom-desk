@@ -232,7 +232,8 @@ describe('StarMap', () => {
     ).not.toHaveLength(0);
   });
 
-  it('folds the legend behind a button in the row of map controls', async () => {
+  it('folds the legend behind a button in the row of map controls on a narrow screen', async () => {
+    stubViewport(NARROW_QUERY);
     render(
       <StarMap
         model={model}
@@ -260,6 +261,49 @@ describe('StarMap', () => {
       expect(900 * cam.z + cam.y).toBeLessThanOrEqual(300 - 50 - 24 + 1);
     });
     expect((vi.mocked(renderFrame).mock.lastCall![1] as FrameState).overlays).toHaveLength(1);
+  });
+
+  it('shows the legend under the map, with no button, on a wide screen', async () => {
+    render(
+      <StarMap
+        model={model}
+        layer={securityLayer}
+        data={{ values: new Map(), fetchedAt: null, status: 'ready' }}
+        selectedId={null}
+        onSelect={() => {}}
+        legend={<p>Key</p>}
+      />
+    );
+    expect(screen.getByRole('application')).not.toContainElement(screen.getByText('Key'));
+    expect(screen.queryByRole('button', { name: 'Legend' })).toBeNull();
+  });
+
+  it('reserves no room for a row of controls a tall sheet hides', async () => {
+    stubViewport(NARROW_QUERY);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(50);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return (
+        this.hasAttribute('data-sheet') ? { top: 10 } : { top: 0, bottom: 300, height: 300 }
+      ) as DOMRect;
+    });
+    render(
+      <StarMap
+        model={model}
+        layer={securityLayer}
+        data={{ values: new Map(), fetchedAt: null, status: 'ready' }}
+        selectedId={1}
+        onSelect={() => {}}
+        cover="bottom"
+      >
+        <Sheet />
+      </StarMap>
+    );
+    await waitFor(() => {
+      const cam = lastCamera();
+      expect(50 * cam.z + cam.y).toBeCloseTo(5);
+    });
   });
 
   it('offers no 2D / 3D toggle without a handler', async () => {
