@@ -137,7 +137,7 @@ Yes. Go to Characters and press **Add character** for each one. Switch between t
 
 ### How do I compare my characters on a phone?
 
-Open Characters and pick the table view. The names stay on the left, and the Jobs, Status and All buttons above the table choose which columns sit beside them. Tap a column title to sort. All holds every column you picked: swipe it sideways or use the arrows. Star a character or move it to a group from the three-dot menu beside its name.
+Open Characters and pick the table view. The names stay on the left, and the Jobs, Status and All buttons above the table pick the columns beside them. Tap a column title to sort. All holds every column you picked: swipe or use the arrows. Star a character or move it to a group from the three-dot menu beside its name.
 
 - Page: `/characters`
 - Login: needed
