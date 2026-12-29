@@ -1198,6 +1198,11 @@ describe('Characters table view', () => {
     await user.keyboard('{Escape}');
 
     await waitFor(() => expect(value).toHaveFocus());
+
+    await user.click(value!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await user.click(value!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('the Columns picker adds and removes columns from the table, and persists the choice device-locally', async () => {
