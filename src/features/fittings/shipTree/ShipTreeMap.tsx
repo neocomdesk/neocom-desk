@@ -14,7 +14,7 @@ import { ClassNode } from './ClassNode';
 import { SHIP_INFO_WINDOW_REM } from './ShipInfoWindow';
 import { HoverCard } from './HoverCard';
 import { FactionGrid } from './FactionGrid';
-import { Legend } from './Legend';
+import { Legend, LegendPopover } from './Legend';
 import { MapLines } from './MapLines';
 import { MapSearch } from './MapSearch';
 import {
@@ -350,19 +350,24 @@ export function ShipTreeMap({
             onFaction={switchFaction}
           />
         )}
-        <div className="pointer-events-none absolute right-3 bottom-3 z-10 flex flex-col items-end gap-2">
-          {phone && (
-            <div className="isis-overlay pointer-events-auto flex gap-1 p-1">
-              {namesButton}
-              {zoomOutButton}
-              {zoomInButton}
-              {fitButton}
-            </div>
-          )}
-          <div className="isis-overlay px-2.5 py-1.5" data-testid="ship-tree-legend">
+        {phone ? (
+          <div className="isis-overlay absolute right-3 bottom-3 z-10 flex gap-1 p-1">
+            <LegendPopover>
+              <IconButton size="md" icon={<Icon.Info />} label={t('ships.tree.legendButton')} />
+            </LegendPopover>
+            {namesButton}
+            {zoomOutButton}
+            {zoomInButton}
+            {fitButton}
+          </div>
+        ) : (
+          <div
+            className="isis-overlay pointer-events-none absolute right-3 bottom-3 z-10 px-2.5 py-1.5"
+            data-testid="ship-tree-legend"
+          >
             <Legend className="max-w-[16rem]" />
           </div>
-        </div>
+        )}
       </div>
       {hover && hover.ship.factionID === factionID && (
         <HoverCard

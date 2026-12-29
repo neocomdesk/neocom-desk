@@ -88,7 +88,7 @@ States (`ShipTreeTab.tsx`): loading spinner `ships.tree.loading`; failed (tree o
 
 View switch (`SegmentedControl`, label "Ship tree view"): Map | Ladder. Default Map on desktop, Ladder on phone (`resolveShipTreeView`, `shipTreeViewPreference.ts`); choice stored per device and never in the URL. On phone, or whenever view is Ladder, `FactionBar` shows under the toolbar; on the desktop Map the faction picker is the in-canvas grid.
 
-On a phone the Map toolbar is one row (view switch, search), the zoom, names and Fit buttons sit bottom-right on the map above the Legend, and the flyable count and zoom percentage are left out.
+On a phone the Map toolbar is one row (view switch, search), the zoom, names and Fit buttons sit bottom-right on the map in one row with a Legend button (a popover), and the flyable count and zoom percentage are left out.
 
 ### Map (`ShipTreeMap.tsx`)
 
@@ -97,7 +97,7 @@ On a phone the Map toolbar is one row (view switch, search), the zoom, names and
 - Camera remembered per faction while moved; others start at 100% or centred on a searched hull (`focusCamera`: zoom max(current, 0.8)).
 - Layout (`src/engine/shipTree/layout.ts`): pure geometry, tiles 96px, gap 3, max 3 tile columns per class, lanes `main | branch | capital | industry | drop` (ISIS shape: main line left to right from a capsule; Navy classes stacked directly above, others stepped right; capitals a second trunk; industry the lower line; ORE Bowhead on a third row).
 - Marks: class icon lit when `classUnlocked`, connector pipes bright when the child class is unlocked; one five-block bar per displayed class skill filled to trained level (`SkillBlocks`, label "{skill} {level} - have {have}"); gold Omega marker on the line into a class needing Omega; pirate classes show two parent-empire emblems that switch faction on click; every hull tile has tone, tech corner, winged mastery badge (empty until Mastery I). Tile aria-label "{name} - {Can fly | N to fly}".
-- Hover = in-game style card (render, name, class, grouped bonuses, hint "Click for fitting, skills and blueprint"); click opens Ship Info. Legend (bottom-right on wide canvas): gold = Mastery V, bright = can fly, dim = can't fly yet, Omega = needs Omega.
+- Hover = in-game style card (render, name, class, grouped bonuses, hint "Click for fitting, skills and blueprint"); click opens Ship Info. Legend (bottom-right on the desktop canvas, behind a button on a phone): gold = Mastery V, bright = can fly, dim = can't fly yet, Omega = needs Omega.
 - `FactionGrid` (desktop, in-canvas top-left, `FactionGrid.tsx`; verified): 5-column icon grid in in-game order (`inGameFactionOrder`, `aria-pressed` on the current one, tooltip "{name} - N of M flyable"), below it the current faction's emblem, name, flyable count and blurb. There are NO edge buttons in the grid. "Switch to {name}" buttons (`ships.tree.switchFaction`) are the pirate-class parent-empire emblems drawn by the map (`ShipTreeMap.tsx`) and the Ladder's pirate section chips (`ShipTreeLadder.tsx:253`).
 - `MapSearch` (`MapSearch.tsx`): searches ALL factions' hulls by substring on hull name (`searchHulls`: ranked by match position, then name; empty/whitespace query returns nothing). `/` focuses it when not typing (`aria-keyshortcuts="/"`), Enter opens the first hit, Escape clears. Picking a hull of another faction switches `?faction=`, focuses the camera on it and opens Ship Info.
 

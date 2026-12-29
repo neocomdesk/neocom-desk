@@ -829,5 +829,10 @@ describe('Ship Tree map on a phone', () => {
     expect(screen.getByRole('button', { name: 'Zoom in' })).toBeInTheDocument();
     expect(map).toHaveClass('min-h-80');
     expect(screen.queryByText(/hulls flyable/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Mastery V')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Legend' }));
+    expect(
+      within(screen.getByRole('dialog', { name: 'Legend' })).getByText('Mastery V')
+    ).toBeVisible();
   });
 });

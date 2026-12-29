@@ -13,8 +13,9 @@ _Recorded 2026-09-27._
   first class past the Corvette and Shuttle, with the specialised classes above
   it, is what a pilot reads first at 100%. Desktop still opens centred, and a remembered position
   still wins.
-- **On a phone the zoom, names and Fit buttons sit on the map**, above the
-  Legend, and the flyable count and zoom percentage are dropped: the faction
+- **On a phone the zoom, names and Fit buttons sit on the map**, in one row with
+  a Legend button that opens the key in a popover (an inline box covered hull
+  tiles), and the flyable count and zoom percentage are dropped: the faction
   bar already carries the count and pinch needs no readout. The toolbar is one
   row (view switch and search) with the faction bar under it, as on the Ladder.
 - **The Ladder view is untouched.** No zoom concept was added to it — it
