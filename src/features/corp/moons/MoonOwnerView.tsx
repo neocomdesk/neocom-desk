@@ -211,6 +211,7 @@ function MinedTable({
           rows={rows}
           rowKey={(r) => r.key}
           defaultSort={{ columnId: 'date', direction: 'desc' }}
+          stackLayout="dense"
           columns={[
             {
               id: 'date',
@@ -243,6 +244,7 @@ function MinedTable({
               header: t('corpTaxBook.moons.ownerView.cols.volume'),
               align: 'right',
               className: 'tabular-nums',
+              stackAffix: { after: t('corpTaxBook.moons.sections.affix.units') },
               render: (r) => isk(r.volume),
               sortValue: (r) => r.volume,
             },

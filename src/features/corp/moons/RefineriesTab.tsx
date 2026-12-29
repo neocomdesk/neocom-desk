@@ -23,6 +23,7 @@ import { tapTargetClassName } from './sectionHelpers';
 import { useBook } from './useBook';
 import { useRefineryList, type RefineryEntry } from './useRefineryList';
 import { TableScroll } from '@/components/ui/TableScroll';
+import { useIsPhone } from '@/lib/useIsPhone';
 
 export function RefineriesTab() {
   const zone = useTimeZone();
@@ -30,6 +31,7 @@ export function RefineriesTab() {
   const { names, corporationId, canEdit, characterId, reload, data } = useBook();
   const navigate = useNavigate();
   const list = useRefineryList();
+  const phone = useIsPhone();
   const nameOf = (r: Pick<RefineryEntry, 'structureId' | 'ownerId'>) =>
     r.ownerId === undefined ? names.refinery(r.structureId) : names.ownerRefinery(r.structureId);
   const namesCorporations = list.active.some((r) => r.ownerId !== undefined);
@@ -43,6 +45,7 @@ export function RefineriesTab() {
       id: 'refinery',
       header: t('corpTaxBook.moons.cols.refinery'),
       primary: true,
+      stickyStart: phone,
       render: (row) => {
         const moon = row.moonId === undefined ? undefined : names.moon(row.moonId);
         const place = splitPlace(nameOf(row), moon);
@@ -111,10 +114,30 @@ export function RefineriesTab() {
     caretColumn<RefineryEntry>(),
   ];
 
+  const phoneColumnGroups = [
+    { id: 'pop', label: t('corpTaxBook.moons.cols.pop'), columnIds: ['pop', 'tax'] },
+    {
+      id: 'extractions',
+      label: t('corpTaxBook.moons.tabs.extractions'),
+      columnIds: ['extractions', 'owner'],
+    },
+    { id: 'all', label: t('common.dataTable.allColumns') },
+  ];
+
   const ownerOf = new Map(list.archived.map((a) => [a.row.structureId, a.ownerId]));
   return (
     <div className="space-y-4">
-      <Panel title={t('corpTaxBook.moons.tabs.refineries')} padded={false}>
+      <Panel
+        title={t('corpTaxBook.moons.tabs.refineries')}
+        meta={
+          phone && list.active.length > 0 ? (
+            <span className="text-xs text-text-dim">
+              {t('corpTaxBook.moons.refineries.summary', { count: list.active.length })}
+            </span>
+          ) : undefined
+        }
+        padded={false}
+      >
         {list.active.length === 0 ? (
           <EmptyState title={t('corpTaxBook.moons.refineries.none')} />
         ) : (
@@ -126,11 +149,8 @@ export function RefineriesTab() {
               rowKey={(row) => String(row.structureId)}
               onRowClick={(row) => navigate(refineryPath(row.structureId))}
               defaultSort={{ columnId: 'refinery', direction: 'asc' }}
-              mobileSort
-              stackColumns={2}
-              stackSummary={t('corpTaxBook.moons.refineries.summary', {
-                count: list.active.length,
-              })}
+              responsive="table"
+              phoneColumnGroups={phoneColumnGroups}
             />
           </TableScroll>
         )}

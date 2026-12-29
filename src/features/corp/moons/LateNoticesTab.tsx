@@ -9,7 +9,7 @@ import { caretColumn } from './caretColumn';
 import { minerPath } from './moonsPaths';
 import { atDate, isk } from './moonsFormat';
 import { LateNoticeRun } from './LateNoticeRun';
-import { useCards } from './sectionHelpers';
+import { useIsPhone } from '@/lib/useIsPhone';
 import { TableScroll } from '@/components/ui/TableScroll';
 
 interface NoticeRow {
@@ -26,7 +26,7 @@ export function LateNoticesTab() {
   const { t } = useTranslation();
   const { view, names } = useBook();
   const navigate = useNavigate();
-  const [tableRef, cards] = useCards();
+  const phone = useIsPhone();
 
   const rows = useMemo(
     () =>
@@ -55,6 +55,7 @@ export function LateNoticesTab() {
       id: 'miner',
       header: t('corpTaxBook.moons.cols.miner'),
       primary: true,
+      stickyStart: phone,
       render: (r) => <span className="font-semibold">{r.name}</span>,
       sortValue: (r) => r.name.toLowerCase(),
       sortFirst: 'asc',
@@ -86,11 +87,10 @@ export function LateNoticesTab() {
       header: t('corpTaxBook.moons.notices.owed'),
       align: 'right',
       className: 'tabular-nums',
-      cardCorner: true,
       render: (r) => (r.owed ? isk(r.owed) : '—'),
       sortValue: (r) => r.owed,
     },
-    ...(cards ? [] : [caretColumn<NoticeRow>()]),
+    caretColumn<NoticeRow>(),
   ];
 
   return (
@@ -103,7 +103,7 @@ export function LateNoticesTab() {
             className="border-t border-line py-8"
           />
         ) : (
-          <TableScroll ref={tableRef} className="@container">
+          <TableScroll>
             <DataTable
               label={t('corpTaxBook.moons.notices.title')}
               columns={columns}
@@ -111,9 +111,7 @@ export function LateNoticesTab() {
               rowKey={(r) => r.minerId}
               onRowClick={(r) => navigate(minerPath(r.minerId))}
               density="compact"
-              stacked={cards}
-              stackColumns={2}
-              mobileSort
+              responsive="table"
             />
           </TableScroll>
         )}

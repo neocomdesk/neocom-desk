@@ -170,6 +170,7 @@ export function ExtractionsPanel({
 }) {
   const zone = useTimeZone();
   const { t } = useTranslation();
+  const phone = useIsPhone();
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
   const shown = pulls.filter((p) => !off.has(p.row.state));
   const toggle = (state: string) =>
@@ -183,6 +184,7 @@ export function ExtractionsPanel({
       id: 'state',
       header: t('corpTaxBook.moons.cols.state'),
       primary: true,
+      stickyStart: phone,
       render: ({ row }) => (
         <span className="block">
           <StateWord state={row.state} />
@@ -243,7 +245,6 @@ export function ExtractionsPanel({
       header: t(kp('ext.tax')),
       align: 'right',
       className: 'tabular-nums',
-      cardCorner: true,
       render: ({ row }) =>
         row.tax ? (
           isk(row.tax)
@@ -261,6 +262,16 @@ export function ExtractionsPanel({
       className: 'w-6 max-sm:hidden',
       render: () => <RowCaret />,
     },
+  ];
+  const phoneColumnGroups = [
+    { id: 'when', label: t('corpTaxBook.moons.cols.when'), columnIds: ['pop', 'fractured'] },
+    {
+      id: 'mined',
+      label: t('corpTaxBook.moons.cols.minedShort'),
+      columnIds: ['mined', 'tax', 'miners'],
+    },
+    { id: 'ore', label: t('corpTaxBook.moons.cols.ore'), columnIds: ['ore'] },
+    { id: 'all', label: t('common.dataTable.allColumns') },
   ];
   return (
     <Panel title={t(kp('ext.title'), { count: pulls.length })} padded={false}>
@@ -296,8 +307,8 @@ export function ExtractionsPanel({
               density="compact"
               onRowClick={({ row }) => onOpen(row.id)}
               defaultSort={{ columnId: 'state', direction: 'desc' }}
-              mobileSort
-              stackColumns={2}
+              responsive="table"
+              phoneColumnGroups={phoneColumnGroups}
             />
           </TableScroll>
         </>

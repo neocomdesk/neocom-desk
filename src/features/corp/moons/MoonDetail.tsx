@@ -11,6 +11,7 @@ import {
   Tooltip,
   type DataTableColumn,
 } from '@/components/ui';
+import { TableScroll } from '@/components/ui/TableScroll';
 import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import { textActionClassName } from '@/components/ui/textActionClassName';
 import {
@@ -113,6 +114,7 @@ export function MoonDetail({ id }: { id: string }) {
     {
       id: 'fractured',
       header: t('corpTaxBook.moons.cols.fractured'),
+      stickyStart: phone,
       render: (r) => (r.fracturedAt ? dateTimeAt(r.fracturedAt, zone) : '—'),
       sortValue: (r) => r.fracturedAt,
       sortFirst: 'desc',
@@ -145,7 +147,6 @@ export function MoonDetail({ id }: { id: string }) {
       header: t('corpTaxBook.moons.cols.taxRecorded'),
       align: 'right',
       className: 'tabular-nums',
-      cardCorner: true,
       render: (r) => isk(r.tax),
       sortValue: (r) => r.tax,
     },
@@ -157,6 +158,15 @@ export function MoonDetail({ id }: { id: string }) {
       render: (r) => r.minerCount,
       sortValue: (r) => r.minerCount,
     },
+  ];
+  const cyclePhoneGroups = [
+    { id: 'state', label: t('corpTaxBook.moons.cols.state'), columnIds: ['state', 'tax'] },
+    {
+      id: 'mined',
+      label: t('corpTaxBook.moons.cols.minedShort'),
+      columnIds: ['est', 'mined', 'miners'],
+    },
+    { id: 'all', label: t('common.dataTable.allColumns') },
   ];
   return (
     <div className="space-y-4">
@@ -302,17 +312,19 @@ export function MoonDetail({ id }: { id: string }) {
         summary={t('corpTaxBook.moons.moon.pastSummary', { count: detail.otherCycles.length })}
       >
         {(shown, table) => (
-          <DataTable
-            {...table}
-            mobileSort
-            label={t('corpTaxBook.moons.moon.past')}
-            columns={[...cycleColumns, ...(table.stacked ? [] : [caretColumn<ExtractionRow>()])]}
-            rows={[...shown]}
-            rowKey={(r) => r.id}
-            onRowClick={(r) => navigate(extractionLink(r.id))}
-            density="compact"
-            stackColumns={2}
-          />
+          <TableScroll>
+            <DataTable
+              {...table}
+              label={t('corpTaxBook.moons.moon.past')}
+              columns={[...cycleColumns, caretColumn<ExtractionRow>()]}
+              rows={[...shown]}
+              rowKey={(r) => r.id}
+              onRowClick={(r) => navigate(extractionLink(r.id))}
+              density="compact"
+              responsive="table"
+              phoneColumnGroups={cyclePhoneGroups}
+            />
+          </TableScroll>
         )}
       </BookSection>
       {linking && <LinkSurveyDialog open onClose={() => setLinking(false)} extractionId={row.id} />}
