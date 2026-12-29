@@ -5,6 +5,7 @@ import {
   focusRingInsetClassName,
   rowInteractiveClassName,
   selectedRowClassName,
+  hitAreaAboveClassName,
 } from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
 import {
@@ -640,6 +641,7 @@ export function FittingStartScreen({
                     <InfoTooltip
                       label={t('fittings.start.activeLagLabel')}
                       content={t('fittings.start.activeLag')}
+                      className={hitAreaAboveClassName}
                     />
                   </div>
                   <ul>{activeShown.map(renderRow)}</ul>

@@ -16,6 +16,7 @@ export function JumpsLink({
   preference,
   label,
   children,
+  className,
 }: {
   systemId: number;
   stationId?: number | null;
@@ -23,13 +24,14 @@ export function JumpsLink({
   fromId?: number | null;
   preference?: RoutePreferenceKind | null;
   children: ReactNode;
+  className?: string;
 }) {
   const { t } = useTranslation();
   return (
     <Tooltip content={t('travel.waypoints.viewRoute')}>
       <Link
         to={routeToHref(systemId, fromId, preference, stationId)}
-        className={entityLinkClassName()}
+        className={entityLinkClassName(className)}
         aria-label={label}
         onClick={stop}
       >

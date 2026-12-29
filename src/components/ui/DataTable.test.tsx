@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
+import { gripHitAreaClassName } from './controlStyles';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
 import { stubViewport } from '@/test/viewport';
 import {
@@ -2158,5 +2159,20 @@ describe('DataTable tappable-row scope for IskAmount', () => {
     fireEvent.click(screen.getByText('Tritanium'));
     tapFigure(rows[0]);
     expect(await screen.findByRole('tooltip')).toHaveTextContent('ISK');
+  });
+});
+
+describe('DataTable header help', () => {
+  it('is 36px tall to a finger', () => {
+    render(
+      <DataTable
+        label="Ledger"
+        columns={[{ id: 'd', header: 'Date', headerTooltip: 'When.', render: () => 'x' }]}
+        rows={[1]}
+        rowKey={(r) => r}
+      />
+    );
+    const help = screen.getByRole('button', { name: 'About Date' });
+    for (const cls of gripHitAreaClassName.split(' ')) expect(help).toHaveClass(cls);
   });
 });
