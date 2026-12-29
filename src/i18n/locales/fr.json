@@ -9377,7 +9377,8 @@
       "actionsHeader": "Actions",
       "columnGroups": "Groupe de colonnes",
       "earlierColumns": "Défiler vers les colonnes précédentes",
-      "moreColumns": "Défiler vers les autres colonnes"
+      "moreColumns": "Défiler vers les autres colonnes",
+      "allColumns": "Toutes"
     },
     "offlineTitle": "Affichage des données en cache",
     "refreshFailedTitle": "Échec de l’actualisation — affichage des données en cache",

@@ -8375,7 +8375,8 @@
       "actionsHeader": "操作",
       "columnGroups": "列グループ",
       "earlierColumns": "前の列へスクロール",
-      "moreColumns": "次の列へスクロール"
+      "moreColumns": "次の列へスクロール",
+      "allColumns": "すべて"
     },
     "offlineTitle": "キャッシュしたデータを表示中",
     "refreshFailedTitle": "更新に失敗しました — キャッシュしたデータを表示中",

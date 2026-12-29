@@ -31,14 +31,6 @@ const STILL_LABELLED: Record<string, number> = {
   'src/features/industry/ActiveJobsPanel.tsx': 1,
   'src/features/industry/ProductionLogPanel.tsx': 1,
   'src/features/industry/mineralSourcing/HubCompare.tsx': 1,
-  'src/features/corp/moons/ExtractionsTab.tsx': 2,
-  'src/features/corp/moons/LateNoticesTab.tsx': 1,
-  'src/features/corp/moons/MoonDetail.tsx': 1,
-  'src/features/corp/moons/MoonOwnerPage.tsx': 2,
-  'src/features/corp/moons/MoonOwnerView.tsx': 1,
-  'src/features/corp/moons/RefineriesTab.tsx': 1,
-  'src/features/corp/moons/SharingTab.tsx': 1,
-  'src/features/corp/moons/refineryPageParts.tsx': 1,
 };
 
 const NOT_SHOWN_AS_LABELLED_ON_A_PHONE: Record<string, number> = {

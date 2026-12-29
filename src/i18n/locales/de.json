@@ -8876,7 +8876,8 @@
       "actionsHeader": "Aktionen",
       "columnGroups": "Spaltengruppe",
       "earlierColumns": "Zu vorherigen Spalten scrollen",
-      "moreColumns": "Zu weiteren Spalten scrollen"
+      "moreColumns": "Zu weiteren Spalten scrollen",
+      "allColumns": "Alle"
     },
     "offlineTitle": "Zwischengespeicherte Daten werden angezeigt",
     "refreshFailedTitle": "Aktualisierung fehlgeschlagen — zwischengespeicherte Daten werden angezeigt",

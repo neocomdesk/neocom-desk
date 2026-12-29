@@ -76,16 +76,24 @@ vi.mock('./useBook', () => ({
 }));
 
 describe('ExtractionsTab on a phone', () => {
-  it('offers the sort control with a count summary and pairs the card facts two per line', () => {
+  it('stays a table with the moon pinned and every column in a group', () => {
     render(
       <MemoryRouter>
         <ExtractionsTab />
       </MemoryRouter>
     );
-    const props = tableProps.calls[0];
-    expect(props.mobileSort).toBe(true);
-    expect(props.stackColumns).toBe(2);
-    expect(props.stackSummary).toBe('5 Extractions');
+    const props = tableProps.calls[0]!;
+    expect(props.responsive).toBe('table');
+    const columns = props.columns as { id: string }[];
+    const grouped = (props.phoneColumnGroups as { columnIds?: string[] }[]).flatMap(
+      (group) => group.columnIds ?? []
+    );
+    expect([...grouped].sort()).toEqual(
+      columns
+        .map((c) => c.id)
+        .filter((id) => id !== 'moon' && id !== 'go')
+        .sort()
+    );
   });
 
   it('lists the states the chips have on, Expired included by default, and counts what each adds', async () => {
@@ -94,11 +102,12 @@ describe('ExtractionsTab on a phone', () => {
         <ExtractionsTab />
       </MemoryRouter>
     );
-    expect(tableProps.calls.at(-1)!.stackSummary).toBe('5 Extractions');
+    const listed = () => (tableProps.calls.at(-1)!.rows as unknown[]).length;
+    expect(listed()).toBe(5);
     const expired = screen.getByRole('button', { name: /Expired/ });
     expect(expired).toHaveTextContent('1');
     await userEvent.click(expired);
-    expect(tableProps.calls.at(-1)!.stackSummary).toBe('4 Extractions');
+    expect(listed()).toBe(4);
   });
 
   it('right-click menu: both items on a surveyed row with tax; no menu otherwise', () => {

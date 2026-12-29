@@ -8375,7 +8375,8 @@
       "actionsHeader": "작업",
       "columnGroups": "열 그룹",
       "earlierColumns": "이전 열로 스크롤",
-      "moreColumns": "다음 열로 스크롤"
+      "moreColumns": "다음 열로 스크롤",
+      "allColumns": "전체"
     },
     "offlineTitle": "캐시된 데이터를 표시 중",
     "refreshFailedTitle": "새로고침 실패 — 캐시된 데이터를 표시 중",

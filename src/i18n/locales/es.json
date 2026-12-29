@@ -9377,7 +9377,8 @@
       "actionsHeader": "Acciones",
       "columnGroups": "Grupo de columnas",
       "earlierColumns": "Desplazar a las columnas anteriores",
-      "moreColumns": "Desplazar a más columnas"
+      "moreColumns": "Desplazar a más columnas",
+      "allColumns": "Todas"
     },
     "offlineTitle": "Mostrando datos en caché",
     "refreshFailedTitle": "Error al actualizar — mostrando datos en caché",

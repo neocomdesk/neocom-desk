@@ -8876,7 +8876,8 @@
       "actionsHeader": "Actions",
       "columnGroups": "Column group",
       "earlierColumns": "Scroll to earlier columns",
-      "moreColumns": "Scroll to more columns"
+      "moreColumns": "Scroll to more columns",
+      "allColumns": "All"
     },
     "offlineTitle": "Showing cached data",
     "refreshFailedTitle": "Refresh failed — showing cached data",
