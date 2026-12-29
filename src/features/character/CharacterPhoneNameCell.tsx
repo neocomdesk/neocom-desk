@@ -36,7 +36,7 @@ export function CharacterPhoneNameCell({
           )}
           {name}
         </span>
-        <NeedsLoginAction characterId={characterId} name={name} />
+        <NeedsLoginAction characterId={characterId} name={name} label="" />
       </span>
       <RowMoreActions className="-mr-2.5 -ml-2" />
     </span>

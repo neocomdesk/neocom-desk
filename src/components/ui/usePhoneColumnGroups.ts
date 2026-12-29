@@ -27,8 +27,10 @@ export function usePhoneColumnGroups<T>(
           ),
         ]
       : columns,
-    options: offered.map((group) => ({ value: group.id, label: group.label })),
-    value: selected?.id ?? '',
-    onChange: setChosen,
+    picker: {
+      options: offered.map((group) => ({ value: group.id, label: group.label })),
+      value: selected?.id ?? '',
+      onChange: setChosen,
+    },
   };
 }

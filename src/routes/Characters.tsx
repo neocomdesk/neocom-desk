@@ -206,6 +206,7 @@ export function Characters() {
   );
   const alertsGrants = useAlertsGrants();
 
+  const isPhone = useIsPhone();
   const {
     search,
     sortKey,
@@ -226,6 +227,7 @@ export function Characters() {
     availableColumnIds,
     activeColumnIds,
   } = useCharactersView({
+    phone: isPhone,
     characters,
     corporationNameById,
     rosterCore,
@@ -306,7 +308,6 @@ export function Characters() {
   const stableRows = useStableItems(tableRows, rowCharacterId);
 
   const now = useTicker(MINUTE_MS);
-  const isPhone = useIsPhone();
   const columnAchievements = visibleColumns.includes('achievement')
     ? achievements
     : NO_ACHIEVEMENTS;
@@ -339,11 +340,7 @@ export function Characters() {
       isPhone,
     ]
   );
-  const columnKey = (
-    isPhone
-      ? ['name', ...activeColumnIds.filter((id) => id !== 'name' && id !== 'starred')]
-      : activeColumnIds
-  ).join();
+  const columnKey = activeColumnIds.join();
   const tableColumns = useMemo(
     () => (columnKey ? columnKey.split(',').map((id) => columnsById[id as CharacterColumnId]) : []),
     [columnKey, columnsById]

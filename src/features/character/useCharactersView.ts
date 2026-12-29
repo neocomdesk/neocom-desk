@@ -138,6 +138,7 @@ interface CharactersViewInput {
   alertCounts: ReadonlyMap<number, number>;
   notTrainingAlertEnabledFor: (characterId: number) => boolean;
   visibleColumns: readonly CharacterColumnId[];
+  phone?: boolean;
   spExtractionEnabled: boolean;
   whereabouts: WhereaboutsLookup;
   netWorthById: ReadonlyMap<number, LatestNetWorth>;
@@ -166,6 +167,7 @@ export function useCharactersView(input: CharactersViewInput) {
     detectedAcceleratorById,
     corpStandingById,
     alertsGrants,
+    phone = false,
   } = input;
   const [filterParams, setFilterParams] = useUrlParams(FILTER_PARAMS);
   const { q: search, sort: sortKey, dir: sortDirection } = filterParams;
@@ -184,12 +186,18 @@ export function useCharactersView(input: CharactersViewInput) {
     [characters]
   );
 
-  const availableColumnIds = availableCharacterColumns(
+  const offeredColumnIds = availableCharacterColumns(
     spExtractionEnabled,
     groups.length > 0,
     isSyncConfigured()
   );
-  const activeColumnIds = availableColumnIds.filter((id) => visibleColumns.includes(id));
+  const availableColumnIds = phone
+    ? offeredColumnIds.filter((id) => id !== 'name' && id !== 'starred')
+    : offeredColumnIds;
+  const pickedColumnIds = availableColumnIds.filter((id) => visibleColumns.includes(id));
+  const activeColumnIds: typeof pickedColumnIds = phone
+    ? ['name', ...pickedColumnIds]
+    : pickedColumnIds;
 
   const tableSort =
     tableSortParam && (activeColumnIds as readonly string[]).includes(tableSortParam.columnId)

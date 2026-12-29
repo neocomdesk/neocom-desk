@@ -1,4 +1,4 @@
-# Scope decisions — A phone never gets a label per cell table
+# Scope decisions — A phone never gets a label per cell
 
 _Recorded 2026-12-29._
 

@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { cx } from '@/lib/cx';
 import { HintText } from '@/components/ui/HintText';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import { GrantMissingLink } from '@/app/GrantMissingLink';
@@ -85,17 +84,6 @@ export interface CharacterRow {
 
 const NOTIFICATION_SETTINGS_PATH = tabPath(SETTINGS_TABS, 'notifications');
 
-function fitPhoneColumns(
-  columns: Record<CharacterColumnId, DataTableColumn<CharacterRow>>
-): Record<CharacterColumnId, DataTableColumn<CharacterRow>> {
-  return Object.fromEntries(
-    Object.entries(columns).map(([id, column]) => [
-      id,
-      column.primary ? column : { ...column, className: cx(column.className, 'whitespace-nowrap') },
-    ])
-  ) as Record<CharacterColumnId, DataTableColumn<CharacterRow>>;
-}
-
 function openJobsColumn(
   id: CharacterColumnId,
   category: JobSlotCategory,
@@ -164,7 +152,7 @@ export function buildColumns(
       {label}
     </GrantMissingLink>
   );
-  const columns: Record<CharacterColumnId, DataTableColumn<CharacterRow>> = {
+  return {
     name: {
       id: 'name',
       header: t('characters.column.name'),
@@ -550,5 +538,4 @@ export function buildColumns(
       ),
     },
   };
-  return phone ? fitPhoneColumns(columns) : columns;
 }

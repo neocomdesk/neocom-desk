@@ -3,16 +3,23 @@ import { useTranslation } from 'react-i18next';
 import { DataTable } from '@/components/ui';
 import type { DataTableColumn, DataTableSort } from '@/components/ui/DataTable';
 import type { useTableExport } from '@/components/ui/useTableExport';
+import type { CharacterColumnId } from '@/features/character/characterColumns';
 import { CharacterRowContextMenu } from '@/features/character/CharacterRowContextMenu';
 import type { CharacterGroup } from '@/features/character/groups';
 import { useIsPhone } from '@/lib/useIsPhone';
 import type { CharacterRow } from '@/features/character/charactersTableColumns';
 
-const JOBS_COLUMNS = ['openJobsManufacturing', 'openJobsScience', 'openJobsReaction', 'pi'];
+const JOBS_COLUMNS: readonly CharacterColumnId[] = [
+  'openJobsManufacturing',
+  'openJobsScience',
+  'openJobsReaction',
+  'pi',
+];
 
-const STATUS_COLUMNS = [
+const STATUS_COLUMNS: readonly CharacterColumnId[] = [
   'training',
   'alerts',
+  'alertsWhenClosed',
   'wallet',
   'netWorth',
   'lastSynced',

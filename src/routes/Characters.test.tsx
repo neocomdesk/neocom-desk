@@ -1171,6 +1171,20 @@ describe('Characters table view', () => {
     await waitFor(() => expect(within(table).getByText('Starred')).toBeInTheDocument());
   });
 
+  it('on a phone, sorts by name even with Name unticked in the column picker', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    useVisibleCharacterColumns.setState({ value: ['training'], hydrated: true });
+    const user = userEvent.setup();
+    renderCharacters();
+    await user.click(await screen.findByRole('button', { name: 'Table' }));
+    const header = () =>
+      within(screen.getByRole('table')).getByRole('columnheader', { name: /name/i });
+
+    await user.click(within(header()).getByRole('button'));
+
+    await waitFor(() => expect(header()).toHaveAttribute('aria-sort', 'ascending'));
+  });
+
   it('on a phone, opens the accelerator editor from the value and returns focus to it', async () => {
     onTestFinished(stubViewport(PHONE_QUERY));
     useVisibleCharacterColumns.setState({ value: ['name', 'accelerator'], hydrated: true });

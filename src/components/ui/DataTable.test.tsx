@@ -2167,6 +2167,26 @@ describe('phone column groups', () => {
     expect(headers()).toEqual(['Item', 'Amount', 'Expired']);
   });
 
+  it('names a sort on a column outside the picked group', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(table());
+    await userEvent.click(screen.getByRole('button', { name: 'Amount' }));
+    await userEvent.click(screen.getByRole('button', { name: 'State' }));
+    expect(screen.getByText('Sort by').parentElement).toHaveTextContent('Amount');
+  });
+
+  it('offers scroll buttons while columns run off-screen and rewinds on a new group', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    const width = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(900);
+    onTestFinished(() => width.mockRestore());
+    render(table());
+    expect(screen.getByRole('button', { name: 'Scroll to more columns' })).toBeEnabled();
+    const scroller = screen.getByRole('table').parentElement!;
+    scroller.scrollLeft = 120;
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(scroller.scrollLeft).toBe(0);
+  });
+
   it('offers no group without a column in it', () => {
     onTestFinished(stubViewport(PHONE_QUERY));
     render(table());

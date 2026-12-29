@@ -10,11 +10,13 @@ export function DataTablePhoneGroups({
   options,
   value,
   onChange,
+  hiddenSort,
   children,
 }: {
   options: readonly { value: string; label: string }[];
   value: string;
   onChange: (value: string) => void;
+  hiddenSort: { header: string; direction: 'asc' | 'desc' } | undefined;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -35,6 +37,17 @@ export function DataTablePhoneGroups({
           />
         ) : (
           <span />
+        )}
+        {hiddenSort && (
+          <span className="ml-auto flex min-w-0 items-center gap-1 text-[0.6875rem] text-text-dim">
+            <span className="sr-only">{t('common.dataTable.sortBy')}</span>
+            <span className="truncate">{hiddenSort.header}</span>
+            {hiddenSort.direction === 'asc' ? (
+              <Icon.Ascending aria-hidden="true" size={Icon.ICON_SIZE.sm} />
+            ) : (
+              <Icon.Descending aria-hidden="true" size={Icon.ICON_SIZE.sm} />
+            )}
+          </span>
         )}
         {(edges.before || edges.after) && (
           <div className="flex gap-1">

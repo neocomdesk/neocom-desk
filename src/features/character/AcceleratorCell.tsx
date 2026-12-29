@@ -58,7 +58,11 @@ export function AcceleratorCell({
       align="start"
       aria-label={editLabel}
       className="w-80 space-y-3 p-3"
-      onInteractOutside={() => {
+      onInteractOutside={(event) => {
+        if (triggerRef.current?.contains(event.target as Node)) {
+          event.preventDefault();
+          return;
+        }
         interactedOutside.current = true;
       }}
       onCloseAutoFocus={
@@ -71,6 +75,7 @@ export function AcceleratorCell({
           : undefined
       }
     >
+      {compact && hint && <p className="text-xs text-text-dim">{hint}</p>}
       <CharacterAcceleratorEditor
         characterId={characterId}
         record={isAcceleratorLive(record, now) ? record : undefined}
@@ -87,7 +92,7 @@ export function AcceleratorCell({
           <EditableValue
             ref={triggerRef}
             label={editLabel}
-            onEdit={() => setOpen(true)}
+            onEdit={() => setOpen((current) => !current)}
             className="-mx-1 -my-2.5"
           >
             {value}

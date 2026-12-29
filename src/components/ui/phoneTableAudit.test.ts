@@ -1,14 +1,5 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-
-function sourceFiles(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) return sourceFiles(path);
-    return /\.tsx$/.test(name) && !/\.(test|stories)\.tsx$/.test(name) ? [path] : [];
-  });
-}
+import { appSourceFiles } from '@/test/sourceRatchet';
 
 function dataTableTags(src: string): string[] {
   return [...src.matchAll(/<DataTable(?=[\s/<>])/g)].map((match) => {
@@ -31,7 +22,7 @@ function dataTableTags(src: string): string[] {
 }
 
 const avoidsLabelledStack = (tag: string) =>
-  /responsive="table"|stackLayout=(?:"dense"|\{[^}]*'dense')/.test(tag);
+  /responsive="table"|stackLayout=(?:"dense"|\{[^}]*\?\s*'dense')/.test(tag);
 
 const STILL_LABELLED: Record<string, number> = {
   'src/features/campaigns/TurnInBreakdown.tsx': 1,
@@ -79,11 +70,11 @@ const NOT_SHOWN_AS_LABELLED_ON_A_PHONE: Record<string, number> = {
 };
 
 const found = Object.fromEntries(
-  sourceFiles('src')
-    .filter((file) => !/^src\/(components\/ui|storybook)\//.test(file))
-    .map((file) => [
-      file,
-      dataTableTags(readFileSync(file, 'utf8')).filter((tag) => !avoidsLabelledStack(tag)).length,
+  appSourceFiles()
+    .filter(({ path }) => path.endsWith('.tsx') && !/^src\/(components\/ui|storybook)\//.test(path))
+    .map(({ path, source }) => [
+      path,
+      dataTableTags(source).filter((tag) => !avoidsLabelledStack(tag)).length,
     ])
     .filter(([, count]) => count !== 0)
 );

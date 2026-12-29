@@ -200,6 +200,7 @@ export function DataTable<T>({
               STICKY_START_CELL,
               narrow ? PHONE_PINNED_EDGE_CLASS : STICKY_START_CAP
             ),
+          narrow && !column.stickyStart && 'whitespace-nowrap',
           column.className
         )
       ),
@@ -541,7 +542,20 @@ export function DataTable<T>({
   return (
     <>
       {sortBar}
-      {narrow ? <DataTablePhoneGroups {...phoneGroups}>{body}</DataTablePhoneGroups> : body}
+      {narrow ? (
+        <DataTablePhoneGroups
+          {...phoneGroups.picker}
+          hiddenSort={
+            sortColumn && sortDirection && !columns.includes(sortColumn)
+              ? { header: sortColumn.header, direction: sortDirection }
+              : undefined
+          }
+        >
+          {body}
+        </DataTablePhoneGroups>
+      ) : (
+        body
+      )}
       {stickyCopy}
     </>
   );
