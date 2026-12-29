@@ -103,6 +103,7 @@ export function ExtractionsTab() {
       header: t('corpTaxBook.moons.cols.moon'),
       primary: true,
       stickyStart: phone,
+      stickyStartOnPanel: true,
       render: (row) => (
         <>
           <span className="flex min-w-0 items-center gap-1.5">

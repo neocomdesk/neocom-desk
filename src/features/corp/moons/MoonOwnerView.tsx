@@ -212,6 +212,7 @@ function MinedTable({
           rowKey={(r) => r.key}
           defaultSort={{ columnId: 'date', direction: 'desc' }}
           stackLayout="dense"
+          mobileSort
           columns={[
             {
               id: 'date',

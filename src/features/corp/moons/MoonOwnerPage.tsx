@@ -425,6 +425,7 @@ export function MoonOwnerPage({
         ) : (
           <DataTable
             label={t(k('payouts.title'))}
+            className="dt-sep-trailing"
             columns={payoutColumns}
             rows={payouts}
             rowKey={(p) => p.id}

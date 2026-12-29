@@ -185,6 +185,7 @@ export function ExtractionsPanel({
       header: t('corpTaxBook.moons.cols.state'),
       primary: true,
       stickyStart: phone,
+      stickyStartOnPanel: true,
       render: ({ row }) => (
         <span className="block">
           <StateWord state={row.state} />

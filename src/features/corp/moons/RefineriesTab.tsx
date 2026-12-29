@@ -46,6 +46,7 @@ export function RefineriesTab() {
       header: t('corpTaxBook.moons.cols.refinery'),
       primary: true,
       stickyStart: phone,
+      stickyStartOnPanel: true,
       render: (row) => {
         const moon = row.moonId === undefined ? undefined : names.moon(row.moonId);
         const place = splitPlace(nameOf(row), moon);

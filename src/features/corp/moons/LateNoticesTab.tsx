@@ -56,6 +56,7 @@ export function LateNoticesTab() {
       header: t('corpTaxBook.moons.cols.miner'),
       primary: true,
       stickyStart: phone,
+      stickyStartOnPanel: true,
       render: (r) => <span className="font-semibold">{r.name}</span>,
       sortValue: (r) => r.name.toLowerCase(),
       sortFirst: 'asc',
@@ -93,6 +94,12 @@ export function LateNoticesTab() {
     caretColumn<NoticeRow>(),
   ];
 
+  const phoneColumnGroups = [
+    { id: 'owed', label: t('corpTaxBook.moons.notices.owed'), columnIds: ['owed', 'last'] },
+    { id: 'notices', label: t('corpTaxBook.moons.notices.sent'), columnIds: ['notices'] },
+    { id: 'all', label: t('common.dataTable.allColumns') },
+  ];
+
   return (
     <div className="space-y-4">
       <LateNoticeRun />
@@ -112,6 +119,7 @@ export function LateNoticesTab() {
               onRowClick={(r) => navigate(minerPath(r.minerId))}
               density="compact"
               responsive="table"
+              phoneColumnGroups={phoneColumnGroups}
             />
           </TableScroll>
         )}

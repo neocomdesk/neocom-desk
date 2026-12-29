@@ -28,7 +28,7 @@ import { ReasonDialog } from './BookDialogs';
 import { FILTER_STATES } from './extractionStates';
 import { FullyMinedPanel } from './FullyMinedPanel';
 import { LinkSurveyDialog } from './LinkSurveyDialog';
-import { dateTimeAt, extractionWindowLabel, isk } from './moonsFormat';
+import { atDate, dateTimeAt, extractionWindowLabel, isk } from './moonsFormat';
 import { extractionPath as extractionLink, minerPath } from './moonsPaths';
 import { caretColumn } from './caretColumn';
 import { Crumb, OreLine, StateWord } from './moonsParts';
@@ -115,7 +115,11 @@ export function MoonDetail({ id }: { id: string }) {
       id: 'fractured',
       header: t('corpTaxBook.moons.cols.fractured'),
       stickyStart: phone,
-      render: (r) => (r.fracturedAt ? dateTimeAt(r.fracturedAt, zone) : '—'),
+      stickyStartOnPanel: true,
+      render: (r) => {
+        if (r.fracturedAt) return dateTimeAt(r.fracturedAt, zone);
+        return phone ? t('corpTaxBook.moons.startedOn', { date: atDate(r.startedAt, zone) }) : '—';
+      },
       sortValue: (r) => r.fracturedAt,
       sortFirst: 'desc',
     },
