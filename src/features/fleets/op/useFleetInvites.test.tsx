@@ -106,11 +106,11 @@ describe('fleet invites', () => {
     within(screen.getByRole('table', { name: 'Sign-ups' }))
       .getAllByText(/^Pilot \d$/)
       .map((cell) => cell.textContent);
-  const inFleet = (characterId: number) => ({
-    ...EMPTY_ATTENDANCE,
-    lastReadAt: Date.now(),
-    pilots: [{ characterId, spans: [{ from: LIVE, to: Date.now(), shipTypeId: 1, systemId: 1 }] }],
-  });
+  const inFleet = (characterId: number) => {
+    const readAt = Date.now();
+    const spans = [{ from: LIVE, to: readAt, shipTypeId: 1, systemId: 1 }];
+    return { ...EMPTY_ATTENDANCE, lastReadAt: readAt, pilots: [{ characterId, spans }] };
+  };
 
   it('puts who to invite first once the op goes live: coming, then maybe, then in fleet', async () => {
     const signUps = [
