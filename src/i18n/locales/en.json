@@ -5785,7 +5785,7 @@
     "unsyncedPendingTip": "Wait for sync to finish to be safe",
     "removeFailed": "Could not remove {{name}}. Nothing was deleted — try again.",
     "cancel": "Cancel",
-    "searchPlaceholder": "Search name or corporation…",
+    "searchPlaceholder": "Name or corporation…",
     "noSearchMatches": "No characters match this search or filter.",
     "filterQueueLabel": "Queue state",
     "filterCorpLabel": "Corporation",

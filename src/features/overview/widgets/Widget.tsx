@@ -431,7 +431,7 @@ function WidgetFrame({
     estimatedBodyHeight(widget, isPhone);
 
   if (!kind) return null;
-  const titleFit = isPhone ? 'line-clamp-2 min-w-0 wrap-anywhere' : 'min-w-0 truncate';
+  const titleFit = isPhone ? 'line-clamp-2 min-w-0 wrap-anywhere' : 'block min-w-0 truncate';
   const keys = widgetKeys(kind, widget.show);
   const title = widget.title ?? t(keys.titleKey);
   const endpoints = endpointsOf(widget.kind, widget);
@@ -608,7 +608,7 @@ function WidgetFrame({
                 </Link>
               </Tooltip>
             ) : (
-              <span className={cx(titleFit, 'text-text', !isPhone && 'block')}>{title}</span>
+              <span className={cx(titleFit, 'text-text')}>{title}</span>
             )}
           </h2>
           {view.headerMark && (state === 'ok' || state === 'empty') && (

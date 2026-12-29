@@ -6022,7 +6022,7 @@
     "unsyncedPendingTip": "Para mayor seguridad, espera a que termine la sincronización",
     "removeFailed": "No se pudo quitar a {{name}}. No se eliminó nada — inténtalo de nuevo.",
     "cancel": "Cancelar",
-    "searchPlaceholder": "Buscar nombre o corporación…",
+    "searchPlaceholder": "Nombre o corporación…",
     "noSearchMatches": "Ningún personaje coincide con esta búsqueda o filtro.",
     "filterQueueLabel": "Estado de la cola",
     "filterCorpLabel": "Corporación",

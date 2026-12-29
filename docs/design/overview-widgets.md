@@ -112,8 +112,9 @@ column and the "Everything else" phone fold are gone.
   scope chip ("All characters"; an icon with a tooltip at S), **⋯ menu**. The
   **title is the link** to the kind's page (entity link, trailing chevron, tooltip
   "Opens the X page"); a kind with no page has a plain title. One compact line
-  (on a phone, where Small widgets sit two across, a long title wraps to a
-  second line instead of clipping; about 32px on desktop, 44px on a phone for the touch target); no separate
+  (about 32px on desktop, 44px on a phone for the touch target); on a phone,
+  where Small widgets sit two across, a long title wraps to at most two lines
+  instead of clipping. No separate
   Open link, and the card itself is not clickable.
 - No Widget header carries glyph view-cyclers; view switching lives in ⋯.
 
