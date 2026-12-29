@@ -10,6 +10,8 @@ import {
   useOneTimeHint,
   useSessionHintShown,
 } from './hintFlags';
+import { stubViewport } from '@/test/viewport';
+import { PHONE_QUERY } from './useIsPhone';
 
 beforeEach(() => {
   useHintCounts.setState({ value: {}, hydrated: true });
@@ -55,6 +57,16 @@ describe('useOneTimeHint', () => {
     act(() => row.result.current[1]());
     expect(row.result.current[0]).toBe(false);
     expect(picker.result.current[0]).toBe(true);
+  });
+
+  it('never shows on a phone, and is not counted as seen', () => {
+    const restore = stubViewport(PHONE_QUERY);
+    const row = renderHook(() => useOneTimeHint('rowHint'));
+    const picker = renderHook(() => useOneTimeHint('columnPickerHint'));
+    expect(row.result.current[0]).toBe(false);
+    expect(picker.result.current[0]).toBe(false);
+    expect(useHintCounts.getState().value).toEqual({});
+    restore();
   });
 
   it('lets an inactive hint block nothing', () => {
