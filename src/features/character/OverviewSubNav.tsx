@@ -6,12 +6,12 @@ import { useSrpNavVisible } from '@/features/corp/srp/useSrpNavVisible';
 import type { AppRoutePath } from '@/app/routeScopes';
 import { cx } from '@/lib/cx';
 import { Tooltip } from '@/components/ui';
+import { TabScrollFrame } from '@/components/ui/TabScrollFrame';
 import {
   tabItemActiveClassName,
   tabItemClassName,
   tabItemIdleClassName,
   tabListClassName,
-  tabScrollerClassName,
 } from '@/components/ui/tabStyles';
 import { revealInScroller } from '@/components/ui/tabScroll';
 
@@ -74,7 +74,7 @@ export function OverviewSubNav({ trailing }: { trailing?: ReactNode }) {
 
   return (
     <div className="flex items-stretch">
-      <div ref={scrollerRef} className={cx(tabScrollerClassName, 'min-w-0 flex-1')}>
+      <TabScrollFrame scrollerRef={scrollerRef} className="min-w-0 flex-1">
         <nav aria-label={t('nav.overview')} className={tabListClassName}>
           <NavLink to="/overview" className={subNavClass}>
             {t('nav.overview')}
@@ -89,7 +89,7 @@ export function OverviewSubNav({ trailing }: { trailing?: ReactNode }) {
             </NavLink>
           )}
         </nav>
-      </div>
+      </TabScrollFrame>
       {trailing && (
         <div className="flex shrink-0 items-center border-b border-line pr-1 pl-2">{trailing}</div>
       )}

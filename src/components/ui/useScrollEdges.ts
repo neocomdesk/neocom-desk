@@ -20,7 +20,8 @@ export function useScrollEdges(
     scroller.addEventListener('scroll', update, { passive: true });
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
     observer?.observe(scroller);
-    if (contentRef?.current) observer?.observe(contentRef.current);
+    const content = contentRef?.current ?? scroller.firstElementChild;
+    if (content) observer?.observe(content);
     return () => {
       scroller.removeEventListener('scroll', update);
       observer?.disconnect();
