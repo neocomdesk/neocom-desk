@@ -1217,6 +1217,25 @@ describe('DataTable opt-in phone features', () => {
       expect(amount).toHaveClass('dt-meta', 'dt-meta-first');
     });
 
+    it('takes a side stackEdge cell off the meta line', () => {
+      onTestFinished(stubViewport(PHONE_QUERY));
+      render(
+        <DataTable
+          columns={[
+            { id: 'item', header: 'Item', render: (row: Row) => row.item },
+            { id: 'remove', header: '', stackEdge: 'side', render: () => 'remove' },
+          ]}
+          rows={rows.slice(0, 1)}
+          rowKey={(row) => row.id}
+          label="Ledger"
+          stackLayout="dense"
+        />
+      );
+      const remove = screen.getByRole('cell', { name: 'remove' });
+      expect(remove).toHaveClass('dt-edge', 'dt-edge-side');
+      expect(remove).not.toHaveClass('dt-meta');
+    });
+
     it('puts a below stackEdge cell on its own line under the meta line', () => {
       renderTable({
         columns: [
@@ -2191,6 +2210,24 @@ describe('phone column groups', () => {
     onTestFinished(stubViewport(PHONE_QUERY));
     render(table());
     expect(screen.queryByRole('button', { name: 'None' })).not.toBeInTheDocument();
+  });
+
+  it('draws no picker bar for a single group that fits', () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(
+      <DataTable
+        columns={groupColumns}
+        rows={rows}
+        rowKey={(row) => row.id}
+        label="Ledger"
+        responsive="table"
+        phoneColumnGroups={[{ id: 'all', label: 'All' }]}
+      />
+    );
+    expect(screen.queryByRole('button', { name: 'All' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Scroll to more columns' })
+    ).not.toBeInTheDocument();
   });
 
   it('shows every column and no group picker off the phone', () => {

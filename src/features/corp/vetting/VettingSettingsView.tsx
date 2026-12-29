@@ -187,6 +187,7 @@ export function VettingSettingsView({
       header: '',
       align: 'right',
       className: 'whitespace-nowrap',
+      stackEdge: 'side',
       render: (row) => (
         <Button
           ref={control(`watch:${row.id}`)}
@@ -576,6 +577,7 @@ export function VettingSettingsView({
               columns={columns}
               rows={settings.watchlist}
               rowKey={(row) => row.id}
+              stackLayout="dense"
             />
           )}
           <form

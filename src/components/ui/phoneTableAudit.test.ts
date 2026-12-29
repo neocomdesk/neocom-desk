@@ -24,15 +24,7 @@ function dataTableTags(src: string): string[] {
 const avoidsLabelledStack = (tag: string) =>
   /responsive="table"|stackLayout=(?:"dense"|\{[^}]*\?\s*'dense')/.test(tag);
 
-const STILL_LABELLED: Record<string, number> = {
-  'src/features/corp/srp/DoctrineFitsPanel.tsx': 1,
-  'src/features/corp/vetting/VettingInvitesDialog.tsx': 1,
-  'src/features/corp/vetting/VettingReport.tsx': 1,
-  'src/features/corp/vetting/VettingSettingsView.tsx': 1,
-  'src/features/fleets/CommunityFleetOpsTab.tsx': 1,
-  'src/features/fleets/readiness/ShoppingListDialog.tsx': 1,
-  'src/features/travel/report/AllShips.tsx': 1,
-};
+const STILL_LABELLED: Record<string, number> = {};
 
 const NOT_SHOWN_AS_LABELLED_ON_A_PHONE: Record<string, number> = {
   'src/features/character/IskFlowChartBars.tsx': 1,

@@ -28,7 +28,7 @@ export interface DataTableColumn<T> {
   cardCorner?: boolean | 'start';
   cardActions?: boolean;
   stackAffix?: { before?: string; after?: string };
-  stackEdge?: 'start' | 'end' | 'below';
+  stackEdge?: 'start' | 'end' | 'below' | 'side';
 }
 
 export interface DataTableExpandableRow<T> {
