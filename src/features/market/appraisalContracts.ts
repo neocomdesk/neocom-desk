@@ -16,14 +16,10 @@ export interface ContractOnlyLine {
 
 export interface AppraisalContracts {
   contractOnly: ContractOnlyLine[];
+  unpriced: AppraisalUnmatched[];
   unmatched: AppraisalUnmatched[];
   asks: ReadonlyMap<number, BuyNowAsk>;
 }
-
-const NONE: Omit<AppraisalContracts, 'unmatched'> = {
-  contractOnly: [],
-  asks: new Map(),
-};
 
 const typesByLowerName = memoizeAsync(async () => {
   const types = await loadTypes();
@@ -45,21 +41,30 @@ export async function loadAppraisalContracts(
     const key = name.trim().toLowerCase();
     quantities.set(key, (quantities.get(key) ?? 0) + quantity);
   }
+  const byName = unmatched.length === 0 ? null : await typesByLowerName().catch(() => null);
+  const typeOf = (line: AppraisalUnmatched) => byName?.get(line.name.trim().toLowerCase());
+  const real = unmatched.filter((line) => typeOf(line));
+  const unknown = unmatched.filter((line) => !typeOf(line));
+  const withoutContracts: AppraisalContracts = {
+    contractOnly: [],
+    unpriced: real,
+    unmatched: unknown,
+    asks: new Map(),
+  };
   try {
     const index = await loadOfferIndex();
-    if (!index) return { ...NONE, unmatched: [...unmatched] };
-    const byName = unmatched.length === 0 ? new Map() : await typesByLowerName();
+    if (!index) return withoutContracts;
     const contractOnly: ContractOnlyLine[] = [];
-    const stillUnmatched: AppraisalUnmatched[] = [];
-    for (const line of unmatched) {
-      const type = byName.get(line.name.trim().toLowerCase());
+    const unpriced: AppraisalUnmatched[] = [];
+    for (const line of real) {
+      const type = typeOf(line);
       if (type && index.types.has(type.typeId)) {
         contractOnly.push({
           ...type,
           quantity: quantities.get(line.name.trim().toLowerCase()) ?? 1,
         });
       } else {
-        stillUnmatched.push(line);
+        unpriced.push(line);
       }
     }
     const wanted = new Set(
@@ -68,12 +73,8 @@ export async function loadAppraisalContracts(
       )
     );
     const rows = wanted.size === 0 ? [] : ((await loadOffersForTypes(index, wanted)) ?? []);
-    return {
-      contractOnly,
-      unmatched: stillUnmatched,
-      asks: lowestBuyNowAsks(rows),
-    };
+    return { contractOnly, unpriced, unmatched: unknown, asks: lowestBuyNowAsks(rows) };
   } catch {
-    return { ...NONE, unmatched: [...unmatched] };
+    return withoutContracts;
   }
 }

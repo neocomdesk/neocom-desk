@@ -313,6 +313,7 @@ export function AppraisalPanel({
   const totals = result?.appraisal.totals;
   const unmatched = entriesInDraft(text, result?.pasteText, result?.unmatched ?? []);
   const abyssalLines = result?.abyssal ?? [];
+  const unpriced = entriesInDraft(text, result?.pasteText, result?.unpriced ?? []);
   const accountingLevel = result?.accountingLevel ?? null;
   const brokerRelationsLevel = result?.brokerRelationsLevel ?? null;
   const net = useMemo(() => {
@@ -368,6 +369,17 @@ export function AppraisalPanel({
       </p>
     </PastedLinesNote>
   );
+  const unpricedNote = unpriced.length > 0 && (
+    <PastedLinesNote
+      heading={t('market.appraisal.noPrice', {
+        count: unpriced.flatMap((entry) => entry.lines).length,
+      })}
+      entries={unpriced}
+    >
+      <p className="pt-1 text-[0.6875rem] text-text-dim">{t('market.appraisal.noPriceHint')}</p>
+    </PastedLinesNote>
+  );
+  const onlyUnpriced = unpriced.length > 0 && unmatched.length === 0;
   const textLines =
     result?.pasteText === controller.submitted ? (result.textQuantityLines ?? []) : [];
   const quantityChoices = quantityColumnChoices(textLines);
@@ -412,9 +424,10 @@ export function AppraisalPanel({
       )}
     </PastedLinesNote>
   );
-  const unmatchedNote = (unmatchedLinesNote || abyssalNote) && (
+  const unmatchedNote = (unmatchedLinesNote || unpricedNote || abyssalNote) && (
     <div className="flex flex-col gap-2">
       {unmatchedLinesNote}
+      {unpricedNote}
       {abyssalNote}
     </div>
   );
@@ -504,7 +517,7 @@ export function AppraisalPanel({
           <AppraisalBuyNotice
             state={buyState}
             estimate={estimate}
-            unresolved={unmatched.length + abyssalLines.length}
+            unresolved={unmatched.length + unpriced.length + abyssalLines.length}
             unavailable={minusOwned ? ownedUnavailable : []}
             onRetry={retryOwned}
             onFullList={() => void setOwnedPref({ ...ownedPref, enabled: false })}
@@ -645,8 +658,14 @@ export function AppraisalPanel({
               />
             ) : rows.length === 0 ? (
               <EmptyState
-                title={t('market.appraisal.noMatchesTitle')}
-                hint={t('market.appraisal.noMatchesHint')}
+                title={t(
+                  onlyUnpriced
+                    ? 'market.appraisal.noPricesTitle'
+                    : 'market.appraisal.noMatchesTitle'
+                )}
+                hint={t(
+                  onlyUnpriced ? 'market.appraisal.noPriceHint' : 'market.appraisal.noMatchesHint'
+                )}
                 className="py-8"
               />
             ) : (

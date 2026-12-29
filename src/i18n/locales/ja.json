@@ -15023,6 +15023,9 @@
       "noMatchesTitle": "認識されたアイテムはありません",
       "noMatchesHint": "これらの行には、マーケットで取引されるアイテム名がありません。ゲーム内のアイテム名と綴りを照らして確認してください。",
       "unmatched_other": "{{count}}行が一致しませんでした",
+      "noPrice_other": "価格のない行: {{count}}",
+      "noPriceHint": "マーケットでは取引されておらず、公開コントラクトの価格も見つかりませんでした。",
+      "noPricesTitle": "価格を付けられるものがありません",
       "unmatchedLine": "{{lines}}行目 · {{name}}",
       "quantityTextHint": "タブ区切りの行に数量が見つかりません。数量は2列目にする必要があります。インベントリの詳細表示で名前の隣にドラッグして戻し、もう一度コピーしてください。",
       "quantityColumn": {

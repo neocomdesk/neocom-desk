@@ -948,6 +948,19 @@ describe('AppraisalPanel', () => {
     expect(screen.getByText('line 3, 7 · Nanite Repair Past')).toBeInTheDocument();
   });
 
+  it('says a real item with no price is unpriced, not unmatched', () => {
+    renderPanel({
+      controller: controller({
+        result: outcome({
+          unpriced: [{ name: 'Cryonic Target Painter Blueprint', lines: [28, 29] }],
+        }),
+      }),
+    });
+    expect(screen.getByText('2 lines have no price')).toBeInTheDocument();
+    expect(screen.getByText('line 28, 29 · Cryonic Target Painter Blueprint')).toBeInTheDocument();
+    expect(screen.queryByText(/not matched/)).not.toBeInTheDocument();
+  });
+
   describe('text in the quantity column (#6281)', () => {
     const PASTE = 'Tritanium\tMineral\t10000\nPyerite\tMineral\t500';
     const textLines = [

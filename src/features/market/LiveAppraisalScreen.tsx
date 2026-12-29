@@ -159,6 +159,8 @@ function Notices({ outcome }: { outcome: AppraisalOutcome }) {
   if (outcome.unmatched.length > 0) {
     lines.push(t('publicAppraisal.unmatched', { count: outcome.unmatched.length }));
   }
+  const unpriced = outcome.unpriced?.length ?? 0;
+  if (unpriced > 0) lines.push(t('market.appraisal.noPrice', { count: unpriced }));
   if (lines.length === 0) return null;
   return (
     <ul className="space-y-1 px-1 py-2 text-xs text-text-dim">

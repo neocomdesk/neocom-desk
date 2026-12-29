@@ -48,7 +48,11 @@ export function useLootPricing(lootText: string) {
       : outcome.appraisal.rows.filter(
           (row) => (basis === 'buy' ? row.buyTotal : row.sellTotal) === null
         );
-  const unpriced = [...(outcome?.unmatched ?? []), ...unpricedRows].map((line) => line.name);
+  const unpriced = [
+    ...(outcome?.unmatched ?? []),
+    ...(outcome?.unpriced ?? []),
+    ...unpricedRows,
+  ].map((line) => line.name);
 
   return {
     hub,
