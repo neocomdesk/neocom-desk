@@ -208,7 +208,6 @@ function ShipTree({ source }: { source: ShipTreeSource }) {
           </Button>
         </p>
       )}
-      {view === 'map' && isPhone && factionBar}
       {view === 'map' ? (
         <ShipTreeMap
           source={source}
@@ -218,7 +217,8 @@ function ShipTree({ source }: { source: ShipTreeSource }) {
           onFaction={onFaction}
           onOpenShip={openShip}
           viewSwitch={viewSwitch}
-          showFactionGrid={!isPhone}
+          factionBar={factionBar}
+          phone={isPhone}
         />
       ) : (
         <ShipTreeLadder

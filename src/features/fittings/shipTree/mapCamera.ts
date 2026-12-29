@@ -1,4 +1,5 @@
 import type { Camera, Size, ZoomBounds } from '@/engine/mapCamera';
+import { CORVETTE_CLASS_ID, SHUTTLE_CLASS_ID } from '@/engine/shipTree/templates';
 import type { ShipTreeNode } from '@/engine/shipTree/types';
 
 export const MIN_ZOOM = 0.2;
@@ -6,6 +7,8 @@ export const MAX_ZOOM = 2.5;
 export const FIT_FLOOR = 0.25;
 const FOCUS_ZOOM = 0.8;
 const FIT_PADDING = 40;
+const OPENING_HEIGHT_FACTOR = 1.1;
+const STARTER_CLASS_IDS: ReadonlySet<number> = new Set([CORVETTE_CLASS_ID, SHUTTLE_CLASS_ID]);
 
 export function shipTreeZoomBounds(scale = 1): ZoomBounds {
   return { min: MIN_ZOOM * scale, max: MAX_ZOOM * scale };
@@ -35,6 +38,13 @@ export function fitCamera(world: Size, viewport: Size, leftInset = 0, scale = 1)
 
 export function initialCamera(world: Size, viewport: Size, leftInset = 0, scale = 1): Camera {
   return centreAt(world, viewport, scale, leftInset);
+}
+
+export function openingCamera(nodes: readonly ShipTreeNode[], viewport: Size, scale = 1): Camera {
+  const first =
+    nodes.find((n) => n.def.lane === 'main' && !STARTER_CLASS_IDS.has(n.def.id)) ?? nodes[0]!;
+  const lowered = { width: viewport.width, height: viewport.height * OPENING_HEIGHT_FACTOR };
+  return focusCamera(first, lowered, scale, scale);
 }
 
 export function focusCamera(

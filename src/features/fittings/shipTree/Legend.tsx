@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
 import { cx } from '@/lib/cx';
 
 export function Legend({ className }: { className?: string }) {
@@ -22,5 +24,17 @@ export function Legend({ className }: { className?: string }) {
         <span className="font-serif font-bold text-omega">Ω</span> {t('ships.tree.legend.omega')}
       </span>
     </span>
+  );
+}
+
+export function LegendPopover({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <Popover>
+      <PopoverTrigger asChild>{children}</PopoverTrigger>
+      <PopoverContent align="end" aria-label={t('ships.tree.legendButton')} className="p-3">
+        <Legend className="flex-col items-start" />
+      </PopoverContent>
+    </Popover>
   );
 }

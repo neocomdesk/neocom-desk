@@ -6,10 +6,12 @@ import {
   fitCamera,
   focusCamera,
   initialCamera,
+  openingCamera,
   shipTreeZoomBounds,
   cameraToPlace,
   placeToCamera,
 } from './mapCamera';
+import { CORVETTE_CLASS_ID, SHUTTLE_CLASS_ID } from '@/engine/shipTree/templates';
 import { zoomAround } from '@/engine/mapCamera';
 
 describe('shipTreeZoomBounds', () => {
@@ -51,6 +53,35 @@ describe('initialCamera', () => {
     const plain = initialCamera({ width: 400, height: 200 }, { width: 1000, height: 800 });
     const cam = initialCamera({ width: 400, height: 200 }, { width: 1256, height: 800 }, 256);
     expect(cam).toEqual({ ...plain, x: plain.x + 256 });
+  });
+});
+
+describe('openingCamera', () => {
+  const node = (id: number, lane: 'main' | 'industry', x: number) => ({
+    def: { id, parent: null, lane },
+    x,
+    y: 500,
+    cols: 1,
+    w: 100,
+    h: 100,
+  });
+  const viewport = { width: 360, height: 600 };
+
+  it('opens at 100% on the first class past the Corvette and Shuttle, a little below the middle', () => {
+    const nodes = [
+      node(CORVETTE_CLASS_ID, 'main', 100),
+      node(SHUTTLE_CLASS_ID, 'main', 300),
+      node(25, 'main', 500),
+    ];
+    expect(openingCamera(nodes, viewport)).toEqual({ z: 1, x: -370, y: -220 });
+  });
+
+  it('takes the first class of a tree with no main lane, at the text scale', () => {
+    expect(openingCamera([node(28, 'industry', 500)], viewport, 2)).toEqual({
+      z: 2,
+      x: -920,
+      y: -770,
+    });
   });
 });
 

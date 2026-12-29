@@ -17,6 +17,7 @@ export const PIRATE_FACTION_IDS: ReadonlySet<number> = new Set([
 ]);
 
 export const CORVETTE_CLASS_ID = 4;
+export const SHUTTLE_CLASS_ID = 35;
 export const DREADNOUGHT_CLASS_ID = 32;
 
 export const STACKED_CLASSES: ReadonlySet<number> = new Set([
