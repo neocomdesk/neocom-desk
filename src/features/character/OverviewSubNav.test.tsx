@@ -64,6 +64,14 @@ describe('OverviewSubNav', () => {
     expect(linkEl.querySelector('.bg-warning')).toBeNull();
   });
 
+  it('cues tabs past the edge with a chevron when the strip overflows', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(500);
+    renderSubNav();
+
+    expect(document.querySelectorAll('button[aria-hidden]')).toHaveLength(1);
+  });
+
   it('marks the current view as the active tab', () => {
     renderSubNav('/clones');
 
