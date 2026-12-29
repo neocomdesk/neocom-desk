@@ -43,6 +43,7 @@ import { BrowseRowView } from '@/features/assets/AssetBrowseRows';
 import { officeStock } from '@/engine/pi/customsOfficeStock';
 import { LinkCustomsOfficeDialog } from '@/features/assets/LinkCustomsOfficeDialog';
 import { StationHeading } from '@/features/assets/StationHeading';
+import { nameWrapClassName } from '@/features/assets/PlaceName';
 import {
   AssetItemActionsContext,
   assetHref,
@@ -238,8 +239,10 @@ export function AssetsList({
     : nothingOwned
       ? { title: t('assets.emptyRootTitle'), hint: t('assets.emptyRootHint') }
       : { title: t('assets.emptyLocation') };
-  const headingClassName =
-    'min-w-0 truncate text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  const headingClassName = cx(
+    nameWrapClassName,
+    'min-w-0 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+  );
   const parentHref =
     crumbs.length > 1 ? crumbs[crumbs.length - 2].href : assetHref(null, [], query);
   const currentTotals =

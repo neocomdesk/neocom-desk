@@ -4,7 +4,7 @@ import { type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { RENAME_PLACE_STATE } from './renamePlaceState';
-import { NicknamedName } from '@/features/assets/PlaceName';
+import { NicknamedName, nameWrapClassName } from '@/features/assets/PlaceName';
 import {
   InfoTooltip,
   IskAmount,
@@ -379,21 +379,23 @@ export function ContainerRow({
         ) : (
           <TypeIcon typeId={typeId} size={32} className="h-6 w-6 shrink-0" />
         )}
-        <span className="flex min-w-0 flex-1 items-center">
-          {gameName !== undefined ? (
-            <span className="flex min-w-0 flex-col">
-              <h3 className="truncate text-sm font-medium">{gameName}</h3>
-              <span className="truncate text-xs text-text-dim">{label}</span>
-            </span>
-          ) : named ? (
-            <h3 className="truncate text-sm font-medium">{label}</h3>
-          ) : (
-            <span className="truncate text-sm text-text-dim">{label}</span>
-          )}
-          {characterBadge && <CharacterBadge characterName={characterBadge} />}
-        </span>
-        <span className="shrink-0 text-[0.6875rem] text-text-dim tabular-nums">
-          {formatBadge({ itemCount, estimatedValue }, t)}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:flex-row md:items-center md:gap-2.5">
+          <span className="flex min-w-0 flex-1 items-center">
+            {gameName !== undefined ? (
+              <span className="flex min-w-0 flex-col">
+                <h3 className={cx(nameWrapClassName, 'text-sm font-medium')}>{gameName}</h3>
+                <span className={cx(nameWrapClassName, 'text-xs text-text-dim')}>{label}</span>
+              </span>
+            ) : named ? (
+              <h3 className={cx(nameWrapClassName, 'text-sm font-medium')}>{label}</h3>
+            ) : (
+              <span className={cx(nameWrapClassName, 'text-sm text-text-dim')}>{label}</span>
+            )}
+            {characterBadge && <CharacterBadge characterName={characterBadge} />}
+          </span>
+          <span className="shrink-0 text-[0.6875rem] text-text-dim tabular-nums">
+            {formatBadge({ itemCount, estimatedValue }, t)}
+          </span>
         </span>
         {!hasMenu && <Icon.Descend size={Icon.ICON_SIZE.sm} className={rowCaretClassName} />}
       </Link>
@@ -622,11 +624,11 @@ export function ItemRow({
               {typeId === undefined ? (
                 <Tooltip content={name}>
                   {gameName === undefined ? (
-                    <span className="truncate text-sm">{name}</span>
+                    <span className={cx(nameWrapClassName, 'text-sm')}>{name}</span>
                   ) : (
                     <span className="flex min-w-0 flex-col text-sm">
-                      <span className="truncate">{gameName}</span>
-                      <span className="truncate text-xs text-text-dim">{name}</span>
+                      <span className={nameWrapClassName}>{gameName}</span>
+                      <span className={cx(nameWrapClassName, 'text-xs text-text-dim')}>{name}</span>
                     </span>
                   )}
                 </Tooltip>
@@ -642,11 +644,13 @@ export function ItemRow({
                 >
                   <Tooltip content={name}>
                     {gameName === undefined ? (
-                      <span className="truncate">{name}</span>
+                      <span className={nameWrapClassName}>{name}</span>
                     ) : (
                       <span className="flex min-w-0 flex-col">
-                        <span className="truncate">{gameName}</span>
-                        <span className="truncate text-xs text-text-dim">{name}</span>
+                        <span className={nameWrapClassName}>{gameName}</span>
+                        <span className={cx(nameWrapClassName, 'text-xs text-text-dim')}>
+                          {name}
+                        </span>
                       </span>
                     )}
                   </Tooltip>
@@ -744,11 +748,15 @@ export function SearchResultRow({
               <span className="flex min-w-0 items-baseline gap-2">
                 <span className="flex min-w-0 flex-1 items-center">
                   {gameName === undefined ? (
-                    <span className="truncate text-sm font-medium">{name}</span>
+                    <span className={cx(nameWrapClassName, 'text-sm font-medium')}>{name}</span>
                   ) : (
                     <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-medium">{gameName}</span>
-                      <span className="truncate text-xs font-normal text-text-dim">{name}</span>
+                      <span className={cx(nameWrapClassName, 'text-sm font-medium')}>
+                        {gameName}
+                      </span>
+                      <span className={cx(nameWrapClassName, 'text-xs font-normal text-text-dim')}>
+                        {name}
+                      </span>
                     </span>
                   )}
                   {blueprintKind && <BlueprintBadge kind={blueprintKind} t={t} />}
@@ -759,7 +767,7 @@ export function SearchResultRow({
               <span className="flex min-w-0 items-baseline gap-2">
                 <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
                   <SecurityValue security={security} />
-                  <span className="truncate text-[0.6875rem] text-text-dim">
+                  <span className={cx(nameWrapClassName, 'text-[0.6875rem] text-text-dim')}>
                     {trail.join(' › ')}
                   </span>
                 </span>

@@ -2,6 +2,8 @@ import { Tooltip } from '@/components/ui/Tooltip';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { usePlaceNicknames } from './placeNicknames';
 
+export const nameWrapClassName = '[overflow-wrap:anywhere] md:truncate';
+
 export function NicknamedName({
   name,
   nickname,
@@ -14,8 +16,8 @@ export function NicknamedName({
   truncate?: boolean;
 }) {
   if (nickname === undefined)
-    return <span className={`${truncate ? 'truncate' : ''} ${className}`}>{name}</span>;
-  const wrap = truncate ? 'truncate' : '[overflow-wrap:anywhere]';
+    return <span className={`${truncate ? nameWrapClassName : ''} ${className}`}>{name}</span>;
+  const wrap = truncate ? nameWrapClassName : '[overflow-wrap:anywhere]';
   return (
     <Tooltip content={name}>
       <span className={`flex min-w-0 flex-col ${className}`}>
