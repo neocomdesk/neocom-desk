@@ -111,12 +111,16 @@ test('RSVP buttons meet the 36px touch floor at 390px (#2107)', async ({ page })
 test('a Station Manager sees a moon chunk on the phone rail, without overflow', async ({
   page,
 }) => {
+  const longCorporation = 'Halcyon Forge Industries and Extraction Holdings';
   const now = Date.now();
   await page.route('https://esi.evetech.net/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
     const json = (body: unknown) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     if (path === `/characters/${CHARACTER_ID}/roles`) return json({ roles: ['Station_Manager'] });
+    if (path === `/corporations/${CORPORATION_ID}`) {
+      return json({ name: longCorporation, ticker: 'LONG', member_count: 10 });
+    }
     if (path === `/corporations/${CORPORATION_ID}/structures`) return json([]);
     if (path === `/corporations/${CORPORATION_ID}/structures/skyhooks`) {
       return json({ skyhooks: [] });
@@ -139,6 +143,9 @@ test('a Station Manager sees a moon chunk on the phone rail, without overflow', 
   await signInAndGoto(page, './calendar', [...SCOPES, ...scopesForGroup('corp')]);
 
   await expect(page.getByText('Moon 40000001')).toBeVisible();
+  const detail = page.getByText(longCorporation).first();
+  await expect(detail).toBeVisible();
+  expect(await detail.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth
   );
