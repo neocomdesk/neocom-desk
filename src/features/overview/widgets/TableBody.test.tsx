@@ -114,7 +114,7 @@ describe('TableBody grow column', () => {
   it('wraps the grow column to two lines instead of letting it overflow the card', () => {
     renderTable(mail);
     expect(screen.getByRole('cell', { name: /very long subject/ })).toHaveClass('max-w-0');
-    expect(screen.getByText(/very long subject/)).toHaveClass('@md:line-clamp-2');
+    expect(screen.getByText(/very long subject/)).toHaveClass('line-clamp-2');
     expect(screen.getByRole('cell', { name: 'Bob' })).not.toHaveClass('w-full');
   });
 

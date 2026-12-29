@@ -122,9 +122,10 @@ const HIDE_NARROW = 'hidden @md:table-cell';
 const NARROW_LAST = 'pr-3 @md:pr-0';
 
 const NAME_CLASS = 'line-clamp-3 break-words @md:line-clamp-2';
+const GROW_CLASS = 'line-clamp-2 break-words';
 
 const FIRST_BESIDE_GROW = 'min-w-28 max-w-40 @sm:min-w-40';
-const FIRST_BESIDE_GROW_ICON = 'min-w-28 max-w-40 @min-[21rem]:min-w-40';
+const FIRST_BESIDE_GROW_ICON = 'min-w-28 max-w-40 @min-[21rem]:min-w-36';
 const FIRST_BESIDE_CAPPED = 'max-w-[60cqw]';
 const FIRST_BESIDE_NARROW_CAPPED = 'w-full max-w-0 @md:w-auto @md:max-w-[60cqw]';
 
@@ -240,7 +241,11 @@ function Row({
                 )}
               </span>
             ) : (
-              <span className={column.key === growKey ? nameClass : undefined}>
+              <span
+                className={
+                  column.key !== growKey ? undefined : column.capped ? nameClass : GROW_CLASS
+                }
+              >
                 <CellValue cell={cell} compact={compact} />
                 {tone !== undefined && !SIGNS.some((sign) => text.startsWith(sign)) && (
                   <>

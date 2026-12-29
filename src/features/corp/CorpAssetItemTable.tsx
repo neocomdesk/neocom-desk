@@ -110,7 +110,7 @@ export function CorpAssetItemTable({
       primary: true,
       stickyStart: true,
       stickyStartOnPanel: true,
-      width: '30ch',
+      width: '36ch',
       sortValue: (r) => r.name.toLowerCase(),
       render: (r) => {
         const kind = assetBlueprintKind(
