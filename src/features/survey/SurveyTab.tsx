@@ -5,7 +5,6 @@ import { db } from '@/db';
 import { useCharacters } from '@/features/character/useCharacters';
 import {
   Button,
-  EmptyState,
   LoadFailedState,
   PageHeader,
   TabPanel,
@@ -203,6 +202,8 @@ export function SurveyTab({ tabBar, tabsId }: SurveyTabProps) {
     });
   }, [hydrated, routed, navigate, location.pathname, location.search]);
 
+  const gone = state.status === 'gone';
+  const startingFresh = currentId === null || gone;
   const ready = currentId !== null && state.status === 'ready' ? { ...state, id: currentId } : null;
   const characterNames = useCharacters().map((c) => c.name);
   const scans = useMemo(() => (state.status === 'ready' ? state.scans : []), [state]);
@@ -255,9 +256,6 @@ export function SurveyTab({ tabBar, tabsId }: SurveyTabProps) {
                 className="py-6"
               />
             )}
-            {state.status === 'gone' && (
-              <EmptyState title={t('survey.gone')} hint={t('survey.goneHint')} className="py-6" />
-            )}
             {asking !== null && asking.forId === currentId && (
               <div
                 role="group"
@@ -289,6 +287,7 @@ export function SurveyTab({ tabBar, tabsId }: SurveyTabProps) {
             )}
             <SurveyBoard
               key={currentId ?? 'none'}
+              emptyTitle={gone ? t('survey.gone') : undefined}
               scans={scans}
               ignored={state.status === 'ready' ? state.ignored : undefined}
               onSetIgnored={
@@ -332,7 +331,7 @@ export function SurveyTab({ tabBar, tabsId }: SurveyTabProps) {
               url={currentId !== null && state.status === 'ready' ? shareUrl(currentId) : null}
               expiresAt={expiresAt}
               emptyPaste={
-                currentId === null ? (
+                startingFresh ? (
                   <TextArea
                     rows={3}
                     aria-label={t('survey.start.pasteTitle')}
@@ -347,7 +346,7 @@ export function SurveyTab({ tabBar, tabsId }: SurveyTabProps) {
                 ) : undefined
               }
               emptyExtra={
-                currentId === null && characterId !== null ? (
+                startingFresh && characterId !== null ? (
                   <>
                     <SurveyStartTemplates
                       templates={templates}
@@ -368,7 +367,7 @@ export function SurveyTab({ tabBar, tabsId }: SurveyTabProps) {
                 ) : undefined
               }
               footerActions={
-                currentId === null
+                startingFresh
                   ? undefined
                   : [
                       ...(owned && characterId !== null

@@ -60,6 +60,7 @@ interface SurveyBoardProps {
   owned?: boolean;
   footerActions?: ReactNode;
   afterPanel?: (summary: SurveySummary) => ReactNode;
+  emptyTitle?: string;
   emptyPaste?: ReactNode;
   emptyExtra?: ReactNode;
   panelTitle?: ReactNode;
@@ -90,6 +91,7 @@ export function SurveyBoard({
   expiresAt,
   footerActions,
   afterPanel,
+  emptyTitle,
   emptyPaste,
   emptyExtra,
   panelTitle,
@@ -169,7 +171,11 @@ export function SurveyBoard({
   if (summary === null) {
     return (
       <div className="space-y-4">
-        <EmptyState title={t('survey.emptyTitle')} hint={t('survey.emptyHint')} className="py-10" />
+        <EmptyState
+          title={emptyTitle ?? t('survey.emptyTitle')}
+          hint={t('survey.emptyHint')}
+          className="py-10"
+        />
         {emptyPaste}
         <CollapsiblePanel
           title={t('survey.start.howToCopy')}

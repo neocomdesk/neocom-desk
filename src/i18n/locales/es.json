@@ -10132,7 +10132,6 @@
     "valueHigh": "más caro",
     "legendRate": "Ritmo de minería",
     "gone": "Esta prospección ha caducado",
-    "goneHint": "El enlace de una prospección funciona durante 7 días.",
     "message": {
       "heading": "Neocom Desk Report",
       "done": "ETA: {time} EVE (~{left})",

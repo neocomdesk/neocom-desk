@@ -9092,7 +9092,6 @@
     "valueHigh": "비쌈",
     "legendRate": "채굴 속도",
     "gone": "이 조사는 만료됐어요",
-    "goneHint": "조사 링크는 7일 동안 유효해요.",
     "message": {
       "heading": "Neocom Desk Report",
       "done": "예상 완료: {time} EVE (약 {left})",

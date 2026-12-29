@@ -9612,7 +9612,6 @@
     "valueHigh": "pricier",
     "legendRate": "Mining rate",
     "gone": "This survey has expired",
-    "goneHint": "A survey link works for 7 days.",
     "message": {
       "heading": "Neocom Desk Report",
       "done": "ETA: {time} EVE (~{left})",

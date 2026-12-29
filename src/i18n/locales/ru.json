@@ -10652,7 +10652,6 @@
     "valueHigh": "дороже",
     "legendRate": "Скорость добычи",
     "gone": "Срок действия этой разведки истёк",
-    "goneHint": "Ссылка на разведку работает 7 дней.",
     "message": {
       "heading": "Neocom Desk Report",
       "done": "ETA: {time} EVE (~{left})",
