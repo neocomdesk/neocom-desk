@@ -107,7 +107,11 @@ export function AllShips({
             cardCorner: true,
             render: (row) =>
               formatDistanceRange(row.minKm, row.maxKm) ??
-              (row.where === 'unread' ? '?' : <span className="max-sm:hidden">—</span>),
+              (row.where === 'unread' ? (
+                '?'
+              ) : (
+                <span className="max-sm:font-normal max-sm:text-text-faint">—</span>
+              )),
           },
         ]}
       />

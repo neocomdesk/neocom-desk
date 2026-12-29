@@ -101,6 +101,7 @@ export function CommunityFleetOpsTab({
           defaultSort={{ columnId: 'start', direction: 'desc' }}
           stackLayout="dense"
           mobileSort
+          className="dt-sep-trailing"
         />
       )}
     </Panel>

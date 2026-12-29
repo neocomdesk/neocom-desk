@@ -120,21 +120,31 @@ export function ShoppingListDialog({
         </span>
       ),
     },
-    ...(['required', 'available', 'missing'] as const).map((key) => ({
-      id: key,
-      header: t(`fleets.readiness.${key}`),
-      align: 'right' as const,
-      ...(key === 'missing'
-        ? { cardCorner: true as const }
-        : { stackAffix: { before: `${t(`fleets.readiness.${key}`)} ` } }),
-      sortValue: (r: ShoppingRow) => r[key],
-      render: (r: ShoppingRow) =>
-        key === 'missing' && r.missing > 0 ? (
-          <span className="font-semibold text-warning">{formatCount(r.missing)}</span>
-        ) : (
-          formatCount(r[key])
-        ),
-    })),
+    ...(['required', 'available', 'missing'] as const).map((key) => {
+      const header = t(`fleets.readiness.${key}`);
+      return {
+        id: key,
+        header,
+        align: 'right' as const,
+        ...(key === 'missing'
+          ? { cardCorner: true as const }
+          : { stackAffix: { before: `${header} ` } }),
+        sortValue: (r: ShoppingRow) => r[key],
+        render: (r: ShoppingRow) =>
+          key !== 'missing' ? (
+            formatCount(r[key])
+          ) : (
+            <>
+              <span className="text-xs font-normal text-text-dim sm:hidden">{header} </span>
+              {r.missing > 0 ? (
+                <span className="font-semibold text-warning">{formatCount(r.missing)}</span>
+              ) : (
+                formatCount(r.missing)
+              )}
+            </>
+          ),
+      };
+    }),
   ];
 
   return (

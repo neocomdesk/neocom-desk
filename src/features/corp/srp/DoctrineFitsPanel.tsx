@@ -61,7 +61,6 @@ export function DoctrineFitsPanel({
     {
       id: 'name',
       header: t('srp.settings.doctrines.name'),
-      primary: true,
       render: (f) => <span className="font-semibold">{f.name}</span>,
     },
     {
@@ -83,7 +82,9 @@ export function DoctrineFitsPanel({
       id: 'coverage',
       header: t('srp.settings.doctrines.coverage', { hub: coverage.hub.systemName }),
       className: 'text-text-dim',
-      stackAffix: { before: `${coverage.hub.systemName}: ` },
+      stackAffix: {
+        before: `${t('srp.settings.doctrines.coverage', { hub: coverage.hub.systemName })} `,
+      },
       render: (f) => {
         const c = coverages.get(f.id);
         if (!c) return coverage.loading ? t('common.loading') : <span data-dense-omit />;
