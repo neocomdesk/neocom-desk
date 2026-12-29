@@ -1121,18 +1121,24 @@ describe('Characters table view', () => {
     expect(screen.queryByText('overview page')).not.toBeInTheDocument();
   });
 
-  it('on a phone, names the group on the grid card and moves a Character from its row menu', async () => {
+  it('on a phone, keeps a pinned-name table and moves a Character to a group from its row menu', async () => {
     onTestFinished(stubViewport(PHONE_QUERY));
     await db.settings.put({
       key: OVERVIEW_GROUPS_SETTING_KEY,
       value: { groups: [{ id: 'g1', name: 'Miners', characterIds: [] }], updatedAt: 1 },
+    });
+    useVisibleCharacterColumns.setState({
+      value: ['name', 'group', 'openJobsManufacturing', 'training'],
+      hydrated: true,
     });
     const user = userEvent.setup();
     renderCharacters();
     await user.click(await screen.findByRole('button', { name: 'Table' }));
 
     const table = await screen.findByRole('table');
-    expect(table).toHaveClass('dt-stacked', 'dt-stack-grid');
+    expect(table).not.toHaveClass('dt-stacked');
+    expect(screen.getByRole('button', { name: 'Jobs' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: 'All' }));
     expect(screen.queryByRole('combobox', { name: 'Group for Pilot One' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'More actions for Pilot One' }));
@@ -1149,6 +1155,20 @@ describe('Characters table view', () => {
         within(screen.getByRole('table', { hidden: true })).getByText('Miners')
       ).toBeInTheDocument()
     );
+  });
+
+  it('on a phone, pins a Character from its row menu and marks it beside the name', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    const user = userEvent.setup();
+    renderCharacters();
+    await user.click(await screen.findByRole('button', { name: 'Table' }));
+    const table = await screen.findByRole('table');
+    expect(within(table).queryByRole('columnheader', { name: /starred/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'More actions for Pilot One' }));
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Starred' }));
+
+    await waitFor(() => expect(within(table).getByText('Starred')).toBeInTheDocument());
   });
 
   it('on a phone, opens the accelerator editor from the value and returns focus to it', async () => {

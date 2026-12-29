@@ -122,29 +122,6 @@ export const PhoneDenseCards: Story = {
   ...phone,
 };
 
-const gridColumns = [
-  { id: 'name', header: 'Item', render: (r: Row) => r.name, primary: true },
-  { id: 'quantity', header: 'Quantity', render: (r: Row) => r.quantity.toLocaleString('en') },
-  {
-    id: 'halved',
-    header: 'Half',
-    render: (r: Row) => Math.round(r.quantity / 2).toLocaleString('en'),
-  },
-  { id: 'doubled', header: 'Double', render: (r: Row) => (r.quantity * 2).toLocaleString('en') },
-  {
-    id: 'station',
-    header: 'Station',
-    stackSpan: 'full',
-    render: () => 'Jita IV - Moon 4 - Caldari Navy Assembly Plant',
-  },
-] as DataTableColumn<Row>[] as unknown as DataTableColumn<unknown>[];
-
-/** @summary Phone comparison grid: every column in the same place on every card. */
-export const PhoneGridCards: Story = {
-  args: { stacked: true, stackLayout: 'grid', mobileSort: true, columns: gridColumns },
-  ...phone,
-};
-
 /** @summary Phone cards that open in place: a trailing chevron says so and turns when open. */
 export const PhoneCardsExpandable: Story = {
   args: {
@@ -246,4 +223,23 @@ export const HideEmptyColumns: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Columns' }));
   },
+};
+
+const pinnedColumns: DataTableColumn<Row>[] = [
+  { ...columns[0], stickyStart: true, primary: true },
+  columns[1],
+  { id: 'volume', header: 'Volume', align: 'right', render: (r) => `${r.quantity / 100} m3` },
+];
+
+/** @summary `phoneColumnGroups` on a phone: the pinned column plus one picked group of columns, with arrows when a group runs off-screen. */
+export const PhoneColumnGroups: Story = {
+  args: {
+    columns: pinnedColumns as unknown as DataTableColumn<unknown>[],
+    responsive: 'table',
+    phoneColumnGroups: [
+      { id: 'stock', label: 'Stock', columnIds: ['quantity'] },
+      { id: 'all', label: 'All' },
+    ],
+  },
+  ...phone,
 };

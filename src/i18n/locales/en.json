@@ -5673,6 +5673,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "Jobs",
+      "status": "Status",
+      "all": "All"
+    },
     "finishSetup": {
       "title": "Finish setting up {{name}}",
       "signedIn": "EVE still has you logged in as {{name}}, so each step is one Authorize click on EVE's page.",
@@ -8868,7 +8873,10 @@
       "sortLabel": "Sort: {{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "Sort",
-      "actionsHeader": "Actions"
+      "actionsHeader": "Actions",
+      "columnGroups": "Column group",
+      "earlierColumns": "Scroll to earlier columns",
+      "moreColumns": "Scroll to more columns"
     },
     "offlineTitle": "Showing cached data",
     "refreshFailedTitle": "Refresh failed — showing cached data",

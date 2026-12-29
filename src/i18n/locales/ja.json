@@ -5436,6 +5436,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "ジョブ",
+      "status": "状況",
+      "all": "すべて"
+    },
     "finishSetup": {
       "title": "{{name}}のセットアップを完了",
       "signedIn": "EVEではまだ{{name}}としてログインしているため、各ステップはEVEのページで「承認」を1回クリックするだけです。",
@@ -8367,7 +8372,10 @@
       "sortLabel": "並べ替え: {{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "並べ替え",
-      "actionsHeader": "操作"
+      "actionsHeader": "操作",
+      "columnGroups": "列グループ",
+      "earlierColumns": "前の列へスクロール",
+      "moreColumns": "次の列へスクロール"
     },
     "offlineTitle": "キャッシュしたデータを表示中",
     "refreshFailedTitle": "更新に失敗しました — キャッシュしたデータを表示中",

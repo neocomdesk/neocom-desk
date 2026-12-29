@@ -21,7 +21,7 @@ export interface DataTableColumn<T> {
   headerTooltip?: string;
   headerContent?: ReactNode;
   phoneHidden?: boolean;
-  render: (row: T, gridCard?: boolean) => ReactNode;
+  render: (row: T) => ReactNode;
   sortValue?: (row: T) => string | number | undefined;
   sortFirst?: 'asc' | 'desc';
   primary?: boolean;
@@ -29,8 +29,6 @@ export interface DataTableColumn<T> {
   cardActions?: boolean;
   stackAffix?: { before?: string; after?: string };
   stackEdge?: 'start' | 'end' | 'below';
-  stackSlot?: 'title';
-  stackSpan?: 2 | 'full';
 }
 
 export interface DataTableExpandableRow<T> {
@@ -50,6 +48,12 @@ export interface DataTableGroupBy<T> {
   allWidths?: boolean;
   minSize?: number;
   groupCompare?: (a: readonly T[], b: readonly T[]) => number;
+}
+
+export interface DataTablePhoneColumnGroup {
+  id: string;
+  label: string;
+  columnIds?: readonly string[];
 }
 
 export interface DataTableProps<T> {
@@ -77,7 +81,9 @@ export interface DataTableProps<T> {
   expandableRow?: DataTableExpandableRow<T>;
   responsive?: 'stack' | 'table';
   stackColumns?: 1 | 2;
-  stackLayout?: 'labelled' | 'dense' | 'grid';
+  stackLayout?: 'labelled' | 'dense';
+  /** @summary On a phone with `responsive="table"`: a picker showing the pinned columns plus one group. A group without `columnIds` shows every column. */
+  phoneColumnGroups?: readonly DataTablePhoneColumnGroup[];
   stacked?: boolean;
   mobileSort?: boolean;
   stackSummary?: ReactNode;

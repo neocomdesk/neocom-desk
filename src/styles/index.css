@@ -591,7 +591,7 @@
 
   /* The title clears a start-pinned corner the same way it clears the
      actions button below — first line reads to its right, not under it. */
-  .dt-stacked:not(.dt-stack-dense, .dt-stack-grid) tr:has(> td.dt-corner-start) td.dt-primary {
+  .dt-stacked:not(.dt-stack-dense) tr:has(> td.dt-corner-start) td.dt-primary {
     padding-left: 1.75rem;
   }
 
@@ -619,13 +619,13 @@
      its own (desktop-oriented) size prop, and centred on the title line
      (card padding + half a title line, minus half the button) so the first
      row reads as one row rather than a title beside a 36px block. */
-  .dt-stacked:not(.dt-stack-dense, .dt-stack-grid) td.dt-actions {
+  .dt-stacked:not(.dt-stack-dense) td.dt-actions {
     position: absolute;
     top: 0;
     right: 0.75rem;
   }
 
-  .dt-stacked:not(.dt-stack-dense, .dt-stack-grid) td.dt-actions button {
+  .dt-stacked:not(.dt-stack-dense) td.dt-actions button {
     width: 2.25rem;
     height: 2.25rem;
   }
@@ -633,7 +633,7 @@
   /* The expand/collapse disclosure chevron (`expandableRow`): pinned beside
      the actions button rather than flowing as its own unlabelled line at
      the card's bottom, where it used to sit. */
-  .dt-stacked:not(.dt-stack-dense, .dt-stack-grid) td.dt-disclosure {
+  .dt-stacked:not(.dt-stack-dense) td.dt-disclosure {
     position: absolute;
     top: 0.5rem;
     right: 0.75rem;
@@ -645,7 +645,7 @@
     width: auto;
   }
 
-  .dt-stacked:not(.dt-stack-dense, .dt-stack-grid) td.dt-disclosure::before {
+  .dt-stacked:not(.dt-stack-dense) td.dt-disclosure::before {
     content: none;
   }
 
@@ -654,15 +654,13 @@
      card's actual top-right corner; the value shifts left to clear it.
      Excludes `dt-corner-start`, which already sits in the opposite
      corner and needs no shift. */
-  .dt-stacked:not(.dt-stack-dense, .dt-stack-grid)
-    tr:has(> td.dt-actions)
-    td.dt-corner:not(.dt-corner-start) {
+  .dt-stacked:not(.dt-stack-dense) tr:has(> td.dt-actions) td.dt-corner:not(.dt-corner-start) {
     right: 3.75rem;
   }
 
   /* A row with both a disclosure chevron and the actions button: the
      chevron sits immediately left of the button rather than under it. */
-  .dt-stacked:not(.dt-stack-dense, .dt-stack-grid) tr:has(> td.dt-actions) td.dt-disclosure {
+  .dt-stacked:not(.dt-stack-dense) tr:has(> td.dt-actions) td.dt-disclosure {
     right: 3.75rem;
   }
 
@@ -674,7 +672,7 @@
      needs no shift — `right` and `left` set together on the same
      absolutely-positioned, `width: auto` element would fight each other
      for the box's width instead of just moving it. */
-  .dt-stacked:not(.dt-stack-dense, .dt-stack-grid)
+  .dt-stacked:not(.dt-stack-dense)
     tr:has(> td.dt-actions):has(> td.dt-disclosure)
     td.dt-corner:not(.dt-corner-start) {
     right: 5.25rem;
@@ -682,7 +680,7 @@
 
   /* The card title truncates before the pinned button rather than
      running under it. Only when the row actually has one. */
-  .dt-stacked:not(.dt-stack-dense, .dt-stack-grid) tr:has(> td.dt-actions) td.dt-primary {
+  .dt-stacked:not(.dt-stack-dense) tr:has(> td.dt-actions) td.dt-primary {
     padding-right: 3rem;
     overflow: hidden;
     white-space: nowrap;
@@ -691,9 +689,7 @@
 
   /* Both a disclosure chevron and the actions button pinned in the corner
      need more clearance than the button alone. */
-  .dt-stacked:not(.dt-stack-dense, .dt-stack-grid)
-    tr:has(> td.dt-actions):has(> td.dt-disclosure)
-    td.dt-primary {
+  .dt-stacked:not(.dt-stack-dense) tr:has(> td.dt-actions):has(> td.dt-disclosure) td.dt-primary {
     padding-right: 5rem;
   }
 
@@ -1123,119 +1119,6 @@
   .dt-stacked.dt-stack-dense td.dt-meta.dt-sorted {
     color: var(--color-text);
     font-weight: 700;
-  }
-
-  .dt-stacked.dt-stack-grid tr:not(.dt-full-row, .dt-group-header, .dt-row-detail, .dt-spacer) {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    column-gap: 0.5rem;
-    row-gap: 0.125rem;
-    padding: 0.25rem 0.75rem 0.375rem;
-  }
-
-  .dt-stacked.dt-stack-grid
-    tr:not(.dt-full-row, .dt-group-header, .dt-row-detail, .dt-spacer)::before {
-    content: '';
-    order: 0;
-    flex-basis: 100%;
-    height: 0;
-    margin-bottom: -0.25rem;
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-primary {
-    order: -3;
-    flex: 1 1 0;
-    min-width: 0;
-    align-self: center;
-    padding: 0;
-  }
-
-  .dt-stacked.dt-stack-grid tr.dt-group-member {
-    padding-left: 2rem;
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-disclosure {
-    order: -1;
-    flex: none;
-    align-self: center;
-    width: auto;
-    min-height: 0;
-    padding: 0;
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-disclosure::before {
-    content: none;
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-title-slot {
-    position: static;
-    order: -2;
-    flex: 0 1 auto;
-    max-width: 35%;
-    align-self: center;
-    min-height: 0;
-    padding: 0;
-    color: var(--color-text-dim);
-    font-size: 0.6875rem;
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-title-slot::before {
-    content: none;
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-actions {
-    order: -1;
-    flex: none;
-    align-self: center;
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-actions button {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-grid-cell {
-    order: 1;
-    flex: 0 0 calc(25% - 0.375rem);
-    min-width: 0;
-    min-height: 0;
-    padding: 0.125rem 0;
-    line-height: 1rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-grid-cell.dt-grid-span-2 {
-    order: 2;
-    flex-basis: calc(50% - 0.25rem);
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-grid-cell.dt-grid-span-full {
-    order: 3;
-    flex-basis: 100%;
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-grid-cell::before {
-    position: static;
-    display: block;
-    width: auto;
-    line-height: 0.875rem;
-    letter-spacing: normal;
-    text-transform: none;
-    white-space: normal;
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-grid-cell.dt-sorted {
-    font-weight: 700;
-    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-    box-shadow:
-      -0.25rem 0 0 color-mix(in srgb, var(--color-accent) 12%, transparent),
-      0.25rem 0 0 color-mix(in srgb, var(--color-accent) 12%, transparent);
-  }
-
-  .dt-stacked.dt-stack-grid td.dt-grid-cell.dt-sorted::before {
-    color: var(--color-accent);
-    font-weight: 600;
   }
 
   /*

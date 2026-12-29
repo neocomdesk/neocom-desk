@@ -5910,6 +5910,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "Tâches",
+      "status": "État",
+      "all": "Toutes"
+    },
     "finishSetup": {
       "title": "Terminer la configuration de {{name}}",
       "signedIn": "EVE vous garde connecté en tant que {{name}}, chaque étape se résume donc à un clic sur Autoriser sur la page d'EVE.",
@@ -9369,7 +9374,10 @@
       "sortLabel": "Tri : {{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "Trier",
-      "actionsHeader": "Actions"
+      "actionsHeader": "Actions",
+      "columnGroups": "Groupe de colonnes",
+      "earlierColumns": "Défiler vers les colonnes précédentes",
+      "moreColumns": "Défiler vers les autres colonnes"
     },
     "offlineTitle": "Affichage des données en cache",
     "refreshFailedTitle": "Échec de l’actualisation — affichage des données en cache",

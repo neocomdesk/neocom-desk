@@ -80,6 +80,7 @@ import { useCharacterGroupActions } from '@/features/character/useCharacterGroup
 import { useCharactersHousekeeping } from '@/features/character/useCharactersHousekeeping';
 import { characterLastSynced } from '@/features/character/rosterQueueChip';
 import { useCharactersView, activeRosterFilters } from '@/features/character/useCharactersView';
+import { useIsPhone } from '@/lib/useIsPhone';
 import { buildColumns, type CharacterRow } from '@/features/character/charactersTableColumns';
 import { useCharacterWhereabouts } from '@/features/character/useCharacterWhereabouts';
 import {
@@ -305,6 +306,7 @@ export function Characters() {
   const stableRows = useStableItems(tableRows, rowCharacterId);
 
   const now = useTicker(MINUTE_MS);
+  const isPhone = useIsPhone();
   const columnAchievements = visibleColumns.includes('achievement')
     ? achievements
     : NO_ACHIEVEMENTS;
@@ -320,7 +322,8 @@ export function Characters() {
         shownGroups,
         onMoveToGroup,
         columnAchievements,
-        now
+        now,
+        isPhone
       ),
     [
       t,
@@ -333,9 +336,14 @@ export function Characters() {
       onMoveToGroup,
       columnAchievements,
       now,
+      isPhone,
     ]
   );
-  const columnKey = activeColumnIds.join();
+  const columnKey = (
+    isPhone
+      ? ['name', ...activeColumnIds.filter((id) => id !== 'name' && id !== 'starred')]
+      : activeColumnIds
+  ).join();
   const tableColumns = useMemo(
     () => (columnKey ? columnKey.split(',').map((id) => columnsById[id as CharacterColumnId]) : []),
     [columnKey, columnsById]
@@ -572,6 +580,7 @@ export function Characters() {
               extractionSummary={extractionSummary}
               spExtractionEnabled={spExtractionEnabled}
               onToggleSpFarm={onToggleSpFarm}
+              onToggleStarred={onToggleStar}
               groups={shownGroups}
               onMoveToGroup={onMoveToGroup}
               tableProps={charactersExport.tableProps}

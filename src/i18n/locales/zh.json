@@ -5436,6 +5436,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "作业",
+      "status": "状态",
+      "all": "全部"
+    },
     "finishSetup": {
       "title": "完成{{name}}的设置",
       "signedIn": "EVE 仍然以{{name}}的身份保持登录，因此每一步只需在 EVE 页面上点击一次“授权”。",
@@ -8367,7 +8372,10 @@
       "sortLabel": "排序：{{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "排序",
-      "actionsHeader": "操作"
+      "actionsHeader": "操作",
+      "columnGroups": "列分组",
+      "earlierColumns": "滚动到前面的列",
+      "moreColumns": "滚动到更多列"
     },
     "offlineTitle": "显示的是缓存数据",
     "refreshFailedTitle": "刷新失败 — 显示的是缓存数据",

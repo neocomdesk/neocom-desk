@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
+  MenuCheckboxItem,
   MenuItem,
   MenuRadioGroup,
   MenuRadioItem,
@@ -20,6 +21,7 @@ export interface CharacterRowContextMenuProps {
   name: string;
   spFarm?: boolean;
   onToggleSpFarm?: () => void;
+  starChoice?: { starred: boolean; onToggle: () => void };
   groupChoice?: {
     groups: readonly CharacterGroup[];
     groupId: string | null;
@@ -42,6 +44,7 @@ export function CharacterRowContextMenu({
   name,
   spFarm,
   onToggleSpFarm,
+  starChoice,
   groupChoice,
   onRemove,
   children,
@@ -69,6 +72,11 @@ export function CharacterRowContextMenu({
             <MenuItem onSelect={onToggleSpFarm}>
               {t(spFarm ? 'characters.unmarkSpFarmMenuLabel' : 'characters.markSpFarmMenuLabel')}
             </MenuItem>
+          )}
+          {starChoice && (
+            <MenuCheckboxItem checked={starChoice.starred} onCheckedChange={starChoice.onToggle}>
+              {t('characters.column.starred')}
+            </MenuCheckboxItem>
           )}
           {groupChoice && (
             <MenuSub>

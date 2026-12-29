@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { cx } from '@/lib/cx';
 import { HintText } from '@/components/ui/HintText';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import { GrantMissingLink } from '@/app/GrantMissingLink';
@@ -47,6 +48,7 @@ import {
 import { type CharacterGroup, type CharacterSortStats } from '@/features/character/groups';
 import { formatCompactNumber } from '@/lib/compactNumber';
 import { AffiliationName } from '@/features/character/CharacterCard';
+import { CharacterPhoneNameCell } from '@/features/character/CharacterPhoneNameCell';
 import { NeedsLoginAction } from '@/features/character/NeedsLoginAction';
 import { achievementColumn } from '@/features/character/achievementColumn';
 import { AchievementLine } from '@/features/character/AchievementLine';
@@ -82,6 +84,17 @@ export interface CharacterRow {
 }
 
 const NOTIFICATION_SETTINGS_PATH = tabPath(SETTINGS_TABS, 'notifications');
+
+function fitPhoneColumns(
+  columns: Record<CharacterColumnId, DataTableColumn<CharacterRow>>
+): Record<CharacterColumnId, DataTableColumn<CharacterRow>> {
+  return Object.fromEntries(
+    Object.entries(columns).map(([id, column]) => [
+      id,
+      column.primary ? column : { ...column, className: cx(column.className, 'whitespace-nowrap') },
+    ])
+  ) as Record<CharacterColumnId, DataTableColumn<CharacterRow>>;
+}
 
 function openJobsColumn(
   id: CharacterColumnId,
@@ -143,64 +156,65 @@ export function buildColumns(
   groups: readonly CharacterGroup[],
   onMoveToGroup: (characterId: number, groupId: string | null) => void,
   achievements: AchievementLookup,
-  now: number
+  now: number,
+  phone = false
 ): Record<CharacterColumnId, DataTableColumn<CharacterRow>> {
   const corpPermissionsLink = (row: CharacterRow, label: string) => (
     <GrantMissingLink groups={['corp']} asCharacter={row.character.characterId}>
       {label}
     </GrantMissingLink>
   );
-  const achievement = achievementColumn<CharacterRow>(
-    t,
-    (row) => row.character.characterId,
-    achievements,
-    false
-  );
-  return {
+  const columns: Record<CharacterColumnId, DataTableColumn<CharacterRow>> = {
     name: {
       id: 'name',
       header: t('characters.column.name'),
       primary: true,
       stickyStart: true,
       sortValue: (row) => row.character.name,
-      render: (row) => (
-        <span className="flex min-w-0 items-center gap-2">
-          <CharacterAvatar
-            characterId={row.character.characterId}
-            size="sm"
-            loading="lazy"
-            alt={t('characters.portraitAlt', { name: row.character.name })}
-          />
-          <span className="flex min-w-0 flex-wrap items-center gap-x-2">
-            <span className="min-w-0 font-medium whitespace-normal wrap-break-word">
-              {row.character.name}
+      render: (row) =>
+        phone ? (
+          <CharacterPhoneNameCell character={row.character} starred={row.starred} />
+        ) : (
+          <span className="flex min-w-0 items-center gap-2">
+            <CharacterAvatar
+              characterId={row.character.characterId}
+              size="sm"
+              loading="lazy"
+              alt={t('characters.portraitAlt', { name: row.character.name })}
+            />
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+              <span className="min-w-0 font-medium whitespace-normal wrap-break-word">
+                {row.character.name}
+              </span>
+              <NeedsLoginAction characterId={row.character.characterId} name={row.character.name} />
             </span>
-            <NeedsLoginAction characterId={row.character.characterId} name={row.character.name} />
           </span>
-        </span>
-      ),
+        ),
     },
     achievement: {
-      ...achievement,
-      stackSpan: 2,
-      render: (row, gridCard) => {
-        if (!gridCard) return achievement.render(row);
-        const parts = achievements.partsOf(row.character.characterId);
-        return parts ? <AchievementLine parts={parts} /> : '—';
-      },
+      ...achievementColumn<CharacterRow>(
+        t,
+        (row) => row.character.characterId,
+        achievements,
+        false
+      ),
+      ...(phone && {
+        render: (row: CharacterRow) => {
+          const parts = achievements.partsOf(row.character.characterId);
+          return parts ? <AchievementLine parts={parts} /> : '—';
+        },
+      }),
     },
     corp: {
       id: 'corp',
       header: t('characters.column.corp'),
       className: 'text-text-dim',
       sortValue: (row) => row.corporationName ?? '',
-      stackSpan: 2,
       render: (row) => <AffiliationName name={row.corporationName} />,
     },
     dockedAt: {
       id: 'dockedAt',
       header: t('characters.column.dockedAt'),
-      stackSpan: 'full',
       sortValue: (row) => placeSortText(row.whereabouts?.place ?? null),
       render: (row) => {
         if (!row.locationGranted)
@@ -223,7 +237,6 @@ export function buildColumns(
     ship: {
       id: 'ship',
       header: t('characters.column.ship'),
-      stackSpan: 2,
       sortValue: (row) => row.whereabouts?.shipName ?? undefined,
       render: (row) =>
         !row.shipGranted
@@ -235,12 +248,9 @@ export function buildColumns(
       header: t('characters.column.group'),
       sortValue: (row) =>
         row.groupId ? (groups.find((group) => group.id === row.groupId)?.name ?? '') : undefined,
-      stackSlot: 'title',
-      render: (row, gridCard) =>
-        gridCard ? (
-          <span className="block truncate">
-            {groups.find((group) => group.id === row.groupId)?.name}
-          </span>
+      render: (row) =>
+        phone ? (
+          (groups.find((group) => group.id === row.groupId)?.name ?? '—')
         ) : (
           <Select
             value={row.groupId ?? UNGROUPED_VALUE}
@@ -294,10 +304,9 @@ export function buildColumns(
     accelerator: {
       id: 'accelerator',
       header: t('characters.column.accelerator'),
-      stackSpan: 2,
-      render: (row, gridCard) => (
+      render: (row) => (
         <AcceleratorCell
-          compact={gridCard}
+          compact={phone}
           characterId={row.character.characterId}
           name={row.character.name}
           record={row.acceleratorRecord}
@@ -347,8 +356,11 @@ export function buildColumns(
         row.queue ? queueChipRank(row.queue.state, row.notTrainingAlertEnabled) : undefined,
       render: (row) => {
         if (!row.queue) return '—';
+        const chipTone = queueChipTone(row.queue.state, row.notTrainingAlertEnabled);
         const tone =
-          STAT_CHIP_TONE_TEXT_CLASS[queueChipTone(row.queue.state, row.notTrainingAlertEnabled)];
+          phone && chipTone !== 'warning' && chipTone !== 'danger'
+            ? ''
+            : STAT_CHIP_TONE_TEXT_CLASS[chipTone];
         if (row.queue.trainingFinishMs === null) {
           return <span className={tone}>{t(`characters.queueStates.${row.queue.state}`)}</span>;
         }
@@ -372,7 +384,7 @@ export function buildColumns(
         row.attention?.piAttention === undefined
           ? undefined
           : ATTENTION_RANK[row.attention.piAttention],
-      render: (row, gridCard) => {
+      render: (row) => {
         const attention = row.attention?.piAttention;
         if (attention === undefined) return '—';
         const expiryMs = row.attention?.piSoonestExpiryMs;
@@ -387,20 +399,15 @@ export function buildColumns(
             </HintText>
           );
         }
-        const tone = STAT_CHIP_TONE_TEXT_CLASS[PI_ATTENTION_TONE[attention]];
+        const plain = phone && attention === 'healthy';
+        const tone = plain ? '' : STAT_CHIP_TONE_TEXT_CLASS[PI_ATTENTION_TONE[attention]];
         if (expiryMs == null) {
           return <span className={tone}>{t(`pi.attention.${attention}`)}</span>;
         }
         const label = formatDuration((expiryMs - now) / 1000);
         return (
           <HintText content={formatTimestamp(new Date(expiryMs), timeZone)} className={tone}>
-            {gridCard && attention === 'healthy' ? (
-              label
-            ) : (
-              <>
-                {t(`pi.attention.${attention}`)} · {label}
-              </>
-            )}
+            {plain ? label : `${t(`pi.attention.${attention}`)} · ${label}`}
           </HintText>
         );
       },
@@ -409,33 +416,33 @@ export function buildColumns(
       id: 'spFarm',
       header: t('characters.column.spFarm'),
       sortValue: (row) => Number(row.spFarm),
-      render: (row, gridCard) => {
-        if (!gridCard) {
-          return (
-            <IconButton
-              size="sm"
-              icon={<Icon.SpFarm weight={row.spFarm ? 'fill' : 'light'} />}
-              label={t(row.spFarm ? 'characters.unmarkSpFarm' : 'characters.markSpFarm', {
-                name: row.character.name,
-              })}
-              pressed={row.spFarm}
-              onClick={() => onToggleSpFarm(row.character.characterId)}
-            />
+      render: (row) => {
+        if (phone) {
+          return row.spFarm ? (
+            <>
+              <Icon.SpFarm weight="fill" size={Icon.ICON_SIZE.sm} aria-hidden="true" />
+              <span className="sr-only">{t('characters.column.spFarm')}</span>
+            </>
+          ) : (
+            '—'
           );
         }
-        if (!row.spFarm) return '—';
         return (
-          <>
-            <Icon.SpFarm weight="fill" size={Icon.ICON_SIZE.sm} aria-hidden />
-            <span className="sr-only">{t('characters.column.spFarm')}</span>
-          </>
+          <IconButton
+            size="sm"
+            icon={<Icon.SpFarm weight={row.spFarm ? 'fill' : 'light'} />}
+            label={t(row.spFarm ? 'characters.unmarkSpFarm' : 'characters.markSpFarm', {
+              name: row.character.name,
+            })}
+            pressed={row.spFarm}
+            onClick={() => onToggleSpFarm(row.character.characterId)}
+          />
         );
       },
     },
     spReady: {
       id: 'spReady',
       header: t('characters.column.spReady'),
-      stackSpan: 2,
       sortValue: (row) =>
         row.totalSp === undefined || !row.spFarm
           ? undefined
@@ -474,34 +481,32 @@ export function buildColumns(
       id: 'corpRoles',
       header: t('characters.column.corpRoles'),
       sortFirst: 'asc',
-      stackSpan: 2,
       sortValue: (row) => corpRolesRank(row.corpStanding),
-      render: (row, gridCard) => {
+      render: (row) => {
         const standing = row.corpStanding;
         if (!standing) return '—';
         if (standing.kind === 'notGranted') {
           return <span className="text-text-dim">{t('characters.corpRolesNotGranted')}</span>;
         }
         const roles = standing.kind === 'roles' ? rolesText(standing.roles) : '';
-        return roles || (gridCard ? '—' : '');
+        return roles || (phone ? '—' : '');
       },
     },
     corpAccess: {
       id: 'corpAccess',
       header: t('characters.column.corpAccess'),
       sortFirst: 'asc',
-      stackSpan: 2,
       sortValue: (row) => corpAccessRank(row.corpStanding),
-      render: (row, gridCard) => {
+      render: (row) => {
         const standing = row.corpStanding;
         if (!standing) return '—';
-        if (standing.kind === 'none') return gridCard ? '—' : '';
+        if (standing.kind === 'none') return phone ? '—' : '';
         if (standing.kind === 'notGranted') {
           return corpPermissionsLink(row, t('characters.corpAccessMissingUnknown'));
         }
         if (standing.missingScopes === 0) {
           return (
-            <span className={STAT_CHIP_TONE_TEXT_CLASS.success}>
+            <span className={phone ? undefined : STAT_CHIP_TONE_TEXT_CLASS.success}>
               {t('characters.corpAccessReady')}
             </span>
           );
@@ -516,7 +521,6 @@ export function buildColumns(
       id: 'alertsWhenClosed',
       header: t('characters.column.alertsWhenClosed'),
       sortFirst: 'asc',
-      stackSpan: 2,
       sortValue: (row) => alertsWhenClosedRank(row.alertsWhenClosed),
       render: (row) => {
         const label = t(`settings.notifications.alertsWhenClosed.state.${row.alertsWhenClosed}`);
@@ -533,11 +537,9 @@ export function buildColumns(
       header: t('characters.column.starred'),
       align: 'right',
       sortValue: (row) => Number(row.starred),
-      stackSlot: 'title',
-      render: (row, gridCard) => (
+      render: (row) => (
         <IconButton
           size="sm"
-          variant={gridCard ? 'plain' : 'ghost'}
           icon={<Icon.Pin weight={row.starred ? 'fill' : 'light'} />}
           label={t(row.starred ? 'characters.unstar' : 'characters.star', {
             name: row.character.name,
@@ -548,4 +550,5 @@ export function buildColumns(
       ),
     },
   };
+  return phone ? fitPhoneColumns(columns) : columns;
 }

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { createPortal } from 'react-dom';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import '@/i18n';
 import { gripHitAreaClassName } from './controlStyles';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
@@ -1246,56 +1246,6 @@ describe('DataTable opt-in phone features', () => {
       expect(document.querySelector('.dt-meta')).toBeNull();
     });
 
-    it('lays a grid card out as title-line cells and fixed grid slots', () => {
-      const restore = stubViewport(PHONE_QUERY);
-      renderTable({
-        columns: [
-          { id: 'item', header: 'Item', primary: true, render: (row) => row.item },
-          {
-            id: 'mark',
-            header: 'Mark',
-            stackSlot: 'title',
-            render: (_row, gridCard) => (gridCard ? 'phone mark' : 'desk mark'),
-          },
-          { id: 'amount', header: 'Amount', render: (row) => String(row.amount) },
-          { id: 'place', header: 'Place', stackSpan: 'full', render: () => '' },
-          { id: 'ship', header: 'Ship', stackSpan: 2, render: () => '—' },
-        ],
-        stackLayout: 'grid',
-        stackColumns: 2,
-      });
-      const table = screen.getByRole('table');
-      expect(table).toHaveClass('dt-stacked', 'dt-stack-grid');
-      expect(table).not.toHaveClass('dt-stack-2col', 'dt-stack-dense');
-      const [item, mark, amount, place, ship] = screen.getAllByRole('cell');
-      expect(item).toHaveClass('dt-primary');
-      expect(item).not.toHaveClass('dt-grid-cell');
-      expect(mark).toHaveClass('dt-title-slot');
-      expect(mark).not.toHaveClass('dt-grid-cell');
-      expect(mark).toHaveTextContent('phone mark');
-      expect(amount).toHaveClass('dt-grid-cell');
-      expect(amount).toHaveAttribute('data-label', 'Amount');
-      expect(place).toHaveClass('dt-grid-cell', 'dt-grid-span-full');
-      expect(ship).toHaveClass('dt-grid-cell', 'dt-grid-span-2');
-      restore();
-    });
-
-    it('passes render nothing but the row outside a grid card', () => {
-      const render = vi.fn(() => 'x');
-      renderTable({ columns: [{ id: 'mark', header: 'Mark', render }] });
-      expect(render.mock.calls[0]).toHaveLength(1);
-    });
-
-    it('tells a column it is not a grid card while the table is not stacked', () => {
-      renderTable({
-        columns: [
-          { id: 'mark', header: 'Mark', render: (_row, gridCard) => (gridCard ? 'phone' : 'desk') },
-        ],
-        stackLayout: 'grid',
-      });
-      expect(screen.getAllByRole('cell')[0]).toHaveTextContent('desk');
-    });
-
     it('DataTableDenseCell stays inline-flex, never flex, so it can sit on the meta line', () => {
       render(<DataTableDenseCell>content</DataTableDenseCell>);
       const cell = screen.getByText('content');
@@ -2180,5 +2130,52 @@ describe('DataTable header help', () => {
     );
     const help = screen.getByRole('button', { name: 'About Date' });
     for (const cls of gripHitAreaClassName.split(' ')) expect(help).toHaveClass(cls);
+  });
+});
+
+describe('phone column groups', () => {
+  const groupColumns: DataTableColumn<Row>[] = [
+    { id: 'item', header: 'Item', stickyStart: true, render: (row) => row.item },
+    { id: 'amount', header: 'Amount', sortValue: (row) => row.amount, render: (row) => row.amount },
+    { id: 'expired', header: 'Expired', render: (row) => (row.expired ? 'yes' : 'no') },
+  ];
+  const phoneColumnGroups = [
+    { id: 'money', label: 'Money', columnIds: ['amount'] },
+    { id: 'state', label: 'State', columnIds: ['expired'] },
+    { id: 'none', label: 'None', columnIds: ['missing'] },
+    { id: 'all', label: 'All' },
+  ];
+  const headers = () => screen.getAllByRole('columnheader').map((th) => th.textContent);
+  const table = () => (
+    <DataTable
+      columns={groupColumns}
+      rows={rows}
+      rowKey={(row) => row.id}
+      label="Ledger"
+      responsive="table"
+      phoneColumnGroups={phoneColumnGroups}
+    />
+  );
+
+  it('keeps the pinned column and shows one group at a time on a phone', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(table());
+    expect(headers()).toEqual(['Item', 'Amount']);
+    await userEvent.click(screen.getByRole('button', { name: 'State' }));
+    expect(headers()).toEqual(['Item', 'Expired']);
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(headers()).toEqual(['Item', 'Amount', 'Expired']);
+  });
+
+  it('offers no group without a column in it', () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(table());
+    expect(screen.queryByRole('button', { name: 'None' })).not.toBeInTheDocument();
+  });
+
+  it('shows every column and no group picker off the phone', () => {
+    render(table());
+    expect(headers()).toEqual(['Item', 'Amount', 'Expired']);
+    expect(screen.queryByRole('button', { name: 'Money' })).not.toBeInTheDocument();
   });
 });
