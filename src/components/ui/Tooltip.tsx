@@ -14,7 +14,6 @@ import {
 } from 'react';
 import { Tooltip as TooltipPrimitive } from 'radix-ui';
 import { cx } from '@/lib/cx';
-import { gripHitAreaClassName } from './controlStyles';
 import { usePortalContainer } from './portalContainer';
 import { HOLD_MS, HOLD_SLOP_PX, TooltipHoldContext } from './tooltipHold';
 
@@ -271,7 +270,7 @@ export function InfoTooltip({
       <button
         type="button"
         aria-label={label}
-        className={`group/info -m-1 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.6875rem] leading-none hover:text-text focus-visible:outline-2 focus-visible:outline-accent ${gripHitAreaClassName} ${tone === 'accent' ? 'text-accent' : 'text-text-dim'} ${className}`}
+        className={`group/info -m-1 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.6875rem] leading-none hover:text-text focus-visible:outline-2 focus-visible:outline-accent ${tone === 'accent' ? 'text-accent' : 'text-text-dim'} ${className}`}
       >
         <span
           aria-hidden="true"

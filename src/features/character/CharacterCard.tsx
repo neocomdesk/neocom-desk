@@ -5,7 +5,6 @@ import {
   focusRingClassName,
   interactiveClassName,
   selectedRowClassName,
-  gripHitAreaClassName,
 } from '@/components/ui/controlStyles';
 import {
   CharacterAvatar,
@@ -130,8 +129,7 @@ export const CharacterCard = memo(function CharacterCard({
                     className={cx(
                       'inline-flex min-h-6 max-w-full items-center rounded-xs text-left text-sm font-semibold wrap-anywhere',
                       interactiveClassName,
-                      focusRingClassName,
-                      gripHitAreaClassName
+                      focusRingClassName
                     )}
                   >
                     {character.name}

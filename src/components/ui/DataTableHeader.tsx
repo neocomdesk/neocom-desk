@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '@/lib/cx';
-import { focusRingInsetClassName, interactiveClassName } from './controlStyles';
+import {
+  focusRingInsetClassName,
+  interactiveClassName,
+  gripHitAreaClassName,
+} from './controlStyles';
 import * as Icon from './icons';
 import { InfoTooltip } from './Tooltip';
 import { stickyStartClass } from './dataTableSticky';
@@ -54,7 +58,11 @@ export function DataTableHeader<T>({
             <InfoTooltip
               label={t('common.aboutLabel', { label: column.header })}
               content={column.headerTooltip}
-              className={cx('normal-case', sortable && (density === 'compact' ? 'mr-2' : 'mr-3'))}
+              className={cx(
+                'normal-case',
+                gripHitAreaClassName,
+                sortable && (density === 'compact' ? 'mr-2' : 'mr-3')
+              )}
             />
           );
           return (

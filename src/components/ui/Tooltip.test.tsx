@@ -2,7 +2,6 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { Tooltip, InfoTooltip, TooltipProvider, TOOLTIP_HOVER_DELAY_MS } from './Tooltip';
 import { Modal } from './Modal';
-import { gripHitAreaClassName } from './controlStyles';
 import { MenuItem, RowActionsMenu } from './RowActions';
 import { TooltipHoldContext } from './tooltipHold';
 import { IconButton } from './IconButton';
@@ -667,11 +666,11 @@ describe('InfoTooltip', () => {
     expect(trigger).not.toHaveClass('text-text-dim');
   });
 
-  it('is a real 24px box with a 16px footprint, 36px tall to a finger only (WCAG 2.5.8, DESIGN.md §6c)', () => {
+  it('is a real 24px target that keeps a 16px footprint, not a pseudo-element hit area (WCAG 2.5.8, DESIGN.md §6c)', () => {
     render(<InfoTooltip label="About X" content="X." />);
     const trigger = screen.getByRole('button', { name: 'About X' });
-    expect(trigger).toHaveClass('size-6', '-m-1', ...gripHitAreaClassName.split(' '));
-    expect(trigger.className).not.toMatch(/(^|\s)before:/);
+    expect(trigger).toHaveClass('size-6', '-m-1');
+    expect(trigger.className).not.toMatch(/before:/);
   });
 
   it('renders a labeled "?" button describing the tooltip content once revealed', () => {
