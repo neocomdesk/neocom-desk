@@ -9,7 +9,7 @@ Code: `src/routes/Calendar.tsx`; `src/features/character/{calendarBoardData,cale
 | Feature | What | Where |
 | --- | --- | --- |
 | Calendar Map | 7-col grid of day buttons, count + kind dots per day; Month (42 cells) or Fortnight (14) density | `CalendarMap.tsx`, `Calendar.tsx:~330` |
-| Day Ticker | Phone replacement: horizontally scrolling rolling 14 days from anchor | `CalendarDayTicker.tsx` |
+| Day Ticker | Phone replacement: rolling 14 days from anchor, in two rows of seven | `CalendarDayTicker.tsx` |
 | Coming Up Rail | List grouped by day (sticky headings, Today/Tomorrow), sorted by deadline | `ComingUpRail.tsx` |
 | Day select | Click a day to filter the rail; click again or "Show all days" to clear | `Calendar.tsx:selectedDayMs` |
 | Period nav | Prev / Today / Next (month or fortnight; phone steps 14 days), URL `anchor=YYYY-MM-DD` | `Calendar.tsx:step` |
@@ -84,7 +84,7 @@ Overdue rows show a kind-specific past label ("overdue" / "Started" / "ready to 
 - Each day cell is a button (`aria-pressed`, label like "<date> - N due: <kinds>" or "nothing due"); shows day number, count, and a dot per kind present. Today ring, selected tint, out-of-month tint, hatched past days with no load.
 - Plain grid of buttons, not `role="grid"` (a11y decision in code comment). No arrow-key grid navigation; each cell is its own tab stop.
 - Weekday header row hidden from AT. Week alignment from `weekStart` (monday default). Fortnight density = 14 days containing the anchor, week aligned. Month = 42-cell grid.
-- Ticker cells (phone): weekday + date + one segment per kind + count; today labelled "Today"; scrolls horizontally.
+- Ticker cells (phone): weekday + date + one segment per kind + count; today in the accent colour; two rows of seven, all 14 days in view.
 - "Today" button resets anchor and clears the day selection. Prev/Next label switches between month and fortnight; anchor lives in URL `anchor` (invalid date -> today; equals today -> param omitted). Two quick clicks step from each other (anchor ref).
 
 ## Coming Up Rail

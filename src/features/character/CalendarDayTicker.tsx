@@ -30,11 +30,7 @@ export function CalendarDayTicker({
   const todayMs = dayStart(nowMs, zone);
 
   return (
-    <div
-      role="group"
-      aria-label={t('calendar.map.label')}
-      className="edge-fade-x flex gap-1 overflow-x-auto overscroll-x-contain"
-    >
+    <div role="group" aria-label={t('calendar.map.label')} className="grid grid-cols-7 gap-1">
       {days.map((day) => {
         const dayStartMs = cellDayStart(day.date, zone);
         const load = loads.get(dayStartMs);
@@ -49,7 +45,7 @@ export function CalendarDayTicker({
             aria-current={day.isToday ? 'date' : undefined}
             onClick={() => onSelectDay(isSelected ? null : dayStartMs)}
             className={cx(
-              'flex min-h-9 min-w-12 shrink-0 flex-col items-center gap-1 rounded-xs border px-1 py-1.5',
+              'flex min-h-9 min-w-0 flex-col items-center gap-1 rounded-xs border px-0.5 py-1.5',
               interactiveClassName,
               focusRingClassName,
               isSelected ? 'border-accent-dim bg-accent/15' : 'border-transparent',
@@ -57,11 +53,11 @@ export function CalendarDayTicker({
             )}
           >
             <span
-              className={`text-[0.6875rem] font-semibold tracking-widest uppercase ${
+              className={`text-[0.6875rem] font-semibold tracking-wide uppercase ${
                 day.isToday ? 'text-accent' : 'text-text-dim'
               }`}
             >
-              {day.isToday ? t('calendar.map.today') : weekday.format(day.date)}
+              {weekday.format(day.date)}
             </span>
             <span
               className={`text-base leading-none font-semibold tabular-nums ${
