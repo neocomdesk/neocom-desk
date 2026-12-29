@@ -25,16 +25,15 @@ vi.mock('@/lib/download', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/download')>()),
   downloadBlob: (...args: unknown[]) => downloadBlob(...args),
 }));
-vi.mock('@/sde/loadSde', () => ({
-  loadShipTree: () =>
-    Promise.resolve({
-      ships: [
-        { typeID: 587, factionID: 500002 },
-        { typeID: 641, factionID: 500004 },
-        { typeID: 17480, factionID: 500014 },
-      ],
-    }),
-}));
+const SHIP_TREE = {
+  ships: [
+    { typeID: 587, factionID: 500002 },
+    { typeID: 641, factionID: 500004 },
+    { typeID: 17480, factionID: 500014 },
+  ],
+};
+const loadShipTree = vi.fn(() => Promise.resolve(SHIP_TREE));
+vi.mock('@/sde/loadSde', () => ({ loadShipTree: () => loadShipTree() }));
 
 afterEach(() => {
   show.mockReset();
@@ -54,6 +53,8 @@ afterEach(() => {
   hasWarp.mockResolvedValue(false);
   skinsFor.mockReset();
   skinsFor.mockResolvedValue([]);
+  loadShipTree.mockReset();
+  loadShipTree.mockResolvedValue(SHIP_TREE);
   vi.restoreAllMocks();
   localStorage.clear();
 });
@@ -471,19 +472,80 @@ describe('ShipHologram', () => {
       await waitFor(() => expect(downloadBlob).toHaveBeenCalledWith('Rifter Navy.png', blob));
     });
 
-    it('draws no picture while it loads, and the canvas appears without gliding', async () => {
+    it('keeps the render where it is when the ship cannot be shown', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      show.mockRejectedValue(new Error('no context'));
+      const { container } = render(<ShipHologram typeId={641} name="Megathron" />);
+      const poster = container.querySelector('img')!;
+      await waitFor(() => expect(show).toHaveBeenCalled());
+      await waitFor(() => expect(container.querySelector('canvas')).toBeNull());
+      expect(container.querySelector('img')).toBe(poster);
+      expect(poster.parentElement).toHaveClass('opacity-100');
+    });
+
+    it('brings the render back while the ship is drawn again', async () => {
       vi.stubGlobal('WebGL2RenderingContext', class {});
       shows();
-      const { container } = render(<ShipHologram typeId={587} name="Rifter" />);
-      await waitFor(() =>
-        expect(container.firstElementChild?.firstElementChild).toHaveClass('opacity-100')
-      );
-      expect(container.querySelector('img')).toBeNull();
+      const { container, rerender } = render(<ShipHologram typeId={641} name="Megathron" />);
+      const poster = container.querySelector('img')!;
+      await waitFor(() => expect(poster.parentElement).toHaveClass('opacity-0'));
+      show.mockReturnValue(new Promise(() => {}));
+      rerender(<ShipHologram typeId={641} name="Megathron" compact />);
+      expect(poster.parentElement).toHaveClass('opacity-100');
+    });
+
+    it('shows CCP’s render, at the size of the ring’s centre, until the ship is on the canvas', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      let finish: (view: unknown) => void = () => {};
+      show.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+      const { container } = render(<ShipHologram typeId={587} name="Rifter" padding={0.2} />);
+      const poster = container.querySelector('img')!;
+      expect(poster.getAttribute('src')).toContain('images.evetech.net/types/587/render');
+      expect(poster).toHaveAttribute('loading', 'eager');
+      expect(poster.parentElement).toHaveStyle({ inset: '10%' });
+      expect(poster.parentElement).toHaveClass('opacity-100');
+      await waitFor(() => expect(show).toHaveBeenCalledTimes(1));
       expect((show.mock.calls[0] as ShowCall)[2]).toMatchObject({
         glide: false,
         compact: false,
         animate: true,
       });
+      await act(async () => finish({ setExpanded, setPadding }));
+      expect(poster.parentElement).toHaveClass('opacity-0');
+      expect(container.firstElementChild?.firstElementChild).toHaveClass('opacity-100');
+    });
+
+    it('asks a phone for the small render, which arrives sooner', () => {
+      const restore = stubViewport(PHONE_QUERY);
+      try {
+        vi.stubGlobal('WebGL2RenderingContext', class {});
+        show.mockReturnValue(new Promise(() => {}));
+        const { container } = render(<ShipHologram typeId={587} name="Rifter" />);
+        expect(posterOf(container)).toContain('types/587/render?size=256');
+      } finally {
+        restore();
+      }
+    });
+
+    it('reveals the canvas without waiting for the ship’s warp pose or SKIN list', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      hasWarp.mockReturnValue(new Promise(() => {}));
+      skinsFor.mockReturnValue(new Promise(() => {}));
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      expect(
+        await screen.findByRole('button', { name: 'fittings.ring.expandShip' })
+      ).toBeInTheDocument();
+    });
+
+    it('asks for the ship list and SKINs while the ship tree is still loading', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      loadShipTree.mockReturnValue(new Promise(() => {}));
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      await waitFor(() => expect(skinsFor).toHaveBeenCalledWith(587));
+      expect(hasWarp).toHaveBeenCalledWith(587);
+      expect(show).not.toHaveBeenCalled();
     });
 
     it('keeps the hull inside the ring by padding the picture, and drops the padding when expanded', async () => {
