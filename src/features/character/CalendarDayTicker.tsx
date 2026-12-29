@@ -49,7 +49,8 @@ export function CalendarDayTicker({
               interactiveClassName,
               focusRingClassName,
               isSelected ? 'border-accent-dim bg-accent/15' : 'border-transparent',
-              isPast ? 'calendar-map-past' : ''
+              isPast ? 'calendar-map-past' : '',
+              day.isToday ? 'ring-1 ring-accent ring-inset' : ''
             )}
           >
             <span

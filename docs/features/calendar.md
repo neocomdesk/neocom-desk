@@ -84,7 +84,7 @@ Overdue rows show a kind-specific past label ("overdue" / "Started" / "ready to 
 - Each day cell is a button (`aria-pressed`, label like "<date> - N due: <kinds>" or "nothing due"); shows day number, count, and a dot per kind present. Today ring, selected tint, out-of-month tint, hatched past days with no load.
 - Plain grid of buttons, not `role="grid"` (a11y decision in code comment). No arrow-key grid navigation; each cell is its own tab stop.
 - Weekday header row hidden from AT. Week alignment from `weekStart` (monday default). Fortnight density = 14 days containing the anchor, week aligned. Month = 42-cell grid.
-- Ticker cells (phone): weekday + date + one segment per kind + count; today in the accent colour; two rows of seven, all 14 days in view.
+- Ticker cells (phone): weekday + date + one segment per kind + count; today ringed in the accent colour; two rows of seven, all 14 days in view.
 - "Today" button resets anchor and clears the day selection. Prev/Next label switches between month and fortnight; anchor lives in URL `anchor` (invalid date -> today; equals today -> param omitted). Two quick clicks step from each other (anchor ref).
 
 ## Coming Up Rail
