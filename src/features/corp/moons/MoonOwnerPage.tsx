@@ -216,7 +216,9 @@ export function MoonOwnerPage({
         <>
           {t(k(payoutStateKey(p)))}
           {p.disputedAt !== undefined && (
-            <span className="block text-xs text-warning">{t(k('payouts.disputed'))}</span>
+            <span className="ml-1 text-warning sm:ml-0 sm:block sm:text-xs">
+              {t(k('payouts.disputed'))}
+            </span>
           )}
         </>
       ),
@@ -229,7 +231,7 @@ export function MoonOwnerPage({
             id: 'mark',
             header: '',
             align: 'right' as const,
-            stackEdge: 'end' as const,
+            stackEdge: 'below' as const,
             cellClassName: () => 'dt-action-row',
             render: (p: MoonOwnerPayout) =>
               p.unconfirmed ? (
@@ -282,6 +284,7 @@ export function MoonOwnerPage({
       header: t(k('cols.quantity')),
       align: 'right',
       className: 'tabular-nums',
+      stackAffix: { after: t('corpTaxBook.moons.sections.affix.units') },
       render: (m) => formatCount(m.quantity),
       sortValue: (m) => m.quantity,
     },
@@ -422,11 +425,13 @@ export function MoonOwnerPage({
         ) : (
           <DataTable
             label={t(k('payouts.title'))}
+            className="dt-sep-trailing"
             columns={payoutColumns}
             rows={payouts}
             rowKey={(p) => p.id}
             defaultSort={{ columnId: 'date', direction: 'desc' }}
             mobileSort
+            stackLayout="dense"
           />
         )}
       </Panel>
@@ -450,7 +455,7 @@ export function MoonOwnerPage({
             rowKey={minedKey}
             defaultSort={{ columnId: 'value', direction: 'desc' }}
             mobileSort
-            stackColumns={2}
+            stackLayout="dense"
           />
         )}
       </Panel>
