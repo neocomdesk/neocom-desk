@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import '@/i18n';
+import { PHONE_QUERY } from '@/lib/useIsPhone';
 import { hullCountsFor, layoutShipTree } from '@/engine/shipTree/layout';
 import { classNeedsOmega } from '@/engine/shipTree/rules';
 import { CALDARI_FACTION_ID, treeFor } from '@/engine/shipTree/templates';
@@ -808,5 +809,25 @@ describe('ShipTreeTab — ?ship= window', () => {
     await user.click(within(dialog).getByRole('button', { name: /close/i }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Crow' })).toBeNull());
     expect(screen.getByRole('button', { name: /^Crow/ })).toHaveClass('selected');
+  });
+});
+
+describe('Ship Tree map on a phone', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('puts the factions under the toolbar and the zoom buttons on the map', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === PHONE_QUERY,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    await useShipTreeViewPreference.getState().setValue('map');
+    renderTab();
+
+    const map = await screen.findByRole('region', { name: 'Caldari State ship tree' });
+    expect(screen.getByRole('group', { name: 'Factions' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Zoom in' })).toBeInTheDocument();
+    expect(map).toHaveClass('min-h-80');
+    expect(screen.queryByText(/hulls flyable/)).not.toBeInTheDocument();
   });
 });

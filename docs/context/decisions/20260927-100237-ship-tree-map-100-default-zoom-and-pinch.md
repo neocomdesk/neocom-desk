@@ -10,8 +10,8 @@ _Recorded 2026-09-27._
 - **A phone opens the Map on the first class, not the middle of the tree.**
   Centring a whole tree in a phone's width opens on empty grid with tiles cut
   at both edges, and fitting it to that width makes every hull unreadable. The
-  first class after the Corvette, with the specialised classes above it, fills
-  the screen at 100%. Desktop still opens centred, and a remembered position
+  first class past the Corvette and Shuttle, with the specialised classes above
+  it, is what a pilot reads first at 100%. Desktop still opens centred, and a remembered position
   still wins.
 - **On a phone the zoom, names and Fit buttons sit on the map**, above the
   Legend, and the flyable count and zoom percentage are dropped: the faction

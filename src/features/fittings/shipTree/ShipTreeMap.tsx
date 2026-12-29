@@ -311,7 +311,8 @@ export function ShipTreeMap({
         data-testid="ship-tree-map"
         data-zoom={cam.z.toFixed(2)}
         className={cx(
-          phone ? 'h-[calc(100dvh-17rem)] min-h-80' : 'h-[calc(100dvh-17rem)] min-h-[28rem]',
+          'h-[calc(100dvh-17rem)]',
+          phone ? 'min-h-80' : 'min-h-[28rem]',
           'isis-viewport relative cursor-grab touch-none overflow-hidden rounded-xs border border-line active:cursor-grabbing'
         )}
         style={{
@@ -351,7 +352,7 @@ export function ShipTreeMap({
         )}
         <div className="pointer-events-none absolute right-3 bottom-3 z-10 flex flex-col items-end gap-2">
           {phone && (
-            <div className="pointer-events-auto flex gap-1">
+            <div className="isis-overlay pointer-events-auto flex gap-1 p-1">
               {namesButton}
               {zoomOutButton}
               {zoomInButton}

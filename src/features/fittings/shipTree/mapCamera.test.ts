@@ -11,7 +11,7 @@ import {
   cameraToPlace,
   placeToCamera,
 } from './mapCamera';
-import { CORVETTE_CLASS_ID } from '@/engine/shipTree/templates';
+import { CORVETTE_CLASS_ID, SHUTTLE_CLASS_ID } from '@/engine/shipTree/templates';
 import { zoomAround } from '@/engine/mapCamera';
 
 describe('shipTreeZoomBounds', () => {
@@ -67,8 +67,12 @@ describe('openingCamera', () => {
   });
   const viewport = { width: 360, height: 600 };
 
-  it('opens at 100% on the first class after the Corvette, a little below the middle', () => {
-    const nodes = [node(CORVETTE_CLASS_ID, 'main', 100), node(25, 'main', 500)];
+  it('opens at 100% on the first class past the Corvette and Shuttle, a little below the middle', () => {
+    const nodes = [
+      node(CORVETTE_CLASS_ID, 'main', 100),
+      node(SHUTTLE_CLASS_ID, 'main', 300),
+      node(25, 'main', 500),
+    ];
     expect(openingCamera(nodes, viewport)).toEqual({ z: 1, x: -370, y: -220 });
   });
 
