@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLockedRoutes } from '@/app/useGrantedScopes';
@@ -13,7 +13,7 @@ import {
   tabItemIdleClassName,
   tabListClassName,
 } from '@/components/ui/tabStyles';
-import { revealInScroller } from '@/components/ui/tabScroll';
+import { useRevealCurrentLink } from '@/components/ui/useRevealCurrentLink';
 
 function subNavClass({ isActive }: { isActive: boolean }): string {
   return cx(tabItemClassName, 'gap-1.5', isActive ? tabItemActiveClassName : tabItemIdleClassName);
@@ -50,27 +50,7 @@ export function OverviewSubNav({ trailing }: { trailing?: ReactNode }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
 
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    const reveal = () => {
-      const current = scroller.querySelector('[aria-current="page"]');
-      if (current) revealInScroller(scroller, current);
-    };
-    reveal();
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(reveal);
-    observer?.observe(scroller);
-    const list = scroller.firstElementChild;
-    if (list) observer?.observe(list);
-    const stop = () => observer?.disconnect();
-    scroller.addEventListener('pointerdown', stop, { passive: true });
-    scroller.addEventListener('wheel', stop, { passive: true });
-    return () => {
-      stop();
-      scroller.removeEventListener('pointerdown', stop);
-      scroller.removeEventListener('wheel', stop);
-    };
-  }, [pathname, srpVisible]);
+  useRevealCurrentLink(scrollerRef, `${pathname} ${srpVisible}`);
 
   return (
     <div className="flex items-stretch">

@@ -29,11 +29,6 @@ _Recorded 2026-09-07._
   read as broken text ("BATTLI"). `overscroll-x-contain` keeps a swipe that
   runs out of tabs from chaining into the page or a browser back gesture.
 
-- **`Tabs` scrolls the selected tab into view; the `NavLink` sub-navs do
-  not.** A click brings its own tab into view and an arrow key focuses one,
-  which scrolls to it — so the only uncovered case is a selection changed from
-  outside the component, which today means a deep link (`/settings#notifications`
-  opens Settings' second tab with no click anywhere). The three sub-navs have
-  no selection to react to, only a route, and three items each that are
-  unlikely to overflow; they take the scrolling and skip the rest rather than
-  growing a shared hook for a case none of them has yet.
+- **`Tabs` and the `NavLink` sub-navs scroll the current tab into view.**
+  A selection can change from outside the strip (a deep link, a route
+  change). A sub-nav stops re-revealing once the reader moves the strip.

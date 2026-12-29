@@ -65,13 +65,11 @@ describe('OverviewSubNav', () => {
   });
 
   it('cues tabs past the edge with a chevron when the strip overflows', () => {
-    const client = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
-    const scroll = vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(500);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(500);
     renderSubNav();
 
     expect(document.querySelectorAll('button[aria-hidden]')).toHaveLength(1);
-    client.mockRestore();
-    scroll.mockRestore();
   });
 
   it('marks the current view as the active tab', () => {

@@ -43,7 +43,11 @@ export function TabScrollFrame({ scrollerRef, children, className }: TabScrollFr
             aria-hidden="true"
             aria-label={t(side === 'before' ? 'common.scrollTabsBefore' : 'common.scrollTabsAfter')}
             onClick={() => pageScroll(side)}
-            className={cx(tabChevronClassName, side === 'before' ? 'left-0.5' : 'right-0.5')}
+            className={cx(
+              tabChevronClassName,
+              'max-md:h-9 max-md:w-7 touch:h-9 touch:w-7',
+              side === 'before' ? 'left-0.5' : 'right-0.5'
+            )}
           >
             {side === 'before' ? (
               <Icon.Back className="size-3.5" />
@@ -53,7 +57,12 @@ export function TabScrollFrame({ scrollerRef, children, className }: TabScrollFr
           </button>
         ) : null
       )}
-      <div ref={scrollerRef} className={cx(tabScrollerClassName, 'tab-scroller-cued')}>
+      <div
+        ref={scrollerRef}
+        data-more-before={edges.before || undefined}
+        data-more-after={edges.after || undefined}
+        className={cx(tabScrollerClassName, 'tab-scroller-cued')}
+      >
         {children}
       </div>
     </div>

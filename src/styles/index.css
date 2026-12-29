@@ -267,9 +267,8 @@
    * scrollbar is drawn in the bottom few pixels of its scroller — the exact
    * pixels the bar's hairline baseline and the active tab's accent underline
    * occupy — so on a narrow desktop window it would appear across the one
-   * part of the control that carries state. The tab cut off at the edge is
-   * the affordance instead, which is how a tab bar signals more on a phone
-   * anyway; `Tabs` also scrolls the selected tab into view, so a selection
+   * part of the control that carries state. A chevron over a cleared edge is
+   * the affordance instead (`TabScrollFrame`); `Tabs` also scrolls the selected tab into view, so a selection
    * that changes without a click never lands off-screen.
    */
   .tab-scroller {
@@ -282,11 +281,9 @@
 
   /*
    * Edge fade (`.tab-scroller`, and `.edge-fade-x` for a non-tab scroller that keeps its scrollbar): a bar that overflows fades out at whichever end still has
-   * tabs beyond it (right at rest, left once scrolled, both mid-way), so a
-   * tab cut off at the edge reads as "swipe for more" and not as a clipped
-   * label. Driven by the scroller's own scroll position, so a bar that fits
+   * tabs beyond it (right at rest, left once scrolled, both mid-way). Driven by the scroller's own scroll position, so a bar that fits
    * keeps both fades at their 0 initial value and is untouched. Browsers
-   * without scroll-driven animations just get the cut-off tab.
+   * without scroll-driven animations get no fade here.
    */
   @property --tab-fade-l {
     syntax: '<length>';
@@ -347,19 +344,6 @@
       );
     }
 
-    /* A tab strip with chevrons (`TabScrollFrame`): nothing shows under the
-       chevron, so a cut word never sits beside or behind it. */
-    .tab-scroller-cued {
-      scroll-padding-inline: 3.25rem;
-      mask-image: linear-gradient(
-        to right,
-        transparent calc(var(--tab-fade-l) * 1.3),
-        #000 calc(var(--tab-fade-l) * 2.2),
-        #000 calc(100% - var(--tab-fade-r) * 2.2),
-        transparent calc(100% - var(--tab-fade-r) * 1.3)
-      );
-    }
-
     /* `TableScroll`: a painted band, not a mask, so it shows over a column gap
        too. Trailing end only: a leading one would veil a pinned key column. */
     .edge-fade-end {
@@ -380,6 +364,30 @@
       overflow-x: clip;
       background-image: none;
     }
+  }
+
+  /* A tab strip with chevrons (`TabScrollFrame`): the text under a chevron is
+     cleared. Keyed off the same edge state that draws the chevron, so the two
+     never disagree and browsers without scroll-driven animations get both. */
+  .tab-scroller-cued {
+    --cue-start: 0px;
+    --cue-end: 0px;
+    scroll-padding-inline: 3.25rem;
+    mask-image: linear-gradient(
+      to right,
+      transparent calc(var(--cue-start) * 1.3),
+      #000 calc(var(--cue-start) * 2.2),
+      #000 calc(100% - var(--cue-end) * 2.2),
+      transparent calc(100% - var(--cue-end) * 1.3)
+    );
+  }
+
+  .tab-scroller-cued[data-more-before] {
+    --cue-start: 1.5rem;
+  }
+
+  .tab-scroller-cued[data-more-after] {
+    --cue-end: 1.5rem;
   }
 
   /*

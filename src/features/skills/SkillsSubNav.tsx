@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SKILLS_VIEWS } from './skillsViews';
@@ -10,7 +10,7 @@ import {
   tabListClassName,
 } from '@/components/ui/tabStyles';
 import { TabScrollFrame } from '@/components/ui/TabScrollFrame';
-import { revealInScroller } from '@/components/ui/tabScroll';
+import { useRevealCurrentLink } from '@/components/ui/useRevealCurrentLink';
 
 function subNavClass({ isActive }: { isActive: boolean }): string {
   return cx(tabItemClassName, isActive ? tabItemActiveClassName : tabItemIdleClassName);
@@ -21,11 +21,7 @@ export function SkillsSubNav() {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
 
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    const current = scroller?.querySelector('[aria-current="page"]');
-    if (scroller && current) revealInScroller(scroller, current);
-  }, [pathname]);
+  useRevealCurrentLink(scrollerRef, pathname);
 
   return (
     <TabScrollFrame scrollerRef={scrollerRef}>
