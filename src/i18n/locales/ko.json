@@ -5436,6 +5436,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "작업",
+      "status": "상태",
+      "all": "전체"
+    },
     "finishSetup": {
       "title": "{{name}} 설정 마무리",
       "signedIn": "EVE에 아직 {{name}}(으)로 로그인되어 있어서 각 단계는 EVE 페이지에서 승인 클릭 한 번이면 돼요.",
@@ -5533,6 +5538,7 @@
     "groupDeleted": "{{name}}을(를) 삭제했어요. 소속 캐릭터는 그룹 없음이 돼요.",
     "moveGroupUp": "{{name}} 위로 이동",
     "moveGroupDown": "{{name}} 아래로 이동",
+    "moveToGroup": "그룹으로 이동",
     "ungrouped": "그룹 없음",
     "emptyGroup": "이 그룹에는 아직 캐릭터가 없어요. 캐릭터 카드에서 지정하세요.",
     "groupFor": "{{name}}의 그룹",
@@ -8366,7 +8372,10 @@
       "sortLabel": "정렬: {{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "정렬",
-      "actionsHeader": "작업"
+      "actionsHeader": "작업",
+      "columnGroups": "열 그룹",
+      "earlierColumns": "이전 열로 스크롤",
+      "moreColumns": "다음 열로 스크롤"
     },
     "offlineTitle": "캐시된 데이터를 표시 중",
     "refreshFailedTitle": "새로고침 실패 — 캐시된 데이터를 표시 중",

@@ -8,7 +8,7 @@ import {
 } from './controlStyles';
 import * as Icon from './icons';
 import { InfoTooltip } from './Tooltip';
-import { stickyStartClass } from './dataTableSticky';
+import { PHONE_PINNED_EDGE_CLASS, stickyStartClass } from './dataTableSticky';
 import {
   columnCellWidth,
   TRAILING_COL_ACTIONS_REM,
@@ -27,6 +27,7 @@ interface Props<T> {
   rowMoreActions: boolean;
   onToggleSort: (column: DataTableColumn<T>) => void;
   floating?: boolean;
+  phonePinned?: boolean;
 }
 
 export function DataTableHeader<T>({
@@ -40,6 +41,7 @@ export function DataTableHeader<T>({
   rowMoreActions,
   onToggleSort,
   floating = false,
+  phonePinned = false,
 }: Props<T>): ReactNode {
   const { t } = useTranslation();
   return (
@@ -78,6 +80,7 @@ export function DataTableHeader<T>({
               className={cx(
                 sortable ? 'p-0' : headerTextClass[i],
                 column.stickyStart && stickyStartClass(column),
+                column.stickyStart && phonePinned && PHONE_PINNED_EDGE_CLASS,
                 column.phoneHidden && !isStacked && 'max-sm:hidden',
                 column.headerCellClassName
               )}
@@ -108,11 +111,13 @@ export function DataTableHeader<T>({
                     )}
                   >
                     {column.header}
-                    <SortGlyph
-                      aria-hidden="true"
-                      size={Icon.ICON_SIZE.sm}
-                      className={cx('shrink-0', active ? 'text-accent' : 'text-text-faint')}
-                    />
+                    {(active || !phonePinned) && (
+                      <SortGlyph
+                        aria-hidden="true"
+                        size={Icon.ICON_SIZE.sm}
+                        className={cx('shrink-0', active ? 'text-accent' : 'text-text-faint')}
+                      />
+                    )}
                   </button>
                   {info}
                 </span>

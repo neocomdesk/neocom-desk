@@ -50,6 +50,12 @@ export interface DataTableGroupBy<T> {
   groupCompare?: (a: readonly T[], b: readonly T[]) => number;
 }
 
+export interface DataTablePhoneColumnGroup {
+  id: string;
+  label: string;
+  columnIds?: readonly string[];
+}
+
 export interface DataTableProps<T> {
   /** @summary Column definitions: header text, cell renderer and optional sort value. */
   columns: readonly DataTableColumn<T>[];
@@ -76,6 +82,8 @@ export interface DataTableProps<T> {
   responsive?: 'stack' | 'table';
   stackColumns?: 1 | 2;
   stackLayout?: 'labelled' | 'dense';
+  /** @summary On a phone with `responsive="table"`: a picker showing the pinned columns plus one group. A group without `columnIds` shows every column. */
+  phoneColumnGroups?: readonly DataTablePhoneColumnGroup[];
   stacked?: boolean;
   mobileSort?: boolean;
   stackSummary?: ReactNode;

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { createPortal } from 'react-dom';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import '@/i18n';
 import { gripHitAreaClassName } from './controlStyles';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
@@ -2130,5 +2130,72 @@ describe('DataTable header help', () => {
     );
     const help = screen.getByRole('button', { name: 'About Date' });
     for (const cls of gripHitAreaClassName.split(' ')) expect(help).toHaveClass(cls);
+  });
+});
+
+describe('phone column groups', () => {
+  const groupColumns: DataTableColumn<Row>[] = [
+    { id: 'item', header: 'Item', stickyStart: true, render: (row) => row.item },
+    { id: 'amount', header: 'Amount', sortValue: (row) => row.amount, render: (row) => row.amount },
+    { id: 'expired', header: 'Expired', render: (row) => (row.expired ? 'yes' : 'no') },
+  ];
+  const phoneColumnGroups = [
+    { id: 'money', label: 'Money', columnIds: ['amount'] },
+    { id: 'state', label: 'State', columnIds: ['expired'] },
+    { id: 'none', label: 'None', columnIds: ['missing'] },
+    { id: 'all', label: 'All' },
+  ];
+  const headers = () => screen.getAllByRole('columnheader').map((th) => th.textContent);
+  const table = () => (
+    <DataTable
+      columns={groupColumns}
+      rows={rows}
+      rowKey={(row) => row.id}
+      label="Ledger"
+      responsive="table"
+      phoneColumnGroups={phoneColumnGroups}
+    />
+  );
+
+  it('keeps the pinned column and shows one group at a time on a phone', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(table());
+    expect(headers()).toEqual(['Item', 'Amount']);
+    await userEvent.click(screen.getByRole('button', { name: 'State' }));
+    expect(headers()).toEqual(['Item', 'Expired']);
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(headers()).toEqual(['Item', 'Amount', 'Expired']);
+  });
+
+  it('names a sort on a column outside the picked group', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(table());
+    await userEvent.click(screen.getByRole('button', { name: 'Amount' }));
+    await userEvent.click(screen.getByRole('button', { name: 'State' }));
+    expect(screen.getByText('Sort by').parentElement).toHaveTextContent('Amount');
+  });
+
+  it('offers scroll buttons while columns run off-screen and rewinds on a new group', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    const width = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(900);
+    onTestFinished(() => width.mockRestore());
+    render(table());
+    expect(screen.getByRole('button', { name: 'Scroll to more columns' })).toBeEnabled();
+    const scroller = screen.getByRole('table').parentElement!;
+    scroller.scrollLeft = 120;
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(scroller.scrollLeft).toBe(0);
+  });
+
+  it('offers no group without a column in it', () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(table());
+    expect(screen.queryByRole('button', { name: 'None' })).not.toBeInTheDocument();
+  });
+
+  it('shows every column and no group picker off the phone', () => {
+    render(table());
+    expect(headers()).toEqual(['Item', 'Amount', 'Expired']);
+    expect(screen.queryByRole('button', { name: 'Money' })).not.toBeInTheDocument();
   });
 });

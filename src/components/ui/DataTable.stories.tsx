@@ -224,3 +224,22 @@ export const HideEmptyColumns: Story = {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Columns' }));
   },
 };
+
+const pinnedColumns: DataTableColumn<Row>[] = [
+  { ...columns[0], stickyStart: true, primary: true },
+  columns[1],
+  { id: 'volume', header: 'Volume', align: 'right', render: (r) => `${r.quantity / 100} m3` },
+];
+
+/** @summary `phoneColumnGroups` on a phone: the pinned column plus one picked group of columns, with arrows when a group runs off-screen. */
+export const PhoneColumnGroups: Story = {
+  args: {
+    columns: pinnedColumns as unknown as DataTableColumn<unknown>[],
+    responsive: 'table',
+    phoneColumnGroups: [
+      { id: 'stock', label: 'Stock', columnIds: ['quantity'] },
+      { id: 'all', label: 'All' },
+    ],
+  },
+  ...phone,
+};

@@ -59,6 +59,7 @@ export type {
   DataTableColumn,
   DataTableExpandableRow,
   DataTableGroupBy,
+  DataTablePhoneColumnGroup,
   DataTableSort,
 } from './DataTable';
 export { sortRows, nextDataTableSort, firstSortDirection } from './dataTableSort';

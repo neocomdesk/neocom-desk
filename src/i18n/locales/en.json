@@ -5673,6 +5673,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "Jobs",
+      "status": "Status",
+      "all": "All"
+    },
     "finishSetup": {
       "title": "Finish setting up {{name}}",
       "signedIn": "EVE still has you logged in as {{name}}, so each step is one Authorize click on EVE's page.",
@@ -5770,6 +5775,7 @@
     "groupDeleted": "Deleted {{name}}. Its characters are ungrouped.",
     "moveGroupUp": "Move {{name}} up",
     "moveGroupDown": "Move {{name}} down",
+    "moveToGroup": "Move to group",
     "ungrouped": "Ungrouped",
     "emptyGroup": "No characters in this group yet. Assign one from its card.",
     "groupFor": "Group for {{name}}",
@@ -8867,7 +8873,10 @@
       "sortLabel": "Sort: {{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "Sort",
-      "actionsHeader": "Actions"
+      "actionsHeader": "Actions",
+      "columnGroups": "Column group",
+      "earlierColumns": "Scroll to earlier columns",
+      "moreColumns": "Scroll to more columns"
     },
     "offlineTitle": "Showing cached data",
     "refreshFailedTitle": "Refresh failed — showing cached data",

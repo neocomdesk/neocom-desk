@@ -47,8 +47,10 @@ import {
 import { type CharacterGroup, type CharacterSortStats } from '@/features/character/groups';
 import { formatCompactNumber } from '@/lib/compactNumber';
 import { AffiliationName } from '@/features/character/CharacterCard';
+import { CharacterPhoneNameCell } from '@/features/character/CharacterPhoneNameCell';
 import { NeedsLoginAction } from '@/features/character/NeedsLoginAction';
 import { achievementColumn } from '@/features/character/achievementColumn';
+import { AchievementLine } from '@/features/character/AchievementLine';
 import type { AchievementLookup } from '@/features/character/useCharacterAchievements';
 import {
   UNGROUPED_VALUE,
@@ -142,7 +144,8 @@ export function buildColumns(
   groups: readonly CharacterGroup[],
   onMoveToGroup: (characterId: number, groupId: string | null) => void,
   achievements: AchievementLookup,
-  now: number
+  now: number,
+  phone = false
 ): Record<CharacterColumnId, DataTableColumn<CharacterRow>> {
   const corpPermissionsLink = (row: CharacterRow, label: string) => (
     <GrantMissingLink groups={['corp']} asCharacter={row.character.characterId}>
@@ -156,24 +159,40 @@ export function buildColumns(
       primary: true,
       stickyStart: true,
       sortValue: (row) => row.character.name,
-      render: (row) => (
-        <span className="flex min-w-0 items-center gap-2">
-          <CharacterAvatar
-            characterId={row.character.characterId}
-            size="sm"
-            loading="lazy"
-            alt={t('characters.portraitAlt', { name: row.character.name })}
-          />
-          <span className="flex min-w-0 flex-wrap items-center gap-x-2">
-            <span className="min-w-0 font-medium whitespace-normal wrap-break-word">
-              {row.character.name}
+      render: (row) =>
+        phone ? (
+          <CharacterPhoneNameCell character={row.character} starred={row.starred} />
+        ) : (
+          <span className="flex min-w-0 items-center gap-2">
+            <CharacterAvatar
+              characterId={row.character.characterId}
+              size="sm"
+              loading="lazy"
+              alt={t('characters.portraitAlt', { name: row.character.name })}
+            />
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+              <span className="min-w-0 font-medium whitespace-normal wrap-break-word">
+                {row.character.name}
+              </span>
+              <NeedsLoginAction characterId={row.character.characterId} name={row.character.name} />
             </span>
-            <NeedsLoginAction characterId={row.character.characterId} name={row.character.name} />
           </span>
-        </span>
-      ),
+        ),
     },
-    achievement: achievementColumn(t, (row) => row.character.characterId, achievements, false),
+    achievement: {
+      ...achievementColumn<CharacterRow>(
+        t,
+        (row) => row.character.characterId,
+        achievements,
+        false
+      ),
+      ...(phone && {
+        render: (row: CharacterRow) => {
+          const parts = achievements.partsOf(row.character.characterId);
+          return parts ? <AchievementLine parts={parts} /> : '—';
+        },
+      }),
+    },
     corp: {
       id: 'corp',
       header: t('characters.column.corp'),
@@ -217,31 +236,34 @@ export function buildColumns(
       header: t('characters.column.group'),
       sortValue: (row) =>
         row.groupId ? (groups.find((group) => group.id === row.groupId)?.name ?? '') : undefined,
-      render: (row) => (
-        <Select
-          value={row.groupId ?? UNGROUPED_VALUE}
-          onValueChange={(value) =>
-            onMoveToGroup(row.character.characterId, value === UNGROUPED_VALUE ? null : value)
-          }
-        >
-          <SelectTrigger
-            size="sm"
-            aria-label={t('characters.groupFor', { name: row.character.name })}
-            data-group-select={row.character.characterId}
-            className="w-32"
+      render: (row) =>
+        phone ? (
+          (groups.find((group) => group.id === row.groupId)?.name ?? '—')
+        ) : (
+          <Select
+            value={row.groupId ?? UNGROUPED_VALUE}
+            onValueChange={(value) =>
+              onMoveToGroup(row.character.characterId, value === UNGROUPED_VALUE ? null : value)
+            }
           >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={UNGROUPED_VALUE}>{t('characters.ungrouped')}</SelectItem>
-            {groups.map((group) => (
-              <SelectItem key={group.id} value={group.id}>
-                {group.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      ),
+            <SelectTrigger
+              size="sm"
+              aria-label={t('characters.groupFor', { name: row.character.name })}
+              data-group-select={row.character.characterId}
+              className="w-32"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={UNGROUPED_VALUE}>{t('characters.ungrouped')}</SelectItem>
+              {groups.map((group) => (
+                <SelectItem key={group.id} value={group.id}>
+                  {group.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ),
     },
     spTotal: {
       id: 'spTotal',
@@ -272,6 +294,7 @@ export function buildColumns(
       header: t('characters.column.accelerator'),
       render: (row) => (
         <AcceleratorCell
+          compact={phone}
           characterId={row.character.characterId}
           name={row.character.name}
           record={row.acceleratorRecord}
@@ -321,8 +344,11 @@ export function buildColumns(
         row.queue ? queueChipRank(row.queue.state, row.notTrainingAlertEnabled) : undefined,
       render: (row) => {
         if (!row.queue) return '—';
+        const chipTone = queueChipTone(row.queue.state, row.notTrainingAlertEnabled);
         const tone =
-          STAT_CHIP_TONE_TEXT_CLASS[queueChipTone(row.queue.state, row.notTrainingAlertEnabled)];
+          phone && chipTone !== 'warning' && chipTone !== 'danger'
+            ? ''
+            : STAT_CHIP_TONE_TEXT_CLASS[chipTone];
         if (row.queue.trainingFinishMs === null) {
           return <span className={tone}>{t(`characters.queueStates.${row.queue.state}`)}</span>;
         }
@@ -361,14 +387,15 @@ export function buildColumns(
             </HintText>
           );
         }
-        const tone = STAT_CHIP_TONE_TEXT_CLASS[PI_ATTENTION_TONE[attention]];
+        const plain = phone && attention === 'healthy';
+        const tone = plain ? '' : STAT_CHIP_TONE_TEXT_CLASS[PI_ATTENTION_TONE[attention]];
         if (expiryMs == null) {
           return <span className={tone}>{t(`pi.attention.${attention}`)}</span>;
         }
         const label = formatDuration((expiryMs - now) / 1000);
         return (
           <HintText content={formatTimestamp(new Date(expiryMs), timeZone)} className={tone}>
-            {t(`pi.attention.${attention}`)} · {label}
+            {plain ? label : `${t(`pi.attention.${attention}`)} · ${label}`}
           </HintText>
         );
       },
@@ -377,17 +404,29 @@ export function buildColumns(
       id: 'spFarm',
       header: t('characters.column.spFarm'),
       sortValue: (row) => Number(row.spFarm),
-      render: (row) => (
-        <IconButton
-          size="sm"
-          icon={<Icon.SpFarm weight={row.spFarm ? 'fill' : 'light'} />}
-          label={t(row.spFarm ? 'characters.unmarkSpFarm' : 'characters.markSpFarm', {
-            name: row.character.name,
-          })}
-          pressed={row.spFarm}
-          onClick={() => onToggleSpFarm(row.character.characterId)}
-        />
-      ),
+      render: (row) => {
+        if (phone) {
+          return row.spFarm ? (
+            <>
+              <Icon.SpFarm weight="fill" size={Icon.ICON_SIZE.sm} aria-hidden="true" />
+              <span className="sr-only">{t('characters.column.spFarm')}</span>
+            </>
+          ) : (
+            '—'
+          );
+        }
+        return (
+          <IconButton
+            size="sm"
+            icon={<Icon.SpFarm weight={row.spFarm ? 'fill' : 'light'} />}
+            label={t(row.spFarm ? 'characters.unmarkSpFarm' : 'characters.markSpFarm', {
+              name: row.character.name,
+            })}
+            pressed={row.spFarm}
+            onClick={() => onToggleSpFarm(row.character.characterId)}
+          />
+        );
+      },
     },
     spReady: {
       id: 'spReady',
@@ -437,7 +476,8 @@ export function buildColumns(
         if (standing.kind === 'notGranted') {
           return <span className="text-text-dim">{t('characters.corpRolesNotGranted')}</span>;
         }
-        return standing.kind === 'roles' ? rolesText(standing.roles) : '';
+        const roles = standing.kind === 'roles' ? rolesText(standing.roles) : '';
+        return roles || (phone ? '—' : '');
       },
     },
     corpAccess: {
@@ -448,13 +488,13 @@ export function buildColumns(
       render: (row) => {
         const standing = row.corpStanding;
         if (!standing) return '—';
-        if (standing.kind === 'none') return '';
+        if (standing.kind === 'none') return phone ? '—' : '';
         if (standing.kind === 'notGranted') {
           return corpPermissionsLink(row, t('characters.corpAccessMissingUnknown'));
         }
         if (standing.missingScopes === 0) {
           return (
-            <span className={STAT_CHIP_TONE_TEXT_CLASS.success}>
+            <span className={phone ? undefined : STAT_CHIP_TONE_TEXT_CLASS.success}>
               {t('characters.corpAccessReady')}
             </span>
           );

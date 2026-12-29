@@ -5910,6 +5910,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "Trabajos",
+      "status": "Estado",
+      "all": "Todas"
+    },
     "finishSetup": {
       "title": "Termina de configurar a {{name}}",
       "signedIn": "EVE aún te tiene conectado como {{name}}, así que cada paso es un clic en Autorizar en la página de EVE.",
@@ -6007,6 +6012,7 @@
     "groupDeleted": "{{name}} eliminado. Sus personajes quedan sin grupo.",
     "moveGroupUp": "Subir {{name}}",
     "moveGroupDown": "Bajar {{name}}",
+    "moveToGroup": "Mover a un grupo",
     "ungrouped": "Sin grupo",
     "emptyGroup": "Aún no hay personajes en este grupo. Asigna uno desde su tarjeta.",
     "groupFor": "Grupo de {{name}}",
@@ -9368,7 +9374,10 @@
       "sortLabel": "Orden: {{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "Ordenar",
-      "actionsHeader": "Acciones"
+      "actionsHeader": "Acciones",
+      "columnGroups": "Grupo de columnas",
+      "earlierColumns": "Desplazar a las columnas anteriores",
+      "moreColumns": "Desplazar a más columnas"
     },
     "offlineTitle": "Mostrando datos en caché",
     "refreshFailedTitle": "Error al actualizar — mostrando datos en caché",

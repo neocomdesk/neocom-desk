@@ -5673,6 +5673,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "Jobs",
+      "status": "Status",
+      "all": "Alle"
+    },
     "finishSetup": {
       "title": "Einrichtung von {{name}} abschließen",
       "signedIn": "EVE hat Sie noch als {{name}} angemeldet, daher ist jeder Schritt ein Klick auf „Autorisieren“ auf der EVE-Seite.",
@@ -5770,6 +5775,7 @@
     "groupDeleted": "{{name}} gelöscht. Die zugehörigen Charaktere haben keine Gruppe mehr.",
     "moveGroupUp": "{{name}} nach oben verschieben",
     "moveGroupDown": "{{name}} nach unten verschieben",
+    "moveToGroup": "In Gruppe verschieben",
     "ungrouped": "Ohne Gruppe",
     "emptyGroup": "Noch keine Charaktere in dieser Gruppe. Weisen Sie über die Karte eines zu.",
     "groupFor": "Gruppe für {{name}}",
@@ -8867,7 +8873,10 @@
       "sortLabel": "Sortierung: {{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "Sortieren",
-      "actionsHeader": "Aktionen"
+      "actionsHeader": "Aktionen",
+      "columnGroups": "Spaltengruppe",
+      "earlierColumns": "Zu vorherigen Spalten scrollen",
+      "moreColumns": "Zu weiteren Spalten scrollen"
     },
     "offlineTitle": "Zwischengespeicherte Daten werden angezeigt",
     "refreshFailedTitle": "Aktualisierung fehlgeschlagen — zwischengespeicherte Daten werden angezeigt",
