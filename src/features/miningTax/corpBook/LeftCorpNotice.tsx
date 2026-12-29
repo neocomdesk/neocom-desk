@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { cx } from '@/lib/cx';
 import { Button, plainTextActionClassName } from '@/components/ui';
 import { formatIsk } from '@/lib/isk';
 import { Well } from '@/components/ui/Well';
@@ -30,13 +31,17 @@ export function LeftCorpNotice({
             : t('miningTax.corpBook.leftCorp.settled')}
         </p>
       </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         {owed > 0 && (
           <Button size="sm" onClick={() => onPay(corporationId)}>
             {t('miningTax.corpBook.leftCorp.pay', { amount })}
           </Button>
         )}
-        <button type="button" className={textAction} onClick={() => onStopShowing(corporationId)}>
+        <button
+          type="button"
+          className={cx(textAction, 'text-left')}
+          onClick={() => onStopShowing(corporationId)}
+        >
           {t('miningTax.corpBook.leftCorp.stop', { corp: corpName })}
         </button>
       </div>

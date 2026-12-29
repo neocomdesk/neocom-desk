@@ -766,3 +766,75 @@ test.describe('Mining Tax table — the ⋮ column stays inside the table', () =
     });
   }
 });
+
+test.describe('Mining Tax banners — the Payee name is read in full on a phone', () => {
+  const LONG_NAME = 'Bureau of Unified Harvesting and Extraction';
+
+  async function seedLiveSurveyConnection(page: Page, payeeName: string): Promise<void> {
+    await page.evaluate(
+      async ({ characterId, payeeId, payeeName }) => {
+        const database = await new Promise<IDBDatabase>((resolve, reject) => {
+          const request = indexedDB.open('neocom');
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        const now = Date.now();
+        await new Promise<void>((resolve, reject) => {
+          const tx = database.transaction('settings', 'readwrite');
+          tx.objectStore('settings').put({
+            key: 'sync.miningTaxSurveyConnections',
+            value: [
+              {
+                surveyId: 'e2e-survey-1',
+                characterId,
+                payeeId,
+                payeeName,
+                taxPct: 10,
+                systemId: 30000142,
+                typeIds: [45490],
+                fromDate: new Date(now).toISOString().slice(0, 10),
+                untilMs: now + 3_600_000,
+                expiresAt: now + 86_400_000,
+                connectedAt: now,
+              },
+            ],
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        database.close();
+      },
+      { characterId: CHARACTER_ID, payeeId: PAYEE_ID, payeeName }
+    );
+  }
+
+  const isClipped = (locator: Locator) => locator.evaluate((el) => el.scrollWidth > el.clientWidth);
+
+  test('Auto Assignment wraps the whole line at 390px', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await signInAndGoto(page);
+    await seedPayeeBalance(page);
+    await seedLiveSurveyConnection(page, LONG_NAME);
+    await page.goto('./mining/tax');
+
+    const bar = page.getByRole('region', { name: 'Auto Assignment' });
+    const line = bar.locator('span', { hasText: LONG_NAME }).first();
+    await expect(line).toBeVisible();
+    expect(await isClipped(line)).toBe(false);
+    await expect(bar.getByRole('button', { name: 'Stop' })).toBeInViewport();
+  });
+
+  test('the collapsed attention strip wraps its first item at 390px', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await signInAndGoto(page);
+    await seedPayeeBalance(page, { needsReview: true, withUnassignedEntry: true });
+    await page.goto('./mining/tax');
+
+    const strip = page.getByRole('button', { name: /needs? attention/ });
+    await expect(strip).toBeVisible();
+    const clipped = await strip.evaluate((button) =>
+      [...button.querySelectorAll('span')].some((span) => span.scrollWidth > span.clientWidth)
+    );
+    expect(clipped).toBe(false);
+  });
+});

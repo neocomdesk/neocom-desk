@@ -32,17 +32,17 @@ export function AttentionStrip({ items }: { items: readonly AttentionItem[] }) {
         expanded={expanded}
         onToggle={() => setExpanded(!expanded)}
         label={
-          <span className="flex min-w-0 items-center gap-1.5">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 md:flex-nowrap">
             <span className={cx('shrink-0', warning ? 'text-warning' : 'text-text')}>
               {t('miningTax.attention.title', { count: items.length })}
             </span>
             {!expanded && (
               <>
-                <span className="min-w-0 truncate font-normal tracking-normal text-text-dim normal-case">
+                <span className="order-last min-w-0 basis-full font-normal tracking-normal wrap-break-word text-text-dim normal-case md:order-none md:basis-auto md:truncate">
                   {first.title}
                 </span>
                 {items.length > 1 && (
-                  <span className="shrink-0 font-normal tracking-normal text-text-dim normal-case">
+                  <span className="order-last shrink-0 font-normal tracking-normal text-text-dim normal-case md:order-none">
                     {t('miningTax.attention.more', { count: items.length - 1 })}
                   </span>
                 )}
