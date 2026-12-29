@@ -34,6 +34,7 @@ export function AcceleratorCell({
 
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const interactedOutside = useRef(false);
   const editLabel = t('characters.acceleratorEdit', { name });
   let value;
   let hint;
@@ -57,11 +58,15 @@ export function AcceleratorCell({
       align="start"
       aria-label={editLabel}
       className="w-80 space-y-3 p-3"
+      onInteractOutside={() => {
+        interactedOutside.current = true;
+      }}
       onCloseAutoFocus={
         compact
           ? (event) => {
               event.preventDefault();
-              triggerRef.current?.focus();
+              if (!interactedOutside.current) triggerRef.current?.focus();
+              interactedOutside.current = false;
             }
           : undefined
       }

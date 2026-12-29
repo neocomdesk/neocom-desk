@@ -1159,6 +1159,7 @@
     order: -1;
     flex: none;
     align-self: center;
+    width: auto;
     min-height: 0;
     padding: 0;
   }
@@ -1227,7 +1228,9 @@
   .dt-stacked.dt-stack-grid td.dt-grid-cell.dt-sorted {
     font-weight: 700;
     background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-    box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--color-accent) 12%, transparent);
+    box-shadow:
+      -0.25rem 0 0 color-mix(in srgb, var(--color-accent) 12%, transparent),
+      0.25rem 0 0 color-mix(in srgb, var(--color-accent) 12%, transparent);
   }
 
   .dt-stacked.dt-stack-grid td.dt-grid-cell.dt-sorted::before {
