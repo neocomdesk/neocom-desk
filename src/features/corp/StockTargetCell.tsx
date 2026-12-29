@@ -61,7 +61,7 @@ export function StockTargetCell({
         }
         className={cx(
           popoverValueClassName,
-          'tabular-nums touch:min-h-9',
+          'inline-flex min-h-6 min-w-6 items-center justify-end tabular-nums max-sm:-my-2.5 max-sm:justify-start touch:min-h-9 touch:min-w-9',
           target === undefined && 'text-text-dim'
         )}
         onClick={() => {

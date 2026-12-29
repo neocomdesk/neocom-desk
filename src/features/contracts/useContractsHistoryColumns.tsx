@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IskAmount, Tooltip, type DataTableColumn } from '@/components/ui';
+import { IskAmount, type DataTableColumn } from '@/components/ui';
 import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import { useColumnVisibility } from '@/lib/columnVisibility';
 import { cx } from '@/lib/cx';
@@ -97,7 +97,7 @@ export function useContractsHistoryColumns({
       status: {
         id: 'status',
         header: t('contracts.status'),
-        width: '18ch',
+        width: '16ch',
         className: 'font-semibold whitespace-nowrap',
         cellClassName: (contract) => STATUS_TONE[contract.status],
         sortValue: (contract) => t(CONTRACT_STATUS_KEY[contract.status]),
@@ -106,8 +106,7 @@ export function useContractsHistoryColumns({
       issuer: {
         id: 'issuer',
         header: t('contracts.issuer'),
-        width: '20ch',
-        className: 'truncate',
+        width: '18ch',
         sortValue: (contract) => {
           const { id } = contractIssuer(contract);
           return issuerNames.get(id) ?? `#${id}`;
@@ -116,7 +115,7 @@ export function useContractsHistoryColumns({
           const issuer = contractIssuer(contract);
           const name = issuerNames.get(issuer.id) ?? `#${issuer.id}`;
           return (
-            <span className="inline-flex items-center gap-1.5">
+            <span className="*:align-middle [&>*+*]:ml-1.5">
               {issuer.kind === 'corporation' ? (
                 <CorporationLink id={issuer.id} className="text-left">
                   {name}
@@ -136,8 +135,7 @@ export function useContractsHistoryColumns({
       receiver: {
         id: 'receiver',
         header: t('contracts.receiver'),
-        width: '20ch',
-        className: 'truncate',
+        width: '18ch',
         sortValue: (contract) => {
           const receiver = receiverFor(contract);
           return receiver ? (issuerNames.get(receiver.id) ?? `#${receiver.id}`) : '';
@@ -203,8 +201,8 @@ export function useContractsHistoryColumns({
       expires: {
         id: 'expires',
         header: t('contracts.expires'),
-        width: '26ch',
-        className: 'whitespace-nowrap text-text-dim',
+        width: '18ch',
+        className: 'text-text-dim',
         sortValue: (contract) =>
           courierDeliveryDeadlineMs(contract) ?? new Date(contract.date_expired).getTime(),
         render: (contract) => {
@@ -227,18 +225,14 @@ export function useContractsHistoryColumns({
       {
         id: 'contract',
         header: t('contracts.contract'),
-        className: 'truncate',
         sortValue: (contract) => contract.title || t(CONTRACT_TYPE_KEY[contract.type]),
         render: (contract) => {
-          const opener = (
+          return (
             <button
               type="button"
               onClick={() => onOpen(contract)}
               className={entityLinkClassName(
-                cx(
-                  'flex min-h-9 w-full items-center text-left font-medium md:block md:min-h-0 md:w-auto',
-                  contract.title && 'md:max-w-72 md:truncate'
-                )
+                'flex min-h-9 w-full items-center text-left font-medium md:block md:min-h-0 md:w-auto'
               )}
             >
               <span
@@ -251,7 +245,6 @@ export function useContractsHistoryColumns({
               <ContractIdentity contract={contract} characterId={ownerOf(contract)} />
             </button>
           );
-          return contract.title ? <Tooltip content={contract.title}>{opener}</Tooltip> : opener;
         },
       },
       ...(characterNameOf
@@ -259,8 +252,7 @@ export function useContractsHistoryColumns({
             {
               id: 'character',
               header: t('contracts.character'),
-              width: '20ch',
-              className: 'truncate',
+              width: '18ch',
               sortValue: characterNameOf,
               render: (contract: Contract) => characterNameOf(contract),
             } satisfies DataTableColumn<Contract>,

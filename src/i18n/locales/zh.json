@@ -8567,6 +8567,12 @@
     "stationsByName": "名称",
     "stationsByTrades": "交易数",
     "stationTrades_other": "{{count}} 笔交易",
+    "stackAffix": {
+      "quantity": "×",
+      "unitPrice": "@ ",
+      "margin": "利润率 ",
+      "unitCost": "单位成本 "
+    },
     "sideFilterLabel": "方向",
     "sideFilterAll": "所有方向",
     "transactionsSearchPlaceholder": "搜索物品…",

@@ -3,7 +3,7 @@ import type { TableRowModel } from './data/types';
 
 export const ROWS_PER_PAGE_OPTIONS = [5, 10, 25] as const;
 export type RowsPerPage = (typeof ROWS_PER_PAGE_OPTIONS)[number];
-export const DEFAULT_ROWS_PER_PAGE: RowsPerPage = 10;
+export const DEFAULT_ROWS_PER_PAGE: RowsPerPage = 5;
 
 export function isRowsPerPage(value: unknown): value is RowsPerPage {
   return ROWS_PER_PAGE_OPTIONS.some((option) => option === value);

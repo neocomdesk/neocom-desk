@@ -10076,6 +10076,12 @@
     "stationTrades_few": "{{count}} сделки",
     "stationTrades_many": "{{count}} сделок",
     "stationTrades_other": "{{count}} сделки",
+    "stackAffix": {
+      "quantity": "×",
+      "unitPrice": "@ ",
+      "margin": "маржа ",
+      "unitCost": "стоимость ед. "
+    },
     "sideFilterLabel": "Сторона",
     "sideFilterAll": "Все стороны",
     "transactionsSearchPlaceholder": "Поиск предмета…",

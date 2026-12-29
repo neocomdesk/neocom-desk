@@ -125,7 +125,6 @@ export interface TableColumn {
   hideNarrow?: boolean;
   minWidth?: number;
   nameFloor?: boolean;
-  wrap?: boolean;
   sortable?: boolean;
 }
 

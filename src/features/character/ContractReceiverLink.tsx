@@ -21,7 +21,7 @@ export function ContractReceiverLink({ receiver, name, standing = null }: Props)
         ? AllianceLink
         : CharacterLink;
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="*:align-middle [&>*+*]:ml-1.5">
       <Link id={receiver.id} className="text-left">
         {name}
       </Link>

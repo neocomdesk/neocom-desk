@@ -1,5 +1,7 @@
 import { chartLabelWidthPx } from '@/lib/chartLabelFit';
 import { rootFontScale } from '@/lib/fontScale';
+import type { PlacedSpan } from '@/engine/timeline';
+import { axisPercent } from './geometry';
 
 export const STACK_BELOW_PX = 520;
 const BAR_PAD_PX = 8;
@@ -20,6 +22,25 @@ export function barNameShows(
   const shortest =
     chars.length <= MIN_NAME_CHARS ? label : `${chars.slice(0, MIN_NAME_CHARS).join('')}…`;
   return chartLabelWidthPx(shortest, scale) + BAR_PAD_PX * scale <= barPx;
+}
+
+const DIAMOND_GAP_PX = 10;
+
+export function momentLabelRoomPx(
+  mark: PlacedSpan,
+  marks: readonly PlacedSpan[],
+  axis: TickAxis,
+  plotPx: number,
+  before: boolean
+): number {
+  if (plotPx <= 0) return Infinity;
+  const px = (ms: number) => (axisPercent(ms, axis) / 100) * plotPx;
+  const at = px(mark.atMs);
+  const gaps = marks
+    .filter((other) => other !== mark && other.row === mark.row)
+    .map((other) => (before ? at - px(other.atMs) : px(other.startMs ?? other.atMs) - at))
+    .filter((gap) => gap > 0);
+  return Math.min(Infinity, ...gaps) - DIAMOND_GAP_PX;
 }
 
 interface Tick {

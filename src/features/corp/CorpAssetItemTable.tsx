@@ -119,7 +119,7 @@ export function CorpAssetItemTable({
         );
         return (
           <span className="flex min-w-0 items-center">
-            <span className="truncate">{r.name}</span>
+            <span className="line-clamp-2">{r.name}</span>
             {kind && <BlueprintBadge kind={kind} t={t} />}
           </span>
         );
@@ -194,12 +194,8 @@ export function CorpAssetItemTable({
         return (
           <span className="inline-flex flex-wrap gap-1">
             {shown.map((p, i) => (
-              <Pill
-                key={`${p.state}|${p.locationId}|${p.division}`}
-                tone={placementTone(p.state)}
-                className="sm:whitespace-nowrap"
-              >
-                {texts[i]} ×{formatCount(p.quantity)}
+              <Pill key={`${p.state}|${p.locationId}|${p.division}`} tone={placementTone(p.state)}>
+                {placements.length === 1 ? texts[i] : `${texts[i]} ×${formatCount(p.quantity)}`}
               </Pill>
             ))}
             {hidden > 0 && <Pill>{t('corp.assets.morePlacements', { count: hidden })}</Pill>}

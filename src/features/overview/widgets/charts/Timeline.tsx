@@ -9,6 +9,7 @@ import {
   barNameShows,
   datedTicks,
   labelledTicks,
+  momentLabelRoomPx,
   TICK_LABEL_MAX_PERCENT,
   timelineStacks,
 } from './timelineGeometry';
@@ -70,6 +71,7 @@ function Mark({
   labelled,
   offset,
   nextStartMs,
+  marks,
   plotPx,
   tipBind,
 }: {
@@ -79,6 +81,7 @@ function Mark({
   labelled: boolean;
   offset: number;
   nextStartMs: number | undefined;
+  marks: readonly PlacedSpan[];
   plotPx: number;
   tipBind: MarkTipBind;
 }) {
@@ -110,6 +113,7 @@ function Mark({
   }
   const left = axisPercent(mark.atMs, axis);
   const before = left > LABEL_FLIP_PERCENT;
+  const roomPx = labelled ? momentLabelRoomPx(mark, marks, axis, plotPx, before) : 0;
   return (
     <span
       {...tipBind}
@@ -121,12 +125,13 @@ function Mark({
         className={cx('block size-2 rotate-45', before ? 'translate-x-1/2' : '-translate-x-1/2')}
         style={{ backgroundColor: toneColor(color) }}
       />
-      {labelled && (
+      {labelled && roomPx > 0 && barNameShows(mark.label, roomPx) && (
         <span
           className={cx(
             'max-w-[9rem] truncate text-[0.6875rem] text-text',
             before ? 'pr-0.5' : 'pl-0.5'
           )}
+          style={Number.isFinite(roomPx) ? { maxWidth: `min(9rem, ${roomPx}px)` } : undefined}
         >
           {mark.label}
         </span>
@@ -275,6 +280,7 @@ export function Timeline({ model }: { model: TimelineChartModel }) {
                     labelled={labelled.has(mark.key)}
                     offset={offset}
                     nextStartMs={nextBarStart(mark, track.marks)}
+                    marks={track.marks}
                     plotPx={plotPx}
                     tipBind={bind(id, ({ t }) => timelineTip(mark, place, model.axis.now, t))}
                   />

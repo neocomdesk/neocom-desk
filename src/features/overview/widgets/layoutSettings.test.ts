@@ -75,7 +75,7 @@ const SCALARS: SetCase[] = [
     without: null,
     value: 25,
     stored: 25,
-    fallback: 10,
+    fallback: 5,
     junk: 7,
   },
   {
@@ -297,15 +297,15 @@ describe('every list widget setting, through its setter', () => {
 
 describe('setting quirks the one table has to keep', () => {
   it('a stored default is not a change, so the field stays', () => {
-    const rows = layoutOf(fresh('orders', { rowsPerPage: 10 }));
-    expect(setRowsPerPage(rows, 'a', 10)).toBe(rows);
+    const rows = layoutOf(fresh('orders', { rowsPerPage: 5 }));
+    expect(setRowsPerPage(rows, 'a', 5)).toBe(rows);
     const plan = layoutOf(fresh('omega', { plexPer30Days: 500 }));
     expect(setPlexPer30Days(plan, 'a', 500)).toBe(plan);
   });
 
   it('a stored default is dropped once another value replaces it and the default comes back', () => {
-    const rows = layoutOf(fresh('orders', { rowsPerPage: 10 }));
-    expect(setRowsPerPage(setRowsPerPage(rows, 'a', 5), 'a', 10).widgets[0]).toStrictEqual(
+    const rows = layoutOf(fresh('orders', { rowsPerPage: 5 }));
+    expect(setRowsPerPage(setRowsPerPage(rows, 'a', 10), 'a', 5).widgets[0]).toStrictEqual(
       fresh('orders')
     );
   });

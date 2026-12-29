@@ -447,9 +447,9 @@ describe('the Structures Show', () => {
 describe('setRowsPerPage', () => {
   it('stores a non-default page size and drops the field when it goes back to the default', () => {
     const l = layoutOf(w('a', 'orders'));
-    const five = setRowsPerPage(l, 'a', 5);
-    expect(five.widgets[0].rowsPerPage).toBe(5);
-    const back = setRowsPerPage(five, 'a', DEFAULT_ROWS_PER_PAGE);
+    const ten = setRowsPerPage(l, 'a', 10);
+    expect(ten.widgets[0].rowsPerPage).toBe(10);
+    const back = setRowsPerPage(ten, 'a', DEFAULT_ROWS_PER_PAGE);
     expect('rowsPerPage' in back.widgets[0]).toBe(false);
   });
 

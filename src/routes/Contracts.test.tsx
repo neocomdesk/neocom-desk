@@ -1074,12 +1074,10 @@ describe('Issued / Expires date-only cells (issue #3105)', () => {
     expect(names()).toEqual(['Morning one', 'Evening one']);
   });
 
-  it('exposes a title in full through a tooltip on its opener', async () => {
-    const user = userEvent.setup();
+  it('wraps a long title instead of cutting it', async () => {
     renderContracts();
-    await screen.findByText('Rifter fit');
-    await user.hover(screen.getByRole('button', { name: 'Rifter fit' }));
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Rifter fit');
+    const opener = await screen.findByRole('button', { name: 'Rifter fit' });
+    expect(opener.closest('td')?.querySelector('.truncate')).toBeNull();
   });
 });
 

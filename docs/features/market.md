@@ -236,7 +236,7 @@ What: character's buy/sell fills; the corporation's fills are not drawn anywhere
 - Layout: Sold / Bought / Net card, then the table card (filter bar on top).
 - Filter bar: reuses `TransactionsFilterBar` (`src/features/character/TransactionsFilterBar.tsx`) — search, Side select, From/To date fields; URL `transactions.*` (`walletTransactionFilter.ts`).
 - Summary card (`TransactionsSummaryStrip.tsx`): date range, Sold / Bought / Net over filtered rows.
-- Columns: Date (`formatTimestamp`, user time zone), Character (only under All characters; after Item on a phone, before it on desktop), Item (`ItemInfoLink`, sticky start), Side (phone hidden), Quantity, Unit price, Total (signed, toned), Margin (phone hidden, header tooltip, cell tooltip shows unit cost + sales tax; "—" if no margin; blank on buys). Default sort date desc; all columns sortable. Virtualized.
+- Columns: Date (`formatTimestamp`, user time zone), Character (only under All characters, before Item), Item (`ItemInfoLink`), Side (phone hidden), Quantity, Unit price, Total (signed, toned), Margin (header tooltip, cell tooltip shows unit cost + sales tax; "—" if no margin; blank on buys). Default sort date desc; all columns sortable. Virtualized. On a phone each trade is a card: item and total on top, then date, quantity, unit price and any margin, with a sort picker (`20261228-181509`).
 - Highlight: `?highlight=<typeId>` -> newest sell of that item (`transactionHighlight.ts`), pulsed.
 - Margin: `transactionMargins.ts` links `transaction_tax` journal lines to fills (`journalTransactionLinks`), then `realizedMarginReport`: FIFO personal buys as lots; sale margin = total - lot cost - sales tax; none when tax line missing, units not covered by wallet buys, or the type outran its buys (then no margins for that type). Broker fees not included. Computed over all fills, not filtered rows.
 - States: spinner, error, reauth `GrantBanner` (`getCharacterWalletTransactions`), empty, offline vs "refresh failed" copy (`refreshCount`), truncation warning, no filter match + Reset filters.
@@ -244,7 +244,7 @@ What: character's buy/sell fills; the corporation's fills are not drawn anywhere
 ### Observed gaps (code facts)
 
 - `OrderDetailModal.tsx:1289` renders `orderSoFarNotBuilt` placeholder as the last line of the Exits section (sell orders only); `exitReprocessNotBuilt`/`exitNotBuilt` shown when reprocessing data is absent (:1243). Feasibility note's "order so far" / reprocess gap still visible in UI.
-- `transactionDays.ts` (phone day groups + strip) is imported only by `TransactionsSummaryStrip.tsx` for the summary; `TransactionsPanel.tsx` renders the same `DataTable` on phone (`responsive="table"`, Side and Margin hidden). Comment at `TransactionsPanel.tsx` ("phone day list keeps its own strip and no filter bar or margin") no longer matches the code: phone gets the filter bar and horizontal-scroll table. No phone day list found.
+- `transactionDays.ts` is imported only by `TransactionsSummaryStrip.tsx` for the summary.
 - Notification events from the feasibility note: only `marketOrderUndercut` (station tier) and `marketOrderFilled` exist in `events.ts`; no `orderUnderFloor`, `orderExpiring`, `orderStale` events (grep of `src/features/notifications` found none). Proposed thresholds table (scope, min gap, min rival stock, repeat suppression) and "try on today's orders" replay: no match in notifications code.
 - Order slots / capital tied up: `maxMarketOrders` is used only on Overview (`routes/Overview.tsx:39`), no slots usage line on Open orders.
 - Open orders context menu has no "filter to station" or "copy location" (those exist only on Browser book `OrderRowContextMenu.tsx`).
@@ -699,7 +699,7 @@ Scope matrix: Browser, Variations, Compare, Price History, Appraisal, Hauling = 
 - Contract search needs an active Character: with none the page redirects to `/characters` (`Contracts.tsx:550`), no anonymous browse.
 - Hauling scan is top-N (80/40), hubs only, hard-coded categories.
 - Price History and Hauling demand are region-wide, not station-level.
-- Dead `/wallet/loyalty` keys left in `documentTitle.ts`, stale phone-day-list comment in `TransactionsPanel.tsx`, `orderSoFarNotBuilt` placeholder in Order Detail.
+- Dead `/wallet/loyalty` keys left in `documentTitle.ts`, `orderSoFarNotBuilt` placeholder in Order Detail.
 - Not re-verified: Compare Attributes engine internals. Open orders panel, Quickbar, Appraisal, Hauling and Order Detail line cites re-checked 2026-10-06.
 
 ## 10. Improvement ideas

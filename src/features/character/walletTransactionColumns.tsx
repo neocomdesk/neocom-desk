@@ -1,15 +1,10 @@
 import type { DataTableColumn } from '@/components/ui';
-import {
-  COL_DATETIME,
-  COL_DATETIME_STACKED,
-  COL_ISK,
-  COL_QUANTITY,
-} from '@/components/ui/dataTableWidths';
+import { COL_DATETIME, COL_ISK, COL_QUANTITY } from '@/components/ui/dataTableWidths';
 import type { WalletTransactionCommon } from '@/esi/endpoints';
 import { ItemInfoLink } from '@/features/entities';
 import { formatCount } from '@/lib/formatCount';
 import { formatMarketIsk } from '@/lib/isk';
-import { splitTimestamp } from '@/lib/timestamp';
+import { formatTimestamp } from '@/lib/timestamp';
 import type { Translate } from '@/lib/translate';
 import { iskToneClass } from './format';
 import { transactionTotal } from './walletTransactionsCsv';
@@ -17,52 +12,32 @@ import { transactionTotal } from './walletTransactionsCsv';
 export interface WalletTransactionBaseColumnsOptions {
   t: Translate;
   timeZone: string | undefined;
-  isPhone: boolean;
   nameFor: (typeId: number) => string;
   widths?: { quantity?: string; unitPrice?: string; total?: string };
-  stickyStartOnPanel?: boolean;
 }
 
 export function walletTransactionBaseColumns<T extends WalletTransactionCommon>({
   t,
   timeZone,
-  isPhone,
   nameFor,
   widths = {},
-  stickyStartOnPanel,
 }: WalletTransactionBaseColumnsOptions): DataTableColumn<T>[] {
   return [
     {
       id: 'date',
       header: t('wallet.date'),
-      width: isPhone ? COL_DATETIME_STACKED : COL_DATETIME,
-      className: 'whitespace-nowrap text-text-dim max-sm:px-1',
-      headerClassName: 'max-sm:px-1',
-      render: (txn) => {
-        const { date, time } = splitTimestamp(new Date(txn.date), timeZone);
-        const body = date.trimEnd();
-        return (
-          <>
-            <span className="max-sm:block">{body}</span>
-            <span className="max-sm:hidden">{date.slice(body.length)}</span>
-            {time && <span className="max-sm:block">{time}</span>}
-          </>
-        );
-      },
+      width: COL_DATETIME,
+      className: 'whitespace-nowrap text-text-dim',
+      render: (txn) => formatTimestamp(new Date(txn.date), timeZone),
       sortValue: (txn) => txn.date,
     },
     {
       id: 'item',
       header: t('wallet.item'),
-      stickyStart: true,
-      stickyStartOnPanel,
+      primary: true,
       minWidth: '18ch',
-      className: 'sm:truncate',
-      render: (txn) => (
-        <span className="max-sm:line-clamp-2 max-sm:break-words">
-          <ItemInfoLink typeId={txn.type_id}>{nameFor(txn.type_id)}</ItemInfoLink>
-        </span>
-      ),
+      className: 'truncate',
+      render: (txn) => <ItemInfoLink typeId={txn.type_id}>{nameFor(txn.type_id)}</ItemInfoLink>,
       sortValue: (txn) => nameFor(txn.type_id),
     },
     {
@@ -78,6 +53,7 @@ export function walletTransactionBaseColumns<T extends WalletTransactionCommon>(
       width: widths.quantity ?? COL_QUANTITY,
       align: 'right',
       className: 'tabular-nums',
+      stackAffix: { before: t('wallet.stackAffix.quantity') },
       render: (txn) => formatCount(txn.quantity),
       sortValue: (txn) => txn.quantity,
     },
@@ -87,6 +63,7 @@ export function walletTransactionBaseColumns<T extends WalletTransactionCommon>(
       width: widths.unitPrice ?? COL_ISK,
       align: 'right',
       className: 'tabular-nums',
+      stackAffix: { before: t('wallet.stackAffix.unitPrice') },
       render: (txn) => formatMarketIsk(txn.unit_price),
       sortValue: (txn) => txn.unit_price,
     },
@@ -96,6 +73,7 @@ export function walletTransactionBaseColumns<T extends WalletTransactionCommon>(
       width: widths.total ?? COL_ISK,
       align: 'right',
       className: 'tabular-nums',
+      cardCorner: true,
       cellClassName: (txn) => iskToneClass(transactionTotal(txn)),
       render: (txn) => formatMarketIsk(transactionTotal(txn)),
       sortValue: (txn) => transactionTotal(txn),

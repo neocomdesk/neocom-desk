@@ -140,3 +140,25 @@ describe('Timeline tooltip', () => {
     expect(document.body.querySelector('[data-chart-tip]')).toBeNull();
   });
 });
+
+it('names a moment only where its label fits before the next mark on its row', () => {
+  const lane = model.lanes[0]!;
+  const chunks = (gap: number): TimelineChartModel => ({
+    ...model,
+    lanes: [
+      {
+        ...lane,
+        marks: [
+          { key: 'first', atMs: 10, label: 'Home Sweet Home', row: 0 },
+          { key: 'next', atMs: 10 + gap, label: 'Home Sweet Home', row: 0 },
+        ],
+      },
+    ],
+  });
+  const label = (gap: number) =>
+    render(<Timeline model={chunks(gap)} />).container.querySelector<HTMLElement>(
+      '[data-mark="moment"] > span'
+    );
+  expect(label(5)).toBeNull();
+  expect(label(20)?.style.maxWidth).toBe('min(9rem, 62px)');
+});

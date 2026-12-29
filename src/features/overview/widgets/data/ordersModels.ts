@@ -110,6 +110,7 @@ export function ordersTable(
       sortable: true,
       priority: 0,
       nameFloor: true,
+      minWidth: 160,
     },
     {
       key: 'side',
@@ -170,6 +171,7 @@ export function ordersTable(
     columns,
     rows: tableRows,
     pageable: true,
+    fitWidth: true,
     footer: slots ? t(`${W}.orders.slots`, slots) : undefined,
   };
 }

@@ -28,7 +28,7 @@ import type { WidgetSize } from './kinds';
 import { fractionBar, type CellTone } from './data/cellKit';
 import { RowDetailModal } from './RowDetailModal';
 import { fitColumns, visibleColumns } from './tableModel';
-import { ROW_TARGET_CLASS } from './rowTarget';
+import { ROW_TARGET_WRAP_CLASS } from './rowTarget';
 import {
   ROWS_PER_PAGE_OPTIONS,
   clampPage,
@@ -119,7 +119,16 @@ function isFlagged(row: Pick<TableRowModel, 'tone'>): boolean {
 const CARET_WIDTH = 20;
 
 const HIDE_NARROW = 'hidden @md:table-cell';
+const NARROW_LAST = 'pr-3 @md:pr-0';
 
+const NAME_CLASS = 'line-clamp-2 break-words';
+
+const beforeNarrowHidden = (columns: readonly TableColumn[], index: number) => {
+  const after = columns.slice(index + 1);
+  return after.length > 0 && after.every((column) => column.hideNarrow);
+};
+
+const FIRST_BESIDE_GROW = 'min-w-28 max-w-40 @sm:min-w-40';
 const FIRST_BESIDE_CAPPED = 'max-w-[60cqw]';
 const FIRST_BESIDE_NARROW_CAPPED = 'w-full max-w-0 @md:w-auto @md:max-w-[60cqw]';
 
@@ -132,6 +141,7 @@ function Row({
   rowHeader,
   growKey,
   firstCellClass,
+  nameClass,
   iconSlot,
   onOpen,
 }: {
@@ -143,6 +153,7 @@ function Row({
   rowHeader: boolean;
   growKey: string | undefined;
   firstCellClass: string;
+  nameClass: string;
   iconSlot: boolean;
   onOpen?: () => void;
 }) {
@@ -164,8 +175,6 @@ function Row({
         const cell = row.cells[indexes[i]];
         if (cell === undefined) return <td key={column.key} className={cellPad} />;
         const first = i === 0;
-        const trailingHidden =
-          columns.slice(i + 1).length > 0 && columns.slice(i + 1).every((c) => c.hideNarrow);
         const text = cellText(cell);
         const tone = cellTone(cell);
         const toneClass = tone === undefined ? undefined : CELL_TONE[tone];
@@ -177,10 +186,10 @@ function Row({
             className={cx(
               cellPad,
               column.hideNarrow && HIDE_NARROW,
-              trailingHidden && 'pr-3 @md:pr-0',
+              beforeNarrowHidden(columns, i) && NARROW_LAST,
               'py-0.5 text-sm tabular-nums',
               column.key === growKey
-                ? 'w-full max-w-0 truncate whitespace-nowrap'
+                ? 'w-full max-w-0'
                 : first
                   ? growKey === undefined
                     ? cx('w-full max-w-0', column.nameFloor && 'min-w-28')
@@ -189,7 +198,6 @@ function Row({
               column.align === 'end' && 'text-right',
               Cell === 'th' && 'text-left',
               first && 'font-semibold',
-              first && column.wrap && '[&_a]:whitespace-normal',
               !first && column.align !== 'end' && !toneClass && 'text-text-dim',
               !first &&
                 column.align === 'end' &&
@@ -207,12 +215,12 @@ function Row({
                 )}
                 {row.badge !== undefined && <Pill className="shrink-0">{row.badge}</Pill>}
                 {turnIn !== undefined ? (
-                  <Suspense fallback={<span className="min-w-0 truncate">{text}</span>}>
+                  <Suspense fallback={<span className={cx('min-w-0', nameClass)}>{text}</span>}>
                     <TurnInRowTrigger turnIn={turnIn} text={text} />
                   </Suspense>
                 ) : linked && row.to !== undefined ? (
                   <RowTappableContext.Provider value>
-                    <Link to={row.to} className={ROW_TARGET_CLASS}>
+                    <Link to={row.to} className={cx(ROW_TARGET_WRAP_CLASS, nameClass)}>
                       {text}
                     </Link>
                   </RowTappableContext.Provider>
@@ -222,17 +230,19 @@ function Row({
                       type="button"
                       aria-haspopup="dialog"
                       onClick={onOpen}
-                      className={entityLinkClassName(cx(ROW_TARGET_CLASS, 'text-left'))}
+                      className={entityLinkClassName(
+                        cx(ROW_TARGET_WRAP_CLASS, nameClass, 'text-left')
+                      )}
                     >
                       {text}
                     </button>
                   </RowTappableContext.Provider>
                 ) : (
-                  <span className="min-w-0 truncate">{text}</span>
+                  <span className={cx('min-w-0', nameClass)}>{text}</span>
                 )}
               </span>
             ) : (
-              <>
+              <span className={cx(column.key === growKey && nameClass)}>
                 <CellValue cell={cell} compact={compact} />
                 {tone !== undefined && !SIGNS.some((sign) => text.startsWith(sign)) && (
                   <>
@@ -240,7 +250,7 @@ function Row({
                     <span className="sr-only">{TONE_WORD[tone](t)}</span>
                   </>
                 )}
-              </>
+              </span>
             )}
           </Cell>
         );
@@ -423,7 +433,7 @@ export function TableBody({
   const growColumn = columns.find((column, i) => i > 0 && (column.grow || column.capped));
   const growKey = growColumn?.key;
   const firstCellClass = !growColumn?.capped
-    ? 'max-w-40'
+    ? FIRST_BESIDE_GROW
     : growColumn.hideNarrow
       ? FIRST_BESIDE_NARROW_CAPPED
       : FIRST_BESIDE_CAPPED;
@@ -453,6 +463,7 @@ export function TableBody({
                     className={cx(
                       i === 0 && iconSlot ? ICON_SLOT_INDENT : cellPad,
                       column.hideNarrow && HIDE_NARROW,
+                      beforeNarrowHidden(columns, i) && NARROW_LAST,
                       eyebrowClassName,
                       'py-1 whitespace-nowrap',
                       i === 0 ? 'text-left' : column.align === 'end' ? 'text-right' : 'text-left'
@@ -498,6 +509,7 @@ export function TableBody({
               rowHeader={!hasHeader}
               growKey={growKey}
               firstCellClass={firstCellClass}
+              nameClass={growColumn?.capped ? 'block truncate' : NAME_CLASS}
               iconSlot={iconSlot}
               onOpen={
                 row.detail !== undefined
