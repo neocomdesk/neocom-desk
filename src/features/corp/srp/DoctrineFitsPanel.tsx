@@ -145,7 +145,7 @@ export function DoctrineFitsPanel({
           rows={fits}
           rowKey={(f) => f.id}
           stackLayout="dense"
-          className="dt-sep-trailing [--dt-side-gutter:6rem]"
+          className="dt-sep-trailing [--dt-side-gutter:6.5rem]"
         />
       </>
     );
