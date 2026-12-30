@@ -594,7 +594,39 @@
           "bastion": "堡垒模式",
           "triage": "会战急修模式",
           "industrialCore": "工业核心"
+        },
+        "scene": "场景",
+        "modules": "装备",
+        "modulesOn": "装备 {{on}}/{{total}}",
+        "modulesOnName": "装备，已开启 {{on}}/{{total}}",
+        "allOff": "全部关闭",
+        "effect": {
+          "guns": "炮台",
+          "missiles": "导弹",
+          "mining": "采矿",
+          "tractorBeam": "牵引光束",
+          "salvager": "打捞器",
+          "propulsion": "推进",
+          "shieldBooster": "护盾回充",
+          "shieldHardener": "护盾增强",
+          "damageControl": "损伤控制",
+          "commandBurst": "指挥脉冲波",
+          "cloak": "隐形"
         }
+      },
+      "light": {
+        "sunAndDirt": "太阳与污渍",
+        "sun": "太阳",
+        "direction": "太阳方向",
+        "height": "太阳高度",
+        "degrees": "{{value}}°",
+        "dirt": "污渍",
+        "dirtLevel": {
+          "cleaner": "更干净",
+          "usual": "正常",
+          "dirtier": "更脏"
+        },
+        "reset": "重置"
       }
     },
     "edit": {

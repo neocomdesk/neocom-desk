@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { SkinChoice } from '@neocomdesk/eve-ship-hologram';
+import type { ModuleGroup, SkinChoice } from '@neocomdesk/eve-ship-hologram';
 import { ShipHologram } from './ShipHologram';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
@@ -18,13 +18,23 @@ const setHighSlots = vi.fn();
 const setSubsystems = vi.fn();
 const setSkin = vi.fn();
 const setBackground = vi.fn();
+const setActive = vi.fn();
+const setSun = vi.fn();
+const setDirt = vi.fn();
+const modulesFor = vi.fn(() => Promise.resolve<ModuleGroup[]>([]));
+const hasDirt = vi.fn(() => Promise.resolve(false));
 const capture = vi.fn();
 const downloadBlob = vi.fn();
 const hasWarp = vi.fn(() => Promise.resolve(false));
 const skinsFor = vi.fn(() => Promise.resolve<SkinChoice[]>([]));
 const hasSiege = vi.fn(() => Promise.resolve(false));
 vi.mock('./hologramRuntime', () => ({
-  loadHologram: () => Promise.resolve({ show, hasWarp, skinsFor, hasSiege }),
+  loadHologram: () => Promise.resolve({ show, hasWarp, skinsFor, hasSiege, hasDirt, modulesFor }),
+  loadShipLookScale: () =>
+    Promise.resolve({
+      sun: { direction: 320, height: 33 },
+      dirt: { cleanest: -2, usual: 0, dirtiest: 0.7 },
+    }),
 }));
 vi.mock('@/features/travel/pilotLookup', () => ({
   loadPilotProfile: (id: number) => loadPilotProfile(id),
@@ -69,6 +79,13 @@ afterEach(() => {
   hasWarp.mockResolvedValue(false);
   skinsFor.mockReset();
   skinsFor.mockResolvedValue([]);
+  setActive.mockReset();
+  setSun.mockReset();
+  setDirt.mockReset();
+  modulesFor.mockReset();
+  modulesFor.mockResolvedValue([]);
+  hasDirt.mockReset();
+  hasDirt.mockResolvedValue(false);
   hasSiege.mockReset();
   hasSiege.mockResolvedValue(false);
   loadShipTree.mockReset();
@@ -87,6 +104,9 @@ function shows() {
     setEmblems,
     setHighSlots,
     setSubsystems,
+    setActive,
+    setSun,
+    setDirt,
     setSkin,
     setBackground,
     capture,
@@ -398,7 +418,7 @@ describe('ShipHologram', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.expandShip' }));
       fireEvent.click(
         within(await screen.findByRole('dialog', { name: 'Megathron' })).getByRole('button', {
-          name: 'fittings.ring.background',
+          name: 'fittings.ring.view.scene',
         })
       );
       const groups = screen.getAllByRole('radiogroup');
@@ -600,9 +620,13 @@ describe('ShipHologram', () => {
         removeEventListener: () => {},
       }));
       shows();
-      render(<ShipHologram typeId={587} name="Rifter" />);
+      const { rerender } = render(<ShipHologram typeId={587} name="Rifter" />);
       await waitFor(() => expect(show).toHaveBeenCalledTimes(1));
       expect((show.mock.calls[0] as ShowCall)[2].animate).toBe(false);
+      await screen.findByRole('button', { name: 'fittings.ring.expandShip' });
+      const running = { highSlots: [0], modules: [10] };
+      rerender(<ShipHologram typeId={587} name="Rifter" running={running} />);
+      expect(setActive).toHaveBeenLastCalledWith(running, false);
     });
 
     it('stays gone when it is torn down before the ship rejects', async () => {
@@ -723,7 +747,7 @@ describe('ShipHologram', () => {
       render(<ShipHologram typeId={587} name="Rifter" />);
       expect(names(await openFull())).toEqual([
         'fittings.ring.warpShip',
-        'fittings.ring.background',
+        'fittings.ring.view.scene',
       ]);
     });
 
@@ -732,7 +756,7 @@ describe('ShipHologram', () => {
       render(<ShipHologram typeId={587} name="Rifter" />);
       const view = await openFull();
       const controls = view.getByRole('group', { name: 'fittings.ring.view.controls' });
-      const toggle = within(controls).getByRole('button', { name: 'fittings.ring.background' });
+      const toggle = within(controls).getByRole('button', { name: 'fittings.ring.view.scene' });
       expect(controls.parentElement!.style.paddingRight).toBe('');
       fireEvent.click(toggle);
       expect(controls.parentElement!.style.paddingRight).toBe('25rem');
@@ -829,6 +853,108 @@ describe('ShipHologram', () => {
       expect(screen.getAllByRole('radio')).toHaveLength(1);
       fireEvent.change(search, { target: { value: 'nothing' } });
       expect(screen.getByText('fittings.ring.view.noSkinMatch')).toBeInTheDocument();
+    });
+
+    const group = (kind: ModuleGroup['kind'], modules: number[], highSlots: number[] = []) => ({
+      kind,
+      highSlots,
+      modules,
+    });
+    const effectButton = (kind: string) =>
+      screen.getByRole('button', { name: `fittings.ring.view.effect.${kind}` });
+
+    it('starts module effects from the fit, switches them as a preview, and returns to the fit on close', async () => {
+      ready();
+      modulesFor.mockResolvedValue([group('guns', [10], [0, 1]), group('propulsion', [20])]);
+      const running = { highSlots: [0], modules: [10] };
+      render(<ShipHologram typeId={641} name="Megathron" running={running} />);
+      const view = await openFull();
+      expect((show.mock.calls[0] as ShowCall)[2].active).toEqual(running);
+      expect(await screen.findByRole('button', { name: /effect.guns/ })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+      expect(effectButton('propulsion')).toHaveAttribute('aria-pressed', 'false');
+      expect(setActive).not.toHaveBeenCalled();
+      fireEvent.click(effectButton('propulsion'));
+      expect(setActive).toHaveBeenLastCalledWith({ highSlots: [0], modules: [10, 20] }, true);
+      fireEvent.click(effectButton('guns'));
+      expect(setActive).toHaveBeenLastCalledWith({ highSlots: [], modules: [20] }, true);
+      fireEvent.click(view.getByRole('button', { name: 'common.close' }));
+      await waitFor(() => expect(setActive).toHaveBeenLastCalledWith(running, true));
+    });
+
+    it('gathers more than two kinds under one button, with one press to stop them all', async () => {
+      ready();
+      modulesFor.mockResolvedValue([
+        group('missiles', [10], [0]),
+        group('propulsion', [20]),
+        group('shieldBooster', [30]),
+      ]);
+      const running = { highSlots: [0], modules: [10, 20] };
+      render(<ShipHologram typeId={24698} name="Drake" running={running} />);
+      await openFull();
+      const menu = await screen.findByRole('button', { name: 'fittings.ring.view.modulesOnName' });
+      expect(screen.queryByRole('button', { name: /view.effect/ })).toBeNull();
+      fireEvent.click(menu);
+      expect(effectButton('missiles')).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.click(effectButton('shieldBooster'));
+      expect(effectButton('shieldBooster')).toHaveAttribute('aria-pressed', 'true');
+      const allOff = screen.getByRole('button', { name: 'fittings.ring.view.allOff' });
+      fireEvent.click(allOff);
+      expect(setActive).toHaveBeenLastCalledWith({ highSlots: [], modules: [] }, true);
+      expect(allOff).toBeDisabled();
+    });
+
+    it('follows the fit’s module states on the ring, with no buttons there', async () => {
+      ready();
+      modulesFor.mockResolvedValue([group('guns', [10], [0])]);
+      const { rerender } = render(
+        <ShipHologram typeId={641} name="Megathron" running={{ highSlots: [0], modules: [10] }} />
+      );
+      await screen.findByRole('button', { name: 'fittings.ring.expandShip' });
+      rerender(
+        <ShipHologram typeId={641} name="Megathron" running={{ highSlots: [], modules: [] }} />
+      );
+      expect(setActive).toHaveBeenLastCalledWith({ highSlots: [], modules: [] }, true);
+      expect(modulesFor).not.toHaveBeenCalled();
+      expect(screen.queryByRole('button', { name: /view.effect/ })).toBeNull();
+    });
+
+    it('moves the sun and dirt from the Scene panel, remembers them for the hull, and resets both', async () => {
+      ready();
+      hasDirt.mockResolvedValue(true);
+      const { unmount } = render(<ShipHologram typeId={587} name="Rifter" />);
+      const view = await openFull();
+      fireEvent.click(view.getByRole('button', { name: 'fittings.ring.view.scene' }));
+      const reset = screen.getByRole('button', { name: 'fittings.ring.light.reset' });
+      expect(reset).toBeDisabled();
+      const direction = screen.getByRole('slider', { name: 'fittings.ring.light.direction' });
+      expect(direction).toHaveValue('-40');
+      fireEvent.change(direction, { target: { value: '-90' } });
+      expect(setSun).toHaveBeenLastCalledWith({ direction: 270, height: 33 });
+      fireEvent.change(screen.getByRole('slider', { name: 'fittings.ring.light.dirt' }), {
+        target: { value: '0.5' },
+      });
+      expect(setDirt).toHaveBeenLastCalledWith(0.5);
+      unmount();
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      await waitFor(() => expect(show).toHaveBeenCalledTimes(2));
+      expect((show.mock.calls[1] as ShowCall)[2]).toMatchObject({
+        sun: { direction: 270, height: 33 },
+        dirt: 0.5,
+      });
+      fireEvent.click((await openFull()).getByRole('button', { name: 'fittings.ring.view.scene' }));
+      fireEvent.click(screen.getByRole('button', { name: 'fittings.ring.light.reset' }));
+      expect(setSun).toHaveBeenLastCalledWith(null);
+      expect(setDirt).toHaveBeenLastCalledWith(null);
+    });
+
+    it('offers no dirt for a hull without it', async () => {
+      ready();
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      fireEvent.click((await openFull()).getByRole('button', { name: 'fittings.ring.view.scene' }));
+      expect(screen.getAllByRole('slider')).toHaveLength(2);
     });
   });
 });

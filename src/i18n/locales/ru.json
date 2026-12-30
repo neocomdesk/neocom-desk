@@ -630,7 +630,39 @@
           "bastion": "Режим бастиона",
           "triage": "Режим триажа",
           "industrialCore": "Промышленное ядро"
+        },
+        "scene": "Сцена",
+        "modules": "Модули",
+        "modulesOn": "Модули {{on}}/{{total}}",
+        "modulesOnName": "Модули, включено {{on}} из {{total}}",
+        "allOff": "Выключить все",
+        "effect": {
+          "guns": "Орудия",
+          "missiles": "Ракеты",
+          "mining": "Добыча",
+          "tractorBeam": "Тяговый луч",
+          "salvager": "Разборщик",
+          "propulsion": "Движение",
+          "shieldBooster": "Накачка щита",
+          "shieldHardener": "Укрепление щита",
+          "damageControl": "Контроль повреждений",
+          "commandBurst": "Командный импульс",
+          "cloak": "Маскировка"
         }
+      },
+      "light": {
+        "sunAndDirt": "Солнце и грязь",
+        "sun": "Солнце",
+        "direction": "Направление солнца",
+        "height": "Высота солнца",
+        "degrees": "{{value}}°",
+        "dirt": "Грязь",
+        "dirtLevel": {
+          "cleaner": "Чище",
+          "usual": "Обычно",
+          "dirtier": "Грязнее"
+        },
+        "reset": "Сбросить"
       }
     },
     "edit": {

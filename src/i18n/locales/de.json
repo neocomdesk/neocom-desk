@@ -606,7 +606,39 @@
           "bastion": "Bastionsmodus",
           "triage": "Triage-Modus",
           "industrialCore": "Industriekern"
+        },
+        "scene": "Szene",
+        "modules": "Module",
+        "modulesOn": "Module {{on}}/{{total}}",
+        "modulesOnName": "Module, {{on}} von {{total}} an",
+        "allOff": "Alle aus",
+        "effect": {
+          "guns": "Türme",
+          "missiles": "Raketen",
+          "mining": "Bergbau",
+          "tractorBeam": "Traktorstrahl",
+          "salvager": "Bergungsmodul",
+          "propulsion": "Antrieb",
+          "shieldBooster": "Schildbooster",
+          "shieldHardener": "Schildhärter",
+          "damageControl": "Schadenskontrolle",
+          "commandBurst": "Kommandostoß",
+          "cloak": "Tarnung"
         }
+      },
+      "light": {
+        "sunAndDirt": "Sonne und Schmutz",
+        "sun": "Sonne",
+        "direction": "Sonnenrichtung",
+        "height": "Sonnenhöhe",
+        "degrees": "{{value}}°",
+        "dirt": "Schmutz",
+        "dirtLevel": {
+          "cleaner": "Sauberer",
+          "usual": "Normal",
+          "dirtier": "Schmutziger"
+        },
+        "reset": "Zurücksetzen"
       }
     },
     "edit": {

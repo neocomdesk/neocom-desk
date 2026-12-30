@@ -618,7 +618,39 @@
           "bastion": "Modo de baluarte",
           "triage": "Modo de triaje",
           "industrialCore": "Núcleo industrial"
+        },
+        "scene": "Escena",
+        "modules": "Módulos",
+        "modulesOn": "Módulos {{on}}/{{total}}",
+        "modulesOnName": "Módulos, {{on}} de {{total}} activados",
+        "allOff": "Apagar todo",
+        "effect": {
+          "guns": "Torretas",
+          "missiles": "Misiles",
+          "mining": "Minería",
+          "tractorBeam": "Rayo tractor",
+          "salvager": "Salvager",
+          "propulsion": "Propulsión",
+          "shieldBooster": "Potenciador de escudo",
+          "shieldHardener": "Endurecedor de escudo",
+          "damageControl": "Control de daños",
+          "commandBurst": "Ráfaga de mando",
+          "cloak": "Camuflaje"
         }
+      },
+      "light": {
+        "sunAndDirt": "Sol y suciedad",
+        "sun": "Sol",
+        "direction": "Dirección del sol",
+        "height": "Altura del sol",
+        "degrees": "{{value}}°",
+        "dirt": "Suciedad",
+        "dirtLevel": {
+          "cleaner": "Más limpio",
+          "usual": "Normal",
+          "dirtier": "Más sucio"
+        },
+        "reset": "Restablecer"
       }
     },
     "edit": {

@@ -594,7 +594,39 @@
           "bastion": "바스티온 모드",
           "triage": "트리아지 모드",
           "industrialCore": "인더스트리얼 코어"
+        },
+        "scene": "장면",
+        "modules": "모듈",
+        "modulesOn": "모듈 {{on}}/{{total}}",
+        "modulesOnName": "모듈 {{total}}개 중 {{on}}개 켜짐",
+        "allOff": "모두 끄기",
+        "effect": {
+          "guns": "터렛",
+          "missiles": "미사일",
+          "mining": "채굴",
+          "tractorBeam": "트랙터 빔",
+          "salvager": "샐비저",
+          "propulsion": "추진",
+          "shieldBooster": "실드 부스터",
+          "shieldHardener": "실드 하드너",
+          "damageControl": "데미지 컨트롤",
+          "commandBurst": "커맨드 버스트",
+          "cloak": "클로킹"
         }
+      },
+      "light": {
+        "sunAndDirt": "태양과 오염",
+        "sun": "태양",
+        "direction": "태양 방향",
+        "height": "태양 높이",
+        "degrees": "{{value}}°",
+        "dirt": "오염",
+        "dirtLevel": {
+          "cleaner": "더 깨끗함",
+          "usual": "보통",
+          "dirtier": "더 더러움"
+        },
+        "reset": "초기화"
       }
     },
     "edit": {

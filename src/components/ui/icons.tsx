@@ -262,6 +262,7 @@ export const ExpandAll = withWeight(CaretDoubleDown);
 export const Fullscreen = withWeight(CornersOut);
 export const Warp = withWeight(FastForward);
 export const ShipSkin = withWeight(PaintBrush);
+export const ModuleEffects = withWeight(Lightning);
 export const SiegeMode = withWeight(Anchor);
 export const StanceDefense = withWeight(ShieldGlyph);
 export const StancePropulsion = withWeight(WindGlyph);

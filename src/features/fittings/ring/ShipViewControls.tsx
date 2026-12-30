@@ -1,9 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
+import { Button, Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
+import type { ModuleKind } from '@neocomdesk/eve-ship-hologram';
 import { ActionTile } from '@/components/ui/ActionTile';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
+import { TypeIcon } from '@/components/ui/TypeIcon';
 import {
+  Descend,
+  ModuleEffects,
   OpensAbove,
   ShipScene,
   ShipSkin,
@@ -32,20 +36,40 @@ interface Stances {
   onPick: (stance: DrawnStance) => void;
 }
 
+interface Effects {
+  list: readonly { kind: ModuleKind; typeId: number; on: boolean }[];
+  onToggle: (kind: ModuleKind, on: boolean) => void;
+  onAllOff: () => void;
+}
+
+const LOOSE_EFFECTS = { rail: 2, bar: 1 } as const;
+const EFFECT_COLUMN_REM = 5.5;
+const MAX_EFFECT_COLUMNS = { rail: 3, bar: 4 } as const;
+
+function effectColumns(total: number, bar: boolean, short: boolean) {
+  const most = MAX_EFFECT_COLUMNS[bar ? 'bar' : 'rail'];
+  if (short || total <= most) return total;
+  return Math.min(Math.ceil(total / 2), most);
+}
+
 interface ShipViewControlsProps {
   bar: boolean;
+  short: boolean;
   warp: { on: boolean; onToggle: () => void } | null;
   siege: { kind: SiegeKind; on: boolean; onToggle: () => void } | null;
   stances: Stances | null;
+  effects: Effects;
   skin: { open: boolean; onToggle: () => void } | null;
   scene: { open: boolean; onToggle: () => void };
 }
 
 export function ShipViewControls({
   bar,
+  short,
   warp,
   siege,
   stances,
+  effects,
   skin,
   scene,
 }: ShipViewControlsProps) {
@@ -81,6 +105,25 @@ export function ShipViewControls({
       onClick={() => stances.onPick(stance)}
     />
   ));
+  const effectTiles = effects.list.map(({ kind, typeId, on }) => (
+    <ActionTile
+      key={kind}
+      icon={<EffectIcon typeId={typeId} on={on} />}
+      label={t(`fittings.ring.view.effect.${kind}`)}
+      name={t(`fittings.ring.view.effect.${kind}`)}
+      pressed={on}
+      className={TILE_CLASS}
+      onClick={() => effects.onToggle(kind, !on)}
+    />
+  ));
+  const effectControls =
+    effects.list.length > LOOSE_EFFECTS[bar ? 'bar' : 'rail'] ? (
+      <EffectsMenu effects={effects} bar={bar} short={short}>
+        {effectTiles}
+      </EffectsMenu>
+    ) : (
+      effectTiles
+    );
   const lookTiles = (
     <>
       {skin && (
@@ -96,8 +139,8 @@ export function ShipViewControls({
       )}
       <ActionTile
         icon={<ShipScene />}
-        label={t('fittings.ring.background')}
-        name={t('fittings.ring.background')}
+        label={t('fittings.ring.view.scene')}
+        name={t('fittings.ring.view.scene')}
         aria-haspopup="dialog"
         aria-expanded={scene.open}
         className={TILE_CLASS}
@@ -115,6 +158,7 @@ export function ShipViewControls({
         {warpTile}
         {siegeTile}
         {stances && <StanceMenu stances={stances}>{stanceTiles}</StanceMenu>}
+        {effectControls}
         {lookTiles}
       </div>
     );
@@ -124,10 +168,11 @@ export function ShipViewControls({
       aria-label={t('fittings.ring.view.controls')}
       className="absolute top-1/2 left-[max(0.75rem,env(safe-area-inset-left))] flex max-h-[calc(100%-1.5rem)] w-28 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-xs border border-line bg-panel/85 p-1.5 backdrop-blur-sm"
     >
-      {(warp || siege || stances) && (
+      {(warp || siege || stances || effects.list.length > 0) && (
         <RailGroup title={t('fittings.ring.view.actions')}>
           {warpTile}
           {siegeTile}
+          {effectControls}
           {stances && <RailGroup title={t('fittings.ring.view.stance')}>{stanceTiles}</RailGroup>}
         </RailGroup>
       )}
@@ -176,6 +221,87 @@ function StanceMenu({ stances, children }: { stances: Stances; children: ReactNo
         >
           {children}
         </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function EffectIcon({ typeId, on }: { typeId: number; on: boolean }) {
+  return (
+    <TypeIcon
+      typeId={typeId}
+      size={64}
+      width={24}
+      height={24}
+      className={cx('mx-auto', !on && 'opacity-80 grayscale')}
+    />
+  );
+}
+
+function EffectsMenu({
+  effects,
+  bar,
+  short,
+  children,
+}: {
+  effects: Effects;
+  bar: boolean;
+  short: boolean;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const on = effects.list.filter((effect) => effect.on).length;
+  const total = effects.list.length;
+  const title = t('fittings.ring.view.modules');
+  const columns = effectColumns(total, bar, short);
+  const allOff = (
+    <Button size="sm" className="shrink-0" disabled={on === 0} onClick={effects.onAllOff}>
+      {t('fittings.ring.view.allOff')}
+    </Button>
+  );
+  const Opens = bar ? OpensAbove : Descend;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <ActionTile
+          icon={
+            <span className="flex items-center justify-center gap-0.5">
+              <ModuleEffects />
+              <Opens className="size-2.5" />
+            </span>
+          }
+          label={t('fittings.ring.view.modulesOn', { on, total })}
+          name={t('fittings.ring.view.modulesOnName', { on, total })}
+          className={TILE_CLASS}
+        />
+      </PopoverTrigger>
+      <PopoverContent
+        side={bar ? 'top' : 'right'}
+        sideOffset={bar ? 4 : 12}
+        collisionPadding={8}
+        aria-label={title}
+        className={cx('p-1.5', short && 'flex items-center gap-1.5')}
+        style={{
+          width: `min(calc(100vw - 1rem), ${(columns + (short ? 1 : 0)) * EFFECT_COLUMN_REM + 1}rem)`,
+        }}
+      >
+        {!short && (
+          <div className="flex items-center justify-between gap-2 pb-1 pl-1">
+            <span aria-hidden="true" className={eyebrowClassName}>
+              {title}
+            </span>
+            {allOff}
+          </div>
+        )}
+        <div
+          role="group"
+          aria-label={title}
+          className="grid min-w-0 flex-1 gap-1"
+          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+        >
+          {children}
+        </div>
+        {short && allOff}
       </PopoverContent>
     </Popover>
   );
