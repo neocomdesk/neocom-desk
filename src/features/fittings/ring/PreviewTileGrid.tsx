@@ -74,7 +74,7 @@ export function PreviewTileGrid<T>({
             </label>
             {on && busy && (
               <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xs bg-panel/70">
-                <Spinner size="md" showLabel label={t('common.loadingEllipsis')} />
+                <Spinner size="md" label={t('common.loadingEllipsis')} />
               </span>
             )}
           </li>
