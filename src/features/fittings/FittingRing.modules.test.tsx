@@ -17,7 +17,11 @@ vi.mock('./ring/ShipHologram', () => ({
 const ring = (
   states: [FittingItemState, FittingItemState],
   edited: boolean,
-  { reached = states, covered = false } = {}
+  {
+    reached = states,
+    covered = false,
+    chargeSpeed,
+  }: { reached?: FittingItemState[]; covered?: boolean; chargeSpeed?: number } = {}
 ) => {
   const modules: FittingModule[] = [LAUNCHER, CLOAK].map((typeId, slotIndex) => ({
     slot: 'high',
@@ -32,7 +36,10 @@ const ring = (
         edited={edited}
         covered={covered}
         stats={null}
-        moduleResults={reached.map((state) => ({ state }) as FittingModuleResult)}
+        moduleResults={reached.map(
+          (state, i) =>
+            ({ state, ...(i === 0 && { weapon: { chargeSpeed } }) }) as FittingModuleResult
+        )}
       />
     </MemoryRouter>
   );
@@ -59,6 +66,13 @@ describe('what the ring runs on its ship', () => {
     expect(playing()).toEqual(NOTHING);
     rerender(ring(['active', 'offline'], true));
     expect(playing()).toEqual({ slots: [0], modules: [LAUNCHER] });
+  });
+
+  it('gives the ship the speed the fit gives its missiles', () => {
+    const { rerender } = render(ring(['active', 'offline'], false));
+    expect(drawn.mock.lastCall![0].speeds).toEqual({});
+    rerender(ring(['active', 'offline'], false, { chargeSpeed: 8600 }));
+    expect(drawn.mock.lastCall![0].speeds).toEqual({ 0: 8600 });
   });
 
   it('goes by the state a module reached, not the one asked for', async () => {

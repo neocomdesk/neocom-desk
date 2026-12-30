@@ -16,7 +16,12 @@ import {
   type DrawnStance,
   type TacticalModeKind,
 } from '@/engine/fittings/tacticalModes';
-import type { RunningModules } from '@/engine/fittings/moduleEffects';
+import {
+  withMissileSpeeds,
+  type FlyingModules,
+  type MissileSpeeds,
+  type RunningModules,
+} from '@/engine/fittings/moduleEffects';
 import { siegeKind } from '@/engine/fittings/siege';
 import type { FittingModule } from '@/engine/fittings/types';
 import { MAX_SLOTS_PER_CATEGORY } from '@/engine/fittings/fittingShare';
@@ -50,6 +55,7 @@ const subsystemTypes = (modules: readonly FittingModule[]) =>
   modules.filter(({ slot }) => slot === 'subsystem').map(({ typeId }) => typeId);
 
 const NOTHING_RUNNING: RunningModules = { slots: [], modules: [] };
+const NO_SPEEDS: MissileSpeeds = {};
 
 const NO_CHOICES = {
   canWarp: false,
@@ -69,6 +75,10 @@ function applyPose(ship: ShipView, from: Pose, to: Pose, animate: boolean) {
   else if (from === 'siege') ship.setSiege(false, animate);
 }
 
+function fitSubsystems(ship: ShipView, ids: number[]) {
+  ship.setSubsystems(ids).catch(() => undefined);
+}
+
 export function ShipHologram({
   typeId,
   name,
@@ -81,6 +91,7 @@ export function ShipHologram({
   hullGroup,
   modules = [],
   playing = NOTHING_RUNNING,
+  speeds = NO_SPEEDS,
 }: {
   typeId: number;
   name: string;
@@ -93,6 +104,7 @@ export function ShipHologram({
   hullGroup?: number;
   modules?: readonly FittingModule[];
   playing?: RunningModules;
+  speeds?: MissileSpeeds;
 }) {
   const { t } = useTranslation();
   const holder = useRef<HTMLDivElement>(null);
@@ -180,8 +192,8 @@ export function ShipHologram({
     controls: effects,
     reset: resetEffects,
   } = useModuleEffects({ typeId, highSlotsKey, subsystemsKey, modulesKey }, open);
-  const activeKey = JSON.stringify(open ? active : playing);
-  const activeNow = useRef<RunningModules>(JSON.parse(activeKey));
+  const activeKey = JSON.stringify(withMissileSpeeds(open ? active : playing, speeds));
+  const activeNow = useRef<FlyingModules>(JSON.parse(activeKey));
   const { look, change: changeLook, reset: resetLook } = useShipLook(typeId);
   const lookNow = useRef(look);
 
@@ -199,11 +211,11 @@ export function ShipHologram({
   useEffect(() => {
     const ids: number[] = JSON.parse(subsystemsKey);
     subsystemsNow.current = ids;
-    shownShip.current?.setSubsystems(ids);
+    if (shownShip.current) fitSubsystems(shownShip.current, ids);
   }, [subsystemsKey]);
 
   useEffect(() => {
-    const active: RunningModules = JSON.parse(activeKey);
+    const active: FlyingModules = JSON.parse(activeKey);
     activeNow.current = active;
     shownShip.current?.setActive(active, animate.current);
   }, [activeKey]);
@@ -289,7 +301,7 @@ export function ShipHologram({
         applyPose(shown, sentPose, poseNow.current, false);
         if (emblemsNow.current !== sentEmblems) shown.setEmblems(emblemsNow.current);
         if (highSlotsNow.current !== sentHighSlots) shown.setHighSlots(highSlotsNow.current);
-        if (subsystemsNow.current !== sentSubsystems) shown.setSubsystems(subsystemsNow.current);
+        if (subsystemsNow.current !== sentSubsystems) fitSubsystems(shown, subsystemsNow.current);
         shown.setActive(activeNow.current, animate.current);
         if (lookNow.current !== sentLook) {
           shown.setSun(lookNow.current.sun);

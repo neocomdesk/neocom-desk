@@ -16,6 +16,7 @@ const FOLDERS = [
   'turrets',
   'paints',
   'modules',
+  'bodies',
 ];
 const TYPES = {
   '.webp': 'image/webp',

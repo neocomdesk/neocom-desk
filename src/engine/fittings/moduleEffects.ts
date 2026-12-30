@@ -1,11 +1,17 @@
 import { MAX_SLOTS_PER_CATEGORY } from './fittingShare';
-import type { FittingModule } from './types';
+import type { FittingModule, FittingModuleResult } from './types';
 
 const COMMAND_BURST_GROUP = 1770;
 
 export interface RunningModules {
   slots: number[];
   modules: number[];
+}
+
+export type MissileSpeeds = Readonly<Record<number, number>>;
+
+export interface FlyingModules extends RunningModules {
+  speeds?: MissileSpeeds;
 }
 
 export type PlacedModule = Pick<FittingModule, 'slot' | 'slotIndex' | 'typeId'>;
@@ -29,6 +35,24 @@ export function runningModules(active: readonly PlacedModule[]): RunningModules 
       .map(({ slotIndex }) => slotIndex),
     modules: [...new Set(active.map(({ typeId }) => typeId))],
   };
+}
+
+export function missileSpeeds(
+  modules: readonly Pick<FittingModule, 'slot' | 'slotIndex'>[],
+  results: readonly Pick<FittingModuleResult, 'weapon'>[] | null | undefined
+): MissileSpeeds {
+  const speeds: Record<number, number> = {};
+  modules.forEach(({ slot, slotIndex }, i) => {
+    const speed = results?.[i]?.weapon?.chargeSpeed;
+    if (slot === 'high' && speed !== undefined) speeds[slotIndex] = speed;
+  });
+  return speeds;
+}
+
+export function withMissileSpeeds(running: RunningModules, speeds: MissileSpeeds): FlyingModules {
+  const flown = running.slots.filter((slot) => speeds[slot] !== undefined);
+  if (flown.length === 0) return running;
+  return { ...running, speeds: Object.fromEntries(flown.map((slot) => [slot, speeds[slot]!])) };
 }
 
 const samePlace = (a: PlacedModule) => (b: PlacedModule) =>

@@ -187,6 +187,8 @@ describe('hologram routes', () => {
     expect(asset('https://data.neocomdesk.com/hologram-skins/v7/paints/index.1234.json')).toBe(
       true
     );
+    expect(asset('https://data.neocomdesk.com/hologram-skins/v7/modules/a.1234.json')).toBe(true);
+    expect(asset('https://data.neocomdesk.com/hologram-skins/v7/bodies/a.1234.json')).toBe(true);
     expect(asset('https://data.neocomdesk.com/hologram-skins/v7/skins.json')).toBe(false);
     expect(asset('https://data.neocomdesk.com/hologram-skins/v7/ships.json')).toBe(false);
   });

@@ -104,11 +104,12 @@ export function chargeDamageSplit(charge: AttributeMap | undefined): DamageSplit
   return damageSplit(charge).damage ?? null;
 }
 
+export function flightSpeed(attributes: AttributeMap): number {
+  return read(attributes, APPLIED_DPS_ATTRIBUTE.maxVelocity);
+}
+
 function missileFlightRange(charge: AttributeMap): number {
-  return (
-    read(charge, APPLIED_DPS_ATTRIBUTE.maxVelocity) *
-    (read(charge, APPLIED_DPS_ATTRIBUTE.explosionDelay) / 1000)
-  );
+  return flightSpeed(charge) * (read(charge, APPLIED_DPS_ATTRIBUTE.explosionDelay) / 1000);
 }
 
 function chargeFlightRange(charge: AttributeMap | undefined): number {
@@ -127,10 +128,6 @@ export function weaponRange(attributes: AttributeMap, charge?: AttributeMap): We
   }
   const reach = areaRange(attributes, charge);
   return reach > 0 ? { optimal: reach, falloff: 0 } : null;
-}
-
-export function droneSpeed(attributes: AttributeMap): number {
-  return read(attributes, APPLIED_DPS_ATTRIBUTE.maxVelocity);
 }
 
 function areaRange(attributes: AttributeMap, charge?: AttributeMap): number {
@@ -205,7 +202,7 @@ export function extractAppliedDpsInputs(
       weapons.push({
         kind: 'drone',
         dps: perDrone * (item.quantity ?? 1),
-        speed: droneSpeed(result.attributes),
+        speed: flightSpeed(result.attributes),
         ...trackingOf(result.attributes),
         ...damageSplit(result.attributes),
       });
