@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   bearingFrom,
   bearingOf,
+  BEARINGS,
   dirtWord,
   readShipLook,
   saveShipLook,
@@ -39,7 +40,12 @@ describe('sun bearing', () => {
   });
 
   it('turns a place on the track back into a direction', () => {
-    expect([-180, -40, 0, 180].map(bearingFrom)).toEqual([180, 320, 0, 180]);
+    expect([-90, -40, 0, 180].map(bearingFrom)).toEqual([270, 320, 0, 180]);
+  });
+
+  it('leaves the handle where it was put, at both ends of the track too', () => {
+    for (const bearing of [BEARINGS.min, -90, 0, 90, BEARINGS.max])
+      expect(bearingOf(bearingFrom(bearing))).toBe(bearing);
   });
 });
 

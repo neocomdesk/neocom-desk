@@ -12,6 +12,19 @@ export interface FindJumpRouteOptions {
   extraConnections?: readonly (readonly [number, number])[];
   freeSystems?: ReadonlySet<number>;
   closed?: (systemId: number) => boolean;
+  passThroughZarzakh?: boolean;
+}
+
+export const ZARZAKH_SYSTEM_ID = 30100000;
+
+export function cannotPassThrough(
+  systemId: number,
+  originSystemId: number,
+  options: FindJumpRouteOptions
+): boolean {
+  return (
+    systemId === ZARZAKH_SYSTEM_ID && systemId !== originSystemId && !options.passThroughZarzakh
+  );
 }
 
 export const DEFAULT_SECURITY_PENALTY = 50;
@@ -139,13 +152,13 @@ interface SearchResult {
 function search(
   neighbours: Neighbours,
   originSystemId: number,
-  stepCost: StepCost,
-  stopAt?: number,
-  originClosed = false
+  options: FindJumpRouteOptions,
+  stopAt?: number
 ): SearchResult {
-  if (originClosed) {
+  if (options.closed?.(originSystemId)) {
     return { cameFrom: new Map(), jumps: new Map(), costs: new Map(), reachedStopAt: false };
   }
+  const stepCost = stepCostFor(options);
   const best = new Map<number, number>([[originSystemId, 0]]);
   const jumps = new Map<number, number>([[originSystemId, 0]]);
   const cameFrom = new Map<number, number>();
@@ -158,6 +171,7 @@ function search(
     if (settled.has(systemId)) continue;
     settled.add(systemId);
     if (systemId === stopAt) return { cameFrom, jumps, costs: best, reachedStopAt: true };
+    if (cannotPassThrough(systemId, originSystemId, options)) continue;
     for (const viaExtra of [false, true]) {
       for (const neighbour of viaExtra ? neighbours.extra(systemId) : neighbours.gates(systemId)) {
         const neighbourCost = cost + stepCost(neighbour, viaExtra);
@@ -184,13 +198,11 @@ export function findJumpRoute(
     return { kind: 'route', systems: [originSystemId] };
   }
 
-  const stepCost = stepCostFor(options);
   const { cameFrom, reachedStopAt } = search(
     neighboursFor(graph, options),
     originSystemId,
-    stepCost,
-    destinationSystemId,
-    options.closed?.(originSystemId)
+    options,
+    destinationSystemId
   );
   if (!reachedStopAt) return { kind: 'no-route' };
   return { kind: 'route', systems: reconstruct(cameFrom, destinationSystemId) };
@@ -202,14 +214,7 @@ export function jumpDistancesFrom(
   options: FindJumpRouteOptions = {}
 ): ReadonlyMap<number, number> {
   if (!graph.has(originSystemId)) return new Map();
-  const stepCost = stepCostFor(options);
-  return search(
-    neighboursFor(graph, options),
-    originSystemId,
-    stepCost,
-    undefined,
-    options.closed?.(originSystemId)
-  ).jumps;
+  return search(neighboursFor(graph, options), originSystemId, options).jumps;
 }
 
 export interface RouteSweep {
@@ -226,13 +231,7 @@ export function routeSweepFrom(
   if (!graph.has(originSystemId)) {
     return { costs: new Map(), jumps: new Map(), routeTo: () => null };
   }
-  const { cameFrom, jumps, costs } = search(
-    neighboursFor(graph, options),
-    originSystemId,
-    stepCostFor(options),
-    undefined,
-    options.closed?.(originSystemId)
-  );
+  const { cameFrom, jumps, costs } = search(neighboursFor(graph, options), originSystemId, options);
   return {
     costs,
     jumps,
