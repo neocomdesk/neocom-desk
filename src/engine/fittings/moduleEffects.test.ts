@@ -1,50 +1,82 @@
 import { describe, expect, it } from 'vitest';
-import { effectIsOn, previewedModules, runningModules, type ModuleEffect } from './moduleEffects';
+import {
+  activeModules,
+  effectIsOn,
+  effectSeconds,
+  previewedModules,
+  runningModules,
+  sinceSeen,
+  type ModuleEffect,
+} from './moduleEffects';
 import type { FittingItemState, FittingSlotKind } from './types';
 
-const CLOAK = 11578;
-const isCloak = (typeId: number) => typeId === CLOAK;
 const fitted = (
   slot: FittingSlotKind,
   slotIndex: number,
   typeId: number,
   state: FittingItemState = 'active'
 ) => ({ slot, slotIndex, typeId, state });
+const at = (slot: FittingSlotKind, slotIndex: number, typeId: number) => ({
+  slot,
+  slotIndex,
+  typeId,
+});
 
-describe('runningModules', () => {
-  it('lists the active and overheated modules, and the high slots they sit in', () => {
-    const running = runningModules(
-      [
+describe('activeModules', () => {
+  it('keeps the active and overheated ones', () => {
+    expect(
+      activeModules([
         fitted('high', 0, 10),
         fitted('high', 1, 10, 'online'),
         fitted('high', 2, 11, 'overload'),
-        fitted('medium', 0, 20),
         fitted('medium', 1, 21, 'offline'),
-      ],
-      isCloak
-    );
-    expect(running).toEqual({ highSlots: [0, 2], modules: [10, 11, 20] });
+      ])
+    ).toEqual([at('high', 0, 10), at('high', 2, 11)]);
+  });
+});
+
+describe('runningModules', () => {
+  it('lists each type once, and the high slots a hull can have', () => {
+    expect(
+      runningModules([
+        at('high', 0, 10),
+        at('high', 2, 11),
+        at('high', 900, 10),
+        at('medium', 0, 20),
+        at('medium', 1, 20),
+      ])
+    ).toEqual({ highSlots: [0, 2], modules: [10, 11, 20] });
+  });
+});
+
+describe('sinceSeen', () => {
+  const gun = at('high', 0, 10);
+  const booster = at('medium', 0, 20);
+
+  it('starts what was not active before', () => {
+    expect(sinceSeen([gun], [gun, booster])).toEqual({ known: [gun], started: [booster] });
+    expect(sinceSeen([gun], [gun, at('high', 1, 10)]).started).toEqual([at('high', 1, 10)]);
   });
 
-  it('names a module type once', () => {
-    const running = runningModules([fitted('medium', 0, 20), fitted('medium', 1, 20)], isCloak);
-    expect(running.modules).toEqual([20]);
-  });
-
-  it('leaves out a high slot no hull has', () => {
-    expect(runningModules([fitted('high', 900, 10)], isCloak).highSlots).toEqual([]);
-  });
-
-  it('holds a cloak back while anything else runs, and shows it once nothing does', () => {
-    const cloak = fitted('high', 1, CLOAK);
-    expect(runningModules([cloak, fitted('medium', 0, 20)], isCloak)).toEqual({
-      highSlots: [],
-      modules: [20],
+  it('starts nothing when a module is switched off or only moves', () => {
+    expect(sinceSeen([gun, booster], [gun])).toEqual({ known: [gun], started: [] });
+    const moved = at('high', 3, 10);
+    expect(sinceSeen([gun, booster], [moved, booster])).toEqual({
+      known: [moved, booster],
+      started: [],
     });
-    expect(runningModules([cloak, fitted('medium', 0, 20, 'online')], isCloak)).toEqual({
-      highSlots: [1],
-      modules: [CLOAK],
-    });
+  });
+
+  it('starts a module put in place of another type', () => {
+    expect(sinceSeen([gun], [at('high', 0, 11)]).started).toEqual([at('high', 0, 11)]);
+  });
+});
+
+describe('effectSeconds', () => {
+  it('gives a command burst the longer time its effect needs', () => {
+    expect(effectSeconds(1770)).toBeGreaterThan(15);
+    expect(effectSeconds(40)).toBeGreaterThan(10);
+    expect(effectSeconds(undefined)).toBe(effectSeconds(40));
   });
 });
 

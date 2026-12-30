@@ -80,6 +80,7 @@ export function ShipHologram({
   hullGroup,
   modules = [],
   running = NOTHING_RUNNING,
+  playing = NOTHING_RUNNING,
 }: {
   typeId: number;
   name: string;
@@ -92,6 +93,7 @@ export function ShipHologram({
   hullGroup?: number;
   modules?: readonly FittingModule[];
   running?: RunningModules;
+  playing?: RunningModules;
 }) {
   const { t } = useTranslation();
   const holder = useRef<HTMLDivElement>(null);
@@ -177,7 +179,7 @@ export function ShipHologram({
     controls: effects,
     reset: resetEffects,
   } = useModuleEffects({ typeId, highSlotsKey, subsystemsKey, modulesKey }, running, open);
-  const activeKey = JSON.stringify(active);
+  const activeKey = JSON.stringify(open ? active : playing);
   const activeNow = useRef<RunningModules>(JSON.parse(activeKey));
   const { look, change: changeLook, reset: resetLook } = useShipLook(typeId);
   const lookNow = useRef(look);
