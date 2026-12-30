@@ -17015,12 +17015,9 @@
         "pricesUnavailable": "Precios de los centros no disponibles",
         "turnIn": "Entregar",
         "lpStores": "Tiendas de LP",
-        "lpTakes_one": "Canjea {{count}}, más LP e ISK, por",
-        "lpTakes_many": "Canjea {{count}}, más LP e ISK, por",
-        "lpTakes_other": "Canjea {{count}}, más LP e ISK, por",
-        "showAll_one": "Mostrar las {{count}} tiendas",
-        "showAll_many": "Mostrar las {{count}} tiendas",
-        "showAll_other": "Mostrar las {{count}} tiendas",
+        "showAll_one": "Mostrar las {{count}}",
+        "showAll_many": "Mostrar las {{count}}",
+        "showAll_other": "Mostrar las {{count}}",
         "reprocess": "Reprocesar",
         "reprocessBatch_one": "{{count}} unidad da como máximo",
         "reprocessBatch_many": "{{count}} unidades dan como máximo",
@@ -17035,7 +17032,15 @@
         "upTo": "Hasta {{isk}}",
         "lpRewards_one": "{{count}} recompensa",
         "lpRewards_many": "{{count}} recompensas",
-        "lpRewards_other": "{{count}} recompensas"
+        "lpRewards_other": "{{count}} recompensas",
+        "lpStore": "Tienda",
+        "lpStoreSearch": "Buscar tiendas…",
+        "lpReward": "Recompensa",
+        "lpTradeIn": "Entregas",
+        "lpFilter": "Filtrar recompensas…",
+        "lpNoMatch": "Sin resultados",
+        "lpCostNote": "Cada recompensa cuesta además LP e ISK.",
+        "lpOpenStore": "Abrir esta tienda"
       }
     },
     "orders": {

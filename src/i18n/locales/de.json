@@ -16233,10 +16233,8 @@
         "pricesUnavailable": "Hub-Preise nicht verfügbar",
         "turnIn": "Abgeben",
         "lpStores": "LP-Shops",
-        "lpTakes_one": "{{count}} plus LP und ISK eintauschen für",
-        "lpTakes_other": "{{count}} plus LP und ISK eintauschen für",
-        "showAll_one": "Alle {{count}} Shops anzeigen",
-        "showAll_other": "Alle {{count}} Shops anzeigen",
+        "showAll_one": "Alle {{count}} anzeigen",
+        "showAll_other": "Alle {{count}} anzeigen",
         "reprocess": "Wiederaufbereiten",
         "reprocessBatch_one": "{{count}} Einheit ergibt höchstens",
         "reprocessBatch_other": "{{count}} Einheiten ergeben höchstens",
@@ -16249,7 +16247,15 @@
         "jumpsColumn": "Sprünge",
         "upTo": "Bis zu {{isk}}",
         "lpRewards_one": "{{count}} Belohnung",
-        "lpRewards_other": "{{count}} Belohnungen"
+        "lpRewards_other": "{{count}} Belohnungen",
+        "lpStore": "Shop",
+        "lpStoreSearch": "Shops durchsuchen…",
+        "lpReward": "Belohnung",
+        "lpTradeIn": "Du gibst ab",
+        "lpFilter": "Belohnungen filtern…",
+        "lpNoMatch": "Keine Treffer",
+        "lpCostNote": "Jede Belohnung kostet außerdem LP und ISK.",
+        "lpOpenStore": "Diesen Shop öffnen"
       }
     },
     "orders": {

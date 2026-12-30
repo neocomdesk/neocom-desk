@@ -15393,8 +15393,7 @@
         "pricesUnavailable": "无法获取贸易中心价格",
         "turnIn": "上交",
         "lpStores": "LP 商店",
-        "lpTakes_other": "上交 {{count}} 个并支付 LP 和 ISK 可兑换",
-        "showAll_other": "显示全部 {{count}} 个商店",
+        "showAll_other": "显示全部 {{count}} 项",
         "reprocess": "再处理",
         "reprocessBatch_other": "{{count}} 个最多可得",
         "compareReprocess": "在估价中比较价值",
@@ -15405,7 +15404,15 @@
         "hub": "贸易中心",
         "jumpsColumn": "跳数",
         "upTo": "最多 {{isk}}",
-        "lpRewards_other": "{{count}} 种奖励"
+        "lpRewards_other": "{{count}} 种奖励",
+        "lpStore": "商店",
+        "lpStoreSearch": "搜索商店…",
+        "lpReward": "奖励",
+        "lpTradeIn": "上交数量",
+        "lpFilter": "筛选奖励…",
+        "lpNoMatch": "无匹配项",
+        "lpCostNote": "每项奖励还需支付 LP 和 ISK。",
+        "lpOpenStore": "打开此商店"
       }
     },
     "orders": {

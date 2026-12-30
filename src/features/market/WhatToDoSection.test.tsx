@@ -4,9 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import { DEFAULT_TRADE_HUB, COMPARED_HUBS } from '@/market/hubs';
-import { LP_STORES_SHOWN, WhatToDoSection } from './WhatToDoSection';
+import { LP_REWARDS_SHOWN } from './LpStoreOption';
+import { WhatToDoSection } from './WhatToDoSection';
 
-const offers = Array.from({ length: 7 }, (_, i) => [100 + i, 500, 1, 0, 10, [[99, 3]]]);
+const offers = Array.from({ length: 11 }, (_, i) => [100 + i, 500 + i, 1, 0, 10, [[99, 3]]]);
 
 const market = vi.hoisted(() => ({ hasBuys: true, turnIn: false }));
 
@@ -15,14 +16,19 @@ vi.mock('@/features/loyalty/lpStoreSnapshot', async (importOriginal) => ({
   loadLpStoreSnapshot: async () => ({
     cached: {
       data: {
-        rows: offers.map((offer, i) => ({ corporationId: i + 1, systemIds: [], offers: [offer] })),
+        rows: [
+          { corporationId: 1, systemIds: [30000001], offers },
+          { corporationId: 2, systemIds: [30000002], offers: [offers[0]] },
+        ],
       },
     },
   }),
 }));
 vi.mock('@/sde/loadMarketSde', () => ({
-  loadLpCorporations: async () =>
-    Array.from({ length: 7 }, (_, i) => ({ id: i + 1, name: `Corp ${i + 1}` })),
+  loadLpCorporations: async () => [
+    { id: 1, name: 'Far Corp' },
+    { id: 2, name: 'Near Corp' },
+  ],
 }));
 vi.mock('@/sde/loadSde', () => ({
   loadReprocessing: async () => ({
@@ -60,8 +66,22 @@ vi.mock('./useCompareHubs', () => ({
         },
       ])
     ),
-    jumps: Object.fromEntries(COMPARED_HUBS.map((hub) => [hub.id, null])),
+    jumps: Object.fromEntries(COMPARED_HUBS.map((hub) => [hub.id, 4])),
   }),
+}));
+vi.mock('@/features/route/currentSystem', () => ({
+  useCurrentSystem: () => ({ systemId: 30000000, loaded: true }),
+  useJumpRangeFilter: () => ({
+    jumps: new Map([
+      [30000001, 9],
+      [30000002, 2],
+    ]),
+  }),
+}));
+vi.mock('@/features/loyalty/NearestStationLine', () => ({
+  NearestStationLine: ({ corporationId }: { corporationId: number }) => (
+    <p>Nearest station of {corporationId}</p>
+  ),
 }));
 vi.mock('./UsedInSection', () => ({ UsedInSection: () => null }));
 
@@ -92,15 +112,33 @@ describe('WhatToDoSection', () => {
     expect(links[0].getAttribute('href')).toContain(best.id);
   });
 
-  it('folds the LP store offers behind their reward count, showing every store on request', async () => {
+  it('opens on the nearest store and lists only what it offers for the item', async () => {
     renderSection();
-    await userEvent.click(await screen.findByRole('button', { name: /LP stores.*1 reward/ }));
-    const corps = screen.getAllByRole('link', { name: /^Corp \d$/ });
-    expect(corps).toHaveLength(LP_STORES_SHOWN);
-    expect(corps[0].getAttribute('href')).toBe('/wallet/lp-store/1?offer=100');
+    await userEvent.click(await screen.findByRole('button', { name: /LP stores.*11 rewards/ }));
+    expect(screen.getByText('Nearest station of 2')).toBeTruthy();
+    const reward = screen.getByRole('link', { name: 'Product 500' });
+    expect(reward.getAttribute('href')).toBe('/wallet/lp-store/2?offer=100');
+    expect(screen.queryByRole('link', { name: 'Product 501' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Open this store' }).getAttribute('href')).toBe(
+      '/wallet/lp-store/2'
+    );
+  });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show all 7 stores' }));
-    expect(screen.getAllByRole('link', { name: /^Corp \d$/ })).toHaveLength(7);
+  it('caps a long reward list until asked for the rest', async () => {
+    renderSection();
+    await userEvent.click(await screen.findByRole('button', { name: /LP stores/ }));
+    await userEvent.click(screen.getByRole('combobox', { name: 'Store' }));
+    await userEvent.click(screen.getByRole('option', { name: /Far Corp/ }));
+    expect(screen.getAllByRole('link', { name: /^Product / })).toHaveLength(LP_REWARDS_SHOWN);
+    await userEvent.click(screen.getByRole('button', { name: 'Show all 11' }));
+    expect(screen.getAllByRole('link', { name: /^Product / })).toHaveLength(11);
+  });
+
+  it('links each hub jump count to Route Safety', () => {
+    renderSection();
+    const links = screen.getAllByRole('link', { name: /jump/ });
+    expect(links).toHaveLength(COMPARED_HUBS.length);
+    expect(links.every((link) => link.getAttribute('href')?.startsWith('/travel'))).toBe(true);
   });
 
   it('falls back to a sell order when no hub is buying', () => {

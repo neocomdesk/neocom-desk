@@ -15393,8 +15393,7 @@
         "pricesUnavailable": "허브 가격을 불러올 수 없습니다",
         "turnIn": "납품",
         "lpStores": "LP 상점",
-        "lpTakes_other": "{{count}}개와 LP·ISK로 교환:",
-        "showAll_other": "상점 {{count}}곳 모두 보기",
+        "showAll_other": "{{count}}개 모두 보기",
         "reprocess": "재처리",
         "reprocessBatch_other": "{{count}}개당 최대",
         "compareReprocess": "감정에서 가치 비교",
@@ -15405,7 +15404,15 @@
         "hub": "허브",
         "jumpsColumn": "점프",
         "upTo": "최대 {{isk}}",
-        "lpRewards_other": "보상 {{count}}종"
+        "lpRewards_other": "보상 {{count}}종",
+        "lpStore": "상점",
+        "lpStoreSearch": "상점 검색…",
+        "lpReward": "보상",
+        "lpTradeIn": "납품 수량",
+        "lpFilter": "보상 필터…",
+        "lpNoMatch": "일치 항목 없음",
+        "lpCostNote": "각 보상에는 LP와 ISK도 필요합니다.",
+        "lpOpenStore": "이 상점 열기"
       }
     },
     "orders": {

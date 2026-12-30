@@ -17015,12 +17015,9 @@
         "pricesUnavailable": "Prix des centres indisponibles",
         "turnIn": "Remettre",
         "lpStores": "Boutiques LP",
-        "lpTakes_one": "Échangez-en {{count}}, plus LP et ISK, contre",
-        "lpTakes_many": "Échangez-en {{count}}, plus LP et ISK, contre",
-        "lpTakes_other": "Échangez-en {{count}}, plus LP et ISK, contre",
-        "showAll_one": "Afficher les {{count}} boutiques",
-        "showAll_many": "Afficher les {{count}} boutiques",
-        "showAll_other": "Afficher les {{count}} boutiques",
+        "showAll_one": "Afficher les {{count}}",
+        "showAll_many": "Afficher les {{count}}",
+        "showAll_other": "Afficher les {{count}}",
         "reprocess": "Retraiter",
         "reprocessBatch_one": "{{count}} unité donne au plus",
         "reprocessBatch_many": "{{count}} unités donnent au plus",
@@ -17035,7 +17032,15 @@
         "upTo": "Jusqu’à {{isk}}",
         "lpRewards_one": "{{count}} récompense",
         "lpRewards_many": "{{count}} récompenses",
-        "lpRewards_other": "{{count}} récompenses"
+        "lpRewards_other": "{{count}} récompenses",
+        "lpStore": "Boutique",
+        "lpStoreSearch": "Rechercher une boutique…",
+        "lpReward": "Récompense",
+        "lpTradeIn": "Vous remettez",
+        "lpFilter": "Filtrer les récompenses…",
+        "lpNoMatch": "Aucun résultat",
+        "lpCostNote": "Chaque récompense coûte aussi des LP et des ISK.",
+        "lpOpenStore": "Ouvrir cette boutique"
       }
     },
     "orders": {
