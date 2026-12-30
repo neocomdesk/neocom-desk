@@ -69,6 +69,7 @@ const ALLOWED = new Set<string>([
   'src/features/fittings/MakeItFitImplants.tsx',
   'src/features/fittings/MakeItFitTraining.tsx',
   'src/features/fittings/WorkbenchOutOfDate.tsx',
+  'src/features/fittings/ring/PreviewTileGrid.tsx',
   'src/features/fittings/shipTree/BlueprintTab.tsx',
   'src/features/fittings/shipTree/ShipTreeTab.tsx',
   'src/features/industry/ActiveJobsPanel.tsx',
