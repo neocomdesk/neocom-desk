@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { SkinChoice } from '@neocomdesk/eve-ship-hologram';
-import { Disclosure, IconButton, Radio, SlideOver, Spinner } from '@/components/ui';
+import { Checkbox, Disclosure, IconButton, Radio, SlideOver, Spinner } from '@/components/ui';
 import { DividedList } from '@/components/ui/DividedList';
 import { selectedRowClassName, tappableRowClassName } from '@/components/ui/controlStyles';
 import { DrawerResizeHandle } from '@/components/ui/DrawerResizeHandle';
@@ -34,6 +34,7 @@ interface ShipAppearancePanelProps {
   onPick: (materialSetId: number | null) => void;
   wearing: boolean;
   background: AppearanceBackground;
+  logos: { on: boolean; onChange: (on: boolean) => void } | null;
   placement: keyof typeof DRAWER_CLASS;
 }
 
@@ -43,12 +44,13 @@ export function ShipAppearancePanel({
   name,
   placement,
   background,
+  logos,
   ...list
 }: ShipAppearancePanelProps) {
   const { t } = useTranslation();
   const phone = useIsPhone();
   const title = t('fittings.ring.appearance');
-  const body = <AppearanceBody {...list} background={background} />;
+  const body = <AppearanceBody {...list} background={background} logos={logos} />;
   if (phone)
     return (
       <SkinDrawer open={open} onClose={onClose} title={title} name={name} placement={placement}>
@@ -74,6 +76,7 @@ function AppearanceBody({
   onPick,
   wearing,
   background,
+  logos,
 }: Omit<ShipAppearancePanelProps, 'open' | 'onClose' | 'name' | 'placement'>) {
   const { t } = useTranslation();
   const backgroundFold = useAppearanceFold('background');
@@ -101,6 +104,17 @@ function AppearanceBody({
         >
           {skinList}
         </Disclosure>
+      )}
+      {logos && (
+        <label
+          className={cx(
+            'flex cursor-pointer items-center gap-2 px-2 py-1.5 text-sm',
+            tappableRowClassName
+          )}
+        >
+          <Checkbox checked={logos.on} onChange={(event) => logos.onChange(event.target.checked)} />
+          <span className="min-w-0 flex-1">{t('fittings.ring.showLogos')}</span>
+        </label>
       )}
     </div>
   );

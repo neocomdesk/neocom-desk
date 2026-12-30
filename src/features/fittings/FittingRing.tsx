@@ -48,6 +48,9 @@ import { hardpointLabel, pct } from './ring/ringFormat';
 import { HardpointPips } from './ring/HardpointPips';
 import { Readout, ModuleStateLegend } from './ring/Readout';
 import { ShipHologram } from './ring/ShipHologram';
+import { inSiege } from '@/engine/fittings/siege';
+import { useAsyncLoad } from '@/lib/useAsyncLoad';
+import { loadTypes } from '@/sde/loadSde';
 import { SlotTile } from './ring/SlotTile';
 import { CargoTile, CargoHoldReadout } from './ring/CargoTile';
 import { RackRadialMenu } from './ring/RackRadialMenu';
@@ -133,6 +136,14 @@ export function FittingRing({
   const cargoTarget = useFittingDropTarget({ kind: 'cargo' });
   const centre = RING_VIEW / 2;
   const nameOf = (typeId: number) => typeName?.(typeId) ?? `#${typeId}`;
+  const types = useAsyncLoad(loadTypes);
+  const siege = inSiege(
+    fitting.modules.map((module, i) => ({
+      typeId: module.typeId,
+      state: shownModuleState(module.slot, moduleResults?.[i]?.state, module.state),
+    })),
+    (typeId) => types.data?.[String(typeId)]?.groupID
+  );
 
   const cpuUsed = stats?.cpuUsed ?? null;
   const cpuTotal = stats?.cpuTotal ?? null;
@@ -329,6 +340,7 @@ export function FittingRing({
               padding={1 - RING_INNER_RADIUS / disc}
               controlsBottom={`${((ringViewerControlsBottom(disc) / (disc * 2)) * 100).toFixed(2)}%`}
               stance={tacticalModeKind(activeTacticalMode(fitting.shipTypeId, fitting.mode))}
+              siege={siege}
               modules={fitting.modules}
             />
           </div>
