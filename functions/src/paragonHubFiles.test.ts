@@ -46,6 +46,8 @@ const file = (design: Record<string, unknown> = {}, listings: unknown[] = [listi
   designs: [{ id: ID, ...packed.look, ...design, listings }],
 });
 
+const MARKED = 'ကျော် שָּׁלוֹם Việt مُحَمَّد 1\ufe0f\u20e3'.normalize('NFC');
+
 describe('packDesign', () => {
   it('packs a pattern into one flat row and a nanocoating into a pair', () => {
     expect(packed).toEqual({
@@ -82,6 +84,8 @@ describe('packDesign', () => {
     ['line breaks', ' Blood\r\n\u2028Wraith ', 'Blood Wraith'],
     ['half a surrogate pair', 'Blood\ud83d', 'Blood'],
     ['nothing from other scripts', '血の亡霊 \u{1f480}', '血の亡霊 \u{1f480}'],
+    ['no vowel sign or accent', MARKED, MARKED],
+    ['stacked marks', 'Z\u0338\u0322\u031ba\u0336lgo', 'Z\u0338a\u0336lgo'],
     ['what is over 100 characters', '\u{1f480}'.repeat(101), '\u{1f480}'.repeat(100)],
   ])('strips %s from what a player wrote', (_, written, clean) => {
     expect(packDesign(esiDesign({ name: written, line: written }))?.look).toMatchObject({
@@ -90,9 +94,14 @@ describe('packDesign', () => {
     });
   });
 
-  it('leaves out a line with nothing readable in it', () => {
-    expect(packDesign(esiDesign({ line: '\u202e \n' }))?.look).not.toHaveProperty('line');
-  });
+  it.each(['\u202e \n', '\u200b\u3164\u2800\u0338'])(
+    'leaves out a line with nothing readable in it (%j)',
+    (unseen) => {
+      const look = packDesign(esiDesign({ name: unseen, line: unseen }))?.look;
+      expect(look?.name).toBe('');
+      expect(look).not.toHaveProperty('line');
+    }
+  );
 
   it('leaves out a line ESI does not name', () => {
     expect(packDesign(esiDesign({ line: undefined }))?.look).not.toHaveProperty('line');
@@ -137,6 +146,15 @@ describe('parseParagonShip', () => {
         },
       ],
     });
+  });
+
+  it('cleans the names again, for a file published before a rule was added', () => {
+    const [design] = parseParagonShip(
+      file({ name: 'Z\u0338\u0322lgo', line: '\u200b' }),
+      12019,
+      NOW
+    )!;
+    expect(design).toMatchObject({ name: 'Z\u0338lgo', line: null });
   });
 
   it('reads an ISK price and a seller who is not the creator', () => {

@@ -635,18 +635,20 @@
         "count": "파라곤 허브 ({{total}})",
         "search": "디자인 검색",
         "sort": "디자인 정렬",
-        "noMatch": "일치하는 디자인이 없습니다.",
+        "noMatch": "일치하는 디자인이 없어요.",
+        "empty": "지금 판매 중인 디자인이 없어요.",
         "unnamed": "이름 없는 디자인",
         "plex": "{{amount}} PLEX",
         "isk": "{{amount}} ISK",
         "left": "{{duration}} 남음",
-        "previewOnly": "미리보기 전용입니다. 구매는 EVE의 파라곤 허브에서 할 수 있습니다.",
+        "ended": "판매 종료",
+        "previewOnly": "미리보기 전용이에요. 구매는 EVE의 파라곤 허브에서 할 수 있어요.",
         "problem": {
-          "partial": "이 디자인의 일부는 너무 최신이라 여기에 표시할 수 없습니다.",
+          "partial": "이 디자인의 일부는 너무 최신이라 여기에 표시할 수 없어요.",
           "patternFailed": "패턴을 불러올 수 없어요.",
           "failed": "이 디자인을 불러올 수 없어요.",
-          "unreadable": "이 디자인을 읽을 수 없습니다.",
-          "noHull": "이 함선은 아직 디자인을 표시할 수 없습니다."
+          "unreadable": "이 디자인을 읽을 수 없어요.",
+          "noHull": "이 함선은 아직 디자인을 표시할 수 없어요."
         }
       }
     },

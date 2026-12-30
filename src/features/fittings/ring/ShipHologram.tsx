@@ -23,6 +23,7 @@ import { MAX_SLOTS_PER_CATEGORY } from '@/engine/fittings/fittingShare';
 import { ShipRender } from './Readout';
 import { ShipAppearancePanel, type AppearanceSection } from './ShipAppearancePanel';
 import { ShipViewControls } from './ShipViewControls';
+import { useDesignsOnSale } from './useDesignsOnSale';
 import { useModuleEffects } from './useModuleEffects';
 import { useShipBackground } from './useShipBackground';
 import { useShipEmblems } from './useShipEmblems';
@@ -162,6 +163,10 @@ export function ShipHologram({
   const paint = useShipPaint(typeId, skins, shownShip);
   const { paintNow, catchUp } = paint;
   const open = expanded && !unavailable;
+  const onSale = useDesignsOnSale(
+    typeId,
+    choices.status === 'ready' && (appearanceOpen || (open && skins.length === 0))
+  );
   const modulesKey = JSON.stringify([...new Set(modules.map((module) => module.typeId))]);
   const {
     active,
@@ -371,6 +376,7 @@ export function ShipHologram({
       name={name}
       skins={skins}
       paint={paint}
+      onSale={onSale}
       light={
         lookScale && {
           look,
@@ -417,7 +423,7 @@ export function ShipHologram({
       }
       effects={effects}
       skin={
-        skins.length > 0 || logos.available
+        skins.length > 0 || logos.available || onSale > 0
           ? { open: panel === 'skin', onToggle: () => toggleSection('skin') }
           : null
       }

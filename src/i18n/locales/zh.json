@@ -636,10 +636,12 @@
         "search": "搜索设计",
         "sort": "设计排序",
         "noMatch": "没有匹配的设计。",
+        "empty": "目前没有在售的设计。",
         "unnamed": "未命名设计",
         "plex": "{{amount}} PLEX",
         "isk": "{{amount}} ISK",
         "left": "剩余 {{duration}}",
+        "ended": "已不再出售",
         "previewOnly": "仅供预览。请在 EVE 的派瑞根中心购买。",
         "problem": {
           "partial": "此设计的部分内容太新，无法在此显示。",

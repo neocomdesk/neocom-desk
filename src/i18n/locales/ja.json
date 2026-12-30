@@ -636,10 +636,12 @@
         "search": "デザインを検索",
         "sort": "デザインの並べ替え",
         "noMatch": "一致するデザインはありません。",
+        "empty": "現在販売中のデザインはありません。",
         "unnamed": "名前のないデザイン",
         "plex": "{{amount}} PLEX",
         "isk": "{{amount}} ISK",
         "left": "残り{{duration}}",
+        "ended": "販売終了",
         "previewOnly": "プレビューのみ。購入はEVEのパラゴンハブで行えます。",
         "problem": {
           "partial": "このデザインの一部は新しすぎて、ここでは表示できません。",

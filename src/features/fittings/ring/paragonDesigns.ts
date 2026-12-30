@@ -1,6 +1,7 @@
 import type { DesignRefusal, DesignReport } from '@neocomdesk/eve-ship-hologram';
 import { sum } from '@/engine/math';
 import { DAY_MS } from '@/lib/age';
+import type { Translate } from '@/lib/translate';
 import type { ParagonDesign } from '../paragonHub';
 
 export type DesignOrder = 'newest' | 'cheapest';
@@ -18,13 +19,24 @@ const BANDS = [
   { slot: 4, share: 6 },
 ];
 
+export const designName = (t: Translate, { name }: ParagonDesign): string =>
+  name || t('fittings.ring.hub.unnamed');
+
+export function designsOnSale(designs: readonly ParagonDesign[], now: number): ParagonDesign[] {
+  return designs
+    .map((design) => ({
+      ...design,
+      listings: design.listings.filter(({ expires }) => expires > now),
+    }))
+    .filter(({ listings }) => listings.length > 0);
+}
+
 function comparePrices(plexPrice: number | null) {
-  const value = ({ price: { currency, amount } }: DesignListing) =>
-    currency === 'plex' ? amount * (plexPrice ?? 0) : amount;
-  return (a: DesignListing, b: DesignListing) => {
-    if (a.price.currency === b.price.currency) return a.price.amount - b.price.amount;
-    if (plexPrice === null) return a.price.currency === 'plex' ? -1 : 1;
-    return value(a) - value(b);
+  return ({ price: a }: DesignListing, { price: b }: DesignListing) => {
+    if (a.currency === b.currency) return a.amount - b.amount;
+    const plexFirst = a.currency === 'plex';
+    if (plexPrice === null) return plexFirst ? -1 : 1;
+    return plexFirst ? a.amount * plexPrice - b.amount : a.amount - b.amount * plexPrice;
   };
 }
 

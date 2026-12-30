@@ -660,10 +660,12 @@
         "search": "Buscar diseños",
         "sort": "Ordenar diseños",
         "noMatch": "Ningún diseño coincide.",
+        "empty": "No hay diseños a la venta ahora mismo.",
         "unnamed": "Diseño sin nombre",
         "plex": "{{amount}} PLEX",
         "isk": "{{amount}} ISK",
         "left": "quedan {{duration}}",
+        "ended": "Ya no está a la venta",
         "previewOnly": "Solo vista previa. Cómpralo en el Centro de Paragon de EVE.",
         "problem": {
           "partial": "Parte de este diseño es demasiado nueva para mostrarse aquí.",

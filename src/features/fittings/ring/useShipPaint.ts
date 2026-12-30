@@ -97,9 +97,10 @@ export function useShipPaint(
       if (ship.current) track(ship.current.setSkin(materialSetId));
     },
     previewDesign: (design: ParagonDesign | null) => {
-      remember({ typeId, skin, design });
+      const saved = paintNow().skin;
+      remember({ typeId, skin: saved, design });
       if (!ship.current) return;
-      track(design ? ship.current.setDesign(design.design) : ship.current.setSkin(skin));
+      track(design ? ship.current.setDesign(design.design) : ship.current.setSkin(saved));
     },
   };
 }

@@ -15,7 +15,8 @@ _Recorded 2026-12-30._
   ending the cursor missed, and keeps every read inside the 7 days ESI reports an ended listing for. It
   asks for no design again.
 - **Names are cleaned before they are published.** Players write design and line names, so control and
-  bidirectional characters are taken out and each stops at 100 characters.
+  bidirectional characters and stacked accents are taken out, each stops at 100 characters, and one with nothing visible
+  is empty. The app cleans them again as it reads a file.
 - **The whole design is in the ship file, not only its id.** Packed as number rows it takes the median
   ship file from 0.9 KB to 1.4 KB gzipped (0.4 MB to 0.7 MB for all ships), and saves one ESI request
   for every design previewed. Numbers keep seven digits, as much as the 32-bit floats behind them

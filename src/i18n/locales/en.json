@@ -648,10 +648,12 @@
         "search": "Search designs",
         "sort": "Sort designs",
         "noMatch": "No design matches.",
+        "empty": "No designs on sale right now.",
         "unnamed": "Unnamed design",
         "plex": "{{amount}} PLEX",
         "isk": "{{amount}} ISK",
         "left": "{{duration}} left",
+        "ended": "No longer on sale",
         "previewOnly": "Preview only. Buy it in EVE's Paragon Hub.",
         "problem": {
           "partial": "Part of this design is too new to show here.",

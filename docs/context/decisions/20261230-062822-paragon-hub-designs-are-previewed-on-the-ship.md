@@ -3,7 +3,8 @@
 _Recorded 2026-12-30._
 
 - **One switch in the SKIN panel, and only for a ship with designs on sale.** "SKINs" and "Paragon Hub (n)" share the
-  panel, so there is no new button on the ring or the rail. A stale or unreadable index leaves the panel as it was.
+  panel, so there is no new button on the ring or the rail. A hull with no SKINs gets
+  the full window's SKIN button from its designs, so for that hull alone the index is read as the window opens. A stale or unreadable index leaves the panel as it was.
 - **A previewed design is not remembered.** It stays on through closing the panel and leaving the full window, and ends
   with the ship or the page. A listing can sell or end, so a saved one would dress the ship in something nobody can buy,
   and a player's design would become the hull's look by one tap meant as a glance. The saved SKIN is untouched, and is the

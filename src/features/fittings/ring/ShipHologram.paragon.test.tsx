@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { DesignReport, SkinChoice } from '@neocomdesk/eve-ship-hologram';
-import { DAY_MS } from '@/lib/age';
+import { DAY_MS, MINUTE_MS } from '@/lib/age';
 import type { ParagonDesign, ParagonIndex } from '../paragonHub';
 import { ShipHologram } from './ShipHologram';
 
@@ -95,6 +95,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   localStorage.clear();
 });
@@ -173,6 +174,48 @@ describe('Paragon Hub designs in the SKIN panel', () => {
     expect(show.mock.calls[3]![2].design).toBeNull();
   });
 
+  it('stays on the designs after going back to the saved SKIN in a reopened panel', async () => {
+    sells([WRAITH]);
+    render(<ShipHologram typeId={RIFTER} name="Rifter" />);
+    await openHub();
+    await pick(/Blood Wraith/);
+    fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
+    await openAppearance();
+    await pick(/defaultSkin/);
+    expect(screen.getByRole('radio', { name: /Blood Wraith/ })).not.toBeChecked();
+  });
+
+  it('waits for the SKIN list before it offers designs', async () => {
+    sells([WRAITH]);
+    let listed: (skins: SkinChoice[]) => void = () => undefined;
+    skinsFor.mockReturnValue(new Promise((resolve) => (listed = resolve)));
+    render(<ShipHologram typeId={RIFTER} name="Rifter" />);
+    await openAppearance();
+    expect(loadParagonIndex).not.toHaveBeenCalled();
+    await act(async () => listed([{ skinId: 1, name: 'Quafe', materialSetId: 101 }]));
+    await screen.findByRole('button', { name: 'fittings.ring.hub.count' });
+    expect(loadParagonShip).not.toHaveBeenCalled();
+  });
+
+  it('takes a design off the list when its listing ends, and says so of the one on the ship', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const ending = (name: string) => {
+      const item = design(name);
+      return { ...item, listings: [{ ...item.listings[0]!, expires: Date.now() + MINUTE_MS }] };
+    };
+    sells([ending('Last Call')]);
+    render(<ShipHologram typeId={RIFTER} name="Rifter" />);
+    await openHub();
+    await pick(/Last Call/);
+    expect(screen.queryByText('fittings.ring.hub.ended')).toBeNull();
+    act(() => vi.advanceTimersByTime(2 * MINUTE_MS));
+    expect(screen.getByText('fittings.ring.hub.ended')).toBeInTheDocument();
+    expect(screen.getByText('fittings.ring.hub.empty')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Last Call/ })).toBeNull();
+    expect(screen.queryByText('fittings.ring.hub.previewOnly')).toBeNull();
+    expect(setDesign).toHaveBeenCalledTimes(1);
+  });
+
   it('puts on a design picked while the ship was being drawn again', async () => {
     sells([WRAITH]);
     const { rerender } = render(<ShipHologram typeId={RIFTER} name="Rifter" />);
@@ -198,6 +241,7 @@ describe('Paragon Hub designs in the SKIN panel', () => {
     expect(await screen.findByText('fittings.ring.hub.problem.failed')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'common.retry' }));
     expect(setDesign).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('group', { name: 'Blood Wraith' })).toHaveFocus();
     await waitFor(() => expect(screen.queryByText('fittings.ring.hub.problem.failed')).toBeNull());
   });
 
@@ -245,6 +289,44 @@ describe('Paragon Hub designs in the SKIN panel', () => {
     await openHub();
     expect(await screen.findByText('<img src=x onerror=alert(1)>')).toBeInTheDocument();
     expect(document.querySelector('img[src="x"]')).toBeNull();
-    expect(screen.getByText('fittings.ring.hub.unnamed')).toBeInTheDocument();
+    await pick(/hub.unnamed/);
+    expect(screen.getByRole('button', { name: /shipSkin.*hub.unnamed/ })).toBeInTheDocument();
+  });
+});
+
+describe('the SKIN button in the full window', () => {
+  const expand = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.expandShip' }));
+    await screen.findByRole('button', { name: 'fittings.ring.view.scene' });
+  };
+  const skinButton = { name: 'fittings.ring.shipSkin' };
+
+  it('is there for a ship with no SKINs of its own when players sell designs for it', async () => {
+    skinsFor.mockResolvedValue([]);
+    sells([WRAITH]);
+    render(<ShipHologram typeId={RIFTER} name="Rifter" />);
+    await screen.findByRole('button', { name: 'fittings.ring.expandShip' });
+    expect(loadParagonIndex).not.toHaveBeenCalled();
+    await expand();
+    fireEvent.click(await screen.findByRole('button', skinButton));
+    await pick(/Blood Wraith/);
+    expect(setDesign).toHaveBeenLastCalledWith(WRAITH.design);
+  });
+
+  it('is not there when nobody does', async () => {
+    skinsFor.mockResolvedValue([]);
+    loadParagonIndex.mockResolvedValue({ updatedAt: 0, ships: new Map() });
+    render(<ShipHologram typeId={RIFTER} name="Rifter" />);
+    await expand();
+    await waitFor(() => expect(loadParagonIndex).toHaveBeenCalled());
+    expect(screen.queryByRole('button', skinButton)).toBeNull();
+  });
+
+  it('does not read the hub to show itself for a ship with SKINs', async () => {
+    sells([WRAITH]);
+    render(<ShipHologram typeId={RIFTER} name="Rifter" />);
+    await expand();
+    await screen.findByRole('button', skinButton);
+    expect(loadParagonIndex).not.toHaveBeenCalled();
   });
 });

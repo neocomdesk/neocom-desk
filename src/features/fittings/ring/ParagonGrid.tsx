@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DesignReport } from '@neocomdesk/eve-ship-hologram';
 import {
@@ -24,7 +24,9 @@ import { loadSkinrColors } from '@/sde/loadSde';
 import { loadParagonShip, type ParagonDesign } from '../paragonHub';
 import {
   bestListing,
+  designName,
   designProblem,
+  designsOnSale,
   designSwatch,
   endsSoon,
   matchingDesigns,
@@ -71,7 +73,7 @@ export function ParagonGrid({ typeId, own, design, report, wearing, onPreview }:
   const colors = useAsyncLoad(loadSkinrColors).data;
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState<DesignOrder>('newest');
-  const designs = load.data ?? [];
+  const designs = designsOnSale(load.data ?? [], now);
   const currencies = new Set(
     designs.flatMap(({ listings }) => listings.map(({ price }) => price.currency))
   );
@@ -85,13 +87,15 @@ export function ParagonGrid({ typeId, own, design, report, wearing, onPreview }:
       </div>
     );
 
-  const matches = sortedDesigns(matchingDesigns(designs, query), order, plexPrice);
+  const searchable = designs.length >= SEARCH_FROM;
+  const wanted = searchable ? query.trim() : '';
+  const matches = sortedDesigns(matchingDesigns(designs, wanted), order, plexPrice);
   const tiles: PreviewTile<string | null>[] = matches.map((item) => {
     const listing = bestListing(item, plexPrice);
     return {
       key: item.id,
       id: item.id,
-      name: item.name || t('fittings.ring.hub.unnamed'),
+      name: designName(t, item),
       preview: (
         <span
           aria-hidden="true"
@@ -111,11 +115,11 @@ export function ParagonGrid({ typeId, own, design, report, wearing, onPreview }:
       ),
     };
   });
-  if (query.trim() === '') tiles.unshift({ key: 'own', id: null, ...own });
+  if (wanted === '') tiles.unshift({ key: 'own', id: null, ...own });
 
   return (
     <div className="space-y-2">
-      {designs.length >= SEARCH_FROM && (
+      {searchable && (
         <div className="flex gap-2">
           <SearchInput
             value={query}
@@ -143,6 +147,11 @@ export function ParagonGrid({ typeId, own, design, report, wearing, onPreview }:
           {t('fittings.ring.hub.noMatch')}
         </p>
       )}
+      {designs.length === 0 && (
+        <p role="status" className="text-sm text-text-dim">
+          {t('fittings.ring.hub.empty')}
+        </p>
+      )}
       <PreviewTileGrid
         label={t('fittings.ring.hub.title')}
         tiles={tiles}
@@ -154,7 +163,7 @@ export function ParagonGrid({ typeId, own, design, report, wearing, onPreview }:
       {design && (
         <PreviewNote
           design={design}
-          listing={bestListing(design, plexPrice)}
+          plexPrice={plexPrice}
           report={report}
           now={now}
           onRetry={() => onPreview(design)}
@@ -166,30 +175,43 @@ export function ParagonGrid({ typeId, own, design, report, wearing, onPreview }:
 
 function PreviewNote({
   design,
-  listing,
+  plexPrice,
   report,
   now,
   onRetry,
 }: {
   design: ParagonDesign;
-  listing: DesignListing;
+  plexPrice: number | null;
   report: DesignReport | null;
   now: number;
   onRetry: () => void;
 }) {
   const { t } = useTranslation();
+  const note = useRef<HTMLDivElement>(null);
   const problem = designProblem(report);
+  const [onSale] = designsOnSale([design], now);
+  const listing = onSale && bestListing(onSale, plexPrice);
+  const retry = () => {
+    note.current?.focus({ preventScroll: true });
+    onRetry();
+  };
   return (
-    <div className="sticky -bottom-3 -mx-3 -mb-3 border-t border-line bg-panel px-3 py-2 text-xs">
+    <div
+      ref={note}
+      role="group"
+      aria-label={designName(t, design)}
+      tabIndex={-1}
+      className="sticky -bottom-3 -mx-3 -mb-3 border-t border-line bg-panel px-3 py-2 text-xs outline-none"
+    >
       <p className="flex justify-between gap-3">
-        <bdi className="min-w-0 truncate font-semibold">
-          {design.name || t('fittings.ring.hub.unnamed')}
-        </bdi>
+        <bdi className="min-w-0 truncate font-semibold">{designName(t, design)}</bdi>
         <span className="shrink-0 tabular-nums">
-          {priceText(t, listing)} · {timeLeft(t, listing, now)}
+          {listing
+            ? `${priceText(t, listing)} · ${timeLeft(t, listing, now)}`
+            : t('fittings.ring.hub.ended')}
         </span>
       </p>
-      {report?.result !== 'refused' && (
+      {listing && report?.result !== 'refused' && (
         <p className="text-text-dim">{t('fittings.ring.hub.previewOnly')}</p>
       )}
       <div role="status">
@@ -197,7 +219,7 @@ function PreviewNote({
           <p className="mt-1 flex items-center justify-between gap-3 text-warning">
             {t(`fittings.ring.hub.problem.${problem.text}`)}
             {problem.canRetry && (
-              <Button size="sm" className="shrink-0" onClick={onRetry}>
+              <Button size="sm" className="shrink-0" onClick={retry}>
                 {t('common.retry')}
               </Button>
             )}

@@ -5,6 +5,7 @@ import {
   bestListing,
   designProblem,
   designSwatch,
+  designsOnSale,
   endsSoon,
   matchingDesigns,
   sortedDesigns,
@@ -70,6 +71,18 @@ describe('matchingDesigns', () => {
     expect(matchingDesigns(designs, ' TRON ')).toEqual([designs[0]]);
     expect(matchingDesigns(designs, 'ibrb')).toEqual([designs[1]]);
     expect(matchingDesigns(designs, '')).toEqual(designs);
+  });
+});
+
+describe('designsOnSale', () => {
+  it('drops a listing that has ended, and a design with none left', () => {
+    const [gone, live] = [plex(1, { expires: NOW }), plex(2)];
+    const designs = [design('A', [gone, live]), design('B', [gone]), design('C', [live])];
+    const left = designsOnSale(designs, NOW);
+    expect(left.map(({ name, listings }) => [name, listings])).toEqual([
+      ['A', [live]],
+      ['C', [live]],
+    ]);
   });
 });
 

@@ -61,7 +61,10 @@ export function SkinPanel({ typeId, skins, paint, logos, onSale }: SkinPanelProp
           design={design}
           report={report}
           wearing={wearing}
-          onPreview={paint.previewDesign}
+          onPreview={(next) => {
+            setPicked('hub');
+            paint.previewDesign(next);
+          }}
         />
       ) : (
         <>
