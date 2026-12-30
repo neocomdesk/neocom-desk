@@ -12,17 +12,19 @@ export interface FindJumpRouteOptions {
   extraConnections?: readonly (readonly [number, number])[];
   freeSystems?: ReadonlySet<number>;
   closed?: (systemId: number) => boolean;
-  gateDistance?: boolean;
+  passThroughZarzakh?: boolean;
 }
 
 export const ZARZAKH_SYSTEM_ID = 30100000;
 
-export function isDeadEnd(
+export function cannotPassThrough(
   systemId: number,
   originSystemId: number,
   options: FindJumpRouteOptions
 ): boolean {
-  return systemId === ZARZAKH_SYSTEM_ID && systemId !== originSystemId && !options.gateDistance;
+  return (
+    systemId === ZARZAKH_SYSTEM_ID && systemId !== originSystemId && !options.passThroughZarzakh
+  );
 }
 
 export const DEFAULT_SECURITY_PENALTY = 50;
@@ -169,7 +171,7 @@ function search(
     if (settled.has(systemId)) continue;
     settled.add(systemId);
     if (systemId === stopAt) return { cameFrom, jumps, costs: best, reachedStopAt: true };
-    if (isDeadEnd(systemId, originSystemId, options)) continue;
+    if (cannotPassThrough(systemId, originSystemId, options)) continue;
     for (const viaExtra of [false, true]) {
       for (const neighbour of viaExtra ? neighbours.extra(systemId) : neighbours.gates(systemId)) {
         const neighbourCost = cost + stepCost(neighbour, viaExtra);

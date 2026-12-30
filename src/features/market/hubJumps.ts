@@ -5,7 +5,7 @@ const cache = new Map<number, Promise<ReadonlyMap<number, number> | undefined>>(
 export function loadHubJumps(systemId: number): Promise<ReadonlyMap<number, number> | undefined> {
   let pending = cache.get(systemId);
   if (!pending) {
-    pending = localJumpDistances(systemId, {}, { gateDistance: true }).then(
+    pending = localJumpDistances(systemId, {}, { passThroughZarzakh: true }).then(
       (result) => (result.kind === 'known' ? result.jumps : undefined),
       () => undefined
     );

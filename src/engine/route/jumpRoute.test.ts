@@ -536,6 +536,6 @@ describe('Zarzakh', () => {
   });
 
   it('counts through it when measuring gate distance', () => {
-    expect(jumpDistancesFrom(graph, WEST, { gateDistance: true }).get(EAST)).toBe(2);
+    expect(jumpDistancesFrom(graph, WEST, { passThroughZarzakh: true }).get(EAST)).toBe(2);
   });
 });

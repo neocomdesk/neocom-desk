@@ -15,7 +15,7 @@ import {
   stepCostFor,
   type FindJumpRouteOptions,
   type JumpGraph,
-  isDeadEnd,
+  cannotPassThrough,
 } from './jumpRoute';
 
 export interface JumpDriveOptions {
@@ -119,7 +119,7 @@ export function routeWithJumps(
     if (settled.has(systemId)) continue;
     settled.add(systemId);
     if (systemId === to) break;
-    if (isDeadEnd(systemId, from, options)) continue;
+    if (cannotPassThrough(systemId, from, options)) continue;
     for (const neighbour of graph.get(systemId) ?? []) {
       if (graph.has(neighbour) && !options.closed?.(neighbour))
         relax(neighbour, cost + stepCost(neighbour, false), systemId, false);

@@ -1,5 +1,5 @@
 import { MINUTE_MS } from '@/lib/age';
-import { jumpDistancesFrom, type JumpGraph } from './jumpRoute';
+import { jumpDistancesFrom, type JumpGraph, ZARZAKH_SYSTEM_ID } from './jumpRoute';
 import type { SecurityBand } from '@/engine/securityStatus';
 import {
   classifyKillTags,
@@ -46,7 +46,7 @@ export function routeJumpDistances(
   const linked = new Map(graph).set(VIRTUAL_ORIGIN, [...new Set(routeIds)]);
   const distances = new Map<number, number>();
   for (const [systemId, jumps] of jumpDistancesFrom(linked, VIRTUAL_ORIGIN, {
-    gateDistance: true,
+    passThroughZarzakh: routeIds.includes(ZARZAKH_SYSTEM_ID),
   })) {
     if (systemId !== VIRTUAL_ORIGIN) distances.set(systemId, jumps - 1);
   }

@@ -18,7 +18,7 @@ export type LocalRouteRules = Partial<RouteRules>;
 
 export type RouteGraphExtras = Pick<
   FindJumpRouteOptions,
-  'extraConnections' | 'freeSystems' | 'gateDistance'
+  'extraConnections' | 'freeSystems' | 'passThroughZarzakh'
 >;
 
 function engineOptions(
@@ -33,7 +33,7 @@ function engineOptions(
     avoid: new Set(rules.avoid ?? []),
     extraConnections: extras.extraConnections,
     freeSystems: extras.freeSystems,
-    gateDistance: extras.gateDistance,
+    passThroughZarzakh: extras.passThroughZarzakh,
     closed: rules.barredFromHighsec && securityOf ? highsecClosed(securityOf) : undefined,
   };
 }
