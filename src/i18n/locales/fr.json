@@ -683,6 +683,23 @@
           "unreadable": "Ce design est illisible.",
           "noHull": "Ce vaisseau ne peut pas encore afficher de designs."
         }
+      },
+      "buy": {
+        "loading": "Vérification des prix…",
+        "none": "Pas en vente actuellement",
+        "unread": "Impossible de vérifier les prix.",
+        "someUnread": "Certains prix n'ont pas pu être vérifiés.",
+        "market": "{{price}} sur le marché",
+        "marketIn": "{{price}} sur le marché de {{hub}}",
+        "contract": "{{price}} par contrat",
+        "lp": "{{price}} chez {{corp}}",
+        "lpAmount": "{{amount}} LP",
+        "items": "objets",
+        "more": "+{{total}} autres",
+        "open": "Ouvrir",
+        "days_one": "licence de {{count}} jour",
+        "days_many": "licence de {{count}} jours",
+        "days_other": "licence de {{count}} jours"
       }
     },
     "edit": {

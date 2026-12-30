@@ -659,6 +659,21 @@
           "unreadable": "无法读取此设计。",
           "noHull": "此舰船暂时无法显示设计。"
         }
+      },
+      "buy": {
+        "loading": "正在查询价格…",
+        "none": "目前无人出售",
+        "unread": "无法查询价格。",
+        "someUnread": "部分价格无法查询。",
+        "market": "市场售价 {{price}}",
+        "marketIn": "{{hub}} 市场售价 {{price}}",
+        "contract": "合同售价 {{price}}",
+        "lp": "{{corp}}：{{price}}",
+        "lpAmount": "{{amount}} LP",
+        "items": "物品",
+        "more": "另有 {{total}} 个",
+        "open": "打开",
+        "days_other": "{{count}} 天许可"
       }
     },
     "edit": {

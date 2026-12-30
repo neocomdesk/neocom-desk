@@ -7,6 +7,7 @@ import { typeRenderUrl } from '@/lib/eveImages';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { loadSkinSwatches } from '@/sde/loadSde';
 import { PREVIEW_CLASS, PreviewTileGrid } from './PreviewTileGrid';
+import { SkinOfferStrip } from './SkinOfferStrip';
 
 export const SEARCH_FROM = 9;
 
@@ -46,6 +47,7 @@ export function HullPreview({ typeId }: { typeId: number }) {
 export function SkinGrid({ typeId, skins, current, onPick, wearing }: SkinGridProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
+  const worn = skins.find((skin) => skin.materialSetId === current);
   const needle = query.trim().toLocaleLowerCase();
   const tiles = [
     {
@@ -82,7 +84,9 @@ export function SkinGrid({ typeId, skins, current, onPick, wearing }: SkinGridPr
         current={current}
         onPick={onPick}
         busy={wearing}
+        footed
       />
+      {worn && <SkinOfferStrip key={worn.materialSetId} typeId={typeId} skin={worn} />}
     </div>
   );
 }
