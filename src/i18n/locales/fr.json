@@ -16617,6 +16617,11 @@
       "unmatched_one": "{{count}} ligne sans correspondance",
       "unmatched_many": "{{count}} lignes sans correspondance",
       "unmatched_other": "{{count}} lignes sans correspondance",
+      "noPrice_one": "{{count}} ligne sans prix",
+      "noPrice_many": "{{count}} lignes sans prix",
+      "noPrice_other": "{{count}} lignes sans prix",
+      "noPriceHint": "Ne se vend pas sur le marché, et nous n'avons pas de prix de contrat pour ces articles. Exclus du total.",
+      "noPricesTitle": "Rien à estimer",
       "unmatchedLine": "ligne {{lines}} · {{name}}",
       "quantityTextHint": "Aucune quantité trouvée sur une ligne séparée par des tabulations. La quantité doit être la deuxième colonne : replacez-la à côté de Nom dans la vue détaillée de l'inventaire et copiez de nouveau.",
       "quantityColumn": {
@@ -17440,6 +17445,9 @@
     "failedHint": "Les prix du marché n'ont pas chargé. Réessayez.",
     "pricesStale": "Ces prix viennent du cache et peuvent être périmés.",
     "pricesUnreachable": "Certains prix n'ont pas pu être chargés. Les objets sans prix affichent un tiret et ne sont pas comptés.",
+    "noPrice_one": "{{count}} ligne sans prix est exclue.",
+    "noPrice_many": "{{count}} lignes sans prix sont exclues.",
+    "noPrice_other": "{{count}} lignes sans prix sont exclues.",
     "unmatched_one": "{{count}} ligne n'a pas été reconnue et n'est pas évaluée.",
     "unmatched_many": "{{count}} lignes n'ont pas été reconnues et ne sont pas évaluées.",
     "unmatched_other": "{{count}} lignes n'ont pas été reconnues et ne sont pas évaluées."

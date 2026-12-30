@@ -71,11 +71,21 @@ describe('loadAppraisalContracts', () => {
     expect(result.asks.get(BLUEPRINT)).toEqual({ each: 5_000_000, perRun: 500_000 });
   });
 
-  it('leaves everything unmatched when the offer index is unavailable', async () => {
-    vi.mocked(loadOfferIndex).mockResolvedValue(null);
-    const unmatched = [{ name: 'Cryonic Sensor Booster Blueprint', lines: [1] }];
-    const result = await loadAppraisalContracts([], unmatched, []);
-    expect(result.unmatched).toEqual(unmatched);
+  const KNOWN = { name: 'Cryonic Sensor Booster Blueprint', lines: [1] };
+  const UNKNOWN = { name: 'Nonsense', lines: [2] };
+
+  it.each([
+    ['no contract offers it', () => vi.mocked(loadOfferIndex).mockResolvedValue(indexOf([34]))],
+    ['the offer index is unavailable', () => vi.mocked(loadOfferIndex).mockResolvedValue(null)],
+    [
+      'the offer index cannot be read',
+      () => vi.mocked(loadOfferIndex).mockRejectedValue(new Error('offline')),
+    ],
+  ])('calls a real item unpriced, not unmatched, when %s', async (_, arrange) => {
+    arrange();
+    const result = await loadAppraisalContracts([], [KNOWN, UNKNOWN], []);
+    expect(result.unpriced).toEqual([KNOWN]);
+    expect(result.unmatched).toEqual([UNKNOWN]);
     expect(result.contractOnly).toEqual([]);
   });
 

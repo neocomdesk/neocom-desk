@@ -55,6 +55,7 @@ export type AppraisalShareState =
   { status: 'invalid' } | { status: 'ready'; view: AppraisalShareView };
 
 interface AppraisalShareScreenProps {
+  emptyTitle?: string;
   state: AppraisalShareState;
   expiresAt?: number;
   openInApp?: OpenInApp;
@@ -63,6 +64,7 @@ interface AppraisalShareScreenProps {
 }
 
 export function AppraisalShareScreen({
+  emptyTitle,
   state,
   expiresAt,
   openInApp,
@@ -263,8 +265,8 @@ export function AppraisalShareScreen({
 
           {shareRows.length === 0 ? (
             <EmptyState
-              title={t('market.appraisal.noMatchesTitle')}
-              hint={t('market.appraisal.noMatchesHint')}
+              title={emptyTitle ?? t('market.appraisal.noMatchesTitle')}
+              hint={emptyTitle ? undefined : t('market.appraisal.noMatchesHint')}
               className="py-10"
             />
           ) : (
