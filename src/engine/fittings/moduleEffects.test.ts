@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeModules,
-  effectIsOn,
   effectSeconds,
-  previewedModules,
+  effectsTogether,
   runningModules,
   sinceSeen,
-  type ModuleEffect,
 } from './moduleEffects';
 import type { FittingItemState, FittingSlotKind } from './types';
 
@@ -80,65 +78,15 @@ describe('effectSeconds', () => {
   });
 });
 
-const GUNS: ModuleEffect = { kind: 'guns', slots: [0, 1], modules: [10] };
-const PROPULSION: ModuleEffect = { kind: 'propulsion', slots: [], modules: [20] };
-const HARDENER: ModuleEffect = { kind: 'shieldHardener', slots: [], modules: [30, 31] };
-const HIGH_SLOTS = [10, 10, null, 40];
-const EFFECTS = [GUNS, PROPULSION, HARDENER];
+describe('effectsTogether', () => {
+  const guns = { slots: [0, 1], modules: [10] };
+  const repair = { slots: [2], modules: [11, 40] };
 
-describe('effectIsOn', () => {
-  it('follows the fit until it is switched', () => {
-    const running = { slots: [1], modules: [10, 30] };
-    expect(EFFECTS.map((effect) => effectIsOn(effect, running, {}, HIGH_SLOTS))).toEqual([
-      true,
-      false,
-      true,
-    ]);
-    expect(effectIsOn(GUNS, running, { guns: false }, HIGH_SLOTS)).toBe(false);
-    expect(effectIsOn(PROPULSION, running, { propulsion: true }, HIGH_SLOTS)).toBe(true);
+  it('runs every slot and module of the effects it is given', () => {
+    expect(effectsTogether([guns, repair])).toEqual({ slots: [0, 1, 2], modules: [10, 11, 40] });
   });
 
-  it('reads slot effects by slot, so one type in another slot is not mistaken for it', () => {
-    expect(effectIsOn(GUNS, { slots: [5], modules: [10] }, {}, HIGH_SLOTS)).toBe(false);
-  });
-});
-
-describe('a kind with and without turrets', () => {
-  const REPAIR: ModuleEffect = { kind: 'remoteRepair', slots: [0], modules: [10, 40] };
-
-  it('is on for a module without a turret, in a high slot or not', () => {
-    expect(effectIsOn(REPAIR, { slots: [3], modules: [40] }, {}, HIGH_SLOTS)).toBe(true);
-    expect(effectIsOn(REPAIR, { slots: [1], modules: [10] }, {}, HIGH_SLOTS)).toBe(false);
-  });
-
-  it('starts all of it, and keeps only what the fit runs otherwise', () => {
-    const running = { slots: [3], modules: [40] };
-    expect(previewedModules([REPAIR], running, { remoteRepair: true })).toEqual({
-      slots: [0],
-      modules: [10, 40],
-    });
-    expect(previewedModules([REPAIR], running, { guns: true })).toEqual({
-      slots: [],
-      modules: [40],
-    });
-  });
-});
-
-describe('previewedModules', () => {
-  const running = { slots: [1], modules: [10, 30] };
-
-  it('is the fit itself until something is switched', () => {
-    expect(previewedModules(EFFECTS, running, {})).toBe(running);
-  });
-
-  it('runs a switched-on kind whole, drops a switched-off one, and keeps the rest as fitted', () => {
-    expect(previewedModules(EFFECTS, running, { propulsion: true })).toEqual({
-      slots: [1],
-      modules: [10, 20, 30],
-    });
-    expect(previewedModules(EFFECTS, running, { guns: true, shieldHardener: false })).toEqual({
-      slots: [0, 1],
-      modules: [10],
-    });
+  it('runs nothing without one', () => {
+    expect(effectsTogether([])).toEqual({ slots: [], modules: [] });
   });
 });

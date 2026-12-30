@@ -13,13 +13,12 @@ import {
 } from '@/components/ui';
 import { cx } from '@/lib/cx';
 import { countdownLead } from '@/lib/duration';
-import { typeRenderUrl } from '@/lib/eveImages';
 import { formatCompactNumber } from '@/lib/compactNumber';
 import type { Translate } from '@/lib/translate';
 import { useAsyncLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useNow } from '@/lib/useNow';
 import { usePlexPrice } from '@/features/market/plexPrice';
-import { loadSkinrColors } from '@/sde/loadSde';
+import { loadHullColors, loadSkinrColors } from '@/sde/loadSde';
 import { loadParagonShip, type ParagonDesign } from '../paragonHub';
 import {
   bestListing,
@@ -71,6 +70,11 @@ export function ParagonGrid({ typeId, own, design, report, wearing, onPreview }:
     useCallback(() => readShip(typeId), [typeId])
   );
   const colors = useAsyncLoad(loadSkinrColors).data;
+  const hulls = useAsyncLoad(loadHullColors);
+  const swatch =
+    colors && hulls.status !== 'loading'
+      ? (item: ParagonDesign) => designSwatch(item, colors, hulls.data?.[typeId])
+      : null;
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState<DesignOrder>('newest');
   const designs = designsOnSale(load.data ?? [], now);
@@ -99,10 +103,8 @@ export function ParagonGrid({ typeId, own, design, report, wearing, onPreview }:
       preview: (
         <span
           aria-hidden="true"
-          className={cx(PREVIEW_CLASS, 'bg-panel-2 bg-cover bg-center')}
-          style={
-            colors && { backgroundImage: designSwatch(item, colors, typeRenderUrl(typeId, 128)) }
-          }
+          className={cx(PREVIEW_CLASS, 'bg-panel-2')}
+          style={swatch ? { backgroundImage: swatch(item) } : undefined}
         />
       ),
       detail: (

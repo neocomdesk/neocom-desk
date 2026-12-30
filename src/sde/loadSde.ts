@@ -82,6 +82,7 @@ export const loadShipMass =
 export const loadShipFlight = cached<Record<string, [number, number, number]>>('shipFlight.json');
 export const loadSkinSwatches =
   cached<Record<string, [string, string, string, string]>>('skinSwatches.json');
+export const loadHullColors = cached<Record<string, string>>('hullColors.json');
 export const loadSkinLicences =
   cached<Record<string, Record<string, SkinLicence[]>>>('skinLicences.json');
 export const loadSkinrColors = cached<Record<string, string>>('skinrColors.json');

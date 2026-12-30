@@ -50,7 +50,7 @@ import { HardpointPips } from './ring/HardpointPips';
 import { Readout, ModuleStateLegend } from './ring/Readout';
 import { ShipHologram } from './ring/ShipHologram';
 import { useToggledModules } from './ring/useToggledModules';
-import { activeModules, effectSeconds, runningModules } from '@/engine/fittings/moduleEffects';
+import { activeModules, effectSeconds } from '@/engine/fittings/moduleEffects';
 import { hasSiegeModule, inSiege } from '@/engine/fittings/siege';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { loadTypes } from '@/sde/loadSde';
@@ -357,7 +357,6 @@ export function FittingRing({
               siegeFitted={hasSiegeModule(fitting.modules, groupOf)}
               hullGroup={groupOf(fitting.shipTypeId)}
               modules={fitting.modules}
-              running={runningModules(active)}
               playing={playing}
             />
           </div>
