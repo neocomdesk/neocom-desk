@@ -24,7 +24,7 @@ const index = buildCategoryIndex(
   'Not on the market'
 );
 
-function setup() {
+function setup({ searchTable }: { searchTable: boolean }) {
   const cat: CategoryPick = new Set([1]);
   const filterValue = { cat, bp: 'copy' as const, min: '' };
   const activeFilters = activeAssetKindFilters(
@@ -48,20 +48,21 @@ function setup() {
   } as unknown as AssetsData;
   const assetsRows = {
     searchRef: createRef<HTMLInputElement>(),
-    sortField: 'name',
-    setSortField: vi.fn(),
+    searchSort: { columnId: 'name', direction: 'asc' },
+    sortSearchBy: vi.fn(),
+    searchTable,
     rows: [],
   } as unknown as AssetsRows;
   return <AssetsFilterRow assetsData={assetsData} assetsRows={assetsRows} />;
 }
 
 describe('AssetsFilterRow', () => {
-  it('shows Category and Blueprints in the row with no pill, Sort beside the funnel, Min value in the box', async () => {
+  it('shows Category and Blueprints in the row with no pill, no Sort since the column headers sort, Min value in the box', async () => {
     const user = userEvent.setup();
-    render(setup());
+    render(setup({ searchTable: true }));
     expect(screen.getByLabelText(/^Category/)).toBeInTheDocument();
     expect(screen.getByLabelText('Blueprints')).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Sort' })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Sort' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Change filter/ })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Minimum value')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Filters/ }));
@@ -72,7 +73,7 @@ describe('AssetsFilterRow', () => {
   it('puts every control in the sheet, with pills, on a phone', async () => {
     stubViewport(NARROW_QUERY);
     const user = userEvent.setup();
-    render(setup());
+    render(setup({ searchTable: false }));
     expect(screen.queryByLabelText(/^Category/)).not.toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Sort' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Filters/ }));
@@ -86,7 +87,7 @@ describe('AssetsFilterRow', () => {
   it('keeps Sort in the row but Category and Blueprints in the box between md and lg', async () => {
     stubViewport(BELOW_DESKTOP_QUERY);
     const user = userEvent.setup();
-    render(setup());
+    render(setup({ searchTable: false }));
     expect(screen.queryByLabelText(/^Category/)).not.toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Sort' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Filters/ }));

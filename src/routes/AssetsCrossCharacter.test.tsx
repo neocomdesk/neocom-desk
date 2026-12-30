@@ -214,6 +214,24 @@ describe('cross-character assets (issue #85)', () => {
       );
     });
 
+    it('gives jumps to a structure only another Character can dock at', async () => {
+      server.use(
+        altAssets(pyerite({ location_id: 1000000000009, location_type: 'item' })),
+        http.get('https://esi.evetech.net/universe/structures/1000000000009', ({ request }) =>
+          request.headers.get('authorization') === 'Bearer access-token-2'
+            ? HttpResponse.json({ name: 'Alt Keep', owner_id: 1, solar_system_id: 30002187 })
+            : HttpResponse.json({ error: 'Forbidden' }, { status: 403 })
+        )
+      );
+      await db.tokens.update(CHAR_ID_2, {
+        scopes: ['esi-assets.read_assets.v1', 'esi-universe.read_structures.v1'],
+      });
+      open('/assets/items?chars=all&q=pyerite');
+
+      expect(await screen.findByText('Alt Keep')).toBeInTheDocument();
+      expect(await screen.findByText(/^\d+ jumps?$|^Here$/)).toBeInTheDocument();
+    });
+
     it('counts the holders of a shared place and tags each item inside it', async () => {
       server.use(altAssets(pyerite({ location_id: 60003760 })));
       const user = userEvent.setup({ delay: null });
@@ -652,6 +670,24 @@ describe('jumps-away distance (issue #87)', () => {
     renderAssetsRoute();
 
     expect(await screen.findByText('3 jumps')).toBeInTheDocument();
+  });
+
+  it('lists search hits nearest first, with security and jumps, without a pin', async () => {
+    server.use(
+      http.get('https://esi.evetech.net/universe/structures/1000000000001', () =>
+        HttpResponse.json({ name: 'A Structure', owner_id: 1, solar_system_id: 30002187 })
+      )
+    );
+    window.history.replaceState({}, '', '/assets/items?q=i');
+    renderAssetsRoute();
+
+    expect(await screen.findByText('3 jumps')).toBeInTheDocument();
+    expect(screen.getByText('Here')).toBeInTheDocument();
+    expect(await screen.findByText('0.9')).toBeInTheDocument();
+    expect(screen.getAllByText(/^(Tritanium|Pyerite)$/).map((el) => el.textContent)).toEqual([
+      'Tritanium',
+      'Pyerite',
+    ]);
   });
 
   it('resolves jumps-away for an "in space" location from its own location id, instead of always showing 0', async () => {

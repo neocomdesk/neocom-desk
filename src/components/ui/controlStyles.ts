@@ -67,8 +67,14 @@ export const suggestionOptionClassName = (active: boolean) =>
 export const touchCheckboxLabelClassName =
   'inline-flex shrink-0 items-center justify-center touch:size-9';
 
-export const gripHitAreaClassName =
-  "touch:relative touch:before:absolute touch:before:inset-x-0 touch:before:top-1/2 touch:before:h-9 touch:before:-translate-y-1/2 touch:before:content-['']";
+const tallHitAreaClassName =
+  "touch:relative touch:before:absolute touch:before:inset-x-0 touch:before:h-9 touch:before:content-['']";
+
+export const gripHitAreaClassName = `${tallHitAreaClassName} touch:before:top-1/2 touch:before:-translate-y-1/2`;
+
+export const hitAreaAboveClassName = `${tallHitAreaClassName} touch:before:bottom-0`;
+
+export const hitAreaBelowClassName = `${tallHitAreaClassName} touch:before:top-0`;
 
 export const resizeHandleTouchClassName = 'touch:h-9';
 

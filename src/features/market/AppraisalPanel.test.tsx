@@ -114,6 +114,7 @@ function outcome(overrides: Partial<AppraisalOutcome> = {}): AppraisalOutcome {
   return {
     appraisal: APPRAISAL,
     unmatched: [],
+    unpriced: [],
     implantBonusPct: 0,
     refinesOreOrIce: false,
     accountingLevel: null,
@@ -946,6 +947,32 @@ describe('AppraisalPanel', () => {
     });
     expect(screen.getByText('2 lines not matched')).toBeInTheDocument();
     expect(screen.getByText('line 3, 7 · Nanite Repair Past')).toBeInTheDocument();
+  });
+
+  it('says a real item with no price is unpriced, not unmatched', () => {
+    renderPanel({
+      controller: controller({
+        result: outcome({
+          unpriced: [{ name: 'Cryonic Target Painter Blueprint', lines: [28, 29] }],
+        }),
+      }),
+    });
+    expect(screen.getByText('2 lines have no price')).toBeInTheDocument();
+    expect(screen.getByText('line 28, 29 · Cryonic Target Painter Blueprint')).toBeInTheDocument();
+    expect(screen.queryByText(/not matched/)).not.toBeInTheDocument();
+  });
+
+  it('says there is nothing to price, not that nothing was recognised', () => {
+    renderPanel({
+      controller: controller({
+        result: outcome({
+          appraisal: { ...APPRAISAL, rows: [], items: [] },
+          unpriced: [{ name: 'Cryonic Target Painter Blueprint', lines: [1] }],
+        }),
+      }),
+    });
+    expect(screen.getByText('Nothing to price')).toBeInTheDocument();
+    expect(screen.queryByText('No items recognised')).not.toBeInTheDocument();
   });
 
   describe('text in the quantity column (#6281)', () => {

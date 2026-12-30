@@ -12,7 +12,15 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, IconButton, SegmentedControl, Tooltip } from '@/components/ui';
+import {
+  Button,
+  IconButton,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  SegmentedControl,
+  Tooltip,
+} from '@/components/ui';
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/ContextMenu';
 import { focusRingClassName } from '@/components/ui/controlStyles';
 import { isContextMenuKey } from '@/components/ui/liftAfterHold';
@@ -46,6 +54,7 @@ import {
 } from '@/engine/starMap/orbit';
 import { loadSystemPositions } from '@/sde/loadMarketSde';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { useIsNarrow } from '@/lib/useIsNarrow';
 import { cx } from '@/lib/cx';
 import { rootFontScale } from '@/lib/fontScale';
 import { isStreamMode } from '@/lib/streamMode';
@@ -72,7 +81,7 @@ const SWITCH_MS = 900;
 const HINT_MS = 8000;
 const EDGE_PX = 8;
 const NOTICE =
-  'absolute bottom-2 left-2 max-w-[calc(100%-11rem)] rounded-xs border border-line bg-panel/90 px-2.5 py-1.5 text-sm text-text-dim';
+  'absolute left-2 max-w-[calc(100%-1rem)] md:max-w-[calc(100%-11rem)] rounded-xs border border-line bg-panel/90 px-2.5 py-1.5 text-sm text-text-dim';
 const SETTLE_MS = 150;
 const BUTTON_ZOOM = 1.4;
 const KEY_PAN_PX = 80;
@@ -104,7 +113,7 @@ export interface StarMapProps {
   onOpenRegion?: (regionId: number) => void;
   onUserMove?: () => void;
   systemMenu?: (target: SystemMenuTarget) => ReactNode;
-  footer?: ReactNode;
+  legend?: ReactNode;
   children?: ReactNode;
   className?: string;
 }
@@ -113,6 +122,10 @@ const LIMIT_EPSILON = 1.001;
 
 function canvasZoom(): number {
   return isStreamMode() ? rootFontScale() : 1;
+}
+
+function controlsFit(height: number, sheetPx: number, controlsPx: number): boolean {
+  return height - sheetPx >= controlsPx + 2 * EDGE_PX;
 }
 
 function sidePanelCover(root: HTMLElement | null): number {
@@ -146,7 +159,7 @@ export function StarMap({
   onOpenRegion,
   onUserMove,
   systemMenu,
-  footer,
+  legend,
   children,
   className,
 }: StarMapProps) {
@@ -176,6 +189,7 @@ export function StarMap({
   const depth = useRef<DepthFrame | null>(null);
   const switching = useRef(0);
   const coarsePointer = useMediaQuery(COARSE_POINTER_QUERY);
+  const narrow = useIsNarrow();
   const tapSlop = coarsePointer ? 8 : 3;
   const [menuTarget, setMenuTarget] = useState<SystemMenuTarget | null>(null);
   const pendingMenuSystem = useRef<MapSystem | null>(null);
@@ -240,15 +254,16 @@ export function StarMap({
   useLayoutEffect(() => {
     setControlsRight(cover === 'right' ? sidePanelCover(rootRef.current) : 0);
     setControlsPx(controlsRef.current?.offsetHeight ?? 0);
-  }, [cover, size]);
-  const coverInsets = useCallback(
-    (): Insets => ({
+  }, [cover, size, narrow]);
+  const coverInsets = useCallback((): Insets => {
+    const sheetPx = sheetCover(sheetRef.current);
+    const rowPx = narrow ? (controlsRef.current?.offsetHeight ?? 0) : 0;
+    return {
       ...NO_COVER,
-      bottom: sheetCover(sheetRef.current),
+      bottom: sheetPx + (controlsFit(size.height, sheetPx, rowPx) ? rowPx : 0),
       right: cover === 'right' ? sidePanelCover(rootRef.current) : 0,
-    }),
-    [cover, sheetCover]
-  );
+    };
+  }, [cover, sheetCover, narrow, size.height]);
   const aim = useCallback(
     (intent: CameraIntent, covered = true): Camera | null =>
       size.width
@@ -680,7 +695,27 @@ export function StarMap({
     }
   }
 
-  const noticeStyle = cover === 'bottom' ? { bottom: bottomCover + EDGE_PX } : undefined;
+  const controlsShown = controlsFit(size.height, bottomCover, controlsPx);
+  const noticeStyle = {
+    bottom: bottomCover + EDGE_PX + (narrow && controlsShown ? controlsPx + EDGE_PX : 0),
+  };
+  const viewSwitch = onViewChange && (
+    <SegmentedControl
+      size="sm"
+      label={t('travel.starMap.view.label')}
+      options={[
+        { value: '2d', label: t('travel.starMap.view.twoD') },
+        {
+          value: '3d',
+          label: t('travel.starMap.view.threeD'),
+          disabled: viewLockedReason !== undefined,
+          disabledReason: viewLockedReason,
+        },
+      ]}
+      value={view}
+      onChange={onViewChange}
+    />
+  );
   return (
     <StarMapContext.Provider value={api}>
       <div
@@ -739,36 +774,38 @@ export function StarMap({
         <div
           ref={controlsRef}
           className={cx(
-            'pointer-events-none absolute flex items-end gap-1 stream:hidden',
-            cover === 'bottom' &&
-              size.height - bottomCover < controlsPx + 2 * EDGE_PX &&
-              'invisible'
+            'pointer-events-none absolute flex max-w-[calc(100%-1rem)] items-end gap-1 stream:hidden',
+            cover === 'bottom' && !controlsShown && 'invisible'
           )}
           style={{
             right: EDGE_PX + controlsRight,
             bottom: bottomCover + EDGE_PX,
           }}
         >
-          {onViewChange && (
-            <div className="pointer-events-auto rounded-xs bg-panel/90">
-              <SegmentedControl
-                size="sm"
-                label={t('travel.starMap.view.label')}
-                options={[
-                  { value: '2d', label: t('travel.starMap.view.twoD') },
-                  {
-                    value: '3d',
-                    label: t('travel.starMap.view.threeD'),
-                    disabled: viewLockedReason !== undefined,
-                    disabledReason: viewLockedReason,
-                  },
-                ]}
-                value={view}
-                onChange={onViewChange}
-              />
-            </div>
+          {!narrow && viewSwitch && (
+            <div className="pointer-events-auto rounded-xs bg-panel/90">{viewSwitch}</div>
           )}
-          <div className="pointer-events-auto flex flex-col gap-1 rounded-xs border border-line bg-panel/90 p-1">
+          <div
+            className={cx(
+              'pointer-events-auto flex gap-1 rounded-xs border border-line bg-panel/90 p-1',
+              narrow ? 'flex-wrap items-center justify-end' : 'flex-col'
+            )}
+          >
+            {narrow && legend && (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <IconButton size="md" icon={<Icon.Info />} label={t('travel.starMap.legend')} />
+                </PopoverTrigger>
+                <PopoverContent
+                  aria-label={t('travel.starMap.legend')}
+                  align="start"
+                  className="w-[min(20rem,calc(100vw-2rem))] p-3"
+                >
+                  {legend}
+                </PopoverContent>
+              </Popover>
+            )}
+            {narrow && viewSwitch}
             {!hideMyLocation && (
               <IconButton
                 size="md"
@@ -817,7 +854,7 @@ export function StarMap({
           </div>
         </div>
       </div>
-      {footer}
+      {!narrow && legend}
     </StarMapContext.Provider>
   );
 }

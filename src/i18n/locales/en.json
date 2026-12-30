@@ -489,6 +489,9 @@
       "title": "Ring",
       "expandShip": "Expand the 3D ship",
       "warpShip": "Warp pose",
+      "showCorporationLogo": "Show corporation logo",
+      "showAllianceLogo": "Show alliance logo",
+      "logos": "Logos",
       "shipSkin": "SKIN",
       "appearance": "Appearance",
       "background": "Background",
@@ -580,7 +583,112 @@
       "hover": {
         "info": "Show info for {{name}}"
       },
-      "hoverButtons": "Module shortcuts"
+      "hoverButtons": "Module shortcuts",
+      "view": {
+        "controls": "Ship view controls",
+        "actions": "Actions",
+        "look": "Look",
+        "stance": "Stance",
+        "warp": "Warp",
+        "searchSkins": "Search SKINs",
+        "noSkinMatch": "No SKIN matches.",
+        "stanceShort": {
+          "defense": "Defense",
+          "propulsion": "Propulsion",
+          "sharpshooter": "Sharpshooter"
+        },
+        "siegeShort": {
+          "siege": "Siege",
+          "bastion": "Bastion",
+          "triage": "Triage",
+          "industrialCore": "Core"
+        },
+        "siegeName": {
+          "siege": "Siege mode",
+          "bastion": "Bastion mode",
+          "triage": "Triage mode",
+          "industrialCore": "Industrial core"
+        },
+        "scene": "Scene",
+        "modules": "Modules",
+        "modulesOn": "Modules {{on}}/{{total}}",
+        "modulesOnName": "Modules, {{on}} of {{total}} on",
+        "allOff": "All off",
+        "effect": {
+          "guns": "Turrets",
+          "missiles": "Missiles",
+          "mining": "Mining",
+          "tractorBeam": "Tractor beam",
+          "salvager": "Salvager",
+          "propulsion": "Propulsion",
+          "shieldBooster": "Shield booster",
+          "shieldHardener": "Shield hardener",
+          "damageControl": "Damage control",
+          "commandBurst": "Command burst",
+          "cloak": "Cloak",
+          "remoteRepair": "Remote repair",
+          "capacitor": "Capacitor",
+          "electronicWarfare": "Electronic warfare",
+          "remoteBooster": "Remote booster",
+          "scanner": "Scanner",
+          "entosis": "Entosis link",
+          "other": "Other"
+        }
+      },
+      "light": {
+        "sunAndDirt": "Sun and dirt",
+        "sun": "Sun",
+        "direction": "Sun direction",
+        "height": "Sun height",
+        "degrees": "{{value}}°",
+        "dirt": "Dirt",
+        "dirtLevel": {
+          "cleaner": "Cleaner",
+          "usual": "Usual",
+          "dirtier": "Dirtier"
+        },
+        "reset": "Reset"
+      },
+      "hub": {
+        "title": "Paragon Hub",
+        "source": "SKINs from",
+        "game": "SKINs",
+        "count": "Paragon Hub ({{total}})",
+        "search": "Search designs",
+        "sort": "Sort designs",
+        "noMatch": "No design matches.",
+        "empty": "No designs on sale right now.",
+        "unnamed": "Unnamed design",
+        "plex": "{{amount}} PLEX",
+        "isk": "{{amount}} ISK",
+        "left": "{{duration}} left",
+        "ended": "No longer on sale",
+        "previewOnly": "Preview only. Buy it in EVE's Paragon Hub.",
+        "problem": {
+          "partial": "Part of this design is too new to show here.",
+          "patternFailed": "A pattern didn't load.",
+          "failed": "Couldn't load this design.",
+          "unreadable": "This design can't be read.",
+          "noHull": "This ship can't show designs yet."
+        }
+      },
+      "buy": {
+        "loading": "Checking prices…",
+        "none": "Not for sale right now",
+        "unread": "Couldn't check prices.",
+        "someUnread": "Some prices couldn't be checked.",
+        "market": "{{price}} on the market",
+        "marketIn": "{{price}} on the market in {{hub}}",
+        "contract": "{{price}} on contract",
+        "lp": "{{price}} at {{corp}}",
+        "lpAmount": "{{amount}} LP",
+        "items": "items",
+        "more": "+{{total}} more",
+        "open": "Open",
+        "openOffer": "Open: {{offer}}",
+        "days_one": "{{count}}-day licence",
+        "days_other": "{{count}}-day licence"
+      }
     },
     "edit": {
       "stateLabel": "State of {{name}}",
@@ -5099,7 +5207,9 @@
       "compareNoOrders": "No sell orders",
       "compareShort": "Not enough supply",
       "compareStale": "Data too old",
-      "compareButton": "Check prices"
+      "compareButton": "Check prices",
+      "compareGroupCost": "Cost",
+      "compareGroupHaul": "Volume & age"
     },
     "errands": {
       "toBuy": "To buy",
@@ -5537,7 +5647,9 @@
     "bpAcqSourceNpc": "NPC vendor",
     "bpAcqOriginalsHint": "Originals for sale in every region, on the market and on contracts.",
     "bpAcqOriginalsTitle": "Original: {{name}}",
-    "bpAcqNoOriginals": "No originals for sale in any region."
+    "bpAcqNoOriginals": "No originals for sale in any region.",
+    "productionLogGroupProfit": "Profit",
+    "productionLogGroupUnits": "Units"
   },
   "login": {
     "button": "Log in with EVE Online",
@@ -5673,6 +5785,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "Jobs",
+      "status": "Status",
+      "all": "All"
+    },
     "finishSetup": {
       "title": "Finish setting up {{name}}",
       "signedIn": "EVE still has you logged in as {{name}}, so each step is one Authorize click on EVE's page.",
@@ -5770,6 +5887,7 @@
     "groupDeleted": "Deleted {{name}}. Its characters are ungrouped.",
     "moveGroupUp": "Move {{name}} up",
     "moveGroupDown": "Move {{name}} down",
+    "moveToGroup": "Move to group",
     "ungrouped": "Ungrouped",
     "emptyGroup": "No characters in this group yet. Assign one from its card.",
     "groupFor": "Group for {{name}}",
@@ -5785,7 +5903,7 @@
     "unsyncedPendingTip": "Wait for sync to finish to be safe",
     "removeFailed": "Could not remove {{name}}. Nothing was deleted — try again.",
     "cancel": "Cancel",
-    "searchPlaceholder": "Search by name or corporation…",
+    "searchPlaceholder": "Name or corporation…",
     "noSearchMatches": "No characters match this search or filter.",
     "filterQueueLabel": "Queue state",
     "filterCorpLabel": "Corporation",
@@ -6686,7 +6804,6 @@
         "title": "Fleet ops",
         "description": "Live and planned fleet ops, and how many turned out",
         "empty": "No fleet ops planned",
-        "emptyHint": "Ops you plan and track show here.",
         "plan": "Plan a fleet op",
         "live_one": "{{count}} live",
         "live_other": "{{count}} live",
@@ -6713,8 +6830,7 @@
       "corpFleetOps": {
         "title": "Corp fleet ops",
         "description": "Live and planned ops for your corp and alliance",
-        "empty": "No corp fleet ops planned",
-        "emptyHint": "Ops shared with your corp or alliance show here."
+        "empty": "No corp fleet ops planned"
       },
       "corpFleetRoles": {
         "title": "Live op roles",
@@ -7356,7 +7472,6 @@
           "approved": "Approved"
         },
         "empty": "No open claims",
-        "emptyHint": "Pilots file claims on the SRP page. New ones show here while Pending.",
         "open": "Open SRP",
         "off": "SRP is not turned on",
         "offHintDirector": "A Director turns it on and sets the rules in SRP settings.",
@@ -7381,7 +7496,6 @@
         },
         "unknownPilot": "Unknown pilot",
         "empty": "No losses this week",
-        "emptyHint": "New corporation losses appear here shortly after they happen.",
         "summary_one": "{{count}} corporation loss this week, {{amount}} lost.",
         "summary_other": "{{count}} corporation losses this week, {{amount}} lost.",
         "latest": "Latest: {{pilot}}, {{ship}}, {{age}}"
@@ -8871,7 +8985,11 @@
       "sortLabel": "Sort: {{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "Sort",
-      "actionsHeader": "Actions"
+      "actionsHeader": "Actions",
+      "columnGroups": "Column group",
+      "earlierColumns": "Scroll to earlier columns",
+      "moreColumns": "Scroll to more columns",
+      "allColumns": "All"
     },
     "offlineTitle": "Showing cached data",
     "refreshFailedTitle": "Refresh failed — showing cached data",
@@ -9070,6 +9188,12 @@
     "stationsByTrades": "Trades",
     "stationTrades_one": "{{count}} trade",
     "stationTrades_other": "{{count}} trades",
+    "stackAffix": {
+      "quantity": "×",
+      "unitPrice": "@ ",
+      "margin": "margin ",
+      "unitCost": "unit cost "
+    },
     "sideFilterLabel": "Side",
     "sideFilterAll": "All sides",
     "transactionsSearchPlaceholder": "Search item…",
@@ -9610,7 +9734,6 @@
     "valueHigh": "pricier",
     "legendRate": "Mining rate",
     "gone": "This survey has expired",
-    "goneHint": "A survey link works for 7 days.",
     "message": {
       "heading": "Neocom Desk Report",
       "done": "ETA: {time} EVE (~{left})",
@@ -11230,6 +11353,7 @@
       "rowHint": "Not in this character's own assets. Likely in a customs office, or inside a container you don't own, such as a corp hangar."
     },
     "search": {
+      "contentsNote": "{{own}} ISK empty, {{contents}} ISK of contents.",
       "menu": {
         "open_location": "Open location",
         "open_station": "Open station"
@@ -15835,6 +15959,10 @@
       "noMatchesHint": "None of these lines name an item that trades on the market. Check the spelling against the item's name in game.",
       "unmatched_one": "{{count}} line not matched",
       "unmatched_other": "{{count}} lines not matched",
+      "noPrice_one": "{{count}} line has no price",
+      "noPrice_other": "{{count}} lines have no price",
+      "noPriceHint": "Not sold on the market, and we have no contract price for these. Left out of the total.",
+      "noPricesTitle": "Nothing to price",
       "unmatchedLine": "line {{lines}} · {{name}}",
       "quantityTextHint": "No quantity found on a tab-separated line. Quantity must be the second column: drag it back beside Name in the inventory's details view and copy again.",
       "quantityColumn": {
@@ -16102,7 +16230,9 @@
       "groupCount_one": "{{count}} item",
       "groupCount_other": "{{count}} items",
       "groupNoneSold_one": "{{count}} item · none sold at {{scope}}",
-      "groupNoneSold_other": "{{count}} items · none sold at {{scope}}"
+      "groupNoneSold_other": "{{count}} items · none sold at {{scope}}",
+      "phoneGroupPrices": "Prices",
+      "versusShort": "vs this"
     },
     "itemDetail": {
       "tabInfo": "Info",
@@ -16204,7 +16334,39 @@
         "change": "{{base}}, {{value}} with your skills"
       },
       "errorTitle": "Couldn't load item info",
-      "errorHint": "Try again, or reload the page."
+      "errorHint": "Try again, or reload the page.",
+      "whatToDo": {
+        "title": "What to do with it",
+        "sellNow": "Sell now",
+        "sellOrder": "Sell order",
+        "noOrders": "No orders at any trade hub",
+        "pricesUnavailable": "Hub prices unavailable",
+        "turnIn": "Turn in",
+        "lpStores": "LP stores",
+        "showAll_one": "Show all {{count}}",
+        "showAll_other": "Show all {{count}}",
+        "reprocess": "Reprocess",
+        "reprocessBatch_one": "{{count}} unit gives at most",
+        "reprocessBatch_other": "{{count}} units give at most",
+        "compareReprocess": "Compare value in Appraisal",
+        "allRegions": "All regions",
+        "lpUnavailable": "LP store data unavailable",
+        "reprocessUnavailable": "Reprocessing yield unavailable",
+        "sell": "Sell",
+        "hub": "Hub",
+        "jumpsColumn": "Jumps",
+        "upTo": "Up to {{isk}}",
+        "lpRewards_one": "{{count}} reward",
+        "lpRewards_other": "{{count}} rewards",
+        "lpStore": "Store",
+        "lpStoreSearch": "Search stores…",
+        "lpReward": "Reward",
+        "lpTradeIn": "You trade in",
+        "lpFilterPlaceholder": "Filter rewards…",
+        "lpNoMatch": "No match",
+        "lpCostNote": "Each reward also costs LP and ISK.",
+        "lpOpenStore": "Open this store"
+      }
     },
     "orders": {
       "slots": {
@@ -16624,6 +16786,8 @@
     "failedHint": "Market prices did not load. Try again.",
     "pricesStale": "These prices are from the cache and may be out of date.",
     "pricesUnreachable": "Some prices could not be loaded. Items without a price show a dash and are not counted.",
+    "noPrice_one": "{{count}} line has no price and is left out.",
+    "noPrice_other": "{{count}} lines have no price and are left out.",
     "unmatched_one": "{{count}} line was not recognised and is not priced.",
     "unmatched_other": "{{count}} lines were not recognised and are not priced."
   },
@@ -24464,7 +24628,7 @@
         "coverageShort": "short on {{name}}",
         "coverageUnlisted": "{{name}} not listed",
         "coverageLine": "{{ships}}; {{short}}",
-        "coverageLineNext": "{{ships}}; {{short}} · parts for the next ship cost {{isk}}",
+        "coverageLineNext": "{{ships}}; {{short}} · parts for the next ship cost {{isk}}",
         "delete": "Delete",
         "deleteLabel": "Delete {{name}}",
         "undo": "Undo",
@@ -24750,6 +24914,8 @@
       "copy": "Copy link",
       "copyNamed": "Copy link for {{label}}",
       "revoke": "Revoke",
+      "startedCount_one": "{{count}} started",
+      "startedCount_other": "{{count}} started",
       "columns": {
         "label": "For",
         "by": "Made by",
@@ -25108,6 +25274,7 @@
       "characters": {
         "title": "Declared characters",
         "character": "Character",
+        "history": "History",
         "born": "Born",
         "skillPoints": "Skill points",
         "corporations": "Corporations",
@@ -26748,6 +26915,8 @@
       "counts": "Counts loose items at this place, including station containers. Items fitted to or inside a ship do not count. Implants and boosters are not included.",
       "item": "Item",
       "required": "Required",
+      "requiredShort": "Need",
+      "availableShort": "Have",
       "available": "Available",
       "missing": "Missing",
       "context": "{{pilot}} · {{place}} · Inventory from {{time}}",

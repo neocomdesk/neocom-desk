@@ -6,6 +6,8 @@ import { http, HttpResponse } from 'msw';
 import { mswServer } from '@/test/msw';
 import '@/i18n';
 import { db } from '@/db';
+import { PHONE_QUERY } from '@/lib/useIsPhone';
+import { stubViewport } from '@/test/viewport';
 import { writeCached } from '@/esi/cache';
 import type { SkillQueueEntry } from '@/esi/endpoints';
 import { ACTIVE_CHARACTER_KEY, useActiveCharacter } from '@/stores/activeCharacter';
@@ -905,7 +907,7 @@ describe('Characters', () => {
     await screen.findByText('Pilot One');
     await screen.findByText('Test Corp');
 
-    const search = screen.getByPlaceholderText('Search by name or corporation…');
+    const search = screen.getByPlaceholderText('Name or corporation…');
     await user.type(search, 'Pilot One');
     expect(screen.getByText('Pilot One')).toBeInTheDocument();
     expect(screen.queryByText('Pilot Two')).not.toBeInTheDocument();
@@ -987,7 +989,7 @@ describe('Characters URL state', () => {
   it('applies search text and sort from the URL on first render', async () => {
     renderCharacters('/characters?q=pilot&dir=desc');
     await screen.findByText('Pilot One');
-    expect(screen.getByPlaceholderText('Search by name or corporation…')).toHaveValue('pilot');
+    expect(screen.getByPlaceholderText('Name or corporation…')).toHaveValue('pilot');
     await waitFor(() => expect(firstCardName()).toContain('Pilot Two'));
   });
 
@@ -1003,7 +1005,7 @@ describe('Characters URL state', () => {
     await screen.findByText('Pilot One');
     expect(locationSearch()).toBe('');
 
-    const search = screen.getByPlaceholderText('Search by name or corporation…');
+    const search = screen.getByPlaceholderText('Name or corporation…');
     await user.type(search, 'One');
     await waitFor(() => expect(locationSearch()).toBe('?q=One'));
 
@@ -1117,6 +1119,90 @@ describe('Characters table view', () => {
 
     await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(91));
     expect(screen.queryByText('overview page')).not.toBeInTheDocument();
+  });
+
+  it('on a phone, keeps a pinned-name table and moves a Character to a group from its row menu', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    await db.settings.put({
+      key: OVERVIEW_GROUPS_SETTING_KEY,
+      value: { groups: [{ id: 'g1', name: 'Miners', characterIds: [] }], updatedAt: 1 },
+    });
+    useVisibleCharacterColumns.setState({
+      value: ['name', 'group', 'openJobsManufacturing', 'training'],
+      hydrated: true,
+    });
+    const user = userEvent.setup();
+    renderCharacters();
+    await user.click(await screen.findByRole('button', { name: 'Table' }));
+
+    const table = await screen.findByRole('table');
+    expect(table).not.toHaveClass('dt-stacked');
+    expect(screen.getByRole('button', { name: 'Jobs' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: 'All' }));
+    expect(screen.queryByRole('combobox', { name: 'Group for Pilot One' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'More actions for Pilot One' }));
+    fireEvent.keyDown(await screen.findByRole('menuitem', { name: 'Move to group' }), {
+      key: 'ArrowRight',
+    });
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Miners' }));
+
+    await waitForSettingsValue(OVERVIEW_GROUPS_SETTING_KEY, (value) =>
+      (value as { groups: { characterIds: number[] }[] }).groups[0].characterIds.includes(91)
+    );
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('table', { hidden: true })).getByText('Miners')
+      ).toBeInTheDocument()
+    );
+  });
+
+  it('on a phone, pins a Character from its row menu and marks it beside the name', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    const user = userEvent.setup();
+    renderCharacters();
+    await user.click(await screen.findByRole('button', { name: 'Table' }));
+    const table = await screen.findByRole('table');
+    expect(within(table).queryByRole('columnheader', { name: /starred/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'More actions for Pilot One' }));
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Starred' }));
+
+    await waitFor(() => expect(within(table).getByText('Starred')).toBeInTheDocument());
+  });
+
+  it('on a phone, sorts by name even with Name unticked in the column picker', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    useVisibleCharacterColumns.setState({ value: ['training'], hydrated: true });
+    const user = userEvent.setup();
+    renderCharacters();
+    await user.click(await screen.findByRole('button', { name: 'Table' }));
+    const header = () =>
+      within(screen.getByRole('table')).getByRole('columnheader', { name: /name/i });
+
+    await user.click(within(header()).getByRole('button'));
+
+    await waitFor(() => expect(header()).toHaveAttribute('aria-sort', 'ascending'));
+  });
+
+  it('on a phone, opens the accelerator editor from the value and returns focus to it', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    useVisibleCharacterColumns.setState({ value: ['name', 'accelerator'], hydrated: true });
+    const user = userEvent.setup();
+    renderCharacters();
+    await user.click(await screen.findByRole('button', { name: 'Table' }));
+
+    const [value] = await screen.findAllByRole('button', { name: /accelerator.*Pilot One.*No/i });
+    await user.click(value!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(value).toHaveFocus());
+
+    await user.click(value!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await user.click(value!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('the Columns picker adds and removes columns from the table, and persists the choice device-locally', async () => {

@@ -9,6 +9,7 @@ import { cx } from '@/lib/cx';
 import {
   RING_INNER_RADIUS,
   ringViewerControlsBottom,
+  cardPlacementFor,
   cardSideFor,
   RING_OUTER_RADIUS,
   RING_RACKS,
@@ -48,6 +49,11 @@ import { hardpointLabel, pct } from './ring/ringFormat';
 import { HardpointPips } from './ring/HardpointPips';
 import { Readout, ModuleStateLegend } from './ring/Readout';
 import { ShipHologram } from './ring/ShipHologram';
+import { useToggledModules } from './ring/useToggledModules';
+import { activeModules, effectSeconds, missileSpeeds } from '@/engine/fittings/moduleEffects';
+import { hasSiegeModule, inSiege } from '@/engine/fittings/siege';
+import { useAsyncLoad } from '@/lib/useAsyncLoad';
+import { loadTypes } from '@/sde/loadSde';
 import { SlotTile } from './ring/SlotTile';
 import { CargoTile, CargoHoldReadout } from './ring/CargoTile';
 import { RackRadialMenu } from './ring/RackRadialMenu';
@@ -56,10 +62,12 @@ import { openItemInfo } from '@/stores/itemInfoModal';
 
 const RING_MAX_WIDTH = 'max(20rem, min(48rem, calc(100dvh - 24rem)))';
 
-const HOVER_LINGER_MS = 150;
+const HOVER_LINGER_MS = 500;
 
 interface FittingRingProps {
   fitting: Fitting;
+  edited?: boolean;
+  covered?: boolean;
   stats: FittingStats | null;
   moduleResults?: FittingModuleResult[] | null;
   unusableModuleKeys?: ReadonlySet<string>;
@@ -102,6 +110,8 @@ function RingFrame({
 
 export function FittingRing({
   fitting,
+  edited = false,
+  covered = false,
   stats,
   moduleResults,
   unusableModuleKeys,
@@ -133,6 +143,20 @@ export function FittingRing({
   const cargoTarget = useFittingDropTarget({ kind: 'cargo' });
   const centre = RING_VIEW / 2;
   const nameOf = (typeId: number) => typeName?.(typeId) ?? `#${typeId}`;
+  const types = useAsyncLoad(loadTypes);
+  const groupOf = (typeId: number) => types.data?.[String(typeId)]?.groupID;
+  const shownModules = fitting.modules.map((module, i) => ({
+    ...module,
+    state: shownModuleState(module.slot, moduleResults?.[i]?.state, module.state),
+  }));
+  const siege = inSiege(shownModules, groupOf);
+  const active = activeModules(shownModules);
+  const playing = useToggledModules({
+    active,
+    edited,
+    settled: !!moduleResults && !covered,
+    secondsOf: (typeId) => effectSeconds(groupOf(typeId)),
+  });
 
   const cpuUsed = stats?.cpuUsed ?? null;
   const cpuTotal = stats?.cpuTotal ?? null;
@@ -329,7 +353,12 @@ export function FittingRing({
               padding={1 - RING_INNER_RADIUS / disc}
               controlsBottom={`${((ringViewerControlsBottom(disc) / (disc * 2)) * 100).toFixed(2)}%`}
               stance={tacticalModeKind(activeTacticalMode(fitting.shipTypeId, fitting.mode))}
+              siege={siege}
+              siegeFitted={hasSiegeModule(fitting.modules, groupOf)}
+              hullGroup={groupOf(fitting.shipTypeId)}
               modules={fitting.modules}
+              playing={playing}
+              speeds={missileSpeeds(fitting.modules, moduleResults)}
             />
           </div>
           <svg
@@ -431,6 +460,7 @@ export function FittingRing({
           )}
           {bandSlots.map((slot) => {
             const angle = angles[slot.rack][slot.index];
+            const cardPlacement = compact ? { side: cardSideFor(angle) } : cardPlacementFor(angle);
             return (
               <SlotTile
                 key={`${slot.rack}-${slot.index}`}
@@ -442,7 +472,7 @@ export function FittingRing({
                 maxState={maxStateOf(slot)}
                 takesCharges={takesChargesOf(slot)}
                 weapon={weaponOf(slot)}
-                cardSide={cardSideFor(angle)}
+                cardPlacement={cardPlacement}
                 onHoverChange={(hovered) => holdHover(`${slot.rack}-${slot.index}`, hovered)}
                 selected={isSelected(slot)}
                 {...roving(slot)}

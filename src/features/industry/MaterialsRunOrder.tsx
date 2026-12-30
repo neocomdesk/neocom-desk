@@ -50,8 +50,7 @@ export function MaterialsRunOrder({ kit }: { kit: MaterialsLayoutKit }) {
   );
   const longest = Math.max(1, ...stages.map((stage) => stage.seconds));
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const boardRef = useRef<HTMLOListElement>(null);
-  const { edges, pageScroll } = useScrollEdges(scrollerRef, boardRef);
+  const { edges, pageScroll } = useScrollEdges(scrollerRef);
 
   function stageLabel(stage: RunStage): string {
     return t('industry.layout.stage', {
@@ -175,6 +174,7 @@ export function MaterialsRunOrder({ kit }: { kit: MaterialsLayoutKit }) {
               style={{ top: '0.25rem', transform: 'none' }}
               className={cx(
                 tabChevronClassName,
+                'max-md:hidden touch:hidden',
                 side === 'before' ? 'left-0.5' : 'right-0.5',
                 focusRingClassName
               )}
@@ -191,10 +191,7 @@ export function MaterialsRunOrder({ kit }: { kit: MaterialsLayoutKit }) {
           ref={scrollerRef}
           className="@container overflow-x-auto overscroll-x-contain edge-fade-x"
         >
-          <ol
-            ref={boardRef}
-            className="flex flex-col gap-6 @3xl:flex-row @3xl:items-start @3xl:gap-3"
-          >
+          <ol className="flex flex-col gap-6 @3xl:flex-row @3xl:items-start @3xl:gap-3">
             {stages.map((stage) => (
               <li key={stage.stage} className="flex min-w-0 flex-col gap-1.5 @3xl:flex-[1_0_16rem]">
                 <div className="flex items-baseline justify-between gap-2">

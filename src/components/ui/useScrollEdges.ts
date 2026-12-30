@@ -2,10 +2,7 @@ import { useCallback, useEffect, useState, type RefObject } from 'react';
 import { usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import { pageScrollDelta, scrollEdges, type ScrollEdges } from './tabScroll';
 
-export function useScrollEdges(
-  scrollerRef: RefObject<HTMLElement | null>,
-  contentRef?: RefObject<HTMLElement | null>
-) {
+export function useScrollEdges(scrollerRef: RefObject<HTMLElement | null>) {
   const reducedMotion = usePrefersReducedMotion();
   const [edges, setEdges] = useState<ScrollEdges>({ before: false, after: false });
 
@@ -20,12 +17,13 @@ export function useScrollEdges(
     scroller.addEventListener('scroll', update, { passive: true });
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
     observer?.observe(scroller);
-    if (contentRef?.current) observer?.observe(contentRef.current);
+    const content = scroller.firstElementChild;
+    if (content) observer?.observe(content);
     return () => {
       scroller.removeEventListener('scroll', update);
       observer?.disconnect();
     };
-  }, [scrollerRef, contentRef]);
+  }, [scrollerRef]);
 
   const pageScroll = useCallback(
     (direction: 'before' | 'after') => {

@@ -6,14 +6,10 @@ import { VisitorSignInCard } from '@/app/VisitorSignInCard';
 import { useCharacterIdsWithScopes } from '@/app/characterIdsWithScopes';
 import { OriginCrumb } from '@/components/OriginCrumb';
 import {
-  Button,
   DataAgeBadge,
   IconButton,
   LoadFailedState,
   PageHeader,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
   Select,
   SelectContent,
   SelectItem,
@@ -214,7 +210,7 @@ export function StarMapTab({ tabBar, tabsId }: TravelTabProps) {
               onOpenRegion={openRegion}
               systemMenu={(target) => <SystemMenu key={target.system.id} {...target} trip={trip} />}
               onUserMove={followed ? () => setFollowPaused(true) : undefined}
-              footer={!isNarrow && <MapLegend layer={layer} data={data} filter={legendFilter} />}
+              legend={<MapLegend layer={layer} data={data} filter={legendFilter} />}
             >
               {followed && (
                 <FollowStrip
@@ -224,25 +220,6 @@ export function StarMapTab({ tabBar, tabsId }: TravelTabProps) {
                   paused={followPaused}
                   onResume={() => setFollowPaused(false)}
                 />
-              )}
-              {isNarrow && (
-                <div className="absolute top-2 right-2">
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button size="sm">
-                        {t('travel.starMap.legend')}
-                        <Icon.Expanded />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent
-                      aria-label={t('travel.starMap.legend')}
-                      align="end"
-                      className="w-[min(20rem,calc(100vw-2rem))] p-3"
-                    >
-                      <MapLegend layer={layer} data={data} filter={legendFilter} />
-                    </PopoverContent>
-                  </Popover>
-                </div>
               )}
               {!isDesktop && (
                 <SystemDrawer

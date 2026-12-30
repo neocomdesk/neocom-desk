@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
+import { NARROW_QUERY } from '@/lib/useIsNarrow';
+import { stubViewport } from '@/test/viewport';
 import { ContextMenuContent, ContextMenuItem } from '@/components/ui/ContextMenu';
 import type { StarMapModel } from '@/engine/starMap/model';
 import securityLayer from './layers/securityLayer';
@@ -228,6 +230,80 @@ describe('StarMap', () => {
         "The active Character's Current System is unknown or not on the map"
       )
     ).not.toHaveLength(0);
+  });
+
+  it('folds the legend behind a button in the row of map controls on a narrow screen', async () => {
+    stubViewport(NARROW_QUERY);
+    render(
+      <StarMap
+        model={model}
+        layer={securityLayer}
+        data={{ values: new Map(), fetchedAt: null, status: 'ready' }}
+        selectedId={null}
+        onSelect={() => {}}
+        legend={<p>Key</p>}
+      />
+    );
+    expect(screen.queryByText('Key')).toBeNull();
+    const button = screen.getByRole('button', { name: 'Legend' });
+    expect(button.parentElement).toContainElement(screen.getByRole('button', { name: 'Zoom in' }));
+    fireEvent.click(button);
+    expect(await screen.findByRole('dialog', { name: 'Legend' })).toHaveTextContent('Key');
+  });
+
+  it('fits a trip above the row of controls on a narrow screen', async () => {
+    stubViewport(NARROW_QUERY);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(50);
+    overlays.list = [TripFit];
+    renderMap(null);
+    await waitFor(() => {
+      const cam = lastCamera();
+      expect(900 * cam.z + cam.y).toBeLessThanOrEqual(300 - 50 - 24 + 1);
+    });
+    expect((vi.mocked(renderFrame).mock.lastCall![1] as FrameState).overlays).toHaveLength(1);
+  });
+
+  it('shows the legend under the map, with no button, on a wide screen', async () => {
+    render(
+      <StarMap
+        model={model}
+        layer={securityLayer}
+        data={{ values: new Map(), fetchedAt: null, status: 'ready' }}
+        selectedId={null}
+        onSelect={() => {}}
+        legend={<p>Key</p>}
+      />
+    );
+    expect(screen.getByRole('application')).not.toContainElement(screen.getByText('Key'));
+    expect(screen.queryByRole('button', { name: 'Legend' })).toBeNull();
+  });
+
+  it('reserves no room for a row of controls a tall sheet hides', async () => {
+    stubViewport(NARROW_QUERY);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(50);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return (
+        this.hasAttribute('data-sheet') ? { top: 10 } : { top: 0, bottom: 300, height: 300 }
+      ) as DOMRect;
+    });
+    render(
+      <StarMap
+        model={model}
+        layer={securityLayer}
+        data={{ values: new Map(), fetchedAt: null, status: 'ready' }}
+        selectedId={1}
+        onSelect={() => {}}
+        cover="bottom"
+      >
+        <Sheet />
+      </StarMap>
+    );
+    await waitFor(() => {
+      const cam = lastCamera();
+      expect(50 * cam.z + cam.y).toBeCloseTo(5);
+    });
   });
 
   it('offers no 2D / 3D toggle without a handler', async () => {

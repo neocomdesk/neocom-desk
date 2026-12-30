@@ -34,11 +34,11 @@ function wireEsiToStoredTokens() {
   configureActiveCharacter(() => useActiveCharacter.getState().activeCharacterId);
 }
 
-async function seedSampleAccount(
-  isCancelled: () => boolean,
-  scopes: readonly string[],
-  seed?: () => Promise<void>
-) {
+function forgetActiveCharacter() {
+  useActiveCharacter.setState({ activeCharacterId: null, hydrated: false });
+}
+
+async function clearSampleAccount() {
   await Promise.all([
     db.characters.clear(),
     db.tokens.clear(),
@@ -46,8 +46,25 @@ async function seedSampleAccount(
     db.esiCache.clear(),
     db.esiCacheMeta.clear(),
   ]);
+  forgetActiveCharacter();
+}
+
+let lastAccountWork: Promise<unknown> = Promise.resolve();
+
+function afterEarlierAccountWork(work: () => Promise<void>): Promise<void> {
+  const run = lastAccountWork.then(work);
+  lastAccountWork = run.catch(() => undefined);
+  return run;
+}
+
+async function seedSampleAccount(
+  isCancelled: () => boolean,
+  scopes: readonly string[],
+  seed?: () => Promise<void>
+) {
   if (isCancelled()) return;
-  useActiveCharacter.setState({ activeCharacterId: null, hydrated: false });
+  await clearSampleAccount();
+  if (isCancelled()) return;
   usePublicInfo.setState({ byCharacterId: {} });
   useDefaultCharacterFilter.setState({ value: 'current', hydrated: false });
 
@@ -117,7 +134,9 @@ export function AppShell({ shell, children }: { shell: AppShellParameters; child
     wireEsiToStoredTokens();
     const uninstallFetch = installFixtureFetch(routes);
     const stopWatching = watchPortraits(document.body);
-    void seedSampleAccount(() => cancelled, shell.scopes ?? SAMPLE_SCOPES, shell.seed).then(() => {
+    void afterEarlierAccountWork(() =>
+      seedSampleAccount(() => cancelled, shell.scopes ?? SAMPLE_SCOPES, shell.seed)
+    ).then(() => {
       if (!cancelled) setReady(true);
     });
     return () => {
@@ -125,6 +144,8 @@ export function AppShell({ shell, children }: { shell: AppShellParameters; child
       setReady(false);
       stopWatching();
       uninstallFetch();
+      forgetActiveCharacter();
+      void afterEarlierAccountWork(clearSampleAccount);
     };
   }, [shell.routes, shell.scopes, shell.seed]);
 

@@ -145,15 +145,24 @@ describe('targetCamera', () => {
     expect(targetCamera({ kind: 'fit', ids: [1, 99] }, scene)).toBeNull();
   });
 
-  it('goes home to the fit, else the home system clear of the bottom cover only, else the world', () => {
+  it('goes home to the fit, else the home system clear of the bottom cover only', () => {
     expect(targetCamera({ kind: 'home', fitIds: [1, 2], homeId: 3 }, scene)).toEqual(
       targetCamera({ kind: 'fit', ids: [1, 2] }, scene)
     );
     expect(targetCamera({ kind: 'home', fitIds: [1], homeId: 3 }, scene)).toEqual(
       centreOn(pts[2], view, focusZoom(view), 100)
     );
-    expect(targetCamera({ kind: 'home', fitIds: null, homeId: null }, scene)).toEqual(
-      boundsCamera(pts, view, WORLD_INSET, bounds.max)
+  });
+
+  it('fits the whole world above the bottom cover', () => {
+    const world = { kind: 'home', fitIds: null, homeId: null } as const;
+    expect(targetCamera(world, scene)).toEqual(
+      boundsCamera(
+        model.systems,
+        view,
+        { ...WORLD_INSET, bottom: WORLD_INSET.bottom + cover.bottom },
+        bounds.max
+      )
     );
   });
 

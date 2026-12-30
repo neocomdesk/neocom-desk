@@ -1,7 +1,20 @@
 import type { ReactElement } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MenuItem, MenuSeparator, RowActionsMenu } from '@/components/ui';
+import {
+  MenuCheckboxItem,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  RowActionsMenu,
+  useOpenAfterMenu,
+} from '@/components/ui';
+import type { CharacterGroup } from '@/features/character/groups';
+import { UNGROUPED_VALUE } from '@/features/character/rosterQueueChip';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 
 export interface CharacterRowContextMenuProps {
@@ -9,6 +22,12 @@ export interface CharacterRowContextMenuProps {
   name: string;
   spFarm?: boolean;
   onToggleSpFarm?: () => void;
+  starChoice?: { starred: boolean; onToggle: () => void };
+  groupChoice?: {
+    groups: readonly CharacterGroup[];
+    groupId: string | null;
+    onMoveToGroup: (groupId: string | null) => void;
+  };
   onRemove: () => void;
   children: ReactElement;
 }
@@ -26,11 +45,14 @@ export function CharacterRowContextMenu({
   name,
   spFarm,
   onToggleSpFarm,
+  starChoice,
+  groupChoice,
   onRemove,
   children,
 }: CharacterRowContextMenuProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { run, onCloseAutoFocus } = useOpenAfterMenu();
   const setActiveCharacter = useActiveCharacter((state) => state.setActiveCharacter);
 
   async function go(path: string) {
@@ -41,6 +63,7 @@ export function CharacterRowContextMenu({
   return (
     <RowActionsMenu
       name={name}
+      onCloseAutoFocus={onCloseAutoFocus}
       items={
         <>
           {DESTINATIONS.map((destination) => (
@@ -53,8 +76,33 @@ export function CharacterRowContextMenu({
               {t(spFarm ? 'characters.unmarkSpFarmMenuLabel' : 'characters.markSpFarmMenuLabel')}
             </MenuItem>
           )}
+          {starChoice && (
+            <MenuCheckboxItem checked={starChoice.starred} onCheckedChange={starChoice.onToggle}>
+              {t('characters.column.starred')}
+            </MenuCheckboxItem>
+          )}
+          {groupChoice && (
+            <MenuSub>
+              <MenuSubTrigger>{t('characters.moveToGroup')}</MenuSubTrigger>
+              <MenuSubContent>
+                <MenuRadioGroup
+                  value={groupChoice.groupId ?? UNGROUPED_VALUE}
+                  onValueChange={(value) =>
+                    groupChoice.onMoveToGroup(value === UNGROUPED_VALUE ? null : value)
+                  }
+                >
+                  <MenuRadioItem value={UNGROUPED_VALUE}>{t('characters.ungrouped')}</MenuRadioItem>
+                  {groupChoice.groups.map((group) => (
+                    <MenuRadioItem key={group.id} value={group.id}>
+                      {group.name}
+                    </MenuRadioItem>
+                  ))}
+                </MenuRadioGroup>
+              </MenuSubContent>
+            </MenuSub>
+          )}
           <MenuSeparator />
-          <MenuItem className="text-danger" onSelect={() => setTimeout(onRemove, 0)}>
+          <MenuItem className="text-danger" onSelect={() => run(onRemove)}>
             {t('characters.removeMenuLabel', { name })}
           </MenuItem>
         </>

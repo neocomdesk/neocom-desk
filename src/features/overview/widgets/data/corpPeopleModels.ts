@@ -182,7 +182,6 @@ export const corpInactive: Builder = (feeds, { t }) => {
 
   return {
     ...blank(to, statusOf(feed, { isEmpty: inactive.length === 0 })),
-    emptyHealthy: inactive.length === 0,
     fetchedAt: data.fetchedAt,
     fromCache: data.fromCache,
     number: {
@@ -278,10 +277,10 @@ export const corpMining: Builder = (feeds, { t, now, range }) => {
 
   const table: TableModel = {
     columns: [
-      { key: 'miner', label: t(`${G}.col.miner`), priority: 0 },
-      { key: 'units', label: t(`${G}.col.units`), align: 'end', priority: 1 },
-      { key: 'share', label: t(`${G}.col.share`), align: 'end', priority: 2 },
-      { key: 'ore', label: t(`${G}.col.ore`), priority: 3 },
+      { key: 'miner', label: t(`${G}.col.miner`), priority: 0, nameFloor: true, minWidth: 112 },
+      { key: 'units', label: t(`${G}.col.units`), align: 'end', priority: 1, minWidth: 80 },
+      { key: 'share', label: t(`${G}.col.share`), align: 'end', priority: 2, minWidth: 100 },
+      { key: 'ore', label: t(`${G}.col.ore`), priority: 3, minWidth: 160 },
       { key: 'days', label: t(`${G}.col.days`), align: 'end', priority: 4 },
     ],
     rows: miners.map((miner) => {
@@ -301,6 +300,7 @@ export const corpMining: Builder = (feeds, { t, now, range }) => {
       };
     }),
     pageable: true,
+    fitWidth: true,
     footer,
   };
 

@@ -4,7 +4,7 @@ import { formatIsk } from '@/lib/isk';
 import { Well } from '@/components/ui/Well';
 import type { LeftCorpBook } from './leftCorpBooks';
 
-const textAction = plainTextActionClassName('min-h-9 md:min-h-6');
+const textAction = plainTextActionClassName('min-h-9 text-left md:min-h-6');
 
 export function LeftCorpNotice({
   book,
@@ -30,7 +30,7 @@ export function LeftCorpNotice({
             : t('miningTax.corpBook.leftCorp.settled')}
         </p>
       </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         {owed > 0 && (
           <Button size="sm" onClick={() => onPay(corporationId)}>
             {t('miningTax.corpBook.leftCorp.pay', { amount })}

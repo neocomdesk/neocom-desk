@@ -17,7 +17,6 @@ import {
   CachedNotice,
   DataTableSortPicker,
 } from '@/components/ui';
-import { Pill } from '@/components/ui/Pill';
 import { useLiftAfterHoldGuard } from '@/components/ui/liftAfterHold';
 import { DataGate } from '@/components/DataGate';
 import { OpenInEveItemMenuItems, ShowInfoMenuItem } from '@/features/market/ItemContextMenu';
@@ -43,7 +42,7 @@ import type { AssetNameMap } from '@/engine/assetNames';
 import { loadCharacterSolarSystemId } from '@/features/character/location';
 import { placeKey, usePlaceDetails } from '@/features/places';
 import { loadGroupNames } from '@/features/market/groupNames';
-import { JumpsAwayText, SecurityValue } from './assetBrowserRows';
+import { JumpsAwayText, PackagedPill, SecurityValue } from './assetBrowserRows';
 import { PlaceName } from './PlaceName';
 import { TableActionsMenu } from '@/components/ui/TableExport';
 import { useTableExport } from '@/components/ui/useTableExport';
@@ -277,11 +276,7 @@ function ShipRowView({
       <span className="inline-flex items-center gap-1.5 text-xs text-text-dim ml-1.5">
         {shipClass && <span aria-hidden="true">·</span>}
         {shipClass}
-        {row.packaged && (
-          <Pill tone="warning" className="shrink-0">
-            {t('assets.myShips.packaged')}
-          </Pill>
-        )}
+        {row.packaged && <PackagedPill t={t} />}
       </span>
     ) : null;
 
@@ -368,11 +363,7 @@ function ShipRowView({
           role="cell"
           className="flex items-center gap-2 text-xs whitespace-nowrap max-sm:order-4"
         >
-          {jumps?.kind === 'known' && jumps.jumps === 0 ? (
-            <span>{t('assets.myShips.here')}</span>
-          ) : (
-            <JumpsAwayText result={jumps} t={t} />
-          )}
+          <JumpsAwayText result={jumps} t={t} hereAtZero />
         </span>
         <span className="relative flex max-sm:absolute max-sm:top-2 max-sm:right-2">
           <RowMoreActions />

@@ -6,7 +6,15 @@ import { JumpsLink } from '@/features/route/JumpsLink';
 import { formatList } from '@/lib/listFormat';
 import { useNearestStation, useStoreHostNames } from './useNearestStation';
 
-export function NearestStationLine({ corporationId }: { corporationId: number }) {
+export function NearestStationLine({
+  corporationId,
+  replace,
+  onNavigate,
+}: {
+  corporationId: number;
+  replace?: boolean;
+  onNavigate?: () => void;
+}) {
   const { t } = useTranslation();
   const { loading, station, jumpsStatus } = useNearestStation(corporationId);
   const hosts = useStoreHostNames(corporationId);
@@ -28,7 +36,12 @@ export function NearestStationLine({ corporationId }: { corporationId: number })
     <p data-testid="nearest-station" className="text-xs text-text-dim">
       {text}
       {jumpsStatus !== 'no-origin' && station && (
-        <JumpsLink systemId={station.systemId} stationId={station.stationId}>
+        <JumpsLink
+          systemId={station.systemId}
+          stationId={station.stationId}
+          replace={replace}
+          onNavigate={onNavigate}
+        >
           {t('loyaltyStore.nearestStation.jumps', { count: station.jumps })}
         </JumpsLink>
       )}

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen, within, waitFor, fireEvent } from '@testing-library/react';
+import { cleanup, screen, within, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { db } from '@/db';
 import { FACILITY_DEFAULTS_SETTING_KEY } from '@/features/industry/facilityDefaults';
@@ -8,6 +8,8 @@ import { loadBlueprints, loadMarketWideTrees } from '@/sde/loadSde';
 import { BLUEPRINTS } from '@/test/industryMocks';
 import { CHAR_ID, installIndustryHarness, seedPlan, seedRun } from '@/test/industryPage';
 import { renderIndustryRoutes } from '@/test/industryRoutes';
+import { stubViewport } from '@/test/viewport';
+import { PHONE_QUERY } from '@/lib/useIsPhone';
 
 vi.mock('@/features/market/priceVsMedian', async () =>
   (await import('@/test/industryMocks')).priceVsMedianMock()
@@ -287,5 +289,27 @@ describe('Industry: "jump to a Build Plan" from the Market Browser (issue #6)', 
     await waitFor(() => expect(window.location.pathname).toBe('/industry/plans/bp-1'));
     await waitFor(() => expect(window.location.search).toBe(''));
     expect(await screen.findByRole('heading', { name: 'Rifter' })).toBeInTheDocument();
+  });
+});
+
+describe('Industry: phone order', () => {
+  async function tabsBeforeJobs() {
+    const jobs = await screen.findByRole('heading', { name: 'Jobs' });
+    const tabs = screen.getByRole('tablist', { name: 'Industry' });
+    return Boolean(tabs.compareDocumentPosition(jobs) & Node.DOCUMENT_POSITION_FOLLOWING);
+  }
+
+  it('puts the tabs above the Jobs panel on a phone, under it on a desktop', async () => {
+    await renderIndustryRoutes();
+    expect(await tabsBeforeJobs()).toBe(false);
+    cleanup();
+
+    const restore = stubViewport(PHONE_QUERY);
+    try {
+      await renderIndustryRoutes();
+      expect(await tabsBeforeJobs()).toBe(true);
+    } finally {
+      restore();
+    }
   });
 });

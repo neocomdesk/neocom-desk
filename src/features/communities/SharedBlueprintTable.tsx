@@ -163,8 +163,8 @@ export function SharedBlueprintTable({
       header: t('communities.library.columns.member'),
       width: '22ch',
       render: (row) => (
-        <span className="flex min-w-0 items-center">
-          <span className="truncate">{row.memberName}</span>
+        <span className="min-w-0 sm:flex sm:items-center">
+          <span className="sm:truncate">{row.memberName}</span>
           {row.stale && <Pill className="ml-1 shrink-0">{t('communities.staleBadge')}</Pill>}
         </span>
       ),
@@ -173,12 +173,15 @@ export function SharedBlueprintTable({
     {
       id: 'location',
       header: t('communities.library.columns.location'),
-      className: 'truncate',
+      className: 'sm:truncate',
       render: (row) => (
         <>
           {row.locationName}
           {!placeNamesSystem(row.locationName, row.systemName) && (
-            <span className="block truncate text-text-dim">{row.systemName}</span>
+            <span className="text-text-dim sm:block sm:truncate">
+              <span className="sm:hidden"> · </span>
+              {row.systemName}
+            </span>
           )}
         </>
       ),
@@ -191,6 +194,7 @@ export function SharedBlueprintTable({
       width: COL_SMALL_NUMBER,
       className: 'tabular-nums',
       sortFirst: 'asc',
+      stackAffix: { before: `${t('communities.library.columns.jumps')} ` },
       sortValue: (row) => jumpsCellSortValue(rowJumps(row)),
       render: (row) =>
         renderJumpsCell(rowJumps(row), t, 'communities.library.jumpsUnavailable', systemIdOf(row)),
@@ -202,6 +206,7 @@ export function SharedBlueprintTable({
       headerClassName: 'whitespace-nowrap',
       width: '10ch',
       className: 'whitespace-nowrap',
+      stackAffix: { before: `${t('communities.library.columns.meTe')} ` },
       render: (row) => `${row.me} / ${row.te}`,
       sortValue: (row) => row.me * 100 + row.te,
     },
@@ -209,6 +214,7 @@ export function SharedBlueprintTable({
       id: 'runs',
       header: t('communities.library.columns.runs'),
       align: 'right',
+      cardCorner: true,
       width: '10ch',
       className: 'whitespace-nowrap',
       render: (row) =>
@@ -235,6 +241,9 @@ export function SharedBlueprintTable({
           </SharedBlueprintMenu>
         )}
         rowMoreActions
+        stackLayout="dense"
+        className="dt-sep-trailing dt-actions-pinned-only"
+        mobileSort
         defaultSort={{ columnId: 'name', direction: 'asc' }}
         virtualize="auto"
       />

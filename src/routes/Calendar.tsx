@@ -464,7 +464,7 @@ function CalendarView({ scope, characterCount, onScope }: CalendarViewProps) {
                 />
               </Panel>
             ) : (
-              <div className="w-full min-w-0 space-y-3 lg:flex-1">
+              <div className="w-full min-w-0 space-y-3 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:flex-1 lg:overflow-y-auto">
                 <Panel padded={false} title={periodLabel} actions={periodControls}>
                   <CalendarMap
                     days={days}

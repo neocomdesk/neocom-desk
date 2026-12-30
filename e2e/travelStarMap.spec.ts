@@ -47,20 +47,23 @@ test.describe('Travel Star Map', () => {
     }
   });
 
-  test('the empty space beside the zoom stack hits the map canvas on a phone', async ({ page }) => {
+  test('a phone keeps the map controls in one row along the bottom, legend included', async ({
+    page,
+  }) => {
     await page.setViewportSize(PHONE);
     await signInAndGoto(page, './travel/map');
     const map = page.getByRole('application', { name: /^Star Map/ });
-    const twoD = map.getByRole('button', { name: '2D', exact: true });
-    await expect(twoD).toBeVisible(COLD_LOAD);
-    const toggle = (await twoD.boundingBox())!;
-    const zoomIn = (await map.getByRole('button', { name: 'Zoom in' }).boundingBox())!;
-    expect(zoomIn.y).toBeLessThan(toggle.y);
-    const hit = await page.evaluate(
-      ([x, y]) => document.elementFromPoint(x, y)?.tagName,
-      [toggle.x + toggle.width / 2, (zoomIn.y + toggle.y) / 2]
-    );
-    expect(hit).toBe('CANVAS');
+    await expect(map.getByRole('button', { name: '2D', exact: true })).toBeVisible(COLD_LOAD);
+    const box = (await map.boundingBox())!;
+    const centres: number[] = [];
+    for (const name of ['Legend', '2D', 'Go to my location', 'Zoom in', 'Zoom out', 'Fit']) {
+      const control = (await map.getByRole('button', { name, exact: true }).boundingBox())!;
+      centres.push(control.y + control.height / 2);
+      expect(control.y).toBeGreaterThan(box.y + box.height - 64);
+    }
+    expect(Math.max(...centres) - Math.min(...centres)).toBeLessThan(2);
+    await map.getByRole('button', { name: 'Legend' }).click();
+    await expect(page.getByRole('dialog', { name: 'Legend' })).toBeVisible();
   });
 
   test('Color by writes colorBy to the URL', async ({ page }) => {

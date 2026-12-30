@@ -17,7 +17,7 @@ import {
   TypeIcon,
   useTabsId,
 } from '@/components/ui';
-import { DEFAULT_TRADE_HUB, TRADE_HUBS } from '@/market/hubs';
+import { COMPARED_HUBS, DEFAULT_TRADE_HUB, TRADE_HUBS } from '@/market/hubs';
 import type { AttributeDictionary, AttributeReferenceNames } from '@/engine/market/itemAttributes';
 import {
   itemAttributeSections,
@@ -70,7 +70,7 @@ import { priceMarketOf } from './priceMarket';
 import { RequiredSkillsSection } from './RequiredSkillsSection';
 import { skillNameOrFallback } from './skillNameOrFallback';
 import { MadeFromSection } from './MadeFromSection';
-import { UsedInSection } from './UsedInSection';
+import { WhatToDoSection } from './WhatToDoSection';
 import { AbyssalItemDetail } from '@/features/abyssal/AbyssalItemDetail';
 import { AbyssalEstimateLine } from '@/features/abyssal/AbyssalEstimateLine';
 import { useIsAbyssalType } from '@/features/abyssal/mutaplasmidData';
@@ -290,6 +290,12 @@ export function ItemDetailModal({
       : [];
 
   const requiredSkillTypeIds = new Set((data?.requiredSkills ?? []).map((r) => r.skillTypeID));
+  const inRouter = useInRouterContext();
+  const sellTableShowsPrices =
+    inRouter &&
+    abyssal === false &&
+    priceMarket?.kind === 'hub' &&
+    COMPARED_HUBS.some((hub) => hub.stationId === priceLocation?.hubStationId);
   const showMarketLink = showOpenInMarket && abyssal === false;
 
   const abyssalDetail = (
@@ -297,6 +303,17 @@ export function ItemDetailModal({
       typeId={typeId}
       dynamic={dynamic}
       skilled={skilled.status === 'ready' ? skilled : undefined}
+    />
+  );
+
+  const whatToDo = (
+    <WhatToDoSection
+      typeId={typeId}
+      itemName={itemName}
+      hub={inputPriceHub ?? DEFAULT_TRADE_HUB}
+      tradable={abyssal === false}
+      onNavigate={leave}
+      replace={onLeave !== undefined}
     />
   );
 
@@ -328,7 +345,7 @@ export function ItemDetailModal({
           {!isStreamMode() && abyssalDetail}
           <PlanetaryProduction pi={pi} typeId={typeId} />
           <MadeFromSection typeId={typeId} />
-          <UsedInSection typeId={typeId} onNavigate={leave} />
+          <div className="stream:hidden">{whatToDo}</div>
         </div>
       ) : (
         <div className="space-y-4 stream:h-full">
@@ -410,7 +427,12 @@ export function ItemDetailModal({
                             />
                           )
                         : priceState.status !== 'error' && (
-                            <p className="flex flex-wrap gap-x-4 text-text-dim">
+                            <p
+                              className={cx(
+                                'flex-wrap gap-x-4 text-text-dim',
+                                sellTableShowsPrices ? 'hidden stream:flex' : 'flex'
+                              )}
+                            >
                               {priceMarket && priceMarketName && (
                                 <span className="text-text">
                                   {t(
@@ -449,6 +471,8 @@ export function ItemDetailModal({
                           )}
                   </div>
                 </div>
+
+                <div className="stream:hidden">{whatToDo}</div>
 
                 {data.type.description && category.status === 'ready' && (
                   <ItemDescription
@@ -493,8 +517,6 @@ export function ItemDetailModal({
                         : undefined
                     }
                   />
-
-                  <UsedInSection typeId={typeId} onNavigate={leave} />
                 </div>
               </div>
 

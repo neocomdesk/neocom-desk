@@ -124,16 +124,17 @@ function deadlinesView(
         label: t('overview.widgets.corpDeadlines.col.subject'),
         priority: 0,
         minWidth: 120,
+        nameFloor: true,
       },
       ...(labels
         ? [{ key: 'corp', label: t('overview.widgets.corpDeadlines.col.corp'), priority: 3 }]
         : []),
       {
         key: 'what',
+        wrapNarrow: true,
         label: t('overview.widgets.corpDeadlines.col.what'),
         priority: 2,
         minWidth: 80,
-        grow: true,
       },
       {
         key: 'eve',

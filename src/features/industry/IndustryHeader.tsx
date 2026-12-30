@@ -9,6 +9,7 @@ import { BpcSourcingSettingsForm } from '@/features/settings/BpcSourcingSettings
 import { ActiveJobsPanel } from './ActiveJobsPanel';
 import { IndustryExplainerTrigger } from './IndustryExplainer';
 import { useIsPhone } from '@/lib/useIsPhone';
+import { useAccountCharacters } from '@/features/character/useCharacters';
 import { IndustryCharacterPicker } from './IndustryCharacterPicker';
 import { useHasProductionLogs } from './useHasProductionLogs';
 import { INDUSTRY_TABS_ID, industryTabs, type IndustryTab } from './industryTabs';
@@ -66,14 +67,26 @@ export function IndustryHeader({
   const isPhone = useIsPhone();
   const tabs = industryTabs(t, { showLogs, activeTab });
   const onChange = (id: string) => onTabChange(id as IndustryTab);
+  const showPicker = useAccountCharacters().candidates.length > 1 && !visitor;
+  const tabBar = (
+    <Tabs
+      tabsId={INDUSTRY_TABS_ID}
+      label={t('nav.industry')}
+      value={activeTab}
+      onChange={onChange}
+      tabs={tabs}
+      activation={tabsActivation}
+      sectionsMenu
+    />
+  );
   return (
     <>
       <PageHeader
         title={t('nav.industry')}
         meta={meta}
-        actionsOwnRow={isPhone}
+        actionsOwnRow={isPhone && showPicker}
         scope={
-          visitor ? undefined : <IndustryCharacterPicker activeCharacterId={activeCharacterId} />
+          showPicker ? <IndustryCharacterPicker activeCharacterId={activeCharacterId} /> : undefined
         }
         actions={
           <>
@@ -83,8 +96,12 @@ export function IndustryHeader({
           </>
         }
       />
+      {isPhone && tabBar}
       {!visitor && (
-        <ActiveJobsPanel characterId={activeCharacterId} opensOnPhone={jobsOpenOnPhone} />
+        <ActiveJobsPanel
+          characterId={activeCharacterId}
+          opensOnPhone={jobsOpenOnPhone && activeTab === 'plans'}
+        />
       )}
 
       {blueprintsNeedsReauth && (
@@ -93,15 +110,7 @@ export function IndustryHeader({
         </Panel>
       )}
 
-      <Tabs
-        tabsId={INDUSTRY_TABS_ID}
-        label={t('nav.industry')}
-        value={activeTab}
-        onChange={onChange}
-        tabs={tabs}
-        activation={tabsActivation}
-        sectionsMenu
-      />
+      {!isPhone && tabBar}
     </>
   );
 }

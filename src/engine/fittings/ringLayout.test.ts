@@ -6,6 +6,7 @@ import {
   RING_OUTER_RADIUS,
   RING_VIEWER_CONTROLS_SIZE,
   ringViewerControlsBottom,
+  cardPlacementFor,
   cardSideFor,
   RING_POSITIONS,
   RING_SLOT_RADIUS,
@@ -344,5 +345,19 @@ describe('cardSideFor', () => {
     expect(cardSideFor(180)).toBe('bottom');
     expect(cardSideFor(-90)).toBe('left');
     expect(cardSideFor(-135)).toBe('left');
+  });
+});
+
+describe('cardPlacementFor', () => {
+  it('opens the card sideways, away from the ring centre', () => {
+    expect(cardPlacementFor(75).side).toBe('right');
+    expect(cardPlacementFor(285).side).toBe('left');
+    expect(cardPlacementFor(-15).side).toBe('left');
+  });
+
+  it('grows the card away from the buttons on the slot’s inner side', () => {
+    expect(cardPlacementFor(-15).align).toBe('end');
+    expect(cardPlacementFor(15).align).toBe('end');
+    expect(cardPlacementFor(180).align).toBe('start');
   });
 });

@@ -4,17 +4,21 @@ import { CHART_COLOR } from './palette';
 import { scalePx } from '@/lib/fontScale';
 import { RichRowFrame } from './RichRowFrame';
 import { richRowTip } from './tipContent';
-import { richColumns, useRichLayout } from './richRows';
+import { labelWidthPx, richColumns, useRichLayout } from './richRows';
 import type { HBarsChartModel } from './types';
 
-const LABEL_REM = 6;
+const LABEL_RESERVE_REM = 6;
+const LABEL_CAP_REM = 13;
+const MARK_SHARE = 0.25;
 
 export function HBars({ model, maxRows }: { model: HBarsChartModel; maxRows: number }) {
   const { t } = useTranslation();
   const rows = model.rows.slice(0, maxRows);
   const more = model.rows.length - rows.length;
-  const [ref, layout] = useRichLayout(rows, scalePx(LABEL_REM * 16));
-  const style = richColumns(`${LABEL_REM}rem`, layout);
+  const labelPx = labelWidthPx(rows, scalePx(LABEL_CAP_REM * 16));
+  const reservePx = Math.min(labelPx, scalePx(LABEL_RESERVE_REM * 16));
+  const [ref, layout] = useRichLayout(rows, reservePx, MARK_SHARE);
+  const style = richColumns(`${labelPx}px`, layout, `minmax(${MARK_SHARE * 100}%,1fr)`);
   return (
     <div ref={ref} aria-hidden={layout.linked ? undefined : true} className="grid gap-1.5">
       {rows.map((row) => (

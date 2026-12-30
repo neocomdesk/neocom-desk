@@ -509,6 +509,9 @@
       "title": "Кольцо",
       "expandShip": "Развернуть 3D-корабль",
       "warpShip": "Вид в варпе",
+      "showCorporationLogo": "Показывать эмблему корпорации",
+      "showAllianceLogo": "Показывать эмблему альянса",
+      "logos": "Эмблемы",
       "shipSkin": "SKIN",
       "appearance": "Внешний вид",
       "background": "Фон",
@@ -604,7 +607,114 @@
       "hover": {
         "info": "Показать информацию: {{name}}"
       },
-      "hoverButtons": "Быстрые действия модуля"
+      "hoverButtons": "Быстрые действия модуля",
+      "view": {
+        "controls": "Управление видом корабля",
+        "actions": "Действия",
+        "look": "Вид",
+        "stance": "Режим",
+        "warp": "Варп",
+        "searchSkins": "Поиск SKIN",
+        "noSkinMatch": "Нет подходящих SKIN.",
+        "stanceShort": {
+          "defense": "Защита",
+          "propulsion": "Движение",
+          "sharpshooter": "Снайпер"
+        },
+        "siegeShort": {
+          "siege": "Осада",
+          "bastion": "Бастион",
+          "triage": "Триаж",
+          "industrialCore": "Ядро"
+        },
+        "siegeName": {
+          "siege": "Режим осады",
+          "bastion": "Режим бастиона",
+          "triage": "Режим триажа",
+          "industrialCore": "Промышленное ядро"
+        },
+        "scene": "Сцена",
+        "modules": "Модули",
+        "modulesOn": "Модули {{on}}/{{total}}",
+        "modulesOnName": "Модули, включено {{on}} из {{total}}",
+        "allOff": "Выключить все",
+        "effect": {
+          "guns": "Орудия",
+          "missiles": "Ракеты",
+          "mining": "Добыча",
+          "tractorBeam": "Гравизахват",
+          "salvager": "Демонтаж",
+          "propulsion": "Движение",
+          "shieldBooster": "Накачка щита",
+          "shieldHardener": "Укрепление щита",
+          "damageControl": "Боевая живучесть",
+          "commandBurst": "Импульсные оптимизаторы",
+          "cloak": "Маскировка",
+          "remoteRepair": "Дистанционный ремонт",
+          "capacitor": "Накопитель",
+          "electronicWarfare": "РЭБ",
+          "remoteBooster": "Ретранслятор",
+          "scanner": "Сканер",
+          "entosis": "Энтоз-передатчик",
+          "other": "Прочее"
+        }
+      },
+      "light": {
+        "sunAndDirt": "Солнце и грязь",
+        "sun": "Солнце",
+        "direction": "Направление солнца",
+        "height": "Высота солнца",
+        "degrees": "{{value}}°",
+        "dirt": "Грязь",
+        "dirtLevel": {
+          "cleaner": "Чище",
+          "usual": "Обычно",
+          "dirtier": "Грязнее"
+        },
+        "reset": "Сбросить"
+      },
+      "hub": {
+        "title": "Штаб «Парагона»",
+        "source": "Источник SKIN",
+        "game": "SKIN",
+        "count": "Штаб «Парагона» ({{total}})",
+        "search": "Поиск дизайнов",
+        "sort": "Сортировка дизайнов",
+        "noMatch": "Нет подходящих дизайнов.",
+        "empty": "Сейчас нет дизайнов в продаже.",
+        "unnamed": "Дизайн без названия",
+        "plex": "{{amount}} PLEX",
+        "isk": "{{amount}} ISK",
+        "left": "осталось {{duration}}",
+        "ended": "Больше не продаётся",
+        "previewOnly": "Только предпросмотр. Купить можно в штабе «Парагона» в EVE.",
+        "problem": {
+          "partial": "Часть этого дизайна слишком новая, чтобы показать её здесь.",
+          "patternFailed": "Не удалось загрузить узор.",
+          "failed": "Не удалось загрузить этот дизайн.",
+          "unreadable": "Этот дизайн не читается.",
+          "noHull": "Этот корабль пока не может показывать дизайны."
+        }
+      },
+      "buy": {
+        "loading": "Проверяем цены…",
+        "none": "Сейчас не продаётся",
+        "unread": "Не удалось проверить цены.",
+        "someUnread": "Не удалось проверить часть цен.",
+        "market": "{{price}} на рынке",
+        "marketIn": "{{price}} на рынке в {{hub}}",
+        "contract": "{{price}} по контракту",
+        "lp": "{{price}} у {{corp}}",
+        "lpAmount": "{{amount}} LP",
+        "items": "предметы",
+        "more": "ещё {{total}}",
+        "open": "Открыть",
+        "openOffer": "Открыть: {{offer}}",
+        "days_one": "лицензия на {{count}} день",
+        "days_few": "лицензия на {{count}} дня",
+        "days_many": "лицензия на {{count}} дней",
+        "days_other": "лицензия на {{count}} дня"
+      }
     },
     "edit": {
       "stateLabel": "Состояние: {{name}}",
@@ -5483,7 +5593,9 @@
       "compareNoOrders": "Нет ордеров на продажу",
       "compareShort": "Недостаточно товара",
       "compareStale": "Данные устарели",
-      "compareButton": "Проверить цены"
+      "compareButton": "Проверить цены",
+      "compareGroupCost": "Стоимость",
+      "compareGroupHaul": "Объём и давность"
     },
     "errands": {
       "toBuy": "Купить",
@@ -6011,7 +6123,9 @@
     "jobOfferBody_many": "Ещё в заданиях: {{quantity}} ед. Если отмените задание, обновите «Есть» вручную. Другие группы и несвязанные планы могут учитывать тот же выпуск.",
     "jobOfferBody_one": "Ещё в заданиях: {{quantity}} ед. Если отмените задание, обновите «Есть» вручную. Другие группы и несвязанные планы могут учитывать тот же выпуск.",
     "jobOfferBody_other": "Ещё в заданиях: {{quantity}} ед. Если отмените задание, обновите «Есть» вручную. Другие группы и несвязанные планы могут учитывать тот же выпуск.",
-    "jobOfferAccept": "Учесть выпуск заданий"
+    "jobOfferAccept": "Учесть выпуск заданий",
+    "productionLogGroupProfit": "Прибыль",
+    "productionLogGroupUnits": "Штуки"
   },
   "login": {
     "button": "Войти через EVE Online",
@@ -6147,6 +6261,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "Работы",
+      "status": "Статус",
+      "all": "Все"
+    },
     "finishSetup": {
       "title": "Завершите настройку {{name}}",
       "signedIn": "EVE всё ещё считает, что вы вошли как {{name}}, поэтому каждый шаг — это один клик «Authorize» на странице EVE.",
@@ -6244,6 +6363,7 @@
     "groupDeleted": "{{name}} удалена. Её персонажи теперь без группы.",
     "moveGroupUp": "Переместить {{name}} вверх",
     "moveGroupDown": "Переместить {{name}} вниз",
+    "moveToGroup": "Переместить в группу",
     "ungrouped": "Без группы",
     "emptyGroup": "В этой группе пока нет персонажей. Назначьте персонажа в его карточке.",
     "groupFor": "Группа для {{name}}",
@@ -6259,7 +6379,7 @@
     "unsyncedPendingTip": "Для надёжности дождитесь завершения синхронизации",
     "removeFailed": "Не удалось удалить {{name}}. Ничего не удалено — повторите.",
     "cancel": "Отмена",
-    "searchPlaceholder": "Поиск по имени или корпорации…",
+    "searchPlaceholder": "Имя или корпорация…",
     "noSearchMatches": "Нет персонажей, подходящих под этот поиск или фильтр.",
     "filterQueueLabel": "Состояние очереди",
     "filterCorpLabel": "Корпорация",
@@ -7308,7 +7428,6 @@
         "title": "Флотские операции",
         "description": "Идущие и запланированные флотские операции и сколько человек пришло",
         "empty": "Флотских операций не запланировано",
-        "emptyHint": "Операции, которые вы планируете и отслеживаете, показаны здесь.",
         "plan": "Запланировать флотскую операцию",
         "live_one": "{{count}} идёт",
         "live_few": "{{count}} идут",
@@ -7347,8 +7466,7 @@
       "corpFleetOps": {
         "title": "Флотские операции корпорации",
         "description": "Идущие и запланированные операции вашей корпорации и альянса",
-        "empty": "Флотских операций корпорации не запланировано",
-        "emptyHint": "Операции, доступные вашей корпорации или альянсу, показаны здесь."
+        "empty": "Флотских операций корпорации не запланировано"
       },
       "corpFleetRoles": {
         "title": "Роли в идущей операции",
@@ -8082,7 +8200,6 @@
           "approved": "Одобрено"
         },
         "empty": "Нет открытых заявок",
-        "emptyHint": "Пилоты подают заявки на странице SRP. Новые показаны здесь, пока ожидают.",
         "open": "Открыть SRP",
         "off": "SRP не включён",
         "offHintDirector": "Директор включает его и задаёт правила в настройках SRP.",
@@ -8111,7 +8228,6 @@
         },
         "unknownPilot": "Неизвестный пилот",
         "empty": "На этой неделе потерь нет",
-        "emptyHint": "Новые потери корпорации появляются здесь вскоре после случившегося.",
         "summary_one": "{{count}} потеря корпорации за неделю, потеряно {{amount}}.",
         "summary_few": "{{count}} потери корпорации за неделю, потеряно {{amount}}.",
         "summary_many": "{{count}} потерь корпорации за неделю, потеряно {{amount}}.",
@@ -9873,7 +9989,11 @@
       "sortLabel": "Сортировка: {{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "Сортировка",
-      "actionsHeader": "Действия"
+      "actionsHeader": "Действия",
+      "columnGroups": "Группа столбцов",
+      "earlierColumns": "Прокрутить к предыдущим столбцам",
+      "moreColumns": "Прокрутить к следующим столбцам",
+      "allColumns": "Все"
     },
     "offlineTitle": "Показаны кэшированные данные",
     "refreshFailedTitle": "Не удалось обновить — показаны кэшированные данные",
@@ -10076,6 +10196,12 @@
     "stationTrades_few": "{{count}} сделки",
     "stationTrades_many": "{{count}} сделок",
     "stationTrades_other": "{{count}} сделки",
+    "stackAffix": {
+      "quantity": "×",
+      "unitPrice": "@ ",
+      "margin": "маржа ",
+      "unitCost": "стоимость ед. "
+    },
     "sideFilterLabel": "Сторона",
     "sideFilterAll": "Все стороны",
     "transactionsSearchPlaceholder": "Поиск предмета…",
@@ -10650,7 +10776,6 @@
     "valueHigh": "дороже",
     "legendRate": "Скорость добычи",
     "gone": "Срок действия этой разведки истёк",
-    "goneHint": "Ссылка на разведку работает 7 дней.",
     "message": {
       "heading": "Neocom Desk Report",
       "done": "ETA: {time} EVE (~{left})",
@@ -12431,6 +12556,7 @@
       "rowHint": "Не входит в собственные активы этого персонажа. Вероятно, лежит в таможенном офисе или в чужом контейнере, например в ангаре корпорации."
     },
     "search": {
+      "contentsNote": "{{own}} ISK без содержимого, {{contents}} ISK содержимое.",
       "menu": {
         "open_location": "Открыть местоположение",
         "open_station": "Открыть станцию"
@@ -17428,6 +17554,12 @@
       "unmatched_few": "{{count}} строки не распознаны",
       "unmatched_many": "{{count}} строк не распознано",
       "unmatched_other": "{{count}} строки не распознаны",
+      "noPrice_one": "{{count}} строка без цены",
+      "noPrice_few": "{{count}} строки без цены",
+      "noPrice_many": "{{count}} строк без цены",
+      "noPrice_other": "{{count}} строки без цены",
+      "noPriceHint": "Не продаётся на рынке, и цены по контрактам у нас нет. Не входит в итог.",
+      "noPricesTitle": "Нечего оценивать",
       "unmatchedLine": "строка {{lines}} · {{name}}",
       "quantityTextHint": "В строке с табуляцией количество не найдено. Количество должно быть во втором столбце: верните его рядом с названием в подробном виде инвентаря и скопируйте снова.",
       "quantityColumn": {
@@ -17719,7 +17851,9 @@
       "groupNoneSold_one": "{{count}} предмет · не продаётся в {{scope}}",
       "groupNoneSold_few": "{{count}} предмета · не продаются в {{scope}}",
       "groupNoneSold_many": "{{count}} предметов · не продаются в {{scope}}",
-      "groupNoneSold_other": "{{count}} предмета · не продаются в {{scope}}"
+      "groupNoneSold_other": "{{count}} предмета · не продаются в {{scope}}",
+      "phoneGroupPrices": "Цены",
+      "versusShort": "к этому"
     },
     "itemDetail": {
       "tabInfo": "Информация",
@@ -17823,7 +17957,45 @@
         "change": "{{base}}, {{value}} с вашими навыками"
       },
       "errorTitle": "Не удалось загрузить сведения о предмете",
-      "errorHint": "Повторите попытку или перезагрузите страницу."
+      "errorHint": "Повторите попытку или перезагрузите страницу.",
+      "whatToDo": {
+        "title": "Что с этим делать",
+        "sellNow": "Продать сразу",
+        "sellOrder": "Ордер на продажу",
+        "noOrders": "Нет ордеров ни в одном торговом узле",
+        "pricesUnavailable": "Цены торговых узлов недоступны",
+        "turnIn": "Сдать",
+        "lpStores": "Магазины LP",
+        "showAll_one": "Показать все ({{count}})",
+        "showAll_few": "Показать все ({{count}})",
+        "showAll_many": "Показать все ({{count}})",
+        "showAll_other": "Показать все ({{count}})",
+        "reprocess": "Переработать",
+        "reprocessBatch_one": "{{count}} ед. даёт не более",
+        "reprocessBatch_few": "{{count}} ед. дают",
+        "reprocessBatch_many": "{{count}} ед. дают не более",
+        "reprocessBatch_other": "{{count}} ед. дают не более",
+        "compareReprocess": "Сравнить стоимость в оценке",
+        "allRegions": "Все регионы",
+        "lpUnavailable": "Данные магазинов LP недоступны",
+        "reprocessUnavailable": "Выход переработки недоступен",
+        "sell": "Продать",
+        "hub": "Узел",
+        "jumpsColumn": "Прыжки",
+        "upTo": "До {{isk}}",
+        "lpRewards_one": "{{count}} награда",
+        "lpRewards_few": "{{count}} награды",
+        "lpRewards_many": "{{count}} наград",
+        "lpRewards_other": "{{count}} наград",
+        "lpStore": "Магазин",
+        "lpStoreSearch": "Поиск магазинов…",
+        "lpReward": "Награда",
+        "lpTradeIn": "Вы отдаёте",
+        "lpFilterPlaceholder": "Фильтр наград…",
+        "lpNoMatch": "Нет совпадений",
+        "lpCostNote": "Каждая награда также стоит LP и ISK.",
+        "lpOpenStore": "Открыть этот магазин"
+      }
     },
     "orders": {
       "slots": {
@@ -18281,6 +18453,10 @@
     "failedHint": "Рыночные цены не загрузились. Повторите попытку.",
     "pricesStale": "Эти цены взяты из кэша и могут быть устаревшими.",
     "pricesUnreachable": "Часть цен не удалось загрузить. У предметов без цены стоит прочерк, и они не учитываются.",
+    "noPrice_one": "{{count}} строка без цены не учтена.",
+    "noPrice_few": "{{count}} строки без цены не учтены.",
+    "noPrice_many": "{{count}} строк без цены не учтено.",
+    "noPrice_other": "{{count}} строки без цены не учтено.",
     "unmatched_one": "{{count}} строка не распознана и не оценена.",
     "unmatched_few": "{{count}} строки не распознаны и не оценены.",
     "unmatched_many": "{{count}} строк не распознано и не оценено.",
@@ -26725,7 +26901,7 @@
         "coverageShort": "не хватает: {{name}}",
         "coverageUnlisted": "{{name}} не продаётся",
         "coverageLine": "{{ships}}; {{short}}",
-        "coverageLineNext": "{{ships}}; {{short}} · детали для следующего корабля стоят {{isk}}",
+        "coverageLineNext": "{{ships}}; {{short}} · детали для следующего корабля стоят {{isk}}",
         "delete": "Удалить",
         "deleteLabel": "Удалить {{name}}",
         "undo": "Отменить",
@@ -27021,6 +27197,10 @@
       "copy": "Копировать ссылку",
       "copyNamed": "Копировать ссылку для {{label}}",
       "revoke": "Отозвать",
+      "startedCount_one": "начато: {{count}}",
+      "startedCount_few": "начато: {{count}}",
+      "startedCount_many": "начато: {{count}}",
+      "startedCount_other": "начато: {{count}}",
       "columns": {
         "label": "Для",
         "by": "Создал",
@@ -27423,6 +27603,7 @@
       "characters": {
         "title": "Заявленные персонажи",
         "character": "Персонаж",
+        "history": "История",
         "born": "Дата рождения",
         "skillPoints": "Очки навыков",
         "corporations": "Корпорации",
@@ -29135,6 +29316,8 @@
       "counts": "Учитываются свободные предметы в этом месте, включая станционные контейнеры. Предметы, установленные на корабль или лежащие в нём, не учитываются. Импланты и бустеры не включены.",
       "item": "Предмет",
       "required": "Нужно",
+      "requiredShort": "Нужно",
+      "availableShort": "Есть",
       "available": "Есть",
       "missing": "Не хватает",
       "context": "{{pilot}} · {{place}} · Имущество на {{time}}",

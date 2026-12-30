@@ -479,6 +479,9 @@
       "title": "링",
       "expandShip": "3D 함선 확대",
       "warpShip": "워프 자세",
+      "showCorporationLogo": "코퍼레이션 로고 표시",
+      "showAllianceLogo": "얼라이언스 로고 표시",
+      "logos": "로고",
       "shipSkin": "SKIN",
       "appearance": "외관",
       "background": "배경",
@@ -568,7 +571,111 @@
       "hover": {
         "info": "{{name}} 정보 보기"
       },
-      "hoverButtons": "모듈 바로가기"
+      "hoverButtons": "모듈 바로가기",
+      "view": {
+        "controls": "함선 보기 조작",
+        "actions": "동작",
+        "look": "외관",
+        "stance": "태세",
+        "warp": "워프",
+        "searchSkins": "SKIN 검색",
+        "noSkinMatch": "일치하는 SKIN이 없습니다.",
+        "stanceShort": {
+          "defense": "방어",
+          "propulsion": "추진",
+          "sharpshooter": "저격"
+        },
+        "siegeShort": {
+          "siege": "시즈",
+          "bastion": "바스티온",
+          "triage": "트리아지",
+          "industrialCore": "코어"
+        },
+        "siegeName": {
+          "siege": "시즈 모드",
+          "bastion": "바스티온 모드",
+          "triage": "트리아지 모드",
+          "industrialCore": "인더스트리얼 코어"
+        },
+        "scene": "장면",
+        "modules": "모듈",
+        "modulesOn": "모듈 {{on}}/{{total}}",
+        "modulesOnName": "모듈 {{total}}개 중 {{on}}개 켜짐",
+        "allOff": "모두 끄기",
+        "effect": {
+          "guns": "터렛",
+          "missiles": "미사일",
+          "mining": "채굴",
+          "tractorBeam": "트랙터 빔",
+          "salvager": "샐비저",
+          "propulsion": "추진",
+          "shieldBooster": "실드 부스터",
+          "shieldHardener": "실드 강화장치",
+          "damageControl": "피해 수복",
+          "commandBurst": "커맨드 버스트",
+          "cloak": "클로킹",
+          "remoteRepair": "원격 수리",
+          "capacitor": "캐패시터",
+          "electronicWarfare": "전자전",
+          "remoteBooster": "원격 부스터",
+          "scanner": "스캐너",
+          "entosis": "엔토시스 링크",
+          "other": "기타"
+        }
+      },
+      "light": {
+        "sunAndDirt": "태양과 오염",
+        "sun": "태양",
+        "direction": "태양 방향",
+        "height": "태양 높이",
+        "degrees": "{{value}}°",
+        "dirt": "오염",
+        "dirtLevel": {
+          "cleaner": "더 깨끗함",
+          "usual": "보통",
+          "dirtier": "더 더러움"
+        },
+        "reset": "초기화"
+      },
+      "hub": {
+        "title": "파라곤 허브",
+        "source": "SKIN 종류",
+        "game": "SKIN",
+        "count": "파라곤 허브 ({{total}})",
+        "search": "디자인 검색",
+        "sort": "디자인 정렬",
+        "noMatch": "일치하는 디자인이 없어요.",
+        "empty": "지금 판매 중인 디자인이 없어요.",
+        "unnamed": "이름 없는 디자인",
+        "plex": "{{amount}} PLEX",
+        "isk": "{{amount}} ISK",
+        "left": "{{duration}} 남음",
+        "ended": "판매 종료",
+        "previewOnly": "미리보기 전용이에요. 구매는 EVE의 파라곤 허브에서 할 수 있어요.",
+        "problem": {
+          "partial": "이 디자인의 일부는 너무 최신이라 여기에 표시할 수 없어요.",
+          "patternFailed": "패턴을 불러올 수 없어요.",
+          "failed": "이 디자인을 불러올 수 없어요.",
+          "unreadable": "이 디자인을 읽을 수 없어요.",
+          "noHull": "이 함선은 아직 디자인을 표시할 수 없어요."
+        }
+      },
+      "buy": {
+        "loading": "가격 확인 중…",
+        "none": "현재 판매 중이 아님",
+        "unread": "가격을 확인할 수 없습니다.",
+        "someUnread": "일부 가격을 확인할 수 없습니다.",
+        "market": "마켓에서 {{price}}",
+        "marketIn": "{{hub}} 마켓에서 {{price}}",
+        "contract": "계약으로 {{price}}",
+        "lp": "{{corp}}에서 {{price}}",
+        "lpAmount": "{{amount}} LP",
+        "items": "아이템",
+        "more": "+{{total}}개 더",
+        "open": "열기",
+        "openOffer": "열기: {{offer}}",
+        "days_other": "{{count}}일 라이선스"
+      }
     },
     "edit": {
       "stateLabel": "{{name}}의 상태",
@@ -4879,7 +4986,9 @@
       "compareNoOrders": "판매 주문 없음",
       "compareShort": "공급 부족",
       "compareStale": "데이터가 너무 오래됨",
-      "compareButton": "가격 확인"
+      "compareButton": "가격 확인",
+      "compareGroupCost": "비용",
+      "compareGroupHaul": "부피 및 경과"
     },
     "errands": {
       "toBuy": "구매 필요",
@@ -5300,7 +5409,9 @@
     "useAllWithJobs": "작업 포함 모두 사용",
     "jobOfferTitle": "생산 중인 결과물도 셀까요?",
     "jobOfferBody_other": "{{quantity}}개가 아직 작업 중이에요. 작업을 취소하면 '보유'를 직접 수정하세요. 다른 그룹이나 관련 없는 계획도 같은 결과물을 셀 수 있어요.",
-    "jobOfferAccept": "작업 결과물 포함"
+    "jobOfferAccept": "작업 결과물 포함",
+    "productionLogGroupProfit": "수익",
+    "productionLogGroupUnits": "수량"
   },
   "login": {
     "button": "EVE Online으로 로그인",
@@ -5436,6 +5547,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "작업",
+      "status": "상태",
+      "all": "전체"
+    },
     "finishSetup": {
       "title": "{{name}} 설정 마무리",
       "signedIn": "EVE에 아직 {{name}}(으)로 로그인되어 있어서 각 단계는 EVE 페이지에서 승인 클릭 한 번이면 돼요.",
@@ -5533,6 +5649,7 @@
     "groupDeleted": "{{name}}을(를) 삭제했어요. 소속 캐릭터는 그룹 없음이 돼요.",
     "moveGroupUp": "{{name}} 위로 이동",
     "moveGroupDown": "{{name}} 아래로 이동",
+    "moveToGroup": "그룹으로 이동",
     "ungrouped": "그룹 없음",
     "emptyGroup": "이 그룹에는 아직 캐릭터가 없어요. 캐릭터 카드에서 지정하세요.",
     "groupFor": "{{name}}의 그룹",
@@ -5548,7 +5665,7 @@
     "unsyncedPendingTip": "안전하게 동기화가 끝날 때까지 기다리세요",
     "removeFailed": "{{name}}을(를) 제거하지 못했어요. 아무것도 삭제되지 않았어요 — 다시 시도하세요.",
     "cancel": "취소",
-    "searchPlaceholder": "이름 또는 코퍼레이션으로 검색…",
+    "searchPlaceholder": "이름 또는 코퍼레이션…",
     "noSearchMatches": "이 검색이나 필터에 맞는 캐릭터가 없어요.",
     "filterQueueLabel": "큐 상태",
     "filterCorpLabel": "코퍼레이션",
@@ -6375,7 +6492,6 @@
         "title": "함대 작전",
         "description": "진행 중이거나 계획된 함대 작전과 참석 인원",
         "empty": "계획된 함대 작전 없음",
-        "emptyHint": "계획하고 추적하는 작전이 여기에 표시돼요.",
         "plan": "함대 작전 계획",
         "live_other": "진행 중 {{count}}",
         "planned_other": "계획됨 {{count}}",
@@ -6396,8 +6512,7 @@
       "corpFleetOps": {
         "title": "코퍼레이션 함대 작전",
         "description": "코퍼레이션과 얼라이언스의 진행 중이거나 계획된 작전",
-        "empty": "계획된 코퍼레이션 함대 작전 없음",
-        "emptyHint": "코퍼레이션이나 얼라이언스와 공유한 작전이 여기에 표시돼요."
+        "empty": "계획된 코퍼레이션 함대 작전 없음"
       },
       "corpFleetRoles": {
         "title": "진행 중 작전 역할",
@@ -6993,7 +7108,6 @@
           "approved": "승인됨"
         },
         "empty": "진행 중인 청구 없음",
-        "emptyHint": "파일럿이 SRP 페이지에서 청구해요. 새 청구는 대기 중 상태로 여기에 표시돼요.",
         "open": "SRP 열기",
         "off": "SRP가 켜져 있지 않아요",
         "offHintDirector": "이사가 SRP 설정에서 켜고 규칙을 정해요.",
@@ -7016,7 +7130,6 @@
         },
         "unknownPilot": "알 수 없는 파일럿",
         "empty": "이번 주 손실이 없어요",
-        "emptyHint": "새 코퍼레이션 손실은 발생 직후 여기에 표시돼요.",
         "summary_other": "이번 주 코퍼레이션 손실 {{count}}건, 손실액 {{amount}}.",
         "latest": "최근: {{pilot}}, {{ship}}, {{age}}"
       },
@@ -8370,7 +8483,11 @@
       "sortLabel": "정렬: {{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "정렬",
-      "actionsHeader": "작업"
+      "actionsHeader": "작업",
+      "columnGroups": "열 그룹",
+      "earlierColumns": "이전 열로 스크롤",
+      "moreColumns": "다음 열로 스크롤",
+      "allColumns": "전체"
     },
     "offlineTitle": "캐시된 데이터를 표시 중",
     "refreshFailedTitle": "새로고침 실패 — 캐시된 데이터를 표시 중",
@@ -8567,6 +8684,12 @@
     "stationsByName": "이름",
     "stationsByTrades": "거래 수",
     "stationTrades_other": "거래 {{count}}건",
+    "stackAffix": {
+      "quantity": "×",
+      "unitPrice": "@ ",
+      "margin": "마진 ",
+      "unitCost": "단위 비용 "
+    },
     "sideFilterLabel": "구분",
     "sideFilterAll": "모든 구분",
     "transactionsSearchPlaceholder": "아이템 검색…",
@@ -9090,7 +9213,6 @@
     "valueHigh": "비쌈",
     "legendRate": "채굴 속도",
     "gone": "이 조사는 만료됐어요",
-    "goneHint": "조사 링크는 7일 동안 유효해요.",
     "message": {
       "heading": "Neocom Desk Report",
       "done": "예상 완료: {time} EVE (약 {left})",
@@ -10628,6 +10750,7 @@
       "rowHint": "이 캐릭터의 자산에 없어요. 세관 안이나 코퍼레이션 격납고처럼 내 것이 아닌 컨테이너 안에 있을 수 있어요."
     },
     "search": {
+      "contentsNote": "본체 {{own}} ISK, 내용물 {{contents}} ISK.",
       "menu": {
         "open_location": "위치 열기",
         "open_station": "정거장 열기"
@@ -15008,6 +15131,9 @@
       "noMatchesTitle": "인식된 아이템 없음",
       "noMatchesHint": "이 줄들 중 시장에서 거래되는 아이템 이름이 없어요. 게임 내 아이템 이름과 철자를 확인하세요.",
       "unmatched_other": "일치하지 않는 줄 {{count}}개",
+      "noPrice_other": "가격 없는 줄 {{count}}개",
+      "noPriceHint": "시장에서 거래되지 않으며, 계약 가격도 없어요. 합계에서 제외돼요.",
+      "noPricesTitle": "가격을 매길 항목이 없어요",
       "unmatchedLine": "{{lines}}번째 줄 · {{name}}",
       "quantityTextHint": "탭으로 구분된 줄에서 수량을 찾지 못했어요. 수량은 두 번째 열이어야 해요. 인벤토리 상세 보기에서 이름 옆으로 끌어다 놓고 다시 복사하세요.",
       "quantityColumn": {
@@ -15263,7 +15389,9 @@
       "pricedAt": "{{scope}} 기준 가격",
       "thisItem": "이 아이템",
       "groupCount_other": "아이템 {{count}}개",
-      "groupNoneSold_other": "아이템 {{count}}개 · {{scope}}에서 판매되는 것 없음"
+      "groupNoneSold_other": "아이템 {{count}}개 · {{scope}}에서 판매되는 것 없음",
+      "phoneGroupPrices": "가격",
+      "versusShort": "이 품목 대비"
     },
     "itemDetail": {
       "tabInfo": "정보",
@@ -15364,7 +15492,36 @@
         "change": "{{base}}, 내 스킬 적용 시 {{value}}"
       },
       "errorTitle": "아이템 정보를 불러오지 못했어요",
-      "errorHint": "다시 시도하거나 페이지를 새로고침하세요."
+      "errorHint": "다시 시도하거나 페이지를 새로고침하세요.",
+      "whatToDo": {
+        "title": "활용 방법",
+        "sellNow": "즉시 판매",
+        "sellOrder": "판매 주문",
+        "noOrders": "어느 거래 허브에도 주문이 없습니다",
+        "pricesUnavailable": "허브 가격을 불러올 수 없습니다",
+        "turnIn": "납품",
+        "lpStores": "LP 상점",
+        "showAll_other": "{{count}}개 모두 보기",
+        "reprocess": "재처리",
+        "reprocessBatch_other": "{{count}}개당 최대",
+        "compareReprocess": "감정에서 가치 비교",
+        "allRegions": "모든 리전",
+        "lpUnavailable": "LP 상점 데이터를 불러올 수 없습니다",
+        "reprocessUnavailable": "재처리 산출량을 불러올 수 없습니다",
+        "sell": "판매",
+        "hub": "허브",
+        "jumpsColumn": "점프",
+        "upTo": "최대 {{isk}}",
+        "lpRewards_other": "보상 {{count}}종",
+        "lpStore": "상점",
+        "lpStoreSearch": "상점 검색…",
+        "lpReward": "보상",
+        "lpTradeIn": "납품 수량",
+        "lpFilterPlaceholder": "보상 필터…",
+        "lpNoMatch": "일치 항목 없음",
+        "lpCostNote": "각 보상에는 LP와 ISK도 필요합니다.",
+        "lpOpenStore": "이 상점 열기"
+      }
     },
     "orders": {
       "slots": {
@@ -15765,6 +15922,7 @@
     "failedHint": "시장 가격을 불러오지 못했어요. 다시 시도하세요.",
     "pricesStale": "이 가격은 캐시에서 가져온 것이라 오래되었을 수 있어요.",
     "pricesUnreachable": "일부 가격을 불러오지 못했어요. 가격이 없는 아이템은 대시로 표시되며 계산에 포함되지 않아요.",
+    "noPrice_other": "가격 없는 줄 {{count}}개는 합계에서 제외돼요.",
     "unmatched_other": "{{count}}줄을 인식하지 못해서 가격을 매기지 않았어요."
   },
   "appraisalShare": {
@@ -23306,7 +23464,7 @@
         "coverageShort": "{{name}} 부족",
         "coverageUnlisted": "{{name}} 목록에 없음",
         "coverageLine": "{{ships}}; {{short}}",
-        "coverageLineNext": "{{ships}}; {{short}} · 다음 함선의 부품 비용 {{isk}}",
+        "coverageLineNext": "{{ships}}; {{short}} · 다음 함선의 부품 비용 {{isk}}",
         "delete": "삭제",
         "deleteLabel": "{{name}} 삭제",
         "undo": "실행 취소",
@@ -23587,6 +23745,7 @@
       "copy": "링크 복사",
       "copyNamed": "{{label}}용 링크 복사",
       "revoke": "취소",
+      "startedCount_other": "{{count}}건 시작",
       "columns": {
         "label": "대상",
         "by": "만든 사람",
@@ -23923,6 +24082,7 @@
       "characters": {
         "title": "신고된 캐릭터",
         "character": "캐릭터",
+        "history": "이력",
         "born": "생성일",
         "skillPoints": "스킬 포인트",
         "corporations": "코퍼레이션",
@@ -25524,6 +25684,8 @@
       "counts": "이 장소에 있는 장착되지 않은 아이템을 세요(스테이션 컨테이너 포함). 함선에 장착했거나 함선 안에 있는 아이템은 세지 않아요. 임플란트와 부스터는 제외돼요.",
       "item": "아이템",
       "required": "필요",
+      "requiredShort": "필요",
+      "availableShort": "보유",
       "available": "보유",
       "missing": "부족",
       "context": "{{pilot}} · {{place}} · 자산 기준 {{time}}",

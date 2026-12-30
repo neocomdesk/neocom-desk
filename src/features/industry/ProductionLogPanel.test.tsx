@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
+import { PHONE_QUERY } from '@/lib/useIsPhone';
+import { stubViewport } from '@/test/viewport';
 import { db, type BuildPlanRecord } from '@/db';
 import type { WalletTransaction } from '@/esi/endpoints';
 import type { BlueprintCatalog } from './blueprintCatalog';
@@ -508,5 +510,24 @@ describe('ProductionLogPanel', () => {
     });
     const link = (await db.productionSaleLinks.toArray())[0];
     expect(link).toMatchObject({ runId: 'run-1', transactionId: 9001, quantity: 5 });
+  });
+
+  it('on a phone, offers By item as profit and unit column chips', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    await addRun();
+    render(
+      <ProductionLogPanel characterId={CHARACTER_ID} catalog={CATALOG} skills={{}} plans={PLANS} />,
+      { wrapper: Wrapper }
+    );
+    const table = await screen.findByRole('table', { name: 'By item' });
+    const headers = () =>
+      within(table)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent);
+    expect(headers()).toContainEqual(expect.stringContaining('Realized profit'));
+    expect(headers()).not.toContainEqual(expect.stringContaining('Units produced'));
+    await userEvent.click(screen.getByRole('button', { name: 'Units' }));
+    expect(headers()).toContainEqual(expect.stringContaining('Units produced'));
+    expect(headers()).not.toContainEqual(expect.stringContaining('Realized profit'));
   });
 });

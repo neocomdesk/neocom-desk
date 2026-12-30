@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLockedRoutes } from '@/app/useGrantedScopes';
@@ -6,14 +6,14 @@ import { useSrpNavVisible } from '@/features/corp/srp/useSrpNavVisible';
 import type { AppRoutePath } from '@/app/routeScopes';
 import { cx } from '@/lib/cx';
 import { Tooltip } from '@/components/ui';
+import { TabScrollFrame } from '@/components/ui/TabScrollFrame';
 import {
   tabItemActiveClassName,
   tabItemClassName,
   tabItemIdleClassName,
   tabListClassName,
-  tabScrollerClassName,
 } from '@/components/ui/tabStyles';
-import { revealInScroller } from '@/components/ui/tabScroll';
+import { useRevealCurrentLink } from '@/components/ui/useRevealCurrentLink';
 
 function subNavClass({ isActive }: { isActive: boolean }): string {
   return cx(tabItemClassName, 'gap-1.5', isActive ? tabItemActiveClassName : tabItemIdleClassName);
@@ -50,31 +50,11 @@ export function OverviewSubNav({ trailing }: { trailing?: ReactNode }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
 
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    const reveal = () => {
-      const current = scroller.querySelector('[aria-current="page"]');
-      if (current) revealInScroller(scroller, current);
-    };
-    reveal();
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(reveal);
-    observer?.observe(scroller);
-    const list = scroller.firstElementChild;
-    if (list) observer?.observe(list);
-    const stop = () => observer?.disconnect();
-    scroller.addEventListener('pointerdown', stop, { passive: true });
-    scroller.addEventListener('wheel', stop, { passive: true });
-    return () => {
-      stop();
-      scroller.removeEventListener('pointerdown', stop);
-      scroller.removeEventListener('wheel', stop);
-    };
-  }, [pathname, srpVisible]);
+  useRevealCurrentLink(scrollerRef, `${pathname} ${srpVisible}`);
 
   return (
     <div className="flex items-stretch">
-      <div ref={scrollerRef} className={cx(tabScrollerClassName, 'min-w-0 flex-1')}>
+      <TabScrollFrame scrollerRef={scrollerRef} className="min-w-0 flex-1">
         <nav aria-label={t('nav.overview')} className={tabListClassName}>
           <NavLink to="/overview" className={subNavClass}>
             {t('nav.overview')}
@@ -89,7 +69,7 @@ export function OverviewSubNav({ trailing }: { trailing?: ReactNode }) {
             </NavLink>
           )}
         </nav>
-      </div>
+      </TabScrollFrame>
       {trailing && (
         <div className="flex shrink-0 items-center border-b border-line pr-1 pl-2">{trailing}</div>
       )}

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, PHONE } from './support/testBase';
+import { test, expect } from './support/testBase';
 import { signInAndGoto } from './support/authSeed';
 import { CHARACTER_ID } from './support/fixtureData';
 import { expectNoPageOverflow } from './support/overflow';
@@ -32,54 +32,26 @@ async function mockTransactions(page: Page, count = 1) {
   );
 }
 
-async function expectPhoneTable(page: Page, label: string, shown: string[], hidden: string[]) {
-  const table = page.getByRole('table', { name: label });
-  const row = table.locator('tbody tr[data-row-key]').first();
-  await expect(row).toBeVisible({ timeout: 15_000 });
-  expect(await row.evaluate((tr) => getComputedStyle(tr).display)).toBe('table-row');
-  for (const column of shown) await expect(row.locator(`td[data-label="${column}"]`)).toBeVisible();
-  for (const column of hidden) await expect(row.locator(`td[data-label="${column}"]`)).toBeHidden();
-  const itemPosition = await row
-    .locator('td[data-label="Item"]')
-    .evaluate((td) => getComputedStyle(td).position);
-  expect(itemPosition).toBe('sticky');
-  await expect(table.getByRole('button', { name: /^More actions/ })).toHaveCount(0);
-  await expectNoPageOverflow(page);
-}
-
-test.describe('Market history ledger at 390px', () => {
-  test.beforeEach(async ({ page }) => {
-    await mockTransactions(page);
-    await page.setViewportSize(PHONE);
-    await signInAndGoto(page);
-  });
-
-  test('transactions: date, item, quantity, price and total stay; side and margin go', async ({
-    page,
-  }) => {
-    await page.goto('./market/history');
-    await expectPhoneTable(
-      page,
-      'Transactions',
-      ['Date', 'Item', 'Qty', 'Unit price', 'Total'],
-      ['Side', 'Margin']
-    );
-  });
-});
-
 for (const width of [360, 390, 414]) {
   for (const count of [30, 200]) {
-    test(`Item keeps 110px at ${width}px with ${count} rows`, async ({ page }) => {
+    test(`each trade is a card inside a ${width}px screen with ${count} rows`, async ({ page }) => {
       await mockTransactions(page, count);
       await page.setViewportSize({ width, height: 844 });
       await signInAndGoto(page);
       await page.goto('./market/history');
-      const table = page.getByRole('table', { name: 'Transactions' });
-      await expect(table.locator('tbody tr[data-row-key]').first()).toBeVisible({
-        timeout: 15_000,
-      });
-      const item = await table.getByRole('columnheader', { name: 'Item' }).boundingBox();
-      expect(item?.width ?? 0).toBeGreaterThanOrEqual(110);
+      const row = page
+        .getByRole('table', { name: 'Transactions' })
+        .locator('tbody tr[data-row-key]')
+        .first();
+      await expect(row).toBeVisible({ timeout: 15_000 });
+      for (const column of ['Date', 'Item', 'Qty', 'Unit price', 'Total']) {
+        const cell = row.locator(`td[data-label="${column}"]`);
+        await expect(cell).toBeVisible();
+        const box = (await cell.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+      }
+      await expect(row.locator('td[data-label="Side"]')).toBeHidden();
       await expectNoPageOverflow(page);
     });
   }

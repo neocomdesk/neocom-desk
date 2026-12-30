@@ -16,6 +16,7 @@ import { InfoTooltip } from '@/components/ui';
 import { STAT_CHIP_TONE_TEXT_CLASS } from '@/components/ui/statChipTone';
 import { orderSlotTone, type OrderSlotBreakdown } from '@/engine/market/orderSlots';
 import { WorkThroughSummaryTail } from './WorkThroughControls';
+import { hitAreaAboveClassName } from '@/components/ui/controlStyles';
 
 const STANDINGS_ENDPOINTS: readonly EsiEndpointId[] = ['getCharacterStandings'];
 
@@ -51,6 +52,7 @@ function OrderSlotsMeter({ used, breakdown }: OrderSlotsFigure) {
         label={t('common.aboutLabel', { label })}
         content={t('market.orders.slots.tooltip', { detail })}
         glyph="info"
+        className={hitAreaAboveClassName}
       />
     </span>
   );

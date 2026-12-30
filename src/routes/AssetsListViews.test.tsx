@@ -249,6 +249,42 @@ describe('all items view, min-value filter, and sort (issue #414)', () => {
       expect(rows).not.toContain('Tritanium');
     });
 
+    it('keeps a cheap ship whose contents carry it over the minimum, as the list does', async () => {
+      server.use(
+        http.get(`https://esi.evetech.net/characters/${CHAR_ID}/assets`, () =>
+          HttpResponse.json(
+            [
+              {
+                item_id: 70,
+                type_id: 34,
+                quantity: 1,
+                location_id: 60003760,
+                location_type: 'station',
+                location_flag: 'Hangar',
+                is_singleton: true,
+              },
+              {
+                item_id: 71,
+                type_id: 35,
+                quantity: 3,
+                location_id: 70,
+                location_type: 'item',
+                location_flag: 'Cargo',
+                is_singleton: false,
+              },
+            ],
+            { headers: { 'X-Pages': '1' } }
+          )
+        )
+      );
+      window.history.replaceState({}, '', '/assets?all=1&min=10000');
+      renderAssetsRoute();
+      expect(await screen.findByText('Tritanium')).toBeInTheDocument();
+      await waitFor(() => expect(window.location.search).toContain('min=10000'));
+
+      expect(await exportCsv()).toContain('Tritanium');
+    });
+
     it('filters nothing while prices are still loading', async () => {
       let release: () => void = () => {};
       const gate = new Promise<void>((resolve) => {
@@ -303,8 +339,7 @@ describe('all items view, min-value filter, and sort (issue #414)', () => {
     await clickTool(user, 'All items');
     await screen.findByText('Tritanium');
 
-    await user.click(screen.getByLabelText('Sort'));
-    await user.click(await screen.findByRole('option', { name: 'Value' }));
+    await user.click(screen.getByRole('button', { name: 'Sort by Value' }));
 
     const names = screen.getAllByText(/^(Tritanium|Pyerite)$/).map((el) => el.textContent);
     expect(names).toEqual(['Pyerite', 'Tritanium']);
@@ -317,8 +352,7 @@ describe('all items view, min-value filter, and sort (issue #414)', () => {
     await clickTool(user, 'All items');
     await screen.findByText('Tritanium');
 
-    await user.click(screen.getByLabelText('Sort'));
-    await user.click(await screen.findByRole('option', { name: 'Value' }));
+    await user.click(screen.getByRole('button', { name: 'Sort by Value' }));
     unmount();
     window.history.replaceState({}, '', '/assets');
 
@@ -328,7 +362,7 @@ describe('all items view, min-value filter, and sort (issue #414)', () => {
     await screen.findByText('Tritanium');
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Sort')).toHaveTextContent('Value');
+      expect(screen.getByRole('button', { name: 'Value, sorted descending' })).toBeInTheDocument();
     });
     const names = screen.getAllByText(/^(Tritanium|Pyerite)$/).map((el) => el.textContent);
     expect(names).toEqual(['Pyerite', 'Tritanium']);

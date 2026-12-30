@@ -161,7 +161,7 @@ export default function TripOverlay() {
   const full = names.join(' → ');
   const short = names.length > 2 ? `${names[0]} → … → ${names.at(-1)}` : full;
   return (
-    <div className="absolute top-2 left-2 max-w-[calc(100%-7.5rem)] space-y-0.5 rounded-xs border border-line bg-panel/90 px-2 py-1.5 text-xs sm:px-2.5 sm:text-sm md:max-w-[calc(100%-1rem)]">
+    <div className="absolute top-2 left-2 max-w-[calc(100%-1rem)] space-y-0.5 rounded-xs border border-line bg-panel/90 px-2 py-1.5 text-xs sm:px-2.5 sm:text-sm">
       <div className="flex items-center gap-x-1.5 whitespace-nowrap sm:gap-x-2">
         <span className="min-w-0 truncate font-semibold">
           <span className="sr-only">{full}</span>

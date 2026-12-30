@@ -7,7 +7,7 @@ Terms per `GLOSSARY.md`: **Production Log**, **Production Run**, **BPC Sourcing*
 Where brief items actually live (code differs from the obvious guess):
 
 - Logs tab (was Records; `/industry/records` redirects) renders only `ProductionLogPanel`. Nothing else.
-- Jobs panel (Active / History segments; personal + corp jobs, jobs CSV, Log production) is in `IndustryHeader`: shows above every tab and on plan/group pages.
+- Jobs panel (Active / History segments; personal + corp jobs, jobs CSV, Log production) is in `IndustryHeader`: shows on every tab and on plan/group pages; above the tabs on desktop, below them on a phone (`20261228-181506`).
 - Owned blueprints panel + `ownedBlueprints` CSV = Opportunities tab "All owned" view (`opps.view=owned`).
 - Corp blueprints = toggle inside All owned. Corp stock (`corpOwnedStock.ts`) and corp blueprints (`corpOwnedBlueprints.ts`) as plan sources = Build Plan "Corp Assets" toggle (other doc).
 - Job History (issue #2866): jobs are fetched `include_completed=true`; delivered personal jobs are kept in Dexie `industryJobHistory` past ESI's window (`jobHistoryStore.ts`), shown in the panel's History segment. Corp jobs have no history.
@@ -78,7 +78,7 @@ Where brief items actually live (code differs from the obvious guess):
 
 ## 3. Jobs panel (`ActiveJobsPanel.tsx`, `jobs.ts`, `corpJobs.ts`, `jobsCsv.ts`)
 
-What: "Jobs" panel (Active / History segments) above the tabs; running industry jobs of all activities (manufacturing 1, research TE/ME, copying, invention, reactions 11), soonest end first.
+What: "Jobs" panel (Active / History segments) above the tabs (below them on a phone); running industry jobs of all activities (manufacturing 1, research TE/ME, copying, invention, reactions 11), soonest end first.
 
 Data / scopes:
 
@@ -94,7 +94,7 @@ Controls and states:
 - List folded by default; auto-expands when a notification deep link `?highlight=<job_id>` (`useHighlightParam`; alerts `industryJobComplete`/`corpIndustryJobReady`) points at a job. Row pulses via `highlightRowKey`.
 - "Done" = `end_date` passed (`isJobDone`), not ESI `status`; "Completing soon" = 0 < remaining <= 1h (`jobs.ts:171-178`). Log production enabled for activities 1 and 11 only (`jobs.ts:187`).
 - Filters (shown only when meaningful): Activity multiselect (present activities + still-selected), Status multiselect (Completing soon = ends within 1h; Done). URL `jobs.activity` (id list), `jobs.status`. Empty set = no filter.
-- Table columns: Blueprint (ItemInfoLink, badges: Completing soon / Done / Corp / Character link when >1 Character), Activity, Runs, Progress (bar), Ends in, Ends (EVE time), trailing action. Default sort `endsIn` asc; URL `jobs.sort`. Row tint + left stripe warning/success. Compact density, `mobileSort`, stacked on phone. On a phone the list opens on load with its first 5 rows in the current sort (plus a highlighted job) and "Show all N jobs"; History has the same cap; on a Build Plan or Build Group page it stays folded.
+- Table columns: Blueprint (ItemInfoLink, badges: Completing soon / Done / Corp / Character link when >1 Character), Activity, Runs, Progress (bar), Ends in, Ends (EVE time), trailing action. Default sort `endsIn` asc; URL `jobs.sort`. Row tint + left stripe warning/success. Compact density, `mobileSort`, stacked on phone. On a phone the list opens on load, on Build Plans only, with its first 5 rows in the current sort (plus a highlighted job) and "Show all N jobs"; History has the same cap; on a Build Plan or Build Group page it stays folded.
 - Row action "Log production" button (finished mfg/reaction personal jobs with `product_type_id`; corp rows never) -> `findMatchingBuildPlans(characterId, job)` -> 1 match: switch active Character to job owner if needed then navigate `/industry/plans/:id` with `location.state.logProductionFromJob` ({runs, jobFee=cost}); 0 or many: `LogProductionFromJobDialog`.
 - `LogProductionFromJobDialog`: 0 plans -> "create a Build Plan for this blueprint" (`createBuildPlanForJob`, defaults via `newBuildPlan`; fails with alert text when blueprint not in catalog); many -> pick list of plan names; Cancel.
 - Export/Refresh in table toolbar: CSV surface `industry-jobs` (Activity, Blueprint, Blueprint type id, Runs, Start, End, Cost ISK, Status; filtered rows in table order), refresh icon (disabled while loading), `DataAgeBadge` (oldest of personal+corp). Offline/refresh-failed banner `common.offlineTitle`/`refreshFailedTitle`.
@@ -123,7 +123,7 @@ Layout:
 - All runs (collapsed by default; `CollapsiblePanel` show/hide + count): Logged, Item, Quantity, Total cost, Sold, Realized profit (button opens `RealizedProfitBreakdown` modal: rule + substituted values; sales tax from Accounting, broker fee from Broker Relations + standing), Status chip (new/open/closed), Sold actions. Sort URL `records.runSort`. CSV `production-log-runs` (falls back to rollup order while folded). Row click -> run's plan page only when plan still exists (`planExists`; row link cue accent); else inert + ItemInfoLink.
 - Sold split button (`SoldSplitButton`): primary "Sold..." = Link Past Sale (picker of wallet sell transactions of that product not yet linked, `getCharacterWalletTransactions`, wallet scope), dropdown: Watch Open Order (picker of open non-buy orders of that product, `loadOrders`, `esi-markets.read_character_orders.v1`), Manual Sale (modal: quantity, unit price with validation), Mark as lost (Run Loss modal: units lost, date, note, live cost-written-off preview (no insurance: cargo is never insured); then per-loss Edit loss / Remove loss; the row shows an "N lost" badge), Delete production run (confirm modal; the only delete on Records), plus refresh icon when a run has unclosed order watches (re-reads orders, updates `lastKnownVolumeRemain`, closes watches whose order vanished).
 - Empty: no runs at all -> `productionLogEmptyTitle` (hint: log a run from a plan's Results panel); date filter excludes all -> filtered empty state.
-- Mobile: tables stack (`DataTable` `mobileSort`, compact); filter in sheet; no separate card list.
+- Mobile: By item is a table with Product pinned and column chips Profit, Units, All; All production runs is dense cards with a sort picker; filter in sheet. The History segment of Active Jobs is dense cards too.
 
 Engine: `summarizeProductionRun` (`productionRunSummary.ts`): sold qty = linked sales + watched-order filled units; `realizedProfit` (`src/engine/industry/realizedProfit.ts`) nets sales tax and broker fee (only on watched-order revenue); status new/open/closed; open inventory = remaining x cost per unit. Item rollup margin is revenue-weighted, not averaged; `soldUnitsMargin` = net revenue less sold units' share of cost.
 

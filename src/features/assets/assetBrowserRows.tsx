@@ -1,10 +1,11 @@
+import { Pill } from '@/components/ui/Pill';
 import { formatCount } from '@/lib/formatCount';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { RENAME_PLACE_STATE } from './renamePlaceState';
-import { NicknamedName } from '@/features/assets/PlaceName';
+import { NicknamedName, nameWrapClassName } from '@/features/assets/PlaceName';
 import {
   InfoTooltip,
   IskAmount,
@@ -59,6 +60,15 @@ interface JumpsAwayTextProps {
   locationId?: number;
   preference?: RoutePreferenceKind | null;
   linkClassName?: string;
+  hereAtZero?: boolean;
+}
+
+export function PackagedPill({ t, className }: { t: Translate; className?: string }) {
+  return (
+    <Pill tone="warning" className={cx('shrink-0', className)}>
+      {t('assets.myShips.packaged')}
+    </Pill>
+  );
 }
 
 export function JumpsAwayText({
@@ -67,8 +77,11 @@ export function JumpsAwayText({
   locationId,
   preference,
   linkClassName,
+  hereAtZero = false,
 }: JumpsAwayTextProps) {
   if (!result) return null;
+  if (hereAtZero && result.kind === 'known' && result.jumps === 0)
+    return <span>{t('assets.myShips.here')}</span>;
   if (result.kind === 'known') {
     const text = t('assets.jumpsAway.value', { count: result.jumps });
     return locationId === undefined ? (
@@ -248,7 +261,7 @@ export function LocationRow({
             name={label}
             nickname={nickname}
             className="text-sm font-medium"
-            truncate
+            truncateFromMd
           />
           <span className="flex flex-wrap items-center gap-x-1.5 text-[0.6875rem] text-text-dim">
             {unresolvedParent ? (
@@ -379,21 +392,23 @@ export function ContainerRow({
         ) : (
           <TypeIcon typeId={typeId} size={32} className="h-6 w-6 shrink-0" />
         )}
-        <span className="flex min-w-0 flex-1 items-center">
-          {gameName !== undefined ? (
-            <span className="flex min-w-0 flex-col">
-              <h3 className="truncate text-sm font-medium">{gameName}</h3>
-              <span className="truncate text-xs text-text-dim">{label}</span>
-            </span>
-          ) : named ? (
-            <h3 className="truncate text-sm font-medium">{label}</h3>
-          ) : (
-            <span className="truncate text-sm text-text-dim">{label}</span>
-          )}
-          {characterBadge && <CharacterBadge characterName={characterBadge} />}
-        </span>
-        <span className="shrink-0 text-[0.6875rem] text-text-dim tabular-nums">
-          {formatBadge({ itemCount, estimatedValue }, t)}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:flex-row md:items-center md:gap-2.5">
+          <span className="flex min-w-0 flex-1 items-center">
+            {gameName !== undefined ? (
+              <span className="flex min-w-0 flex-col">
+                <h3 className={cx(nameWrapClassName, 'text-sm font-medium')}>{gameName}</h3>
+                <span className={cx(nameWrapClassName, 'text-xs text-text-dim')}>{label}</span>
+              </span>
+            ) : named ? (
+              <h3 className={cx(nameWrapClassName, 'text-sm font-medium')}>{label}</h3>
+            ) : (
+              <span className={cx(nameWrapClassName, 'text-sm text-text-dim')}>{label}</span>
+            )}
+            {characterBadge && <CharacterBadge characterName={characterBadge} />}
+          </span>
+          <span className="shrink-0 text-[0.6875rem] text-text-dim tabular-nums">
+            {formatBadge({ itemCount, estimatedValue }, t)}
+          </span>
         </span>
         {!hasMenu && <Icon.Descend size={Icon.ICON_SIZE.sm} className={rowCaretClassName} />}
       </Link>
@@ -429,6 +444,55 @@ const ITEM_COST_CELL = cx(ITEM_CELL, 'md:hidden lg:block lg:w-44');
 const ITEM_MENU_SLOT = 'md:ml-auto md:flex md:w-7 md:shrink-0 md:justify-end';
 const ITEM_MENU_SPACER = 'md:w-7 md:shrink-0';
 
+export function SortColumnButton<Column extends string>({
+  id,
+  label,
+  sort,
+  onSort,
+  className,
+  t,
+}: {
+  id: Column;
+  label: string;
+  sort: DataTableSort | null;
+  onSort: (column: Column) => void;
+  className: string;
+  t: Translate;
+}) {
+  const active = sort?.columnId === id;
+  const SortGlyph = !active
+    ? Icon.Sort
+    : sort.direction === 'asc'
+      ? Icon.Ascending
+      : Icon.Descending;
+  return (
+    <button
+      type="button"
+      onClick={() => onSort(id)}
+      aria-label={
+        active
+          ? t('assets.columns.sortedAria', {
+              label,
+              direction: t(`assets.columns.${sort.direction}`),
+            })
+          : t('assets.columns.sortAria', { label })
+      }
+      className={cx(
+        className,
+        'inline-flex items-center gap-1 hover:text-text',
+        focusRingInsetClassName
+      )}
+    >
+      <span className="truncate">{label}</span>
+      <SortGlyph
+        aria-hidden="true"
+        size={Icon.ICON_SIZE.sm}
+        className={cx('shrink-0', active ? 'text-accent' : 'text-text-faint')}
+      />
+    </button>
+  );
+}
+
 interface ItemColumnLabelsProps {
   showCost?: boolean;
   sort: DataTableSort | null;
@@ -437,42 +501,16 @@ interface ItemColumnLabelsProps {
 }
 
 export function ItemColumnLabels({ showCost = false, sort, onSort, t }: ItemColumnLabelsProps) {
-  const column = (id: LevelSortColumn, label: string, cellClass: string) => {
-    const active = sort?.columnId === id;
-    const SortGlyph = !active
-      ? Icon.Sort
-      : sort.direction === 'asc'
-        ? Icon.Ascending
-        : Icon.Descending;
-    return (
-      <button
-        type="button"
-        onClick={() => onSort(id)}
-        aria-label={
-          active
-            ? t('assets.columns.sortedAria', {
-                label,
-                direction: t(`assets.columns.${sort.direction}`),
-              })
-            : t('assets.columns.sortAria', { label })
-        }
-        className={cx(
-          cellClass,
-          'inline-flex items-center gap-1 hover:text-text',
-          id !== 'volume' && 'uppercase',
-          id !== 'name' && 'justify-end',
-          focusRingInsetClassName
-        )}
-      >
-        <span className="truncate">{label}</span>
-        <SortGlyph
-          aria-hidden="true"
-          size={Icon.ICON_SIZE.sm}
-          className={cx('shrink-0', active ? 'text-accent' : 'text-text-faint')}
-        />
-      </button>
-    );
-  };
+  const column = (id: LevelSortColumn, label: string, cellClass: string) => (
+    <SortColumnButton
+      id={id}
+      label={label}
+      sort={sort}
+      onSort={onSort}
+      className={cx(cellClass, id !== 'volume' && 'uppercase', id !== 'name' && 'justify-end')}
+      t={t}
+    />
+  );
   return (
     <div
       data-testid="item-column-labels"
@@ -522,17 +560,15 @@ interface ItemRowProps {
   t: Translate;
 }
 
-function ValueFigure({
+export function ValueFigure({
   value,
   hint,
   ask,
-  inLink = false,
   t,
 }: {
   value: number;
   hint?: string;
   ask?: AskEstimateFigure;
-  inLink?: boolean;
   t: Translate;
 }) {
   if (value !== 0) return <IskAmount value={value} decimals={0} note={hint} />;
@@ -550,12 +586,7 @@ function ValueFigure({
     </>
   );
   if (tip === undefined) return figure;
-  if (!inLink) return <HintText content={tip}>{figure}</HintText>;
-  return (
-    <Tooltip content={tip}>
-      <span className="relative z-10">{figure}</span>
-    </Tooltip>
-  );
+  return <HintText content={tip}>{figure}</HintText>;
 }
 
 function StockCostFigure({
@@ -622,11 +653,11 @@ export function ItemRow({
               {typeId === undefined ? (
                 <Tooltip content={name}>
                   {gameName === undefined ? (
-                    <span className="truncate text-sm">{name}</span>
+                    <span className={cx(nameWrapClassName, 'text-sm')}>{name}</span>
                   ) : (
                     <span className="flex min-w-0 flex-col text-sm">
-                      <span className="truncate">{gameName}</span>
-                      <span className="truncate text-xs text-text-dim">{name}</span>
+                      <span className={nameWrapClassName}>{gameName}</span>
+                      <span className={cx(nameWrapClassName, 'text-xs text-text-dim')}>{name}</span>
                     </span>
                   )}
                 </Tooltip>
@@ -642,11 +673,13 @@ export function ItemRow({
                 >
                   <Tooltip content={name}>
                     {gameName === undefined ? (
-                      <span className="truncate">{name}</span>
+                      <span className={nameWrapClassName}>{name}</span>
                     ) : (
                       <span className="flex min-w-0 flex-col">
-                        <span className="truncate">{gameName}</span>
-                        <span className="truncate text-xs text-text-dim">{name}</span>
+                        <span className={nameWrapClassName}>{gameName}</span>
+                        <span className={cx(nameWrapClassName, 'text-xs text-text-dim')}>
+                          {name}
+                        </span>
                       </span>
                     )}
                   </Tooltip>
@@ -688,100 +721,6 @@ export function ItemRow({
             </span>
           </span>
           <span className={ITEM_MENU_SLOT}>
-            <RowMoreActions />
-          </span>
-        </div>
-      )}
-    </div>
-  );
-}
-
-interface SearchResultRowProps {
-  name: string;
-  gameName?: string;
-  quantity: number;
-  estimatedValue: number;
-  trail: readonly string[];
-  security: number | null | undefined;
-  href: string;
-  characterBadge: string | null;
-  blueprintKind?: BlueprintKind | null;
-  valueHint?: string;
-  askEstimate?: AskEstimateFigure;
-  wrap: (children: ReactElement) => ReactElement;
-  afterLink?: ReactNode;
-  t: Translate;
-}
-
-export function SearchResultRow({
-  name,
-  gameName,
-  quantity,
-  estimatedValue,
-  trail,
-  security,
-  href,
-  characterBadge,
-  blueprintKind = null,
-  valueHint,
-  askEstimate,
-  wrap,
-  afterLink,
-  t,
-}: SearchResultRowProps) {
-  return (
-    <div className={cx('border-b border-line', rowInteractiveClassName)}>
-      {wrap(
-        <div className="flex items-center">
-          <Link
-            to={href}
-            className={cx(
-              'group flex min-h-16 min-w-0 flex-1 items-center gap-2.5 py-2 pl-3',
-              focusRingInsetClassName
-            )}
-          >
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="flex min-w-0 items-baseline gap-2">
-                <span className="flex min-w-0 flex-1 items-center">
-                  {gameName === undefined ? (
-                    <span className="truncate text-sm font-medium">{name}</span>
-                  ) : (
-                    <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-medium">{gameName}</span>
-                      <span className="truncate text-xs font-normal text-text-dim">{name}</span>
-                    </span>
-                  )}
-                  {blueprintKind && <BlueprintBadge kind={blueprintKind} t={t} />}
-                  {characterBadge && <CharacterBadge characterName={characterBadge} />}
-                </span>
-                <span className="shrink-0 text-sm tabular-nums">×{formatCount(quantity)}</span>
-              </span>
-              <span className="flex min-w-0 items-baseline gap-2">
-                <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-                  <SecurityValue security={security} />
-                  <span className="truncate text-[0.6875rem] text-text-dim">
-                    {trail.join(' › ')}
-                  </span>
-                </span>
-                <span
-                  className={cx(
-                    'shrink-0 text-[0.6875rem] tabular-nums',
-                    estimatedValue === 0 ? 'text-text-faint' : 'text-isk-pos'
-                  )}
-                >
-                  <ValueFigure
-                    value={estimatedValue}
-                    hint={valueHint}
-                    ask={askEstimate}
-                    inLink
-                    t={t}
-                  />
-                </span>
-              </span>
-            </span>
-          </Link>
-          {afterLink}
-          <span className="shrink-0 px-2">
             <RowMoreActions />
           </span>
         </div>

@@ -55,3 +55,11 @@ export function activeTacticalMode(shipTypeId: number, mode?: number): number | 
     ? mode
     : defaultTacticalMode(shipTypeId);
 }
+
+export const DRAWN_STANCES = ['defense', 'propulsion', 'sharpshooter'] as const;
+export type DrawnStance = (typeof DRAWN_STANCES)[number];
+
+export function drawnStances(shipTypeId: number): readonly DrawnStance[] {
+  const kinds = new Set(tacticalModesFor(shipTypeId).map(tacticalModeKind));
+  return DRAWN_STANCES.filter((kind) => kinds.has(kind));
+}

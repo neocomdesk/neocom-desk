@@ -34,6 +34,8 @@ describe('skinFiles', () => {
     await put('turrets', 'index.ef.json');
     await put('turrets', 'auto_200mm_t1.fa.hull');
     await put('paints', 'megathron_tash_murkon.ba.json');
+    await put('modules', 'cloak.ca.json');
+    await put('bodies', 'csc1_t3_1111.db.json');
     await put('other', 'stray.webp');
     expect(await skinFiles(dir)).toEqual([
       'sets/hull.aa.webp',
@@ -48,6 +50,8 @@ describe('skinFiles', () => {
       'turrets/auto_200mm_t1.fa.hull',
       'turrets/index.ef.json',
       'paints/megathron_tash_murkon.ba.json',
+      'modules/cloak.ca.json',
+      'bodies/csc1_t3_1111.db.json',
     ]);
   });
 

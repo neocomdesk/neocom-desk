@@ -276,6 +276,7 @@ export function RouteSafetyTab({ tabBar, tabsId }: TravelTabProps) {
         </div>
         <PreferenceCards
           cards={preferenceCardList}
+          showFacts={state.kind === 'loading' || (state.kind === 'route' && state.trip !== null)}
           onSelect={(pref) => {
             void useDefaultRoutePreference.getState().setValue(pref);
             setParams({ pref: null });

@@ -2,8 +2,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { createPortal } from 'react-dom';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import '@/i18n';
+import { gripHitAreaClassName } from './controlStyles';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
 import { stubViewport } from '@/test/viewport';
 import {
@@ -1216,6 +1217,25 @@ describe('DataTable opt-in phone features', () => {
       expect(amount).toHaveClass('dt-meta', 'dt-meta-first');
     });
 
+    it('takes a side stackEdge cell off the meta line', () => {
+      onTestFinished(stubViewport(PHONE_QUERY));
+      render(
+        <DataTable
+          columns={[
+            { id: 'item', header: 'Item', render: (row: Row) => row.item },
+            { id: 'remove', header: '', stackEdge: 'side', render: () => 'remove' },
+          ]}
+          rows={rows.slice(0, 1)}
+          rowKey={(row) => row.id}
+          label="Ledger"
+          stackLayout="dense"
+        />
+      );
+      const remove = screen.getByRole('cell', { name: 'remove' });
+      expect(remove).toHaveClass('dt-edge', 'dt-edge-side');
+      expect(remove).not.toHaveClass('dt-meta');
+    });
+
     it('puts a below stackEdge cell on its own line under the meta line', () => {
       renderTable({
         columns: [
@@ -2114,5 +2134,105 @@ describe('DataTable tappable-row scope for IskAmount', () => {
     fireEvent.click(screen.getByText('Tritanium'));
     tapFigure(rows[0]);
     expect(await screen.findByRole('tooltip')).toHaveTextContent('ISK');
+  });
+});
+
+describe('DataTable header help', () => {
+  it('is 36px tall to a finger', () => {
+    render(
+      <DataTable
+        label="Ledger"
+        columns={[{ id: 'd', header: 'Date', headerTooltip: 'When.', render: () => 'x' }]}
+        rows={[1]}
+        rowKey={(r) => r}
+      />
+    );
+    const help = screen.getByRole('button', { name: 'About Date' });
+    for (const cls of gripHitAreaClassName.split(' ')) expect(help).toHaveClass(cls);
+  });
+});
+
+describe('phone column groups', () => {
+  const groupColumns: DataTableColumn<Row>[] = [
+    { id: 'item', header: 'Item', stickyStart: true, render: (row) => row.item },
+    { id: 'amount', header: 'Amount', sortValue: (row) => row.amount, render: (row) => row.amount },
+    { id: 'expired', header: 'Expired', render: (row) => (row.expired ? 'yes' : 'no') },
+  ];
+  const phoneColumnGroups = [
+    { id: 'money', label: 'Money', columnIds: ['amount'] },
+    { id: 'state', label: 'State', columnIds: ['expired'] },
+    { id: 'none', label: 'None', columnIds: ['missing'] },
+    { id: 'all', label: 'All' },
+  ];
+  const headers = () => screen.getAllByRole('columnheader').map((th) => th.textContent);
+  const table = () => (
+    <DataTable
+      columns={groupColumns}
+      rows={rows}
+      rowKey={(row) => row.id}
+      label="Ledger"
+      responsive="table"
+      phoneColumnGroups={phoneColumnGroups}
+    />
+  );
+
+  it('keeps the pinned column and shows one group at a time on a phone', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(table());
+    expect(headers()).toEqual(['Item', 'Amount']);
+    await userEvent.click(screen.getByRole('button', { name: 'State' }));
+    expect(headers()).toEqual(['Item', 'Expired']);
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(headers()).toEqual(['Item', 'Amount', 'Expired']);
+  });
+
+  it('names a sort on a column outside the picked group', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(table());
+    await userEvent.click(screen.getByRole('button', { name: 'Amount' }));
+    await userEvent.click(screen.getByRole('button', { name: 'State' }));
+    expect(screen.getByText('Sort by').parentElement).toHaveTextContent('Amount');
+  });
+
+  it('offers scroll buttons while columns run off-screen and rewinds on a new group', async () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    const width = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(900);
+    onTestFinished(() => width.mockRestore());
+    render(table());
+    expect(screen.getByRole('button', { name: 'Scroll to more columns' })).toBeEnabled();
+    const scroller = screen.getByRole('table').parentElement!;
+    scroller.scrollLeft = 120;
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(scroller.scrollLeft).toBe(0);
+  });
+
+  it('offers no group without a column in it', () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(table());
+    expect(screen.queryByRole('button', { name: 'None' })).not.toBeInTheDocument();
+  });
+
+  it('draws no picker bar for a single group that fits', () => {
+    onTestFinished(stubViewport(PHONE_QUERY));
+    render(
+      <DataTable
+        columns={groupColumns}
+        rows={rows}
+        rowKey={(row) => row.id}
+        label="Ledger"
+        responsive="table"
+        phoneColumnGroups={[{ id: 'all', label: 'All' }]}
+      />
+    );
+    expect(screen.queryByRole('button', { name: 'All' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Scroll to more columns' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows every column and no group picker off the phone', () => {
+    render(table());
+    expect(headers()).toEqual(['Item', 'Amount', 'Expired']);
+    expect(screen.queryByRole('button', { name: 'Money' })).not.toBeInTheDocument();
   });
 });

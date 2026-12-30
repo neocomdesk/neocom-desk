@@ -106,6 +106,5 @@ export const corpLosses: Builder = (feeds, { t, now }) => {
     },
     summary: t(`${C}.summary`, { count: week.length, amount: lostText }),
     emptyMessage: t(`${C}.empty`),
-    emptyHint: t(`${C}.emptyHint`),
   };
 };

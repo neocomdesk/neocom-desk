@@ -443,6 +443,8 @@ function FittingsPage() {
       view={view}
       onViewChange={addMode === 'sheet' ? undefined : (next) => void setView(next)}
       fitting={fitting}
+      edited={workspace.edited}
+      covered={rackSheet !== null || openModule !== null || (addMode === 'sheet' && addOpen)}
       stats={stats}
       moduleResults={moduleResults}
       catalogue={catalogue}

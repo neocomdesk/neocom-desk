@@ -479,6 +479,9 @@
       "title": "环形",
       "expandShip": "展开 3D 舰船",
       "warpShip": "跃迁姿态",
+      "showCorporationLogo": "显示军团标志",
+      "showAllianceLogo": "显示联盟标志",
+      "logos": "标志",
       "shipSkin": "SKIN",
       "appearance": "外观",
       "background": "背景",
@@ -568,7 +571,111 @@
       "hover": {
         "info": "查看{{name}}的信息"
       },
-      "hoverButtons": "模块快捷操作"
+      "hoverButtons": "模块快捷操作",
+      "view": {
+        "controls": "舰船视图控制",
+        "actions": "动作",
+        "look": "外观",
+        "stance": "姿态",
+        "warp": "跃迁",
+        "searchSkins": "搜索 SKIN",
+        "noSkinMatch": "没有匹配的 SKIN。",
+        "stanceShort": {
+          "defense": "防御",
+          "propulsion": "推进",
+          "sharpshooter": "神射"
+        },
+        "siegeShort": {
+          "siege": "会战",
+          "bastion": "堡垒",
+          "triage": "急修",
+          "industrialCore": "工业"
+        },
+        "siegeName": {
+          "siege": "会战模式",
+          "bastion": "堡垒模式",
+          "triage": "会战急修模式",
+          "industrialCore": "工业核心"
+        },
+        "scene": "场景",
+        "modules": "装备",
+        "modulesOn": "装备 {{on}}/{{total}}",
+        "modulesOnName": "装备，已开启 {{on}}/{{total}}",
+        "allOff": "全部关闭",
+        "effect": {
+          "guns": "炮台",
+          "missiles": "导弹",
+          "mining": "采矿",
+          "tractorBeam": "牵引光束",
+          "salvager": "打捞器",
+          "propulsion": "推进",
+          "shieldBooster": "护盾回充",
+          "shieldHardener": "护盾强化",
+          "damageControl": "损伤控制",
+          "commandBurst": "指挥脉冲波",
+          "cloak": "隐形",
+          "remoteRepair": "远程维修",
+          "capacitor": "电容",
+          "electronicWarfare": "电子战",
+          "remoteBooster": "远程增强器",
+          "scanner": "扫描器",
+          "entosis": "侵噬链接",
+          "other": "其他"
+        }
+      },
+      "light": {
+        "sunAndDirt": "太阳与污渍",
+        "sun": "太阳",
+        "direction": "太阳方向",
+        "height": "太阳高度",
+        "degrees": "{{value}}°",
+        "dirt": "污渍",
+        "dirtLevel": {
+          "cleaner": "更干净",
+          "usual": "正常",
+          "dirtier": "更脏"
+        },
+        "reset": "重置"
+      },
+      "hub": {
+        "title": "派瑞根中心",
+        "source": "SKIN 来源",
+        "game": "SKIN",
+        "count": "派瑞根中心 ({{total}})",
+        "search": "搜索设计",
+        "sort": "设计排序",
+        "noMatch": "没有匹配的设计。",
+        "empty": "目前没有在售的设计。",
+        "unnamed": "未命名设计",
+        "plex": "{{amount}} PLEX",
+        "isk": "{{amount}} ISK",
+        "left": "剩余 {{duration}}",
+        "ended": "已不再出售",
+        "previewOnly": "仅供预览。请在 EVE 的派瑞根中心购买。",
+        "problem": {
+          "partial": "此设计的部分内容太新，无法在此显示。",
+          "patternFailed": "有图案未能加载。",
+          "failed": "无法加载此设计。",
+          "unreadable": "无法读取此设计。",
+          "noHull": "此舰船暂时无法显示设计。"
+        }
+      },
+      "buy": {
+        "loading": "正在查询价格…",
+        "none": "目前无人出售",
+        "unread": "无法查询价格。",
+        "someUnread": "部分价格无法查询。",
+        "market": "市场售价 {{price}}",
+        "marketIn": "{{hub}} 市场售价 {{price}}",
+        "contract": "合同售价 {{price}}",
+        "lp": "{{corp}}：{{price}}",
+        "lpAmount": "{{amount}} LP",
+        "items": "物品",
+        "more": "另有 {{total}} 个",
+        "open": "打开",
+        "openOffer": "打开：{{offer}}",
+        "days_other": "{{count}} 天许可"
+      }
     },
     "edit": {
       "stateLabel": "{{name}}的状态",
@@ -4879,7 +4986,9 @@
       "compareNoOrders": "没有卖单",
       "compareShort": "供应不足",
       "compareStale": "数据过旧",
-      "compareButton": "查询价格"
+      "compareButton": "查询价格",
+      "compareGroupCost": "成本",
+      "compareGroupHaul": "体积与时效"
     },
     "errands": {
       "toBuy": "待购买",
@@ -5300,7 +5409,9 @@
     "useAllWithJobs": "全部使用（含任务中）",
     "jobOfferTitle": "计入待交付产出？",
     "jobOfferBody_other": "仍有 {{quantity}} 个单位在任务中。如果取消任务，请手动更新“已有”。其他分组和无关方案可能重复计入同一产出。",
-    "jobOfferAccept": "计入任务产出"
+    "jobOfferAccept": "计入任务产出",
+    "productionLogGroupProfit": "利润",
+    "productionLogGroupUnits": "数量"
   },
   "login": {
     "button": "使用 EVE Online 登录",
@@ -5436,6 +5547,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "作业",
+      "status": "状态",
+      "all": "全部"
+    },
     "finishSetup": {
       "title": "完成{{name}}的设置",
       "signedIn": "EVE 仍然以{{name}}的身份保持登录，因此每一步只需在 EVE 页面上点击一次“授权”。",
@@ -5533,6 +5649,7 @@
     "groupDeleted": "已删除{{name}}。其中的角色已变为未分组。",
     "moveGroupUp": "上移{{name}}",
     "moveGroupDown": "下移{{name}}",
+    "moveToGroup": "移至分组",
     "ungrouped": "未分组",
     "emptyGroup": "此分组中还没有角色。请在角色卡片上分配一个。",
     "groupFor": "{{name}}的分组",
@@ -6375,7 +6492,6 @@
         "title": "舰队行动",
         "description": "进行中和已计划的舰队行动，以及出勤人数",
         "empty": "没有计划中的舰队行动",
-        "emptyHint": "你计划和追踪的行动会显示在这里。",
         "plan": "计划舰队行动",
         "live_other": "{{count}} 个进行中",
         "planned_other": "{{count}} 个已计划",
@@ -6396,8 +6512,7 @@
       "corpFleetOps": {
         "title": "军团舰队行动",
         "description": "你的军团和联盟的进行中和已计划行动",
-        "empty": "没有计划中的军团舰队行动",
-        "emptyHint": "与你的军团或联盟共享的行动会显示在这里。"
+        "empty": "没有计划中的军团舰队行动"
       },
       "corpFleetRoles": {
         "title": "进行中行动的职责",
@@ -6993,7 +7108,6 @@
           "approved": "已批准"
         },
         "empty": "没有未完成的申请",
-        "emptyHint": "飞行员在 SRP 页面提交申请。新申请在待处理期间显示在这里。",
         "open": "打开 SRP",
         "off": "SRP 未开启",
         "offHintDirector": "由董事开启，并在 SRP 设置中设定规则。",
@@ -7016,7 +7130,6 @@
         },
         "unknownPilot": "未知飞行员",
         "empty": "本周没有损失",
-        "emptyHint": "军团的新损失会在发生后不久显示在这里。",
         "summary_other": "本周军团损失 {{count}} 件，损失 {{amount}}。",
         "latest": "最近：{{pilot}}，{{ship}}，{{age}}"
       },
@@ -8370,7 +8483,11 @@
       "sortLabel": "排序：{{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "排序",
-      "actionsHeader": "操作"
+      "actionsHeader": "操作",
+      "columnGroups": "列分组",
+      "earlierColumns": "滚动到前面的列",
+      "moreColumns": "滚动到更多列",
+      "allColumns": "全部"
     },
     "offlineTitle": "显示的是缓存数据",
     "refreshFailedTitle": "刷新失败 — 显示的是缓存数据",
@@ -8567,6 +8684,12 @@
     "stationsByName": "名称",
     "stationsByTrades": "交易数",
     "stationTrades_other": "{{count}} 笔交易",
+    "stackAffix": {
+      "quantity": "×",
+      "unitPrice": "@ ",
+      "margin": "利润率 ",
+      "unitCost": "单位成本 "
+    },
     "sideFilterLabel": "方向",
     "sideFilterAll": "所有方向",
     "transactionsSearchPlaceholder": "搜索物品…",
@@ -9090,7 +9213,6 @@
     "valueHigh": "更贵",
     "legendRate": "采矿速率",
     "gone": "此勘测已过期",
-    "goneHint": "勘测链接有效期为 7 天。",
     "message": {
       "heading": "Neocom Desk 报告",
       "done": "预计完成：{time} EVE（约 {left}）",
@@ -10628,6 +10750,7 @@
       "rowHint": "不在该角色自己的资产中。很可能在海关办公室，或在你并不拥有的容器内，例如军团机库。"
     },
     "search": {
+      "contentsNote": "本体 {{own}} ISK，内容物 {{contents}} ISK。",
       "menu": {
         "open_location": "打开位置",
         "open_station": "打开空间站"
@@ -15008,6 +15131,9 @@
       "noMatchesTitle": "未识别到任何物品",
       "noMatchesHint": "这些行中没有任何一行指向在市场上交易的物品。请对照游戏中的物品名称检查拼写。",
       "unmatched_other": "有 {{count}} 行未匹配",
+      "noPrice_other": "{{count}} 行没有价格",
+      "noPriceHint": "无法在市场上交易，我们也没有合同价格。未计入总额。",
+      "noPricesTitle": "没有可估价的物品",
       "unmatchedLine": "第 {{lines}} 行 · {{name}}",
       "quantityTextHint": "在以制表符分隔的行中没有找到数量。数量必须在第二列：请在库存的详细信息视图中将其拖回名称旁边，然后重新复制。",
       "quantityColumn": {
@@ -15263,7 +15389,9 @@
       "pricedAt": "定价于 {{scope}}",
       "thisItem": "此物品",
       "groupCount_other": "{{count}} 个物品",
-      "groupNoneSold_other": "{{count}} 个物品 · {{scope}} 无人出售"
+      "groupNoneSold_other": "{{count}} 个物品 · {{scope}} 无人出售",
+      "phoneGroupPrices": "价格",
+      "versusShort": "对比本品"
     },
     "itemDetail": {
       "tabInfo": "信息",
@@ -15364,7 +15492,36 @@
         "change": "{{base}}，含你的技能为 {{value}}"
       },
       "errorTitle": "无法加载物品信息",
-      "errorHint": "请重试，或重新加载页面。"
+      "errorHint": "请重试，或重新加载页面。",
+      "whatToDo": {
+        "title": "如何处理",
+        "sellNow": "立即出售",
+        "sellOrder": "出售订单",
+        "noOrders": "所有贸易中心都没有订单",
+        "pricesUnavailable": "无法获取贸易中心价格",
+        "turnIn": "上交",
+        "lpStores": "LP 商店",
+        "showAll_other": "显示全部 {{count}} 项",
+        "reprocess": "再处理",
+        "reprocessBatch_other": "{{count}} 个最多可得",
+        "compareReprocess": "在估价中比较价值",
+        "allRegions": "所有星域",
+        "lpUnavailable": "无法获取 LP 商店数据",
+        "reprocessUnavailable": "无法获取再处理产出",
+        "sell": "出售",
+        "hub": "贸易中心",
+        "jumpsColumn": "跳数",
+        "upTo": "最多 {{isk}}",
+        "lpRewards_other": "{{count}} 种奖励",
+        "lpStore": "商店",
+        "lpStoreSearch": "搜索商店…",
+        "lpReward": "奖励",
+        "lpTradeIn": "上交数量",
+        "lpFilterPlaceholder": "筛选奖励…",
+        "lpNoMatch": "无匹配项",
+        "lpCostNote": "每项奖励还需支付 LP 和 ISK。",
+        "lpOpenStore": "打开此商店"
+      }
     },
     "orders": {
       "slots": {
@@ -15765,6 +15922,7 @@
     "failedHint": "市场价格未能加载。请重试。",
     "pricesStale": "这些价格来自缓存，可能已过时。",
     "pricesUnreachable": "部分价格无法加载。没有价格的物品显示短横线，且不计入。",
+    "noPrice_other": "{{count}} 行没有价格，未计入总额。",
     "unmatched_other": "有 {{count}} 行未被识别，也未定价。"
   },
   "appraisalShare": {
@@ -23306,7 +23464,7 @@
         "coverageShort": "{{name}} 不足",
         "coverageUnlisted": "{{name}} 未上架",
         "coverageLine": "{{ships}}；{{short}}",
-        "coverageLineNext": "{{ships}}；{{short}} · 下一艘舰船的部件需 {{isk}}",
+        "coverageLineNext": "{{ships}}；{{short}} · 下一艘舰船的部件需 {{isk}}",
         "delete": "删除",
         "deleteLabel": "删除 {{name}}",
         "undo": "撤销",
@@ -23587,6 +23745,7 @@
       "copy": "复制链接",
       "copyNamed": "复制 {{label}} 的链接",
       "revoke": "撤销",
+      "startedCount_other": "已发起 {{count}} 次",
       "columns": {
         "label": "对象",
         "by": "创建人",
@@ -23923,6 +24082,7 @@
       "characters": {
         "title": "已声明的角色",
         "character": "角色",
+        "history": "履历",
         "born": "出生日期",
         "skillPoints": "技能点",
         "corporations": "军团",
@@ -25524,6 +25684,8 @@
       "counts": "统计此地点的散装物品，包括空间站容器内的物品。已装配在舰船上或存放在舰船内的物品不计入。不包含植入体和增效剂。",
       "item": "物品",
       "required": "需要",
+      "requiredShort": "需要",
+      "availableShort": "现有",
       "available": "现有",
       "missing": "缺少",
       "context": "{{pilot}} · {{place}} · 资产时间 {{time}}",

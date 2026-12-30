@@ -53,7 +53,7 @@ Code: `src/routes/Calendar.tsx`; `src/features/character/{calendarBoardData,cale
 - From cache: amber offline line.
 - Sources refused (401/403 / `needsReauth`): single amber line "needs login: <kind names>" above the panes, and the filter menu marks each as "Not granted".
 - Rail empty states: no kinds selected ("no kinds" hint), nothing upcoming, nothing on the selected day.
-- Desktop (`md+`): Map panel (takes the remaining width, titled "Calendar", period controls in panel actions) + rail (30rem, capped at 45%) side by side; the Next 7 days panel goes 2/3/4 columns as it widens. Phone (`isNarrow`): one panel with period label, controls and the Day Ticker; the rail below. Past-day hint caption under both.
+- Desktop (`md+`): Map panel (takes the remaining width, titled "Calendar", period controls in panel actions) + rail (30rem, capped at 45%) side by side; the map and Next 7 days stay in view while the rail scrolls; the Next 7 days panel goes 2/3/4 columns as it widens. Phone (`isNarrow`): one panel with period label, controls and the Day Ticker; the rail below. Past-day hint caption under both.
 
 ## Board sources (what lands on the map and rail)
 
@@ -92,7 +92,7 @@ Overdue rows show a kind-specific past label ("overdue" / "Started" / "ready to 
 - Title "Coming Up", count in meta, "Show all days" when a day is selected.
 - Day groups: heading "Today · Tue 6 Oct" / "Tomorrow · ..." / short date, with item count; `ul aria-label`.
 - Within today, more than three personal industry jobs already ready to deliver fold into one collapsed row at the top of the group, "Industry jobs · ready to deliver" with their count (`splitDueIndustryJobs`). It expands to the same linked rows. The day heading and the rail's count still include them; a picked day folds nothing, and the Overview Calendar widget still lists them all.
-- Row (`CharacterBoardRow`): kind glyph, countdown, optional "Important" tag, response label (calendar events: accepted/declined/tentative/not responded, colour-toned), subject, time of day, kind label, detail.
+- Row (`CharacterBoardRow`): kind glyph, countdown, optional "Important" tag, response label (calendar events: accepted/declined/tentative/not responded, colour-toned), subject, time of day, kind label, detail. The subject and detail lines wrap rather than truncate.
 - Only calendar-event rows are buttons (open detail modal). Contract rows are links to the contract history row. Every other kind is read-only text.
 - **Corporation events** (`calendarCorpDeadlines.ts`): the four corp kinds are Due soon's own deadline rows (`loadCorpDeadlinesAll` → `buildCorpBoard` with running jobs → `mergeCorpBoards` → `engine/character/corpCalendar.ts`), read for every corporation `corpReadersFor` returns, one reader Character per corporation and source, gated before any fetch. Each row names its corporation on the third line. Personal kinds and skyhook raids stay on the active Character. Starbases and sovereignty windows are not read. A corporation that cannot be read (or needs a new login) is left out; corp kinds never raise the re-auth notice. Scope decision `20261112-062106-calendar-shows-corporation-deadlines-for-every-readable-corporation`.
 - No forward window cap: everything each source returns is on the board.

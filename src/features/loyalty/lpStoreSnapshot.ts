@@ -85,3 +85,38 @@ export async function loadLpStoreSnapshot(): Promise<R2SnapshotRead<LpSnapshotSt
   const lapsed = cached !== null && cached.fetchedAt.getTime() + STALE_AFTER_MS <= Date.now();
   return { cached, revalidating: lapsed && !cached.fromCache };
 }
+
+export interface LpRequiredUse {
+  corporationId: number;
+  offerId: number;
+  productTypeId: number;
+  quantity: number;
+}
+
+export function offersRequiring(rows: readonly LpSnapshotStore[], typeId: number): LpRequiredUse[] {
+  return rows.flatMap(({ corporationId, offers }) =>
+    offers.flatMap(([offerId, productTypeId, , , , required]) => {
+      const need = required.find(([requiredType]) => requiredType === typeId);
+      return need ? [{ corporationId, offerId, productTypeId, quantity: need[1] }] : [];
+    })
+  );
+}
+
+export interface LpRequiredProduct {
+  productTypeId: number;
+  quantity: number;
+  stores: { corporationId: number; offerId: number }[];
+}
+
+export function groupByProduct(uses: readonly LpRequiredUse[]): LpRequiredProduct[] {
+  const products = new Map<string, LpRequiredProduct>();
+  for (const { productTypeId, quantity, corporationId, offerId } of uses) {
+    const key = `${productTypeId}:${quantity}`;
+    const product = products.get(key) ?? { productTypeId, quantity, stores: [] };
+    products.set(key, product);
+    if (!product.stores.some((store) => store.corporationId === corporationId)) {
+      product.stores.push({ corporationId, offerId });
+    }
+  }
+  return [...products.values()];
+}

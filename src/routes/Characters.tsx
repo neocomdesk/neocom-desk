@@ -80,6 +80,7 @@ import { useCharacterGroupActions } from '@/features/character/useCharacterGroup
 import { useCharactersHousekeeping } from '@/features/character/useCharactersHousekeeping';
 import { characterLastSynced } from '@/features/character/rosterQueueChip';
 import { useCharactersView, activeRosterFilters } from '@/features/character/useCharactersView';
+import { useIsPhone } from '@/lib/useIsPhone';
 import { buildColumns, type CharacterRow } from '@/features/character/charactersTableColumns';
 import { useCharacterWhereabouts } from '@/features/character/useCharacterWhereabouts';
 import {
@@ -205,6 +206,7 @@ export function Characters() {
   );
   const alertsGrants = useAlertsGrants();
 
+  const isPhone = useIsPhone();
   const {
     search,
     sortKey,
@@ -225,6 +227,7 @@ export function Characters() {
     availableColumnIds,
     activeColumnIds,
   } = useCharactersView({
+    phone: isPhone,
     characters,
     corporationNameById,
     rosterCore,
@@ -320,7 +323,8 @@ export function Characters() {
         shownGroups,
         onMoveToGroup,
         columnAchievements,
-        now
+        now,
+        isPhone
       ),
     [
       t,
@@ -333,6 +337,7 @@ export function Characters() {
       onMoveToGroup,
       columnAchievements,
       now,
+      isPhone,
     ]
   );
   const columnKey = activeColumnIds.join();
@@ -572,6 +577,9 @@ export function Characters() {
               extractionSummary={extractionSummary}
               spExtractionEnabled={spExtractionEnabled}
               onToggleSpFarm={onToggleSpFarm}
+              onToggleStarred={onToggleStar}
+              groups={shownGroups}
+              onMoveToGroup={onMoveToGroup}
               tableProps={charactersExport.tableProps}
               sort={tableSort}
               onSortChange={setTableSort}

@@ -499,6 +499,9 @@
       "title": "Anneau",
       "expandShip": "Agrandir le vaisseau 3D",
       "warpShip": "Pose de warp",
+      "showCorporationLogo": "Afficher le logo de la corporation",
+      "showAllianceLogo": "Afficher le logo de l'alliance",
+      "logos": "Logos",
       "shipSkin": "SKIN",
       "appearance": "Apparence",
       "background": "Arrière-plan",
@@ -592,7 +595,113 @@
       "hover": {
         "info": "Afficher les infos de {{name}}"
       },
-      "hoverButtons": "Raccourcis du module"
+      "hoverButtons": "Raccourcis du module",
+      "view": {
+        "controls": "Commandes de la vue du vaisseau",
+        "actions": "Actions",
+        "look": "Apparence",
+        "stance": "Posture",
+        "warp": "Warp",
+        "searchSkins": "Rechercher un SKIN",
+        "noSkinMatch": "Aucun SKIN ne correspond.",
+        "stanceShort": {
+          "defense": "Défense",
+          "propulsion": "Propulsion",
+          "sharpshooter": "Tireur"
+        },
+        "siegeShort": {
+          "siege": "Siège",
+          "bastion": "Bastion",
+          "triage": "Triage",
+          "industrialCore": "Cellule"
+        },
+        "siegeName": {
+          "siege": "Mode siège",
+          "bastion": "Mode bastion",
+          "triage": "Mode triage",
+          "industrialCore": "Cellule industrielle"
+        },
+        "scene": "Scène",
+        "modules": "Modules",
+        "modulesOn": "Modules {{on}}/{{total}}",
+        "modulesOnName": "Modules, {{on}} sur {{total}} activés",
+        "allOff": "Tout couper",
+        "effect": {
+          "guns": "Tourelles",
+          "missiles": "Missiles",
+          "mining": "Minage",
+          "tractorBeam": "Rayon de tractage",
+          "salvager": "Récupérateur",
+          "propulsion": "Propulsion",
+          "shieldBooster": "Booster de bouclier",
+          "shieldHardener": "Renforcement de bouclier",
+          "damageControl": "Contrôle des dégâts",
+          "commandBurst": "Salve commandante",
+          "cloak": "Camouflage",
+          "remoteRepair": "Réparation à distance",
+          "capacitor": "Capaciteur",
+          "electronicWarfare": "Guerre électronique",
+          "remoteBooster": "Booster à distance",
+          "scanner": "Scanner",
+          "entosis": "Interface Entosis",
+          "other": "Autres"
+        }
+      },
+      "light": {
+        "sunAndDirt": "Soleil et saleté",
+        "sun": "Soleil",
+        "direction": "Direction du soleil",
+        "height": "Hauteur du soleil",
+        "degrees": "{{value}}°",
+        "dirt": "Saleté",
+        "dirtLevel": {
+          "cleaner": "Plus propre",
+          "usual": "Normal",
+          "dirtier": "Plus sale"
+        },
+        "reset": "Réinitialiser"
+      },
+      "hub": {
+        "title": "Centre Paragon",
+        "source": "SKINs de",
+        "game": "SKINs",
+        "count": "Centre Paragon ({{total}})",
+        "search": "Rechercher un design",
+        "sort": "Trier les designs",
+        "noMatch": "Aucun design ne correspond.",
+        "empty": "Aucun design en vente pour l'instant.",
+        "unnamed": "Design sans nom",
+        "plex": "{{amount}} PLEX",
+        "isk": "{{amount}} ISK",
+        "left": "reste {{duration}}",
+        "ended": "N'est plus en vente",
+        "previewOnly": "Aperçu seulement. Achetez-le au Centre Paragon dans EVE.",
+        "problem": {
+          "partial": "Une partie de ce design est trop récente pour s'afficher ici.",
+          "patternFailed": "Un motif n'a pas pu être chargé.",
+          "failed": "Impossible de charger ce design.",
+          "unreadable": "Ce design est illisible.",
+          "noHull": "Ce vaisseau ne peut pas encore afficher de designs."
+        }
+      },
+      "buy": {
+        "loading": "Vérification des prix…",
+        "none": "Pas en vente actuellement",
+        "unread": "Impossible de vérifier les prix.",
+        "someUnread": "Certains prix n'ont pas pu être vérifiés.",
+        "market": "{{price}} sur le marché",
+        "marketIn": "{{price}} sur le marché de {{hub}}",
+        "contract": "{{price}} par contrat",
+        "lp": "{{price}} chez {{corp}}",
+        "lpAmount": "{{amount}} LP",
+        "items": "objets",
+        "more": "+{{total}} de plus",
+        "open": "Ouvrir",
+        "openOffer": "Ouvrir : {{offer}}",
+        "days_one": "licence de {{count}} jour",
+        "days_many": "licence de {{count}} jours",
+        "days_other": "licence de {{count}} jours"
+      }
     },
     "edit": {
       "stateLabel": "État de {{name}}",
@@ -5282,7 +5391,9 @@
       "compareNoOrders": "Aucun ordre de vente",
       "compareShort": "Offre insuffisante",
       "compareStale": "Données trop anciennes",
-      "compareButton": "Vérifier les prix"
+      "compareButton": "Vérifier les prix",
+      "compareGroupCost": "Coût",
+      "compareGroupHaul": "Volume et âge"
     },
     "errands": {
       "toBuy": "À acheter",
@@ -5774,7 +5885,9 @@
     "jobOfferBody_many": "{{quantity}} unités sont encore en tâche. Si vous annulez une tâche, mettez à jour Possédé manuellement. D'autres groupes et des plans sans lien peuvent compter la même production.",
     "jobOfferBody_one": "{{quantity}} unité est encore en tâche. Si vous annulez une tâche, mettez à jour Possédé manuellement. D'autres groupes et des plans sans lien peuvent compter la même production.",
     "jobOfferBody_other": "{{quantity}} unités sont encore en tâche. Si vous annulez une tâche, mettez à jour Possédé manuellement. D'autres groupes et des plans sans lien peuvent compter la même production.",
-    "jobOfferAccept": "Inclure la production"
+    "jobOfferAccept": "Inclure la production",
+    "productionLogGroupProfit": "Bénéfice",
+    "productionLogGroupUnits": "Unités"
   },
   "login": {
     "button": "Se connecter avec EVE Online",
@@ -5910,6 +6023,11 @@
     }
   },
   "characters": {
+    "columnGroup": {
+      "jobs": "Tâches",
+      "status": "État",
+      "all": "Toutes"
+    },
     "finishSetup": {
       "title": "Terminer la configuration de {{name}}",
       "signedIn": "EVE vous garde connecté en tant que {{name}}, chaque étape se résume donc à un clic sur Autoriser sur la page d'EVE.",
@@ -6007,6 +6125,7 @@
     "groupDeleted": "{{name}} supprimé. Ses personnages n'ont plus de groupe.",
     "moveGroupUp": "Monter {{name}}",
     "moveGroupDown": "Descendre {{name}}",
+    "moveToGroup": "Déplacer vers un groupe",
     "ungrouped": "Sans groupe",
     "emptyGroup": "Aucun personnage dans ce groupe pour l'instant. Affectez-en un depuis sa carte.",
     "groupFor": "Groupe de {{name}}",
@@ -6022,7 +6141,7 @@
     "unsyncedPendingTip": "Par sécurité, attendez la fin de la synchronisation",
     "removeFailed": "Impossible de retirer {{name}}. Rien n'a été supprimé — réessayez.",
     "cancel": "Annuler",
-    "searchPlaceholder": "Rechercher par nom ou corporation…",
+    "searchPlaceholder": "Nom ou corporation…",
     "noSearchMatches": "Aucun personnage ne correspond à cette recherche ou à ce filtre.",
     "filterQueueLabel": "État de la file",
     "filterCorpLabel": "Corporation",
@@ -6997,7 +7116,6 @@
         "title": "Opérations de flotte",
         "description": "Opérations de flotte en cours et prévues, et leur participation",
         "empty": "Aucune opération de flotte prévue",
-        "emptyHint": "Les opérations que vous planifiez et suivez s'affichent ici.",
         "plan": "Planifier une opération de flotte",
         "live_one": "{{count}} en cours",
         "live_many": "{{count}} en cours",
@@ -7030,8 +7148,7 @@
       "corpFleetOps": {
         "title": "Opérations de flotte de corp",
         "description": "Opérations en cours et prévues pour votre corp et votre alliance",
-        "empty": "Aucune opération de flotte de corp prévue",
-        "emptyHint": "Les opérations partagées avec votre corp ou votre alliance s'affichent ici."
+        "empty": "Aucune opération de flotte de corp prévue"
       },
       "corpFleetRoles": {
         "title": "Rôles de l'opération en cours",
@@ -7719,7 +7836,6 @@
           "approved": "Approuvée"
         },
         "empty": "Aucune demande ouverte",
-        "emptyHint": "Les pilotes déposent leurs demandes sur la page SRP. Les nouvelles s'affichent ici tant qu'elles sont En attente.",
         "open": "Ouvrir SRP",
         "off": "SRP n'est pas activé",
         "offHintDirector": "Un Directeur l'active et fixe les règles dans les paramètres SRP.",
@@ -7746,7 +7862,6 @@
         },
         "unknownPilot": "Pilote inconnu",
         "empty": "Aucune perte cette semaine",
-        "emptyHint": "Les nouvelles pertes de la corporation apparaissent ici peu après leur survenue.",
         "summary_one": "{{count}} perte de la corporation cette semaine, {{amount}} perdus.",
         "summary_many": "{{count}} pertes de la corporation cette semaine, {{amount}} perdus.",
         "summary_other": "{{count}} pertes de la corporation cette semaine, {{amount}} perdus.",
@@ -9372,7 +9487,11 @@
       "sortLabel": "Tri : {{column}} {{arrow}}",
       "sortOption": "{{column}} {{arrow}}",
       "sortNone": "Trier",
-      "actionsHeader": "Actions"
+      "actionsHeader": "Actions",
+      "columnGroups": "Groupe de colonnes",
+      "earlierColumns": "Défiler vers les colonnes précédentes",
+      "moreColumns": "Défiler vers les autres colonnes",
+      "allColumns": "Toutes"
     },
     "offlineTitle": "Affichage des données en cache",
     "refreshFailedTitle": "Échec de l’actualisation — affichage des données en cache",
@@ -9573,6 +9692,12 @@
     "stationTrades_one": "{{count}} transaction",
     "stationTrades_many": "{{count}} transactions",
     "stationTrades_other": "{{count}} transactions",
+    "stackAffix": {
+      "quantity": "×",
+      "unitPrice": "@ ",
+      "margin": "marge ",
+      "unitCost": "coût unitaire "
+    },
     "sideFilterLabel": "Sens",
     "sideFilterAll": "Tous les sens",
     "transactionsSearchPlaceholder": "Rechercher un objet…",
@@ -10130,7 +10255,6 @@
     "valueHigh": "plus cher",
     "legendRate": "Taux de minage",
     "gone": "Ce relevé a expiré",
-    "goneHint": "Un lien de relevé fonctionne pendant 7 jours.",
     "message": {
       "heading": "Neocom Desk Report",
       "done": "ETA : {time} EVE (~{left})",
@@ -11830,6 +11954,7 @@
       "rowHint": "Ne fait pas partie des possessions propres de ce personnage. Probablement dans un bureau des douanes ou dans un conteneur qui n'est pas à vous, comme un hangar de corporation."
     },
     "search": {
+      "contentsNote": "{{own}} ISK à vide, {{contents}} ISK de contenu.",
       "menu": {
         "open_location": "Ouvrir le lieu",
         "open_station": "Ouvrir la station"
@@ -16602,6 +16727,11 @@
       "unmatched_one": "{{count}} ligne sans correspondance",
       "unmatched_many": "{{count}} lignes sans correspondance",
       "unmatched_other": "{{count}} lignes sans correspondance",
+      "noPrice_one": "{{count}} ligne sans prix",
+      "noPrice_many": "{{count}} lignes sans prix",
+      "noPrice_other": "{{count}} lignes sans prix",
+      "noPriceHint": "Ne se vend pas sur le marché, et nous n'avons pas de prix de contrat pour ces articles. Exclus du total.",
+      "noPricesTitle": "Rien à estimer",
       "unmatchedLine": "ligne {{lines}} · {{name}}",
       "quantityTextHint": "Aucune quantité trouvée sur une ligne séparée par des tabulations. La quantité doit être la deuxième colonne : replacez-la à côté de Nom dans la vue détaillée de l'inventaire et copiez de nouveau.",
       "quantityColumn": {
@@ -16881,7 +17011,9 @@
       "groupCount_other": "{{count}} objets",
       "groupNoneSold_one": "{{count}} objet · aucun vendu à {{scope}}",
       "groupNoneSold_many": "{{count}} objets · aucun vendu à {{scope}}",
-      "groupNoneSold_other": "{{count}} objets · aucun vendu à {{scope}}"
+      "groupNoneSold_other": "{{count}} objets · aucun vendu à {{scope}}",
+      "phoneGroupPrices": "Prix",
+      "versusShort": "vs celui-ci"
     },
     "itemDetail": {
       "tabInfo": "Infos",
@@ -16984,7 +17116,42 @@
         "change": "{{base}}, {{value}} avec vos compétences"
       },
       "errorTitle": "Impossible de charger les infos de l'objet",
-      "errorHint": "Réessayez, ou rechargez la page."
+      "errorHint": "Réessayez, ou rechargez la page.",
+      "whatToDo": {
+        "title": "Qu’en faire",
+        "sellNow": "Vente immédiate",
+        "sellOrder": "Ordre de vente",
+        "noOrders": "Aucun ordre dans les centres commerciaux",
+        "pricesUnavailable": "Prix des centres indisponibles",
+        "turnIn": "Remettre",
+        "lpStores": "Boutiques LP",
+        "showAll_one": "Afficher les {{count}}",
+        "showAll_many": "Afficher les {{count}}",
+        "showAll_other": "Afficher les {{count}}",
+        "reprocess": "Retraiter",
+        "reprocessBatch_one": "{{count}} unité donne au plus",
+        "reprocessBatch_many": "{{count}} unités donnent au plus",
+        "reprocessBatch_other": "{{count}} unités donnent au plus",
+        "compareReprocess": "Comparer la valeur dans l’évaluation",
+        "allRegions": "Toutes les régions",
+        "lpUnavailable": "Données des boutiques LP indisponibles",
+        "reprocessUnavailable": "Rendement du retraitement indisponible",
+        "sell": "Vendre",
+        "hub": "Centre",
+        "jumpsColumn": "Sauts",
+        "upTo": "Jusqu’à {{isk}}",
+        "lpRewards_one": "{{count}} récompense",
+        "lpRewards_many": "{{count}} récompenses",
+        "lpRewards_other": "{{count}} récompenses",
+        "lpStore": "Boutique",
+        "lpStoreSearch": "Rechercher une boutique…",
+        "lpReward": "Récompense",
+        "lpTradeIn": "Vous remettez",
+        "lpFilterPlaceholder": "Filtrer les récompenses…",
+        "lpNoMatch": "Aucun résultat",
+        "lpCostNote": "Chaque récompense coûte aussi des LP et des ISK.",
+        "lpOpenStore": "Ouvrir cette boutique"
+      }
     },
     "orders": {
       "slots": {
@@ -17423,6 +17590,9 @@
     "failedHint": "Les prix du marché n'ont pas chargé. Réessayez.",
     "pricesStale": "Ces prix viennent du cache et peuvent être périmés.",
     "pricesUnreachable": "Certains prix n'ont pas pu être chargés. Les objets sans prix affichent un tiret et ne sont pas comptés.",
+    "noPrice_one": "{{count}} ligne sans prix est exclue.",
+    "noPrice_many": "{{count}} lignes sans prix sont exclues.",
+    "noPrice_other": "{{count}} lignes sans prix sont exclues.",
     "unmatched_one": "{{count}} ligne n'a pas été reconnue et n'est pas évaluée.",
     "unmatched_many": "{{count}} lignes n'ont pas été reconnues et ne sont pas évaluées.",
     "unmatched_other": "{{count}} lignes n'ont pas été reconnues et ne sont pas évaluées."
@@ -25564,7 +25734,7 @@
         "coverageShort": "pas assez de {{name}}",
         "coverageUnlisted": "{{name}} non listé",
         "coverageLine": "{{ships}} ; {{short}}",
-        "coverageLineNext": "{{ships}} ; {{short}} · les pièces du vaisseau suivant coûtent {{isk}}",
+        "coverageLineNext": "{{ships}} ; {{short}} · les pièces du vaisseau suivant coûtent {{isk}}",
         "delete": "Supprimer",
         "deleteLabel": "Supprimer {{name}}",
         "undo": "Annuler",
@@ -25855,6 +26025,9 @@
       "copy": "Copier le lien",
       "copyNamed": "Copier le lien pour {{label}}",
       "revoke": "Révoquer",
+      "startedCount_one": "{{count}} démarrée",
+      "startedCount_other": "{{count}} démarrées",
+      "startedCount_many": "{{count}} démarrées",
       "columns": {
         "label": "Pour",
         "by": "Créé par",
@@ -26235,6 +26408,7 @@
       "characters": {
         "title": "Personnages déclarés",
         "character": "Personnage",
+        "history": "Historique",
         "born": "Né le",
         "skillPoints": "Points de compétence",
         "corporations": "Corporations",
@@ -27910,6 +28084,8 @@
       "counts": "Compte les objets en vrac à cet endroit, y compris dans les conteneurs de station. Les objets équipés ou dans un vaisseau ne comptent pas. Implants et boosters non inclus.",
       "item": "Objet",
       "required": "Requis",
+      "requiredShort": "Requis",
+      "availableShort": "Dispo",
       "available": "Disponible",
       "missing": "Manquant",
       "context": "{{pilot}} · {{place}} · Inventaire du {{time}}",

@@ -16,7 +16,7 @@ export function contractIssuer(contract: Contract): {
 export interface ContractReceiver {
   id: number;
   kind: 'character' | 'corporation' | 'alliance';
-  role: 'acceptor' | 'assignee';
+  role?: 'acceptor' | 'assignee';
 }
 
 function assigneeKind(contract: Contract): ContractReceiver['kind'] {

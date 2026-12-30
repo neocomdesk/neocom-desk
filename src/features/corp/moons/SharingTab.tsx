@@ -36,6 +36,7 @@ import { useBook } from './useBook';
 import { usePopSharing, usePopSharingCommunities } from './usePopSharing';
 import type { PopSharingCommunityStatus } from '../taxBook/popSharingClient';
 import { TableScroll } from '@/components/ui/TableScroll';
+import { useIsPhone } from '@/lib/useIsPhone';
 
 const k = 'corpTaxBook.moons.sharing';
 
@@ -139,6 +140,7 @@ export function SharingTab({ onOpenSyncSettings }: { onOpenSyncSettings: () => v
   const { load, reload } = usePopSharing(characterId, corporationId);
   const communityStatus = usePopSharingCommunities(characterId, corporationId, load);
   const highlightedMoonId = useHighlightParam();
+  const phone = useIsPhone();
   const [editing, setEditing] = useState<'default' | SharingMoonRow | null>(null);
   const [switching, setSwitching] = useState(false);
   const [switchError, setSwitchError] = useState<string | null>(null);
@@ -225,6 +227,8 @@ export function SharingTab({ onOpenSyncSettings }: { onOpenSyncSettings: () => v
       id: 'moon',
       header: t('corpTaxBook.moons.cols.moon'),
       primary: true,
+      stickyStart: phone,
+      stickyStartOnPanel: true,
       render: (row) => (
         <>
           <span className="flex min-w-0 items-center gap-1.5">
@@ -271,6 +275,11 @@ export function SharingTab({ onOpenSyncSettings }: { onOpenSyncSettings: () => v
     },
   ];
 
+  const phoneColumnGroups = [
+    { id: 'audiences', label: t(`${k}.fields.audiences`), columnIds: ['audiences', 'popTime'] },
+    { id: 'overrides', label: t(`${k}.cols.overrides`), columnIds: ['overrides'] },
+    { id: 'all', label: t('common.dataTable.allColumns') },
+  ];
   const editingMoon = editing !== null && editing !== 'default' ? editing : null;
   return (
     <CommunityStatus.Provider value={communityStatus}>
@@ -311,7 +320,17 @@ export function SharingTab({ onOpenSyncSettings }: { onOpenSyncSettings: () => v
             <SettingsSummary settings={doc.defaults} bookRatePct={bookRatePct} />
           </div>
         </Panel>
-        <Panel title={t(`${k}.moons`)} padded={false}>
+        <Panel
+          title={t(`${k}.moons`)}
+          meta={
+            phone && rows.length > 0 ? (
+              <span className="text-xs text-text-dim">
+                {t(`${k}.moonsSummary`, { count: rows.length })}
+              </span>
+            ) : undefined
+          }
+          padded={false}
+        >
           {rows.length === 0 && unplaced.length === 0 && <EmptyState title={t(`${k}.noMoons`)} />}
           {rows.length > 0 && (
             <TableScroll>
@@ -323,9 +342,8 @@ export function SharingTab({ onOpenSyncSettings }: { onOpenSyncSettings: () => v
                 onRowClick={(row) => setEditing(row)}
                 highlightRowKey={highlightedMoonId === null ? null : String(highlightedMoonId)}
                 defaultSort={{ columnId: 'moon', direction: 'asc' }}
-                mobileSort
-                stackColumns={2}
-                stackSummary={t(`${k}.moonsSummary`, { count: rows.length })}
+                responsive="table"
+                phoneColumnGroups={phoneColumnGroups}
               />
             </TableScroll>
           )}

@@ -183,7 +183,7 @@ describe('TransactionsPanel — page header controls', () => {
       ).toBeInTheDocument();
     });
 
-    it('says whose trade it is on a phone, right after the item', async () => {
+    it('says whose trade it is on a phone card', async () => {
       const restore = stubViewport(() => true);
       vi.mocked(loadAllCharactersJournals).mockResolvedValue({
         loaded: [1, 2].map((id) => ({
@@ -201,8 +201,6 @@ describe('TransactionsPanel — page header controls', () => {
 
         const cell = await screen.findByRole('cell', { name: 'Pilot Two' });
         expect(cell).not.toHaveClass('max-sm:hidden');
-        const headers = screen.getAllByRole('columnheader').map((th) => th.textContent);
-        expect(headers.slice(0, 3)).toEqual(['Date', 'Item', 'Character']);
       } finally {
         restore();
       }
@@ -481,7 +479,7 @@ describe('TransactionsPanel — phone', () => {
     });
   }
 
-  it('stays a plain table with a Sold / Bought / Net strip, shedding side (date is the default sort: it stays)', async () => {
+  it('becomes a card per trade, titled by the item, under a Sold / Bought / Net strip, shedding side', async () => {
     load([
       transaction({ transaction_id: 1, date: '2026-09-20T13:27:00Z' }),
       transaction({
@@ -495,13 +493,12 @@ describe('TransactionsPanel — phone', () => {
     renderPanel();
 
     expect(await screen.findAllByRole('link', { name: 'Damage Control II' })).toHaveLength(2);
-    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(screen.getByRole('table')).toHaveClass('dt-stacked', 'dt-stack-dense');
     const row = screen.getAllByRole('row')[1];
     expect(row.querySelector('td[data-label="Side"]')).toBeNull();
-    expect(row.querySelector('td[data-label="Date"]')).not.toHaveClass('max-sm:hidden');
-    expect(row.querySelectorAll('td[data-label="Date"] span.max-sm\\:block')).toHaveLength(2);
+    expect(row.querySelector('td[data-label="Item"]')).toHaveClass('dt-primary');
     expect(row.querySelector('td[data-label="Margin"]')).toBeNull();
-    expect(row.querySelector('td[data-label="Total"]')).not.toHaveClass('max-sm:hidden');
+    expect(row.querySelector('td[data-label="Total"]')).toHaveClass('dt-corner');
     const summary = screen.getByRole('region', { name: 'Totals for the transactions shown' });
     expect(within(summary).getByText('+1,382,400')).toBeInTheDocument();
     expect(within(summary).getByText('-100,000')).toBeInTheDocument();

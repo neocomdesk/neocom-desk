@@ -11,9 +11,6 @@ import {
   FilterChip,
   FilterField,
   IconButton,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
   SegmentedControl,
   Tooltip,
 } from '@/components/ui';
@@ -32,7 +29,7 @@ import { useIsNarrow } from '@/lib/useIsNarrow';
 import { useIsPhone } from '@/lib/useIsPhone';
 import type { ShipTreeShip } from '@/sde/types';
 import { IsisThumb } from './IsisTile';
-import { Legend } from './Legend';
+import { LegendPopover } from './Legend';
 import { MapSearch } from './MapSearch';
 import { SkillBlocks } from './SkillBlocks';
 import { classSkillTitle } from './classSkillTitle';
@@ -168,7 +165,7 @@ export function ShipTreeLadder({
         <div className="flex items-center gap-2">
           <span className="shrink-0">{viewSwitch}</span>
           <span className="flex-1" />
-          <LegendPopover />
+          <LegendButton />
         </div>
       )}
       <FilterBar<ShipTreeFilter>
@@ -194,7 +191,7 @@ export function ShipTreeLadder({
             <>
               {expandCollapse}
               <span className="flex-1" />
-              <LegendPopover />
+              <LegendButton />
             </>
           )
         }
@@ -249,20 +246,15 @@ export function ShipTreeLadder({
   );
 }
 
-function LegendPopover() {
+function LegendButton() {
   const { t } = useTranslation();
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button>
-          {t('ships.tree.legendButton')}
-          <Icon.Expanded />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" aria-label={t('ships.tree.legendButton')} className="p-3">
-        <Legend className="flex-col items-start" />
-      </PopoverContent>
-    </Popover>
+    <LegendPopover>
+      <Button>
+        {t('ships.tree.legendButton')}
+        <Icon.Expanded />
+      </Button>
+    </LegendPopover>
   );
 }
 

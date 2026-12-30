@@ -577,6 +577,32 @@ describe('FittingRing with the editor’s item actions', () => {
     expect(actions.remove).toHaveBeenCalledWith('high', 0);
   });
 
+  it('keeps the slot’s buttons long enough to travel to them', () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = renderRing(fakeItemActions({ names }));
+      const tile = screen.getByLabelText(/^High slots 1: .*, active/);
+      fireEvent.pointerEnter(tile);
+      fireEvent.pointerLeave(tile);
+      act(() => vi.advanceTimersByTime(400));
+      expect(container.querySelectorAll('[data-slot-action]')).toHaveLength(3);
+      act(() => vi.advanceTimersByTime(200));
+      expect(container.querySelectorAll('[data-slot-action]')).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('opens a module’s menu on the phone ring, where a tap never cycles it', async () => {
+    const actions = fakeItemActions({ names });
+    renderRing(actions, { compact: true });
+    const tile = screen.getByLabelText(/^High slots 1: .*, active$/);
+    fireEvent.click(tile, { detail: 1 });
+    expect(actions.setState).not.toHaveBeenCalled();
+    fireEvent.contextMenu(tile);
+    expect(await screen.findByRole('menuitem', { name: 'State' })).toBeInTheDocument();
+  });
+
   it('opens a fitted tile’s menu: its reachable states, unload, remove', async () => {
     const actions = fakeItemActions({ names });
     renderRing(actions);

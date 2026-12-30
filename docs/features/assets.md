@@ -13,12 +13,12 @@ Corp assets (`/corp/assets`, `routes/CorpAssets.tsx`) are a separate inventory l
 | Search (`?q=`) | `Assets.tsx:683` | name substring, flattens to result list, across all locations |
 | "All items" flat view (`?all=1`) | `Assets.tsx:1627` | every item, sortable, no drill-down |
 | Min-value filter (`?min=`) | `Assets.tsx:1742-1750` | flat views only; ISK shorthand accepted |
-| Flat sort (Name/Value/Quantity) | `assetSortPreference.ts` | device-local |
+| Flat sort (every column) | `assetSortPreference.ts` | device-local |
 | Location sort (Name/Value/Item count/Jumps away) | `stationSortPreference.ts` | device-local; pins always first |
 | Open for one Character (`?char=<id>`, alias `?chars=<id>`) | `Assets.tsx` | Shows that Character's assets with a "Name only" readout and, from the Wallet chart, a ‹ Wallet crumb; the active Character is not switched. A Character without the scope gets its grant note |
 | All Characters (`?chars=all`) | `useAssetsData.tsx`, `mergeCharacterAssets.ts` | This/All Characters; scopes browsing, totals, All items, search and export |
 | Station Pins | `stationPins.ts`, `LocationRow` | 3-state cycle, synced Editable Data |
-| Jumps away + security | `Assets.tsx:1237-1466` | lazy, bounded to pinned/visible/open locations |
+| Jumps away + security | `Assets.tsx:1237-1466` | lazy: pinned, visible and open locations, and every location a search or All items lists |
 | Route preference select | `Assets.tsx:1905` | this-view override of Travel default |
 | Select mode + bulk actions | `Assets.tsx:1658` | Quickbar, Appraise, copy names, select all |
 | Item context menu | `features/market/ItemContextMenu.tsx` | right-click / long-press / More actions |
@@ -38,7 +38,7 @@ Corp assets (`/corp/assets`, `routes/CorpAssets.tsx`) are a separate inventory l
 - **Device and cadence:** desktop primary, with the EVE client open beside it (owner, 2026-10-11); select mode copies items out for the client. Phone parity: not a default phone tab (`DEFAULT_MOBILE_TABS`, `src/lib/mobileTabs.ts:46`); drill-down lives in the URL so phone Back steps up a level (`src/engine/assetPath.ts:1-14`); phone layout fixes (#2989, #3240). On demand: no alert links here.
 - **Above the fold:** search box and Character filter, opening on This character (the Character being played; owner, 2026-10-11), with All characters one switch away; total value; pinned locations first with item count, value, jumps and security.
 - **Not for:** keeping a market stocked (Market › Stock, `20261010-182330`); fitting a ship (Fittings, via Open in Fittings); market pricing (values are a rough average price).
-- **Sources:** owner, 2026-10-11 (active Character by default, toggle to swap, remember the last pick; desktop use); `20261009-110609`, `20261007-175555`, `20260831-230742`, `20261008-010431`, `20261010-182330`; #2846, #2936, #2947, #2989, #3240.
+- **Sources:** owner, 2026-10-11 (active Character by default, toggle to swap, remember the last pick; desktop use); `20261009-110609`, `20261007-175555`, `20261229-180315`, `20261008-010431`, `20261010-182330`; #2846, #2936, #2947, #2989, #3240.
 - **Unconfirmed:** the job ranking; that "where is it" outranks "what is it worth"; how often Move is used.
 
 ### Mobbin brief
@@ -126,19 +126,20 @@ Path `/assets/items/<locationId>/<seg>/<seg>…`, segments `i:<item_id>` or `b:<
 ## Search
 
 - Text box matches the resolved type name (case-insensitive substring). While active the page leaves the tree and shows a flat result list across every location.
-- Header: "N matches" (plural), min-value input, sort select, clear (X) button. Empty: "No items match your search."
-- `SearchResultRow`: whole row links to the root location the item lives in (`rootStationIdFor`, query kept). Shows name, BPO/BPC badge, owner badge, ×quantity, security, trail of ancestors ("Station › Ship › Container"), ISK value, caret. Name is plain text (a Show info button would nest a control in the link); the menu is not on search rows.
+- Header: "N matches" (plural), min-value input, clear (X) button, and the grant note when the location scope is missing. The total counts what sits inside a matched ship or container once, and its volume as the hull's or container's own. Empty: "No items match your search."
+- `SearchResultRow` (`SearchResultRow.tsx`): the row opens the item (a ship or container opens inside, anything else opens where it sits). From `lg` up it is one line of columns: icon and name, Location (the station links to its assets, then the holders inside it), Character (from `xl`, All characters only), Sec, Jumps (opens the route), Qty, m³ (from `xl`), Value. Below `lg` it is a two-line row with the same facts. A ship's or container's value includes its contents, with the empty value and the contents in the figure's tooltip. **Packaged** marks a stack whose packaged size differs from its assembled one. The ⋮ menu carries Open location, Open station and Open in Fittings.
 - All characters: when the Character filter reads All characters, other Characters' assets are merged in everywhere on the Items tab (`mergeCharacterAssets`, one row per item id) with a Character badge; no badge means the active Character. A location row names a lone other holder, or says "N characters" with their names in a tooltip. Until all have loaded, counts and ISK are replaced by "Loading your other Characters…". The Cost column is hidden while the list spans Characters.
 - Anti-flash: no results shown during the debounce window (`Assets.tsx:1090`).
 
 ## "All items" flat view
 
-Toggle (`?all=1`). Same flat list as search with every item across every location, no query. Same min-value, sort, rows as search. Persists in the URL only.
+Toggle (`?all=1`). Same flat list as search with every item across every location, no query. Same rows and min-value as search; opens sorted by name. Persists in the URL only.
 
 ## Min value and sorts (flat views)
 
 - **Minimum value** `IskInput` (masked as typed; accepts shorthand like `10m`), `?min=`. Held off (0) while prices still load (`pricesReady`), so rows are not hidden by a zero price. Never remembered (decision in `assetSortPreference.ts` comment: a filter that hides assets must not persist).
-- **Sort** select: Name (asc), Value (high first), Quantity (high first). Remembered per device (`assetsItemSort`).
+- **Sort**: click a column label from `lg` up; a Sort select below it. With no pick, a search lists the nearest first (`resolveAssetSort`), by name until every location's jumps are known, and All items lists by name. A pick is remembered per device (`assetsItemSort`) and applies to both. A pick whose column is not on screen (m³ and Character below `xl`) falls back to the default. Unknown values sort last.
+- A ship's or container's shown value, contents included, is what the minimum tests here; so does an export of that list. The location list tests each stack alone.
 
 ## Value model (`engine/assetTree.ts`)
 
@@ -179,6 +180,7 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 
 ## Mobile behaviour
 
+- On the Items tab, names (station, container, ship, item, breadcrumb, search result and its path) wrap below md instead of being cut; a container or ship row's totals sit under its name there.
 - Rows wrap to a name + one metadata line; no fixed-width columns below md, no horizontal scroll; item figures become table cells only at md+.
 - Back button steps up a drill level; level header shows a Back `IconButton`.
 - Security/jumps in the drilled header hidden below `sm`; item count too (aggregate value stays).
@@ -194,12 +196,11 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 ## Observed gaps (facts from code)
 
 - CSV export covers the picked Characters' items matching the search and filters; it ignores the current drill level and sort.
-- Search rows have no item menu or Show info (row is one link); only drill-down item rows do.
 - No filter by item group/category, ship vs module, or by location type; no column sorts on drill-down levels (name-sorted only, bays first).
-- Value is average price only, 0 for an item with no price entry; no buy/sell basis choice. Volume is SDE-only, shows "-" for types outside the slim snapshot.
+- Value is average price only, 0 for an item with no price entry; no buy/sell basis choice. Volume is SDE-only, the packaged size for a stack that is not assembled (`unitVolumeLookup`), shows "-" for types outside the slim snapshot.
 - Assets fetch capped at 25 pages (`MAX_ASSET_PAGES`); beyond that the list is partial with a retry notice, which also names any other picked Character that was cut short; the export is marked partial too.
 - Asset total value chip only on the root location list.
-- Jumps away resolved only for pinned, visible and open locations (bounded fan-out), so off-screen rows have none until scrolled in; unresolved without the location scope.
+- On the location list, jumps away resolve only for pinned, visible and open locations, so off-screen rows have none until scrolled in; unresolved without the location scope.
 - No page-specific keyboard shortcuts documented in Help › Shortcuts; select mode is click/tap only.
 - Help/FAQ say nothing specific about Assets beyond the stored-data list.
 - The Character filter remembers its last pick per page, on this device (`characterFilterPicks.ts`, key `characterFilterPicks`). Order on open: URL value, then this page's pick, then the synced Settings default (first visit only). A link's value is never remembered. Assets, Wallet, Industry Jobs, Opportunities and Open Orders each keep their own.
@@ -221,7 +222,7 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 
 ## Decisions (why)
 
-- Jumps away on locations, bounded fan-out: `docs/context/decisions/20260831-230742-jumps-away-ships-for-the-assets-page-distinct.md`.
+- Search is a table sorted nearest first: `docs/context/decisions/20261229-180315-assets-search-is-a-table-sorted-nearest-first.md`.
 - Item columns at item rows only: `20260926-203503-assets-item-columns-ship-at-item-rows-only.md`.
 - BPC value from contract listings (0 without a listing): `20260930-120122-asset-value-prices-blueprint-copies-from-contract-listings.md`.
 - Corp assets are their own inventory ledger, not this tree: `20261021-163150-corp-assets-is-an-inventory-ledger-not-a`.
@@ -235,7 +236,7 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 - Node value/count: items count `quantity`; container/ship count `asset.quantity + descendants`; bay owns nothing (`engine/assetTree.ts:162-175`).
 - Ship bays: `location_flag` `Cargo` → Cargo Hold, `DroneBay` → Drone Bay, `/^(Hi|Med|Lo|Rig|SubSystem|Service)Slot\d+$/` → Fitting; a node is a ship when any child has a bay flag; bay order fixed Cargo, Drone, Fitting (`engine/assetTree.ts:98-130`).
 - Location sort `compareStations`: pinned first (either scope), then name (localeCompare), value desc, item count desc, jumps asc with unknown last.
-- Flat sort: name asc, value desc, quantity desc, using precomputed values.
+- Flat sort: `sortSearchHits`, by name first, then the chosen column.
 - Min value threshold 0 while `pricesReady` false; parsed with `parseIskAmount` (shorthand).
 - Orphan group = `location_type:item` whose parent has no row and no resolved name (`isUnresolvedParent`).
 - Cross-character active when `otherCharacterIds.length > 0`, with or without a search (decision `20261223-003838`).
@@ -267,7 +268,6 @@ Root list and drill-in; total value chip (#1617); focus to heading (#1485); syst
 ## Improvement ideas
 
 - Include drill level / min value / sort in export, or name the scope in the menu.
-- Item menu or Show info on search result rows.
 - Filters by category/group, ship vs module, location type.
 - Totals chip when drilled in plus per-Character split under All.
 - Choose price basis (average vs Jita sell/buy) for value; flag items with no price.
@@ -290,9 +290,10 @@ Behaviour:
   - Prices: `loadOrderBookView(typeId, priceLocation)` (`:173`). Location = `location` prop (Market Browser passes its own) else the saved Location Mode and Trade Hub via `useSavedOrderBookLocation` (`orderBookView.ts:287`); null until hub, mode and global-market overrides all hydrate so the book is not fetched twice. A failed fetch hides the price line (state `error`) but not the modal; loading shows "…"; an empty side shows "—". Real price is a link into the Market Browser; shorthand with exact on long press (`IskAmount`, `marketIskDecimals`).
   - Required skills (`RequiredSkillsSection.tsx:20`): each required skill with trained status; Add to Plan button (`TargetPlanPicker`, label "Create plan and add" when the Character has no plan); no Character → name + level only. Trained levels are queue-corrected (`loadCorrectedSkills`, `skipQueueWithoutScope`, `:156`).
   - Planetary production (`:605`): for a P1+ commodity, schematic inputs, cycle time and yield; for P0 a line "an extractor pulls it off the planet"; nothing for other items.
+  - What to do with it (`WhatToDoSection.tsx`), directly under the header: one fold-out row per option, its headline figure on the row so options compare without opening; a row shows only when it applies. **Sell** (open by default): headline Sell now, the best buy and its hub (the best sell order when no hub is buying, "No orders at any trade hub" when neither); inside, a table of compared Trade Hubs with jumps (linking to Route Safety), Sell now and Sell order, hub names linking to the Market Browser, then an All regions link. Not shown for abyssal items. **Turn in**: the active Military Campaign hand-in that takes the item, with its detail and Set destination inline. **Reprocess**: headline the most one unit's materials are worth at the saved hub's buy orders (before efficiency; no figure when any material has no buy order); inside, the SDE yield per batch and Compare value in Appraisal. **LP stores**: headline the number of rewards; inside, a searchable store picker (the nearest picked, each with its jumps; a lone store is just named), that store's nearest station and jumps (linking to Route Safety), and its rewards with how many of the item each takes, each linking to the offer. 10 rewards until Show all, with a filter past 10; Open this store goes to the whole LP store. Then Used in. The header's best sell and buy line is hidden while Sell covers that hub (it stays on stream, and for region or global markets).
   - Used in (`UsedInSection.tsx`): every product whose blueprint or reaction formula consumes the item (local blueprint catalog, not ESI); pages of `USED_IN_PAGE = 50` with Show more; filter box appears above 10 rows (`FILTER_THRESHOLD`); each row has the full item menu and More actions.
   - Attributes: grouped by category via `groupItemAttributes` (skill-requirement rows omitted because Required Skills owns them, `:217`); an attribute a trained/required skill modifies (`findModifyingSkills`, `:336`, only with a Character) becomes a popover button: per-level effect, current level effect (`postPercentMagnitude`) or "untrained", and Add to Plan for level+1 (max 5).
-- States: spinner; ESI failure → "error" empty state (`market.itemDetail.errorTitle`) but **Used in still renders** because it is local SDE (`:260-266`); no attributes → "No attributes" text.
+- States: spinner; ESI failure → "error" empty state (`market.itemDetail.errorTitle`) but **What to do with it (with Used in) still renders** (`:260-266`); no attributes → "No attributes" text.
 - Permissions: no scope needed. A Character is optional (skills, plans).
 - Persistence: none of its own; price location from device-local hub and location mode settings (shared with Market); Add to Plan writes a Skill Plan (synced).
 
@@ -309,9 +310,18 @@ Full spec in `docs/features/corp.md` section 4. What it shares with Assets and w
 
 ## What viewers ask
 
+### What should I do with this item?
+
+Open **Show info** on it. **What to do with it** shows the trade hubs buying it, the LP store offers that take it, what it reprocesses into and what it builds, each with a link.
+
+- Page: `/assets/items`
+- Login: needed
+- Also asked as: what is this for, where do I sell this, what uses this, loot
+- Answer id: `item-what-to-do`
+
 ### Where is my stuff?
 
-Go to Assets and search for the item. You can search across all your characters, and it shows the station, jumps away and value.
+Go to Assets and search for the item. You can search across all your characters, and it lists the nearest one first, with the station, jumps away and value.
 
 - Page: `/assets/items`
 - Login: needed

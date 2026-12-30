@@ -230,7 +230,7 @@ export function FollowStrip({ character, model, paused, onResume }: FollowStripP
   const status = where();
 
   return (
-    <div className="absolute top-2 left-2 max-w-[calc(100%-7.5rem)] space-y-0.5 rounded-xs border border-line bg-panel/90 px-2.5 py-1.5 text-sm sm:max-w-md">
+    <div className="absolute top-2 left-2 max-w-[calc(100%-1rem)] space-y-0.5 rounded-xs border border-line bg-panel/90 px-2.5 py-1.5 text-sm sm:max-w-md">
       <div className="flex items-center gap-2">
         <p className="min-w-0 truncate font-medium text-text">
           {t('travel.starMap.follow.following', { name })}

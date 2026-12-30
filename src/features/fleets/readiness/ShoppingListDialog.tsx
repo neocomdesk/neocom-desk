@@ -19,6 +19,7 @@ import { exportFitting } from '@/features/fittings/fittingExportText';
 import { writeToClipboard } from '@/lib/clipboard';
 import { formatCount } from '@/lib/formatCount';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
+import { useIsPhone } from '@/lib/useIsPhone';
 import { beginEveLogin } from '@/app/loginFlow';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useFleetCatalog } from '../fleetFits';
@@ -38,6 +39,7 @@ export function ShoppingListDialog({
   const { t } = useTranslation();
   const id = useId();
   const clock = useFleetClock();
+  const isPhone = useIsPhone();
   const catalog = useFleetCatalog();
   const eft = pilotEft(op, signUp)!;
   const { characterId } = signUp;
@@ -107,7 +109,8 @@ export function ShoppingListDialog({
     {
       id: 'item',
       header: t('fleets.readiness.item'),
-      primary: true,
+      stickyStart: true,
+      stickyStartOnPanel: true,
       sortValue: (r) => catalog!.typeName(r.typeId),
       render: (r) => (
         <span className="break-words">
@@ -122,7 +125,7 @@ export function ShoppingListDialog({
     },
     ...(['required', 'available', 'missing'] as const).map((key) => ({
       id: key,
-      header: t(`fleets.readiness.${key}`),
+      header: t(`fleets.readiness.${isPhone && key !== 'missing' ? `${key}Short` : key}`),
       align: 'right' as const,
       sortValue: (r: ShoppingRow) => r[key],
       render: (r: ShoppingRow) =>
@@ -209,6 +212,8 @@ export function ShoppingListDialog({
                 defaultSort={{ columnId: 'missing', direction: 'desc' }}
                 rows={rows}
                 rowKey={(r) => r.typeId}
+                responsive="table"
+                phoneColumnGroups={[{ id: 'all', label: t('fleets.readiness.listTitle') }]}
               />
             )}
           </>

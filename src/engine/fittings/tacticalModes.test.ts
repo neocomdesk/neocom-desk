@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   activeTacticalMode,
   defaultTacticalMode,
+  drawnStances,
   tacticalModeKind,
   tacticalModesFor,
 } from './tacticalModes';
@@ -40,5 +41,18 @@ describe('tacticalModeKind', () => {
     for (const hull of [34317, 34562, 34828, 35683, 89807, 89808]) {
       for (const mode of tacticalModesFor(hull)) expect(tacticalModeKind(mode)).toBeDefined();
     }
+  });
+});
+
+describe('drawnStances', () => {
+  it('lists a tactical destroyer’s three stances in one order', () => {
+    for (const hull of [34317, 34562, 34828, 35683]) {
+      expect(drawnStances(hull)).toEqual(['defense', 'propulsion', 'sharpshooter']);
+    }
+  });
+
+  it('is empty for a hull with no stance the ship viewer draws', () => {
+    expect(drawnStances(587)).toEqual([]);
+    expect(drawnStances(89807)).toEqual([]);
   });
 });

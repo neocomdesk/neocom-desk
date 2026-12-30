@@ -123,9 +123,9 @@ export interface TableColumn {
   grow?: boolean;
   capped?: boolean;
   hideNarrow?: boolean;
+  wrapNarrow?: boolean;
   minWidth?: number;
   nameFloor?: boolean;
-  wrap?: boolean;
   sortable?: boolean;
 }
 
@@ -268,7 +268,6 @@ export interface KindView {
   to: string | null;
   emptyMessage?: string;
   emptyHint?: string;
-  emptyHealthy?: boolean;
   grantEndpoints?: readonly EsiEndpointId[];
   grantCharacterId?: number;
   grantCharacterName?: string;

@@ -331,6 +331,23 @@ describe('useFittingWorkspace Undo and Redo', () => {
     expect(view.result.current.workspace.openCount).toBe(first + 1);
   });
 
+  it('tells a Fitting just edited from one opened or stepped back to', async () => {
+    const view = await renderAt(RIFTER);
+    const edited = () => view.result.current.workspace.edited;
+    expect(edited()).toBe(false);
+    await editAndLand(view, 0);
+    expect(edited()).toBe(true);
+    act(() => view.result.current.workspace.undo());
+    await waitFor(() => expect(moduleCount(view)).toBe(1));
+    expect(edited()).toBe(false);
+    act(() => view.result.current.workspace.redo());
+    await waitFor(() => expect(moduleCount(view)).toBe(2));
+    expect(edited()).toBe(false);
+    await act(() => view.result.current.workspace.openFitting(RIFTER));
+    await waitFor(() => expect(moduleCount(view)).toBe(1));
+    expect(edited()).toBe(false);
+  });
+
   it('leaves the name alone, since renaming is not a fit edit', async () => {
     const view = await renderAt(RIFTER);
     await editAndLand(view, 0);

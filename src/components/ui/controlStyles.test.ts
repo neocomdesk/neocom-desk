@@ -7,6 +7,8 @@ import {
   controlHeightClassName,
   grabberClassName,
   gripHitAreaClassName,
+  hitAreaAboveClassName,
+  hitAreaBelowClassName,
   tappableRowClassName,
   resizeHandleTouchClassName,
   touchCheckboxLabelClassName,
@@ -140,6 +142,18 @@ describe('touch tier', () => {
     expect(gripHitAreaClassName).toContain('touch:before:h-9');
     expect(gripHitAreaClassName).not.toMatch(/before:(size|w|-inset-x|-left|-right)/);
   });
+
+  it.each([
+    ['above', hitAreaAboveClassName, 'touch:before:bottom-0'],
+    ['below', hitAreaBelowClassName, 'touch:before:top-0'],
+  ])(
+    'grows a hit area 36px %s the control only, with a target on the other side',
+    (_, cls, edge) => {
+      expect(cls.split(' ')).toContain(edge);
+      expect(cls).toContain('touch:before:h-9');
+      expect(cls).not.toContain('translate');
+    }
+  );
 
   it('grows the resize grip itself to 36px on touch, and draws nothing over it', () => {
     expect(resizeHandleTouchClassName).toContain('touch:h-9');

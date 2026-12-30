@@ -23,9 +23,11 @@ const RowOpener = forwardRef<HTMLButtonElement, ComponentProps<'button'>>(functi
 export default function TurnInRowTrigger({
   turnIn,
   text,
+  nameClass,
 }: {
   turnIn: TurnInRowModel;
   text: string;
+  nameClass: string;
 }) {
   return (
     <RowTappableContext.Provider value>
@@ -35,7 +37,7 @@ export default function TurnInRowTrigger({
         characterId={turnIn.characterId}
         characterName={turnIn.characterName}
         surfaceLine={turnIn.surfaceLine}
-        trigger={<RowOpener>{text}</RowOpener>}
+        trigger={<RowOpener className={nameClass}>{text}</RowOpener>}
       />
     </RowTappableContext.Provider>
   );

@@ -39,7 +39,6 @@ function opTable(t: Translate, ops: readonly FleetOp[], extra: readonly Extra[])
       key: 'op',
       label: column('op'),
       nameFloor: true,
-      wrap: true,
       grow: true,
       priority: 0,
       minWidth: 112,
@@ -115,7 +114,6 @@ function opsView(
     return {
       ...base,
       emptyMessage: t(`${emptyKey}.empty`),
-      emptyHint: t(`${emptyKey}.emptyHint`),
       emptyLinkLabel: t('overview.widgets.fleetOps.plan'),
     };
   }

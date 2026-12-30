@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { IconButton, TextInput, Tooltip } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
+import { cx } from '@/lib/cx';
 import { useInPlaceEdit } from '@/lib/useInPlaceEdit';
+import { nameWrapClassName } from './PlaceName';
 import { PLACE_NICKNAME_MAX, savePlaceNickname } from './placeNicknames';
 import { isRenamePlaceState } from './renamePlaceState';
 
@@ -73,7 +75,7 @@ export function StationHeading({
         />
       </span>
       {nickname !== undefined && (
-        <span className="truncate text-[0.6875rem] text-text-dim">{name}</span>
+        <span className={cx(nameWrapClassName, 'text-[0.6875rem] text-text-dim')}>{name}</span>
       )}
     </>
   );

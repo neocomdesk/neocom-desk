@@ -11,7 +11,7 @@ Production base `https://neocomdesk.com`, develop `https://dev.neocomdesk.com`. 
 | Killmail | `/?info=killmail-<killmailId>-<hash>` | Killmail dialog (ESI `GET /killmails/{id}/{hash}`) |
 | Kills near a killmail | `/?info=killmail-<killmailId>-<hash>&infoTab=nearby` | Its Kills nearby tab: map and kills an hour either side (zKillboard related) |
 | Killmail, id only | `/?info=killmail-<killmailId>` | Same; the hash is looked up on zKillboard first |
-| Item (any type: ship, module, ore) | `/?info=type-<typeId>` | Item Detail: Info (description, skills, Made from, Used in, fitting, resistances), Market |
+| Item (any type: ship, module, ore) | `/?info=type-<typeId>` | Item Detail: Info (What to do with it (sell, LP stores, reprocess, Used in), description, skills, Made from, fitting, resistances), Market |
 | Character / corporation / alliance | `/?info=character-<id>`, `corporation-<id>`, `alliance-<id>` | Show Info (public info, zKillboard figures, employment) |
 | Faction | `/?info=faction-<factionId>` | Show Info |
 | Skill | `/?info=skill-<typeId>` | Skill Detail |

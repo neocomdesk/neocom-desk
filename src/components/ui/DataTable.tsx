@@ -23,7 +23,9 @@ import { DataTableStickyHeader } from './DataTableStickyHeader';
 import { useStickyTableHeader } from './useStickyTableHeader';
 import { DataTableGroupHeader } from './DataTableGroupHeader';
 import { DataTableSortBar } from './DataTableSortBar';
-import { stickyStartClass } from './dataTableSticky';
+import { DataTablePhoneGroups } from './DataTablePhoneGroups';
+import { usePhoneColumnGroups } from './usePhoneColumnGroups';
+import { PHONE_PINNED_EDGE_CLASS, stickyStartClass } from './dataTableSticky';
 import {
   columnCellWidth,
   TRAILING_COL_ACTIONS_REM,
@@ -42,10 +44,12 @@ export type {
   DataTableColumn,
   DataTableExpandableRow,
   DataTableGroupBy,
+  DataTablePhoneColumnGroup,
   DataTableSort,
 } from './dataTableTypes';
 
-const STICKY_START_CELL = 'max-sm:max-w-30 [tr:hover>&]:bg-panel-2';
+const STICKY_START_CAP = 'max-sm:max-w-30';
+const STICKY_START_CELL = '[tr:hover>&]:bg-panel-2';
 
 export function DataTableDenseCell({ children }: { children: ReactNode }) {
   return <span className="inline-flex items-center gap-1.5">{children}</span>;
@@ -96,6 +100,7 @@ export function DataTable<T>({
   stackColumns = 1,
   stackLayout = 'labelled',
   stacked,
+  phoneColumnGroups,
   mobileSort = false,
   stackSummary,
   stackActions,
@@ -109,11 +114,19 @@ export function DataTable<T>({
   exportRef,
   exportable,
 }: DataTableProps<T>) {
-  const columns = useMemo(() => {
+  const filledColumns = useMemo(() => {
     if (!hideEmptyColumns) return allColumns;
     const empty = emptyColumnIds(allColumns, rows);
     return empty.size === 0 ? allColumns : allColumns.filter((column) => !empty.has(column.id));
   }, [allColumns, rows, hideEmptyColumns]);
+  const isPhone = useIsPhone();
+  const phoneGroups = usePhoneColumnGroups(
+    filledColumns,
+    phoneColumnGroups,
+    responsive === 'table' && isPhone
+  );
+  const columns = phoneGroups.columns;
+  const narrow = phoneGroups.active;
   const [internalSort, setInternalSort] = useState<DataTableSort | null>(defaultSort ?? null);
   const sort = controlledSort !== undefined ? controlledSort : internalSort;
   function setSort(next: DataTableSort) {
@@ -133,7 +146,6 @@ export function DataTable<T>({
     reportedKey.current = expandedRowKey;
     onExpandedChangeRef.current?.(expandedRowKey);
   });
-  const isPhone = useIsPhone();
   const cardsWanted = stacked ?? isPhone;
   const isStacked = responsive === 'stack' && cardsWanted;
   const tableRef = useRef<HTMLTableElement>(null);
@@ -143,8 +155,12 @@ export function DataTable<T>({
     stickyHeaderWanted && responsive === 'table' && isPhone
   );
 
-  const headerPadding = density === 'compact' ? 'px-2 py-1' : 'px-3 py-2';
-  const cellPadding = density === 'compact' ? 'px-2 py-1' : 'px-3 py-1.5';
+  const headerPadding = narrow
+    ? 'px-1 py-2 text-[0.6875rem] leading-tight'
+    : density === 'compact'
+      ? 'px-2 py-1'
+      : 'px-3 py-2';
+  const cellPadding = narrow ? 'px-1 py-1' : density === 'compact' ? 'px-2 py-1' : 'px-3 py-1.5';
 
   const headerTextClass = columns.map((column) =>
     cx(
@@ -168,7 +184,7 @@ export function DataTable<T>({
           !column.stackEdge && i !== primaryIndex && i !== cardCornerIndex && i !== cardActionsIndex
       )
     : -1;
-  const sortIconGutter = density === 'compact' ? 'pr-6' : 'pr-7';
+  const sortIconGutter = narrow ? '' : density === 'compact' ? 'pr-6' : 'pr-7';
   const cellClass = useMemo(
     () =>
       columns.map((column) =>
@@ -177,11 +193,18 @@ export function DataTable<T>({
           column.align === 'right' && 'text-right',
           column.align === 'right' && column.sortValue && sortIconGutter,
           column.align === 'center' && 'text-center',
-          column.stickyStart && !isStacked && `${stickyStartClass(column)} ${STICKY_START_CELL}`,
+          column.stickyStart &&
+            !isStacked &&
+            cx(
+              stickyStartClass(column),
+              STICKY_START_CELL,
+              narrow ? PHONE_PINNED_EDGE_CLASS : STICKY_START_CAP
+            ),
+          narrow && !column.stickyStart && 'whitespace-nowrap',
           column.className
         )
       ),
-    [columns, cellPadding, sortIconGutter, isStacked]
+    [columns, cellPadding, sortIconGutter, isStacked, narrow]
   );
 
   const sortColumn = sort ? allColumns.find((column) => column.id === sort.columnId) : undefined;
@@ -448,6 +471,7 @@ export function DataTable<T>({
         expandable={expandable}
         rowMoreActions={rowMoreActions}
         onToggleSort={toggleSort}
+        phonePinned={narrow}
       />
       <tbody
         ref={bodyRef}
@@ -499,6 +523,7 @@ export function DataTable<T>({
       expandable={expandable}
       rowMoreActions={rowMoreActions}
       onToggleSort={toggleSort}
+      phonePinned={narrow}
     />
   );
 
@@ -517,7 +542,20 @@ export function DataTable<T>({
   return (
     <>
       {sortBar}
-      {body}
+      {narrow ? (
+        <DataTablePhoneGroups
+          {...phoneGroups.picker}
+          hiddenSort={
+            sortColumn && sortDirection && !columns.includes(sortColumn)
+              ? { header: sortColumn.header, direction: sortDirection }
+              : undefined
+          }
+        >
+          {body}
+        </DataTablePhoneGroups>
+      ) : (
+        body
+      )}
       {stickyCopy}
     </>
   );

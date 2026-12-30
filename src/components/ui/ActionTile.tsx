@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 import { cx } from '@/lib/cx';
 import { focusRingClassName, interactiveClassName } from './controlStyles';
 
@@ -13,7 +13,17 @@ const TONE_CLASS: Record<ActionTileTone, string> = {
     'bg-danger/15 text-danger not-aria-disabled:hover:bg-danger/25 not-aria-disabled:active:bg-danger/20',
 };
 
-interface ActionTileProps {
+interface ActionTileProps extends Omit<
+  ComponentProps<'button'>,
+  | 'children'
+  | 'name'
+  | 'type'
+  | 'aria-label'
+  | 'aria-pressed'
+  | 'aria-disabled'
+  | 'disabled'
+  | 'onClick'
+> {
   icon: ReactNode;
   label: string;
   name: string;
@@ -21,7 +31,7 @@ interface ActionTileProps {
   pressed?: boolean;
   disabled?: boolean;
   describedBy?: string;
-  onClick: () => void;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
 }
 
 /** @summary A square action with an icon over a short visible label, four to a row (the Star Map's system panel). */
@@ -34,9 +44,12 @@ export function ActionTile({
   disabled = false,
   describedBy,
   onClick,
+  className,
+  ...rest
 }: ActionTileProps) {
   return (
     <button
+      {...rest}
       type="button"
       aria-label={name}
       aria-pressed={pressed}
@@ -48,13 +61,14 @@ export function ActionTile({
         interactiveClassName,
         focusRingClassName,
         TONE_CLASS[tone],
-        disabled && 'opacity-50'
+        disabled && 'opacity-50',
+        className
       )}
     >
       <span aria-hidden="true" className="text-base">
         {icon}
       </span>
-      {label}
+      <span className="max-w-full [overflow-wrap:anywhere]">{label}</span>
     </button>
   );
 }

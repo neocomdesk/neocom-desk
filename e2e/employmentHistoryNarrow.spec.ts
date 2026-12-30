@@ -60,6 +60,6 @@ test('the current sub-nav tab is fully inside the strip at 390px', async ({ page
     expect(tab.x + tab.width).toBeLessThanOrEqual(strip.x + strip.width + 0.5);
   }).toPass();
 
-  const badge = scroller.locator('..').locator('time');
+  const badge = subNav.locator('xpath=ancestor::div[.//time][1]').locator('time');
   await expect(badge).toBeInViewport({ ratio: 1 });
 });

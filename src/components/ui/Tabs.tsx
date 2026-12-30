@@ -12,15 +12,13 @@ import {
 import { IconButton } from './IconButton';
 import * as Icon from './icons';
 import { panelDomId, tabDomId, useTabPanelProps } from './tabPanel';
-import { revealInScroller, scrollEdges, tabsOverflow, wheelScrollDelta } from './tabScroll';
-import { useScrollEdges } from './useScrollEdges';
+import { revealInScroller, tabsOverflow } from './tabScroll';
+import { TabScrollFrame } from './TabScrollFrame';
 import {
   tabItemActiveClassName,
   tabItemClassName,
   tabItemIdleClassName,
-  tabChevronClassName,
   tabListClassName,
-  tabScrollerClassName,
 } from './tabStyles';
 
 export interface TabItem {
@@ -60,7 +58,7 @@ interface TabsProps {
   className?: string;
   activation?: 'automatic' | 'manual';
   onPreload?: (id: string) => void;
-  /** @summary Where the strip has no chevrons and overflows, add an "All sections" menu beside it. */
+  /** @summary Below `md` or on touch, where the strip overflows, add an "All sections" menu beside it. */
   sectionsMenu?: boolean;
 }
 
@@ -117,7 +115,6 @@ export function Tabs({
   onPreload,
   sectionsMenu = false,
 }: TabsProps) {
-  const { t } = useTranslation();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [manualFocusId, setManualFocusId] = useState(value);
@@ -130,24 +127,9 @@ export function Tabs({
   const frameRef = useRef<HTMLDivElement>(null);
   const mdUp = useMediaQuery(MD_UP_QUERY);
   const touch = useTouchContext();
-  const noChevrons = !mdUp || touch !== undefined;
+  const compact = !mdUp || touch !== undefined;
   const [widths, setWidths] = useState({ list: 0, frame: 0 });
-  const showSections = sectionsMenu && noChevrons && tabsOverflow(widths.list, widths.frame);
-  const { edges, pageScroll } = useScrollEdges(scrollerRef, listRef);
-
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    const onWheel = (event: WheelEvent) => {
-      const delta = wheelScrollDelta(event, scrollEdges(scroller));
-      if (delta === null) return;
-      event.preventDefault();
-      scroller.scrollLeft += delta;
-    };
-    scroller.addEventListener('wheel', onWheel, { passive: false });
-    return () => scroller.removeEventListener('wheel', onWheel);
-  }, []);
-
+  const showSections = sectionsMenu && compact && tabsOverflow(widths.list, widths.frame);
   useEffect(() => {
     const scroller = scrollerRef.current;
     const tab = listRef.current?.querySelector(`[data-tab-id="${focusedId}"]`);
@@ -196,27 +178,8 @@ export function Tabs({
   }
 
   return (
-    <div ref={frameRef} className={cx('relative stream:hidden', showSections && 'flex', className)}>
-      {(['before', 'after'] as const).map((side) =>
-        edges[side] ? (
-          <button
-            key={side}
-            type="button"
-            tabIndex={-1}
-            aria-hidden="true"
-            aria-label={t(side === 'before' ? 'common.scrollTabsBefore' : 'common.scrollTabsAfter')}
-            onClick={() => pageScroll(side)}
-            className={cx(tabChevronClassName, side === 'before' ? 'left-0.5' : 'right-0.5')}
-          >
-            {side === 'before' ? (
-              <Icon.Back className="size-3.5" />
-            ) : (
-              <Icon.Descend className="size-3.5" />
-            )}
-          </button>
-        ) : null
-      )}
-      <div ref={scrollerRef} className={cx(tabScrollerClassName, showSections && 'min-w-0 flex-1')}>
+    <div ref={frameRef} className={cx('stream:hidden', showSections && 'flex', className)}>
+      <TabScrollFrame scrollerRef={scrollerRef} className={cx(showSections && 'min-w-0 flex-1')}>
         <div
           ref={listRef}
           role="tablist"
@@ -265,7 +228,7 @@ export function Tabs({
             );
           })}
         </div>
-      </div>
+      </TabScrollFrame>
       {showSections && <SectionsMenu tabs={tabs} value={value} onSelect={select} />}
     </div>
   );

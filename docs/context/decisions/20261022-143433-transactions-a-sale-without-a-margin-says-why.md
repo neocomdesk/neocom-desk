@@ -6,4 +6,3 @@ _Recorded 2026-10-22 · issue #4736._
 - **`outside` wins over `noTax`.** A covered sale of an item some other sale outran gets no margin even with its tax found, so adding a tax line would not fix it; it says `outside`.
 - **A sale not on the character's own behalf keeps the dash.** The engine ignores corp-side fills entirely, so they have no reason and are not counted as uncosted.
 - **The uncosted line counts sales shown, not all sales.** "N sales uncosted · X ISK" follows the table's filters, like the rest of the totals strip, and is hidden when it is zero. X is the sales' revenue (quantity × unit price), not a margin.
-- **The reason is desktop-only, like the Margin column.** Below `sm` the Margin column is hidden today, so a phone sees only the uncosted line. The Date cell stacks date over time below `sm` (the Wallet journal's pattern) so the table fits 390px.

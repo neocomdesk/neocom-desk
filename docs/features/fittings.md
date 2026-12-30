@@ -110,8 +110,14 @@ Layout (`THREE_COLUMN_QUERY` 87.5rem, 1400px):
 
 ### Ring / List
 
-- Ring (`FittingRing.tsx`, `engine/fittings/ringLayout.ts`): slot tiles by rack (high, medium, low, rig, subsystem), cargo tiles, CPU / powergrid / calibration / drone bandwidth gauges with over-by state, hardpoint counters (turret/launcher, over-hull warning), rack count and "N can't use" (missing skills) badges, drone count "x of y launched". Empty-slot click opens Add targeted at that slot. A click on a fitted module steps its state (`nextModuleState`: offline, online, active, overload, skipping what it cannot reach, wrapping to offline; a subsystem does not cycle); Enter/Space still select, `S` cycles from the keyboard, a long-press or drag never cycles, and Back undoes it. Keyboard-operable tiles.
+- Ring (`FittingRing.tsx`, `engine/fittings/ringLayout.ts`): slot tiles by rack (high, medium, low, rig, subsystem), cargo tiles, CPU / powergrid / calibration / drone bandwidth gauges with over-by state, hardpoint counters (turret/launcher, over-hull warning), rack count and "N can't use" (missing skills) badges, drone count "x of y launched". Empty-slot click opens Add targeted at that slot. A click on a fitted module steps its state (`nextModuleState`: offline, online, active, overload, skipping what it cannot reach, wrapping to offline; a subsystem does not cycle); Enter/Space still select, `S` cycles from the keyboard, a long-press or drag never cycles, and Back undoes it. A right-click or touch long-press opens the tile's item menu, on the phone ring too (there a tap shows the card and cycles nothing). On a pointer layout the card opens beside the tile, clear of the info / state / unfit buttons on its inner side, and closes as the pointer leaves the tile. Keyboard-operable tiles.
 - List (`FittingRackList.tsx`, `FittingModuleList.tsx`): same racks as rows with resource meters, state control, charge, remove, drag-to-move, variations; drones section (bay, launch squares, quantity); cargo section with hold m3.
+- Ring centre (`ring/ShipHologram.tsx`): the 3D ship. While it loads, CCP's still render of the hull stands in; a browser without WebGL 2, or a ship the viewer cannot show, keeps the render. The warp button and the SKIN choices arrive with their own lists. A strategic cruiser (Tengu, Proteus, Loki, Legion) is drawn with the body its four fitted subsystems make; with fewer than four it has the standard one, which is also what CCP's render shows. A refit changes the body in place: the one on show stays until the next has loaded, or if it cannot. A fit whose siege, bastion, triage or industrial core module (group 515) is active or overloaded shows in siege; the warp button overrides it until turned off. The other modules show their effect when they are switched on (`ring/useToggledModules.ts`, `engine/fittings/moduleEffects.ts`): turrets and launchers fire, mining lasers, tractor beams and salvagers open their beams, remote repairers, capacitor modules (transmitters, neutralizers, nosferatus), electronic warfare, remote boosters, scanners and entosis links send theirs from the hull whether or not they have a turret, and propulsion, shield boosters and hardeners, assault damage controls, command bursts and cloaks show theirs. A module that becomes active, or is newly fitted and active, plays for 12 seconds (a command burst 17, the length of its effect) and then rests; switching it off stops it at once; several overlap. Missiles, here and in the full window, fly at the loaded charge's velocity in the fit (`missileSpeeds`), the one its range comes from; until the stats are ready they fly at their listed velocity, and a new velocity reaches the running effect without restarting it. While a sheet or dialog covers the ring (a phone's rack sheet), the effect waits for it to close. Opening a fit, undo, redo and changing ship play nothing and load no module effect files; moving a module plays nothing. Siege and stances hold for as long as they are on. The ring's own buttons are Appearance, warp and expand.
+- Full-window view: a labelled rail on the left (`ring/ShipViewControls.tsx`; a bottom bar on a phone or a short screen), grouped Actions and Look. A button appears only when it applies: **Warp**; **Siege** / **Bastion** / **Triage** / **Core** when the hull has a siege look and the fit carries a siege module; the stances on a tactical destroyer (one menu button in the bottom bar); the fit's module effects by kind (Turrets, Missiles, Propulsion, …), listed by the viewer's `modulesFor` (a kind the app has no name for yet reads Other); **SKIN** when the hull has SKINs, players' designs on sale or logos to show; **Scene** always. Up to two kinds of module (one in the bottom bar) are toggles of their own; more fold into one **Modules** button with a running count, which opens their toggles and **All off**. Siege, stance and module effects here are a preview that never edits the fit. The window opens with siege and every module off, whatever the fit runs and even while one still plays in the ring; a stance starts from the fit's. What is switched on loops until switched off, and closing the view ends it: the ring shows the fit again, and the next opening starts all off. An open SKIN or Scene panel takes its own space (beside the ship, or under it on a phone) and the ship redraws in what is left, so it is never behind the panel. Warp and siege exclude each other.
+- SKIN and the Scene panel's Background are grids of preview tiles (`ring/PreviewTileGrid.tsx`), with a search box for nine or more SKINs. A SKIN tile shows its material set's colours from CCP's data (`skinSwatches.json`; CCP serves no image for a SKIN), Default shows the hull's render, a background shows one face of its sky. The ship's shine follows the background: it reflects the nebula or the race's sky, and a plain studio light on Transparent. **Logos** (`ring/LogosToggle.tsx`) is two joined toggles, the active Character's own corporation logo and alliance logo (one with no alliance); each draws its logo on the hull's banners, over a SKIN and a player's design alike. Both are off by default and remembered per hull (`shipLogos.corporation.<typeId>`, `shipLogos.alliance.<typeId>`; the older `shipLogos.<typeId>` reads as both on). They sit in the SKIN panel's title line, and beside the SKIN heading in the ring's Appearance panel, and are hidden with no Character. Each is offered only on a ship that can show it (the viewer's `logosFor`).
+- Where to get a SKIN (`ring/SkinOfferStrip.tsx`, `skinOfferSources.ts`, `engine/fittings/skinOffers.ts`): with one of CCP's SKINs on, a strip under the grid names it, the cheapest way to get it and **Open**, which goes to the item on the Market, its contract search or the offer in the corporation's LP Store. **+n more** lists the others. Sources: the Fittings price hub (when it has none, the cheapest of the five empire Trade Hubs, named), public contracts selling that licence alone for ISK, and LP stores, compared at the pilot's LP value or the store's market rate; LP with no known value is listed last. A SKIN sold only as a timed licence shows its days. "Not for sale right now" means every source answered; one that did not is said, with **Try again**. Nothing is read until a SKIN is on and the panel open; Default has no strip. Hull and material set are linked to licences by `skinLicences.json`, baked from the SDE.
+- Paragon Hub (`ring/SkinPanel.tsx`, `ring/ParagonGrid.tsx`, `ring/paragonDesigns.ts`): when players have designs for the hull on sale, the SKIN panel (and the SKIN part of the ring's Appearance) gains a switch, **SKINs** | **Paragon Hub (n)**. Each tile shows the design's colours (`skinrColors.json`), with the ship's own (`hullColors.json`) where the design leaves the main coat, its name and best price in PLEX or ISK, and the time left in a listing's last three days; nine or more designs add a search (name or line) and a sort, Newest or Cheapest. A pick is worn at once as a preview (`ring/useShipPaint.ts`): it is never saved, and ends with the ship or the page; the first tile goes back to the saved SKIN. A strip under the grid names the design, its price and time left, and says it is a preview to buy in the game; it also says when part of the design, or all of it, cannot be shown, with **Try again** when a file did not load. A listing that ends leaves the grid at once; a design being worn stays on, marked as no longer on sale. The index (about 1 KB) is read when the SKIN part opens, or with the full window for a hull with no SKINs, whose **SKIN** button depends on it (`ring/useDesignsOnSale.ts`); a ship's designs when Paragon Hub is pressed. With an index over a day old the switch is not there.
+- Sun and dirt (`ring/ShipLookControls.tsx`): sliders under the backgrounds in Scene, and in the ring's Appearance panel. They move the sun around and above the ship and make the hull cleaner or dirtier (only where the hull has a dirt map), at once. Kept per hull (`shipLook.<typeId>`) and shown in the ring as well; one Reset puts both back.
 - Ring/List toggle persisted as setting `fittingsView` (`fittingViewPreference.ts`).
 - Drag and drop (pointer only; `fittingDrag.ts`): browser item onto slot/rack, module onto another slot, drone onto Drones to launch, charge onto module. Touch long-press is the row menu instead.
 - Module/charge states: offline / online / active / overload (cycle via menu).
@@ -199,6 +205,8 @@ The Variations "Fits" cell counts CPU and PG and hull/slot rules (`fitsResourceB
 | In-game Fittings | ESI GET `/characters/{id}/fittings` (`esi-fittings.read_fittings.v1`), cached key `fittings:inGame` |
 | Save to EVE | ESI POST/DELETE fittings (`esi-fittings.write_fittings.v1`) |
 | Popular fits | zKillboard + ESI killmail; R2 `workbench-fits/<shipTypeId>.json` |
+| Paragon Hub SKINR designs on sale, by hull, in the ship viewer's SKIN panel | R2 `paragon-hub/index.json`, `paragon-hub/ships/<shipTypeId>.json` (`paragonHub.ts`) |
+| Where to get a SKIN | SDE `skinLicences.json`; market hub data; public contracts and LP Store snapshots on R2 (`skinOfferSources.ts`) |
 | Prices | market hub data (price hub setting) |
 | Share Links | `features/share/shareStore` |
 | Prefs | settings `fittingsView`, `fittingsStatsSections`, synced damage/target profile keys, charge picker settings |
@@ -332,6 +340,69 @@ Go to Ships, then Fittings. Paste a fit from the game, or a link from EVE Workbe
 - Login: not needed
 - Also asked as: fit, fitting, fitting tool, eft, dna, import fit, build a fit
 - Answer id: `fit-open`
+
+### Why is my ship in siege, and can I put my corp logo on it?
+
+A running siege, bastion, triage or industrial core module shows the ship in siege. Expand the ship and it starts out of siege; press the siege button to try it without changing your fit. To put your Character's logos on the hull, open **SKIN** there and press the corporation or alliance logo beside **Logos**.
+
+- Page: `/ships/fittings`
+- Login: needed
+- Also asked as: siege, bastion, triage, industrial core, corp logo, alliance logo, emblem, banner
+- Answer id: `fit-ship-look`
+
+### Does my Tengu look like my fit, with the right subsystems?
+
+Yes. A Tengu, Proteus, Loki or Legion on the fitting page is drawn with the body its four subsystems make in the game, with its turrets and launchers in place. Swap a subsystem and the ship changes with it. With fewer than four fitted, it shows the standard body.
+
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: strategic cruiser, tech 3 cruiser, t3c, tengu, proteus, loki, legion, subsystem look, wrong body
+- Answer id: `fit-cruiser-body`
+
+### Why does the shine on my ship change with the background?
+
+The hull reflects the sky around it, as in the game. Expand the ship, open **Scene** and pick another **Background**: an Amarr sky gives a different shine from the nebula. **Transparent** has no sky, so the ship gets a plain studio light. It is only how the ship looks here.
+
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: reflection, reflections, shiny hull, shine, lighting, nebula reflection, transparent background
+- Answer id: `fit-ship-reflections`
+
+### How do I preview a SKIN or background on my ship?
+
+Expand the ship in the fitting's ring, then press **SKIN** or **Scene** and pick a tile. You can search the SKINs by name. **Scene** also moves the sun and makes the hull cleaner or dirtier; **Reset** puts both back. It only changes how the ship looks here, not your fit or anything in game.
+
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: skin, skins, paint, background, 3d ship, preview, siege, bastion, stance, sun, light, dirt, clean ship
+- Answer id: `fit-ship-preview`
+
+### Can I preview player-made SKINs from the Paragon Hub on my ship?
+
+Yes. Expand the ship in the fitting's ring, press **SKIN**, then **Paragon Hub**, and pick a design to see it on your ship. Each one shows its colours, price and name, and a long list can be searched or sorted by **Cheapest**. It is only a preview: you buy the design in the game, at the Paragon Hub.
+
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: paragon hub, skinr, player skins, custom skins, plex skin, skin market
+- Answer id: `fit-paragon-hub`
+
+### Where can I buy a SKIN, and what does it cost?
+
+Expand the ship in the fitting's ring, press **SKIN** and pick one. The line at the bottom shows the cheapest way to get it: the market, a contract or a corporation's LP Store. **Open** takes you there, and the link beside the name shows any other ways. If nobody sells it, it says so.
+
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: skin price, skin cost, buy ship skin, skin contract, skin lp store, cheapest skin, skin licence
+- Answer id: `fit-skin-price`
+
+### Can I see my guns fire and my modules running on the 3D ship?
+
+Yes. On the fitting page, click a module in the ring to switch it on: its effect plays for about ten seconds, then the ship rests. Expand the ship and every module starts off: press the ones you want, and they keep running without changing your fit. With more than a couple, they are under **Modules**.
+
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: guns firing, shooting, missiles, mining laser, tractor beam, afterburner, microwarpdrive, shield effect, command burst, cloak, module effects, animation
+- Answer id: `fit-ship-modules`
 
 ### How do I improve a fit?
 
