@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { SkinChoice } from '@neocomdesk/eve-ship-hologram';
 import { ShipHologram } from './ShipHologram';
+import { useActiveCharacter } from '@/stores/activeCharacter';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
 import { fakeMediaQueryList, stubViewport } from '@/test/viewport';
 
@@ -10,6 +11,9 @@ const setStance = vi.fn();
 const setExpanded = vi.fn();
 const setPadding = vi.fn();
 const setWarp = vi.fn();
+const setSiege = vi.fn();
+const setEmblems = vi.fn();
+const loadPilotProfile = vi.fn();
 const setHighSlots = vi.fn();
 const setSubsystems = vi.fn();
 const setSkin = vi.fn();
@@ -20,6 +24,9 @@ const hasWarp = vi.fn(() => Promise.resolve(false));
 const skinsFor = vi.fn(() => Promise.resolve<SkinChoice[]>([]));
 vi.mock('./hologramRuntime', () => ({
   loadHologram: () => Promise.resolve({ show, hasWarp, skinsFor }),
+}));
+vi.mock('@/features/travel/pilotLookup', () => ({
+  loadPilotProfile: (id: number) => loadPilotProfile(id),
 }));
 vi.mock('@/lib/download', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/download')>()),
@@ -41,6 +48,11 @@ afterEach(() => {
   setExpanded.mockReset();
   setPadding.mockReset();
   setWarp.mockReset();
+  setSiege.mockReset();
+  setEmblems.mockReset();
+  setEmblems.mockResolvedValue(undefined);
+  loadPilotProfile.mockReset();
+  useActiveCharacter.setState({ activeCharacterId: null });
   setHighSlots.mockReset();
   setSubsystems.mockReset();
   setSkin.mockReset();
@@ -65,6 +77,8 @@ function shows() {
     setExpanded,
     setPadding,
     setWarp,
+    setSiege,
+    setEmblems,
     setHighSlots,
     setSubsystems,
     setSkin,
@@ -614,6 +628,83 @@ describe('ShipHologram', () => {
       await waitFor(() =>
         expect(posterOf(container)).toContain('images.evetech.net/types/1/render')
       );
+    });
+
+    it('shows the siege pose while the fit is in siege and leaves it after', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      const { rerender } = render(<ShipHologram typeId={19720} name="Revelation" siege />);
+      await screen.findByRole('button', { name: 'fittings.ring.expandShip' });
+      expect((show.mock.calls[0] as ShowCall)[2].siege).toBe(true);
+      rerender(<ShipHologram typeId={19720} name="Revelation" />);
+      expect(setSiege).toHaveBeenLastCalledWith(false, true);
+      rerender(<ShipHologram typeId={19720} name="Revelation" siege />);
+      expect(setSiege).toHaveBeenLastCalledWith(true, true);
+      expect(show).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the warp button truthful around siege', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      hasWarp.mockResolvedValue(true);
+      const { rerender } = render(<ShipHologram typeId={19720} name="Revelation" />);
+      const toggle = await screen.findByRole('button', { name: 'fittings.ring.warpShip' });
+      fireEvent.click(toggle);
+      expect(setWarp).toHaveBeenLastCalledWith(true, true);
+
+      rerender(<ShipHologram typeId={19720} name="Revelation" siege />);
+      expect(toggle).toHaveAttribute('aria-pressed', 'false');
+      expect(setSiege).toHaveBeenLastCalledWith(true, true);
+
+      fireEvent.click(toggle);
+      expect(setWarp).toHaveBeenLastCalledWith(true, true);
+      expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+      setWarp.mockClear();
+      fireEvent.click(toggle);
+      expect(setWarp).toHaveBeenLastCalledWith(false, true);
+      expect(setSiege).toHaveBeenLastCalledWith(true, true);
+    });
+
+    const openAppearance = async () =>
+      fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.appearance' }));
+    const logosBox = () => screen.findByRole('checkbox', { name: 'fittings.ring.showLogos' });
+
+    it('leaves logos off until switched on, then remembers it for the hull', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      useActiveCharacter.setState({ activeCharacterId: 9 });
+      loadPilotProfile.mockResolvedValue({ corporationId: 11, allianceId: 22 });
+      const { unmount } = render(<ShipHologram typeId={587} name="Rifter" />);
+      await openAppearance();
+      const box = await logosBox();
+      expect(box).not.toBeChecked();
+      expect((show.mock.calls[0] as ShowCall)[2].emblems).toBeNull();
+      fireEvent.click(box);
+      expect(setEmblems).toHaveBeenLastCalledWith({ allianceId: 22, corporationId: 11 });
+      unmount();
+      setEmblems.mockClear();
+
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      await waitFor(() =>
+        expect([
+          (show.mock.calls[1] as ShowCall | undefined)?.[2].emblems,
+          setEmblems.mock.lastCall?.[0],
+        ]).toContainEqual({ allianceId: 22, corporationId: 11 })
+      );
+      await openAppearance();
+      fireEvent.click(await logosBox());
+      expect(setEmblems).toHaveBeenLastCalledWith(null);
+    });
+
+    it('offers no logo switch without a character', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      await openAppearance();
+      await screen.findByText('fittings.ring.background');
+      expect(screen.queryByRole('checkbox', { name: 'fittings.ring.showLogos' })).toBeNull();
+      expect(loadPilotProfile).not.toHaveBeenCalled();
     });
   });
 });

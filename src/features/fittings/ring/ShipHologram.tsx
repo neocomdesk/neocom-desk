@@ -17,6 +17,7 @@ import { MAX_SLOTS_PER_CATEGORY } from '@/engine/fittings/fittingShare';
 import { ShipRender } from './Readout';
 import { ShipAppearancePanel } from './ShipAppearancePanel';
 import { useShipBackground } from './useShipBackground';
+import { useShipEmblems } from './useShipEmblems';
 
 type Status = 'loading' | 'shown' | 'failed';
 
@@ -40,6 +41,15 @@ const highSlotTypes = (modules: readonly FittingModule[]) => {
 const subsystemTypes = (modules: readonly FittingModule[]) =>
   modules.filter(({ slot }) => slot === 'subsystem').map(({ typeId }) => typeId);
 
+type Pose = 'rest' | 'warp' | 'siege';
+
+function applyPose(ship: ShipView, from: Pose, to: Pose, animate: boolean) {
+  if (from === 'warp' && to !== 'warp') ship.setWarp(false, animate);
+  if (to === 'warp') ship.setWarp(true, animate);
+  else if (to === 'siege') ship.setSiege(true, animate);
+  else if (from === 'siege') ship.setSiege(false, animate);
+}
+
 export function ShipHologram({
   typeId,
   name,
@@ -47,6 +57,7 @@ export function ShipHologram({
   padding = 0,
   controlsBottom = '6%',
   stance,
+  siege = false,
   modules = [],
 }: {
   typeId: number;
@@ -55,6 +66,7 @@ export function ShipHologram({
   padding?: number;
   controlsBottom?: string;
   stance?: TacticalModeKind;
+  siege?: boolean;
   modules?: readonly FittingModule[];
 }) {
   const { t } = useTranslation();
@@ -70,6 +82,12 @@ export function ShipHologram({
   const subsystemsKey = JSON.stringify(subsystemTypes(modules));
   const subsystemsNow = useRef<number[]>(JSON.parse(subsystemsKey));
   const [warp, setWarp] = useState(false);
+  const [seenSiege, setSeenSiege] = useState(siege);
+  if (seenSiege !== siege) {
+    setSeenSiege(siege);
+    if (siege) setWarp(false);
+  }
+  const pose: Pose = warp ? 'warp' : siege ? 'siege' : 'rest';
   const [picked, setPicked] = useState<{ typeId: number; skin: number | null } | null>(null);
   const pickedNow = useRef(picked);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
@@ -84,7 +102,7 @@ export function ShipHologram({
   const { background, pick: pickBackground, ready: backgroundReady } = useShipBackground(typeId);
   const [pngFailed, setPngFailed] = useState(false);
   const backgroundNow = useRef(background);
-  const warpNow = useRef(warp);
+  const poseNow = useRef(pose);
   const reducedMotion = usePrefersReducedMotion();
   const animate = useRef(!reducedMotion);
   useEffect(() => {
@@ -94,6 +112,9 @@ export function ShipHologram({
     typeof WebGL2RenderingContext === 'undefined' ? 'failed' : 'loading'
   );
   const unavailable = status === 'failed';
+  const logos = useShipEmblems(typeId, unavailable, appearanceOpen);
+  const emblemsKey = JSON.stringify(logos.emblems);
+  const emblemsNow = useRef(logos.emblems);
   const loadChoices = useCallback(
     () =>
       loadHologram().then((hologram) =>
@@ -129,7 +150,7 @@ export function ShipHologram({
 
   useEffect(
     () => () => {
-      warpNow.current = false;
+      if (poseNow.current === 'warp') poseNow.current = 'rest';
       setWarp(false);
       setAppearanceOpen(false);
     },
@@ -142,9 +163,17 @@ export function ShipHologram({
   }, [background]);
 
   useEffect(() => {
-    warpNow.current = warp;
-    shownShip.current?.setWarp(warp, animate.current);
-  }, [warp]);
+    const before = poseNow.current;
+    poseNow.current = pose;
+    if (pose === before) return;
+    if (shownShip.current) applyPose(shownShip.current, before, pose, animate.current);
+  }, [pose]);
+
+  useEffect(() => {
+    const emblems = JSON.parse(emblemsKey);
+    emblemsNow.current = emblems;
+    shownShip.current?.setEmblems(emblems);
+  }, [emblemsKey]);
 
   useEffect(() => {
     const host = holder.current;
@@ -158,12 +187,16 @@ export function ShipHologram({
     const sentHighSlots = highSlotsNow.current;
     const sentSubsystems = subsystemsNow.current;
     const sentBackground = backgroundNow.current;
+    const sentPose = poseNow.current;
+    const sentEmblems = emblemsNow.current;
     loadHologram()
       .then((hologram) =>
         hologram.show(drawn, typeId, {
           signal,
           stance: stanceNow.current,
-          warp: warpNow.current,
+          warp: sentPose === 'warp',
+          siege: sentPose === 'siege',
+          emblems: sentEmblems,
           highSlots: sentHighSlots,
           subsystems: sentSubsystems,
           animate: animate.current,
@@ -180,7 +213,8 @@ export function ShipHologram({
         shownShip.current = shown;
         setStatus('shown');
         if (stanceNow.current) shown.setStance(stanceNow.current, false);
-        if (warpNow.current) shown.setWarp(true, false);
+        applyPose(shown, sentPose, poseNow.current, false);
+        if (emblemsNow.current !== sentEmblems) shown.setEmblems(emblemsNow.current);
         if (highSlotsNow.current !== sentHighSlots) shown.setHighSlots(highSlotsNow.current);
         if (subsystemsNow.current !== sentSubsystems) shown.setSubsystems(subsystemsNow.current);
         if (backgroundNow.current !== sentBackground) shown.setBackground(backgroundNow.current);
@@ -293,6 +327,7 @@ export function ShipHologram({
       onPick={pickSkin}
       wearing={wearing}
       background={{ current: background, onPick: pickBackground }}
+      logos={logos.available ? { on: logos.on, onChange: logos.toggle } : null}
       placement={placement}
     />
   );

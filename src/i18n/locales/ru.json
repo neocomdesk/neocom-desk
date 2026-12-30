@@ -509,6 +509,7 @@
       "title": "Кольцо",
       "expandShip": "Развернуть 3D-корабль",
       "warpShip": "Вид в варпе",
+      "showLogos": "Показывать эмблемы корпорации и альянса",
       "shipSkin": "SKIN",
       "appearance": "Внешний вид",
       "background": "Фон",

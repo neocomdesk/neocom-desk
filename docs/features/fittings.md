@@ -112,7 +112,7 @@ Layout (`THREE_COLUMN_QUERY` 87.5rem, 1400px):
 
 - Ring (`FittingRing.tsx`, `engine/fittings/ringLayout.ts`): slot tiles by rack (high, medium, low, rig, subsystem), cargo tiles, CPU / powergrid / calibration / drone bandwidth gauges with over-by state, hardpoint counters (turret/launcher, over-hull warning), rack count and "N can't use" (missing skills) badges, drone count "x of y launched". Empty-slot click opens Add targeted at that slot. A click on a fitted module steps its state (`nextModuleState`: offline, online, active, overload, skipping what it cannot reach, wrapping to offline; a subsystem does not cycle); Enter/Space still select, `S` cycles from the keyboard, a long-press or drag never cycles, and Back undoes it. Keyboard-operable tiles.
 - List (`FittingRackList.tsx`, `FittingModuleList.tsx`): same racks as rows with resource meters, state control, charge, remove, drag-to-move, variations; drones section (bay, launch squares, quantity); cargo section with hold m3.
-- Ring centre (`ring/ShipHologram.tsx`): the 3D ship. While it loads, CCP's still render of the hull stands in; a browser without WebGL 2, or a ship the viewer cannot show, keeps the render. The warp button and the SKIN choices arrive with their own lists.
+- Ring centre (`ring/ShipHologram.tsx`): the 3D ship. While it loads, CCP's still render of the hull stands in; a browser without WebGL 2, or a ship the viewer cannot show, keeps the render. The warp button and the SKIN choices arrive with their own lists. A fit whose siege, bastion, triage or industrial core module (group 515) is active or overloaded shows in siege; the warp button overrides it until turned off. Appearance has a "Show corp/alliance logos" checkbox, off by default and remembered per hull, which draws the active Character's logos on the hull's banners; it is hidden with no Character.
 - Ring/List toggle persisted as setting `fittingsView` (`fittingViewPreference.ts`).
 - Drag and drop (pointer only; `fittingDrag.ts`): browser item onto slot/rack, module onto another slot, drone onto Drones to launch, charge onto module. Touch long-press is the row menu instead.
 - Module/charge states: offline / online / active / overload (cycle via menu).
@@ -333,6 +333,15 @@ Go to Ships, then Fittings. Paste a fit from the game, or a link from EVE Workbe
 - Login: not needed
 - Also asked as: fit, fitting, fitting tool, eft, dna, import fit, build a fit
 - Answer id: `fit-open`
+
+### Why is my ship in siege, and can I put my corp logo on it?
+
+A fit with its siege, bastion, triage or industrial core module running shows the ship in siege. Open **Appearance** on the ship and tick **Show corp/alliance logos** to put your Character's logos on the hull.
+
+- Page: `/ships/fittings`
+- Login: needed
+- Also asked as: siege, bastion, triage, industrial core, corp logo, alliance logo, emblem, banner
+- Answer id: `fit-ship-look`
 
 ### How do I improve a fit?
 

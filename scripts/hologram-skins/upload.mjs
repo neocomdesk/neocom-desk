@@ -10,7 +10,7 @@ const { values } = parseArgs({
   options: {
     dir: { type: 'string', default: '.cache/hologram-skins' },
     bucket: { type: 'string', default: 'neocom-snapshots' },
-    prefix: { type: 'string', default: 'hologram-skins/v6' },
+    prefix: { type: 'string', default: 'hologram-skins/v7' },
     'dry-run': { type: 'boolean', default: false },
   },
 });
