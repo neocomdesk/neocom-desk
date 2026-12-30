@@ -106,6 +106,8 @@ function SellOption({ typeId, itemName, onNavigate, replace }: ItemProps & Leave
     {
       id: 'hub',
       header: t('market.itemDetail.whatToDo.hub'),
+      stickyStart: true,
+      stickyStartOnPanel: 'panel-2',
       render: (quote) => (
         <MarketItemLink
           typeId={typeId}
