@@ -639,6 +639,27 @@
           "dirtier": "Schmutziger"
         },
         "reset": "Zurücksetzen"
+      },
+      "hub": {
+        "title": "Paragon-Hub",
+        "source": "SKINs aus",
+        "game": "SKINs",
+        "count": "Paragon-Hub ({{total}})",
+        "search": "Designs suchen",
+        "sort": "Designs sortieren",
+        "noMatch": "Kein passendes Design.",
+        "unnamed": "Design ohne Namen",
+        "plex": "{{amount}} PLEX",
+        "isk": "{{amount}} ISK",
+        "left": "noch {{duration}}",
+        "previewOnly": "Nur Vorschau. Kaufen kannst du es im Paragon-Hub in EVE.",
+        "problem": {
+          "partial": "Ein Teil dieses Designs ist zu neu für diese Ansicht.",
+          "patternFailed": "Ein Muster wurde nicht geladen.",
+          "failed": "Dieses Design konnte nicht geladen werden.",
+          "unreadable": "Dieses Design ist nicht lesbar.",
+          "noHull": "Dieses Schiff kann noch keine Designs zeigen."
+        }
       }
     },
     "edit": {

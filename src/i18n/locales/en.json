@@ -639,6 +639,27 @@
           "dirtier": "Dirtier"
         },
         "reset": "Reset"
+      },
+      "hub": {
+        "title": "Paragon Hub",
+        "source": "SKINs from",
+        "game": "SKINs",
+        "count": "Paragon Hub ({{total}})",
+        "search": "Search designs",
+        "sort": "Sort designs",
+        "noMatch": "No design matches.",
+        "unnamed": "Unnamed design",
+        "plex": "{{amount}} PLEX",
+        "isk": "{{amount}} ISK",
+        "left": "{{duration}} left",
+        "previewOnly": "Preview only. Buy it in EVE's Paragon Hub.",
+        "problem": {
+          "partial": "Part of this design is too new to show here.",
+          "patternFailed": "A pattern didn't load.",
+          "failed": "Couldn't load this design.",
+          "unreadable": "This design can't be read.",
+          "noHull": "This ship can't show designs yet."
+        }
       }
     },
     "edit": {

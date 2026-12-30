@@ -651,6 +651,27 @@
           "dirtier": "Más sucio"
         },
         "reset": "Restablecer"
+      },
+      "hub": {
+        "title": "Centro de Paragon",
+        "source": "SKIN de",
+        "game": "SKIN",
+        "count": "Centro de Paragon ({{total}})",
+        "search": "Buscar diseños",
+        "sort": "Ordenar diseños",
+        "noMatch": "Ningún diseño coincide.",
+        "unnamed": "Diseño sin nombre",
+        "plex": "{{amount}} PLEX",
+        "isk": "{{amount}} ISK",
+        "left": "quedan {{duration}}",
+        "previewOnly": "Solo vista previa. Cómpralo en el Centro de Paragon de EVE.",
+        "problem": {
+          "partial": "Parte de este diseño es demasiado nueva para mostrarse aquí.",
+          "patternFailed": "No se pudo cargar un patrón.",
+          "failed": "No se pudo cargar este diseño.",
+          "unreadable": "No se puede leer este diseño.",
+          "noHull": "Esta nave aún no puede mostrar diseños."
+        }
       }
     },
     "edit": {

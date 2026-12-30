@@ -10,6 +10,7 @@ export interface PreviewTile<T> {
   id: T;
   name: string;
   preview: ReactNode;
+  detail?: ReactNode;
 }
 
 export function PreviewTileGrid<T>({
@@ -18,12 +19,14 @@ export function PreviewTileGrid<T>({
   current,
   onPick,
   busy = false,
+  footed = false,
 }: {
   label: string;
   tiles: readonly PreviewTile<T>[];
-  current: T;
+  current: T | undefined;
   onPick: (id: T) => void;
   busy?: boolean;
+  footed?: boolean;
 }) {
   const { t } = useTranslation();
   const group = useId();
@@ -39,7 +42,7 @@ export function PreviewTileGrid<T>({
       aria-busy={busy || undefined}
       className="grid grid-cols-4 gap-1.5 md:grid-cols-3"
     >
-      {tiles.map(({ key, id, name, preview }) => {
+      {tiles.map(({ key, id, name, preview, detail }) => {
         const on = id === current;
         return (
           <li key={key} className="relative flex">
@@ -49,7 +52,15 @@ export function PreviewTileGrid<T>({
                 on ? 'border-accent bg-accent/15' : 'border-line hover:border-line-bright'
               )}
             >
-              <Radio name={group} checked={on} onChange={() => onPick(id)} className="sr-only" />
+              <Radio
+                name={group}
+                checked={on}
+                onChange={(event) => {
+                  onPick(id);
+                  if (footed) event.target.scrollIntoView?.({ block: 'nearest' });
+                }}
+                className={cx('sr-only', footed && 'scroll-mt-2 scroll-mb-44')}
+              />
               {preview}
               <span
                 className={cx(
@@ -57,8 +68,9 @@ export function PreviewTileGrid<T>({
                   on && 'text-accent'
                 )}
               >
-                {name}
+                <bdi>{name}</bdi>
               </span>
+              {detail}
             </label>
             {on && busy && (
               <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xs bg-panel/70">
