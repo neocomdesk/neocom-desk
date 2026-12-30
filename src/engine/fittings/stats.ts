@@ -41,7 +41,7 @@ import {
   type Repairer,
 } from './tank';
 import { isMobileDrone } from './appliedDps';
-import { APPLIED_DPS_ATTRIBUTE, droneSpeed, weaponRange } from './appliedWeapons';
+import { APPLIED_DPS_ATTRIBUTE, flightSpeed, weaponRange } from './appliedWeapons';
 import type { CapBoosterFigures } from './capBoosterChoice';
 
 const REPAIR_LAYERS: readonly RepairLayer[] = ['shield', 'armor', 'hull'];
@@ -354,11 +354,13 @@ function moduleWeaponFigures(result: ModuleCalculationResult): ModuleWeaponFigur
   const dps = readAttribute(result.attributes, APPLIED_DPS_ATTRIBUTE.dps);
   const range = weaponRange(result.attributes, result.charge?.attributes);
   if (dps <= 0 && range === null) return null;
+  const chargeSpeed = result.charge ? flightSpeed(result.charge.attributes) : 0;
   return {
     optimal: range?.optimal ?? 0,
     falloff: range?.falloff ?? 0,
     tracking: readAttribute(result.attributes, APPLIED_DPS_ATTRIBUTE.tracking),
     dps: Math.max(dps, 0),
+    ...(chargeSpeed > 0 && { chargeSpeed }),
   };
 }
 
@@ -424,7 +426,7 @@ function spoolFigures(attributes: AttributeMap, quantity: number): SpoolFigures 
 
 function offenseRange(item: OffenseItem, result: ModuleCalculationResult): { range?: WeaponRange } {
   if (item.isFighter) return {};
-  if (item.isDrone && isMobileDrone(droneSpeed(result.attributes))) return {};
+  if (item.isDrone && isMobileDrone(flightSpeed(result.attributes))) return {};
   const range = weaponRange(result.attributes, result.charge?.attributes);
   return range && range.optimal > 0 ? { range } : {};
 }

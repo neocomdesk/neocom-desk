@@ -285,6 +285,28 @@ describe('extractModuleResult', () => {
     ).toEqual({ optimal: 15000, falloff: 12000, tracking: 0.0125, dps: 41.5 });
   });
 
+  it("reads the speed of a launcher's loaded charge, and none for an empty launcher", () => {
+    const launcher = { attributes: new Map([[-12, { value: 30 }]]) };
+    const charge = {
+      attributes: new Map([
+        [37, { value: 8600 }],
+        [281, { value: 10000 }],
+        [654, { value: 140 }],
+      ]),
+    };
+    const read = (loaded: object) =>
+      extractModuleResult({ ...launcher, ...loaded, state: 'active', max_state: 'overload' })
+        .weapon;
+    expect(read({ charge })).toEqual({
+      optimal: 86000,
+      falloff: 0,
+      tracking: 0,
+      dps: 30,
+      chargeSpeed: 8600,
+    });
+    expect(read({})).not.toHaveProperty('chargeSpeed');
+  });
+
   it('leaves a module that deals no damage and has no range without weapon figures', () => {
     expect(
       extractModuleResult({ attributes: new Map(), state: 'online', max_state: 'active' })

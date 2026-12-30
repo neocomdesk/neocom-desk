@@ -83,6 +83,8 @@ const HOLOGRAM_FOLDERS = [
   'siege',
   'turrets',
   'paints',
+  'modules',
+  'bodies',
 ];
 
 export function isHologramAsset(url: URL, selfOrigin: string, baseUrl: string): boolean {

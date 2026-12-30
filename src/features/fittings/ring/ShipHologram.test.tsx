@@ -15,7 +15,7 @@ const setSiege = vi.fn();
 const setEmblems = vi.fn();
 const loadPilotProfile = vi.fn();
 const setHighSlots = vi.fn();
-const setSubsystems = vi.fn();
+const setSubsystems = vi.fn(() => Promise.resolve());
 const setSkin = vi.fn();
 const setBackground = vi.fn();
 const setActive = vi.fn();
@@ -75,6 +75,7 @@ afterEach(() => {
   useActiveCharacter.setState({ activeCharacterId: null });
   setHighSlots.mockReset();
   setSubsystems.mockReset();
+  setSubsystems.mockResolvedValue(undefined);
   setSkin.mockReset();
   setSkin.mockResolvedValue(undefined);
   setBackground.mockReset();
@@ -211,7 +212,27 @@ describe('ShipHologram', () => {
       expect(setSubsystems).not.toHaveBeenCalled();
       rerender(<ShipHologram typeId={29984} name="Tengu" modules={fit([1, 2, 3, 5])} />);
       expect(setSubsystems).toHaveBeenLastCalledWith([1, 2, 3, 5]);
+      rerender(<ShipHologram typeId={29984} name="Tengu" modules={fit([1, 2, 3])} />);
+      rerender(<ShipHologram typeId={29984} name="Tengu" modules={fit([1, 2, 3, 6])} />);
+      expect(setSubsystems.mock.calls).toEqual([[[1, 2, 3, 5]], [[1, 2, 3]], [[1, 2, 3, 6]]]);
       expect(show).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the ship as it is when the body for a refit does not load', async () => {
+      setSubsystems.mockImplementation(() => Promise.reject(new Error('body')));
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      const fit = (typeId: number) => [
+        { slot: 'subsystem' as const, slotIndex: 0, typeId, state: 'online' as const },
+      ];
+      const { rerender } = render(<ShipHologram typeId={29984} name="Tengu" modules={fit(1)} />);
+      await screen.findByRole('button', { name: 'fittings.ring.expandShip' });
+      rerender(<ShipHologram typeId={29984} name="Tengu" modules={fit(2)} />);
+      expect(setSubsystems).toHaveBeenCalledTimes(1);
+      expect(show).toHaveBeenCalledTimes(1);
+      expect(
+        await screen.findByRole('button', { name: 'fittings.ring.expandShip' })
+      ).toBeInTheDocument();
     });
 
     it('offers the warp pose only for a ship that has one, and moves it there and back', async () => {
@@ -971,6 +992,28 @@ describe('ShipHologram', () => {
         'aria-pressed',
         'false'
       );
+    });
+
+    it('passes a missile speed on, and a changed one, without drawing the ship again', async () => {
+      ready();
+      modulesFor.mockResolvedValue([group('missiles', [10], [0, 1])]);
+      const running = { slots: [0], modules: [10] };
+      const ship = (speeds?: Record<number, number>) => (
+        <ShipHologram typeId={24698} name="Drake" playing={running} speeds={speeds} />
+      );
+      const { rerender } = render(ship());
+      const view = await openFull();
+      fireEvent.click(await screen.findByRole('button', { name: /effect.missiles/ }));
+      const all = { slots: [0, 1], modules: [10] };
+      expect(setActive).toHaveBeenLastCalledWith(all, true);
+      rerender(ship({ 0: 8600, 1: 8600 }));
+      expect(setActive).toHaveBeenLastCalledWith({ ...all, speeds: { 0: 8600, 1: 8600 } }, true);
+      fireEvent.click(view.getByRole('button', { name: 'common.close' }));
+      rerender(ship({ 0: 9000, 1: 9000 }));
+      await waitFor(() =>
+        expect(setActive).toHaveBeenLastCalledWith({ ...running, speeds: { 0: 9000 } }, true)
+      );
+      expect(show).toHaveBeenCalledTimes(1);
     });
 
     it('hands the viewer every fitted type, and names a kind it does not know yet', async () => {

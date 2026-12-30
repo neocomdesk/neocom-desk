@@ -4,6 +4,7 @@ import { computeFittingStats } from './dogmaFittingEngine';
 import { loadRealDogmaEngine } from './__fixtures__/realDogmaEngine';
 import { buildAllVProfile } from '@/engine/fittings/pilotProfile';
 import { appliedDps, sustainedInputs } from '@/engine/fittings/appliedDps';
+import { missileSpeeds } from '@/engine/fittings/moduleEffects';
 import { alignTimeSeconds } from '@/engine/fittings/stats';
 import type { Fitting, FittingModule, FittingStats } from '@/engine/fittings/types';
 
@@ -21,6 +22,7 @@ const HEAVY_ASSAULT_MISSILE_LAUNCHER_II = 25715;
 const SCOURGE_HEAVY_ASSAULT_MISSILE = 20307;
 const HEAVY_MISSILE_LAUNCHER_II = 2410;
 const SCOURGE_HEAVY_MISSILE = 209;
+const MEDIUM_HYDRAULIC_BAY_THRUSTERS_I = 31600;
 const AUTOCANNON_425MM_II = 2913;
 const HAIL_M = 12777;
 const HEAVY_PULSE_LASER_II = 3520;
@@ -89,6 +91,15 @@ const FITS = {
     slotModule('medium', 2, MULTISPECTRUM_SHIELD_HARDENER_II),
     ...rack('low', BALLISTIC_CONTROL_SYSTEM_II, 2, 'online'),
     slotModule('low', 2, DAMAGE_CONTROL_II, 'online'),
+  ]),
+  drakeHeavy: fit('Drake (heavy missiles)', DRAKE, [
+    slotModule('high', 0, HEAVY_MISSILE_LAUNCHER_II, 'active', SCOURGE_HEAVY_MISSILE),
+    slotModule('high', 1, HEAVY_MISSILE_LAUNCHER_II, 'online', SCOURGE_HEAVY_MISSILE),
+    slotModule('high', 2, HEAVY_MISSILE_LAUNCHER_II),
+  ]),
+  drakeRigged: fit('Drake (heavy missiles, velocity rig)', DRAKE, [
+    slotModule('high', 0, HEAVY_MISSILE_LAUNCHER_II, 'active', SCOURGE_HEAVY_MISSILE),
+    slotModule('rig', 0, MEDIUM_HYDRAULIC_BAY_THRUSTERS_I, 'online'),
   ]),
   hurricane: fit('Hurricane (autocannons)', HURRICANE, [
     ...rack('high', AUTOCANNON_425MM_II, 6, 'active', HAIL_M),
@@ -212,6 +223,12 @@ describe('reference fits at All V (real WASM + real pinned SDE)', () => {
     near(s.navigation.maxVelocity, 187.5, 1e-6);
     near(align('drake'), 8.2112);
     near(s.targeting.maxTargetRange, 81250, 1e-6);
+  });
+
+  it('Drake: heavy missiles fly at 8062.5 m/s against a listed 4300, faster with a velocity rig', () => {
+    const speeds = (hull: Hull) => missileSpeeds(FITS[hull].modules, stats[hull].modules);
+    expect(speeds('drakeHeavy')).toEqual({ 0: 8062.5, 1: 8062.5 });
+    near(speeds('drakeRigged')[0]!, 8062.5 * 1.15, 1e-6);
   });
 
   it('Hurricane: 6 × 425mm AutoCannon II with Hail M', () => {

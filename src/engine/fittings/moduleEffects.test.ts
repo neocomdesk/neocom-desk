@@ -3,8 +3,10 @@ import {
   activeModules,
   effectSeconds,
   effectsTogether,
+  missileSpeeds,
   runningModules,
   sinceSeen,
+  withMissileSpeeds,
 } from './moduleEffects';
 import type { FittingItemState, FittingSlotKind } from './types';
 
@@ -88,5 +90,45 @@ describe('effectsTogether', () => {
 
   it('runs nothing without one', () => {
     expect(effectsTogether([])).toEqual({ slots: [], modules: [] });
+  });
+});
+
+describe('missileSpeeds', () => {
+  const flying = (chargeSpeed?: number) => ({
+    weapon: { optimal: 1, falloff: 0, tracking: 0, dps: 1, chargeSpeed },
+  });
+
+  it('gives each high slot the speed its charge reached in the fit', () => {
+    expect(
+      missileSpeeds(
+        [
+          fitted('high', 0, 10),
+          fitted('high', 3, 11),
+          fitted('high', 4, 12),
+          fitted('medium', 1, 13),
+        ],
+        [flying(8600), flying(4000), flying(), flying(100)]
+      )
+    ).toEqual({ 0: 8600, 3: 4000 });
+  });
+
+  it('knows no speed before the stats are there', () => {
+    expect(missileSpeeds([fitted('high', 0, 10)], null)).toEqual({});
+    expect(missileSpeeds([fitted('high', 0, 10)], [])).toEqual({});
+  });
+});
+
+describe('withMissileSpeeds', () => {
+  const running = { slots: [0, 2], modules: [10] };
+
+  it('sends the speeds of the slots that run', () => {
+    expect(withMissileSpeeds(running, { 0: 8600, 1: 4000 })).toEqual({
+      ...running,
+      speeds: { 0: 8600 },
+    });
+  });
+
+  it('sends none when no running slot has one', () => {
+    expect(withMissileSpeeds(running, { 1: 4000 })).toBe(running);
   });
 });

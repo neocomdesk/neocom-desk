@@ -364,6 +364,7 @@ export interface ModuleWeaponFigures {
   falloff: number;
   tracking: number;
   dps: number;
+  chargeSpeed?: number;
 }
 
 export const DOGMA_ATTRIBUTE = {
