@@ -16252,7 +16252,7 @@
         "lpStoreSearch": "Shops durchsuchen…",
         "lpReward": "Belohnung",
         "lpTradeIn": "Du gibst ab",
-        "lpFilter": "Belohnungen filtern…",
+        "lpFilterPlaceholder": "Belohnungen filtern…",
         "lpNoMatch": "Keine Treffer",
         "lpCostNote": "Jede Belohnung kostet außerdem LP und ISK.",
         "lpOpenStore": "Diesen Shop öffnen"

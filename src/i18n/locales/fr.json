@@ -17037,7 +17037,7 @@
         "lpStoreSearch": "Rechercher une boutique…",
         "lpReward": "Récompense",
         "lpTradeIn": "Vous remettez",
-        "lpFilter": "Filtrer les récompenses…",
+        "lpFilterPlaceholder": "Filtrer les récompenses…",
         "lpNoMatch": "Aucun résultat",
         "lpCostNote": "Chaque récompense coûte aussi des LP et des ISK.",
         "lpOpenStore": "Ouvrir cette boutique"

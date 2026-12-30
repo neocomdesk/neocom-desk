@@ -16253,7 +16253,7 @@
         "lpStoreSearch": "Search stores…",
         "lpReward": "Reward",
         "lpTradeIn": "You trade in",
-        "lpFilter": "Filter rewards…",
+        "lpFilterPlaceholder": "Filter rewards…",
         "lpNoMatch": "No match",
         "lpCostNote": "Each reward also costs LP and ISK.",
         "lpOpenStore": "Open this store"

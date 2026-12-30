@@ -17880,7 +17880,7 @@
         "lpStoreSearch": "Поиск магазинов…",
         "lpReward": "Награда",
         "lpTradeIn": "Вы отдаёте",
-        "lpFilter": "Фильтр наград…",
+        "lpFilterPlaceholder": "Фильтр наград…",
         "lpNoMatch": "Нет совпадений",
         "lpCostNote": "Каждая награда также стоит LP и ISK.",
         "lpOpenStore": "Открыть этот магазин"

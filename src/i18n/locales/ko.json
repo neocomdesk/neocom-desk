@@ -15409,7 +15409,7 @@
         "lpStoreSearch": "상점 검색…",
         "lpReward": "보상",
         "lpTradeIn": "납품 수량",
-        "lpFilter": "보상 필터…",
+        "lpFilterPlaceholder": "보상 필터…",
         "lpNoMatch": "일치 항목 없음",
         "lpCostNote": "각 보상에는 LP와 ISK도 필요합니다.",
         "lpOpenStore": "이 상점 열기"

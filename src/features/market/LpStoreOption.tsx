@@ -190,8 +190,8 @@ function StoreRewards({ stores, onNavigate, replace }: { stores: readonly Store[
         <SearchInput
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('market.itemDetail.whatToDo.lpFilter')}
-          aria-label={t('market.itemDetail.whatToDo.lpFilter')}
+          placeholder={t('market.itemDetail.whatToDo.lpFilterPlaceholder')}
+          aria-label={t('market.itemDetail.whatToDo.lpFilterPlaceholder')}
         />
       )}
       {shown.length === 0 ? (

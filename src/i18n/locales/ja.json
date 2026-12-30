@@ -15409,7 +15409,7 @@
         "lpStoreSearch": "ストアを検索…",
         "lpReward": "報酬",
         "lpTradeIn": "渡す数",
-        "lpFilter": "報酬を絞り込む…",
+        "lpFilterPlaceholder": "報酬を絞り込む…",
         "lpNoMatch": "該当なし",
         "lpCostNote": "各報酬にはLPとISKも必要です。",
         "lpOpenStore": "このストアを開く"
