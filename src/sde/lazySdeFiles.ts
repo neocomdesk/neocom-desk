@@ -16,6 +16,7 @@ export const LAZY_SDE_FILES: readonly string[] = [
   'marketWideTrees.json',
   'invention.json',
   'agents.json',
+  'skinLicences.json',
 ];
 
 export const LAZY_SDE_PRIORITY_COUNT = TYPE_INFO_SHARD_COUNT;

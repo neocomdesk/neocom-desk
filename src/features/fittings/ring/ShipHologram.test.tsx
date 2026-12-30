@@ -54,6 +54,9 @@ const SHIP_TREE = {
   ],
 };
 const loadShipTree = vi.fn(() => Promise.resolve(SHIP_TREE));
+vi.mock('../skinOfferSources', () => ({
+  loadSkinOffers: () => Promise.resolve({ offers: [], incomplete: false }),
+}));
 vi.mock('@/sde/loadSde', () => ({
   loadShipTree: () => loadShipTree(),
   loadSkinSwatches: () => Promise.resolve({ 101: ['#111111', '#222222', '#333333', '#444444'] }),
@@ -402,7 +405,9 @@ describe('ShipHologram', () => {
         );
       for (const radio of skinRadios()) expect(radio).toBeEnabled();
       worn();
-      await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+      await waitFor(() =>
+        expect(screen.queryByRole('status', { name: 'common.loadingEllipsis' })).toBeNull()
+      );
     });
 
     it('starts on the ship’s race sky, without showing the nebula first, and on the nebula for a ship with none', async () => {
