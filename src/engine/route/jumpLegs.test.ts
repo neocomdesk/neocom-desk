@@ -9,7 +9,7 @@ import {
   jumpWayFacts,
   routeWithJumps,
 } from './jumpLegs';
-import { highsecClosed } from './jumpRoute';
+import { highsecClosed, ZARZAKH_SYSTEM_ID } from './jumpRoute';
 
 function chain(count: number, highsec: number[] = []) {
   const graph = new Map<number, number[]>();
@@ -334,5 +334,28 @@ describe('barredFromHighsec', () => {
   it('lets freighters and subcaps in', () => {
     expect(barredFromHighsec(513, false)).toBe(false);
     expect(barredFromHighsec(26, false)).toBe(false);
+  });
+});
+
+describe('routeWithJumps and Zarzakh', () => {
+  const at = (id: number, x: number): JumpSystem => ({
+    id,
+    x,
+    y: 0,
+    z: 0,
+    security: -0.2,
+    regionId: 10000001,
+  });
+
+  it('never takes a gate out of Zarzakh it did not start in', () => {
+    const systems = [at(1, 0), at(ZARZAKH_SYSTEM_ID, 100), at(2, 200), at(3, 203)];
+    const graph: JumpGraph = new Map([
+      [1, [ZARZAKH_SYSTEM_ID]],
+      [ZARZAKH_SYSTEM_ID, [1, 2]],
+      [2, [ZARZAKH_SYSTEM_ID]],
+      [3, []],
+    ]);
+    expect(routeWithJumps(graph, systems, 1, 3, drive)).toEqual({ kind: 'no-route' });
+    expect(routeWithJumps(graph, systems, ZARZAKH_SYSTEM_ID, 3, drive).kind).toBe('route');
   });
 });

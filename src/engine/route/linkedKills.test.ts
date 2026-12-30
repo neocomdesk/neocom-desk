@@ -8,6 +8,7 @@ import {
   systemKillLocations,
   type LinkedKill,
 } from './linkedKills';
+import { ZARZAKH_SYSTEM_ID } from './jumpRoute';
 import { SMART_BOMB_GROUP_ID, type RecentKill, type RecentKillAttacker } from './recentKills';
 
 const R1 = 30000001;
@@ -63,6 +64,22 @@ function linkedKills(
 function bySystem(...entries: [number, RecentKill[]][]): Map<number, RecentKill[]> {
   return new Map(entries);
 }
+
+describe('routeJumpDistances and Zarzakh', () => {
+  const graph = new Map([
+    [R1, [ZARZAKH_SYSTEM_ID]],
+    [ZARZAKH_SYSTEM_ID, [R1, R2]],
+    [R2, [ZARZAKH_SYSTEM_ID]],
+  ]);
+
+  it('reaches the neighbours of a route stop in Zarzakh', () => {
+    expect(routeJumpDistances(graph, [ZARZAKH_SYSTEM_ID]).get(R1)).toBe(1);
+  });
+
+  it('never passes through it from a route elsewhere', () => {
+    expect(routeJumpDistances(graph, [R1]).get(R2)).toBeUndefined();
+  });
+});
 
 describe('routeJumpDistances', () => {
   it('counts jumps to the nearest route system, route systems at 0', () => {
