@@ -594,7 +594,46 @@
           "bastion": "バッションモード",
           "triage": "トリアージモード",
           "industrialCore": "工業コア"
+        },
+        "scene": "シーン",
+        "modules": "モジュール",
+        "modulesOn": "モジュール {{on}}/{{total}}",
+        "modulesOnName": "モジュール、{{total}}中{{on}}がオン",
+        "allOff": "すべてオフ",
+        "effect": {
+          "guns": "タレット",
+          "missiles": "ミサイル",
+          "mining": "採掘",
+          "tractorBeam": "トラクタービーム",
+          "salvager": "サルベージャー",
+          "propulsion": "推進",
+          "shieldBooster": "シールドブースター",
+          "shieldHardener": "シールドハードナー",
+          "damageControl": "ダメージ制御",
+          "commandBurst": "コマンドバースト",
+          "cloak": "遮蔽装置",
+          "remoteRepair": "リモートリペア",
+          "capacitor": "キャパシタ",
+          "electronicWarfare": "電子戦",
+          "remoteBooster": "リモートブースター",
+          "scanner": "スキャナー",
+          "entosis": "エントーシスリンク",
+          "other": "その他"
         }
+      },
+      "light": {
+        "sunAndDirt": "太陽と汚れ",
+        "sun": "太陽",
+        "direction": "太陽の方向",
+        "height": "太陽の高さ",
+        "degrees": "{{value}}°",
+        "dirt": "汚れ",
+        "dirtLevel": {
+          "cleaner": "きれい",
+          "usual": "通常",
+          "dirtier": "汚い"
+        },
+        "reset": "リセット"
       }
     },
     "edit": {

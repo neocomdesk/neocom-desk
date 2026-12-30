@@ -13,6 +13,7 @@ import { useIsPhone } from '@/lib/useIsPhone';
 import { useOverlayHistory } from '@/lib/useOverlayHistory';
 import { backgroundPreviewUrl, SHIP_BACKGROUNDS, type ShipBackground } from './shipBackground';
 import { useAppearanceFold } from './useAppearanceFold';
+import { ShipLookControls, type ShipLookSettings } from './ShipLookControls';
 import { PREVIEW_CLASS, PreviewTileGrid } from './PreviewTileGrid';
 import { SkinGrid } from './SkinGrid';
 
@@ -34,7 +35,7 @@ export type AppearanceSection = 'all' | 'skin' | 'scene';
 const TITLE_KEY = {
   all: 'fittings.ring.appearance',
   skin: 'fittings.ring.shipSkin',
-  scene: 'fittings.ring.background',
+  scene: 'fittings.ring.view.scene',
 } as const;
 
 interface ShipAppearancePanelProps {
@@ -48,6 +49,7 @@ interface ShipAppearancePanelProps {
   onPick: (materialSetId: number | null) => void;
   wearing: boolean;
   background: AppearanceBackground;
+  light: ShipLookSettings | null;
   logos: { on: boolean; onChange: (on: boolean) => void } | null;
   placement: keyof typeof DRAWER_CLASS;
   onDrawerHeight: (height: number) => void;
@@ -99,10 +101,12 @@ function AppearanceBody({
   onPick,
   wearing,
   background,
+  light,
   logos,
 }: Omit<ShipAppearancePanelProps, 'open' | 'onClose' | 'name' | 'placement' | 'onDrawerHeight'>) {
   const { t } = useTranslation();
   const backgroundFold = useAppearanceFold('background');
+  const lightFold = useAppearanceFold('light');
   const skinFold = useAppearanceFold('skin');
   const backgroundList = <BackgroundGrid current={background.current} onPick={background.onPick} />;
   const skinBody = (skins.length > 0 || logos) && (
@@ -129,7 +133,20 @@ function AppearanceBody({
       )}
     </div>
   );
-  if (section === 'scene') return backgroundList;
+  const lightLabel = t(
+    light?.hasDirt ? 'fittings.ring.light.sunAndDirt' : 'fittings.ring.light.sun'
+  );
+  if (section === 'scene')
+    return (
+      <div className="space-y-3">
+        {backgroundList}
+        {light && (
+          <section aria-label={lightLabel} className="border-t border-line pt-3">
+            <ShipLookControls {...light} />
+          </section>
+        )}
+      </div>
+    );
   if (section === 'skin') return skinBody || null;
   const skinName = skins.find((skin) => skin.materialSetId === current)?.name;
   return (
@@ -142,6 +159,11 @@ function AppearanceBody({
       >
         {backgroundList}
       </Disclosure>
+      {light && (
+        <Disclosure label={lightLabel} expanded={!lightFold.folded} onToggle={lightFold.toggle}>
+          <ShipLookControls {...light} />
+        </Disclosure>
+      )}
       {skinBody && (
         <Disclosure
           label={t('fittings.ring.shipSkin')}

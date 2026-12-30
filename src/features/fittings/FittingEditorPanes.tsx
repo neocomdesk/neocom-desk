@@ -20,6 +20,8 @@ interface FittingEditorPanesProps {
   view: FittingView;
   onViewChange?: (view: FittingView) => void;
   fitting: RackListProps['fitting'];
+  edited: boolean;
+  covered: boolean;
   stats: RackListProps['stats'];
   moduleResults: RackListProps['moduleResults'];
   catalogue: RackListProps['catalogue'];
@@ -45,6 +47,8 @@ export function FittingEditorPanes({
   view,
   onViewChange,
   fitting,
+  edited,
+  covered,
   stats,
   moduleResults,
   catalogue,
@@ -88,6 +92,8 @@ export function FittingEditorPanes({
       <div className="min-w-0 space-y-3">
         <FittingRing
           fitting={fitting}
+          edited={edited}
+          covered={covered}
           stats={stats}
           moduleResults={moduleResults}
           unusableModuleKeys={unusableModuleKeys}

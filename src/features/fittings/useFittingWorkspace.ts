@@ -55,6 +55,7 @@ export interface FittingWorkspace extends FittingEvaluation {
   statsErrorReason: StatsErrorReason;
   skillsKnown: boolean;
   fitting: Fitting | null;
+  edited: boolean;
   shareError: ShareDecodeError | null;
   lastLoad: LoadOutcome | null;
   tooLargeToShare: boolean;
@@ -144,6 +145,7 @@ export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWork
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
 
   const [fitting, setFitting] = useState<Fitting | null>(null);
+  const [editedFitting, setEditedFitting] = useState<Fitting | null>(null);
   const [openCount, setOpenCount] = useState(0);
   const [shareError, setShareError] = useState<ShareDecodeError | null>(null);
   const [lastLoad, setLastLoad] = useState<LoadOutcome | null>(null);
@@ -355,6 +357,7 @@ export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWork
       const next = change(current);
       latestFittingRef.current = next;
       setFitting(next);
+      setEditedFitting(next);
       if (history === 'none') {
         if (tooLargeRef.current) void writeFittingDraft(next);
         return;
@@ -522,6 +525,7 @@ export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWork
 
   return {
     fitting,
+    edited: fitting !== null && fitting === editedFitting,
     openCount,
     shareError,
     lastLoad,

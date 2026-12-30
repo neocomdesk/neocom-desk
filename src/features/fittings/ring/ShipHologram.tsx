@@ -11,20 +11,23 @@ import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { readLocal, removeLocal, writeLocal } from '@/lib/safeLocalStorage';
 import type { ShipView } from '@neocomdesk/eve-ship-hologram';
-import { loadHologram } from './hologramRuntime';
+import { loadHologram, loadShipLookScale } from './hologramRuntime';
 import {
   drawnStances,
   type DrawnStance,
   type TacticalModeKind,
 } from '@/engine/fittings/tacticalModes';
+import type { RunningModules } from '@/engine/fittings/moduleEffects';
 import { siegeKind } from '@/engine/fittings/siege';
 import type { FittingModule } from '@/engine/fittings/types';
 import { MAX_SLOTS_PER_CATEGORY } from '@/engine/fittings/fittingShare';
 import { ShipRender } from './Readout';
 import { ShipAppearancePanel, type AppearanceSection } from './ShipAppearancePanel';
 import { ShipViewControls } from './ShipViewControls';
+import { useModuleEffects } from './useModuleEffects';
 import { useShipBackground } from './useShipBackground';
 import { useShipEmblems } from './useShipEmblems';
+import { useShipLook } from './useShipLook';
 
 type Status = 'loading' | 'shown' | 'failed';
 
@@ -52,6 +55,10 @@ const highSlotTypes = (modules: readonly FittingModule[]) => {
 const subsystemTypes = (modules: readonly FittingModule[]) =>
   modules.filter(({ slot }) => slot === 'subsystem').map(({ typeId }) => typeId);
 
+const NOTHING_RUNNING: RunningModules = { slots: [], modules: [] };
+
+const NO_CHOICES = { canWarp: false, skins: [], canSiege: false, hasDirt: false, lookScale: null };
+
 type Pose = 'rest' | 'warp' | 'siege';
 
 function applyPose(ship: ShipView, from: Pose, to: Pose, animate: boolean) {
@@ -72,6 +79,8 @@ export function ShipHologram({
   siegeFitted = false,
   hullGroup,
   modules = [],
+  running = NOTHING_RUNNING,
+  playing = NOTHING_RUNNING,
 }: {
   typeId: number;
   name: string;
@@ -83,6 +92,8 @@ export function ShipHologram({
   siegeFitted?: boolean;
   hullGroup?: number;
   modules?: readonly FittingModule[];
+  running?: RunningModules;
+  playing?: RunningModules;
 }) {
   const { t } = useTranslation();
   const holder = useRef<HTMLDivElement>(null);
@@ -144,16 +155,34 @@ export function ShipHologram({
           hologram.hasWarp(typeId).catch(() => false),
           hologram.skinsFor(typeId).catch(() => []),
           hologram.hasSiege(typeId).catch(() => false),
-        ])
+          hologram.hasDirt(typeId).catch(() => false),
+          loadShipLookScale().catch(() => null),
+        ]).then(([canWarp, skins, canSiege, hasDirt, lookScale]) => ({
+          canWarp,
+          skins,
+          canSiege,
+          hasDirt,
+          lookScale,
+        }))
       ),
     [typeId]
   );
   const choices = useKeyedLoad(unavailable ? null : String(typeId), loadChoices);
-  const [canWarp, skins, canSiege] = choices.data ?? [false, [], false];
+  const { canWarp, skins, canSiege, hasDirt, lookScale } = choices.data ?? NO_CHOICES;
   const stances = drawnStances(typeId);
   const wanted = picked?.typeId === typeId ? picked.skin : readSkin(typeId);
   const skin = skins.some((choice) => choice.materialSetId === wanted) ? wanted : null;
   const open = expanded && !unavailable;
+  const modulesKey = JSON.stringify([...new Set(modules.map((module) => module.typeId))]);
+  const {
+    active,
+    controls: effects,
+    reset: resetEffects,
+  } = useModuleEffects({ typeId, highSlotsKey, subsystemsKey, modulesKey }, running, open);
+  const activeKey = JSON.stringify(open ? active : playing);
+  const activeNow = useRef<RunningModules>(JSON.parse(activeKey));
+  const { look, change: changeLook, reset: resetLook } = useShipLook(typeId);
+  const lookNow = useRef(look);
 
   useEffect(() => {
     stanceNow.current = shownStance;
@@ -172,6 +201,18 @@ export function ShipHologram({
     shownShip.current?.setSubsystems(ids);
   }, [subsystemsKey]);
 
+  useEffect(() => {
+    const active: RunningModules = JSON.parse(activeKey);
+    activeNow.current = active;
+    shownShip.current?.setActive(active, animate.current);
+  }, [activeKey]);
+
+  useEffect(() => {
+    lookNow.current = look;
+    shownShip.current?.setSun(look.sun);
+    shownShip.current?.setDirt(look.dirt);
+  }, [look]);
+
   useEffect(
     () => () => {
       if (poseNow.current === 'warp') poseNow.current = 'rest';
@@ -179,8 +220,9 @@ export function ShipHologram({
       setPanel(null);
       setPreviewStance(null);
       setPreviewSiege(null);
+      resetEffects();
     },
-    [typeId]
+    [typeId, resetEffects]
   );
 
   useEffect(() => {
@@ -212,6 +254,7 @@ export function ShipHologram({
     const { signal } = controller;
     const sentHighSlots = highSlotsNow.current;
     const sentSubsystems = subsystemsNow.current;
+    const sentLook = lookNow.current;
     const sentBackground = backgroundNow.current;
     const sentPose = poseNow.current;
     const sentEmblems = emblemsNow.current;
@@ -225,6 +268,7 @@ export function ShipHologram({
           emblems: sentEmblems,
           highSlots: sentHighSlots,
           subsystems: sentSubsystems,
+          ...sentLook,
           animate: animate.current,
           glide: false,
           compact,
@@ -243,6 +287,11 @@ export function ShipHologram({
         if (emblemsNow.current !== sentEmblems) shown.setEmblems(emblemsNow.current);
         if (highSlotsNow.current !== sentHighSlots) shown.setHighSlots(highSlotsNow.current);
         if (subsystemsNow.current !== sentSubsystems) shown.setSubsystems(subsystemsNow.current);
+        shown.setActive(activeNow.current, animate.current);
+        if (lookNow.current !== sentLook) {
+          shown.setSun(lookNow.current.sun);
+          shown.setDirt(lookNow.current.dirt);
+        }
         if (backgroundNow.current !== sentBackground) shown.setBackground(backgroundNow.current);
         if (expandedNow.current) shown.setExpanded(true);
       })
@@ -305,6 +354,7 @@ export function ShipHologram({
       setExpanded(false);
       setPreviewStance(null);
       setPreviewSiege(null);
+      resetEffects();
     });
   };
   useLayoutEffect(() => {
@@ -345,6 +395,15 @@ export function ShipHologram({
       current={skin}
       onPick={pickSkin}
       wearing={wearing}
+      light={
+        lookScale && {
+          look,
+          scale: lookScale,
+          hasDirt,
+          onChange: changeLook,
+          onReset: resetLook,
+        }
+      }
       background={{ current: background, onPick: pickBackground }}
       logos={logos.available ? { on: logos.on, onChange: logos.toggle } : null}
       placement={placement}
@@ -357,6 +416,7 @@ export function ShipHologram({
   const viewControls = (
     <ShipViewControls
       bar={phone || short}
+      short={short}
       warp={canWarp ? { on: warp, onToggle: toggleWarp } : null}
       siege={
         canSiege && siegeFitted
@@ -379,6 +439,7 @@ export function ShipHologram({
             }
           : null
       }
+      effects={effects}
       skin={
         skins.length > 0 || logos.available
           ? { open: panel === 'skin', onToggle: () => toggleSection('skin') }

@@ -618,7 +618,46 @@
           "bastion": "Mode bastion",
           "triage": "Mode triage",
           "industrialCore": "Cellule industrielle"
+        },
+        "scene": "Scène",
+        "modules": "Modules",
+        "modulesOn": "Modules {{on}}/{{total}}",
+        "modulesOnName": "Modules, {{on}} sur {{total}} activés",
+        "allOff": "Tout couper",
+        "effect": {
+          "guns": "Tourelles",
+          "missiles": "Missiles",
+          "mining": "Minage",
+          "tractorBeam": "Rayon de tractage",
+          "salvager": "Récupérateur",
+          "propulsion": "Propulsion",
+          "shieldBooster": "Booster de bouclier",
+          "shieldHardener": "Renforcement de bouclier",
+          "damageControl": "Contrôle des dégâts",
+          "commandBurst": "Salve commandante",
+          "cloak": "Camouflage",
+          "remoteRepair": "Réparation à distance",
+          "capacitor": "Capaciteur",
+          "electronicWarfare": "Guerre électronique",
+          "remoteBooster": "Booster à distance",
+          "scanner": "Scanner",
+          "entosis": "Interface Entosis",
+          "other": "Autres"
         }
+      },
+      "light": {
+        "sunAndDirt": "Soleil et saleté",
+        "sun": "Soleil",
+        "direction": "Direction du soleil",
+        "height": "Hauteur du soleil",
+        "degrees": "{{value}}°",
+        "dirt": "Saleté",
+        "dirtLevel": {
+          "cleaner": "Plus propre",
+          "usual": "Normal",
+          "dirtier": "Plus sale"
+        },
+        "reset": "Réinitialiser"
       }
     },
     "edit": {

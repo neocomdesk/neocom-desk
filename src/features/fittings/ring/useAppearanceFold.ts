@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { readLocal, removeLocal, writeLocal } from '@/lib/safeLocalStorage';
 
-export type AppearanceSection = 'background' | 'skin';
+export type AppearanceSection = 'background' | 'light' | 'skin';
 
 const foldKey = (section: AppearanceSection) => `shipAppearance.folded.${section}`;
 
