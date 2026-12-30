@@ -175,6 +175,7 @@ Table (`features/character/WalletJournalTable.tsx`, shared with `/corp/wallet`):
 - Contract context (`context_id_type === contract_id`): "Contract" link to `/contracts/history?highlight=<id>`.
 - Mining-tax links: when Moon Mining Tax Assignments link that payment, one "Mining tax <date> · <ISK>" line per entry it settled, each to `/mining/tax?tax.entry=<assignmentId>` (`miningTaxEntriesFor`, reads every Character's Assignments). A single entry with a memo makes the memo the link.
 - Market line: when the journal line's fill is loaded (by `journal_ref_id` or `market_transaction_id` context; `journalTransactionLinks`), shows item icon + name ×qty as `ItemInfoLink` (Show info). Tooltip: "Bought/Sold N × unit = total". Escrow and broker-fee lines carry no key so stay unlinked.
+- Industry job line: a journal line with an `industry_job_id` context (job fee and facility tax) shows the job's product icon, name and runs (no count on copy and research jobs) (`useJournalJobs`), from the open jobs of every Character with the jobs scope plus the stored job history. A job the app never saw (delivered more than ESI's 90 days ago, cancelled, or no jobs scope) keeps the plain description. Not on the corp journal.
 
 ### Journal export (CSV / XLSX / copy)
 
@@ -303,7 +304,7 @@ Interview Qs (LP, wallet side): **Why are LP balances and the LP Store both on W
 
 ### Where did my ISK go?
 
-Wallet, then **Journal**, shows every payment with filters. **Balance** shows your net worth over time, and you can set a savings goal.
+Wallet, then **Journal**, shows every payment with filters, and names what an industry job fee was for. **Balance** shows your net worth over time, and you can set a savings goal.
 
 - Page: `/wallet/journal`
 - Login: needed

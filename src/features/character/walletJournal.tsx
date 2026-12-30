@@ -8,6 +8,7 @@ import { journalRefKey, type JournalLine, type JournalRow } from '@/engine/journ
 import { journalRefLabel } from '@/features/character/journalRefLabel';
 import { journalDescriptionText } from '@/features/character/dailyGoal';
 import { JournalDescriptionCell } from '@/features/character/JournalDescriptionCell';
+import type { JournalJob } from './useJournalJobs';
 import type { MiningTaxEntryLink } from '@/features/miningTax/corpBook/bookDonationLinks';
 import { CharacterLink } from '@/features/entities';
 import {
@@ -86,7 +87,8 @@ export function useJournalColumnsBuilder(): (
   miningTaxEntriesFor?: (entry: JournalLine) => readonly MiningTaxEntryLink[] | undefined,
   characterNameFor?: (characterId: number) => string,
   playerNameFor?: (entry: JournalRow) => string,
-  lossCharacterFor?: (entry: JournalRow) => number | undefined
+  lossCharacterFor?: (entry: JournalRow) => number | undefined,
+  jobFor?: (entry: JournalRow) => JournalJob | undefined
 ) => DataTableColumn<JournalRow>[] {
   const { t } = useTranslation();
   const timeZone = useTimeZone();
@@ -97,7 +99,8 @@ export function useJournalColumnsBuilder(): (
       miningTaxEntriesFor?: (entry: JournalLine) => readonly MiningTaxEntryLink[] | undefined,
       characterNameFor?: (characterId: number) => string,
       playerNameFor?: (entry: JournalRow) => string,
-      lossCharacterFor?: (entry: JournalRow) => number | undefined
+      lossCharacterFor?: (entry: JournalRow) => number | undefined,
+      jobFor?: (entry: JournalRow) => JournalJob | undefined
     ): DataTableColumn<JournalRow>[] => {
       const nameOf = (entry: JournalRow) =>
         characterNameFor && entry.characterId !== undefined
@@ -182,6 +185,7 @@ export function useJournalColumnsBuilder(): (
                   itemName={transaction ? nameFor(transaction.type_id) : ''}
                   miningTaxEntries={miningTaxEntriesFor?.(entry)}
                   lossCharacterId={lossCharacterFor?.(entry)}
+                  job={jobFor?.(entry)}
                   player={
                     playerNameFor && entry.playerId !== undefined
                       ? { id: entry.playerId, name: playerNameFor(entry) }
