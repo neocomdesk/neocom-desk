@@ -28,7 +28,7 @@ const STANCE_ICON: Record<DrawnStance, ReactNode> = {
 };
 
 const TILE_CLASS =
-  'bg-transparent! normal-case! tracking-normal! hover:bg-line-bright/40! aria-pressed:bg-accent/20! aria-pressed:text-accent! aria-expanded:bg-accent/20! aria-expanded:text-accent!';
+  'hyphens-auto bg-transparent! normal-case! tracking-normal! hover:bg-line-bright/40! aria-pressed:bg-accent/20! aria-pressed:text-accent! aria-expanded:bg-accent/20! aria-expanded:text-accent!';
 
 interface Stances {
   list: readonly DrawnStance[];
@@ -42,13 +42,35 @@ interface Effects {
   onAllOff: () => void;
 }
 
+const EFFECT_LABELS: Record<ModuleKind, true> = {
+  guns: true,
+  mining: true,
+  tractorBeam: true,
+  salvager: true,
+  missiles: true,
+  remoteRepair: true,
+  capacitor: true,
+  electronicWarfare: true,
+  remoteBooster: true,
+  scanner: true,
+  entosis: true,
+  propulsion: true,
+  shieldBooster: true,
+  shieldHardener: true,
+  damageControl: true,
+  commandBurst: true,
+  cloak: true,
+};
+const effectLabel = (kind: string) =>
+  `fittings.ring.view.effect.${Object.hasOwn(EFFECT_LABELS, kind) ? kind : 'other'}`;
+
 const LOOSE_EFFECTS = { rail: 2, bar: 1 } as const;
 const EFFECT_COLUMN_REM = 5.5;
-const MAX_EFFECT_COLUMNS = { rail: 3, bar: 4 } as const;
+const MAX_EFFECT_COLUMNS = { rail: 3, bar: 4, short: 7 } as const;
 
 function effectColumns(total: number, bar: boolean, short: boolean) {
-  const most = MAX_EFFECT_COLUMNS[bar ? 'bar' : 'rail'];
-  if (short || total <= most) return total;
+  const most = MAX_EFFECT_COLUMNS[short ? 'short' : bar ? 'bar' : 'rail'];
+  if (total <= most) return total;
   return Math.min(Math.ceil(total / 2), most);
 }
 
@@ -109,8 +131,8 @@ export function ShipViewControls({
     <ActionTile
       key={kind}
       icon={<EffectIcon typeId={typeId} on={on} />}
-      label={t(`fittings.ring.view.effect.${kind}`)}
-      name={t(`fittings.ring.view.effect.${kind}`)}
+      label={t(effectLabel(kind))}
+      name={t(effectLabel(kind))}
       pressed={on}
       className={TILE_CLASS}
       onClick={() => effects.onToggle(kind, !on)}
@@ -296,7 +318,7 @@ function EffectsMenu({
         <div
           role="group"
           aria-label={title}
-          className="grid min-w-0 flex-1 gap-1"
+          className="grid min-w-0 flex-1 auto-rows-fr gap-1"
           style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
         >
           {children}

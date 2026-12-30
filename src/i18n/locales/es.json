@@ -635,7 +635,14 @@
           "shieldHardener": "Endurecedor de escudo",
           "damageControl": "Control de daños",
           "commandBurst": "Ráfaga de mando",
-          "cloak": "Camuflaje"
+          "cloak": "Camuflaje",
+          "remoteRepair": "Reparación remota",
+          "capacitor": "Condensador",
+          "electronicWarfare": "Guerra electrónica",
+          "remoteBooster": "Potenciador remoto",
+          "scanner": "Escáner",
+          "entosis": "Enlace de entosis",
+          "other": "Otros"
         }
       },
       "light": {

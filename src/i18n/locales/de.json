@@ -623,7 +623,14 @@
           "shieldHardener": "Schildhärter",
           "damageControl": "Schadenskontrolle",
           "commandBurst": "Kommandostoß",
-          "cloak": "Tarnung"
+          "cloak": "Tarnung",
+          "remoteRepair": "Fernreparatur",
+          "capacitor": "Energiespeicher",
+          "electronicWarfare": "Elektronische Kriegsführung",
+          "remoteBooster": "Fernbooster",
+          "scanner": "Scanner",
+          "entosis": "Entosis-Netzwerk",
+          "other": "Sonstige"
         }
       },
       "light": {

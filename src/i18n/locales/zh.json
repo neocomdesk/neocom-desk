@@ -611,7 +611,14 @@
           "shieldHardener": "护盾加固",
           "damageControl": "损伤控制",
           "commandBurst": "指挥脉冲波",
-          "cloak": "隐形"
+          "cloak": "隐形",
+          "remoteRepair": "远程维修",
+          "capacitor": "电容",
+          "electronicWarfare": "电子战",
+          "remoteBooster": "远程增强器",
+          "scanner": "扫描器",
+          "entosis": "侵噬链接",
+          "other": "其他"
         }
       },
       "light": {

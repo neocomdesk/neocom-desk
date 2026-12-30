@@ -35,6 +35,7 @@ export function useModuleEffects(
   );
   const key = [typeId, highSlotsKey, modulesKey, subsystemsKey].join('|');
   const effects = useKeyedLoad(listed ? key : null, load).data ?? [];
+  const highSlots: (number | null)[] = JSON.parse(highSlotsKey);
   const reset = useCallback(() => setPreview({}), []);
   return {
     active: previewedModules(effects, running, preview),
@@ -42,7 +43,7 @@ export function useModuleEffects(
       list: effects.map((effect) => ({
         kind: effect.kind,
         typeId: effect.modules[0]!,
-        on: effectIsOn(effect, running, preview),
+        on: effectIsOn(effect, running, preview, highSlots),
       })),
       onToggle: (kind: ModuleKind, on: boolean) => setPreview({ ...preview, [kind]: on }),
       onAllOff: () => setPreview(Object.fromEntries(effects.map(({ kind }) => [kind, false]))),

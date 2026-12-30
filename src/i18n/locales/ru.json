@@ -647,7 +647,14 @@
           "shieldHardener": "Укрепление щита",
           "damageControl": "Контроль повреждений",
           "commandBurst": "Командный импульс",
-          "cloak": "Маскировка"
+          "cloak": "Маскировка",
+          "remoteRepair": "Дистанционный ремонт",
+          "capacitor": "Накопитель",
+          "electronicWarfare": "РЭБ",
+          "remoteBooster": "Ретранслятор",
+          "scanner": "Сканер",
+          "entosis": "Энтоз-передатчик",
+          "other": "Прочее"
         }
       },
       "light": {

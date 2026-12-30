@@ -65,12 +65,13 @@ export function sinceSeen(seen: readonly PlacedModule[], active: readonly Placed
 export function effectIsOn<Kind extends string>(
   { kind, slots, modules }: ModuleEffect<Kind>,
   running: RunningModules,
-  preview: EffectPreview<Kind>
+  preview: EffectPreview<Kind>,
+  highSlots: readonly (number | null)[]
 ): boolean {
+  const onTurrets = new Set(slots.map((slot) => highSlots[slot]));
   const fitted =
-    slots.length > 0
-      ? slots.some((slot) => running.slots.includes(slot))
-      : modules.some((typeId) => running.modules.includes(typeId));
+    slots.some((slot) => running.slots.includes(slot)) ||
+    modules.some((typeId) => !onTurrets.has(typeId) && running.modules.includes(typeId));
   return preview[kind] ?? fitted;
 }
 

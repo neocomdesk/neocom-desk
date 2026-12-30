@@ -611,7 +611,14 @@
           "shieldHardener": "シールドハードナー",
           "damageControl": "ダメージコントロール",
           "commandBurst": "コマンドバースト",
-          "cloak": "クローク"
+          "cloak": "クローク",
+          "remoteRepair": "リモートリペア",
+          "capacitor": "キャパシタ",
+          "electronicWarfare": "電子戦",
+          "remoteBooster": "リモートブースター",
+          "scanner": "スキャナー",
+          "entosis": "エントーシスリンク",
+          "other": "その他"
         }
       },
       "light": {
