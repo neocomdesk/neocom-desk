@@ -39,36 +39,31 @@ const ring = (
 };
 
 const NOTHING = { slots: [], modules: [] };
-const shown = () => {
-  const { running, playing } = drawn.mock.lastCall![0];
-  return { running, playing };
-};
+const playing = () => drawn.mock.lastCall![0].playing;
 
 describe('what the ring runs on its ship', () => {
   beforeEach(() => void drawn.mockClear());
 
   it('opens quiet, and plays a module once it is switched on', async () => {
-    const both = { slots: [0, 1], modules: [LAUNCHER, CLOAK] };
-    const launcher = { slots: [0], modules: [LAUNCHER] };
     const { rerender } = render(ring(['active', 'online'], false));
-    await waitFor(() => expect(shown()).toEqual({ running: launcher, playing: NOTHING }));
+    await waitFor(() => expect(playing()).toEqual(NOTHING));
     rerender(ring(['active', 'active'], true));
-    expect(shown()).toEqual({ running: both, playing: { slots: [1], modules: [CLOAK] } });
+    expect(playing()).toEqual({ slots: [1], modules: [CLOAK] });
     rerender(ring(['active', 'offline'], true));
-    expect(shown()).toEqual({ running: launcher, playing: NOTHING });
+    expect(playing()).toEqual(NOTHING);
   });
 
   it('waits for a sheet over the ring to close before it plays', async () => {
     const { rerender } = render(ring(['offline', 'offline'], false));
     rerender(ring(['active', 'offline'], true, { covered: true }));
-    expect(shown().playing).toEqual(NOTHING);
+    expect(playing()).toEqual(NOTHING);
     rerender(ring(['active', 'offline'], true));
-    expect(shown().playing).toEqual({ slots: [0], modules: [LAUNCHER] });
+    expect(playing()).toEqual({ slots: [0], modules: [LAUNCHER] });
   });
 
   it('goes by the state a module reached, not the one asked for', async () => {
     const { rerender } = render(ring(['offline', 'offline'], false));
     rerender(ring(['active', 'offline'], true, { reached: ['online', 'offline'] }));
-    await waitFor(() => expect(shown()).toEqual({ running: NOTHING, playing: NOTHING }));
+    await waitFor(() => expect(playing()).toEqual(NOTHING));
   });
 });

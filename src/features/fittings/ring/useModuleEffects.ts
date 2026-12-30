@@ -1,11 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { ModuleKind } from '@neocomdesk/eve-ship-hologram';
-import {
-  effectIsOn,
-  previewedModules,
-  type EffectPreview,
-  type RunningModules,
-} from '@/engine/fittings/moduleEffects';
+import { effectsTogether } from '@/engine/fittings/moduleEffects';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { loadHologram } from './hologramRuntime';
 
@@ -18,10 +13,9 @@ interface FittedModules {
 
 export function useModuleEffects(
   { typeId, highSlotsKey, subsystemsKey, modulesKey }: FittedModules,
-  running: RunningModules,
   listed: boolean
 ) {
-  const [preview, setPreview] = useState<EffectPreview<ModuleKind>>({});
+  const [switchedOn, setSwitchedOn] = useState<readonly ModuleKind[]>([]);
   const load = useCallback(
     () =>
       loadHologram().then((hologram) =>
@@ -35,18 +29,18 @@ export function useModuleEffects(
   );
   const key = [typeId, highSlotsKey, modulesKey, subsystemsKey].join('|');
   const effects = useKeyedLoad(listed ? key : null, load).data ?? [];
-  const highSlots: (number | null)[] = JSON.parse(highSlotsKey);
-  const reset = useCallback(() => setPreview({}), []);
+  const reset = useCallback(() => setSwitchedOn([]), []);
   return {
-    active: previewedModules(effects, running, preview),
+    active: effectsTogether(effects.filter(({ kind }) => switchedOn.includes(kind))),
     controls: {
       list: effects.map((effect) => ({
         kind: effect.kind,
         typeId: effect.modules[0]!,
-        on: effectIsOn(effect, running, preview, highSlots),
+        on: switchedOn.includes(effect.kind),
       })),
-      onToggle: (kind: ModuleKind, on: boolean) => setPreview({ ...preview, [kind]: on }),
-      onAllOff: () => setPreview(Object.fromEntries(effects.map(({ kind }) => [kind, false]))),
+      onToggle: (kind: ModuleKind, on: boolean) =>
+        setSwitchedOn(on ? [...switchedOn, kind] : switchedOn.filter((other) => other !== kind)),
+      onAllOff: reset,
     },
     reset,
   };
