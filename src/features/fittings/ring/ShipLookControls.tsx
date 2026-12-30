@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Slider } from '@/components/ui';
 import type { ShipLookScale } from './hologramRuntime';
-import { bearingFrom, bearingOf, dirtWord, type ShipLook } from './shipLook';
+import { bearingFrom, bearingOf, BEARINGS, dirtWord, type ShipLook } from './shipLook';
 
 export interface ShipLookSettings {
   look: ShipLook;
@@ -25,8 +25,7 @@ export function ShipLookControls({ look, scale, hasDirt, onChange, onReset }: Sh
           label={t('fittings.ring.light.direction')}
           value={bearing}
           text={t('fittings.ring.light.degrees', { value: bearing })}
-          min={-180}
-          max={180}
+          {...BEARINGS}
           onChange={(next) => onChange({ sun: { ...sun, direction: bearingFrom(next) } })}
         />
         <LookSlider

@@ -39,6 +39,8 @@ export function saveShipLook(typeId: number, look: ShipLook): void {
   else removeLocal(lookKey(typeId));
 }
 
+export const BEARINGS = { min: -179, max: 180 };
+
 export function bearingOf(direction: number): number {
   const degrees = Math.round(direction) % 360;
   return degrees > 180 ? degrees - 360 : degrees;
