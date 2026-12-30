@@ -1,3 +1,4 @@
+import type { LoyaltyStoreOffer } from '@/esi/endpoints';
 import { pickSource, type HubPrice } from './implantFinder';
 
 export interface LpOfferInput {
@@ -8,6 +9,21 @@ export interface LpOfferInput {
   lpCost: number;
   quantity: number;
   requiredItems: readonly { typeId: number; quantity: number }[];
+}
+
+export function lpOfferInput(corporationId: number, corpName: string, offer: LoyaltyStoreOffer) {
+  return {
+    corporationId,
+    corpName,
+    offerId: offer.offer_id,
+    iskCost: offer.isk_cost,
+    lpCost: offer.lp_cost,
+    quantity: offer.quantity,
+    requiredItems: offer.required_items.map(({ type_id, quantity }) => ({
+      typeId: type_id,
+      quantity,
+    })),
+  } satisfies LpOfferInput;
 }
 
 export interface SourceContext {

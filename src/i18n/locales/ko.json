@@ -659,6 +659,22 @@
           "unreadable": "이 디자인을 읽을 수 없어요.",
           "noHull": "이 함선은 아직 디자인을 표시할 수 없어요."
         }
+      },
+      "buy": {
+        "loading": "가격 확인 중…",
+        "none": "현재 판매 중이 아님",
+        "unread": "가격을 확인할 수 없습니다.",
+        "someUnread": "일부 가격을 확인할 수 없습니다.",
+        "market": "마켓에서 {{price}}",
+        "marketIn": "{{hub}} 마켓에서 {{price}}",
+        "contract": "계약으로 {{price}}",
+        "lp": "{{corp}}에서 {{price}}",
+        "lpAmount": "{{amount}} LP",
+        "items": "아이템",
+        "more": "+{{total}}개 더",
+        "open": "열기",
+        "openOffer": "열기: {{offer}}",
+        "days_other": "{{count}}일 라이선스"
       }
     },
     "edit": {

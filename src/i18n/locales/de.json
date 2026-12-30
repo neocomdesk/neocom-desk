@@ -671,6 +671,23 @@
           "unreadable": "Dieses Design ist nicht lesbar.",
           "noHull": "Dieses Schiff kann noch keine Designs zeigen."
         }
+      },
+      "buy": {
+        "loading": "Preise werden geprüft…",
+        "none": "Derzeit nicht erhältlich",
+        "unread": "Preise konnten nicht geprüft werden.",
+        "someUnread": "Einige Preise konnten nicht geprüft werden.",
+        "market": "{{price}} auf dem Markt",
+        "marketIn": "{{price}} auf dem Markt in {{hub}}",
+        "contract": "{{price}} per Vertrag",
+        "lp": "{{price}} bei {{corp}}",
+        "lpAmount": "{{amount}} LP",
+        "items": "Gegenstände",
+        "more": "+{{total}} weitere",
+        "open": "Öffnen",
+        "openOffer": "Öffnen: {{offer}}",
+        "days_one": "{{count}}-Tages-Lizenz",
+        "days_other": "{{count}}-Tage-Lizenz"
       }
     },
     "edit": {
