@@ -387,7 +387,7 @@ export function ShipHologram({
         }
       }
       background={{ current: background, onPick: pickBackground }}
-      logos={logos.available ? { on: logos.on, onChange: logos.toggle } : null}
+      logos={logos.setting}
       placement={placement}
       onDrawerHeight={setDrawerHeight}
     />
@@ -423,7 +423,7 @@ export function ShipHologram({
       }
       effects={effects}
       skin={
-        skins.length > 0 || logos.available || onSale > 0
+        skins.length > 0 || logos.setting || onSale > 0
           ? { open: panel === 'skin', onToggle: () => toggleSection('skin') }
           : null
       }

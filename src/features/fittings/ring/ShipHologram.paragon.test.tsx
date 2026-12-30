@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { DesignReport, SkinChoice } from '@neocomdesk/eve-ship-hologram';
 import { DAY_MS, MINUTE_MS } from '@/lib/age';
 import type { ParagonDesign, ParagonIndex } from '../paragonHub';
+import { useActiveCharacter } from '@/stores/activeCharacter';
 import { ShipHologram } from './ShipHologram';
 
 const RIFTER = 587;
@@ -29,6 +30,9 @@ vi.mock('./hologramRuntime', () => ({
 vi.mock('../paragonHub', () => ({
   loadParagonIndex: () => loadParagonIndex(),
   loadParagonShip: (typeId: number) => loadParagonShip(typeId),
+}));
+vi.mock('@/features/travel/pilotLookup', () => ({
+  loadPilotProfile: () => Promise.resolve({ corporationId: 11, allianceId: 22 }),
 }));
 vi.mock('@/features/market/plexPrice', () => ({ usePlexPrice: () => null }));
 vi.mock('@/sde/loadSde', () => ({
@@ -97,6 +101,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  useActiveCharacter.setState({ activeCharacterId: null });
   localStorage.clear();
 });
 
@@ -130,6 +135,20 @@ describe('Paragon Hub designs in the SKIN panel', () => {
     expect(await screen.findByRole('radio', { name: 'Quafe' })).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'fittings.ring.hub.source' })).toBeNull();
     expect(loadParagonShip).not.toHaveBeenCalled();
+  });
+
+  it('keeps the logos switch in the panel’s title line on both sides', async () => {
+    sells([WRAITH]);
+    useActiveCharacter.setState({ activeCharacterId: 9 });
+    render(<ShipHologram typeId={RIFTER} name="Rifter" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.expandShip' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.shipSkin' }));
+    const logos = await screen.findByRole('button', { name: 'fittings.ring.showLogos' });
+    expect(logos.querySelectorAll('img')).toHaveLength(2);
+    fireEvent.click(logos);
+    fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.hub.count' }));
+    expect(logos).toBeInTheDocument();
+    expect(logos).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('puts a picked design on the ship as a preview, and saves nothing', async () => {

@@ -687,7 +687,7 @@ describe('ShipHologram', () => {
 
     const openAppearance = async () =>
       fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.appearance' }));
-    const logosBox = () => screen.findByRole('checkbox', { name: 'fittings.ring.showLogos' });
+    const logosToggle = () => screen.findByRole('button', { name: 'fittings.ring.showLogos' });
 
     it('leaves logos off until switched on, then remembers it for the hull', async () => {
       vi.stubGlobal('WebGL2RenderingContext', class {});
@@ -696,10 +696,11 @@ describe('ShipHologram', () => {
       loadPilotProfile.mockResolvedValue({ corporationId: 11, allianceId: 22 });
       const { unmount } = render(<ShipHologram typeId={587} name="Rifter" />);
       await openAppearance();
-      const box = await logosBox();
-      expect(box).not.toBeChecked();
+      const toggle = await logosToggle();
+      expect(toggle).toHaveAttribute('aria-pressed', 'false');
       expect((show.mock.calls[0] as ShowCall)[2].emblems).toBeNull();
-      fireEvent.click(box);
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute('aria-pressed', 'true');
       expect(setEmblems).toHaveBeenLastCalledWith({ allianceId: 22, corporationId: 11 });
       unmount();
       setEmblems.mockClear();
@@ -712,8 +713,24 @@ describe('ShipHologram', () => {
         ]).toContainEqual({ allianceId: 22, corporationId: 11 })
       );
       await openAppearance();
-      fireEvent.click(await logosBox());
+      fireEvent.click(await logosToggle());
       expect(setEmblems).toHaveBeenLastCalledWith(null);
+    });
+
+    it('shows the pilot’s own logos on the switch, and a glyph for one that fails', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      useActiveCharacter.setState({ activeCharacterId: 9 });
+      loadPilotProfile.mockResolvedValue({ corporationId: 11, allianceId: null });
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      await openAppearance();
+      const toggle = await logosToggle();
+      const [logo, ...rest] = toggle.querySelectorAll('img');
+      expect(rest).toHaveLength(0);
+      expect(logo?.src).toContain('/corporations/11/logo');
+      fireEvent.error(logo!);
+      expect(toggle.querySelector('img')).toBeNull();
+      expect(toggle.querySelector('svg')).not.toBeNull();
     });
 
     it('offers no logo switch without a character', async () => {
@@ -722,7 +739,7 @@ describe('ShipHologram', () => {
       render(<ShipHologram typeId={587} name="Rifter" />);
       await openAppearance();
       await screen.findByText('fittings.ring.background');
-      expect(screen.queryByRole('checkbox', { name: 'fittings.ring.showLogos' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'fittings.ring.showLogos' })).toBeNull();
       expect(loadPilotProfile).not.toHaveBeenCalled();
     });
   });

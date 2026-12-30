@@ -14,7 +14,8 @@ import { backgroundPreviewUrl, SHIP_BACKGROUNDS, type ShipBackground } from './s
 import { useAppearanceFold } from './useAppearanceFold';
 import { ShipLookControls, type ShipLookSettings } from './ShipLookControls';
 import { PREVIEW_CLASS, PreviewTileGrid } from './PreviewTileGrid';
-import { SkinPanel, type LogosSetting, type ShipPaint } from './SkinPanel';
+import { LogosToggle, type LogosSetting } from './LogosToggle';
+import { SkinPanel, type ShipPaint } from './SkinPanel';
 import { designName } from './paragonDesigns';
 
 const CHECKERBOARD_CLASS =
@@ -66,6 +67,9 @@ export function ShipAppearancePanel({
   const phone = useIsPhone();
   const title = t(TITLE_KEY[rest.section]);
   const body = <AppearanceBody {...rest} />;
+  const actions = rest.section === 'skin' && rest.logos && (
+    <LogosToggle {...rest.logos} size="md" />
+  );
   if (phone)
     return (
       <SkinDrawer
@@ -73,6 +77,7 @@ export function ShipAppearancePanel({
         onClose={onClose}
         title={title}
         name={name}
+        actions={actions}
         placement={placement}
         onHeight={onDrawerHeight}
       >
@@ -85,6 +90,7 @@ export function ShipAppearancePanel({
       onClose={onClose}
       title={title}
       subtitle={name}
+      actions={actions}
       className={placement === 'view' ? 'md:top-[calc(2.75rem+1px)]' : undefined}
     >
       {body}
@@ -108,14 +114,7 @@ function AppearanceBody({
   const skinFold = useAppearanceFold('skin');
   const backgroundList = <BackgroundGrid current={background.current} onPick={background.onPick} />;
   const skinBody = (skins.length > 0 || logos || onSale > 0) && (
-    <SkinPanel
-      key={typeId}
-      typeId={typeId}
-      skins={skins}
-      paint={paint}
-      logos={logos}
-      onSale={onSale}
-    />
+    <SkinPanel key={typeId} typeId={typeId} skins={skins} paint={paint} onSale={onSale} />
   );
   const lightLabel = t(
     light?.hasDirt ? 'fittings.ring.light.sunAndDirt' : 'fittings.ring.light.sun'
@@ -153,6 +152,7 @@ function AppearanceBody({
       {skinBody && (
         <Disclosure
           label={t('fittings.ring.shipSkin')}
+          labelAccessory={logos ? <LogosToggle {...logos} size="sm" /> : undefined}
           trailing={<bdi>{worn ?? t('fittings.ring.defaultSkin')}</bdi>}
           expanded={!skinFold.folded}
           onToggle={skinFold.toggle}
@@ -200,6 +200,7 @@ function SkinDrawer({
   onClose,
   title,
   name,
+  actions,
   placement,
   onHeight,
   children,
@@ -208,6 +209,7 @@ function SkinDrawer({
   onClose: () => void;
   title: string;
   name: string;
+  actions: ReactNode;
   placement: keyof typeof DRAWER_CLASS;
   onHeight: (height: number) => void;
   children: ReactNode;
@@ -267,7 +269,10 @@ function SkinDrawer({
           <h2 className="text-sm font-semibold">{title}</h2>
           <p className="text-xs text-text-dim">{name}</p>
         </div>
-        <IconButton icon={<Close />} label={t('common.close')} onClick={onClose} />
+        <div className="flex shrink-0 items-center gap-1">
+          {actions}
+          <IconButton icon={<Close />} label={t('common.close')} onClick={onClose} />
+        </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3">{children}</div>
     </section>

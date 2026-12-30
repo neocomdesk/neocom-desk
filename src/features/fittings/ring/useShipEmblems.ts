@@ -19,10 +19,11 @@ export function useShipEmblems(typeId: number, unavailable: boolean, listed: boo
   const ids = profile
     ? { allianceId: profile.allianceId, corporationId: profile.corporationId }
     : null;
-  const toggle = (next: boolean) => {
+  const toggle = () => {
+    const next = !on;
     setPicked({ typeId, on: next });
     if (next) writeLocal(logosKey(typeId), '1');
     else removeLocal(logosKey(typeId));
   };
-  return { available: ids !== null, on, toggle, emblems: on ? ids : null };
+  return { setting: ids && { ...ids, on, onToggle: toggle }, emblems: on ? ids : null };
 }
