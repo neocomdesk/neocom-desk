@@ -11,6 +11,7 @@ import {
   MenuSubContent,
   MenuSubTrigger,
   RowActionsMenu,
+  useOpenAfterMenu,
 } from '@/components/ui';
 import type { CharacterGroup } from '@/features/character/groups';
 import { UNGROUPED_VALUE } from '@/features/character/rosterQueueChip';
@@ -51,6 +52,7 @@ export function CharacterRowContextMenu({
 }: CharacterRowContextMenuProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { run, onCloseAutoFocus } = useOpenAfterMenu();
   const setActiveCharacter = useActiveCharacter((state) => state.setActiveCharacter);
 
   async function go(path: string) {
@@ -61,6 +63,7 @@ export function CharacterRowContextMenu({
   return (
     <RowActionsMenu
       name={name}
+      onCloseAutoFocus={onCloseAutoFocus}
       items={
         <>
           {DESTINATIONS.map((destination) => (
@@ -99,7 +102,7 @@ export function CharacterRowContextMenu({
             </MenuSub>
           )}
           <MenuSeparator />
-          <MenuItem className="text-danger" onSelect={() => setTimeout(onRemove, 0)}>
+          <MenuItem className="text-danger" onSelect={() => run(onRemove)}>
             {t('characters.removeMenuLabel', { name })}
           </MenuItem>
         </>
