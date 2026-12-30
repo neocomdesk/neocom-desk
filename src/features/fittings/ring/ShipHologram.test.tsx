@@ -384,7 +384,7 @@ describe('ShipHologram', () => {
       expect(screen.getByRole('radio', { name: 'fittings.ring.defaultSkin' })).toBeChecked();
     });
 
-    it('keeps the SKIN list usable, with a Loading… spinner on the picked SKIN until it is on', async () => {
+    it('keeps the SKIN list usable, with a bare spinner on the picked SKIN until it is on', async () => {
       vi.stubGlobal('WebGL2RenderingContext', class {});
       shows();
       let worn: () => void = () => undefined;
@@ -395,6 +395,7 @@ describe('ShipHologram', () => {
       expect(screen.queryByRole('status')).toBeNull();
       fireEvent.click(screen.getByRole('radio', { name: 'Quafe' }));
       expect(screen.getByRole('status', { name: 'common.loadingEllipsis' })).toBeInTheDocument();
+      expect(screen.queryByText('common.loadingEllipsis')).toBeNull();
       const skinRadios = () =>
         within(screen.getByRole('radiogroup', { name: 'fittings.ring.shipSkin' })).getAllByRole(
           'radio'
