@@ -22,9 +22,10 @@ import {
   ContainerRow,
   ItemRow,
   LocationRow,
-  SearchResultRow,
   SectionHeading,
 } from '@/features/assets/assetBrowserRows';
+import { SearchResultRow } from '@/features/assets/SearchResultRow';
+import { formatIsk } from '@/lib/isk';
 import type { Translate } from '@/lib/translate';
 import type { CustomsOfficeLinks } from '@/features/pi/customsOfficeLinks';
 import type { PlaceNicknamesValue } from '@/features/assets/placeNicknames';
@@ -44,9 +45,9 @@ import {
   isUnresolvedParent,
   queryLeavingSearch,
   useAssetItemActions,
-  type AssetMatch,
   type BrowseRow,
   type CharacterBadgeContext,
+  type SearchHit,
 } from './assetBrowseModel';
 
 interface RowSelectionProps {
@@ -173,15 +174,16 @@ interface BrowseRowViewProps {
   locationNames: ReadonlyMap<number, string>;
   securityForStation: (locationId: number) => number | null | undefined;
   jumpsAwayFor: (locationId: number) => JumpsAwayResult | undefined;
+  searchTable: boolean;
+  showCharacter: boolean;
+  showVolume: boolean;
   pinStateFor: (locationId: number) => PinState;
   onTogglePin: (locationId: number) => void;
   customsOfficeLinks: CustomsOfficeLinks;
   onLinkPlanet: (locationId: number) => void;
   pathStationId: number | null;
   pathSegments: readonly string[];
-  trailFor: (asset: CharacterAsset) => string[];
   nodePathFor: (asset: CharacterAsset) => FoundAssetNode | null;
-  rootStationIdFor: (asset: CharacterAsset) => number | null;
   query: string;
 }
 
@@ -284,24 +286,27 @@ function SearchMatchRow({
   t,
   characterBadges,
   securityForStation,
-  trailFor,
   nodePathFor,
-  rootStationIdFor,
-  placeNicknames,
+  jumpsAwayFor,
+  searchTable,
+  showCharacter,
+  showVolume,
   query,
-}: BrowseRowViewProps & { match: AssetMatch }) {
+}: BrowseRowViewProps & { match: SearchHit }) {
   const actions = useAssetItemActions();
   const openInFittings = useOpenInFittings();
   const navigate = useNavigate();
-  const { asset, name } = match;
-  const valueHint = useAbyssalValueHint(asset, actions.abyssal, t);
-  const searchValue = assetStackValue(asset, actions.priceByTypeId, actions.itemValueByItemId);
-  const rootStationId = rootStationIdFor(asset);
-  const trail = trailFor(asset);
-  const stationNickname = rootStationId === null ? undefined : placeNicknames[rootStationId];
-  if (stationNickname !== undefined && trail.length > 0) trail[0] = stationNickname;
+  const { asset, name, value, contentsValue, stationId } = match;
+  const abyssalHint = useAbyssalValueHint(asset, actions.abyssal, t);
+  const valueHint =
+    contentsValue > 0
+      ? t('assets.search.contentsNote', {
+          own: formatIsk(value - contentsValue),
+          contents: formatIsk(contentsValue),
+        })
+      : abyssalHint;
   const nextQuery = queryLeavingSearch(query);
-  const stationHref = assetHref(rootStationId, [], nextQuery);
+  const stationHref = assetHref(stationId, [], nextQuery);
   const found = nodePathFor(asset);
   const opensInside = found !== null && found.node.kind !== 'item';
   const href =
@@ -326,15 +331,25 @@ function SearchMatchRow({
       name={name}
       gameName={match.gameName}
       quantity={asset.quantity}
-      estimatedValue={searchValue}
-      askEstimate={askEstimateFigure(asset, actions.askEstimateByTypeId, searchValue, t)}
-      trail={trail}
-      security={rootStationId === null ? undefined : securityForStation(rootStationId)}
+      layout={searchTable ? 'table' : 'card'}
+      typeId={asset.type_id}
+      packaged={actions.isPackaged(asset)}
+      unitVolume={match.unitVolume}
+      value={value}
+      askEstimate={askEstimateFigure(asset, actions.askEstimateByTypeId, value, t)}
+      stationId={stationId}
+      stationHref={stationHref}
+      jumps={stationId === null ? undefined : jumpsAwayFor(stationId)}
+      showCharacter={showCharacter}
+      showVolume={showVolume}
+      ownerName={match.ownerName}
+      trail={match.trail}
+      security={stationId === null ? undefined : securityForStation(stationId)}
       href={href}
       characterBadge={characterBadgeFor(asset.item_id, characterBadges)}
       blueprintKind={assetBlueprintKind(asset, actions.blueprintTypeIds)}
       valueHint={valueHint}
-      afterLink={<StackTurnIn asset={asset} label={name} characterBadges={characterBadges} t={t} />}
+      turnIn={<StackTurnIn asset={asset} label={name} characterBadges={characterBadges} t={t} />}
       wrap={(children) => (
         <OreItemMenu
           quantity={asset.quantity}
@@ -444,7 +459,7 @@ function NodeRowView({
       asset={asset}
       label={label}
       gameName={gameName}
-      unitVolume={actions.volumeByTypeId.get(asset.type_id)}
+      unitVolume={actions.unitVolumeOf(asset)}
       estimatedValue={estimatedValue}
       valueHint={valueHint}
       afterValue={

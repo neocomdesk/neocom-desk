@@ -51,12 +51,14 @@ import { useAssetAskEstimates } from '@/features/assets/useAssetAskEstimates';
 import { useAbyssalAssetEstimates } from '@/features/abyssal/useAbyssalAssetEstimates';
 import { formatIskCompact, parseIskAmount } from '@/lib/isk';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
-import { assetStackValue } from '@/engine/assetTree';
+import { assetStackValue, buildAssetTree } from '@/engine/assetTree';
+import { indexAssetNodes } from '@/engine/assetPath';
 import {
   type AssetItemActions,
   type AssetMatch,
   type CharacterBadgeContext,
 } from '@/features/assets/assetBrowseModel';
+import { usePackagedVolumes } from '@/features/assets/usePackagedVolumes';
 import { usePageItemActions } from '@/features/market/usePageItemActions';
 import { buildPlansByMaterialTypeID } from '@/features/industry/blueprintCatalog';
 import { loadManufacturingPlans } from '@/features/industry/buildPlanStore';
@@ -405,9 +407,11 @@ export function useAssetsData() {
     () => ({
       activeCharacterId,
       idByItemId: ownerByItemId,
-      nameById: activeCrossCharacterData?.characterNameById ?? EMPTY_CHARACTER_NAMES,
+      nameById: activeCrossCharacterData
+        ? new Map(crossCharacterCandidates.map((c) => [c.characterId, c.characterName]))
+        : EMPTY_CHARACTER_NAMES,
     }),
-    [activeCharacterId, ownerByItemId, activeCrossCharacterData]
+    [activeCharacterId, ownerByItemId, activeCrossCharacterData, crossCharacterCandidates]
   );
 
   const assetsByItemId = useMemo(
@@ -442,6 +446,19 @@ export function useAssetsData() {
     [customsOfficeLinks, planetLabel, mergedLocationNames, t]
   );
 
+  const fullTree = useMemo(
+    () => buildAssetTree(mergedAssets, priceByTypeId, itemValueByItemId),
+    [mergedAssets, priceByTypeId, itemValueByItemId]
+  );
+  const nodeIndex = useMemo(() => indexAssetNodes(fullTree), [fullTree]);
+  const contentsValueOf = useCallback(
+    (asset: CharacterAsset) => {
+      const node = nodeIndex.get(asset.item_id)?.node;
+      return !node || node.kind === 'item' ? 0 : node.estimatedValue;
+    },
+    [nodeIndex]
+  );
+
   function buildCsvGroups() {
     const searched = matchAssets(mergedAssets, mergedTypeNames, debouncedSearch, assetNames);
     const matches =
@@ -450,7 +467,9 @@ export function useAssetsData() {
             (m) =>
               (!kindFilter || assetPassesKindFilter(m.asset, kindFilter)) &&
               (minValueThreshold <= 0 ||
-                assetStackValue(m.asset, priceByTypeId, itemValueByItemId) >= minValueThreshold)
+                assetStackValue(m.asset, priceByTypeId, itemValueByItemId) +
+                  (flatModeActive ? contentsValueOf(m.asset) : 0) >=
+                  minValueThreshold)
           )
         : searched;
 
@@ -475,6 +494,7 @@ export function useAssetsData() {
       .sort((a, b) => a.label.localeCompare(b.label));
   }
 
+  const { unitVolumeOf, isPackaged } = usePackagedVolumes(mergedAssets, volumeByTypeId);
   const placeNicknames = usePlaceNicknameMap();
   const assetsCsvColumnList = useMemo(() => assetsCsvColumns(t), [t]);
   const assetsExport: TableExport<AssetCsvRow> = {
@@ -498,7 +518,7 @@ export function useAssetsData() {
         systemNameByLocationId: systemNames.names,
         priceByTypeId,
         itemValueByItemId,
-        volumeByTypeId,
+        unitVolumeOf,
         blueprintTypeIds,
         placeNicknames,
         characterNameOf: (itemId) =>
@@ -523,7 +543,8 @@ export function useAssetsData() {
       itemValueByItemId,
       abyssal,
       askEstimateByTypeId,
-      volumeByTypeId,
+      unitVolumeOf,
+      isPackaged,
       stockCostByTypeId,
       materialPlanMap,
       onViewInIndustryAsMaterial: handleViewInIndustryAsMaterial,
@@ -535,7 +556,8 @@ export function useAssetsData() {
       itemValueByItemId,
       abyssal,
       askEstimateByTypeId,
-      volumeByTypeId,
+      unitVolumeOf,
+      isPackaged,
       stockCostByTypeId,
       materialPlanMap,
       handleViewInIndustryAsMaterial,
@@ -605,8 +627,12 @@ export function useAssetsData() {
     typePrices,
     ownCopyValues,
     volumeByTypeId,
+    unitVolumeOf,
     assetNames,
     mergedAssets,
+    fullTree,
+    nodeIndex,
+    contentsValueOf,
     abyssal,
     askEstimateByTypeId,
     priceByTypeId,

@@ -11,6 +11,7 @@ import {
   type AssetTreeStation,
   type EngineAsset,
   type StationSortContext,
+  collectContentIds,
 } from './assetTree';
 import type { JumpsAwayResult } from './clone/jumpsAway';
 
@@ -556,4 +557,17 @@ describe('compareStations', () => {
       expect(sorted.map((s) => s.locationId)).toEqual([1, 2]);
     }
   );
+});
+
+describe('collectContentIds', () => {
+  it('lists everything inside a ship, through its bays and nested containers, but not the ship', () => {
+    const inside = { location_type: 'item' as const };
+    const [station] = buildAssetTree([
+      asset({ item_id: 10, type_id: 650 }),
+      asset({ item_id: 11, location_id: 10, location_flag: 'HiSlot0', ...inside }),
+      asset({ item_id: 12, location_id: 10, location_flag: 'Cargo', ...inside }),
+      asset({ item_id: 13, location_id: 12, location_flag: 'Unlocked', ...inside }),
+    ]);
+    expect(collectContentIds(station.children[0]).sort()).toEqual([11, 12, 13]);
+  });
 });

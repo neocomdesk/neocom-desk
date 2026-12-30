@@ -35,8 +35,14 @@ import { summarizeAskEstimates } from '@/engine/contracts/askEstimate';
 import { AbyssalValueNote } from '@/features/abyssal/AbyssalValueNote';
 import { formatIsk, formatIskCompact } from '@/lib/isk';
 import { formatCubicMetres } from '@/lib/volume';
-import { matchTotals } from './assetSelection';
-import { collectItemIds, collectStationItemIds, type StationSortField } from '@/engine/assetTree';
+import { matchTotals, searchTotals, type MatchTotals } from './assetSelection';
+import { SearchColumnLabels } from './SearchResultRow';
+import {
+  collectContentIds,
+  collectItemIds,
+  collectStationItemIds,
+  type StationSortField,
+} from '@/engine/assetTree';
 import { assetNodeSegment } from '@/engine/assetPath';
 import { ItemColumnLabels, JumpsAwayText, SecurityValue } from '@/features/assets/assetBrowserRows';
 import { BrowseRowView } from '@/features/assets/AssetBrowseRows';
@@ -82,12 +88,14 @@ export function AssetsList({
     crossCharacterPending,
     activeCrossCharacterData,
     mergedAssets,
+    nodeIndex,
     abyssal,
     askEstimateByTypeId,
     itemValueByItemId,
     priceByTypeId,
     pricesReady,
     volumeByTypeId,
+    unitVolumeOf,
     mergedTypeNames,
     mergedLocationNames,
     characterBadges,
@@ -122,6 +130,11 @@ export function AssetsList({
     flatMatches,
     rows,
     showItemColumns,
+    searchSort,
+    sortSearchBy,
+    searchTable,
+    showVolume,
+    showCharacter,
     levelSort,
     toggleLevelSort,
     levelHeadingRef,
@@ -129,9 +142,7 @@ export function AssetsList({
     toggleNodeSelection,
     nodeLabel,
     ownerNamesByLocation,
-    trailFor,
     nodePathFor,
-    rootStationIdFor,
     securityForStation,
   } = assetsRows;
   const isPhone = useIsPhone();
@@ -149,20 +160,46 @@ export function AssetsList({
     ),
   ];
   const deepest = resolved.trail[resolved.trail.length - 1] ?? resolved.station;
-  const scope: readonly CharacterAsset[] = useMemo(() => {
-    if (flatModeActive) return flatMatches.map((match) => match.asset);
-    if (pathStationId === null) return mergedAssets;
-    if (!deepest) return [];
-    const ids = 'kind' in deepest ? collectItemIds(deepest) : collectStationItemIds(deepest);
-    return ids.flatMap((id) => assetsByItemId.get(id) ?? []);
-  }, [flatModeActive, flatMatches, pathStationId, mergedAssets, deepest, assetsByItemId]);
-  const scopeTotals = useMemo(
-    () =>
-      flatModeActive || pathStationId !== null
-        ? matchTotals(scope, priceByTypeId, itemValueByItemId, volumeByTypeId)
-        : null,
-    [flatModeActive, pathStationId, scope, priceByTypeId, itemValueByItemId, volumeByTypeId]
-  );
+  const { scope, totals: scopeTotals } = useMemo<{
+    scope: readonly CharacterAsset[];
+    totals: MatchTotals | null;
+  }>(() => {
+    if (flatModeActive) {
+      return searchTotals(
+        flatMatches.map((match) => match.asset),
+        (asset) => {
+          const node = nodeIndex.get(asset.item_id)?.node;
+          return node ? collectContentIds(node) : [];
+        },
+        assetsByItemId,
+        priceByTypeId,
+        itemValueByItemId,
+        unitVolumeOf
+      );
+    }
+    if (pathStationId === null) return { scope: mergedAssets, totals: null };
+    const ids = !deepest
+      ? []
+      : 'kind' in deepest
+        ? collectItemIds(deepest)
+        : collectStationItemIds(deepest);
+    const inside = ids.flatMap((id) => assetsByItemId.get(id) ?? []);
+    return {
+      scope: inside,
+      totals: matchTotals(inside, priceByTypeId, itemValueByItemId, unitVolumeOf),
+    };
+  }, [
+    flatModeActive,
+    flatMatches,
+    nodeIndex,
+    pathStationId,
+    mergedAssets,
+    deepest,
+    assetsByItemId,
+    priceByTypeId,
+    itemValueByItemId,
+    unitVolumeOf,
+  ]);
   const { isAbyssalType, values: abyssalValues, estimates: abyssalEstimates } = abyssal;
   const abyssalSummary = useMemo<AbyssalSummary | null>(
     () =>
@@ -536,13 +573,16 @@ export function AssetsList({
                   </Select>
                 </div>
               </div>
-              <GrantNote
-                className="shrink-0 border-b border-line px-3"
-                characterId={activeCharacterId}
-                endpoints={LOCATION_ENDPOINTS}
-                title={t('assets.jumpsAway.locationNotGrantedTitle')}
-              />
             </>
+          )}
+
+          {(flatModeActive || pathStationId === null) && (
+            <GrantNote
+              className="shrink-0 border-b border-line px-3"
+              characterId={activeCharacterId}
+              endpoints={LOCATION_ENDPOINTS}
+              title={t('assets.jumpsAway.locationNotGrantedTitle')}
+            />
           )}
 
           {!othersLoading && askSummary.stacks > 0 && (
@@ -597,6 +637,15 @@ export function AssetsList({
               aria-label={t('assets.treeLabel')}
               className="min-h-0 flex-1 overflow-y-auto"
             >
+              {flatModeActive && searchTable && (
+                <SearchColumnLabels
+                  showVolume={showVolume}
+                  showCharacter={showCharacter}
+                  sort={searchSort}
+                  onSort={sortSearchBy}
+                  t={t}
+                />
+              )}
               {showItemColumns && (
                 <ItemColumnLabels
                   showCost={assetItemActions.stockCostByTypeId !== null}
@@ -642,13 +691,14 @@ export function AssetsList({
                         locationNames={mergedLocationNames}
                         securityForStation={securityForStation}
                         jumpsAwayFor={jumpsAwayOf}
+                        searchTable={searchTable}
+                        showVolume={showVolume}
+                        showCharacter={showCharacter}
                         pinStateFor={pinStateFor}
                         onTogglePin={(locationId) => void handleTogglePin(locationId)}
                         pathStationId={pathStationId}
                         pathSegments={pathSegments}
-                        trailFor={trailFor}
                         nodePathFor={nodePathFor}
-                        rootStationIdFor={rootStationIdFor}
                         query={query}
                       />
                     </div>

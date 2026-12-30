@@ -1,4 +1,5 @@
 import type { HeldStockCost } from '@/features/assets/stockCostBasis';
+import type { UnitVolumeOf } from '@/features/assets/assetSelection';
 import { createContext, useContext } from 'react';
 import type { AssetTreeNode, AssetTreeStation } from '@/engine/assetTree';
 import { assetPathHref } from '@/engine/assetPath';
@@ -29,6 +30,15 @@ export interface AssetMatch {
   gameName?: string;
 }
 
+export interface SearchHit extends AssetMatch {
+  value: number;
+  contentsValue: number;
+  stationId: number | null;
+  trail: readonly string[];
+  ownerName: string | undefined;
+  unitVolume: number | undefined;
+}
+
 export interface CharacterBadgeContext {
   activeCharacterId: number | null;
   idByItemId: ReadonlyMap<number, number>;
@@ -46,7 +56,8 @@ export interface AssetItemActions {
   itemValueByItemId: ReadonlyMap<number, number>;
   abyssal: AbyssalAssetEstimates;
   askEstimateByTypeId: ReadonlyMap<number, ContractAskEstimate>;
-  volumeByTypeId: ReadonlyMap<number, number>;
+  unitVolumeOf: UnitVolumeOf;
+  isPackaged: (asset: CharacterAsset) => boolean;
   materialPlanMap: ReadonlyMap<number, BuildPlanRecord> | null;
   onViewInIndustryAsMaterial: (typeId: number) => void;
   stockCostByTypeId: ReadonlyMap<number, HeldStockCost> | null;
@@ -66,15 +77,16 @@ export type BrowseRow =
   | { kind: 'heading'; key: string; label: string; tone: 'default' | 'warning' }
   | { kind: 'location'; key: string; station: AssetTreeStation }
   | { kind: 'node'; key: string; node: AssetTreeNode }
-  | { kind: 'match'; key: string; match: AssetMatch };
+  | { kind: 'match'; key: string; match: SearchHit };
 
-export function baseRowHeight(row: BrowseRow): number {
+export function baseRowHeight(row: BrowseRow, searchTable: boolean): number {
   switch (row.kind) {
     case 'heading':
       return 33;
     case 'location':
-    case 'match':
       return 64;
+    case 'match':
+      return searchTable ? 41 : 64;
     case 'node':
       return 48;
   }

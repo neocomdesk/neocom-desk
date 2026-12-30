@@ -60,6 +60,15 @@ export function extraAssets(characterId: number): AssetRow[] {
         is_singleton: true,
       },
       {
+        item_id: MIRA_BASE + 5_000_003,
+        type_id: T.hurricane,
+        quantity: 2,
+        location_id: STATIONS.dodixie,
+        location_type: 'station',
+        location_flag: 'Hangar',
+        is_singleton: false,
+      },
+      {
         item_id: MIRA_BASE + 5_000_002,
         type_id: T.hobgoblinII,
         quantity: 60,

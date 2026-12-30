@@ -10643,6 +10643,7 @@
       "rowHint": "이 캐릭터의 자산에 없어요. 세관 안이나 코퍼레이션 격납고처럼 내 것이 아닌 컨테이너 안에 있을 수 있어요."
     },
     "search": {
+      "contentsNote": "본체 {{own}} ISK, 내용물 {{contents}} ISK.",
       "menu": {
         "open_location": "위치 열기",
         "open_station": "정거장 열기"

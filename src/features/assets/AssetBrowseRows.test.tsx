@@ -29,7 +29,8 @@ const actions = {
   itemValueByItemId: new Map(),
   abyssal: { estimates: new Map(), request: () => () => {}, isAbyssalType: null },
   askEstimateByTypeId: new Map(),
-  volumeByTypeId: new Map(),
+  unitVolumeOf: () => undefined,
+  isPackaged: () => false,
   materialPlanMap: null,
   onViewInIndustryAsMaterial: vi.fn(),
   stockCostByTypeId: null,
@@ -67,7 +68,18 @@ function renderStack(asset: typeof FAILOVER_STACK) {
 
 function renderMatch(asset: typeof FAILOVER_STACK) {
   const props = {
-    row: { kind: 'match', key: 'm', match: { asset, name: 'Shield Failover Report' } },
+    row: {
+      kind: 'match',
+      key: 'm',
+      match: {
+        asset,
+        name: 'Shield Failover Report',
+        value: 0,
+        contentsValue: 0,
+        stationId: 60003760,
+        trail: ['Jita IV - Moon 4'],
+      },
+    },
     t: i18n.t,
     typeNames: new Map(),
     assetNames: {},
@@ -81,9 +93,11 @@ function renderMatch(asset: typeof FAILOVER_STACK) {
     onToggleSelection: vi.fn(),
     nodeLabel: () => 'Shield Failover Report',
     securityForStation: () => 0.9,
-    trailFor: () => ['Jita IV - Moon 4'],
+    jumpsAwayFor: () => undefined,
+    searchTable: true,
+    showCharacter: false,
+    showVolume: true,
     nodePathFor: () => null,
-    rootStationIdFor: () => 60003760,
     placeNicknames: {},
     query: 'failover',
   } as unknown as ComponentProps<typeof BrowseRowView>;

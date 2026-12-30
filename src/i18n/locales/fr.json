@@ -11845,6 +11845,7 @@
       "rowHint": "Ne fait pas partie des possessions propres de ce personnage. Probablement dans un bureau des douanes ou dans un conteneur qui n'est pas à vous, comme un hangar de corporation."
     },
     "search": {
+      "contentsNote": "{{own}} ISK à vide, {{contents}} ISK de contenu.",
       "menu": {
         "open_location": "Ouvrir le lieu",
         "open_station": "Ouvrir la station"

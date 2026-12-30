@@ -31,7 +31,7 @@ function context(assets: readonly CharacterAsset[], over: Partial<AssetCsvContex
     systemNameByLocationId: new Map([[60003760, 'Jita']]),
     priceByTypeId: new Map([[34, 5]]),
     itemValueByItemId: new Map(),
-    volumeByTypeId: new Map([[34, 0.01]]),
+    unitVolumeOf: (asset) => (asset.type_id === 34 ? 0.01 : undefined),
     blueprintTypeIds: null,
     placeNicknames: {} as Readonly<Record<number, string>>,
     characterNameOf: () => 'Rixx Javix',

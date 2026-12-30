@@ -30,18 +30,12 @@ export function AssetsToolbar({
     handleDeselectAll,
   } = assetsRows;
   const { t } = useTranslation();
-  const { assetsByItemId, priceByTypeId, pricesReady, itemValueByItemId, volumeByTypeId } =
+  const { assetsByItemId, priceByTypeId, pricesReady, itemValueByItemId, unitVolumeOf } =
     assetsData;
   const totals = useMemo(
     () =>
-      selectionTotals(
-        selectedIds,
-        assetsByItemId,
-        priceByTypeId,
-        itemValueByItemId,
-        volumeByTypeId
-      ),
-    [selectedIds, assetsByItemId, priceByTypeId, itemValueByItemId, volumeByTypeId]
+      selectionTotals(selectedIds, assetsByItemId, priceByTypeId, itemValueByItemId, unitVolumeOf),
+    [selectedIds, assetsByItemId, priceByTypeId, itemValueByItemId, unitVolumeOf]
   );
   const selectionParts: { text: string; shown?: ReactNode; phoneHidden?: boolean }[] = [
     { text: t('assets.select.selectedCount', { count: selectedIds.size }) },
