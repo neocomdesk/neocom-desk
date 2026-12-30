@@ -45,7 +45,9 @@ export function routeJumpDistances(
 ): ReadonlyMap<number, number> {
   const linked = new Map(graph).set(VIRTUAL_ORIGIN, [...new Set(routeIds)]);
   const distances = new Map<number, number>();
-  for (const [systemId, jumps] of jumpDistancesFrom(linked, VIRTUAL_ORIGIN)) {
+  for (const [systemId, jumps] of jumpDistancesFrom(linked, VIRTUAL_ORIGIN, {
+    gateDistance: true,
+  })) {
     if (systemId !== VIRTUAL_ORIGIN) distances.set(systemId, jumps - 1);
   }
   return distances;

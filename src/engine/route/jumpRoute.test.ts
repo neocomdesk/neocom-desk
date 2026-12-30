@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { findJumpRoute, jumpDistancesFrom, routeSweepFrom, type JumpGraph } from './jumpRoute';
+import {
+  findJumpRoute,
+  jumpDistancesFrom,
+  routeSweepFrom,
+  ZARZAKH_SYSTEM_ID,
+  type JumpGraph,
+} from './jumpRoute';
 
 const HUB = 30000001;
 const LOW = 30000002;
@@ -495,5 +501,41 @@ describe('closed systems', () => {
       [3, [2]],
     ]);
     expect(findJumpRoute(line, 1, 3, { closed })).toEqual({ kind: 'no-route' });
+  });
+});
+
+describe('Zarzakh', () => {
+  const WEST = 30000101;
+  const EAST = 30000102;
+  const LONG_A = 30000103;
+  const LONG_B = 30000104;
+  const graph: JumpGraph = new Map([
+    [WEST, [ZARZAKH_SYSTEM_ID, LONG_A]],
+    [ZARZAKH_SYSTEM_ID, [WEST, EAST]],
+    [EAST, [ZARZAKH_SYSTEM_ID, LONG_B]],
+    [LONG_A, [WEST, LONG_B]],
+    [LONG_B, [LONG_A, EAST]],
+  ]);
+  const around = { kind: 'route', systems: [WEST, LONG_A, LONG_B, EAST] };
+
+  it('is never passed through', () => {
+    expect(findJumpRoute(graph, WEST, EAST)).toEqual(around);
+    expect(jumpDistancesFrom(graph, WEST).get(EAST)).toBe(3);
+    expect(routeSweepFrom(graph, WEST).routeTo(EAST)).toEqual(around.systems);
+  });
+
+  it('can end a route or start one', () => {
+    expect(findJumpRoute(graph, WEST, ZARZAKH_SYSTEM_ID)).toEqual({
+      kind: 'route',
+      systems: [WEST, ZARZAKH_SYSTEM_ID],
+    });
+    expect(findJumpRoute(graph, ZARZAKH_SYSTEM_ID, EAST)).toEqual({
+      kind: 'route',
+      systems: [ZARZAKH_SYSTEM_ID, EAST],
+    });
+  });
+
+  it('counts through it when measuring gate distance', () => {
+    expect(jumpDistancesFrom(graph, WEST, { gateDistance: true }).get(EAST)).toBe(2);
   });
 });

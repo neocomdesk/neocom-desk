@@ -10,7 +10,13 @@ import {
   lightYearDistance,
   type JumpSystem,
 } from './jumpDrive';
-import { CostQueue, stepCostFor, type FindJumpRouteOptions, type JumpGraph } from './jumpRoute';
+import {
+  CostQueue,
+  stepCostFor,
+  type FindJumpRouteOptions,
+  type JumpGraph,
+  isDeadEnd,
+} from './jumpRoute';
 
 export interface JumpDriveOptions {
   rangeLy: number;
@@ -113,6 +119,7 @@ export function routeWithJumps(
     if (settled.has(systemId)) continue;
     settled.add(systemId);
     if (systemId === to) break;
+    if (isDeadEnd(systemId, from, options)) continue;
     for (const neighbour of graph.get(systemId) ?? []) {
       if (graph.has(neighbour) && !options.closed?.(neighbour))
         relax(neighbour, cost + stepCost(neighbour, false), systemId, false);

@@ -16,7 +16,10 @@ import { loadSolarSystemsById } from '@/sde/solarSystems';
 
 export type LocalRouteRules = Partial<RouteRules>;
 
-export type RouteGraphExtras = Pick<FindJumpRouteOptions, 'extraConnections' | 'freeSystems'>;
+export type RouteGraphExtras = Pick<
+  FindJumpRouteOptions,
+  'extraConnections' | 'freeSystems' | 'gateDistance'
+>;
 
 function engineOptions(
   rules: LocalRouteRules,
@@ -30,6 +33,7 @@ function engineOptions(
     avoid: new Set(rules.avoid ?? []),
     extraConnections: extras.extraConnections,
     freeSystems: extras.freeSystems,
+    gateDistance: extras.gateDistance,
     closed: rules.barredFromHighsec && securityOf ? highsecClosed(securityOf) : undefined,
   };
 }

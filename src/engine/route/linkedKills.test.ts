@@ -8,6 +8,7 @@ import {
   systemKillLocations,
   type LinkedKill,
 } from './linkedKills';
+import { ZARZAKH_SYSTEM_ID } from './jumpRoute';
 import { SMART_BOMB_GROUP_ID, type RecentKill, type RecentKillAttacker } from './recentKills';
 
 const R1 = 30000001;
@@ -31,6 +32,16 @@ const GRAPH: JumpGraph = new Map([
 
 const ROUTE = [R1, R2];
 const JUMPS = routeJumpDistances(GRAPH, ROUTE);
+
+describe('routeJumpDistances', () => {
+  it('measures gate distance around a route that stops in Zarzakh', () => {
+    const graph = new Map([
+      [ZARZAKH_SYSTEM_ID, [R1]],
+      [R1, [ZARZAKH_SYSTEM_ID]],
+    ]);
+    expect(routeJumpDistances(graph, [ZARZAKH_SYSTEM_ID]).get(R1)).toBe(1);
+  });
+});
 const NOW = 1_800_000_000_000;
 
 const SABRE = 22456;

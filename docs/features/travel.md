@@ -357,7 +357,7 @@ Cost is charged for the system entered. `raw` security, highsec line `0.45` (`HI
 
 P = `exp(0.15 x penalty)`. Worked values: penalty 0 gives P=1 (null 2, wanted 0.9; so penalty 0 is not quite Prefer shorter); penalty 50 gives P ~ 1808 (null ~ 3616); penalty 100 gives P ~ 3.27e6 (null ~ 6.5e6). Unknown security is charged as unwanted (never claims safety). Under Prefer less secure, nullsec still costs 2 x P, so it routes through lowsec before nullsec. Avoided system adds `AVOIDED_PENALTY = 1e12` (`jumpRoute.ts:98`), chosen above any possible security total so crossing one fewer avoided system always wins; avoidance is a cost, never a wall; an avoided origin/destination changes nothing.
 
-Search (`jumpRoute.ts:249`): Dijkstra with a binary heap; stargates relaxed before extra connections and `>=` check, so on a tie the gate wins. Jumps are tracked beside cost: displayed jump count is the flown route's length, not its weighted cost. Biased preferences without a security snapshot degrade to shortest. Same system = 1-element route, 0 jumps (also in gateless systems); unknown id = `no-route` (never 0 jumps). `routeSweepFrom` runs the same search to exhaustion, so one sweep per stop gives every pairwise cost and the legs are drawn from those same sweeps.
+Search (`jumpRoute.ts:249`): Dijkstra with a binary heap; stargates relaxed before extra connections and `>=` check, so on a tie the gate wins. Jumps are tracked beside cost: displayed jump count is the flown route's length, not its weighted cost. Biased preferences without a security snapshot degrade to shortest. Zarzakh (Emanation Lock) is expanded only when it is the origin, so it ends a route and is never passed through; `gateDistance` turns that off for proximity measures such as kills near a route (`20261230-103306`). Same system = 1-element route, 0 jumps (also in gateless systems); unknown id = `no-route` (never 0 jumps). `routeSweepFrom` runs the same search to exhaustion, so one sweep per stop gives every pairwise cost and the legs are drawn from those same sweeps.
 
 ### Multi-stop and order optimization (`tripPlan.ts`)
 
@@ -590,6 +590,16 @@ On a route, choose **Avoid** on that system, or add it under **Route rules**. Th
 - Login: not needed
 - Also asked as: avoid system, avoid uedama, avoid list, blacklist system, gank spot
 - Answer id: `avoid`
+
+### Why does the route go the long way round Zarzakh?
+
+In game you can only leave Zarzakh by the gate you came in through, so you cannot pass through it. A route can start or end there, but never crosses it.
+
+- Why: The game autopilot does the same, so the route you see is one you can fly.
+- Page: `/travel/route`
+- Login: not needed
+- Also asked as: zarzakh, emanation lock, shortcut, jove gate, turnur
+- Answer id: `zarzakh`
 
 ### Can it route through Thera?
 
