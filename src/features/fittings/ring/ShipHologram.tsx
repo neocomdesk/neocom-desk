@@ -51,7 +51,15 @@ const subsystemTypes = (modules: readonly FittingModule[]) =>
 
 const NOTHING_RUNNING: RunningModules = { slots: [], modules: [] };
 
-const NO_CHOICES = { canWarp: false, skins: [], canSiege: false, hasDirt: false, lookScale: null };
+const NO_CHOICES = {
+  canWarp: false,
+  skins: [],
+  canSiege: false,
+  hasDirt: false,
+  shows: { corporation: false, alliance: false },
+  lookScale: null,
+};
+const BOTH_LOGOS = { corporation: true, alliance: true };
 
 type Pose = 'rest' | 'warp' | 'siege';
 
@@ -135,9 +143,6 @@ export function ShipHologram({
     typeof WebGL2RenderingContext === 'undefined' ? 'failed' : 'loading'
   );
   const unavailable = status === 'failed';
-  const logos = useShipEmblems(typeId, unavailable, appearanceOpen);
-  const emblemsKey = JSON.stringify(logos.emblems);
-  const emblemsNow = useRef(logos.emblems);
   const loadChoices = useCallback(
     () =>
       loadHologram().then((hologram) =>
@@ -146,19 +151,29 @@ export function ShipHologram({
           hologram.skinsFor(typeId).catch(() => []),
           hologram.hasSiege(typeId).catch(() => false),
           hologram.hasDirt(typeId).catch(() => false),
+          hologram.logosFor?.(typeId) ?? BOTH_LOGOS,
           loadShipLookScale().catch(() => null),
-        ]).then(([canWarp, skins, canSiege, hasDirt, lookScale]) => ({
+        ]).then(([canWarp, skins, canSiege, hasDirt, shows, lookScale]) => ({
           canWarp,
           skins,
           canSiege,
           hasDirt,
+          shows,
           lookScale,
         }))
       ),
     [typeId]
   );
   const choices = useKeyedLoad(unavailable ? null : String(typeId), loadChoices);
-  const { canWarp, skins, canSiege, hasDirt, lookScale } = choices.data ?? NO_CHOICES;
+  const { canWarp, skins, canSiege, hasDirt, shows, lookScale } = choices.data ?? NO_CHOICES;
+  const logos = useShipEmblems({
+    typeId,
+    shows,
+    unavailable,
+    listed: appearanceOpen,
+  });
+  const emblemsKey = JSON.stringify(logos.emblems);
+  const emblemsNow = useRef(logos.emblems);
   const stances = drawnStances(typeId);
   const paint = useShipPaint(typeId, skins, shownShip);
   const { paintNow, catchUp } = paint;

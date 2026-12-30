@@ -23,13 +23,16 @@ const setSun = vi.fn();
 const setDirt = vi.fn();
 const modulesFor = vi.fn(() => Promise.resolve<ModuleGroup[]>([]));
 const hasDirt = vi.fn(() => Promise.resolve(false));
+const BOTH = { corporation: true, alliance: true };
+const logosFor = vi.fn(() => Promise.resolve(BOTH));
 const capture = vi.fn();
 const downloadBlob = vi.fn();
 const hasWarp = vi.fn(() => Promise.resolve(false));
 const skinsFor = vi.fn(() => Promise.resolve<SkinChoice[]>([]));
 const hasSiege = vi.fn(() => Promise.resolve(false));
 vi.mock('./hologramRuntime', () => ({
-  loadHologram: () => Promise.resolve({ show, hasWarp, skinsFor, hasSiege, hasDirt, modulesFor }),
+  loadHologram: () =>
+    Promise.resolve({ show, hasWarp, skinsFor, hasSiege, hasDirt, modulesFor, logosFor }),
   loadShipLookScale: () =>
     Promise.resolve({
       sun: { direction: 320, height: 33 },
@@ -86,6 +89,8 @@ afterEach(() => {
   modulesFor.mockResolvedValue([]);
   hasDirt.mockReset();
   hasDirt.mockResolvedValue(false);
+  logosFor.mockReset();
+  logosFor.mockResolvedValue(BOTH);
   hasSiege.mockReset();
   hasSiege.mockResolvedValue(false);
   loadShipTree.mockReset();
@@ -745,6 +750,29 @@ describe('ShipHologram', () => {
       fireEvent.error(image);
       expect(toggle.querySelector('img')).toBeNull();
       expect(toggle.querySelector('svg')).not.toBeNull();
+    });
+
+    it('offers only the logo the ship has a banner for', async () => {
+      withPilot(22);
+      logosFor.mockResolvedValue({ corporation: false, alliance: true });
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      await openAppearance();
+      expect(await logo('Alliance')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'fittings.ring.showCorporationLogo' })
+      ).toBeNull();
+    });
+
+    it('has no SKIN panel for logos on a ship without banners, and never looks the pilot up', async () => {
+      withPilot(22);
+      logosFor.mockResolvedValue({ corporation: false, alliance: false });
+      render(<ShipHologram typeId={670} name="Capsule" />);
+      await openAppearance();
+      await screen.findByText('fittings.ring.background');
+      await waitFor(() => expect(logosFor).toHaveBeenCalledWith(670));
+      expect(screen.queryByRole('button', { name: /Logo$/ })).toBeNull();
+      expect(screen.queryByRole('button', { name: /shipSkin/ })).toBeNull();
+      expect(loadPilotProfile).not.toHaveBeenCalled();
     });
 
     it('offers no logo switch without a character', async () => {
