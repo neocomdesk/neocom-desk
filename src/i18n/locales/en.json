@@ -671,6 +671,23 @@
           "unreadable": "This design can't be read.",
           "noHull": "This ship can't show designs yet."
         }
+      },
+      "buy": {
+        "loading": "Checking prices…",
+        "none": "Not for sale right now",
+        "unread": "Couldn't check prices.",
+        "someUnread": "Some prices couldn't be checked.",
+        "market": "{{price}} on the market",
+        "marketIn": "{{price}} on the market in {{hub}}",
+        "contract": "{{price}} on contract",
+        "lp": "{{price}} at {{corp}}",
+        "lpAmount": "{{amount}} LP",
+        "items": "items",
+        "more": "+{{total}} more",
+        "open": "Open",
+        "openOffer": "Open: {{offer}}",
+        "days_one": "{{count}}-day licence",
+        "days_other": "{{count}}-day licence"
       }
     },
     "edit": {

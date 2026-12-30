@@ -1,8 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DesignReport } from '@neocomdesk/eve-ship-hologram';
 import {
-  Button,
   LoadFailedState,
   SearchInput,
   Select,
@@ -33,6 +32,7 @@ import {
   type DesignListing,
   type DesignOrder,
 } from './paragonDesigns';
+import { PreviewStrip } from './PreviewStrip';
 import { PREVIEW_CLASS, PreviewTileGrid, type PreviewTile } from './PreviewTileGrid';
 import { SEARCH_FROM } from './SkinGrid';
 
@@ -189,21 +189,14 @@ function PreviewNote({
   onRetry: () => void;
 }) {
   const { t } = useTranslation();
-  const note = useRef<HTMLDivElement>(null);
   const problem = designProblem(report);
   const [onSale] = designsOnSale([design], now);
   const listing = onSale && bestListing(onSale, plexPrice);
-  const retry = () => {
-    note.current?.focus({ preventScroll: true });
-    onRetry();
-  };
   return (
-    <div
-      ref={note}
-      role="group"
-      aria-label={designName(t, design)}
-      tabIndex={-1}
-      className="sticky -bottom-3 -mx-3 -mb-3 border-t border-line bg-panel px-3 py-2 text-xs outline-none"
+    <PreviewStrip
+      label={designName(t, design)}
+      problem={problem && t(`fittings.ring.hub.problem.${problem.text}`)}
+      onRetry={problem?.canRetry ? onRetry : undefined}
     >
       <p className="flex justify-between gap-3">
         <bdi className="min-w-0 truncate font-semibold">{designName(t, design)}</bdi>
@@ -216,18 +209,6 @@ function PreviewNote({
       {listing && report?.result !== 'refused' && (
         <p className="text-text-dim">{t('fittings.ring.hub.previewOnly')}</p>
       )}
-      <div role="status">
-        {problem && (
-          <p className="mt-1 flex items-center justify-between gap-3 text-warning">
-            {t(`fittings.ring.hub.problem.${problem.text}`)}
-            {problem.canRetry && (
-              <Button size="sm" className="shrink-0" onClick={retry}>
-                {t('common.retry')}
-              </Button>
-            )}
-          </p>
-        )}
-      </div>
-    </div>
+    </PreviewStrip>
   );
 }

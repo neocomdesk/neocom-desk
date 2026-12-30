@@ -18,6 +18,7 @@ import type {
   SkillType,
   TypeMap,
 } from './types';
+import type { SkinLicence } from '@/engine/fittings/skinOffers';
 import { sdeDataUrl } from './sdeDataUrl';
 import { fetchJsonWithIdleTimeout } from '@/lib/idleTimeout';
 import { memoizeAsync } from '@/lib/memoizeAsync';
@@ -82,4 +83,6 @@ export const loadShipFlight = cached<Record<string, [number, number, number]>>('
 export const loadSkinSwatches =
   cached<Record<string, [string, string, string, string]>>('skinSwatches.json');
 export const loadHullColors = cached<Record<string, string>>('hullColors.json');
+export const loadSkinLicences =
+  cached<Record<string, Record<string, SkinLicence[]>>>('skinLicences.json');
 export const loadSkinrColors = cached<Record<string, string>>('skinrColors.json');

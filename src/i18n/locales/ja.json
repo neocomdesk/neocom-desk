@@ -659,6 +659,22 @@
           "unreadable": "このデザインは読み取れません。",
           "noHull": "この艦船はまだデザインを表示できません。"
         }
+      },
+      "buy": {
+        "loading": "価格を確認中…",
+        "none": "現在販売されていません",
+        "unread": "価格を確認できませんでした。",
+        "someUnread": "一部の価格を確認できませんでした。",
+        "market": "マーケットで{{price}}",
+        "marketIn": "{{hub}}のマーケットで{{price}}",
+        "contract": "契約で{{price}}",
+        "lp": "{{corp}}で{{price}}",
+        "lpAmount": "{{amount}} LP",
+        "items": "アイテム",
+        "more": "他{{total}}件",
+        "open": "開く",
+        "openOffer": "開く: {{offer}}",
+        "days_other": "{{count}}日間ライセンス"
       }
     },
     "edit": {

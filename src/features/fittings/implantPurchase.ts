@@ -1,5 +1,9 @@
 import { detectOwnedStock } from '@/engine/industry/ownedStock';
-import type { LpOfferInput, SourceContext } from '@/engine/fittings/implantSources';
+import {
+  lpOfferInput,
+  type LpOfferInput,
+  type SourceContext,
+} from '@/engine/fittings/implantSources';
 import type { HubPrice } from '@/engine/fittings/implantFinder';
 import type { LpRate } from '@/engine/loyalty/marketLpValue';
 import type { LoyaltyStoreOffer } from '@/esi/endpoints';
@@ -42,18 +46,7 @@ export async function loadLpOffersFor(
     for (const offer of await offersOf(corporation.id)) {
       if (!wanted.has(offer.type_id)) continue;
       const list = found.get(offer.type_id) ?? [];
-      list.push({
-        corporationId: corporation.id,
-        corpName: corporation.name,
-        offerId: offer.offer_id,
-        iskCost: offer.isk_cost,
-        lpCost: offer.lp_cost,
-        quantity: offer.quantity,
-        requiredItems: offer.required_items.map((r) => ({
-          typeId: r.type_id,
-          quantity: r.quantity,
-        })),
-      });
+      list.push(lpOfferInput(corporation.id, corporation.name, offer));
       found.set(offer.type_id, list);
     }
     done += 1;
