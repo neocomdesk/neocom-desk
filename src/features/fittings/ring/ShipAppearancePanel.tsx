@@ -2,8 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { SkinChoice } from '@neocomdesk/eve-ship-hologram';
-import { Checkbox, Disclosure, IconButton, SlideOver } from '@/components/ui';
-import { tappableRowClassName } from '@/components/ui/controlStyles';
+import { Disclosure, IconButton, SlideOver } from '@/components/ui';
 import { DrawerResizeHandle } from '@/components/ui/DrawerResizeHandle';
 import { usePortalContainer } from '@/components/ui/portalContainer';
 import { Close } from '@/components/ui/icons';
@@ -15,7 +14,9 @@ import { backgroundPreviewUrl, SHIP_BACKGROUNDS, type ShipBackground } from './s
 import { useAppearanceFold } from './useAppearanceFold';
 import { ShipLookControls, type ShipLookSettings } from './ShipLookControls';
 import { PREVIEW_CLASS, PreviewTileGrid } from './PreviewTileGrid';
-import { SkinGrid } from './SkinGrid';
+import { LogosToggle, type LogosSetting } from './LogosToggle';
+import { SkinPanel, type ShipPaint } from './SkinPanel';
+import { designName } from './paragonDesigns';
 
 const CHECKERBOARD_CLASS =
   'bg-[repeating-conic-gradient(var(--color-line)_0_25%,var(--color-panel-2)_0_50%)] bg-size-[0.75rem_0.75rem]';
@@ -45,12 +46,11 @@ interface ShipAppearancePanelProps {
   typeId: number;
   name: string;
   skins: readonly SkinChoice[];
-  current: number | null;
-  onPick: (materialSetId: number | null) => void;
-  wearing: boolean;
+  paint: ShipPaint;
+  onSale: number;
   background: AppearanceBackground;
   light: ShipLookSettings | null;
-  logos: { on: boolean; onChange: (on: boolean) => void } | null;
+  logos: LogosSetting | null;
   placement: keyof typeof DRAWER_CLASS;
   onDrawerHeight: (height: number) => void;
 }
@@ -67,6 +67,9 @@ export function ShipAppearancePanel({
   const phone = useIsPhone();
   const title = t(TITLE_KEY[rest.section]);
   const body = <AppearanceBody {...rest} />;
+  const actions = rest.section === 'skin' && rest.logos && (
+    <LogosToggle {...rest.logos} size="md" />
+  );
   if (phone)
     return (
       <SkinDrawer
@@ -74,6 +77,7 @@ export function ShipAppearancePanel({
         onClose={onClose}
         title={title}
         name={name}
+        actions={actions}
         placement={placement}
         onHeight={onDrawerHeight}
       >
@@ -86,6 +90,7 @@ export function ShipAppearancePanel({
       onClose={onClose}
       title={title}
       subtitle={name}
+      actions={actions}
       className={placement === 'view' ? 'md:top-[calc(2.75rem+1px)]' : undefined}
     >
       {body}
@@ -97,9 +102,8 @@ function AppearanceBody({
   section,
   typeId,
   skins,
-  current,
-  onPick,
-  wearing,
+  paint,
+  onSale,
   background,
   light,
   logos,
@@ -109,29 +113,8 @@ function AppearanceBody({
   const lightFold = useAppearanceFold('light');
   const skinFold = useAppearanceFold('skin');
   const backgroundList = <BackgroundGrid current={background.current} onPick={background.onPick} />;
-  const skinBody = (skins.length > 0 || logos) && (
-    <div className="space-y-2">
-      {logos && (
-        <label
-          className={cx(
-            'flex cursor-pointer items-center gap-2 px-2 py-1.5 text-sm',
-            tappableRowClassName
-          )}
-        >
-          <Checkbox checked={logos.on} onChange={(event) => logos.onChange(event.target.checked)} />
-          <span className="min-w-0 flex-1">{t('fittings.ring.showLogos')}</span>
-        </label>
-      )}
-      {skins.length > 0 && (
-        <SkinGrid
-          typeId={typeId}
-          skins={skins}
-          current={current}
-          onPick={onPick}
-          wearing={wearing}
-        />
-      )}
-    </div>
+  const skinBody = (skins.length > 0 || logos || onSale > 0) && (
+    <SkinPanel key={typeId} typeId={typeId} skins={skins} paint={paint} onSale={onSale} />
   );
   const lightLabel = t(
     light?.hasDirt ? 'fittings.ring.light.sunAndDirt' : 'fittings.ring.light.sun'
@@ -148,7 +131,9 @@ function AppearanceBody({
       </div>
     );
   if (section === 'skin') return skinBody || null;
-  const skinName = skins.find((skin) => skin.materialSetId === current)?.name;
+  const worn = paint.design
+    ? designName(t, paint.design)
+    : skins.find((skin) => skin.materialSetId === paint.skin)?.name;
   return (
     <div className="space-y-2">
       <Disclosure
@@ -167,7 +152,14 @@ function AppearanceBody({
       {skinBody && (
         <Disclosure
           label={t('fittings.ring.shipSkin')}
-          trailing={skinName ?? t('fittings.ring.defaultSkin')}
+          labelAccessory={
+            logos ? (
+              <div className="ml-4">
+                <LogosToggle {...logos} size="sm" />
+              </div>
+            ) : undefined
+          }
+          trailing={<bdi>{worn ?? t('fittings.ring.defaultSkin')}</bdi>}
           expanded={!skinFold.folded}
           onToggle={skinFold.toggle}
         >
@@ -214,6 +206,7 @@ function SkinDrawer({
   onClose,
   title,
   name,
+  actions,
   placement,
   onHeight,
   children,
@@ -222,6 +215,7 @@ function SkinDrawer({
   onClose: () => void;
   title: string;
   name: string;
+  actions: ReactNode;
   placement: keyof typeof DRAWER_CLASS;
   onHeight: (height: number) => void;
   children: ReactNode;
@@ -281,7 +275,10 @@ function SkinDrawer({
           <h2 className="text-sm font-semibold">{title}</h2>
           <p className="text-xs text-text-dim">{name}</p>
         </div>
-        <IconButton icon={<Close />} label={t('common.close')} onClick={onClose} />
+        <div className="flex shrink-0 items-center gap-1">
+          {actions}
+          <IconButton icon={<Close />} label={t('common.close')} onClick={onClose} />
+        </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3">{children}</div>
     </section>

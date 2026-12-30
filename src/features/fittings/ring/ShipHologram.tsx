@@ -9,7 +9,6 @@ import { OutcomeNote } from '@/components/OutcomeNote';
 import { useMediaQuery, usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useIsPhone } from '@/lib/useIsPhone';
-import { readLocal, removeLocal, writeLocal } from '@/lib/safeLocalStorage';
 import type { ShipView } from '@neocomdesk/eve-ship-hologram';
 import { loadHologram, loadShipLookScale } from './hologramRuntime';
 import {
@@ -24,19 +23,14 @@ import { MAX_SLOTS_PER_CATEGORY } from '@/engine/fittings/fittingShare';
 import { ShipRender } from './Readout';
 import { ShipAppearancePanel, type AppearanceSection } from './ShipAppearancePanel';
 import { ShipViewControls } from './ShipViewControls';
+import { useDesignsOnSale } from './useDesignsOnSale';
 import { useModuleEffects } from './useModuleEffects';
 import { useShipBackground } from './useShipBackground';
 import { useShipEmblems } from './useShipEmblems';
 import { useShipLook } from './useShipLook';
+import { useShipPaint } from './useShipPaint';
 
 type Status = 'loading' | 'shown' | 'failed';
-
-const skinKey = (typeId: number) => `shipSkin.${typeId}`;
-
-function readSkin(typeId: number): number | null {
-  const id = Number(readLocal(skinKey(typeId)) ?? NaN);
-  return Number.isSafeInteger(id) ? id : null;
-}
 
 const SHORT_VIEW_QUERY = '(max-height: 34rem)';
 const SIDE_PANEL_WIDTH = '25rem';
@@ -57,7 +51,14 @@ const subsystemTypes = (modules: readonly FittingModule[]) =>
 
 const NOTHING_RUNNING: RunningModules = { slots: [], modules: [] };
 
-const NO_CHOICES = { canWarp: false, skins: [], canSiege: false, hasDirt: false, lookScale: null };
+const NO_CHOICES = {
+  canWarp: false,
+  skins: [],
+  canSiege: false,
+  hasDirt: false,
+  shows: { corporation: false, alliance: false },
+  lookScale: null,
+};
 
 type Pose = 'rest' | 'warp' | 'siege';
 
@@ -118,13 +119,9 @@ export function ShipHologram({
     if (siege) setWarp(false);
   }
   const pose: Pose = warp ? 'warp' : shownSiege ? 'siege' : 'rest';
-  const [picked, setPicked] = useState<{ typeId: number; skin: number | null } | null>(null);
-  const pickedNow = useRef(picked);
   const [panel, setPanel] = useState<AppearanceSection | null>(null);
   const appearanceOpen = panel !== null;
   const [drawerHeight, setDrawerHeight] = useState(DRAWER_INITIAL_PX);
-  const [wearing, setWearing] = useState(false);
-  const wearRequest = useRef(0);
   const phone = useIsPhone();
   const short = useMediaQuery(SHORT_VIEW_QUERY);
   const [seenPhone, setSeenPhone] = useState(phone);
@@ -145,9 +142,6 @@ export function ShipHologram({
     typeof WebGL2RenderingContext === 'undefined' ? 'failed' : 'loading'
   );
   const unavailable = status === 'failed';
-  const logos = useShipEmblems(typeId, unavailable, appearanceOpen);
-  const emblemsKey = JSON.stringify(logos.emblems);
-  const emblemsNow = useRef(logos.emblems);
   const loadChoices = useCallback(
     () =>
       loadHologram().then((hologram) =>
@@ -156,23 +150,32 @@ export function ShipHologram({
           hologram.skinsFor(typeId).catch(() => []),
           hologram.hasSiege(typeId).catch(() => false),
           hologram.hasDirt(typeId).catch(() => false),
+          hologram.logosFor(typeId).catch(() => NO_CHOICES.shows),
           loadShipLookScale().catch(() => null),
-        ]).then(([canWarp, skins, canSiege, hasDirt, lookScale]) => ({
+        ]).then(([canWarp, skins, canSiege, hasDirt, shows, lookScale]) => ({
           canWarp,
           skins,
           canSiege,
           hasDirt,
+          shows,
           lookScale,
         }))
       ),
     [typeId]
   );
   const choices = useKeyedLoad(unavailable ? null : String(typeId), loadChoices);
-  const { canWarp, skins, canSiege, hasDirt, lookScale } = choices.data ?? NO_CHOICES;
-  const stances = drawnStances(typeId);
-  const wanted = picked?.typeId === typeId ? picked.skin : readSkin(typeId);
-  const skin = skins.some((choice) => choice.materialSetId === wanted) ? wanted : null;
+  const { canWarp, skins, canSiege, hasDirt, shows, lookScale } = choices.data ?? NO_CHOICES;
   const open = expanded && !unavailable;
+  const skinPanelWanted =
+    choices.status === 'ready' &&
+    (panel === 'all' || panel === 'skin' || (open && skins.length === 0));
+  const logos = useShipEmblems({ typeId, shows, unavailable, listed: skinPanelWanted });
+  const emblemsKey = JSON.stringify(logos.emblems);
+  const emblemsNow = useRef(logos.emblems);
+  const stances = drawnStances(typeId);
+  const paint = useShipPaint(typeId, skins, shownShip);
+  const { paintNow, catchUp } = paint;
+  const onSale = useDesignsOnSale(typeId, skinPanelWanted);
   const modulesKey = JSON.stringify([...new Set(modules.map((module) => module.typeId))]);
   const {
     active,
@@ -258,6 +261,7 @@ export function ShipHologram({
     const sentBackground = backgroundNow.current;
     const sentPose = poseNow.current;
     const sentEmblems = emblemsNow.current;
+    const sentPaint = paintNow();
     loadHologram()
       .then((hologram) =>
         hologram.show(drawn, typeId, {
@@ -275,7 +279,8 @@ export function ShipHologram({
           padding,
           background: sentBackground,
           onLost: () => setStatus('failed'),
-          skin: pickedNow.current?.typeId === typeId ? pickedNow.current.skin : readSkin(typeId),
+          skin: sentPaint.skin,
+          design: sentPaint.design?.design ?? null,
         })
       )
       .then((shown) => {
@@ -293,6 +298,7 @@ export function ShipHologram({
           shown.setDirt(lookNow.current.dirt);
         }
         if (backgroundNow.current !== sentBackground) shown.setBackground(backgroundNow.current);
+        catchUp(shown, sentPaint);
         if (expandedNow.current) shown.setExpanded(true);
       })
       .catch(() => {
@@ -305,7 +311,7 @@ export function ShipHologram({
       setCanvas(null);
       setStatus((now) => (now === 'shown' ? 'loading' : now));
     };
-  }, [typeId, unavailable, compact, backgroundReady, padding]);
+  }, [typeId, unavailable, compact, backgroundReady, padding, paintNow, catchUp]);
 
   useEffect(() => {
     expandedNow.current = open;
@@ -362,20 +368,6 @@ export function ShipHologram({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, fullHost]);
 
-  const pickSkin = (materialSetId: number | null) => {
-    pickedNow.current = { typeId, skin: materialSetId };
-    setPicked(pickedNow.current);
-    if (materialSetId === null) removeLocal(skinKey(typeId));
-    else writeLocal(skinKey(typeId), String(materialSetId));
-    const request = shownShip.current?.setSkin(materialSetId);
-    if (!request) return;
-    const token = ++wearRequest.current;
-    setWearing(true);
-    void request.then(() => {
-      if (token === wearRequest.current) setWearing(false);
-    });
-  };
-
   const savePng = () => {
     setPngFailed(false);
     shownShip.current
@@ -392,9 +384,8 @@ export function ShipHologram({
       typeId={typeId}
       name={name}
       skins={skins}
-      current={skin}
-      onPick={pickSkin}
-      wearing={wearing}
+      paint={paint}
+      onSale={onSale}
       light={
         lookScale && {
           look,
@@ -405,7 +396,7 @@ export function ShipHologram({
         }
       }
       background={{ current: background, onPick: pickBackground }}
-      logos={logos.available ? { on: logos.on, onChange: logos.toggle } : null}
+      logos={logos.setting}
       placement={placement}
       onDrawerHeight={setDrawerHeight}
     />
@@ -441,7 +432,7 @@ export function ShipHologram({
       }
       effects={effects}
       skin={
-        skins.length > 0 || logos.available
+        skins.length > 0 || logos.setting || onSale > 0
           ? { open: panel === 'skin', onToggle: () => toggleSection('skin') }
           : null
       }

@@ -479,7 +479,9 @@
       "title": "リング",
       "expandShip": "3D艦船を拡大",
       "warpShip": "ワープポーズ",
-      "showLogos": "コーポ/アライアンスのロゴを表示",
+      "showCorporationLogo": "コーポレーションのロゴを表示",
+      "showAllianceLogo": "アライアンスのロゴを表示",
+      "logos": "ロゴ",
       "shipSkin": "SKIN",
       "appearance": "外観",
       "background": "背景",
@@ -634,6 +636,29 @@
           "dirtier": "汚い"
         },
         "reset": "リセット"
+      },
+      "hub": {
+        "title": "パラゴンハブ",
+        "source": "SKINの種類",
+        "game": "SKIN",
+        "count": "パラゴンハブ ({{total}})",
+        "search": "デザインを検索",
+        "sort": "デザインの並べ替え",
+        "noMatch": "一致するデザインはありません。",
+        "empty": "現在販売中のデザインはありません。",
+        "unnamed": "名前のないデザイン",
+        "plex": "{{amount}} PLEX",
+        "isk": "{{amount}} ISK",
+        "left": "残り{{duration}}",
+        "ended": "販売終了",
+        "previewOnly": "プレビューのみ。購入はEVEのパラゴンハブで行えます。",
+        "problem": {
+          "partial": "このデザインの一部は新しすぎて、ここでは表示できません。",
+          "patternFailed": "パターンを読み込めませんでした。",
+          "failed": "このデザインを読み込めませんでした。",
+          "unreadable": "このデザインは読み取れません。",
+          "noHull": "この艦船はまだデザインを表示できません。"
+        }
       }
     },
     "edit": {

@@ -499,7 +499,9 @@
       "title": "Anneau",
       "expandShip": "Agrandir le vaisseau 3D",
       "warpShip": "Pose de warp",
-      "showLogos": "Afficher les logos de corporation/alliance",
+      "showCorporationLogo": "Afficher le logo de la corporation",
+      "showAllianceLogo": "Afficher le logo de l'alliance",
+      "logos": "Logos",
       "shipSkin": "SKIN",
       "appearance": "Apparence",
       "background": "Arrière-plan",
@@ -658,6 +660,29 @@
           "dirtier": "Plus sale"
         },
         "reset": "Réinitialiser"
+      },
+      "hub": {
+        "title": "Centre Paragon",
+        "source": "SKINs de",
+        "game": "SKINs",
+        "count": "Centre Paragon ({{total}})",
+        "search": "Rechercher un design",
+        "sort": "Trier les designs",
+        "noMatch": "Aucun design ne correspond.",
+        "empty": "Aucun design en vente pour l'instant.",
+        "unnamed": "Design sans nom",
+        "plex": "{{amount}} PLEX",
+        "isk": "{{amount}} ISK",
+        "left": "reste {{duration}}",
+        "ended": "N'est plus en vente",
+        "previewOnly": "Aperçu seulement. Achetez-le au Centre Paragon dans EVE.",
+        "problem": {
+          "partial": "Une partie de ce design est trop récente pour s'afficher ici.",
+          "patternFailed": "Un motif n'a pas pu être chargé.",
+          "failed": "Impossible de charger ce design.",
+          "unreadable": "Ce design est illisible.",
+          "noHull": "Ce vaisseau ne peut pas encore afficher de designs."
+        }
       }
     },
     "edit": {

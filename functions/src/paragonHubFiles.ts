@@ -15,6 +15,9 @@ const PATTERN_ROW_LENGTH = 14;
 const FLOAT32_DIGITS = 7;
 const MAX_PLAYER_TEXT = 100;
 const UNSAFE_CHARACTERS = /[\p{Cc}\p{Cs}\p{Bidi_Control}]/gu;
+const STACKED_MARKS =
+  /(\p{M})(?:(?!\ufe0f|\u20e3|\p{Script_Extensions=Arabic})(?=\p{Script=Inherited})\p{M})+/gu;
+const VISIBLE_CHARACTER = /[^\s\p{M}\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]/u;
 
 export type PackedSlot = readonly number[];
 
@@ -110,7 +113,13 @@ export function readPrice(value: Record<string, unknown>): PackedPrice | null {
 
 function playerText(value: unknown): string {
   if (typeof value !== 'string') return '';
-  const text = value.replace(/\s+/g, ' ').replace(UNSAFE_CHARACTERS, '').trim();
+  const text = value
+    .replace(/\s+/g, ' ')
+    .replace(UNSAFE_CHARACTERS, '')
+    .normalize('NFC')
+    .replace(STACKED_MARKS, '$1')
+    .trim();
+  if (!VISIBLE_CHARACTER.test(text)) return '';
   return [...text].slice(0, MAX_PLAYER_TEXT).join('');
 }
 
@@ -239,8 +248,8 @@ function unpackDesign(value: unknown, shipTypeId: number, now: number): ParagonD
   if (listings.length === 0) return null;
   return {
     id,
-    name,
-    line: typeof line === 'string' ? line : null,
+    name: playerText(name),
+    line: playerText(line) || null,
     tier,
     creatorId: creator,
     design: { ship_type_id: shipTypeId, layout: { slots, pattern_blend_mode: blend } },

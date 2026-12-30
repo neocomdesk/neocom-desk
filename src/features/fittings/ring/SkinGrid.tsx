@@ -8,12 +8,12 @@ import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { loadSkinSwatches } from '@/sde/loadSde';
 import { PREVIEW_CLASS, PreviewTileGrid } from './PreviewTileGrid';
 
-const SEARCH_FROM = 9;
+export const SEARCH_FROM = 9;
 
 interface SkinGridProps {
   typeId: number;
   skins: readonly SkinChoice[];
-  current: number | null;
+  current: number | null | undefined;
   onPick: (materialSetId: number | null) => void;
   wearing: boolean;
 }
@@ -21,22 +21,19 @@ interface SkinGridProps {
 const swatchImage = ([primary, secondary, hull, window]: readonly string[]) =>
   `linear-gradient(135deg, ${primary} 0 50%, ${secondary} 50% 74%, ${hull} 74% 90%, ${window} 90%)`;
 
-export function SkinGrid({ typeId, skins, current, onPick, wearing }: SkinGridProps) {
-  const { t } = useTranslation();
-  const swatches = useAsyncLoad(loadSkinSwatches).data;
-  const [query, setQuery] = useState('');
-  const needle = query.trim().toLocaleLowerCase();
-  const swatch = (materialSetId: number) => {
-    const colors = swatches?.[String(materialSetId)];
-    return (
-      <span
-        aria-hidden="true"
-        className={cx(PREVIEW_CLASS, 'bg-panel-2')}
-        style={colors && { backgroundImage: swatchImage(colors) }}
-      />
-    );
-  };
-  const hull = (
+export function SkinSwatch({ materialSetId }: { materialSetId: number }) {
+  const colors = useAsyncLoad(loadSkinSwatches).data?.[String(materialSetId)];
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(PREVIEW_CLASS, 'bg-panel-2')}
+      style={colors && { backgroundImage: swatchImage(colors) }}
+    />
+  );
+}
+
+export function HullPreview({ typeId }: { typeId: number }) {
+  return (
     <img
       src={typeRenderUrl(typeId, 128)}
       alt=""
@@ -44,13 +41,24 @@ export function SkinGrid({ typeId, skins, current, onPick, wearing }: SkinGridPr
       className={cx(PREVIEW_CLASS, 'bg-bg object-cover')}
     />
   );
+}
+
+export function SkinGrid({ typeId, skins, current, onPick, wearing }: SkinGridProps) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLocaleLowerCase();
   const tiles = [
-    { key: 'default', id: null, name: t('fittings.ring.defaultSkin'), preview: hull },
+    {
+      key: 'default',
+      id: null,
+      name: t('fittings.ring.defaultSkin'),
+      preview: <HullPreview typeId={typeId} />,
+    },
     ...skins.map((skin) => ({
       key: skin.skinId,
       id: skin.materialSetId,
       name: skin.name,
-      preview: swatch(skin.materialSetId),
+      preview: <SkinSwatch materialSetId={skin.materialSetId} />,
     })),
   ].filter(({ name }) => name.toLocaleLowerCase().includes(needle));
   return (

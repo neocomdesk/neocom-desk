@@ -489,7 +489,9 @@
       "title": "Ring",
       "expandShip": "3D-Schiff vergrößern",
       "warpShip": "Warp-Pose",
-      "showLogos": "Corp-/Allianzlogos anzeigen",
+      "showCorporationLogo": "Corporationslogo anzeigen",
+      "showAllianceLogo": "Allianzlogo anzeigen",
+      "logos": "Logos",
       "shipSkin": "SKIN",
       "appearance": "Darstellung",
       "background": "Hintergrund",
@@ -646,6 +648,29 @@
           "dirtier": "Schmutziger"
         },
         "reset": "Zurücksetzen"
+      },
+      "hub": {
+        "title": "Paragon-Hub",
+        "source": "SKINs aus",
+        "game": "SKINs",
+        "count": "Paragon-Hub ({{total}})",
+        "search": "Designs suchen",
+        "sort": "Designs sortieren",
+        "noMatch": "Kein passendes Design.",
+        "empty": "Zurzeit werden keine Designs verkauft.",
+        "unnamed": "Design ohne Namen",
+        "plex": "{{amount}} PLEX",
+        "isk": "{{amount}} ISK",
+        "left": "noch {{duration}}",
+        "ended": "Nicht mehr im Verkauf",
+        "previewOnly": "Nur Vorschau. Kaufen können Sie es im Paragon-Hub in EVE.",
+        "problem": {
+          "partial": "Ein Teil dieses Designs ist zu neu für diese Ansicht.",
+          "patternFailed": "Ein Muster wurde nicht geladen.",
+          "failed": "Dieses Design konnte nicht geladen werden.",
+          "unreadable": "Dieses Design ist nicht lesbar.",
+          "noHull": "Dieses Schiff kann noch keine Designs zeigen."
+        }
       }
     },
     "edit": {

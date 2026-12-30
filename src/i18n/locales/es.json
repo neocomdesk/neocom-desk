@@ -499,7 +499,9 @@
       "title": "Anillo",
       "expandShip": "Ampliar la nave 3D",
       "warpShip": "Pose de salto warp",
-      "showLogos": "Mostrar logos de corporación/alianza",
+      "showCorporationLogo": "Mostrar logo de la corporación",
+      "showAllianceLogo": "Mostrar logo de la alianza",
+      "logos": "Logos",
       "shipSkin": "SKIN",
       "appearance": "Apariencia",
       "background": "Fondo",
@@ -658,6 +660,29 @@
           "dirtier": "Más sucio"
         },
         "reset": "Restablecer"
+      },
+      "hub": {
+        "title": "Centro de Paragon",
+        "source": "SKIN de",
+        "game": "SKIN",
+        "count": "Centro de Paragon ({{total}})",
+        "search": "Buscar diseños",
+        "sort": "Ordenar diseños",
+        "noMatch": "Ningún diseño coincide.",
+        "empty": "No hay diseños a la venta ahora mismo.",
+        "unnamed": "Diseño sin nombre",
+        "plex": "{{amount}} PLEX",
+        "isk": "{{amount}} ISK",
+        "left": "quedan {{duration}}",
+        "ended": "Ya no está a la venta",
+        "previewOnly": "Solo vista previa. Cómpralo en el Centro de Paragon de EVE.",
+        "problem": {
+          "partial": "Parte de este diseño es demasiado nueva para mostrarse aquí.",
+          "patternFailed": "No se pudo cargar un patrón.",
+          "failed": "No se pudo cargar este diseño.",
+          "unreadable": "No se puede leer este diseño.",
+          "noHull": "Esta nave aún no puede mostrar diseños."
+        }
       }
     },
     "edit": {
