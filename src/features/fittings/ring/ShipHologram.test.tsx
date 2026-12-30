@@ -727,6 +727,19 @@ describe('ShipHologram', () => {
       ]);
     });
 
+    it('makes room beside the ship for an open list, and gives it back', async () => {
+      ready();
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      const view = await openFull();
+      const controls = view.getByRole('group', { name: 'fittings.ring.view.controls' });
+      const toggle = within(controls).getByRole('button', { name: 'fittings.ring.background' });
+      expect(controls.parentElement!.style.paddingRight).toBe('');
+      fireEvent.click(toggle);
+      expect(controls.parentElement!.style.paddingRight).toBe('25rem');
+      fireEvent.click(toggle);
+      expect(controls.parentElement!.style.paddingRight).toBe('');
+    });
+
     it('adds siege only when the hull has a siege look and the fit a siege module', async () => {
       ready();
       hasSiege.mockResolvedValue(true);

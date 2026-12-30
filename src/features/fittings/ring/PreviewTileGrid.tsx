@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Radio, Spinner } from '@/components/ui';
 import { cx } from '@/lib/cx';
@@ -27,8 +27,13 @@ export function PreviewTileGrid<T>({
 }) {
   const { t } = useTranslation();
   const group = useId();
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    list.current?.querySelector(':checked')?.parentElement?.scrollIntoView?.({ block: 'nearest' });
+  }, []);
   return (
     <ul
+      ref={list}
       role="radiogroup"
       aria-label={label}
       aria-busy={busy || undefined}

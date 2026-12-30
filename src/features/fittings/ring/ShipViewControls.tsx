@@ -4,6 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
 import { ActionTile } from '@/components/ui/ActionTile';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import {
+  OpensAbove,
   ShipScene,
   ShipSkin,
   SiegeMode,
@@ -109,7 +110,7 @@ export function ShipViewControls({
       <div
         role="group"
         aria-label={t('fittings.ring.view.controls')}
-        className="absolute inset-x-0 bottom-0 grid auto-cols-fr grid-flow-col gap-1 border-t border-line bg-panel/90 p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]"
+        className="grid shrink-0 auto-cols-fr grid-flow-col gap-1 border-t border-line bg-panel/90 p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]"
       >
         {warpTile}
         {siegeTile}
@@ -155,7 +156,12 @@ function StanceMenu({ stances, children }: { stances: Stances; children: ReactNo
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <ActionTile
-          icon={STANCE_ICON[current]}
+          icon={
+            <span className="flex items-center justify-center gap-0.5">
+              {STANCE_ICON[current]}
+              <OpensAbove className="size-2.5" />
+            </span>
+          }
           label={t(`fittings.ring.view.stanceShort.${current}`)}
           name={`${label}: ${t(`fittings.mode.kind.${current}`)}`}
           className={TILE_CLASS}

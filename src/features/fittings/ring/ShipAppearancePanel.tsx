@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { SkinChoice } from '@neocomdesk/eve-ship-hologram';
@@ -50,6 +50,7 @@ interface ShipAppearancePanelProps {
   background: AppearanceBackground;
   logos: { on: boolean; onChange: (on: boolean) => void } | null;
   placement: keyof typeof DRAWER_CLASS;
+  onDrawerHeight: (height: number) => void;
 }
 
 export function ShipAppearancePanel({
@@ -57,6 +58,7 @@ export function ShipAppearancePanel({
   onClose,
   name,
   placement,
+  onDrawerHeight,
   ...rest
 }: ShipAppearancePanelProps) {
   const { t } = useTranslation();
@@ -65,7 +67,14 @@ export function ShipAppearancePanel({
   const body = <AppearanceBody {...rest} />;
   if (phone)
     return (
-      <SkinDrawer open={open} onClose={onClose} title={title} name={name} placement={placement}>
+      <SkinDrawer
+        open={open}
+        onClose={onClose}
+        title={title}
+        name={name}
+        placement={placement}
+        onHeight={onDrawerHeight}
+      >
         {body}
       </SkinDrawer>
     );
@@ -91,7 +100,7 @@ function AppearanceBody({
   wearing,
   background,
   logos,
-}: Omit<ShipAppearancePanelProps, 'open' | 'onClose' | 'name' | 'placement'>) {
+}: Omit<ShipAppearancePanelProps, 'open' | 'onClose' | 'name' | 'placement' | 'onDrawerHeight'>) {
   const { t } = useTranslation();
   const backgroundFold = useAppearanceFold('background');
   const skinFold = useAppearanceFold('skin');
@@ -184,6 +193,7 @@ function SkinDrawer({
   title,
   name,
   placement,
+  onHeight,
   children,
 }: {
   open: boolean;
@@ -191,6 +201,7 @@ function SkinDrawer({
   title: string;
   name: string;
   placement: keyof typeof DRAWER_CLASS;
+  onHeight: (height: number) => void;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -205,6 +216,9 @@ function SkinDrawer({
     onDismiss: onClose,
     enabled: open,
   });
+  useLayoutEffect(() => {
+    onHeight(resize.height);
+  }, [resize.height, onHeight]);
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement;

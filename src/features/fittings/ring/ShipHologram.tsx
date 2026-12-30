@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { IconButton, Modal } from '@/components/ui';
 import { Download, Fullscreen, ShipSkin, Warp } from '@/components/ui/icons';
@@ -35,6 +36,8 @@ function readSkin(typeId: number): number | null {
 }
 
 const SHORT_VIEW_QUERY = '(max-height: 34rem)';
+const SIDE_PANEL_WIDTH = '25rem';
+const DRAWER_INITIAL_PX = 300;
 
 const CONTROLS_CLASS =
   'flex gap-1 opacity-0 motion-safe:transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 touch:opacity-100 [@media(hover:none)]:opacity-100';
@@ -108,6 +111,7 @@ export function ShipHologram({
   const pickedNow = useRef(picked);
   const [panel, setPanel] = useState<AppearanceSection | null>(null);
   const appearanceOpen = panel !== null;
+  const [drawerHeight, setDrawerHeight] = useState(DRAWER_INITIAL_PX);
   const [wearing, setWearing] = useState(false);
   const wearRequest = useRef(0);
   const phone = useIsPhone();
@@ -295,7 +299,7 @@ export function ShipHologram({
   const collapse = () => {
     if (closing.current) return;
     closing.current = true;
-    setPanel(null);
+    flushSync(() => setPanel(null));
     sweep(true, () => {
       closing.current = false;
       setExpanded(false);
@@ -344,6 +348,7 @@ export function ShipHologram({
       background={{ current: background, onPick: pickBackground }}
       logos={logos.available ? { on: logos.on, onChange: logos.toggle } : null}
       placement={placement}
+      onDrawerHeight={setDrawerHeight}
     />
   );
   const toggleWarp = () => setWarp(!warp);
@@ -384,6 +389,12 @@ export function ShipHologram({
   );
   const controlsClass = cx(CONTROLS_CLASS, appearanceOpen && 'opacity-100');
   const shown = status === 'shown';
+  const clearOfPanel =
+    panel === null
+      ? undefined
+      : phone
+        ? { paddingBottom: drawerHeight }
+        : { paddingRight: SIDE_PANEL_WIDTH };
   return (
     <div className="group absolute inset-0">
       {!unavailable && (
@@ -460,15 +471,19 @@ export function ShipHologram({
         }
       >
         <div className="absolute inset-0">
-          <div ref={setFullHost} aria-hidden="true" className="absolute inset-0 bg-bg" />
-          {pngFailed && (
-            <OutcomeNote
-              outcome={{ tone: 'alert', text: t('fittings.ring.savePngFailed') }}
-              as="p"
-              className="absolute left-3 top-3 rounded-xs bg-bg/70 px-2 py-1"
-            />
-          )}
-          {shown && viewControls}
+          <div className="absolute inset-0 flex flex-col" style={clearOfPanel}>
+            <div className="relative min-h-0 flex-1">
+              <div ref={setFullHost} aria-hidden="true" className="absolute inset-0 bg-bg" />
+              {pngFailed && (
+                <OutcomeNote
+                  outcome={{ tone: 'alert', text: t('fittings.ring.savePngFailed') }}
+                  as="p"
+                  className="absolute left-3 top-3 rounded-xs bg-bg/70 px-2 py-1"
+                />
+              )}
+            </div>
+            {shown && viewControls}
+          </div>
           {appearancePanel('view')}
         </div>
       </Modal>

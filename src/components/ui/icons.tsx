@@ -172,6 +172,7 @@ export const External = withWeight(ArrowSquareOut);
 export const Back = withWeight(CaretLeft);
 export const Descend = withWeight(CaretRight);
 export const Expanded = withWeight(CaretDown);
+export const OpensAbove = withWeight(CaretUp);
 export const Sort = withWeight(CaretUpDown);
 export const Ascending = withWeight(ArrowUp);
 export const Descending = withWeight(ArrowDown);

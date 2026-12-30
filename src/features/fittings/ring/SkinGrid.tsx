@@ -29,13 +29,11 @@ export function SkinGrid({ typeId, skins, current, onPick, wearing }: SkinGridPr
   const swatch = (materialSetId: number) => {
     const colors = swatches?.[String(materialSetId)];
     return (
-      colors && (
-        <span
-          aria-hidden="true"
-          className={PREVIEW_CLASS}
-          style={{ backgroundImage: swatchImage(colors) }}
-        />
-      )
+      <span
+        aria-hidden="true"
+        className={cx(PREVIEW_CLASS, 'bg-panel-2')}
+        style={colors && { backgroundImage: swatchImage(colors) }}
+      />
     );
   };
   const hull = (
