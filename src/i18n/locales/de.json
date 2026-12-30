@@ -16227,22 +16227,25 @@
       "errorHint": "Versuchen Sie es erneut oder laden Sie die Seite neu.",
       "whatToDo": {
         "title": "Was tun damit",
-        "sellNow": "Sofort verkaufen",
+        "sellNow": "Sofortverkauf",
         "sellOrder": "Verkaufsorder",
         "jumps_one": "{{count}} Sprung",
         "jumps_other": "{{count}} Sprünge",
         "noOrders": "Keine Orders an einem Handelszentrum",
         "pricesUnavailable": "Hub-Preise nicht verfügbar",
         "turnIn": "Abgeben",
-        "lpStores": "LP-Läden",
-        "lpTakes_one": "benötigt {{count}}",
-        "lpTakes_other": "benötigt {{count}}",
+        "lpStores": "LP-Shops",
+        "lpTakes_one": "{{count}} eintauschen für",
+        "lpTakes_other": "{{count}} eintauschen für",
         "showAll_one": "Alle {{count}} anzeigen",
         "showAll_other": "Alle {{count}} anzeigen",
         "reprocess": "Wiederaufbereiten",
-        "reprocessBatch_one": "{{count}} Einheit ergibt",
-        "reprocessBatch_other": "{{count}} Einheiten ergeben",
-        "compareReprocess": "Wert in der Bewertung vergleichen"
+        "reprocessBatch_one": "{{count}} Einheit ergibt höchstens",
+        "reprocessBatch_other": "{{count}} Einheiten ergeben höchstens",
+        "compareReprocess": "Wert in der Schätzung vergleichen",
+        "allRegions": "Alle Regionen",
+        "lpUnavailable": "LP-Shop-Daten nicht verfügbar",
+        "reprocessUnavailable": "Aufbereitungsausbeute nicht verfügbar"
       }
     },
     "orders": {

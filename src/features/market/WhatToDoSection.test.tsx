@@ -15,6 +15,8 @@ const offers = Array.from({ length: LP_PRODUCTS_SHOWN + 1 }, (_, i) => [
   [[99, 3]],
 ]);
 
+const market = vi.hoisted(() => ({ hasBuys: true }));
+
 vi.mock('@/features/loyalty/lpStoreSnapshot', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/loyalty/lpStoreSnapshot')>()),
   loadLpStoreSnapshot: async () => ({
@@ -24,7 +26,11 @@ vi.mock('@/features/loyalty/lpStoreSnapshot', async (importOriginal) => ({
 vi.mock('@/sde/loadMarketSde', () => ({
   loadLpCorporations: async () => [{ id: 7, name: 'Sisters of EVE' }],
 }));
-vi.mock('@/sde/loadSde', () => ({ loadReprocessing: async () => ({}) }));
+vi.mock('@/sde/loadSde', () => ({
+  loadReprocessing: async () => ({
+    '99': { portionSize: 100, materials: [{ typeID: 34, quantity: 5 }] },
+  }),
+}));
 vi.mock('@/features/character/typeNames', () => ({
   loadTypeNames: async (ids: number[]) => new Map(ids.map((id) => [id, `Product ${id}`])),
 }));
@@ -37,7 +43,9 @@ vi.mock('./useCompareHubs', () => ({
         {
           loading: false,
           unreachable: false,
-          prices: new Map([[99, { sellMin: null, buyMax: (i + 1) * 100 }]]),
+          prices: new Map([
+            [99, { sellMin: (i + 1) * 200, buyMax: market.hasBuys ? (i + 1) * 100 : null }],
+          ]),
         },
       ])
     ),
@@ -66,7 +74,7 @@ describe('WhatToDoSection', () => {
     renderSection();
     const links = screen
       .getAllByRole('link')
-      .filter((link) => link.getAttribute('href')?.startsWith('/market/browser'));
+      .filter((link) => link.getAttribute('href')?.includes('hub='));
     const best = COMPARED_HUBS[COMPARED_HUBS.length - 1];
     expect(links).toHaveLength(COMPARED_HUBS.length);
     expect(links[0].textContent).toBe(best.systemName);
@@ -74,7 +82,7 @@ describe('WhatToDoSection', () => {
   });
 
   it('links the LP store offers that take the item, showing the rest on request', async () => {
-    renderSection(false);
+    renderSection();
     const corps = await screen.findAllByRole('link', { name: 'Sisters of EVE' });
     expect(corps).toHaveLength(LP_PRODUCTS_SHOWN);
     expect(corps[0].getAttribute('href')).toBe('/wallet/lp-store/7?offer=100');
@@ -85,5 +93,18 @@ describe('WhatToDoSection', () => {
     expect(screen.getAllByRole('link', { name: 'Sisters of EVE' })).toHaveLength(
       LP_PRODUCTS_SHOWN + 1
     );
+  });
+
+  it('falls back to a sell order when no hub is buying', () => {
+    market.hasBuys = false;
+    renderSection();
+    expect(screen.getByText('Sell order')).toBeTruthy();
+    market.hasBuys = true;
+  });
+
+  it('offers one batch to Appraisal when the item reprocesses', async () => {
+    renderSection();
+    const link = await screen.findByRole('link', { name: 'Compare value in Appraisal' });
+    expect(link.getAttribute('href')).toBe('/market/appraisal');
   });
 });

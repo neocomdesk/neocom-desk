@@ -291,14 +291,14 @@ Behaviour:
   - Prices: `loadOrderBookView(typeId, priceLocation)` (`:173`). Location = `location` prop (Market Browser passes its own) else the saved Location Mode and Trade Hub via `useSavedOrderBookLocation` (`orderBookView.ts:287`); null until hub, mode and global-market overrides all hydrate so the book is not fetched twice. A failed fetch hides the price line (state `error`) but not the modal; loading shows "…"; an empty side shows "—". Real price is a link into the Market Browser; shorthand with exact on long press (`IskAmount`, `marketIskDecimals`).
   - Required skills (`RequiredSkillsSection.tsx:20`): each required skill with trained status; Add to Plan button (`TargetPlanPicker`, label "Create plan and add" when the Character has no plan); no Character → name + level only. Trained levels are queue-corrected (`loadCorrectedSkills`, `skipQueueWithoutScope`, `:156`).
   - Planetary production (`:605`): for a P1+ commodity, schematic inputs, cycle time and yield; for P0 a line "an extractor pulls it off the planet"; nothing for other items.
-  - What to do with it (`WhatToDoSection.tsx`), directly under the header; each row shows only when it applies. **Sell now**: the best buy at each compared Trade Hub, highest first, with jumps, each hub a link to the Market Browser there (**Sell order** with the lowest sells when no hub has a buy order; "No orders at any trade hub" when neither). Not shown for abyssal items. **Turn in**: the active Military Campaign hand-in that takes the item. **LP stores**: every offer that takes the item as a required item (the LP store snapshot), grouped by product and quantity, each corporation a link to that offer; 5 products and 4 stores each until Show all. **Reprocess**: the SDE yield per batch, and a link that loads one batch into Appraisal. Then Used in.
+  - What to do with it (`WhatToDoSection.tsx`), directly under the header; each row shows only when it applies. **Sell now**: the best buy at each compared Trade Hub, highest first, with jumps, each hub a link to the Market Browser there, then an All regions link (**Sell order** with the lowest sells when no hub has a buy order; "No orders at any trade hub" when neither). Not shown for abyssal items. **Turn in**: the active Military Campaign hand-in that takes the item. **LP stores**: every offer that takes the item as a required item (the LP store snapshot), grouped by product and quantity, each corporation a link to that offer; 5 products and 4 stores each until Show all. **Reprocess**: the SDE yield per batch, (a maximum, before efficiency) and a link that appraises one batch. Then Used in.
   - Used in (`UsedInSection.tsx`): every product whose blueprint or reaction formula consumes the item (local blueprint catalog, not ESI); pages of `USED_IN_PAGE = 50` with Show more; filter box appears above 10 rows (`FILTER_THRESHOLD`); each row has the full item menu and More actions.
   - Attributes: grouped by category via `groupItemAttributes` (skill-requirement rows omitted because Required Skills owns them, `:217`); an attribute a trained/required skill modifies (`findModifyingSkills`, `:336`, only with a Character) becomes a popover button: per-level effect, current level effect (`postPercentMagnitude`) or "untrained", and Add to Plan for level+1 (max 5).
-- States: spinner; ESI failure → "error" empty state (`market.itemDetail.errorTitle`) but **Used in still renders** because it is local SDE (`:260-266`); no attributes → "No attributes" text.
+- States: spinner; ESI failure → "error" empty state (`market.itemDetail.errorTitle`) but **What to do with it (with Used in) still renders** (`:260-266`); no attributes → "No attributes" text.
 - Permissions: no scope needed. A Character is optional (skills, plans).
 - Persistence: none of its own; price location from device-local hub and location mode settings (shared with Market); Add to Plan writes a Skill Plan (synced).
 
-Interview Qs: **How do I know what to do with this item?** Show info's "What to do with it" block lists where it sells, which LP store offers and campaign hand-ins take it, what it reprocesses into and what is built from it, each with a link. **Why does Show info keep working offline?** It does not fully: type data and prices need ESI; Used-in and PI do (SDE). `ItemDetailModal.tsx:260-266`. **Which price does it show?** Best sell/buy from the Order Book at the saved hub/region, not the average price Assets values with. `:142,173`. **Why does Open in Market not show on the Market page?** It would link to the page already open. `:129,248`.
+Interview Qs: **Why does Show info keep working offline?** It does not fully: type data and prices need ESI; Used-in and PI do (SDE). `ItemDetailModal.tsx:260-266`. **Which price does it show?** Best sell/buy from the Order Book at the saved hub/region, not the average price Assets values with. `:142,173`. **Why does Open in Market not show on the Market page?** It would link to the page already open. `:129,248`.
 
 ## Corp assets: the shared surface (`/corp/assets`)
 
@@ -310,6 +310,15 @@ Full spec in `docs/features/corp.md` section 4. What it shares with Assets and w
 - Decision: `20261021-163150-corp-assets-is-an-inventory-ledger-not-a`.
 
 ## What viewers ask
+
+### What should I do with this item?
+
+Open **Show info** on it. **What to do with it** shows the trade hubs buying it, the LP store offers that take it, what it reprocesses into and what it builds, each with a link.
+
+- Page: `/assets/items`
+- Login: needed
+- Also asked as: what is this for, where do I sell this, what uses this, loot
+- Answer id: `item-what-to-do`
 
 ### Where is my stuff?
 

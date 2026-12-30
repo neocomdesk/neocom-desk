@@ -17009,7 +17009,7 @@
       "errorHint": "Réessayez, ou rechargez la page.",
       "whatToDo": {
         "title": "Qu’en faire",
-        "sellNow": "Vendre maintenant",
+        "sellNow": "Vente immédiate",
         "sellOrder": "Ordre de vente",
         "jumps_one": "{{count}} saut",
         "jumps_many": "{{count}} sauts",
@@ -17018,17 +17018,20 @@
         "pricesUnavailable": "Prix des centres indisponibles",
         "turnIn": "Remettre",
         "lpStores": "Boutiques LP",
-        "lpTakes_one": "en demande {{count}}",
-        "lpTakes_many": "en demande {{count}}",
-        "lpTakes_other": "en demande {{count}}",
+        "lpTakes_one": "Échangez-en {{count}} contre",
+        "lpTakes_many": "Échangez-en {{count}} contre",
+        "lpTakes_other": "Échangez-en {{count}} contre",
         "showAll_one": "Afficher {{count}}",
         "showAll_many": "Afficher les {{count}}",
         "showAll_other": "Afficher les {{count}}",
         "reprocess": "Retraiter",
-        "reprocessBatch_one": "{{count}} unité donne",
-        "reprocessBatch_many": "{{count}} unités donnent",
-        "reprocessBatch_other": "{{count}} unités donnent",
-        "compareReprocess": "Comparer la valeur dans l’estimation"
+        "reprocessBatch_one": "{{count}} unité donne au plus",
+        "reprocessBatch_many": "{{count}} unités donnent au plus",
+        "reprocessBatch_other": "{{count}} unités donnent au plus",
+        "compareReprocess": "Comparer la valeur dans l’évaluation",
+        "allRegions": "Toutes les régions",
+        "lpUnavailable": "Données des boutiques LP indisponibles",
+        "reprocessUnavailable": "Rendement du retraitement indisponible"
       }
     },
     "orders": {

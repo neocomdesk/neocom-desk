@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   nearestStation,
+  groupByProduct,
   offersRequiring,
   parseLpStoreSnapshot,
   type LpSnapshotStore,
@@ -66,6 +67,29 @@ describe('offersRequiring', () => {
     expect(offersRequiring(rows, 99)).toEqual([
       { corporationId: 1, offerId: 10, productTypeId: 500, quantity: 3 },
       { corporationId: 2, offerId: 12, productTypeId: 502, quantity: 7 },
+    ]);
+  });
+});
+
+describe('groupByProduct', () => {
+  it('lists each corporation once under the payout and quantity it shares', () => {
+    const use = { productTypeId: 500, quantity: 3 };
+    expect(
+      groupByProduct([
+        { ...use, corporationId: 1, offerId: 10 },
+        { ...use, corporationId: 1, offerId: 11 },
+        { ...use, corporationId: 2, offerId: 12 },
+        { ...use, quantity: 4, corporationId: 2, offerId: 13 },
+      ])
+    ).toEqual([
+      {
+        ...use,
+        stores: [
+          { corporationId: 1, offerId: 10 },
+          { corporationId: 2, offerId: 12 },
+        ],
+      },
+      { ...use, quantity: 4, stores: [{ corporationId: 2, offerId: 13 }] },
     ]);
   });
 });

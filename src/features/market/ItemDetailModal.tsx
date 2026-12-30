@@ -300,6 +300,17 @@ export function ItemDetailModal({
     />
   );
 
+  const whatToDo = (
+    <WhatToDoSection
+      typeId={typeId}
+      itemName={itemName}
+      hub={inputPriceHub ?? DEFAULT_TRADE_HUB}
+      tradable={abyssal === false}
+      onNavigate={leave}
+      replace={onLeave !== undefined}
+    />
+  );
+
   return (
     <Modal
       open
@@ -328,14 +339,7 @@ export function ItemDetailModal({
           {!isStreamMode() && abyssalDetail}
           <PlanetaryProduction pi={pi} typeId={typeId} />
           <MadeFromSection typeId={typeId} />
-          <WhatToDoSection
-            typeId={typeId}
-            itemName={itemName}
-            hub={inputPriceHub ?? DEFAULT_TRADE_HUB}
-            tradable={abyssal === false}
-            onNavigate={leave}
-            replace={onLeave !== undefined}
-          />
+          <div className="stream:hidden">{whatToDo}</div>
         </div>
       ) : (
         <div className="space-y-4 stream:h-full">
@@ -457,16 +461,7 @@ export function ItemDetailModal({
                   </div>
                 </div>
 
-                <div className="empty:hidden stream:hidden">
-                  <WhatToDoSection
-                    typeId={typeId}
-                    itemName={itemName}
-                    hub={inputPriceHub ?? DEFAULT_TRADE_HUB}
-                    tradable={abyssal === false}
-                    onNavigate={leave}
-                    replace={onLeave !== undefined}
-                  />
-                </div>
+                <div className="stream:hidden">{whatToDo}</div>
 
                 {data.type.description && category.status === 'ready' && (
                   <ItemDescription

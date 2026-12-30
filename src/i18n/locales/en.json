@@ -16236,14 +16236,17 @@
         "pricesUnavailable": "Hub prices unavailable",
         "turnIn": "Turn in",
         "lpStores": "LP stores",
-        "lpTakes_one": "takes {{count}}",
-        "lpTakes_other": "takes {{count}}",
+        "lpTakes_one": "Trade in {{count}} for",
+        "lpTakes_other": "Trade in {{count}} for",
         "showAll_one": "Show all {{count}}",
         "showAll_other": "Show all {{count}}",
         "reprocess": "Reprocess",
-        "reprocessBatch_one": "{{count}} unit gives",
-        "reprocessBatch_other": "{{count}} units give",
-        "compareReprocess": "Compare value in Appraisal"
+        "reprocessBatch_one": "{{count}} unit gives at most",
+        "reprocessBatch_other": "{{count}} units give at most",
+        "compareReprocess": "Compare value in Appraisal",
+        "allRegions": "All regions",
+        "lpUnavailable": "LP store data unavailable",
+        "reprocessUnavailable": "Reprocessing yield unavailable"
       }
     },
     "orders": {

@@ -1,25 +1,32 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useInRouterContext, useLocation } from 'react-router-dom';
-import { Button, IskAmount } from '@/components/ui';
+import { Link, useInRouterContext } from 'react-router-dom';
+import { Button, IskAmount, ValueList, ValueRow } from '@/components/ui';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { encodeAppraisalList } from '@/engine/market/appraisalListCode';
-import { marketLinkParams } from '@/engine/market/urlState';
+import { ALL_REGIONS } from '@/engine/market/locationMode';
+import { buildMarketParams } from '@/engine/market/urlState';
 import { approxIsk } from '@/features/campaigns/turnInContent';
 import { TurnInDetail, TurnInFigureButton } from '@/features/campaigns/TurnInDetail';
 import { useTurnInOffers } from '@/features/campaigns/useTurnIns';
 import { loadTypeNames } from '@/features/character/typeNames';
 import { ItemInfoLink } from '@/features/entities';
 import { lpStorePath } from '@/features/loyalty/lpStorePath';
-import { loadLpStoreSnapshot, offersRequiring } from '@/features/loyalty/lpStoreSnapshot';
+import {
+  groupByProduct,
+  loadLpStoreSnapshot,
+  offersRequiring,
+  type LpRequiredProduct,
+} from '@/features/loyalty/lpStoreSnapshot';
 import { formatCount } from '@/lib/formatCount';
 import { marketIskDecimals } from '@/lib/isk';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { COMPARED_HUBS, type TradeHub } from '@/market/hubs';
 import { loadReprocessing } from '@/sde/loadSde';
 import { loadLpCorporations } from '@/sde/loadMarketSde';
-import { APPRAISAL_LIST_PARAM } from './useAppraisalListUrl';
+import type { MarketAppraiseState } from '@/lib/shortcuts';
+import { buildCompareHubRows } from './compareHubsRows';
+import { MarketItemLink } from './MarketItemLink';
 import { useCompareHubs } from './useCompareHubs';
 import { UsedInSection } from './UsedInSection';
 
@@ -47,14 +54,14 @@ export function WhatToDoSection({
   const { t } = useTranslation();
   const inRouter = useInRouterContext();
   const leave = { onNavigate, replace };
-  if (!inRouter) return <UsedInSection typeId={typeId} onNavigate={onNavigate} />;
+  if (!inRouter || !tradable) return <UsedInSection typeId={typeId} onNavigate={onNavigate} />;
   return (
     <section className="space-y-3">
       <h3 className={`${eyebrowClassName} border-b border-line pb-1`}>
         {t('market.itemDetail.whatToDo.title')}
       </h3>
       <dl className="space-y-3 text-xs empty:hidden">
-        {tradable && <SellRow typeId={typeId} itemName={itemName} {...leave} />}
+        <SellRow typeId={typeId} itemName={itemName} {...leave} />
         <TurnInRow typeId={typeId} itemName={itemName} hub={hub} />
         <LpStoreRow typeId={typeId} {...leave} />
         <ReprocessRow typeId={typeId} itemName={itemName} {...leave} />
@@ -80,67 +87,76 @@ function SellRow({
   replace,
 }: { typeId: number; itemName: string } & LeaveProps) {
   const { t } = useTranslation();
-  const { search } = useLocation();
   const items = useMemo(() => [{ typeId, itemName }], [typeId, itemName]);
-  const { hubs, jumps } = useCompareHubs(items, true);
-  const quotes = COMPARED_HUBS.map((hub) => ({
-    hub,
-    price: hubs[hub.id].prices.get(typeId),
-  }));
-  const loading = COMPARED_HUBS.some((hub) => hubs[hub.id].loading);
-  const buys = quotes
-    .flatMap(({ hub, price }) => (price?.buyMax ? [{ hub, isk: price.buyMax }] : []))
-    .sort((a, b) => b.isk - a.isk);
-  const sells = quotes
-    .flatMap(({ hub, price }) => (price?.sellMin ? [{ hub, isk: price.sellMin }] : []))
-    .sort((a, b) => b.isk - a.isk);
+  const hubsData = useCompareHubs(items, true);
+  const [row] = buildCompareHubRows(items, hubsData);
+  const best = (side: 'buy' | 'sell') =>
+    COMPARED_HUBS.flatMap((hub) => {
+      const isk = row.quotes[hub.id][side];
+      return isk ? [{ hub, isk }] : [];
+    }).sort((a, b) => b.isk - a.isk);
+  const buys = best('buy');
+  const sells = best('sell');
   const shown = buys.length > 0 ? buys : sells;
   const label =
     buys.length > 0 || sells.length === 0
       ? t('market.itemDetail.whatToDo.sellNow')
       : t('market.itemDetail.whatToDo.sellOrder');
 
-  if (loading) return <ActionRow label={label}>…</ActionRow>;
-  if (shown.length === 0) {
-    const unreachable = COMPARED_HUBS.some((hub) => hubs[hub.id].unreachable);
-    return (
-      <ActionRow label={label}>
-        <span className="text-text-dim">
-          {t(
-            unreachable
-              ? 'market.itemDetail.whatToDo.pricesUnavailable'
-              : 'market.itemDetail.whatToDo.noOrders'
-          )}
-        </span>
-      </ActionRow>
-    );
+  if (COMPARED_HUBS.some((hub) => row.quotes[hub.id].loading)) {
+    return <ActionRow label={label}>…</ActionRow>;
   }
   return (
     <ActionRow label={label}>
-      <ul>
-        {shown.map(({ hub, isk }, index) => (
-          <li key={hub.id} className="flex items-baseline justify-between gap-3">
-            <span className="min-w-0">
-              <Link
-                to={`/market/browser?${new URLSearchParams(marketLinkParams(typeId, search, hub.id)).toString()}`}
-                replace={replace}
-                onClick={onNavigate}
-                className={inlineLinkClassName}
-              >
-                {hub.systemName}
-              </Link>
-              {jumps[hub.id] !== null && (
-                <span className="ml-2 text-text-dim">
-                  {t('market.itemDetail.whatToDo.jumps', { count: jumps[hub.id] ?? 0 })}
-                </span>
-              )}
-            </span>
-            <span className={index === 0 ? 'tabular-nums text-isk-pos' : 'tabular-nums text-text'}>
-              <IskAmount value={isk} decimals={marketIskDecimals(isk)} />
-            </span>
-          </li>
-        ))}
-      </ul>
+      {shown.length === 0 ? (
+        <p className="text-text-dim">
+          {t(
+            COMPARED_HUBS.some((hub) => row.unreachable[hub.id])
+              ? 'market.itemDetail.whatToDo.pricesUnavailable'
+              : 'market.itemDetail.whatToDo.noOrders'
+          )}
+        </p>
+      ) : (
+        <ValueList variant="plain" className="text-xs">
+          {shown.map(({ hub, isk }, index) => {
+            const jumps = hubsData.jumps[hub.id];
+            return (
+              <ValueRow
+                key={hub.id}
+                label={
+                  <MarketItemLink
+                    typeId={typeId}
+                    hubId={hub.id}
+                    replace={replace}
+                    onClick={onNavigate}
+                    className={inlineLinkClassName}
+                  >
+                    {hub.systemName}
+                  </MarketItemLink>
+                }
+                note={
+                  jumps === null ? null : t('market.itemDetail.whatToDo.jumps', { count: jumps })
+                }
+                value={<IskAmount value={isk} decimals={marketIskDecimals(isk)} />}
+                tone={index === 0 ? 'success' : 'default'}
+              />
+            );
+          })}
+        </ValueList>
+      )}
+      {shown.length > 0 && COMPARED_HUBS.some((hub) => row.unreachable[hub.id]) && (
+        <p className="text-text-dim">{t('market.itemDetail.whatToDo.pricesUnavailable')}</p>
+      )}
+      <p>
+        <Link
+          to={`/market/browser?${new URLSearchParams(buildMarketParams(typeId, { mode: 'region', regionId: ALL_REGIONS })).toString()}`}
+          replace={replace}
+          onClick={onNavigate}
+          className={inlineLinkClassName}
+        >
+          {t('market.itemDetail.whatToDo.allRegions')}
+        </Link>
+      </p>
     </ActionRow>
   );
 }
@@ -168,46 +184,45 @@ function TurnInRow({ typeId, itemName, hub }: { typeId: number; itemName: string
 
 async function loadLpUses(typeId: number) {
   const read = await loadLpStoreSnapshot();
-  const uses = offersRequiring(read.cached?.data.rows ?? [], typeId);
-  if (uses.length === 0) return [];
+  if (read.cached === null) throw new Error('LP store snapshot unavailable');
+  const products = groupByProduct(offersRequiring(read.cached.data.rows, typeId));
+  if (products.length === 0) return [];
   const [corporations, names] = await Promise.all([
     loadLpCorporations(),
-    loadTypeNames(uses.map((use) => use.productTypeId)),
+    loadTypeNames(products.map((product) => product.productTypeId)),
   ]);
   const corpNames = new Map(corporations.map((corp) => [corp.id, corp.name]));
-  const products = new Map<string, LpProduct>();
-  for (const use of uses) {
-    const corpName = corpNames.get(use.corporationId);
-    const productName = names.get(use.productTypeId);
-    if (!corpName || !productName) continue;
-    const key = `${use.productTypeId}:${use.quantity}`;
-    const product = products.get(key) ?? { ...use, key, productName, stores: [] };
-    product.stores.push({ ...use, corpName });
-    products.set(key, product);
-  }
-  for (const product of products.values()) {
-    product.stores.sort((a, b) => a.corpName.localeCompare(b.corpName));
-  }
-  return [...products.values()].sort((a, b) => a.productName.localeCompare(b.productName));
-}
-
-interface LpProduct {
-  key: string;
-  productTypeId: number;
-  productName: string;
-  quantity: number;
-  stores: { corporationId: number; offerId: number; corpName: string }[];
+  return products
+    .map((product: LpRequiredProduct) => ({
+      ...product,
+      productName: names.get(product.productTypeId) ?? String(product.productTypeId),
+      stores: product.stores
+        .map((store) => ({
+          ...store,
+          corpName: corpNames.get(store.corporationId) ?? String(store.corporationId),
+        }))
+        .sort((a, b) => a.corpName.localeCompare(b.corpName)),
+    }))
+    .sort((a, b) => a.productName.localeCompare(b.productName));
 }
 
 function LpStoreRow({ typeId, onNavigate, replace }: { typeId: number } & LeaveProps) {
   const { t } = useTranslation();
   const load = useCallback(() => loadLpUses(typeId), [typeId]);
-  const products = useKeyedLoad(String(typeId), load).data ?? [];
+  const { data, status } = useKeyedLoad(String(typeId), load);
+  const products = data ?? [];
   const [expandedFor, setExpandedFor] = useState<number | null>(null);
+  if (status === 'failed') {
+    return (
+      <ActionRow label={t('market.itemDetail.whatToDo.lpStores')}>
+        <p className="text-text-dim">{t('market.itemDetail.whatToDo.lpUnavailable')}</p>
+      </ActionRow>
+    );
+  }
   if (products.length === 0) return null;
   const expanded = expandedFor === typeId;
   const visible = expanded ? products : products.slice(0, LP_PRODUCTS_SHOWN);
-  const offerCount = products.reduce((sum, product) => sum + product.stores.length, 0);
+  const storeCount = products.reduce((sum, product) => sum + product.stores.length, 0);
   const truncated =
     !expanded &&
     (products.length > LP_PRODUCTS_SHOWN ||
@@ -216,10 +231,9 @@ function LpStoreRow({ typeId, onNavigate, replace }: { typeId: number } & LeaveP
     <ActionRow label={t('market.itemDetail.whatToDo.lpStores')}>
       <ul className="space-y-1.5">
         {visible.map((product) => (
-          <li key={product.key}>
+          <li key={`${product.productTypeId}:${product.quantity}`}>
             <p className="text-text-dim">
-              {t('market.itemDetail.whatToDo.lpTakes', { count: product.quantity })}
-              {' → '}
+              {t('market.itemDetail.whatToDo.lpTakes', { count: product.quantity })}{' '}
               <ItemInfoLink typeId={product.productTypeId}>{product.productName}</ItemInfoLink>
             </p>
             <p className="text-text-dim">
@@ -245,7 +259,7 @@ function LpStoreRow({ typeId, onNavigate, replace }: { typeId: number } & LeaveP
       </ul>
       {truncated && (
         <Button size="sm" variant="ghost" onClick={() => setExpandedFor(typeId)}>
-          {t('market.itemDetail.whatToDo.showAll', { count: offerCount })}
+          {t('market.itemDetail.whatToDo.showAll', { count: storeCount })}
         </Button>
       )}
     </ActionRow>
@@ -255,17 +269,14 @@ function LpStoreRow({ typeId, onNavigate, replace }: { typeId: number } & LeaveP
 async function loadYield(typeId: number, itemName: string) {
   const entry = (await loadReprocessing())[String(typeId)];
   if (!entry || entry.materials.length === 0) return null;
-  const [names, list] = await Promise.all([
-    loadTypeNames(entry.materials.map((material) => material.typeID)),
-    encodeAppraisalList(`${itemName}\t${entry.portionSize}`),
-  ]);
+  const names = await loadTypeNames(entry.materials.map((material) => material.typeID));
   return {
     portionSize: entry.portionSize,
+    appraiseText: `${itemName}\t${entry.portionSize}`,
     materials: entry.materials.map((material) => ({
       ...material,
       name: names.get(material.typeID) ?? String(material.typeID),
     })),
-    listCode: list.ok ? list.code : null,
   };
 }
 
@@ -277,8 +288,15 @@ function ReprocessRow({
 }: { typeId: number; itemName: string } & LeaveProps) {
   const { t } = useTranslation();
   const load = useCallback(() => loadYield(typeId, itemName), [typeId, itemName]);
-  const yields = useKeyedLoad(`${typeId}:${itemName}`, load).data ?? null;
-  if (yields === null) return null;
+  const { data: yields, status } = useKeyedLoad(`${typeId}:${itemName}`, load);
+  if (status === 'failed') {
+    return (
+      <ActionRow label={t('market.itemDetail.whatToDo.reprocess')}>
+        <p className="text-text-dim">{t('market.itemDetail.whatToDo.reprocessUnavailable')}</p>
+      </ActionRow>
+    );
+  }
+  if (!yields) return null;
   return (
     <ActionRow label={t('market.itemDetail.whatToDo.reprocess')}>
       <p className="text-text-dim">
@@ -291,18 +309,17 @@ function ReprocessRow({
           </span>
         ))}
       </p>
-      {yields.listCode !== null && (
-        <p>
-          <Link
-            to={`/market/appraisal?${new URLSearchParams({ [APPRAISAL_LIST_PARAM]: yields.listCode }).toString()}`}
-            replace={replace}
-            onClick={onNavigate}
-            className={inlineLinkClassName}
-          >
-            {t('market.itemDetail.whatToDo.compareReprocess')}
-          </Link>
-        </p>
-      )}
+      <p>
+        <Link
+          to="/market/appraisal"
+          state={{ appraiseText: yields.appraiseText } satisfies MarketAppraiseState}
+          replace={replace}
+          onClick={onNavigate}
+          className={inlineLinkClassName}
+        >
+          {t('market.itemDetail.whatToDo.compareReprocess')}
+        </Link>
+      </p>
     </ActionRow>
   );
 }

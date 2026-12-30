@@ -101,3 +101,22 @@ export function offersRequiring(rows: readonly LpSnapshotStore[], typeId: number
     })
   );
 }
+
+export interface LpRequiredProduct {
+  productTypeId: number;
+  quantity: number;
+  stores: { corporationId: number; offerId: number }[];
+}
+
+export function groupByProduct(uses: readonly LpRequiredUse[]): LpRequiredProduct[] {
+  const products = new Map<string, LpRequiredProduct>();
+  for (const { productTypeId, quantity, corporationId, offerId } of uses) {
+    const key = `${productTypeId}:${quantity}`;
+    const product = products.get(key) ?? { productTypeId, quantity, stores: [] };
+    products.set(key, product);
+    if (!product.stores.some((store) => store.corporationId === corporationId)) {
+      product.stores.push({ corporationId, offerId });
+    }
+  }
+  return [...products.values()];
+}
