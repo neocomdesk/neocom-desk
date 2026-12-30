@@ -187,12 +187,15 @@ describe('publishParagonHub', () => {
     expect(r2.json(PARAGON_INDEX_KEY).ships).toEqual({ 587: 3, 12019: 2 });
   });
 
-  it('starts over when it missed more days than ESI keeps ended listings', async () => {
+  it('reads everything again after a day, so a missed ending does not linger', async () => {
     const esi = fakeEsi(rows(1, 2, 3));
     const r2 = memoryR2();
     await run(esi, r2);
     esi.events = rows(1, 3);
-    await run(esi, r2, NOW + 6.5 * DAY_MS);
+    await run(esi, r2, NOW + 23 * HOUR_MS);
+    expect(esi.calls[0]).toContain('after=3');
+    expect(r2.json(PARAGON_INDEX_KEY).ships).toEqual({ 587: 1, 12019: 2 });
+    await run(esi, r2, NOW + DAY_MS);
     expect(esi.calls[0]).toContain('after=0');
     expect(r2.json(PARAGON_INDEX_KEY).ships).toEqual({ 12019: 2 });
     expect(esi.calls.filter((c) => c.includes('cosmetics'))).toEqual([]);
@@ -207,6 +210,16 @@ describe('publishParagonHub', () => {
     esi.failPageAt = null;
     await run(esi, r2, NOW + 7 * DAY_MS + HOUR_MS);
     expect(esi.calls[0]).toContain('after=2');
+  });
+
+  it('drops a half-done read that has waited longer than a day', async () => {
+    const esi = fakeEsi(rows(1, 2, 3, 4, 5));
+    esi.failPageAt = '2';
+    const r2 = memoryR2();
+    await expect(run(esi, r2)).rejects.toThrow(/listings/);
+    esi.failPageAt = null;
+    await run(esi, r2, NOW + 8 * DAY_MS);
+    expect(esi.calls[0]).toContain('after=0');
   });
 
   it('publishes nothing while more than a few designs have no hull', async () => {
@@ -229,6 +242,7 @@ describe('publishParagonHub', () => {
     esi.events.push(...[1, 2, 3].map((n) => ({ n, state: 'removed' })));
     await expect(run(esi, r2, NOW + HOUR_MS)).rejects.toThrow(/shrank/);
     expect(r2.objects.get(PARAGON_INDEX_KEY)).toBe(before);
+    expect(Object.keys(r2.json(PARAGON_STATE_KEY).designs)).toHaveLength(5);
     esi.events = rows(1, 2, 3, 4, 5);
     await run(esi, r2, NOW + 2 * HOUR_MS);
     expect(esi.calls[0]).toContain('after=0');

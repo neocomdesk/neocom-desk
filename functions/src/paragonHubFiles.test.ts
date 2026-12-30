@@ -76,6 +76,24 @@ describe('packDesign', () => {
     expect(packDesign(esiDesign({ layout: long }))?.look.slots[1]?.[4]).toBe(-0.8467927);
   });
 
+  it.each([
+    ['control characters', 'Blood\u0000\u001b Wraith\u0085', 'Blood Wraith'],
+    ['bidi overrides', '\u202egnp.\u2066Blood\u200f', 'gnp.Blood'],
+    ['line breaks', ' Blood\r\n\u2028Wraith ', 'Blood Wraith'],
+    ['half a surrogate pair', 'Blood\ud83d', 'Blood'],
+    ['nothing from other scripts', '血の亡霊 \u{1f480}', '血の亡霊 \u{1f480}'],
+    ['what is over 100 characters', '\u{1f480}'.repeat(101), '\u{1f480}'.repeat(100)],
+  ])('strips %s from what a player wrote', (_, written, clean) => {
+    expect(packDesign(esiDesign({ name: written, line: written }))?.look).toMatchObject({
+      name: clean,
+      line: clean,
+    });
+  });
+
+  it('leaves out a line with nothing readable in it', () => {
+    expect(packDesign(esiDesign({ line: '\u202e \n' }))?.look).not.toHaveProperty('line');
+  });
+
   it('leaves out a line ESI does not name', () => {
     expect(packDesign(esiDesign({ line: undefined }))?.look).not.toHaveProperty('line');
   });

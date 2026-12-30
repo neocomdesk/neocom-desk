@@ -13,6 +13,8 @@ const XYZ = ['x', 'y', 'z'] as const;
 const XYZW = [...XYZ, 'w'] as const;
 const PATTERN_ROW_LENGTH = 14;
 const FLOAT32_DIGITS = 7;
+const MAX_PLAYER_TEXT = 100;
+const UNSAFE_CHARACTERS = /[\p{Cc}\p{Cs}\p{Bidi_Control}]/gu;
 
 export type PackedSlot = readonly number[];
 
@@ -106,6 +108,12 @@ export function readPrice(value: Record<string, unknown>): PackedPrice | null {
   return null;
 }
 
+function playerText(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const text = value.replace(/\s+/g, ' ').replace(UNSAFE_CHARACTERS, '').trim();
+  return [...text].slice(0, MAX_PLAYER_TEXT).join('');
+}
+
 function packVector(value: unknown, axes: readonly string[]): number[] | null {
   if (!isPlainRecord(value)) return null;
   const numbers = axes.map((axis) => value[axis]);
@@ -137,9 +145,10 @@ function packSlot(value: unknown): PackedSlot | null {
 
 export function packDesign(body: unknown): PackedDesign | null {
   if (!isPlainRecord(body) || !isPlainRecord(body.layout) || !isPlainRecord(body.tier)) return null;
-  const { name, line, creator_id: creator, ship_type_id: shipTypeId } = body;
+  const { name, creator_id: creator, ship_type_id: shipTypeId } = body;
   const { slots, pattern_blend_mode: blend } = body.layout;
   const tier = body.tier.level;
+  const line = playerText(body.line);
   if (typeof name !== 'string' || !isId(creator) || !isId(shipTypeId) || !isFiniteNumber(tier)) {
     return null;
   }
@@ -149,8 +158,8 @@ export function packDesign(body: unknown): PackedDesign | null {
   return {
     shipTypeId,
     look: {
-      name,
-      ...(typeof line === 'string' && line !== '' ? { line } : {}),
+      name: playerText(name),
+      ...(line === '' ? {} : { line }),
       tier,
       creator,
       blend,

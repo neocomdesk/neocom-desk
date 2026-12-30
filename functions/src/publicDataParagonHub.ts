@@ -28,7 +28,7 @@ export const PARAGON_STATE_KEY = `${PARAGON_HUB_PREFIX}state.json`;
 const FIRST_CURSOR = '0';
 const PAGE_LIMIT = 100;
 const MAX_PAGES = 500;
-const ENDED_LISTINGS_KEPT_MS = 6 * DAY_MS;
+const FULL_READ_EVERY_MS = DAY_MS;
 const DESIGN_CONCURRENCY = 10;
 const UPLOAD_CONCURRENCY = 8;
 const MAX_UNNAMED_SHARE = 0.02;
@@ -43,7 +43,7 @@ const STATE_HEADERS = { ...FILE_HEADERS, 'Cache-Control': 'no-store' };
 
 interface ParagonState {
   cursor: string;
-  syncedAt: number;
+  fullReadAt: number;
   listings: Map<string, StoredListing>;
   designs: Map<string, PackedDesign>;
   shipHashes: Map<number, string>;
@@ -66,7 +66,7 @@ async function readState(get: R2Get): Promise<ParagonState> {
   const doc = isPlainRecord(raw) ? raw : {};
   return {
     cursor: typeof doc.cursor === 'string' ? doc.cursor : FIRST_CURSOR,
-    syncedAt: typeof doc.syncedAt === 'number' ? doc.syncedAt : 0,
+    fullReadAt: typeof doc.fullReadAt === 'number' ? doc.fullReadAt : 0,
     listings: new Map(entriesOf<StoredListing>(doc.listings)),
     designs: new Map(entriesOf<PackedDesign>(doc.designs)),
     shipHashes: new Map(entriesOf<string>(doc.shipHashes).map(([id, hash]) => [Number(id), hash])),
@@ -84,9 +84,9 @@ async function writeState(put: R2Put, state: ParagonState): Promise<void> {
   await put(PARAGON_STATE_KEY, gzipObjectBody(body), STATE_HEADERS);
 }
 
-function startOver(state: ParagonState): void {
+function startFullRead(state: ParagonState, now: number): void {
   state.cursor = FIRST_CURSOR;
-  state.syncedAt = 0;
+  state.fullReadAt = now;
   state.listings.clear();
 }
 
@@ -105,16 +105,13 @@ async function readListings(
       state.cursor !== FIRST_CURSOR;
     if (refusedCursor) {
       console.warn('Paragon Hub: ESI refused the stored cursor; reading every listing again');
-      startOver(state);
+      startFullRead(state, now);
       continue;
     }
     if (result.kind !== 'ok') return { unreadable, stoppedBy: result.kind };
     const body = isPlainRecord(result.body) ? result.body : {};
     if (!Array.isArray(body.listings)) return { unreadable, stoppedBy: 'unexpected body' };
-    if (body.listings.length === 0) {
-      state.syncedAt = now;
-      return { unreadable, stoppedBy: null };
-    }
+    if (body.listings.length === 0) return { unreadable, stoppedBy: null };
     const next = isPlainRecord(body.cursor) ? body.cursor.after : undefined;
     if (typeof next !== 'string' || next === state.cursor) {
       return { unreadable, stoppedBy: 'no next cursor' };
@@ -203,7 +200,7 @@ async function publishFiles(
 async function syncAndPublish(deps: ParagonHubDeps, state: ParagonState): Promise<void> {
   const now = (deps.now ?? Date.now)();
   const fetchImpl = deps.fetchImpl ?? fetch;
-  if (state.syncedAt > 0 && now - state.syncedAt > ENDED_LISTINGS_KEPT_MS) startOver(state);
+  if (now - state.fullReadAt >= FULL_READ_EVERY_MS) startFullRead(state, now);
 
   const { unreadable, stoppedBy } = await readListings(state, now, fetchImpl);
   if (stoppedBy !== null) {
@@ -212,16 +209,15 @@ async function syncAndPublish(deps: ParagonHubDeps, state: ParagonState): Promis
     );
   }
   state.listings = liveListings(state.listings, now);
-  const newDesigns = await readNewDesigns(state, fetchImpl);
-
   const total = state.listings.size;
-  const unnamed = [...state.listings.values()].filter((l) => !state.designs.has(l.skinrId)).length;
   if (total === 0 || total < state.publishedListings * MIN_KEPT_SHARE) {
-    startOver(state);
+    state.fullReadAt = 0;
     throw new Error(
       `Paragon Hub: listings shrank from ${state.publishedListings} to ${total}; nothing published, the next run reads them all again. If the drop is real, delete ${PARAGON_STATE_KEY}`
     );
   }
+  const newDesigns = await readNewDesigns(state, fetchImpl);
+  const unnamed = [...state.listings.values()].filter((l) => !state.designs.has(l.skinrId)).length;
   if (unnamed > total * MAX_UNNAMED_SHARE) {
     throw new Error(
       `Paragon Hub: ${unnamed} of ${total} listings have designs ESI did not give; nothing published`
