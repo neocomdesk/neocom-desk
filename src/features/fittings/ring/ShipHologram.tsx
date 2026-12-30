@@ -59,7 +59,6 @@ const NO_CHOICES = {
   shows: { corporation: false, alliance: false },
   lookScale: null,
 };
-const BOTH_LOGOS = { corporation: true, alliance: true };
 
 type Pose = 'rest' | 'warp' | 'siege';
 
@@ -151,7 +150,7 @@ export function ShipHologram({
           hologram.skinsFor(typeId).catch(() => []),
           hologram.hasSiege(typeId).catch(() => false),
           hologram.hasDirt(typeId).catch(() => false),
-          hologram.logosFor?.(typeId) ?? BOTH_LOGOS,
+          hologram.logosFor(typeId).catch(() => NO_CHOICES.shows),
           loadShipLookScale().catch(() => null),
         ]).then(([canWarp, skins, canSiege, hasDirt, shows, lookScale]) => ({
           canWarp,
@@ -166,22 +165,17 @@ export function ShipHologram({
   );
   const choices = useKeyedLoad(unavailable ? null : String(typeId), loadChoices);
   const { canWarp, skins, canSiege, hasDirt, shows, lookScale } = choices.data ?? NO_CHOICES;
-  const logos = useShipEmblems({
-    typeId,
-    shows,
-    unavailable,
-    listed: appearanceOpen,
-  });
+  const open = expanded && !unavailable;
+  const skinPanelWanted =
+    choices.status === 'ready' &&
+    (panel === 'all' || panel === 'skin' || (open && skins.length === 0));
+  const logos = useShipEmblems({ typeId, shows, unavailable, listed: skinPanelWanted });
   const emblemsKey = JSON.stringify(logos.emblems);
   const emblemsNow = useRef(logos.emblems);
   const stances = drawnStances(typeId);
   const paint = useShipPaint(typeId, skins, shownShip);
   const { paintNow, catchUp } = paint;
-  const open = expanded && !unavailable;
-  const onSale = useDesignsOnSale(
-    typeId,
-    choices.status === 'ready' && (appearanceOpen || (open && skins.length === 0))
-  );
+  const onSale = useDesignsOnSale(typeId, skinPanelWanted);
   const modulesKey = JSON.stringify([...new Set(modules.map((module) => module.typeId))]);
   const {
     active,

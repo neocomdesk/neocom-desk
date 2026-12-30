@@ -24,6 +24,7 @@ vi.mock('./hologramRuntime', () => ({
       hasSiege: () => Promise.resolve(false),
       hasDirt: () => Promise.resolve(false),
       modulesFor: () => Promise.resolve([]),
+      logosFor: () => Promise.resolve({ corporation: true, alliance: true }),
     }),
   loadShipLookScale: () => Promise.reject(new Error('none')),
 }));
@@ -334,6 +335,18 @@ describe('the SKIN button in the full window', () => {
     expect(setDesign).toHaveBeenLastCalledWith(WRAITH.design);
   });
 
+  it('is there for a ship with no SKINs that can show the pilot’s logos', async () => {
+    skinsFor.mockResolvedValue([]);
+    loadParagonIndex.mockResolvedValue(null);
+    useActiveCharacter.setState({ activeCharacterId: 9 });
+    render(<ShipHologram typeId={RIFTER} name="Rifter" />);
+    await expand();
+    fireEvent.click(await screen.findByRole('button', skinButton));
+    expect(
+      await screen.findByRole('button', { name: 'fittings.ring.showCorporationLogo' })
+    ).toBeInTheDocument();
+  });
+
   it('is not there when nobody does', async () => {
     skinsFor.mockResolvedValue([]);
     loadParagonIndex.mockResolvedValue({ updatedAt: 0, ships: new Map() });
@@ -348,6 +361,10 @@ describe('the SKIN button in the full window', () => {
     render(<ShipHologram typeId={RIFTER} name="Rifter" />);
     await expand();
     await screen.findByRole('button', skinButton);
+    fireEvent.click(screen.getByRole('button', { name: 'fittings.ring.view.scene' }));
+    await screen.findByRole('radiogroup', { name: 'fittings.ring.background' });
     expect(loadParagonIndex).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', skinButton));
+    await waitFor(() => expect(loadParagonIndex).toHaveBeenCalled());
   });
 });
