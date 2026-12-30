@@ -11,9 +11,11 @@ _Recorded 2026-12-30._
   first tile of the hub's grid.
 - **No buy button.** Nothing outside the game can buy a design or open its listing. The strip under the grid says so.
 - **A tile is the design's colours, not a render.** Bands follow the slots, main coat first; a pattern's material counts
-  only when the design has that pattern. Where a design leaves the main coat alone, the hull's render shows through.
-- **The colours are baked into `public/data/skinrColors.json`.** The SDE names SKINR materials but has no colour for
+  only when the design has that pattern. Where a design leaves the main coat alone, that band
+  is the colour the ship itself has there. The other coats a design leaves get no band: the same few hull colours at the end
+  of tile after tile read as part of the design. Neighbouring bands of one colour are one band.
+- **The colours are baked into `public/data/skinrColors.json`, and each ship's own main colour into `hullColors.json`.** The SDE names SKINR materials but has no colour for
   them. The viewer's build has, but reading it in the app would mean parsing its 8 MB index a second time. Run
   `node scripts/hologram-skins/skinr-colors.mjs <build folder>` after each hologram build; a material the file lacks is
-  left out of the tile. A colour is the larger of diffuse and fresnel per channel, as the ship is drawn.
+  left out of the tile. A colour is the larger of diffuse and fresnel per channel, as the ship is drawn. A ship without one gets a neutral colour.
 - **Cheapest compares PLEX and ISK at the PLEX sell price.** Without that price, PLEX listings come first.
