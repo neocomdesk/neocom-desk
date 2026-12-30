@@ -1,0 +1,25 @@
+name: Public data - Paragon Hub
+
+# Publishes the Paragon Hub's public SKINR listings by ship (paragon-hub/index.json and
+# paragon-hub/ships/<typeId>.json) to R2 every hour; the app reads them from
+# https://data.neocomdesk.com. A late GitHub schedule is fine here: about nine listings
+# change an hour and one stays up for 90 days, so no dispatch Worker cron is needed.
+# Pattern and secrets: public-data-job.yml.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-data-paragon-hub
+  cancel-in-progress: false
+
+jobs:
+  run:
+    uses: ./.github/workflows/public-data-job.yml
+    with:
+      script: scripts/public-data/paragon-hub.mjs
+    secrets: inherit

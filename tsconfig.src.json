@@ -36,6 +36,7 @@
     "functions/src/corpTaxBookMatchRows.ts",
     "functions/src/corpTaxBookSchedule.ts",
     "functions/src/corpTaxBookVersionKeys.ts",
+    "functions/src/paragonHubFiles.ts",
     "functions/src/popSharing.ts",
     "functions/src/sharedPops.ts",
     "functions/src/guards.ts",

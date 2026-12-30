@@ -1,3 +1,5 @@
+import { ZARZAKH_SYSTEM_ID } from './jumpRoute';
+
 export interface SystemPosition {
   x: number;
   y: number;
@@ -16,7 +18,6 @@ export const COOLDOWN_CAP_MINUTES = 30;
 const HIGHSEC_MIN_SECURITY = 0.45;
 const WORMHOLE_SPACE_MIN_ID = 31000000;
 const POCHVEN_REGION_ID = 10000070;
-const ZARZAKH_SYSTEM_ID = 30100000;
 
 export function indexSystemPositions(flat: readonly number[]): Map<number, SystemPosition> {
   const map = new Map<number, SystemPosition>();

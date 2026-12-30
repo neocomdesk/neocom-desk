@@ -30,7 +30,7 @@ export function bundleObjectName(group: BundleGroup, shard: number, hash: string
   return `${BUNDLE_OBJECT_PREFIX}${group}.${shard}.${hash}.json`;
 }
 
-function contentHash(body: string): string {
+export function contentHash(body: string): string {
   return createHash('sha256').update(body).digest('hex').slice(0, HASH_LENGTH);
 }
 

@@ -203,6 +203,7 @@ The Variations "Fits" cell counts CPU and PG and hull/slot rules (`fitsResourceB
 | In-game Fittings | ESI GET `/characters/{id}/fittings` (`esi-fittings.read_fittings.v1`), cached key `fittings:inGame` |
 | Save to EVE | ESI POST/DELETE fittings (`esi-fittings.write_fittings.v1`) |
 | Popular fits | zKillboard + ESI killmail; R2 `workbench-fits/<shipTypeId>.json` |
+| Paragon Hub SKINR designs on sale, by hull (loader only, no view yet) | R2 `paragon-hub/index.json`, `paragon-hub/ships/<shipTypeId>.json` (`paragonHub.ts`) |
 | Prices | market hub data (price hub setting) |
 | Share Links | `features/share/shareStore` |
 | Prefs | settings `fittingsView`, `fittingsStatsSections`, synced damage/target profile keys, charge picker settings |
