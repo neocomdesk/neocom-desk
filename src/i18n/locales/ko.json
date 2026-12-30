@@ -569,7 +569,33 @@
       "hover": {
         "info": "{{name}} 정보 보기"
       },
-      "hoverButtons": "모듈 바로가기"
+      "hoverButtons": "모듈 바로가기",
+      "view": {
+        "controls": "함선 보기 조작",
+        "actions": "동작",
+        "look": "외관",
+        "stance": "태세",
+        "warp": "워프",
+        "searchSkins": "SKIN 검색",
+        "noSkinMatch": "일치하는 SKIN이 없습니다.",
+        "stanceShort": {
+          "defense": "방어",
+          "propulsion": "추진",
+          "sharpshooter": "저격"
+        },
+        "siegeShort": {
+          "siege": "시즈",
+          "bastion": "바스티온",
+          "triage": "트리아지",
+          "industrialCore": "코어"
+        },
+        "siegeName": {
+          "siege": "시즈 모드",
+          "bastion": "바스티온 모드",
+          "triage": "트리아지 모드",
+          "industrialCore": "인더스트리얼 코어"
+        }
+      }
     },
     "edit": {
       "stateLabel": "{{name}}의 상태",

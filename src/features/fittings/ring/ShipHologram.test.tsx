@@ -22,8 +22,9 @@ const capture = vi.fn();
 const downloadBlob = vi.fn();
 const hasWarp = vi.fn(() => Promise.resolve(false));
 const skinsFor = vi.fn(() => Promise.resolve<SkinChoice[]>([]));
+const hasSiege = vi.fn(() => Promise.resolve(false));
 vi.mock('./hologramRuntime', () => ({
-  loadHologram: () => Promise.resolve({ show, hasWarp, skinsFor }),
+  loadHologram: () => Promise.resolve({ show, hasWarp, skinsFor, hasSiege }),
 }));
 vi.mock('@/features/travel/pilotLookup', () => ({
   loadPilotProfile: (id: number) => loadPilotProfile(id),
@@ -40,7 +41,10 @@ const SHIP_TREE = {
   ],
 };
 const loadShipTree = vi.fn(() => Promise.resolve(SHIP_TREE));
-vi.mock('@/sde/loadSde', () => ({ loadShipTree: () => loadShipTree() }));
+vi.mock('@/sde/loadSde', () => ({
+  loadShipTree: () => loadShipTree(),
+  loadSkinSwatches: () => Promise.resolve({ 101: ['#111111', '#222222', '#333333', '#444444'] }),
+}));
 
 afterEach(() => {
   show.mockReset();
@@ -65,6 +69,8 @@ afterEach(() => {
   hasWarp.mockResolvedValue(false);
   skinsFor.mockReset();
   skinsFor.mockResolvedValue([]);
+  hasSiege.mockReset();
+  hasSiege.mockResolvedValue(false);
   loadShipTree.mockReset();
   loadShipTree.mockResolvedValue(SHIP_TREE);
   vi.restoreAllMocks();
@@ -353,7 +359,7 @@ describe('ShipHologram', () => {
       expect(screen.getByRole('radio', { name: 'fittings.ring.defaultSkin' })).toBeChecked();
     });
 
-    it('disables the SKIN list under a Loading… spinner until the picked SKIN is on', async () => {
+    it('keeps the SKIN list usable, with a Loading… spinner on the picked SKIN until it is on', async () => {
       vi.stubGlobal('WebGL2RenderingContext', class {});
       shows();
       let worn: () => void = () => undefined;
@@ -368,10 +374,9 @@ describe('ShipHologram', () => {
         within(screen.getByRole('radiogroup', { name: 'fittings.ring.shipSkin' })).getAllByRole(
           'radio'
         );
-      for (const radio of skinRadios()) expect(radio).toBeDisabled();
+      for (const radio of skinRadios()) expect(radio).toBeEnabled();
       worn();
       await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
-      for (const radio of skinRadios()) expect(radio).toBeEnabled();
     });
 
     it('starts on the ship’s race sky, without showing the nebula first, and on the nebula for a ship with none', async () => {
@@ -385,7 +390,7 @@ describe('ShipHologram', () => {
       expect((show.mock.calls[1] as ShowCall)[2].background).toBe('default');
     });
 
-    it('lists Background above SKIN in the expanded view, and remembers a pick per ship', async () => {
+    it('lists the backgrounds in the expanded view, and remembers a pick per ship', async () => {
       vi.stubGlobal('WebGL2RenderingContext', class {});
       shows();
       skinsFor.mockResolvedValue(MEGATHRON_SKINS);
@@ -393,13 +398,12 @@ describe('ShipHologram', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.expandShip' }));
       fireEvent.click(
         within(await screen.findByRole('dialog', { name: 'Megathron' })).getByRole('button', {
-          name: 'fittings.ring.appearance',
+          name: 'fittings.ring.background',
         })
       );
       const groups = screen.getAllByRole('radiogroup');
       expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual([
         'fittings.ring.background',
-        'fittings.ring.shipSkin',
       ]);
       const labels = within(groups[0]!)
         .getAllByRole('radio')
@@ -428,12 +432,7 @@ describe('ShipHologram', () => {
       shows();
       skinsFor.mockResolvedValue(MEGATHRON_SKINS);
       const { rerender } = render(<ShipHologram typeId={641} name="Megathron" />);
-      fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.expandShip' }));
-      fireEvent.click(
-        within(await screen.findByRole('dialog', { name: 'Megathron' })).getByRole('button', {
-          name: 'fittings.ring.appearance',
-        })
-      );
+      fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.appearance' }));
       const background = screen.getByRole('button', { name: /fittings\.ring\.background/ });
       expect(background).toHaveAttribute('aria-expanded', 'true');
       expect(background).toHaveTextContent('fittings.ring.backgrounds.gallente');
@@ -443,11 +442,7 @@ describe('ShipHologram', () => {
       expect(localStorage.getItem('shipAppearance.folded.background')).toBe('1');
       expect(localStorage.getItem('shipAppearance.folded.skin')).toBeNull();
       rerender(<ShipHologram typeId={24690} name="Hyperion" />);
-      fireEvent.click(
-        within(await screen.findByRole('dialog', { name: 'Hyperion' })).getByRole('button', {
-          name: 'fittings.ring.appearance',
-        })
-      );
+      fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.appearance' }));
       expect(screen.getByRole('button', { name: /fittings\.ring\.background/ })).toHaveAttribute(
         'aria-expanded',
         'false'
@@ -705,6 +700,122 @@ describe('ShipHologram', () => {
       await screen.findByText('fittings.ring.background');
       expect(screen.queryByRole('checkbox', { name: 'fittings.ring.showLogos' })).toBeNull();
       expect(loadPilotProfile).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('full view controls', () => {
+    const openFull = async () => {
+      fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.expandShip' }));
+      return within(await screen.findByRole('dialog'));
+    };
+    const ready = () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      hasWarp.mockResolvedValue(true);
+    };
+    const names = (view: ReturnType<typeof within>) =>
+      within(view.getByRole('group', { name: 'fittings.ring.view.controls' }))
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label'));
+
+    it('offers only warp and background for a plain hull', async () => {
+      ready();
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      expect(names(await openFull())).toEqual([
+        'fittings.ring.warpShip',
+        'fittings.ring.background',
+      ]);
+    });
+
+    it('adds siege only when the hull has a siege look and the fit a siege module', async () => {
+      ready();
+      hasSiege.mockResolvedValue(true);
+      const { rerender } = render(<ShipHologram typeId={28710} name="Golem" hullGroup={900} />);
+      const view = await openFull();
+      expect(view.queryByRole('button', { name: /siegeName/ })).toBeNull();
+      rerender(<ShipHologram typeId={28710} name="Golem" hullGroup={900} siegeFitted />);
+      expect(
+        view.getByRole('button', { name: 'fittings.ring.view.siegeName.bastion' })
+      ).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('previews siege from the fit’s state, and returns to it on close', async () => {
+      ready();
+      hasSiege.mockResolvedValue(true);
+      render(<ShipHologram typeId={19720} name="Revelation" hullGroup={485} siegeFitted />);
+      const view = await openFull();
+      const siege = view.getByRole('button', { name: 'fittings.ring.view.siegeName.siege' });
+      fireEvent.click(siege);
+      expect(siege).toHaveAttribute('aria-pressed', 'true');
+      expect(setSiege).toHaveBeenLastCalledWith(true, true);
+      fireEvent.click(view.getByRole('button', { name: 'common.close' }));
+      await waitFor(() => expect(setSiege).toHaveBeenLastCalledWith(false, true));
+    });
+
+    it('keeps warp and siege exclusive', async () => {
+      ready();
+      hasSiege.mockResolvedValue(true);
+      render(<ShipHologram typeId={19720} name="Revelation" siege siegeFitted />);
+      const view = await openFull();
+      const siege = view.getByRole('button', { name: 'fittings.ring.view.siegeName.siege' });
+      const warp = view.getByRole('button', { name: 'fittings.ring.warpShip' });
+      fireEvent.click(warp);
+      expect(siege).toHaveAttribute('aria-pressed', 'false');
+      fireEvent.click(siege);
+      expect(warp).toHaveAttribute('aria-pressed', 'false');
+      expect(siege).toHaveAttribute('aria-pressed', 'true');
+      expect(setSiege).toHaveBeenLastCalledWith(true, true);
+    });
+
+    it('previews a tactical destroyer’s stances, starting from the fit’s', async () => {
+      ready();
+      render(<ShipHologram typeId={34828} name="Jackdaw" stance="defense" />);
+      const view = await openFull();
+      const stance = (kind: string) =>
+        view.getByRole('button', { name: `fittings.mode.kind.${kind}` });
+      expect(stance('defense')).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.click(stance('sharpshooter'));
+      expect(setStance).toHaveBeenLastCalledWith('sharpshooter', true);
+      expect(stance('sharpshooter')).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.click(view.getByRole('button', { name: 'common.close' }));
+      await waitFor(() => expect(setStance).toHaveBeenLastCalledWith('defense', true));
+    });
+
+    it('picks a stance from one button on a phone', async () => {
+      const restore = stubViewport(PHONE_QUERY);
+      try {
+        ready();
+        render(<ShipHologram typeId={34828} name="Jackdaw" stance="defense" />);
+        const view = await openFull();
+        expect(names(view)).toHaveLength(3);
+        fireEvent.click(view.getByRole('button', { name: /view\.stance:/ }));
+        fireEvent.click(
+          await screen.findByRole('button', { name: 'fittings.mode.kind.propulsion' })
+        );
+        expect(setStance).toHaveBeenLastCalledWith('propulsion', true);
+        expect(screen.queryByRole('button', { name: 'fittings.mode.kind.propulsion' })).toBeNull();
+      } finally {
+        restore();
+      }
+    });
+
+    it('opens the SKIN grid from its own button and searches a long list', async () => {
+      ready();
+      skinsFor.mockResolvedValue(
+        Array.from({ length: 12 }, (_, i) => ({
+          skinId: i + 1,
+          name: i === 0 ? 'Quafe' : `Paint ${i}`,
+          materialSetId: 101 + i,
+        }))
+      );
+      render(<ShipHologram typeId={641} name="Megathron" />);
+      const view = await openFull();
+      fireEvent.click(view.getByRole('button', { name: 'fittings.ring.shipSkin' }));
+      const search = screen.getByRole('searchbox', { name: 'fittings.ring.view.searchSkins' });
+      fireEvent.change(search, { target: { value: 'qua' } });
+      expect(screen.getAllByRole('radio')).toHaveLength(1);
+      fireEvent.change(search, { target: { value: 'nothing' } });
+      expect(screen.getByText('fittings.ring.view.noSkinMatch')).toBeInTheDocument();
     });
   });
 });

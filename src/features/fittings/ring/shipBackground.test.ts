@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { factionBackground, readBackground, saveBackground } from './shipBackground';
+import {
+  backgroundPreviewUrl,
+  factionBackground,
+  readBackground,
+  saveBackground,
+} from './shipBackground';
 
 afterEach(() => localStorage.clear());
 
@@ -42,5 +47,13 @@ describe('saved background', () => {
   it('ignores a stored value it does not know', () => {
     localStorage.setItem('shipBackground.587', 'mars');
     expect(readBackground(587)).toBeNull();
+  });
+});
+
+describe('backgroundPreviewUrl', () => {
+  it('shows one face of the sky each background draws, and none for transparent', () => {
+    expect(backgroundPreviewUrl('default')).toContain('hologram/v3/nebula-0.webp');
+    expect(backgroundPreviewUrl('jove')).toContain('hologram/v3/sky-jove-0.webp');
+    expect(backgroundPreviewUrl('transparent')).toBeNull();
   });
 });

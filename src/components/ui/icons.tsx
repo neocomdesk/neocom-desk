@@ -1,5 +1,8 @@
 import { AddressBook } from '@phosphor-icons/react/dist/csr/AddressBook';
 import { Anchor } from '@phosphor-icons/react/dist/csr/Anchor';
+import { Wind as WindGlyph } from '@phosphor-icons/react/dist/csr/Wind';
+import { Shield as ShieldGlyph } from '@phosphor-icons/react/dist/csr/Shield';
+import { Image as ImageGlyph } from '@phosphor-icons/react/dist/csr/Image';
 import { AnchorSimple } from '@phosphor-icons/react/dist/csr/AnchorSimple';
 import { ArrowBendUpLeft } from '@phosphor-icons/react/dist/csr/ArrowBendUpLeft';
 import { ArrowBendUpRight } from '@phosphor-icons/react/dist/csr/ArrowBendUpRight';
@@ -258,6 +261,11 @@ export const ExpandAll = withWeight(CaretDoubleDown);
 export const Fullscreen = withWeight(CornersOut);
 export const Warp = withWeight(FastForward);
 export const ShipSkin = withWeight(PaintBrush);
+export const SiegeMode = withWeight(Anchor);
+export const StanceDefense = withWeight(ShieldGlyph);
+export const StancePropulsion = withWeight(WindGlyph);
+export const StanceSharpshooter = withWeight(Crosshair);
+export const ShipScene = withWeight(ImageGlyph);
 export const CollapseAll = withWeight(CaretDoubleUp);
 
 export const Skills = withWeight(GraduationCap);

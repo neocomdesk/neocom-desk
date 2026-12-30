@@ -1,10 +1,9 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { SkinChoice } from '@neocomdesk/eve-ship-hologram';
-import { Checkbox, Disclosure, IconButton, Radio, SlideOver, Spinner } from '@/components/ui';
-import { DividedList } from '@/components/ui/DividedList';
-import { selectedRowClassName, tappableRowClassName } from '@/components/ui/controlStyles';
+import { Checkbox, Disclosure, IconButton, SlideOver } from '@/components/ui';
+import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { DrawerResizeHandle } from '@/components/ui/DrawerResizeHandle';
 import { usePortalContainer } from '@/components/ui/portalContainer';
 import { Close } from '@/components/ui/icons';
@@ -12,8 +11,13 @@ import { useDrawerResize } from '@/components/ui/useDrawerResize';
 import { cx } from '@/lib/cx';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { useOverlayHistory } from '@/lib/useOverlayHistory';
-import { SHIP_BACKGROUNDS, type ShipBackground } from './shipBackground';
+import { backgroundPreviewUrl, SHIP_BACKGROUNDS, type ShipBackground } from './shipBackground';
 import { useAppearanceFold } from './useAppearanceFold';
+import { PREVIEW_CLASS, PreviewTileGrid } from './PreviewTileGrid';
+import { SkinGrid } from './SkinGrid';
+
+const CHECKERBOARD_CLASS =
+  'bg-[repeating-conic-gradient(var(--color-line)_0_25%,var(--color-panel-2)_0_50%)] bg-size-[0.75rem_0.75rem]';
 
 const DRAWER_CLASS = {
   page: 'fixed bottom-[var(--bottom-action-clearance)] z-30',
@@ -25,9 +29,19 @@ interface AppearanceBackground {
   onPick: (background: ShipBackground) => void;
 }
 
+export type AppearanceSection = 'all' | 'skin' | 'scene';
+
+const TITLE_KEY = {
+  all: 'fittings.ring.appearance',
+  skin: 'fittings.ring.shipSkin',
+  scene: 'fittings.ring.background',
+} as const;
+
 interface ShipAppearancePanelProps {
   open: boolean;
   onClose: () => void;
+  section: AppearanceSection;
+  typeId: number;
   name: string;
   skins: readonly SkinChoice[];
   current: number | null;
@@ -43,14 +57,12 @@ export function ShipAppearancePanel({
   onClose,
   name,
   placement,
-  background,
-  logos,
-  ...list
+  ...rest
 }: ShipAppearancePanelProps) {
   const { t } = useTranslation();
   const phone = useIsPhone();
-  const title = t('fittings.ring.appearance');
-  const body = <AppearanceBody {...list} background={background} logos={logos} />;
+  const title = t(TITLE_KEY[rest.section]);
+  const body = <AppearanceBody {...rest} />;
   if (phone)
     return (
       <SkinDrawer open={open} onClose={onClose} title={title} name={name} placement={placement}>
@@ -71,6 +83,8 @@ export function ShipAppearancePanel({
 }
 
 function AppearanceBody({
+  section,
+  typeId,
   skins,
   current,
   onPick,
@@ -81,30 +95,9 @@ function AppearanceBody({
   const { t } = useTranslation();
   const backgroundFold = useAppearanceFold('background');
   const skinFold = useAppearanceFold('skin');
-  const skinList = skins.length > 0 && (
-    <SkinList skins={skins} current={current} onPick={onPick} wearing={wearing} />
-  );
-  const skinName = skins.find((skin) => skin.materialSetId === current)?.name;
-  return (
+  const backgroundList = <BackgroundGrid current={background.current} onPick={background.onPick} />;
+  const skinBody = (skins.length > 0 || logos) && (
     <div className="space-y-2">
-      <Disclosure
-        label={t('fittings.ring.background')}
-        trailing={t(`fittings.ring.backgrounds.${background.current}`)}
-        expanded={!backgroundFold.folded}
-        onToggle={backgroundFold.toggle}
-      >
-        <BackgroundList current={background.current} onPick={background.onPick} />
-      </Disclosure>
-      {skinList && (
-        <Disclosure
-          label={t('fittings.ring.shipSkin')}
-          trailing={skinName ?? t('fittings.ring.defaultSkin')}
-          expanded={!skinFold.folded}
-          onToggle={skinFold.toggle}
-        >
-          {skinList}
-        </Disclosure>
-      )}
       {logos && (
         <label
           className={cx(
@@ -116,55 +109,45 @@ function AppearanceBody({
           <span className="min-w-0 flex-1">{t('fittings.ring.showLogos')}</span>
         </label>
       )}
+      {skins.length > 0 && (
+        <SkinGrid
+          typeId={typeId}
+          skins={skins}
+          current={current}
+          onPick={onPick}
+          wearing={wearing}
+        />
+      )}
+    </div>
+  );
+  if (section === 'scene') return backgroundList;
+  if (section === 'skin') return skinBody || null;
+  const skinName = skins.find((skin) => skin.materialSetId === current)?.name;
+  return (
+    <div className="space-y-2">
+      <Disclosure
+        label={t('fittings.ring.background')}
+        trailing={t(`fittings.ring.backgrounds.${background.current}`)}
+        expanded={!backgroundFold.folded}
+        onToggle={backgroundFold.toggle}
+      >
+        {backgroundList}
+      </Disclosure>
+      {skinBody && (
+        <Disclosure
+          label={t('fittings.ring.shipSkin')}
+          trailing={skinName ?? t('fittings.ring.defaultSkin')}
+          expanded={!skinFold.folded}
+          onToggle={skinFold.toggle}
+        >
+          {skinBody}
+        </Disclosure>
+      )}
     </div>
   );
 }
 
-interface ChoiceRow<T> {
-  key: string | number;
-  id: T;
-  label: string;
-}
-
-function ChoiceList<T>({
-  rows,
-  current,
-  onPick,
-  label,
-  disabled = false,
-}: {
-  rows: readonly ChoiceRow<T>[];
-  current: T;
-  onPick: (id: T) => void;
-  label: string;
-  disabled?: boolean;
-}) {
-  const group = useId();
-  return (
-    <DividedList as="ul" role="radiogroup" aria-label={label} aria-busy={disabled || undefined}>
-      {rows.map(({ key, id, label: text }) => {
-        const on = id === current;
-        return (
-          <li key={key}>
-            <label
-              className={cx(
-                'flex items-center gap-2 border-l-2 border-transparent px-2 py-1.5 text-sm',
-                disabled ? 'cursor-default' : 'cursor-pointer',
-                tappableRowClassName,
-                on && selectedRowClassName
-              )}
-            >
-              <Radio name={group} checked={on} disabled={disabled} onChange={() => onPick(id)} />
-              <span className="dt-primary min-w-0 flex-1 truncate">{text}</span>
-            </label>
-          </li>
-        );
-      })}
-    </DividedList>
-  );
-}
-
-function BackgroundList({
+function BackgroundGrid({
   current,
   onPick,
 }: {
@@ -172,49 +155,26 @@ function BackgroundList({
   onPick: (background: ShipBackground) => void;
 }) {
   const { t } = useTranslation();
-  const rows = SHIP_BACKGROUNDS.map((id) => ({
-    key: id,
-    id,
-    label: t(`fittings.ring.backgrounds.${id}`),
-  }));
+  const tiles = SHIP_BACKGROUNDS.map((id) => {
+    const url = backgroundPreviewUrl(id);
+    return {
+      key: id,
+      id,
+      name: t(`fittings.ring.backgrounds.${id}`),
+      preview: url ? (
+        <img src={url} alt="" loading="lazy" className={cx(PREVIEW_CLASS, 'object-cover')} />
+      ) : (
+        <span aria-hidden="true" className={cx(PREVIEW_CLASS, CHECKERBOARD_CLASS)} />
+      ),
+    };
+  });
   return (
-    <ChoiceList
-      rows={rows}
+    <PreviewTileGrid
+      label={t('fittings.ring.background')}
+      tiles={tiles}
       current={current}
       onPick={onPick}
-      label={t('fittings.ring.background')}
     />
-  );
-}
-
-function SkinList({
-  skins,
-  current,
-  onPick,
-  wearing,
-}: Pick<ShipAppearancePanelProps, 'skins' | 'current' | 'onPick' | 'wearing'>) {
-  const { t } = useTranslation();
-  const rows = [
-    { key: 'default', id: null, label: t('fittings.ring.defaultSkin') },
-    ...skins.map((skin) => ({ key: skin.skinId, id: skin.materialSetId, label: skin.name })),
-  ];
-  return (
-    <div className="relative">
-      <ChoiceList
-        rows={rows}
-        current={current}
-        onPick={onPick}
-        label={t('fittings.ring.shipSkin')}
-        disabled={wearing}
-      />
-      {wearing && (
-        <div className="absolute inset-0 bg-panel/70">
-          <div className="sticky top-24 flex justify-center">
-            <Spinner size="md" showLabel label={t('common.loadingEllipsis')} />
-          </div>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -239,7 +199,7 @@ function SkinDrawer({
   useOverlayHistory(open, onClose);
   const resize = useDrawerResize({
     min: 120,
-    initial: 280,
+    initial: 300,
     step: 24,
     maxFraction: 0.6,
     onDismiss: onClose,

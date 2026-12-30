@@ -581,7 +581,33 @@
       "hover": {
         "info": "Show info for {{name}}"
       },
-      "hoverButtons": "Module shortcuts"
+      "hoverButtons": "Module shortcuts",
+      "view": {
+        "controls": "Ship view controls",
+        "actions": "Actions",
+        "look": "Look",
+        "stance": "Stance",
+        "warp": "Warp",
+        "searchSkins": "Search SKINs",
+        "noSkinMatch": "No SKIN matches.",
+        "stanceShort": {
+          "defense": "Defense",
+          "propulsion": "Propulsion",
+          "sharpshooter": "Sharpshooter"
+        },
+        "siegeShort": {
+          "siege": "Siege",
+          "bastion": "Bastion",
+          "triage": "Triage",
+          "industrialCore": "Core"
+        },
+        "siegeName": {
+          "siege": "Siege mode",
+          "bastion": "Bastion mode",
+          "triage": "Triage mode",
+          "industrialCore": "Industrial core"
+        }
+      }
     },
     "edit": {
       "stateLabel": "State of {{name}}",
