@@ -79,3 +79,5 @@ export const loadMilitaryCampaigns = cached<MilitaryCampaignsFile>('militaryCamp
 export const loadShipMass =
   cached<Record<string, [string, number, number, [number, number, number]?]>>('shipMass.json');
 export const loadShipFlight = cached<Record<string, [number, number, number]>>('shipFlight.json');
+export const loadSkinSwatches =
+  cached<Record<string, [string, string, string, string]>>('skinSwatches.json');

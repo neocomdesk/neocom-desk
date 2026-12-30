@@ -569,7 +569,33 @@
       "hover": {
         "info": "查看{{name}}的信息"
       },
-      "hoverButtons": "模块快捷操作"
+      "hoverButtons": "模块快捷操作",
+      "view": {
+        "controls": "舰船视图控制",
+        "actions": "动作",
+        "look": "外观",
+        "stance": "姿态",
+        "warp": "跃迁",
+        "searchSkins": "搜索 SKIN",
+        "noSkinMatch": "没有匹配的 SKIN。",
+        "stanceShort": {
+          "defense": "防御",
+          "propulsion": "推进",
+          "sharpshooter": "神射"
+        },
+        "siegeShort": {
+          "siege": "会战",
+          "bastion": "堡垒",
+          "triage": "急修",
+          "industrialCore": "工业"
+        },
+        "siegeName": {
+          "siege": "会战模式",
+          "bastion": "堡垒模式",
+          "triage": "会战急修模式",
+          "industrialCore": "工业核心"
+        }
+      }
     },
     "edit": {
       "stateLabel": "{{name}}的状态",

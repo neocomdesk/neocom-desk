@@ -569,7 +569,33 @@
       "hover": {
         "info": "{{name}}の情報を表示"
       },
-      "hoverButtons": "モジュールのショートカット"
+      "hoverButtons": "モジュールのショートカット",
+      "view": {
+        "controls": "艦船ビューの操作",
+        "actions": "アクション",
+        "look": "外観",
+        "stance": "スタンス",
+        "warp": "ワープ",
+        "searchSkins": "SKINを検索",
+        "noSkinMatch": "一致するSKINはありません。",
+        "stanceShort": {
+          "defense": "防衛",
+          "propulsion": "推進",
+          "sharpshooter": "射撃"
+        },
+        "siegeShort": {
+          "siege": "シージ",
+          "bastion": "バッション",
+          "triage": "トリアージ",
+          "industrialCore": "コア"
+        },
+        "siegeName": {
+          "siege": "シージモード",
+          "bastion": "バッションモード",
+          "triage": "トリアージモード",
+          "industrialCore": "工業コア"
+        }
+      }
     },
     "edit": {
       "stateLabel": "{{name}}の状態",

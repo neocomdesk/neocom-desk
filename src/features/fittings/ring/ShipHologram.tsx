@@ -1,21 +1,28 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { IconButton, Modal } from '@/components/ui';
 import { Download, Fullscreen, ShipSkin, Warp } from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
 import { downloadBlob, safeFileName } from '@/lib/download';
 import { OutcomeNote } from '@/components/OutcomeNote';
-import { usePrefersReducedMotion } from '@/lib/useMediaQuery';
+import { useMediaQuery, usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { readLocal, removeLocal, writeLocal } from '@/lib/safeLocalStorage';
 import type { ShipView } from '@neocomdesk/eve-ship-hologram';
 import { loadHologram } from './hologramRuntime';
-import type { TacticalModeKind } from '@/engine/fittings/tacticalModes';
+import {
+  drawnStances,
+  type DrawnStance,
+  type TacticalModeKind,
+} from '@/engine/fittings/tacticalModes';
+import { siegeKind } from '@/engine/fittings/siege';
 import type { FittingModule } from '@/engine/fittings/types';
 import { MAX_SLOTS_PER_CATEGORY } from '@/engine/fittings/fittingShare';
 import { ShipRender } from './Readout';
-import { ShipAppearancePanel } from './ShipAppearancePanel';
+import { ShipAppearancePanel, type AppearanceSection } from './ShipAppearancePanel';
+import { ShipViewControls } from './ShipViewControls';
 import { useShipBackground } from './useShipBackground';
 import { useShipEmblems } from './useShipEmblems';
 
@@ -27,6 +34,10 @@ function readSkin(typeId: number): number | null {
   const id = Number(readLocal(skinKey(typeId)) ?? NaN);
   return Number.isSafeInteger(id) ? id : null;
 }
+
+const SHORT_VIEW_QUERY = '(max-height: 34rem)';
+const SIDE_PANEL_WIDTH = '25rem';
+const DRAWER_INITIAL_PX = 300;
 
 const CONTROLS_CLASS =
   'flex gap-1 opacity-0 motion-safe:transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 touch:opacity-100 [@media(hover:none)]:opacity-100';
@@ -58,6 +69,8 @@ export function ShipHologram({
   controlsBottom = '6%',
   stance,
   siege = false,
+  siegeFitted = false,
+  hullGroup,
   modules = [],
 }: {
   typeId: number;
@@ -67,6 +80,8 @@ export function ShipHologram({
   controlsBottom?: string;
   stance?: TacticalModeKind;
   siege?: boolean;
+  siegeFitted?: boolean;
+  hullGroup?: number;
   modules?: readonly FittingModule[];
 }) {
   const { t } = useTranslation();
@@ -76,7 +91,11 @@ export function ShipHologram({
   const [expanded, setExpanded] = useState(false);
   const shownShip = useRef<ShipView | null>(null);
   const expandedNow = useRef(false);
-  const stanceNow = useRef(stance);
+  const [previewStance, setPreviewStance] = useState<DrawnStance | null>(null);
+  const [previewSiege, setPreviewSiege] = useState<boolean | null>(null);
+  const shownStance = previewStance ?? stance;
+  const shownSiege = previewSiege ?? siege;
+  const stanceNow = useRef(shownStance);
   const highSlotsKey = JSON.stringify(highSlotTypes(modules));
   const highSlotsNow = useRef<(number | null)[]>(JSON.parse(highSlotsKey));
   const subsystemsKey = JSON.stringify(subsystemTypes(modules));
@@ -87,17 +106,20 @@ export function ShipHologram({
     setSeenSiege(siege);
     if (siege) setWarp(false);
   }
-  const pose: Pose = warp ? 'warp' : siege ? 'siege' : 'rest';
+  const pose: Pose = warp ? 'warp' : shownSiege ? 'siege' : 'rest';
   const [picked, setPicked] = useState<{ typeId: number; skin: number | null } | null>(null);
   const pickedNow = useRef(picked);
-  const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [panel, setPanel] = useState<AppearanceSection | null>(null);
+  const appearanceOpen = panel !== null;
+  const [drawerHeight, setDrawerHeight] = useState(DRAWER_INITIAL_PX);
   const [wearing, setWearing] = useState(false);
   const wearRequest = useRef(0);
   const phone = useIsPhone();
+  const short = useMediaQuery(SHORT_VIEW_QUERY);
   const [seenPhone, setSeenPhone] = useState(phone);
   if (seenPhone !== phone) {
     setSeenPhone(phone);
-    setAppearanceOpen(false);
+    setPanel(null);
   }
   const { background, pick: pickBackground, ready: backgroundReady } = useShipBackground(typeId);
   const [pngFailed, setPngFailed] = useState(false);
@@ -121,20 +143,22 @@ export function ShipHologram({
         Promise.all([
           hologram.hasWarp(typeId).catch(() => false),
           hologram.skinsFor(typeId).catch(() => []),
+          hologram.hasSiege(typeId).catch(() => false),
         ])
       ),
     [typeId]
   );
   const choices = useKeyedLoad(unavailable ? null : String(typeId), loadChoices);
-  const [canWarp, skins] = choices.data ?? [false, []];
+  const [canWarp, skins, canSiege] = choices.data ?? [false, [], false];
+  const stances = drawnStances(typeId);
   const wanted = picked?.typeId === typeId ? picked.skin : readSkin(typeId);
   const skin = skins.some((choice) => choice.materialSetId === wanted) ? wanted : null;
   const open = expanded && !unavailable;
 
   useEffect(() => {
-    stanceNow.current = stance;
-    if (stance) shownShip.current?.setStance(stance, animate.current);
-  }, [stance]);
+    stanceNow.current = shownStance;
+    if (shownStance) shownShip.current?.setStance(shownStance, animate.current);
+  }, [shownStance]);
 
   useEffect(() => {
     const slots: (number | null)[] = JSON.parse(highSlotsKey);
@@ -152,7 +176,9 @@ export function ShipHologram({
     () => () => {
       if (poseNow.current === 'warp') poseNow.current = 'rest';
       setWarp(false);
-      setAppearanceOpen(false);
+      setPanel(null);
+      setPreviewStance(null);
+      setPreviewSiege(null);
     },
     [typeId]
   );
@@ -273,10 +299,12 @@ export function ShipHologram({
   const collapse = () => {
     if (closing.current) return;
     closing.current = true;
-    setAppearanceOpen(false);
+    flushSync(() => setPanel(null));
     sweep(true, () => {
       closing.current = false;
       setExpanded(false);
+      setPreviewStance(null);
+      setPreviewSiege(null);
     });
   };
   useLayoutEffect(() => {
@@ -306,21 +334,12 @@ export function ShipHologram({
       .catch(() => setPngFailed(true));
   };
 
-  const appearanceButton = (size: 'sm' | 'md') => (
-    <IconButton
-      icon={<ShipSkin />}
-      label={t('fittings.ring.appearance')}
-      size={size}
-      aria-haspopup="dialog"
-      aria-expanded={appearanceOpen}
-      className="bg-bg/70"
-      onClick={() => setAppearanceOpen(true)}
-    />
-  );
   const appearancePanel = (placement: 'page' | 'view') => (
     <ShipAppearancePanel
       open={appearanceOpen}
-      onClose={() => setAppearanceOpen(false)}
+      onClose={() => setPanel(null)}
+      section={panel ?? 'all'}
+      typeId={typeId}
       name={name}
       skins={skins}
       current={skin}
@@ -329,20 +348,53 @@ export function ShipHologram({
       background={{ current: background, onPick: pickBackground }}
       logos={logos.available ? { on: logos.on, onChange: logos.toggle } : null}
       placement={placement}
+      onDrawerHeight={setDrawerHeight}
     />
   );
-  const warpButton = (size: 'sm' | 'md') => (
-    <IconButton
-      icon={<Warp />}
-      label={t('fittings.ring.warpShip')}
-      pressed={warp}
-      size={size}
-      className="bg-bg/70"
-      onClick={() => setWarp(!warp)}
+  const toggleWarp = () => setWarp(!warp);
+  const toggleSection = (section: AppearanceSection) =>
+    setPanel((now) => (now === section ? null : section));
+  const viewControls = (
+    <ShipViewControls
+      bar={phone || short}
+      warp={canWarp ? { on: warp, onToggle: toggleWarp } : null}
+      siege={
+        canSiege && siegeFitted
+          ? {
+              kind: siegeKind(hullGroup),
+              on: pose === 'siege',
+              onToggle: () => {
+                setWarp(false);
+                setPreviewSiege(pose !== 'siege');
+              },
+            }
+          : null
+      }
+      stances={
+        stances.length > 0
+          ? {
+              list: stances,
+              current: stances.find((kind) => kind === shownStance),
+              onPick: setPreviewStance,
+            }
+          : null
+      }
+      skin={
+        skins.length > 0 || logos.available
+          ? { open: panel === 'skin', onToggle: () => toggleSection('skin') }
+          : null
+      }
+      scene={{ open: panel === 'scene', onToggle: () => toggleSection('scene') }}
     />
   );
   const controlsClass = cx(CONTROLS_CLASS, appearanceOpen && 'opacity-100');
   const shown = status === 'shown';
+  const clearOfPanel =
+    panel === null
+      ? undefined
+      : phone
+        ? { paddingBottom: drawerHeight }
+        : { paddingRight: SIDE_PANEL_WIDTH };
   return (
     <div className="group absolute inset-0">
       {!unavailable && (
@@ -371,8 +423,25 @@ export function ShipHologram({
           )}
           style={{ bottom: controlsBottom }}
         >
-          {appearanceButton('sm')}
-          {canWarp && warpButton('sm')}
+          <IconButton
+            icon={<ShipSkin />}
+            label={t('fittings.ring.appearance')}
+            size="sm"
+            aria-haspopup="dialog"
+            aria-expanded={panel === 'all'}
+            className="bg-bg/70"
+            onClick={() => setPanel('all')}
+          />
+          {canWarp && (
+            <IconButton
+              icon={<Warp />}
+              label={t('fittings.ring.warpShip')}
+              pressed={warp}
+              size="sm"
+              className="bg-bg/70"
+              onClick={toggleWarp}
+            />
+          )}
           <IconButton
             icon={<Fullscreen />}
             label={t('fittings.ring.expandShip')}
@@ -380,7 +449,7 @@ export function ShipHologram({
             aria-haspopup="dialog"
             className="bg-bg/70"
             onClick={() => {
-              setAppearanceOpen(false);
+              setPanel(null);
               setExpanded(true);
             }}
           />
@@ -401,23 +470,19 @@ export function ShipHologram({
           />
         }
       >
-        <div className="group absolute inset-0">
-          <div ref={setFullHost} aria-hidden="true" className="absolute inset-0 bg-bg" />
-          {pngFailed && (
-            <OutcomeNote
-              outcome={{ tone: 'alert', text: t('fittings.ring.savePngFailed') }}
-              as="p"
-              className="absolute left-3 top-3 rounded-xs bg-bg/70 px-2 py-1"
-            />
-          )}
-          <div
-            className={cx(
-              'absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2',
-              controlsClass
-            )}
-          >
-            {appearanceButton('md')}
-            {canWarp && warpButton('md')}
+        <div className="absolute inset-0">
+          <div className="absolute inset-0 flex flex-col" style={clearOfPanel}>
+            <div className="relative min-h-0 flex-1">
+              <div ref={setFullHost} aria-hidden="true" className="absolute inset-0 bg-bg" />
+              {pngFailed && (
+                <OutcomeNote
+                  outcome={{ tone: 'alert', text: t('fittings.ring.savePngFailed') }}
+                  as="p"
+                  className="absolute left-3 top-3 rounded-xs bg-bg/70 px-2 py-1"
+                />
+              )}
+            </div>
+            {shown && viewControls}
           </div>
           {appearancePanel('view')}
         </div>

@@ -48,7 +48,7 @@ import { hardpointLabel, pct } from './ring/ringFormat';
 import { HardpointPips } from './ring/HardpointPips';
 import { Readout, ModuleStateLegend } from './ring/Readout';
 import { ShipHologram } from './ring/ShipHologram';
-import { inSiege } from '@/engine/fittings/siege';
+import { hasSiegeModule, inSiege } from '@/engine/fittings/siege';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { loadTypes } from '@/sde/loadSde';
 import { SlotTile } from './ring/SlotTile';
@@ -137,12 +137,13 @@ export function FittingRing({
   const centre = RING_VIEW / 2;
   const nameOf = (typeId: number) => typeName?.(typeId) ?? `#${typeId}`;
   const types = useAsyncLoad(loadTypes);
+  const groupOf = (typeId: number) => types.data?.[String(typeId)]?.groupID;
   const siege = inSiege(
     fitting.modules.map((module, i) => ({
       typeId: module.typeId,
       state: shownModuleState(module.slot, moduleResults?.[i]?.state, module.state),
     })),
-    (typeId) => types.data?.[String(typeId)]?.groupID
+    groupOf
   );
 
   const cpuUsed = stats?.cpuUsed ?? null;
@@ -341,6 +342,8 @@ export function FittingRing({
               controlsBottom={`${((ringViewerControlsBottom(disc) / (disc * 2)) * 100).toFixed(2)}%`}
               stance={tacticalModeKind(activeTacticalMode(fitting.shipTypeId, fitting.mode))}
               siege={siege}
+              siegeFitted={hasSiegeModule(fitting.modules, groupOf)}
+              hullGroup={groupOf(fitting.shipTypeId)}
               modules={fitting.modules}
             />
           </div>

@@ -581,7 +581,33 @@
       "hover": {
         "info": "Infos zu {{name}} anzeigen"
       },
-      "hoverButtons": "Modul-Kurzbefehle"
+      "hoverButtons": "Modul-Kurzbefehle",
+      "view": {
+        "controls": "Steuerung der Schiffsansicht",
+        "actions": "Aktionen",
+        "look": "Aussehen",
+        "stance": "Haltung",
+        "warp": "Warp",
+        "searchSkins": "SKINs suchen",
+        "noSkinMatch": "Kein passender SKIN.",
+        "stanceShort": {
+          "defense": "Verteidigung",
+          "propulsion": "Antrieb",
+          "sharpshooter": "Schütze"
+        },
+        "siegeShort": {
+          "siege": "Belagerung",
+          "bastion": "Bastion",
+          "triage": "Triage",
+          "industrialCore": "Kern"
+        },
+        "siegeName": {
+          "siege": "Belagerungsmodus",
+          "bastion": "Bastionsmodus",
+          "triage": "Triage-Modus",
+          "industrialCore": "Industriekern"
+        }
+      }
     },
     "edit": {
       "stateLabel": "Zustand von {{name}}",

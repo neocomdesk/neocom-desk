@@ -112,7 +112,9 @@ Layout (`THREE_COLUMN_QUERY` 87.5rem, 1400px):
 
 - Ring (`FittingRing.tsx`, `engine/fittings/ringLayout.ts`): slot tiles by rack (high, medium, low, rig, subsystem), cargo tiles, CPU / powergrid / calibration / drone bandwidth gauges with over-by state, hardpoint counters (turret/launcher, over-hull warning), rack count and "N can't use" (missing skills) badges, drone count "x of y launched". Empty-slot click opens Add targeted at that slot. A click on a fitted module steps its state (`nextModuleState`: offline, online, active, overload, skipping what it cannot reach, wrapping to offline; a subsystem does not cycle); Enter/Space still select, `S` cycles from the keyboard, a long-press or drag never cycles, and Back undoes it. Keyboard-operable tiles.
 - List (`FittingRackList.tsx`, `FittingModuleList.tsx`): same racks as rows with resource meters, state control, charge, remove, drag-to-move, variations; drones section (bay, launch squares, quantity); cargo section with hold m3.
-- Ring centre (`ring/ShipHologram.tsx`): the 3D ship. While it loads, CCP's still render of the hull stands in; a browser without WebGL 2, or a ship the viewer cannot show, keeps the render. The warp button and the SKIN choices arrive with their own lists. A fit whose siege, bastion, triage or industrial core module (group 515) is active or overloaded shows in siege; the warp button overrides it until turned off. Appearance has a "Show corp/alliance logos" checkbox, off by default and remembered per hull, which draws the active Character's logos on the hull's banners; it is hidden with no Character.
+- Ring centre (`ring/ShipHologram.tsx`): the 3D ship. While it loads, CCP's still render of the hull stands in; a browser without WebGL 2, or a ship the viewer cannot show, keeps the render. The warp button and the SKIN choices arrive with their own lists. A fit whose siege, bastion, triage or industrial core module (group 515) is active or overloaded shows in siege; the warp button overrides it until turned off. The ring's own buttons are Appearance, warp and expand.
+- Full-window view: a labelled rail on the left (`ring/ShipViewControls.tsx`; a bottom bar on a phone or a short screen), grouped Actions and Look. A button appears only when it applies: **Warp**; **Siege** / **Bastion** / **Triage** / **Core** when the hull has a siege look and the fit carries a siege module; the stances on a tactical destroyer (one menu button in the bottom bar); **SKIN** when the hull has SKINs or there are logos to show; **Background** always. Siege and stance here are a preview: they start from the fit and never edit it, and closing the view returns to the fit's state. An open SKIN or Background list takes its own space (beside the ship, or under it on a phone) and the ship redraws in what is left, so it is never behind the list. Warp and siege exclude each other.
+- SKIN and Background are grids of preview tiles (`ring/PreviewTileGrid.tsx`), with a search box for nine or more SKINs. A SKIN tile shows its material set's colours from CCP's data (`skinSwatches.json`; CCP serves no image for a SKIN), Default shows the hull's render, a background shows one face of its sky. The SKIN panel holds the "Show corp/alliance logos" checkbox, off by default and remembered per hull, which draws the active Character's logos on the hull's banners; it is hidden with no Character.
 - Ring/List toggle persisted as setting `fittingsView` (`fittingViewPreference.ts`).
 - Drag and drop (pointer only; `fittingDrag.ts`): browser item onto slot/rack, module onto another slot, drone onto Drones to launch, charge onto module. Touch long-press is the row menu instead.
 - Module/charge states: offline / online / active / overload (cycle via menu).
@@ -336,12 +338,21 @@ Go to Ships, then Fittings. Paste a fit from the game, or a link from EVE Workbe
 
 ### Why is my ship in siege, and can I put my corp logo on it?
 
-A fit with its siege, bastion, triage or industrial core module running shows the ship in siege. Open **Appearance** on the ship and tick **Show corp/alliance logos** to put your Character's logos on the hull.
+A running siege, bastion, triage or industrial core module shows the ship in siege. Expand the ship to try it on or off without changing your fit. To put your Character's logos on the hull, open **SKIN** there and tick **Show corp/alliance logos**.
 
 - Page: `/ships/fittings`
 - Login: needed
 - Also asked as: siege, bastion, triage, industrial core, corp logo, alliance logo, emblem, banner
 - Answer id: `fit-ship-look`
+
+### How do I preview a SKIN or background on my ship?
+
+Expand the ship in the fitting's ring, then press **SKIN** or **Background** and pick a tile. You can search the SKINs by name. It only changes how the ship looks here, not your fit or anything in game.
+
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: skin, skins, paint, background, 3d ship, preview, siege, bastion, stance
+- Answer id: `fit-ship-preview`
 
 ### How do I improve a fit?
 

@@ -605,7 +605,33 @@
       "hover": {
         "info": "Показать информацию: {{name}}"
       },
-      "hoverButtons": "Быстрые действия модуля"
+      "hoverButtons": "Быстрые действия модуля",
+      "view": {
+        "controls": "Управление видом корабля",
+        "actions": "Действия",
+        "look": "Вид",
+        "stance": "Режим",
+        "warp": "Варп",
+        "searchSkins": "Поиск SKIN",
+        "noSkinMatch": "Нет подходящих SKIN.",
+        "stanceShort": {
+          "defense": "Защита",
+          "propulsion": "Движение",
+          "sharpshooter": "Снайпер"
+        },
+        "siegeShort": {
+          "siege": "Осада",
+          "bastion": "Бастион",
+          "triage": "Триаж",
+          "industrialCore": "Ядро"
+        },
+        "siegeName": {
+          "siege": "Режим осады",
+          "bastion": "Режим бастиона",
+          "triage": "Режим триажа",
+          "industrialCore": "Промышленное ядро"
+        }
+      }
     },
     "edit": {
       "stateLabel": "Состояние: {{name}}",

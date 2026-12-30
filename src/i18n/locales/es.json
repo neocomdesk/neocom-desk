@@ -593,7 +593,33 @@
       "hover": {
         "info": "Mostrar información de {{name}}"
       },
-      "hoverButtons": "Atajos del módulo"
+      "hoverButtons": "Atajos del módulo",
+      "view": {
+        "controls": "Controles de la vista de la nave",
+        "actions": "Acciones",
+        "look": "Aspecto",
+        "stance": "Postura",
+        "warp": "Warp",
+        "searchSkins": "Buscar SKIN",
+        "noSkinMatch": "Ningún SKIN coincide.",
+        "stanceShort": {
+          "defense": "Defensa",
+          "propulsion": "Propulsión",
+          "sharpshooter": "Tirador"
+        },
+        "siegeShort": {
+          "siege": "Asedio",
+          "bastion": "Baluarte",
+          "triage": "Triaje",
+          "industrialCore": "Núcleo"
+        },
+        "siegeName": {
+          "siege": "Modo de asedio",
+          "bastion": "Modo de baluarte",
+          "triage": "Modo de triaje",
+          "industrialCore": "Núcleo industrial"
+        }
+      }
     },
     "edit": {
       "stateLabel": "Estado de {{name}}",

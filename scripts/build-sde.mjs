@@ -33,6 +33,7 @@ import { bakeCharacterTitles } from './lib/characterTitles.mjs';
 import { bakeFittingSlots, unslottedMarketModules } from './lib/fittingSlots.mjs';
 import { bakeGroupNames } from './lib/groupNames.mjs';
 import { bakeShipFlight, bakeShipMass, bakeWormholeMass } from './lib/jumpMass.mjs';
+import { bakeSkinSwatches } from './lib/skinSwatches.mjs';
 import { bakeMilitaryCampaigns } from './lib/militaryCampaigns.mjs';
 import { bakeMutaplasmids, dogmaAttributeInfo } from './lib/mutaplasmids.mjs';
 import { bakeAgents, bakeNpcCorporations } from './lib/npcAgents.mjs';
@@ -69,6 +70,8 @@ async function main() {
       'npcCorporationDivisions.jsonl',
       'militaryCampaignObjectives.jsonl',
       'militaryCampaigns.jsonl',
+      'skinMaterials.jsonl',
+      'graphicMaterialSets.jsonl',
       ...MAP_FILES,
     ],
     ESI_USER_AGENT
@@ -267,6 +270,13 @@ async function main() {
     attrsByType
   );
   const shipFlight = bakeShipFlight(shipMass, attrsByType);
+  const skinSwatches = bakeSkinSwatches(
+    parseJsonl(ccpStaticData['skinMaterials.jsonl']),
+    parseJsonl(ccpStaticData['graphicMaterialSets.jsonl'])
+  );
+  if (Object.keys(skinSwatches).length < 600) {
+    throw new Error('skinSwatches.json looks wrong: expected 600+ SKIN material sets');
+  }
   if (Object.keys(wormholeMass).length < 80 || wormholeMass.M267?.[0] !== 375_000_000) {
     throw new Error(
       'wormholeMass.json looks wrong: expected 80+ types and M267 at 375 Mt per jump'
@@ -341,6 +351,7 @@ async function main() {
     wormholeMass,
     shipMass,
     shipFlight,
+    skinSwatches,
     gatePositions,
     starMap,
     stationServices,

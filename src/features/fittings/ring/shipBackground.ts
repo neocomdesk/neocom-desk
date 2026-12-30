@@ -1,5 +1,6 @@
 import { empireFactionOf } from '@/engine/empireFactions';
 import { readLocal, writeLocal } from '@/lib/safeLocalStorage';
+import { HOLOGRAM_URLS } from './skinsUrl';
 
 export const SKY_BACKGROUNDS = ['amarr', 'caldari', 'gallente', 'minmatar', 'jove'] as const;
 
@@ -21,6 +22,12 @@ const PIRATE_SKIES: Readonly<Record<number, ShipBackground>> = {
 
 export function factionBackground(factionId: number | undefined): ShipBackground {
   return empireFactionOf(factionId) ?? PIRATE_SKIES[factionId ?? 0] ?? 'default';
+}
+
+export function backgroundPreviewUrl(background: ShipBackground): string | null {
+  if (background === 'transparent') return null;
+  const sky = background === 'default' ? 'nebula' : `sky-${background}`;
+  return `${HOLOGRAM_URLS.backdropUrl}${sky}-0.webp`;
 }
 
 const backgroundKey = (typeId: number) => `shipBackground.${typeId}`;
