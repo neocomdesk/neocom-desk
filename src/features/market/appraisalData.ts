@@ -43,6 +43,7 @@ export interface AppraisalOutcome {
   pasteText?: string;
   textQuantityLines?: AppraisalUnreadableLine[];
   abyssal?: AppraisalUnmatched[];
+  unpriced?: AppraisalUnmatched[];
   implantBonusPct: number;
   refinesOreOrIce: boolean;
   refining?: RefiningSetup;
@@ -238,6 +239,7 @@ export async function appraisePaste(
     pasteText: text,
     textQuantityLines: unreadable.filter((line) => line.reason === 'text-quantity'),
     abyssal,
+    unpriced: contracts.unpriced,
     implantBonusPct: implantApplied ? (modifiers?.refiningImplantPct ?? 0) : 0,
     refinesOreOrIce,
     ...(modifiers ? { refining: refining ?? DEFAULT_REFINING_SETUP } : {}),

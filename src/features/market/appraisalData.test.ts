@@ -28,7 +28,9 @@ vi.mock('@/sde/loadMarketSde', () => ({
 vi.mock('@/sde/loadSde', () => ({
   loadReprocessing: vi.fn(),
   loadMutaplasmids: vi.fn(),
-  loadTypes: vi.fn(),
+  loadTypes: vi.fn(async () => ({
+    '98755': { name: 'Cryonic Target Painter Blueprint', groupID: 504, volume: 0.01 },
+  })),
 }));
 vi.mock('@/features/skills/correctedSkills', () => ({ loadCorrectedSkills: vi.fn() }));
 vi.mock('@/features/skills/data', () => ({ loadCharacterImplants: vi.fn(async () => null) }));
@@ -240,6 +242,17 @@ describe('appraisePaste', () => {
 
     expect(unmatched).toEqual([{ name: 'Nope', lines: [1] }]);
     expect(abyssal).toEqual([{ name: 'Heavy Abyssal Energy Neutralizer', lines: [2] }]);
+  });
+
+  it('passes a real item with no market or contract price through as unpriced', async () => {
+    const { unmatched, unpriced } = await appraisePaste(
+      'Cryonic Target Painter Blueprint\t1',
+      DEFAULT_TRADE_HUB,
+      100
+    );
+
+    expect(unpriced).toEqual([{ name: 'Cryonic Target Painter Blueprint', lines: [1] }]);
+    expect(unmatched).toEqual([]);
   });
 
   it('merges the same item pasted twice into one priced row', async () => {

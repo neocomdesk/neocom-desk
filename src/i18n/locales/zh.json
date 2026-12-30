@@ -15024,6 +15024,9 @@
       "noMatchesTitle": "未识别到任何物品",
       "noMatchesHint": "这些行中没有任何一行指向在市场上交易的物品。请对照游戏中的物品名称检查拼写。",
       "unmatched_other": "有 {{count}} 行未匹配",
+      "noPrice_other": "{{count}} 行没有价格",
+      "noPriceHint": "无法在市场上交易，我们也没有合同价格。未计入总额。",
+      "noPricesTitle": "没有可估价的物品",
       "unmatchedLine": "第 {{lines}} 行 · {{name}}",
       "quantityTextHint": "在以制表符分隔的行中没有找到数量。数量必须在第二列：请在库存的详细信息视图中将其拖回名称旁边，然后重新复制。",
       "quantityColumn": {
@@ -15783,6 +15786,7 @@
     "failedHint": "市场价格未能加载。请重试。",
     "pricesStale": "这些价格来自缓存，可能已过时。",
     "pricesUnreachable": "部分价格无法加载。没有价格的物品显示短横线，且不计入。",
+    "noPrice_other": "{{count}} 行没有价格，未计入总额。",
     "unmatched_other": "有 {{count}} 行未被识别，也未定价。"
   },
   "appraisalShare": {

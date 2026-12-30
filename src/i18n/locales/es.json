@@ -16618,6 +16618,11 @@
       "unmatched_one": "{{count}} línea sin coincidencia",
       "unmatched_many": "{{count}} líneas sin coincidencia",
       "unmatched_other": "{{count}} líneas sin coincidencia",
+      "noPrice_one": "{{count}} línea sin precio",
+      "noPrice_many": "{{count}} líneas sin precio",
+      "noPrice_other": "{{count}} líneas sin precio",
+      "noPriceHint": "No se vende en el mercado y no tenemos precio de contrato para estos. Quedan fuera del total.",
+      "noPricesTitle": "No hay nada que valorar",
       "unmatchedLine": "línea {{lines}} · {{name}}",
       "quantityTextHint": "No se encontró cantidad en una línea separada por tabuladores. La cantidad debe ser la segunda columna: arrástrala de vuelta junto a Nombre en la vista de detalles del inventario y copia de nuevo.",
       "quantityColumn": {
@@ -17441,6 +17446,9 @@
     "failedHint": "Los precios de mercado no se cargaron. Inténtalo de nuevo.",
     "pricesStale": "Estos precios vienen de la caché y pueden estar desactualizados.",
     "pricesUnreachable": "No se pudieron cargar algunos precios. Los objetos sin precio muestran un guion y no se cuentan.",
+    "noPrice_one": "{{count}} línea no tiene precio y queda fuera.",
+    "noPrice_many": "{{count}} líneas no tienen precio y quedan fuera.",
+    "noPrice_other": "{{count}} líneas no tienen precio y quedan fuera.",
     "unmatched_one": "{{count}} línea no se reconoció y no tiene precio.",
     "unmatched_many": "{{count}} líneas no se reconocieron y no tienen precio.",
     "unmatched_other": "{{count}} líneas no se reconocieron y no tienen precio."
