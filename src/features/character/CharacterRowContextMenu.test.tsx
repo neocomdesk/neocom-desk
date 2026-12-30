@@ -26,7 +26,6 @@ function Host({ onOpen }: { onOpen: (focused: Element | null) => void }) {
 }
 
 function withEachTimerInItsOwnTurn(run: () => void) {
-  const realSetTimeout = globalThis.setTimeout;
   vi.useFakeTimers();
   const schedule = globalThis.setTimeout;
   let turn = 0;
@@ -34,8 +33,8 @@ function withEachTimerInItsOwnTurn(run: () => void) {
   try {
     run();
   } finally {
+    vi.unstubAllGlobals();
     vi.useRealTimers();
-    vi.stubGlobal('setTimeout', realSetTimeout);
   }
 }
 
@@ -55,5 +54,14 @@ describe('CharacterRowContextMenu', () => {
     });
 
     expect(focused).toEqual([menuButton]);
+  });
+
+  it('opens the removal from the right-click menu', async () => {
+    render(<Host onOpen={() => {}} />);
+
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'More actions for Pilot One' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove Pilot One' }));
+
+    expect(await screen.findByText('Opened')).toBeInTheDocument();
   });
 });
