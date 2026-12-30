@@ -74,13 +74,16 @@ test('New Group, text size, and view-mode controls share one row at 390px', asyn
 test('the table view shows Last synced age text at 390px (#1783)', async ({ page }) => {
   await landOnCharactersAtPhoneWidth(page);
   await page.getByRole('button', { name: 'Table' }).click();
+  await page.getByRole('button', { name: 'Status' }).click();
 
   const age = page.locator('table td time').first();
   await expect(age).toBeVisible({ timeout: 20_000 });
   await expect(age).not.toHaveText('');
 });
 
-test('the table view stacks into cards with the full name at 390px (#7727)', async ({ page }) => {
+test('the table view keeps its header row and shows the full name at 390px (#7727)', async ({
+  page,
+}) => {
   await landOnCharactersAtPhoneWidth(page);
   await page.getByRole('button', { name: 'Table' }).click();
 
@@ -88,7 +91,7 @@ test('the table view stacks into cards with the full name at 390px (#7727)', asy
   await expect(name).toBeVisible();
   const cut = await name.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
   expect(cut).toBe(false);
-  await expect(page.locator('table thead')).not.toBeInViewport();
+  await expect(page.locator('table thead')).toBeInViewport();
 });
 
 test('the active card shows aria-current and an Active label at 390px (#1793)', async ({

@@ -358,12 +358,13 @@ test('Open Orders sort headers meet the 36px touch floor at 390px', async ({ pag
   for (const box of boxes) expect(box.x + box.width).toBeLessThanOrEqual(PHONE.width);
   expect(await hasHorizontalOverflow(page)).toBe(false);
 
+  await expect(page.getByRole('button', { name: 'Sort by Expires' })).toHaveCount(0);
   const header = page.locator('main section th', {
-    has: page.locator('button[aria-label^="Expires"], button[aria-label$="Expires"]'),
+    has: page.locator('button[aria-label^="Price"], button[aria-label$="Price"]'),
   });
-  await page.getByRole('button', { name: 'Sort by Expires' }).click();
+  await page.getByRole('button', { name: 'Sort by Price' }).click();
   await expect(header).toHaveAttribute('aria-sort', 'descending');
-  await page.getByRole('button', { name: 'Expires, sorted descending' }).click();
+  await page.getByRole('button', { name: 'Price, sorted descending' }).click();
   await expect(header).toHaveAttribute('aria-sort', 'ascending');
 });
 
