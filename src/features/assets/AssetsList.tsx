@@ -25,6 +25,7 @@ import { ReauthCachedNote } from '@/app/ReauthCachedNote';
 import type { RoutePreferenceKind } from '@/engine/route/jumpRoute';
 import { ROUTE_PREFERENCE_LABEL_KEYS, ROUTE_PREFERENCES } from '@/features/route/routePreferences';
 import { useIsPhone } from '@/lib/useIsPhone';
+import { useIsXlUp } from '@/lib/useIsXlUp';
 import type { CharacterAsset } from '@/esi/endpoints';
 import {
   abyssalItemRefs,
@@ -35,8 +36,14 @@ import { summarizeAskEstimates } from '@/engine/contracts/askEstimate';
 import { AbyssalValueNote } from '@/features/abyssal/AbyssalValueNote';
 import { formatIsk, formatIskCompact } from '@/lib/isk';
 import { formatCubicMetres } from '@/lib/volume';
-import { matchTotals } from './assetSelection';
-import { collectItemIds, collectStationItemIds, type StationSortField } from '@/engine/assetTree';
+import { matchTotals, searchTotals, type MatchTotals } from './assetSelection';
+import { SearchColumnLabels } from './SearchResultRow';
+import {
+  collectContentIds,
+  collectItemIds,
+  collectStationItemIds,
+  type StationSortField,
+} from '@/engine/assetTree';
 import { assetNodeSegment } from '@/engine/assetPath';
 import { ItemColumnLabels, JumpsAwayText, SecurityValue } from '@/features/assets/assetBrowserRows';
 import { BrowseRowView } from '@/features/assets/AssetBrowseRows';
@@ -88,6 +95,7 @@ export function AssetsList({
     priceByTypeId,
     pricesReady,
     volumeByTypeId,
+    unitVolumeOf,
     mergedTypeNames,
     mergedLocationNames,
     characterBadges,
@@ -122,6 +130,10 @@ export function AssetsList({
     flatMatches,
     rows,
     showItemColumns,
+    searchSort,
+    sortSearchBy,
+    searchTable,
+    nodeIndex,
     levelSort,
     toggleLevelSort,
     levelHeadingRef,
@@ -135,6 +147,7 @@ export function AssetsList({
     securityForStation,
   } = assetsRows;
   const isPhone = useIsPhone();
+  const isXlUp = useIsXlUp();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const openInFittings = useOpenInFittings();
@@ -149,20 +162,46 @@ export function AssetsList({
     ),
   ];
   const deepest = resolved.trail[resolved.trail.length - 1] ?? resolved.station;
-  const scope: readonly CharacterAsset[] = useMemo(() => {
-    if (flatModeActive) return flatMatches.map((match) => match.asset);
-    if (pathStationId === null) return mergedAssets;
-    if (!deepest) return [];
-    const ids = 'kind' in deepest ? collectItemIds(deepest) : collectStationItemIds(deepest);
-    return ids.flatMap((id) => assetsByItemId.get(id) ?? []);
-  }, [flatModeActive, flatMatches, pathStationId, mergedAssets, deepest, assetsByItemId]);
-  const scopeTotals = useMemo(
-    () =>
-      flatModeActive || pathStationId !== null
-        ? matchTotals(scope, priceByTypeId, itemValueByItemId, volumeByTypeId)
-        : null,
-    [flatModeActive, pathStationId, scope, priceByTypeId, itemValueByItemId, volumeByTypeId]
-  );
+  const { scope, totals: scopeTotals } = useMemo<{
+    scope: readonly CharacterAsset[];
+    totals: MatchTotals | null;
+  }>(() => {
+    if (flatModeActive) {
+      return searchTotals(
+        flatMatches.map((match) => match.asset),
+        (asset) => {
+          const node = nodeIndex.get(asset.item_id)?.node;
+          return node ? collectContentIds(node) : [];
+        },
+        assetsByItemId,
+        priceByTypeId,
+        itemValueByItemId,
+        unitVolumeOf
+      );
+    }
+    if (pathStationId === null) return { scope: mergedAssets, totals: null };
+    const ids = !deepest
+      ? []
+      : 'kind' in deepest
+        ? collectItemIds(deepest)
+        : collectStationItemIds(deepest);
+    const inside = ids.flatMap((id) => assetsByItemId.get(id) ?? []);
+    return {
+      scope: inside,
+      totals: matchTotals(inside, priceByTypeId, itemValueByItemId, unitVolumeOf),
+    };
+  }, [
+    flatModeActive,
+    flatMatches,
+    nodeIndex,
+    pathStationId,
+    mergedAssets,
+    deepest,
+    assetsByItemId,
+    priceByTypeId,
+    itemValueByItemId,
+    unitVolumeOf,
+  ]);
   const { isAbyssalType, values: abyssalValues, estimates: abyssalEstimates } = abyssal;
   const abyssalSummary = useMemo<AbyssalSummary | null>(
     () =>
@@ -180,6 +219,7 @@ export function AssetsList({
     [scope, askEstimateByTypeId, itemValueByItemId]
   );
   if (activeCharacterId === null) return null;
+  const showCharacter = isXlUp && Boolean(activeCrossCharacterData);
   const othersLoading = crossCharacterPending ? (
     <Spinner
       size="sm"
@@ -536,13 +576,16 @@ export function AssetsList({
                   </Select>
                 </div>
               </div>
-              <GrantNote
-                className="shrink-0 border-b border-line px-3"
-                characterId={activeCharacterId}
-                endpoints={LOCATION_ENDPOINTS}
-                title={t('assets.jumpsAway.locationNotGrantedTitle')}
-              />
             </>
+          )}
+
+          {(flatModeActive || pathStationId === null) && (
+            <GrantNote
+              className="shrink-0 border-b border-line px-3"
+              characterId={activeCharacterId}
+              endpoints={LOCATION_ENDPOINTS}
+              title={t('assets.jumpsAway.locationNotGrantedTitle')}
+            />
           )}
 
           {!othersLoading && askSummary.stacks > 0 && (
@@ -597,6 +640,14 @@ export function AssetsList({
               aria-label={t('assets.treeLabel')}
               className="min-h-0 flex-1 overflow-y-auto"
             >
+              {flatModeActive && searchTable && (
+                <SearchColumnLabels
+                  showCharacter={showCharacter}
+                  sort={searchSort}
+                  onSort={sortSearchBy}
+                  t={t}
+                />
+              )}
               {showItemColumns && (
                 <ItemColumnLabels
                   showCost={assetItemActions.stockCostByTypeId !== null}
@@ -642,6 +693,8 @@ export function AssetsList({
                         locationNames={mergedLocationNames}
                         securityForStation={securityForStation}
                         jumpsAwayFor={jumpsAwayOf}
+                        searchTable={searchTable}
+                        showCharacter={showCharacter}
                         pinStateFor={pinStateFor}
                         onTogglePin={(locationId) => void handleTogglePin(locationId)}
                         pathStationId={pathStationId}

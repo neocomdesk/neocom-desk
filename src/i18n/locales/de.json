@@ -11244,6 +11244,7 @@
       "rowHint": "Nicht in den eigenen Assets dieses Charakters. Wahrscheinlich in einem Zollamt oder in einem Container, der Ihnen nicht gehört, etwa einem Corp-Hangar."
     },
     "search": {
+      "contentsNote": "Enthält Inhalt im Wert von {{value}} ISK.",
       "menu": {
         "open_location": "Ort öffnen",
         "open_station": "Station öffnen"

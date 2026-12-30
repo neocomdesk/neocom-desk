@@ -95,6 +95,9 @@ export interface AssetsFilterValue {
   min: string;
 }
 
+import { unitVolumeLookup } from './assetSelection';
+import { usePackagedVolumes } from './usePackagedVolumes';
+
 export function useAssetsData() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -405,9 +408,11 @@ export function useAssetsData() {
     () => ({
       activeCharacterId,
       idByItemId: ownerByItemId,
-      nameById: activeCrossCharacterData?.characterNameById ?? EMPTY_CHARACTER_NAMES,
+      nameById: activeCrossCharacterData
+        ? new Map(crossCharacterCandidates.map((c) => [c.characterId, c.characterName]))
+        : EMPTY_CHARACTER_NAMES,
     }),
-    [activeCharacterId, ownerByItemId, activeCrossCharacterData]
+    [activeCharacterId, ownerByItemId, activeCrossCharacterData, crossCharacterCandidates]
   );
 
   const assetsByItemId = useMemo(
@@ -475,6 +480,22 @@ export function useAssetsData() {
       .sort((a, b) => a.label.localeCompare(b.label));
   }
 
+  const packagedVolumeByTypeId = usePackagedVolumes(mergedAssets);
+  const unitVolumeOf = useMemo(
+    () => unitVolumeLookup(volumeByTypeId, packagedVolumeByTypeId),
+    [volumeByTypeId, packagedVolumeByTypeId]
+  );
+  const isPackaged = useCallback(
+    (asset: CharacterAsset) => {
+      const packaged = packagedVolumeByTypeId.get(asset.type_id);
+      return (
+        !asset.is_singleton &&
+        packaged !== undefined &&
+        packaged !== volumeByTypeId.get(asset.type_id)
+      );
+    },
+    [volumeByTypeId, packagedVolumeByTypeId]
+  );
   const placeNicknames = usePlaceNicknameMap();
   const assetsCsvColumnList = useMemo(() => assetsCsvColumns(t), [t]);
   const assetsExport: TableExport<AssetCsvRow> = {
@@ -498,7 +519,7 @@ export function useAssetsData() {
         systemNameByLocationId: systemNames.names,
         priceByTypeId,
         itemValueByItemId,
-        volumeByTypeId,
+        unitVolumeOf,
         blueprintTypeIds,
         placeNicknames,
         characterNameOf: (itemId) =>
@@ -523,7 +544,8 @@ export function useAssetsData() {
       itemValueByItemId,
       abyssal,
       askEstimateByTypeId,
-      volumeByTypeId,
+      unitVolumeOf,
+      isPackaged,
       stockCostByTypeId,
       materialPlanMap,
       onViewInIndustryAsMaterial: handleViewInIndustryAsMaterial,
@@ -535,7 +557,8 @@ export function useAssetsData() {
       itemValueByItemId,
       abyssal,
       askEstimateByTypeId,
-      volumeByTypeId,
+      unitVolumeOf,
+      isPackaged,
       stockCostByTypeId,
       materialPlanMap,
       handleViewInIndustryAsMaterial,
@@ -605,6 +628,7 @@ export function useAssetsData() {
     typePrices,
     ownCopyValues,
     volumeByTypeId,
+    unitVolumeOf,
     assetNames,
     mergedAssets,
     abyssal,

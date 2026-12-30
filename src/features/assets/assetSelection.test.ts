@@ -8,6 +8,8 @@ import {
   quantityLinesForSelection,
   selectionTotals,
   matchTotals,
+  searchTotals,
+  unitVolumeLookup,
 } from './assetSelection';
 
 describe('selectionStateForIds', () => {
@@ -136,10 +138,11 @@ describe('selectionTotals (#6165)', () => {
     [34, 5],
     [35, 100],
   ]);
-  const volumes = new Map([
+  const volumeMap = new Map([
     [34, 0.01],
     [35, 2],
   ]);
+  const volumes = (asset: { type_id: number }) => volumeMap.get(asset.type_id);
 
   it('sums each selected stack at its own value and quantity × unit volume', () => {
     expect(selectionTotals([1, 2], assets, prices, new Map(), volumes)).toEqual({
@@ -196,7 +199,8 @@ describe('matchTotals', () => {
     is_blueprint_copy: false,
   });
   const prices = new Map([[34, 5]]);
-  const volumes = new Map([[34, 0.01]]);
+  const volumeMap = new Map([[34, 0.01]]);
+  const volumes = (asset: { type_id: number }) => volumeMap.get(asset.type_id);
 
   it('adds isk, volume and units when every match is one type', () => {
     expect(matchTotals([a(1, 34, 100), a(2, 34, 50)], prices, new Map(), volumes)).toEqual({
@@ -215,5 +219,66 @@ describe('matchTotals', () => {
 
   it('has no units for no matches', () => {
     expect(matchTotals([], prices, new Map(), volumes).units).toBeNull();
+  });
+});
+
+describe('unitVolumeLookup', () => {
+  const lookup = unitVolumeLookup(new Map([[16238, 52_000]]), new Map([[16238, 5_000]]));
+
+  it('uses the packaged size for a packaged ship and the full size for an assembled one', () => {
+    expect(lookup({ type_id: 16238, is_singleton: false })).toBe(5_000);
+    expect(lookup({ type_id: 16238, is_singleton: true })).toBe(52_000);
+  });
+
+  it('falls back to the plain volume when no packaged size is known', () => {
+    const plain = unitVolumeLookup(new Map([[34, 0.01]]), new Map());
+    expect(plain({ type_id: 34, is_singleton: false })).toBe(0.01);
+    expect(plain({ type_id: 99, is_singleton: false })).toBeUndefined();
+  });
+});
+
+describe('searchTotals', () => {
+  const asset = (item_id: number, type_id: number) => ({
+    item_id,
+    type_id,
+    quantity: 1,
+    is_blueprint_copy: false,
+    is_singleton: true,
+  });
+  const ship = asset(1, 650);
+  const module = asset(2, 35);
+  const rig = asset(3, 36);
+  const assetsByItemId = new Map([ship, module, rig].map((a) => [a.item_id, a]));
+  const prices = new Map([
+    [650, 100],
+    [35, 10],
+    [36, 1],
+  ]);
+  const contents = (a: { item_id: number }) => (a.item_id === 1 ? [2, 3] : []);
+  const volume = () => 50;
+
+  it("adds a matched ship's contents to the value but not to the volume", () => {
+    const { totals, scope } = searchTotals(
+      [ship],
+      contents,
+      assetsByItemId,
+      prices,
+      new Map(),
+      volume
+    );
+    expect(totals).toEqual({ isk: 111, volume: 50, unpriced: 0, units: 1 });
+    expect(scope.map((a) => a.item_id)).toEqual([1, 2, 3]);
+  });
+
+  it('counts a module once when both it and the ship holding it match', () => {
+    const { totals } = searchTotals(
+      [module, ship],
+      contents,
+      assetsByItemId,
+      prices,
+      new Map(),
+      volume
+    );
+    expect(totals).toEqual({ isk: 111, volume: 50, unpriced: 0, units: null });
   });
 });

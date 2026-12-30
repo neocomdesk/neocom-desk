@@ -7,7 +7,6 @@ import {
   type AssetTreeStation,
   type StationSortField,
 } from '@/engine/assetTree';
-import { type AssetSortField } from '@/features/assets/assetSortPreference';
 import { type AssetMatch } from '@/features/assets/assetBrowseModel';
 import type { Translate } from '@/lib/translate';
 import { NO_ASSET_NAMES, type AssetNameMap } from '@/engine/assetNames';
@@ -84,26 +83,6 @@ export function matchAssets(
     matches.push(gameName === undefined ? { asset, name } : { asset, name, gameName });
   }
   return matches;
-}
-
-export interface ValuedAssetMatch {
-  match: AssetMatch;
-  value: number;
-}
-
-export function compareValuedAssetMatches(
-  a: ValuedAssetMatch,
-  b: ValuedAssetMatch,
-  field: AssetSortField
-): number {
-  switch (field) {
-    case 'name':
-      return a.match.name.localeCompare(b.match.name);
-    case 'value':
-      return b.value - a.value;
-    case 'quantity':
-      return b.match.asset.quantity - a.match.asset.quantity;
-  }
 }
 
 function nameForNode(node: AssetTreeNode, typeNames: ReadonlyMap<number, string>): string {

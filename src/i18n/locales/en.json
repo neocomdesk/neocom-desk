@@ -11245,6 +11245,7 @@
       "rowHint": "Not in this character's own assets. Likely in a customs office, or inside a container you don't own, such as a corp hangar."
     },
     "search": {
+      "contentsNote": "Includes {{value}} ISK of contents.",
       "menu": {
         "open_location": "Open location",
         "open_station": "Open station"

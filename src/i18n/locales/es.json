@@ -11845,6 +11845,7 @@
       "rowHint": "No está en los activos propios de este personaje. Probablemente esté en una oficina de aduanas o dentro de un contenedor que no es tuyo, como un hangar de corporación."
     },
     "search": {
+      "contentsNote": "Incluye {{value}} ISK de contenido.",
       "menu": {
         "open_location": "Abrir ubicación",
         "open_station": "Abrir estación"

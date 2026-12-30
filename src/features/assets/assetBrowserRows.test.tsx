@@ -7,7 +7,6 @@ import {
   ItemRow,
   JumpsAwayText,
   LocationRow,
-  SearchResultRow,
   SectionHeading,
 } from './assetBrowserRows';
 
@@ -197,28 +196,6 @@ describe('blueprint badge', () => {
     renderItemRow({ name: 'Tritanium' });
     expect(screen.queryByText(/assets\.blueprintBadge/)).toBeNull();
   });
-
-  it('marks a search hit too, keeping the row a link', () => {
-    render(
-      <MemoryRouter>
-        <SearchResultRow
-          name="Rifter Blueprint"
-          quantity={1}
-          estimatedValue={0}
-          trail={['Jita IV - Moon 4']}
-          security={0.9}
-          href="/assets/60003760"
-          characterBadge={null}
-          blueprintKind="copy"
-          wrap={(children) => children}
-          t={(key) => key}
-        />
-      </MemoryRouter>
-    );
-    expect(screen.getByText('assets.blueprintBadge.copy.label')).toBeInTheDocument();
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/assets/60003760');
-    expect(screen.queryByRole('button')).toBeNull();
-  });
 });
 
 describe('estimated value cell', () => {
@@ -276,27 +253,6 @@ describe('in-game names', () => {
   it('reads as before when the item has no in-game name', () => {
     renderItemRow({ name: 'Station Container' });
     expect(screen.getByText('Station Container')).not.toHaveClass('text-text-dim');
-  });
-
-  it('names a search hit first, with the type beneath', () => {
-    render(
-      <MemoryRouter>
-        <SearchResultRow
-          name="Ferox"
-          gameName="Doctrine Ferox"
-          quantity={1}
-          estimatedValue={0}
-          trail={['Jita IV']}
-          security={0.9}
-          href="/assets/1"
-          characterBadge={null}
-          wrap={(children) => children}
-          t={(key) => key}
-        />
-      </MemoryRouter>
-    );
-    expect(screen.getByText('Doctrine Ferox')).toHaveClass('font-medium');
-    expect(screen.getByText('Ferox')).toHaveClass('text-text-dim');
   });
 });
 

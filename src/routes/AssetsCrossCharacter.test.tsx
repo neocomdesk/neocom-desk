@@ -654,6 +654,24 @@ describe('jumps-away distance (issue #87)', () => {
     expect(await screen.findByText('3 jumps')).toBeInTheDocument();
   });
 
+  it('lists search hits nearest first, with security and jumps, without a pin', async () => {
+    server.use(
+      http.get('https://esi.evetech.net/universe/structures/1000000000001', () =>
+        HttpResponse.json({ name: 'A Structure', owner_id: 1, solar_system_id: 30002187 })
+      )
+    );
+    window.history.replaceState({}, '', '/assets/items?q=i');
+    renderAssetsRoute();
+
+    expect(await screen.findByText('3 jumps')).toBeInTheDocument();
+    expect(screen.getByText('Here')).toBeInTheDocument();
+    expect(await screen.findByText('0.9')).toBeInTheDocument();
+    expect(screen.getAllByText(/^(Tritanium|Pyerite)$/).map((el) => el.textContent)).toEqual([
+      'Tritanium',
+      'Pyerite',
+    ]);
+  });
+
   it('resolves jumps-away for an "in space" location from its own location id, instead of always showing 0', async () => {
     server.use(
       http.get(`https://esi.evetech.net/characters/${CHAR_ID}/assets`, () =>

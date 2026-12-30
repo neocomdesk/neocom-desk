@@ -1,6 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { db } from '@/db';
-import { useAssetSort, ASSET_SORT_SETTING_KEY, DEFAULT_ASSET_SORT } from './assetSortPreference';
+import {
+  ASSET_SORT_SETTING_KEY,
+  DEFAULT_ASSET_SORT,
+  nextAssetSort,
+  resolveAssetSort,
+  useAssetSort,
+} from './assetSortPreference';
 
 beforeEach(async () => {
   await db.settings.clear();
@@ -8,31 +14,56 @@ beforeEach(async () => {
 });
 
 describe('useAssetSort', () => {
-  it('defaults to name, unhydrated — the flat list order before this was persisted', () => {
-    expect(useAssetSort.getState().value).toBe('name');
+  it('starts with no pick, unhydrated', () => {
+    expect(useAssetSort.getState().value).toBe('auto');
     expect(useAssetSort.getState().hydrated).toBe(false);
   });
 
   it('persists a choice to Dexie under the assetsItemSort key', async () => {
-    await useAssetSort.getState().setValue('quantity');
-    expect((await db.settings.get(ASSET_SORT_SETTING_KEY))?.value).toBe('quantity');
+    await useAssetSort.getState().setValue({ columnId: 'quantity', direction: 'desc' });
+    expect((await db.settings.get(ASSET_SORT_SETTING_KEY))?.value).toEqual({
+      columnId: 'quantity',
+      direction: 'desc',
+    });
   });
 
-  it('applies a persisted field on hydrate', async () => {
-    await db.settings.put({ key: ASSET_SORT_SETTING_KEY, value: 'value' });
+  it.each([
+    [
+      { columnId: 'jumps', direction: 'desc' },
+      { columnId: 'jumps', direction: 'desc' },
+    ],
+    ['value', { columnId: 'value', direction: 'desc' }],
+    ['quantity', { columnId: 'quantity', direction: 'desc' }],
+    ['name', DEFAULT_ASSET_SORT],
+    ['nonsense', DEFAULT_ASSET_SORT],
+    [{ columnId: 'nonsense', direction: 'asc' }, DEFAULT_ASSET_SORT],
+    [{ columnId: 'value', direction: 'sideways' }, DEFAULT_ASSET_SORT],
+    [null, DEFAULT_ASSET_SORT],
+  ])('reads a stored %j', async (stored, expected) => {
+    await db.settings.put({ key: ASSET_SORT_SETTING_KEY, value: stored });
     await useAssetSort.getState().hydrate();
-    expect(useAssetSort.getState().value).toBe('value');
+    expect(useAssetSort.getState().value).toEqual(expected);
+  });
+});
+
+describe('resolveAssetSort', () => {
+  it('puts the nearest first for a search and reads All items by name', () => {
+    expect(resolveAssetSort('auto', true)).toEqual({ columnId: 'jumps', direction: 'asc' });
+    expect(resolveAssetSort('auto', false)).toEqual({ columnId: 'name', direction: 'asc' });
   });
 
-  it('falls back to the default for a field this list does not offer', async () => {
-    await db.settings.put({ key: ASSET_SORT_SETTING_KEY, value: 'jumpsAway' });
-    await useAssetSort.getState().hydrate();
-    expect(useAssetSort.getState().value).toBe(DEFAULT_ASSET_SORT);
+  it('keeps an explicit pick in both', () => {
+    const pick = { columnId: 'value', direction: 'desc' } as const;
+    expect(resolveAssetSort(pick, true)).toBe(pick);
+    expect(resolveAssetSort(pick, false)).toBe(pick);
   });
+});
 
-  it('falls back to the default when the stored value is not a string at all', async () => {
-    await db.settings.put({ key: ASSET_SORT_SETTING_KEY, value: { field: 'value' } });
-    await useAssetSort.getState().hydrate();
-    expect(useAssetSort.getState().value).toBe(DEFAULT_ASSET_SORT);
+describe('nextAssetSort', () => {
+  it('starts names and jumps low to high, figures high to low, then flips', () => {
+    const start = { columnId: 'name', direction: 'asc' } as const;
+    expect(nextAssetSort(start, 'jumps')).toEqual({ columnId: 'jumps', direction: 'asc' });
+    expect(nextAssetSort(start, 'value')).toEqual({ columnId: 'value', direction: 'desc' });
+    expect(nextAssetSort(start, 'name')).toEqual({ columnId: 'name', direction: 'desc' });
   });
 });

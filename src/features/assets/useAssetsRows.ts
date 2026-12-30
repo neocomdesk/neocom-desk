@@ -32,7 +32,14 @@ import {
 import { pruneAssetTree } from '@/engine/assetTreeFilter';
 import { assetPassesKindFilter } from '@/features/assets/assetCategoryFilter';
 import { useStationSort } from '@/features/assets/stationSortPreference';
-import { useAssetSort } from '@/features/assets/assetSortPreference';
+import {
+  nextAssetSort,
+  resolveAssetSort,
+  useAssetSort,
+  type AssetSortColumn,
+} from '@/features/assets/assetSortPreference';
+import { sortSearchHits } from '@/features/assets/searchHitSort';
+import { useIsBelowDesktop } from '@/lib/useIsBelowDesktop';
 import {
   namesForSelection,
   quantityLinesForSelection,
@@ -45,15 +52,14 @@ import {
   baseRowHeight,
   isUnresolvedParent,
   type BrowseRow,
+  type SearchHit,
 } from '@/features/assets/assetBrowseModel';
 import { addQuickbarItem } from '@/features/market/quickbar';
 import { writeToClipboard } from '@/lib/clipboard';
 import {
   locationLabel,
   matchAssets,
-  type ValuedAssetMatch,
   assetHolderChain,
-  compareValuedAssetMatches,
   sortStations,
   placeKindForStation,
 } from './assetsLogic';
@@ -77,7 +83,8 @@ export function useAssetsRows(assetsData: AssetsData) {
     abyssal,
     priceByTypeId,
     itemValueByItemId,
-    volumeByTypeId,
+    unitVolumeOf,
+    placeNicknames,
     mergedTypeNames,
     mergedLocationNames,
     assetsByItemId,
@@ -111,15 +118,22 @@ export function useAssetsRows(assetsData: AssetsData) {
   useHydratedStore(useStationSort);
 
   const [routeOverride, setRouteOverride] = useState<RoutePreferenceKind | null>(null);
-  const assetsRoute = useJumpBasis(stationSortField === 'jumpsAway' ? routeOverride : null);
+  const assetsRoute = useJumpBasis(
+    !flatModeActive && stationSortField === 'jumpsAway' ? routeOverride : null
+  );
   const routePreference = assetsRoute.rules.preference;
 
-  const sortField = useAssetSort((state) => state.value);
+  const searchTable = !useIsBelowDesktop();
+  const sortPick = useAssetSort((state) => state.value);
+  const searchSort = resolveAssetSort(sortPick, debouncedSearch.trim().length > 0);
+  const { columnId: searchSortColumn, direction: searchSortDirection } = searchSort;
   const [levelSort, setLevelSort] = useState<DataTableSort | null>(null);
   function toggleLevelSort(columnId: LevelSortColumn) {
     setLevelSort((prev) => nextDataTableSort(prev, columnId, columnId === 'name' ? 'asc' : 'desc'));
   }
-  const setSortField = useAssetSort((state) => state.setValue);
+  const setSortPick = useAssetSort((state) => state.setValue);
+  const sortSearchBy = (columnId: AssetSortColumn) =>
+    void setSortPick(nextAssetSort(searchSort, columnId));
   useHydratedStore(useAssetSort);
 
   const [characterSystemId, setCharacterSystemId] = useState<number | null>(null);
@@ -218,7 +232,7 @@ export function useAssetsRows(assetsData: AssetsData) {
       ),
     [sortedTree, characterBadges.idByItemId, activeCharacterId, crossCharacterCandidates]
   );
-  const nodeIndex = useMemo(() => indexAssetNodes(sortedTree), [sortedTree]);
+  const nodeIndex = useMemo(() => indexAssetNodes(fullTree), [fullTree]);
   const totalValue = useMemo(() => totalEstimatedValue(sortedTree), [sortedTree]);
   const showTotalValueChip = !flatModeActive && pathStationId === null && sortedTree.length > 0;
   const totalValueFiltered =
@@ -268,30 +282,77 @@ export function useAssetsRows(assetsData: AssetsData) {
     if (!allItemsView && debouncedSearch.trim().length === 0) return [];
     return matchAssets(mergedAssets, mergedTypeNames, debouncedSearch, assetNames);
   }, [flatModeActive, allItemsView, mergedAssets, mergedTypeNames, debouncedSearch, assetNames]);
-  const flatMatches = useMemo(() => {
-    if (!flatModeActive) return [];
-    const valued: ValuedAssetMatch[] = searchMatches.map((match) => ({
-      match,
-      value: assetStackValue(match.asset, priceByTypeId, itemValueByItemId),
-    }));
-    const filtered =
-      minValueThreshold > 0 || kindFilter
-        ? valued.filter(
-            (v) =>
-              v.value >= minValueThreshold &&
-              (!kindFilter || assetPassesKindFilter(v.match.asset, kindFilter))
-          )
-        : valued;
-    return filtered.sort((a, b) => compareValuedAssetMatches(a, b, sortField)).map((v) => v.match);
-  }, [
-    flatModeActive,
-    searchMatches,
-    minValueThreshold,
-    kindFilter,
-    priceByTypeId,
-    itemValueByItemId,
-    sortField,
-  ]);
+  const filteredHits = useMemo(() => {
+    const hits = searchMatches.map((match): SearchHit => {
+      const node = nodeIndex.get(match.asset.item_id)?.node;
+      const contentsValue = !node || node.kind === 'item' ? 0 : node.estimatedValue;
+      return {
+        ...match,
+        contentsValue,
+        value: assetStackValue(match.asset, priceByTypeId, itemValueByItemId) + contentsValue,
+      };
+    });
+    return hits.filter(
+      (hit) =>
+        (minValueThreshold <= 0 || hit.value >= minValueThreshold) &&
+        (!kindFilter || assetPassesKindFilter(hit.asset, kindFilter))
+    );
+  }, [searchMatches, nodeIndex, minValueThreshold, kindFilter, priceByTypeId, itemValueByItemId]);
+
+  const hitStations = useMemo(() => {
+    const ids = new Set(filteredHits.map((hit) => nodeIndex.get(hit.asset.item_id)?.stationId));
+    return fullTree.filter(
+      (station) => ids.has(station.locationId) && !isUnresolvedParent(station, mergedLocationNames)
+    );
+  }, [filteredHits, nodeIndex, fullTree, mergedLocationNames]);
+  const nearestReady = hitStations.every((station) => jumpsAwayOf(station.locationId));
+
+  const flatMatches = useMemo(
+    () =>
+      sortSearchHits(
+        filteredHits,
+        searchSortColumn === 'jumps' && !nearestReady
+          ? { columnId: 'name', direction: 'asc' }
+          : { columnId: searchSortColumn, direction: searchSortDirection },
+        {
+          character: (hit) =>
+            characterBadges.nameById.get(
+              characterBadges.idByItemId.get(hit.asset.item_id) ?? activeCharacterId ?? -1
+            ),
+          location: (hit) => {
+            const stationId = rootStationIdFor(hit.asset);
+            return (
+              (stationId === null ? undefined : placeNicknames[stationId]) ?? trailFor(hit.asset)[0]
+            );
+          },
+          security: (hit) => {
+            const stationId = rootStationIdFor(hit.asset);
+            return stationId === null ? undefined : (securityForStation(stationId) ?? undefined);
+          },
+          jumps: (hit) => {
+            const stationId = rootStationIdFor(hit.asset);
+            const jumps = stationId === null ? undefined : jumpsAwayOf(stationId);
+            return jumps?.kind === 'known' ? jumps.jumps : undefined;
+          },
+          volume: (hit) => unitVolumeOf(hit.asset),
+        }
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the row lookups close over placeDetails, assetsByItemId, labelNames and mergedTypeNames, listed explicitly
+    [
+      filteredHits,
+      searchSortColumn,
+      searchSortDirection,
+      nearestReady,
+      placeDetails,
+      placeNicknames,
+      assetsByItemId,
+      labelNames,
+      mergedTypeNames,
+      characterBadges,
+      activeCharacterId,
+      unitVolumeOf,
+    ]
+  );
 
   const rows = useMemo<BrowseRow[]>(() => {
     if (flatModeActive) {
@@ -309,14 +370,14 @@ export function useAssetsRows(assetsData: AssetsData) {
           sortLevelNodes(nodes, levelSort, {
             name: (node) => assetNames[node.asset.item_id] ?? nodeLabel(node),
             quantity: (node) => node.itemCount,
-            volume: (node) => volumeByTypeId.get(node.asset.type_id),
+            volume: (node) => unitVolumeOf(node.asset),
             value: (node) => node.estimatedValue,
           }),
         sortItems: (nodes) =>
           sortLevelNodes(nodes, levelSort, {
             name: (node) => nodeLabel(node),
             quantity: (node) => node.asset.quantity,
-            volume: (node) => volumeByTypeId.get(node.asset.type_id),
+            volume: (node) => unitVolumeOf(node.asset),
             value: (node) => assetStackValue(node.asset, priceByTypeId, itemValueByItemId),
           }),
         bayLabel: nodeLabel,
@@ -399,7 +460,7 @@ export function useAssetsRows(assetsData: AssetsData) {
     resolved,
     levelSort,
     assetNames,
-    volumeByTypeId,
+    unitVolumeOf,
     priceByTypeId,
     itemValueByItemId,
     mergedTypeNames,
@@ -415,7 +476,7 @@ export function useAssetsRows(assetsData: AssetsData) {
 
   const { scrollParentRef, rowVirtualizer } = useAssetRowVirtualizer({
     rows,
-    baseRowHeight,
+    baseRowHeight: (row) => baseRowHeight(row, searchTable),
     resetKey: `${wildcard}|${flatModeActive}`,
   });
 
@@ -437,6 +498,7 @@ export function useAssetsRows(assetsData: AssetsData) {
   }, [rangeStart, rangeEnd, rows]);
 
   const jumpsAwayScopedStations = useMemo(() => {
+    if (flatModeActive) return hitStations;
     return sortedTree.filter((station) => {
       if (isUnresolvedParent(station, mergedLocationNames)) return false;
       if (pinStateFor(station.locationId) !== 'unpinned') return true;
@@ -445,6 +507,8 @@ export function useAssetsRows(assetsData: AssetsData) {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- pinStateFor closes over pins/activeCharacterId, listed explicitly instead
   }, [
+    flatModeActive,
+    hitStations,
     sortedTree,
     visibleStationLocationIds,
     pathStationId,
@@ -543,8 +607,10 @@ export function useAssetsRows(assetsData: AssetsData) {
     routePreference,
     stationSortField,
     setStationSortField,
-    sortField,
-    setSortField,
+    searchSort,
+    sortSearchBy,
+    searchTable,
+    nodeIndex,
     placeDetails,
     placeDetailFor,
     jumpsAwayOf,

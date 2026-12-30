@@ -10643,6 +10643,7 @@
       "rowHint": "不在该角色自己的资产中。很可能在海关办公室，或在你并不拥有的容器内，例如军团机库。"
     },
     "search": {
+      "contentsNote": "包含价值 {{value}} ISK 的内容物。",
       "menu": {
         "open_location": "打开位置",
         "open_station": "打开空间站"

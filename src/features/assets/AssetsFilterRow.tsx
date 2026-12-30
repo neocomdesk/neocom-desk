@@ -14,7 +14,7 @@ import { useIsNarrow } from '@/lib/useIsNarrow';
 import { AssetCategoryPicker, BlueprintKindSelect } from './AssetCategoryPicker';
 import { pickIsAll } from './assetCategoryFilter';
 import type { LevelSortColumn } from './assetLevelSort';
-import type { AssetSortField } from './assetSortPreference';
+import type { AssetSortColumn } from './assetSortPreference';
 import type { AssetsData } from './useAssetsData';
 import type { AssetsRows } from './useAssetsRows';
 
@@ -41,9 +41,18 @@ export function AssetsFilterRow({
     filterValue,
     activeFilters,
     crossCharacterPending,
+    activeCrossCharacterData,
   } = assetsData;
-  const { searchRef, sortField, setSortField, rows, pathStationId, levelSort, toggleLevelSort } =
-    assetsRows;
+  const {
+    searchRef,
+    searchSort,
+    sortSearchBy,
+    searchTable,
+    rows,
+    pathStationId,
+    levelSort,
+    toggleLevelSort,
+  } = assetsRows;
 
   const category = categoryIndex && pickerIndex && (
     <FilterField label={t('assets.category.label')}>
@@ -79,19 +88,28 @@ export function AssetsFilterRow({
     </FilterField>
   );
 
-  const sort = flatModeActive && (
+  const sort = flatModeActive && !searchTable && (
     <FilterField label={t('assets.sort.label')}>
       <Select
-        value={sortField}
-        onValueChange={(value) => void setSortField(value as AssetSortField)}
+        value={searchSort.columnId}
+        onValueChange={(value) => {
+          if (value !== searchSort.columnId) sortSearchBy(value as AssetSortColumn);
+        }}
       >
         <SelectTrigger aria-label={t('assets.sort.label')} className="w-full md:w-32">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
+          <SelectItem value="jumps">{t('assets.myShips.columns.jumps')}</SelectItem>
           <SelectItem value="name">{t('assets.sort.name')}</SelectItem>
+          <SelectItem value="location">{t('assets.myShips.columns.location')}</SelectItem>
+          <SelectItem value="security">{t('assets.myShips.columns.security')}</SelectItem>
           <SelectItem value="value">{t('assets.sort.value')}</SelectItem>
           <SelectItem value="quantity">{t('assets.sort.quantity')}</SelectItem>
+          <SelectItem value="volume">{t('assets.sort.volume')}</SelectItem>
+          {activeCrossCharacterData && (
+            <SelectItem value="character">{t('assets.myShips.columns.character')}</SelectItem>
+          )}
         </SelectContent>
       </Select>
     </FilterField>

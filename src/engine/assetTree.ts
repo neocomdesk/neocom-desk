@@ -8,6 +8,7 @@ export interface EngineAsset {
   location_type: 'station' | 'solar_system' | 'item' | 'other';
   location_flag: string;
   is_blueprint_copy?: boolean;
+  is_singleton?: boolean;
 }
 
 export type AssetTreeBayKind = 'cargoHold' | 'hold' | 'fitting' | 'droneBay';
@@ -225,6 +226,15 @@ function sumNodes(
 export function collectItemIds(node: AssetTreeNode): number[] {
   if (node.kind === 'item') return [node.asset.item_id];
   return node.children.flatMap(collectItemIds);
+}
+
+export function collectContentIds(node: AssetTreeNode): number[] {
+  if (node.kind === 'item') return [];
+  return node.children.flatMap((child) =>
+    child.kind === 'bay'
+      ? collectContentIds(child)
+      : [child.asset.item_id, ...collectContentIds(child)]
+  );
 }
 
 export function collectStationItemIds(station: AssetTreeStation): number[] {

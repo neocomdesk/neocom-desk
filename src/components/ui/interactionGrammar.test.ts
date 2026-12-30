@@ -136,6 +136,7 @@ describe('interaction grammar source guards (DESIGN.md §6c)', () => {
   it('places <RowMoreActions> only in audited files (DESIGN.md §6c restraint)', () => {
     const audited = [
       'src/features/assets/assetBrowserRows.tsx',
+      'src/features/assets/SearchResultRow.tsx',
       'src/features/corp/CorpAssetContents.tsx',
       'src/features/assets/MyShipsView.tsx',
       'src/features/character/CharacterPhoneNameCell.tsx',

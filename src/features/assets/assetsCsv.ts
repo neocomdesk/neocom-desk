@@ -1,6 +1,7 @@
 import type { CsvColumn, CsvTranslate } from '@/lib/csv';
 import type { CharacterAsset } from '@/esi/endpoints';
 import { assetStackValue } from '@/engine/assetTree';
+import type { UnitVolumeOf } from './assetSelection';
 import { assetHolderChain, locationLabel } from './assetsLogic';
 
 export interface AssetCsvRow {
@@ -36,7 +37,7 @@ export interface AssetCsvContext {
   systemNameByLocationId: ReadonlyMap<number, string>;
   priceByTypeId: ReadonlyMap<number, number>;
   itemValueByItemId: ReadonlyMap<number, number>;
-  volumeByTypeId: ReadonlyMap<number, number>;
+  unitVolumeOf: UnitVolumeOf;
   blueprintTypeIds: ReadonlySet<number> | null;
   placeNicknames: Readonly<Record<number, string>>;
   characterNameOf: (itemId: number) => string;
@@ -70,7 +71,7 @@ export function assetCsvRows(
       const totalValue = priced
         ? assetStackValue(asset, ctx.priceByTypeId, ctx.itemValueByItemId)
         : null;
-      const unitVolume = ctx.volumeByTypeId.get(asset.type_id) ?? null;
+      const unitVolume = ctx.unitVolumeOf(asset) ?? null;
       return {
         location: group.label,
         locationPath: [rootLabel, ...chain.map(holderName)].join(' › '),
