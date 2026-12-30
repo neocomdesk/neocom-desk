@@ -14,6 +14,7 @@ import { BountyFactionSummary } from './BountyFactionSummary';
 import { bountyKillsOf } from './bountyKills';
 import { dailyGoalMessageIdOf, dailyGoalName } from './dailyGoal';
 import { transactionTotal } from './walletTransactionsCsv';
+import type { JournalJob } from './useJournalJobs';
 import type { MiningTaxEntryLink } from '@/features/miningTax/corpBook/bookDonationLinks';
 
 const UNINFORMATIVE_REASONS: ReadonlySet<string> = new Set(['eve-achievements']);
@@ -25,6 +26,7 @@ interface JournalDescriptionCellProps {
   miningTaxEntries?: readonly MiningTaxEntryLink[];
   lossCharacterId?: number;
   player?: { id: number; name: string };
+  job?: JournalJob;
 }
 
 function describedWithPlayer(
@@ -50,6 +52,7 @@ export function JournalDescriptionCell({
   miningTaxEntries,
   lossCharacterId,
   player,
+  job,
 }: JournalDescriptionCellProps) {
   const { t } = useTranslation();
   const openLoss = useInsuranceLossModalStore((state) => state.open);
@@ -71,6 +74,7 @@ export function JournalDescriptionCell({
   }
   if (
     !transaction &&
+    !job &&
     !reason &&
     contractId === undefined &&
     !miningTaxEntries?.length &&
@@ -139,6 +143,18 @@ export function JournalDescriptionCell({
         >
           {t('wallet.journalInsuranceLossLink')}
         </Button>
+      )}
+      {job && (
+        <ItemInfoLink typeId={job.typeId} className="inline-flex w-fit items-center gap-1.5">
+          <TypeIcon typeId={job.typeId} size={32} className="h-4 w-4 shrink-0" />
+          <span>
+            {job.name}
+            <span className="text-text-dim">
+              {' · '}
+              {t('industry.layout.runs', { count: job.runs, formatted: formatCount(job.runs) })}
+            </span>
+          </span>
+        </ItemInfoLink>
       )}
       {transaction && fill && (
         <Tooltip content={fill}>
