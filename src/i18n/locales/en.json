@@ -15852,7 +15852,7 @@
       "unmatched_other": "{{count}} lines not matched",
       "noPrice_one": "{{count}} line has no price",
       "noPrice_other": "{{count}} lines have no price",
-      "noPriceHint": "Not sold on the market, and no public contract price was found.",
+      "noPriceHint": "Not sold on the market, and no public contract price is available.",
       "noPricesTitle": "Nothing to price",
       "unmatchedLine": "line {{lines}} · {{name}}",
       "quantityTextHint": "No quantity found on a tab-separated line. Quantity must be the second column: drag it back beside Name in the inventory's details view and copy again.",
@@ -16645,6 +16645,8 @@
     "failedHint": "Market prices did not load. Try again.",
     "pricesStale": "These prices are from the cache and may be out of date.",
     "pricesUnreachable": "Some prices could not be loaded. Items without a price show a dash and are not counted.",
+    "noPrice_one": "{{count}} line has no price and is left out.",
+    "noPrice_other": "{{count}} lines have no price and are left out.",
     "unmatched_one": "{{count}} line was not recognised and is not priced.",
     "unmatched_other": "{{count}} lines were not recognised and are not priced."
   },

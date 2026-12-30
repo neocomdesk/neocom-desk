@@ -663,9 +663,7 @@ export function AppraisalPanel({
                     ? 'market.appraisal.noPricesTitle'
                     : 'market.appraisal.noMatchesTitle'
                 )}
-                hint={t(
-                  onlyUnpriced ? 'market.appraisal.noPriceHint' : 'market.appraisal.noMatchesHint'
-                )}
+                hint={onlyUnpriced ? undefined : t('market.appraisal.noMatchesHint')}
                 className="py-8"
               />
             ) : (

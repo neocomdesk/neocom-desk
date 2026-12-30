@@ -140,6 +140,11 @@ export function LiveAppraisalScreen({
         },
       }}
       openInApp={openInApp}
+      emptyTitle={
+        (outcome.unpriced?.length ?? 0) > 0 && outcome.unmatched.length === 0
+          ? t('market.appraisal.noPricesTitle')
+          : undefined
+      }
       generatedLabel={t('publicAppraisal.livePrices')}
       controls={
         <>
@@ -159,8 +164,8 @@ function Notices({ outcome }: { outcome: AppraisalOutcome }) {
   if (outcome.unmatched.length > 0) {
     lines.push(t('publicAppraisal.unmatched', { count: outcome.unmatched.length }));
   }
-  const unpriced = outcome.unpriced?.length ?? 0;
-  if (unpriced > 0) lines.push(t('market.appraisal.noPrice', { count: unpriced }));
+  const unpriced = (outcome.unpriced ?? []).flatMap((entry) => entry.lines).length;
+  if (unpriced > 0) lines.push(t('publicAppraisal.noPrice', { count: unpriced }));
   if (lines.length === 0) return null;
   return (
     <ul className="space-y-1 px-1 py-2 text-xs text-text-dim">

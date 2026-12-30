@@ -42,12 +42,17 @@ export async function loadAppraisalContracts(
     quantities.set(key, (quantities.get(key) ?? 0) + quantity);
   }
   const byName = unmatched.length === 0 ? null : await typesByLowerName().catch(() => null);
-  const typeOf = (line: AppraisalUnmatched) => byName?.get(line.name.trim().toLowerCase());
-  const real = unmatched.filter((line) => typeOf(line));
-  const unknown = unmatched.filter((line) => !typeOf(line));
+  const real: { line: AppraisalUnmatched; typeId: number; name: string; key: string }[] = [];
+  const unknown: AppraisalUnmatched[] = [];
+  for (const line of unmatched) {
+    const key = line.name.trim().toLowerCase();
+    const type = byName?.get(key);
+    if (type) real.push({ line, key, ...type });
+    else unknown.push(line);
+  }
   const withoutContracts: AppraisalContracts = {
     contractOnly: [],
-    unpriced: real,
+    unpriced: real.map(({ line }) => line),
     unmatched: unknown,
     asks: new Map(),
   };
@@ -56,13 +61,9 @@ export async function loadAppraisalContracts(
     if (!index) return withoutContracts;
     const contractOnly: ContractOnlyLine[] = [];
     const unpriced: AppraisalUnmatched[] = [];
-    for (const line of real) {
-      const type = typeOf(line);
-      if (type && index.types.has(type.typeId)) {
-        contractOnly.push({
-          ...type,
-          quantity: quantities.get(line.name.trim().toLowerCase()) ?? 1,
-        });
+    for (const { line, key, typeId, name } of real) {
+      if (index.types.has(typeId)) {
+        contractOnly.push({ typeId, name, quantity: quantities.get(key) ?? 1 });
       } else {
         unpriced.push(line);
       }
