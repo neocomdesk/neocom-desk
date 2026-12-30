@@ -130,6 +130,8 @@ function StoreRewards({ stores, onNavigate, replace }: { stores: readonly Store[
     {
       id: 'reward',
       header: t('market.itemDetail.whatToDo.lpReward'),
+      stickyStart: true,
+      stickyStartOnPanel: 'panel-2',
       render: (reward) => (
         <span className="flex items-center gap-2">
           <TypeIcon

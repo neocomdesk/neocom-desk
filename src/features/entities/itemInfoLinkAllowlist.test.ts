@@ -34,6 +34,7 @@ const REVIEWED = new Set<string>([
   'src/features/market/HaulingItemDetail.tsx',
   'src/features/market/MadeFromSection.tsx',
   'src/features/market/UsedInSection.tsx',
+  'src/features/market/WhatToDoSection.tsx',
   'src/features/skills/SkillRequirementsList.tsx',
   'src/features/travel/KillReport.tsx',
   'src/features/travel/HullColumn.tsx',
