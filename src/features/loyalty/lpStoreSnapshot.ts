@@ -85,3 +85,19 @@ export async function loadLpStoreSnapshot(): Promise<R2SnapshotRead<LpSnapshotSt
   const lapsed = cached !== null && cached.fetchedAt.getTime() + STALE_AFTER_MS <= Date.now();
   return { cached, revalidating: lapsed && !cached.fromCache };
 }
+
+export interface LpRequiredUse {
+  corporationId: number;
+  offerId: number;
+  productTypeId: number;
+  quantity: number;
+}
+
+export function offersRequiring(rows: readonly LpSnapshotStore[], typeId: number): LpRequiredUse[] {
+  return rows.flatMap(({ corporationId, offers }) =>
+    offers.flatMap(([offerId, productTypeId, , , , required]) => {
+      const need = required.find(([requiredType]) => requiredType === typeId);
+      return need ? [{ corporationId, offerId, productTypeId, quantity: need[1] }] : [];
+    })
+  );
+}

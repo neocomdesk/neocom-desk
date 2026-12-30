@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { nearestStation, parseLpStoreSnapshot } from './lpStoreSnapshot';
+import {
+  nearestStation,
+  offersRequiring,
+  parseLpStoreSnapshot,
+  type LpSnapshotStore,
+} from './lpStoreSnapshot';
 
 const ROW = { corporationId: 1000001, systemIds: [30000142], offers: [[1, 2, 3, 4, 5, []]] };
 
@@ -41,5 +46,26 @@ describe('nearestStation', () => {
 
   it('gives null without a distance map (no Current System yet)', () => {
     expect(nearestStation([30000001], null)).toBeNull();
+  });
+});
+
+describe('offersRequiring', () => {
+  it('lists every offer that takes the item, with what it pays out and how many it takes', () => {
+    const rows = [
+      {
+        corporationId: 1,
+        systemIds: [],
+        offers: [
+          [10, 500, 1, 0, 100, [[99, 3]]],
+          [11, 501, 1, 0, 100, [[98, 1]]],
+        ],
+      },
+      { corporationId: 2, systemIds: [], offers: [[12, 502, 1, 0, 100, [[99, 7]]]] },
+    ] satisfies LpSnapshotStore[];
+
+    expect(offersRequiring(rows, 99)).toEqual([
+      { corporationId: 1, offerId: 10, productTypeId: 500, quantity: 3 },
+      { corporationId: 2, offerId: 12, productTypeId: 502, quantity: 7 },
+    ]);
   });
 });

@@ -17006,7 +17006,30 @@
         "change": "{{base}}, {{value}} con tus habilidades"
       },
       "errorTitle": "No se pudo cargar la información del objeto",
-      "errorHint": "Inténtalo de nuevo o recarga la página."
+      "errorHint": "Inténtalo de nuevo o recarga la página.",
+      "whatToDo": {
+        "title": "Qué hacer con él",
+        "sellNow": "Vender ahora",
+        "sellOrder": "Orden de venta",
+        "jumps_one": "{{count}} salto",
+        "jumps_many": "{{count}} saltos",
+        "jumps_other": "{{count}} saltos",
+        "noOrders": "No hay órdenes en ningún centro comercial",
+        "pricesUnavailable": "Precios de los centros no disponibles",
+        "turnIn": "Entregar",
+        "lpStores": "Tiendas de LP",
+        "lpTakes_one": "requiere {{count}}",
+        "lpTakes_many": "requiere {{count}}",
+        "lpTakes_other": "requiere {{count}}",
+        "showAll_one": "Mostrar {{count}}",
+        "showAll_many": "Mostrar los {{count}}",
+        "showAll_other": "Mostrar los {{count}}",
+        "reprocess": "Reprocesar",
+        "reprocessBatch_one": "{{count}} unidad da",
+        "reprocessBatch_many": "{{count}} unidades dan",
+        "reprocessBatch_other": "{{count}} unidades dan",
+        "compareReprocess": "Comparar valor en Tasación"
+      }
     },
     "orders": {
       "slots": {

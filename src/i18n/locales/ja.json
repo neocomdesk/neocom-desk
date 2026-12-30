@@ -15384,7 +15384,22 @@
         "change": "{{base}}、スキル適用後は{{value}}"
       },
       "errorTitle": "アイテム情報を読み込めませんでした",
-      "errorHint": "もう一度お試しいただくか、ページを再読み込みしてください。"
+      "errorHint": "もう一度お試しいただくか、ページを再読み込みしてください。",
+      "whatToDo": {
+        "title": "使い道",
+        "sellNow": "今すぐ売る",
+        "sellOrder": "売り注文",
+        "jumps_other": "{{count}}ジャンプ",
+        "noOrders": "どのトレードハブにも注文がありません",
+        "pricesUnavailable": "ハブの価格を取得できません",
+        "turnIn": "納品",
+        "lpStores": "LPストア",
+        "lpTakes_other": "{{count}}個必要",
+        "showAll_other": "{{count}}件すべて表示",
+        "reprocess": "再処理",
+        "reprocessBatch_other": "{{count}}個で",
+        "compareReprocess": "査定で価値を比較"
+      }
     },
     "orders": {
       "slots": {

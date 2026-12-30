@@ -17006,7 +17006,30 @@
         "change": "{{base}}, {{value}} avec vos compétences"
       },
       "errorTitle": "Impossible de charger les infos de l'objet",
-      "errorHint": "Réessayez, ou rechargez la page."
+      "errorHint": "Réessayez, ou rechargez la page.",
+      "whatToDo": {
+        "title": "Qu’en faire",
+        "sellNow": "Vendre maintenant",
+        "sellOrder": "Ordre de vente",
+        "jumps_one": "{{count}} saut",
+        "jumps_many": "{{count}} sauts",
+        "jumps_other": "{{count}} sauts",
+        "noOrders": "Aucun ordre dans les centres commerciaux",
+        "pricesUnavailable": "Prix des centres indisponibles",
+        "turnIn": "Remettre",
+        "lpStores": "Boutiques LP",
+        "lpTakes_one": "en demande {{count}}",
+        "lpTakes_many": "en demande {{count}}",
+        "lpTakes_other": "en demande {{count}}",
+        "showAll_one": "Afficher {{count}}",
+        "showAll_many": "Afficher les {{count}}",
+        "showAll_other": "Afficher les {{count}}",
+        "reprocess": "Retraiter",
+        "reprocessBatch_one": "{{count}} unité donne",
+        "reprocessBatch_many": "{{count}} unités donnent",
+        "reprocessBatch_other": "{{count}} unités donnent",
+        "compareReprocess": "Comparer la valeur dans l’estimation"
+      }
     },
     "orders": {
       "slots": {

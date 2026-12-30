@@ -15384,7 +15384,22 @@
         "change": "{{base}}，含你的技能为 {{value}}"
       },
       "errorTitle": "无法加载物品信息",
-      "errorHint": "请重试，或重新加载页面。"
+      "errorHint": "请重试，或重新加载页面。",
+      "whatToDo": {
+        "title": "如何处理",
+        "sellNow": "立即出售",
+        "sellOrder": "出售订单",
+        "jumps_other": "{{count}} 跳",
+        "noOrders": "所有贸易中心都没有订单",
+        "pricesUnavailable": "无法获取贸易中心价格",
+        "turnIn": "上交",
+        "lpStores": "LP 商店",
+        "lpTakes_other": "需要 {{count}} 个",
+        "showAll_other": "显示全部 {{count}} 项",
+        "reprocess": "再处理",
+        "reprocessBatch_other": "{{count}} 个可得",
+        "compareReprocess": "在估价中比较价值"
+      }
     },
     "orders": {
       "slots": {

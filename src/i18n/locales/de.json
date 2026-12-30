@@ -16224,7 +16224,26 @@
         "change": "{{base}}, {{value}} mit Ihren Skills"
       },
       "errorTitle": "Die Gegenstandsinfo konnte nicht geladen werden",
-      "errorHint": "Versuchen Sie es erneut oder laden Sie die Seite neu."
+      "errorHint": "Versuchen Sie es erneut oder laden Sie die Seite neu.",
+      "whatToDo": {
+        "title": "Was tun damit",
+        "sellNow": "Sofort verkaufen",
+        "sellOrder": "Verkaufsorder",
+        "jumps_one": "{{count}} Sprung",
+        "jumps_other": "{{count}} Sprünge",
+        "noOrders": "Keine Orders an einem Handelszentrum",
+        "pricesUnavailable": "Hub-Preise nicht verfügbar",
+        "turnIn": "Abgeben",
+        "lpStores": "LP-Läden",
+        "lpTakes_one": "benötigt {{count}}",
+        "lpTakes_other": "benötigt {{count}}",
+        "showAll_one": "Alle {{count}} anzeigen",
+        "showAll_other": "Alle {{count}} anzeigen",
+        "reprocess": "Wiederaufbereiten",
+        "reprocessBatch_one": "{{count}} Einheit ergibt",
+        "reprocessBatch_other": "{{count}} Einheiten ergeben",
+        "compareReprocess": "Wert in der Bewertung vergleichen"
+      }
     },
     "orders": {
       "slots": {

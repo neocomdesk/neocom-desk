@@ -70,7 +70,7 @@ import { priceMarketOf } from './priceMarket';
 import { RequiredSkillsSection } from './RequiredSkillsSection';
 import { skillNameOrFallback } from './skillNameOrFallback';
 import { MadeFromSection } from './MadeFromSection';
-import { UsedInSection } from './UsedInSection';
+import { WhatToDoSection } from './WhatToDoSection';
 import { AbyssalItemDetail } from '@/features/abyssal/AbyssalItemDetail';
 import { AbyssalEstimateLine } from '@/features/abyssal/AbyssalEstimateLine';
 import { useIsAbyssalType } from '@/features/abyssal/mutaplasmidData';
@@ -328,7 +328,14 @@ export function ItemDetailModal({
           {!isStreamMode() && abyssalDetail}
           <PlanetaryProduction pi={pi} typeId={typeId} />
           <MadeFromSection typeId={typeId} />
-          <UsedInSection typeId={typeId} onNavigate={leave} />
+          <WhatToDoSection
+            typeId={typeId}
+            itemName={itemName}
+            hub={inputPriceHub ?? DEFAULT_TRADE_HUB}
+            tradable={abyssal === false}
+            onNavigate={leave}
+            replace={onLeave !== undefined}
+          />
         </div>
       ) : (
         <div className="space-y-4 stream:h-full">
@@ -450,6 +457,17 @@ export function ItemDetailModal({
                   </div>
                 </div>
 
+                <div className="empty:hidden stream:hidden">
+                  <WhatToDoSection
+                    typeId={typeId}
+                    itemName={itemName}
+                    hub={inputPriceHub ?? DEFAULT_TRADE_HUB}
+                    tradable={abyssal === false}
+                    onNavigate={leave}
+                    replace={onLeave !== undefined}
+                  />
+                </div>
+
                 {data.type.description && category.status === 'ready' && (
                   <ItemDescription
                     markup={data.type.description}
@@ -493,8 +511,6 @@ export function ItemDetailModal({
                         : undefined
                     }
                   />
-
-                  <UsedInSection typeId={typeId} onNavigate={leave} />
                 </div>
               </div>
 
