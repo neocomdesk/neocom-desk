@@ -51,7 +51,12 @@ export function IndustryPlanPage() {
     return { planId, plan: await db.buildPlans.get(planId) };
   }, [planId]);
   const planStale = planQuery !== undefined && planQuery.planId !== planId;
-  const detailReady = !!catalog && pricingInputs.hydrated && planQuery !== undefined && !planStale;
+  const detailReady =
+    workspace.hydrated &&
+    !!catalog &&
+    pricingInputs.hydrated &&
+    planQuery !== undefined &&
+    !planStale;
 
   const pendingLogProduction =
     (location.state as { logProductionFromJob?: JobProductionSeed } | null)?.logProductionFromJob ??

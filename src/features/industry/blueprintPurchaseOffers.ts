@@ -179,6 +179,7 @@ export interface BlueprintPurchaseOffersState {
   offersFor: BlueprintOffersLookup;
   inventionMarket: InventionMarket | null;
   ready: boolean;
+  pending: boolean;
 }
 
 export function useBlueprintPurchaseOffers(
@@ -198,13 +199,14 @@ export function useBlueprintPurchaseOffers(
     ]);
     return { lookup, inventionMarket };
   }, [characterId, hub, ids, pricePercent]);
-  const { data: loaded } = useKeyedLoad(key, loader);
+  const { data: loaded, status } = useKeyedLoad(key, loader);
   return useMemo(
     () => ({
       offersFor: loaded?.lookup ?? NO_BLUEPRINT_PURCHASE_OFFERS,
       inventionMarket: loaded?.inventionMarket ?? null,
       ready: loaded !== undefined,
+      pending: status === 'loading',
     }),
-    [loaded]
+    [loaded, status]
   );
 }

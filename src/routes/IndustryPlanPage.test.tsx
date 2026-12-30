@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import { cleanup, screen, within, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { sdeRecords } from '@/test/msw';
 import { sdeAnySystemHandler } from '@/test/sdeType';
@@ -12,6 +12,7 @@ import { usePublicInfo } from '@/stores/publicInfo';
 import { useAuthFailure } from '@/stores/authFailure';
 import { resetRevalidationState } from '@/esi/cache';
 import { clearCostIndexCache } from '@/features/industry/marketData';
+import { clearOrderBookCache } from '@/features/market/orderBook';
 import { useBuildGroups } from '@/features/industry/buildGroups';
 import { useAssumedMe } from '@/features/industry/assumedMe';
 import {
@@ -164,6 +165,7 @@ afterEach(async () => {
   cleanup();
   server.resetHandlers();
   clearCostIndexCache();
+  clearOrderBookCache();
 });
 async function resetSession() {
   stubDesktopViewport();
@@ -453,6 +455,39 @@ describe('IndustryPlanPage: Log production prefill from a job (#1787)', () => {
     await renderIndustryRoutes();
 
     expect(await screen.findByLabelText('Material cost')).toHaveValue('6,000');
+  });
+
+  it('waits for order depth at the job’s runs before prefilling materials', async () => {
+    server.use(
+      http.get('https://esi.evetech.net/markets/10000002/orders', async ({ request }) => {
+        await delay(100);
+        const typeId = Number(new URL(request.url).searchParams.get('type_id'));
+        const order = (order_id: number, price: number, volume_remain: number) => ({
+          order_id,
+          type_id: typeId,
+          location_id: 60003760,
+          system_id: 30000142,
+          is_buy_order: false,
+          price,
+          volume_remain,
+          volume_total: volume_remain,
+          min_volume: 1,
+          range: 'region',
+          duration: 90,
+          issued: '2026-01-01T00:00:00Z',
+        });
+        return HttpResponse.json(typeId === 34 ? [order(1, 10, 10), order(2, 20, 1000)] : []);
+      })
+    );
+    await db.buildPlans.add(seedPlan());
+    window.history.pushState(
+      { usr: { logProductionFromJob: { runs: 4, jobFee: 999 } } },
+      '',
+      '/industry/plans/bp-1'
+    );
+    await renderIndustryRoutes();
+
+    expect(await screen.findByLabelText('Material cost')).toHaveValue('9,900');
   });
 
   it('opens Log Production on the matching plan when clicked from another plan', async () => {
