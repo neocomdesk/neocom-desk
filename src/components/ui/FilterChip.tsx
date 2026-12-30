@@ -13,8 +13,6 @@ import { Tooltip } from './Tooltip';
 interface FilterChipProps {
   /** @summary Already-translated label. */
   label: string;
-  /** @summary Fuller accessible name; it must contain the visible label. */
-  name?: string;
   icon?: ReactNode;
   /** @summary Whether the filter is on. */
   selected: boolean;
@@ -35,7 +33,6 @@ interface FilterChipProps {
 /** @summary A toggleable filter pill with an optional match count; accent when on. */
 export function FilterChip({
   label,
-  name,
   icon,
   selected,
   onToggle,
@@ -53,7 +50,6 @@ export function FilterChip({
   const chip = (
     <button
       type="button"
-      aria-label={name}
       aria-pressed={expanded === undefined ? selected : undefined}
       aria-expanded={expanded}
       aria-controls={controls}

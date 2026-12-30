@@ -37,16 +37,23 @@ export function OrgLogo({
   id,
   size,
   framed = true,
+  className: extra,
 }: {
   kind: OrgKind;
   id: number;
   size: keyof typeof LOGO_SIZE;
   framed?: boolean;
+  className?: string;
 }) {
   const { pixels, className } = LOGO_SIZE[size];
   const src = kind === 'alliance' ? allianceLogoUrl(id, 64) : corporationLogoUrl(id, 64);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const box = cx('shrink-0 rounded-xs', framed && 'border border-line bg-panel-2', className);
+  const box = cx(
+    'shrink-0 rounded-xs',
+    framed && 'border border-line bg-panel-2',
+    className,
+    extra
+  );
   if (failedSrc === src) {
     const Glyph = kind === 'alliance' ? Icon.MailAlliance : Icon.Corporation;
     return (

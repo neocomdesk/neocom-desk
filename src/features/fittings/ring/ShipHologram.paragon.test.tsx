@@ -143,12 +143,14 @@ describe('Paragon Hub designs in the SKIN panel', () => {
     render(<ShipHologram typeId={RIFTER} name="Rifter" />);
     fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.expandShip' }));
     fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.shipSkin' }));
-    const logos = await screen.findByRole('button', { name: 'fittings.ring.showLogos' });
-    expect(logos.querySelectorAll('img')).toHaveLength(2);
-    fireEvent.click(logos);
+    const alliance = await screen.findByRole('button', { name: 'fittings.ring.showAllianceLogo' });
+    fireEvent.click(alliance);
     fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.hub.count' }));
-    expect(logos).toBeInTheDocument();
-    expect(logos).toHaveAttribute('aria-pressed', 'true');
+    expect(alliance).toBeInTheDocument();
+    expect(alliance).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('button', { name: 'fittings.ring.showCorporationLogo' })
+    ).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('puts a picked design on the ship as a preview, and saves nothing', async () => {

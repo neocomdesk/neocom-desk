@@ -1,39 +1,55 @@
 import { useTranslation } from 'react-i18next';
-import { FilterChip } from '@/components/ui';
-import type { ControlSize } from '@/components/ui/controlStyles';
-import { OrgLogo } from '@/features/entities';
+import { IconButton } from '@/components/ui';
+import type { IconButtonSize } from '@/components/ui/iconButtonClassName';
+import { OrgLogo, type OrgKind } from '@/features/entities';
+import { cx } from '@/lib/cx';
 
-export interface LogosSetting {
+export interface LogoChoice {
+  kind: OrgKind;
+  id: number;
   on: boolean;
-  onToggle: () => void;
-  corporationId: number;
-  allianceId: number | null;
 }
 
-export function LogosToggle({
-  on,
-  onToggle,
-  corporationId,
-  allianceId,
-  size,
-}: LogosSetting & { size: ControlSize }) {
+export interface LogosSetting {
+  choices: readonly LogoChoice[];
+  onToggle: (choice: LogoChoice) => void;
+}
+
+const LABEL_KEY: Record<OrgKind, string> = {
+  corporation: 'fittings.ring.showCorporationLogo',
+  alliance: 'fittings.ring.showAllianceLogo',
+};
+
+export function LogosToggle({ choices, onToggle, size }: LogosSetting & { size: IconButtonSize }) {
   const { t } = useTranslation();
   return (
-    <FilterChip
-      label={t('fittings.ring.logos')}
-      name={t('fittings.ring.showLogos')}
-      tooltip={t('fittings.ring.showLogos')}
-      icon={
-        <span aria-hidden="true" className="flex gap-1">
-          <OrgLogo kind="corporation" id={corporationId} size="sm" framed={false} />
-          {allianceId !== null && (
-            <OrgLogo kind="alliance" id={allianceId} size="sm" framed={false} />
+    <div role="group" aria-label={t('fittings.ring.logos')} className="flex items-center">
+      <span aria-hidden="true" className="mr-2 text-xs text-text-dim">
+        {t('fittings.ring.logos')}
+      </span>
+      {choices.map((choice, index) => (
+        <IconButton
+          key={choice.kind}
+          icon={
+            <OrgLogo
+              kind={choice.kind}
+              id={choice.id}
+              size="sm"
+              framed={false}
+              className={cx(!choice.on && 'opacity-65 grayscale')}
+            />
+          }
+          label={t(LABEL_KEY[choice.kind])}
+          pressed={choice.on}
+          size={size}
+          className={cx(
+            'relative aria-pressed:z-10 focus-visible:z-20',
+            index > 0 && '-ml-px rounded-l-none',
+            index < choices.length - 1 && 'rounded-r-none'
           )}
-        </span>
-      }
-      selected={on}
-      onToggle={onToggle}
-      size={size}
-    />
+          onClick={() => onToggle(choice)}
+        />
+      ))}
+    </div>
   );
 }

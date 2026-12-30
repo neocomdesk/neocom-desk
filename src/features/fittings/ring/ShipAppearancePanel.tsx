@@ -152,7 +152,13 @@ function AppearanceBody({
       {skinBody && (
         <Disclosure
           label={t('fittings.ring.shipSkin')}
-          labelAccessory={logos ? <LogosToggle {...logos} size="sm" /> : undefined}
+          labelAccessory={
+            logos ? (
+              <div className="ml-4">
+                <LogosToggle {...logos} size="sm" />
+              </div>
+            ) : undefined
+          }
           trailing={<bdi>{worn ?? t('fittings.ring.defaultSkin')}</bdi>}
           expanded={!skinFold.folded}
           onToggle={skinFold.toggle}
