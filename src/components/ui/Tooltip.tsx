@@ -69,6 +69,7 @@ interface TooltipProps {
   openOnTap?: boolean;
   className?: string;
   side?: 'top' | 'bottom' | 'left' | 'right';
+  align?: 'start' | 'center' | 'end';
 }
 
 export function Tooltip({
@@ -77,6 +78,7 @@ export function Tooltip({
   openOnTap = false,
   className = '',
   side = 'top',
+  align = 'center',
 }: TooltipProps) {
   const holdOpens = useContext(TooltipHoldContext);
   const container = usePortalContainer();
@@ -85,6 +87,7 @@ export function Tooltip({
   const longPressTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
   const touchDragged = useRef(false);
+  const touchStartedAt = useRef(0);
   const openAtTouchStart = useRef<boolean | undefined>(undefined);
   const touchOpenedAt = useRef<number | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -113,6 +116,7 @@ export function Tooltip({
   function handleTouchStart(event: TouchEvent) {
     captureOpenState();
     cancelLongPress();
+    touchStartedAt.current = Date.now();
     touchDragged.current = event.touches.length > 1;
     const touch = event.touches.length === 1 ? event.touches[0] : undefined;
     touchOrigin.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
@@ -141,7 +145,8 @@ export function Tooltip({
     const wasOpen = openAtTouchStart.current;
     const lastFingerUp = event.touches.length === 0;
     endTouchSequence();
-    if (openOnTap && lastFingerUp && !touchDragged.current) {
+    const held = Date.now() - touchStartedAt.current >= HOLD_MS;
+    if (openOnTap && lastFingerUp && !touchDragged.current && !held) {
       const opening = !wasOpen;
       if (opening) touchOpenedAt.current = Date.now();
       setTouchOpen(opening);
@@ -236,6 +241,7 @@ export function Tooltip({
           <TooltipPrimitive.Portal container={container}>
             <TooltipPrimitive.Content
               side={side}
+              align={align}
               sideOffset={4}
               collisionPadding={8}
               onEscapeKeyDown={handleEscape}

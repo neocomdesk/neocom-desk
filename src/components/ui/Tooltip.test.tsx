@@ -3,12 +3,26 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { Tooltip, InfoTooltip, TooltipProvider, TOOLTIP_HOVER_DELAY_MS } from './Tooltip';
 import { Modal } from './Modal';
 import { MenuItem, RowActionsMenu } from './RowActions';
-import { TooltipHoldContext } from './tooltipHold';
+import { HOLD_MS, TooltipHoldContext } from './tooltipHold';
 import { IconButton } from './IconButton';
 
 describe('Tooltip', () => {
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('does not open on the lift that ends a long press, which belongs to the menu', () => {
+    vi.useFakeTimers();
+    render(
+      <Tooltip content="One-line explanation." openOnTap>
+        <button type="button">Trigger</button>
+      </Tooltip>
+    );
+    const trigger = screen.getByRole('button', { name: 'Trigger' });
+    fireEvent.touchStart(trigger, { touches: [{ clientX: 0, clientY: 0 }] });
+    act(() => vi.advanceTimersByTime(HOLD_MS));
+    fireEvent.touchEnd(trigger, { touches: [] });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
   it('portals its bubble inside a Modal, not to the body', async () => {

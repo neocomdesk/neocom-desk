@@ -295,11 +295,15 @@ export function RowActionsMenu({
   openHref,
   tooltip,
   tooltipSide,
+  tooltipAlign,
+  tooltipOnTap,
   linksKeepBrowserMenu = false,
   children,
 }: RowActions & {
   tooltip?: ReactNode;
   tooltipSide?: 'top' | 'bottom' | 'left' | 'right';
+  tooltipAlign?: 'start' | 'center' | 'end';
+  tooltipOnTap?: boolean;
   openHref?: string;
   linksKeepBrowserMenu?: boolean;
   children: ReactElement;
@@ -321,7 +325,12 @@ export function RowActionsMenu({
           {tooltip === undefined ? (
             trigger
           ) : (
-            <Tooltip content={tooltip} side={tooltipSide}>
+            <Tooltip
+              content={tooltip}
+              side={tooltipSide}
+              align={tooltipAlign}
+              openOnTap={tooltipOnTap}
+            >
               {trigger}
             </Tooltip>
           )}

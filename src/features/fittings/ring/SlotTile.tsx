@@ -68,6 +68,7 @@ interface SlotTileProps extends DropHandlers {
   takesCharges?: boolean;
   weapon?: ModuleWeaponFigures;
   cardSide?: 'top' | 'bottom' | 'left' | 'right';
+  cardAlign?: 'start' | 'center' | 'end';
   onHoverChange?: (hovered: boolean) => void;
   position: CSSProperties;
   angle: number;
@@ -89,6 +90,7 @@ export function SlotTile({
   takesCharges,
   weapon,
   cardSide = 'top',
+  cardAlign,
   onHoverChange,
   position,
   angle,
@@ -157,9 +159,13 @@ export function SlotTile({
             : 'border-dashed border-line-bright';
   const draggable = !compact && module !== undefined && onMoveModule !== undefined;
   const interactive = !compact && onSelect !== undefined;
-  const menu = !compact && actions !== null;
+  const menu = actions !== null;
   const cycles =
-    menu && module !== undefined && shownState !== undefined && slot.rack !== 'subsystem';
+    !compact &&
+    menu &&
+    module !== undefined &&
+    shownState !== undefined &&
+    slot.rack !== 'subsystem';
   const cycleHint =
     cycles && shownState !== undefined
       ? t('fittings.ring.tooltipCycle', {
@@ -352,7 +358,7 @@ export function SlotTile({
 
   if (!menu || (module !== undefined && shownState === undefined)) {
     return (
-      <Tooltip content={card} openOnTap={compact} side={cardSide}>
+      <Tooltip content={card} openOnTap={compact} side={cardSide} align={cardAlign}>
         {tile}
       </Tooltip>
     );
@@ -362,6 +368,8 @@ export function SlotTile({
       name={module ? nameOf(module.typeId) : label}
       tooltip={card}
       tooltipSide={cardSide}
+      tooltipAlign={cardAlign}
+      tooltipOnTap={compact}
       items={
         module && shownState ? (
           <ModuleMenuItems
