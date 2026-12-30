@@ -95,25 +95,35 @@ describe('endsSoon', () => {
 
 describe('designSwatch', () => {
   const colors = { 1: '#111111', 2: '#222222', 3: '#333333' };
+  const swatch = (slots: Slots, hull?: string) =>
+    designSwatch(design('A', [], slots), colors, hull);
 
   it('gives each coat a band by how much of the hull it covers, the main coat first', () => {
     const slots = [coat(1, 1), coat(2, 2), patternAt(5), coat(6, 3)];
-    expect(designSwatch(design('A', [], slots), colors, 'hull.jpg')).toBe(
+    expect(swatch(slots, '#aaaaaa')).toBe(
       'linear-gradient(135deg, #111111 0% 51%, #333333 51% 78%, #222222 78% 100%)'
     );
   });
 
   it('leaves out the material of a pattern the design does not have', () => {
-    const slots = [coat(1, 1), coat(6, 3)];
-    expect(designSwatch(design('A', [], slots), colors, 'hull.jpg')).toBe(
-      'linear-gradient(135deg, #111111 0% 100%)'
+    expect(swatch([coat(1, 1), coat(6, 3)])).toBe('linear-gradient(135deg, #111111 0% 100%)');
+  });
+
+  it("is the ship's own colour where the design leaves its main paint, and skips a material it has no colour for", () => {
+    expect(swatch([coat(2, 77), patternAt(5), coat(6, 3)], '#aaaaaa')).toBe(
+      'linear-gradient(135deg, #aaaaaa 0% 66%, #333333 66% 100%)'
     );
   });
 
-  it('shows the hull itself where the design leaves its main paint, and skips a material it has no colour for', () => {
-    const slots = [coat(2, 77), patternAt(5), coat(6, 3)];
-    expect(designSwatch(design('A', [], slots), colors, 'hull.jpg')).toBe(
-      'linear-gradient(135deg, transparent 0% 66%, #333333 66% 100%), url("hull.jpg")'
+  it('is a neutral colour there for a ship whose own is not known', () => {
+    expect(swatch([coat(2, 2)])).toBe(
+      'linear-gradient(135deg, var(--color-line) 0% 70%, #222222 70% 100%)'
+    );
+  });
+
+  it('joins neighbours of one colour into one band', () => {
+    expect(swatch([coat(1, 1), coat(2, 1), coat(3, 2)])).toBe(
+      'linear-gradient(135deg, #111111 0% 84%, #222222 84% 100%)'
     );
   });
 });

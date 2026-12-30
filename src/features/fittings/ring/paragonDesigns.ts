@@ -8,7 +8,7 @@ export type DesignOrder = 'newest' | 'cheapest';
 export type DesignListing = ParagonDesign['listings'][number];
 
 const ENDS_SOON_MS = 3 * DAY_MS;
-const OWN_PAINT = 'transparent';
+const UNKNOWN_PAINT = 'var(--color-line)';
 const MAIN_COAT = 1;
 const BANDS = [
   { slot: MAIN_COAT, share: 38 },
@@ -69,7 +69,7 @@ export function endsSoon({ expires }: DesignListing, now: number): boolean {
 export function designSwatch(
   { design }: ParagonDesign,
   colors: Readonly<Record<string, string>>,
-  hullImage: string
+  hullColor: string = UNKNOWN_PAINT
 ): string {
   const { slots } = design.layout;
   const filled = new Set(slots.map(({ id }) => id));
@@ -77,11 +77,15 @@ export function designSwatch(
     const found = slots.find(({ id }) => id === slot)?.configuration;
     return found && 'nanocoating' in found ? colors[found.nanocoating.id] : undefined;
   };
-  const bands = BANDS.flatMap(({ slot, share, pattern }) => {
-    if (pattern !== undefined && !filled.has(pattern)) return [];
-    const color = coatOf(slot) ?? (slot === MAIN_COAT ? OWN_PAINT : undefined);
-    return color === undefined ? [] : [{ color, share }];
-  });
+  const bands: { color: string; share: number }[] = [];
+  for (const { slot, share, pattern } of BANDS) {
+    if (pattern !== undefined && !filled.has(pattern)) continue;
+    const color = coatOf(slot) ?? (slot === MAIN_COAT ? hullColor : undefined);
+    const before = bands.at(-1);
+    if (color === undefined) continue;
+    if (before?.color === color) before.share += share;
+    else bands.push({ color, share });
+  }
   const total = sum(bands.map(({ share }) => share));
   let at = 0;
   const stops = bands.map(({ color, share }) => {
@@ -89,8 +93,7 @@ export function designSwatch(
     at += share;
     return `${color} ${from}% ${Math.round((at / total) * 100)}%`;
   });
-  const paint = `linear-gradient(135deg, ${stops.join(', ')})`;
-  return bands[0]?.color === OWN_PAINT ? `${paint}, url("${hullImage}")` : paint;
+  return `linear-gradient(135deg, ${stops.join(', ')})`;
 }
 
 export interface DesignProblem {

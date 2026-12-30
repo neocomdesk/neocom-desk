@@ -40,6 +40,7 @@ vi.mock('@/sde/loadSde', () => ({
   loadShipTree: () => Promise.resolve({ ships: [] }),
   loadSkinSwatches: () => Promise.resolve({}),
   loadSkinrColors: () => Promise.resolve({ 1: '#111111' }),
+  loadHullColors: () => Promise.resolve({ 587: '#66462e' }),
 }));
 
 const design = (name: string, amount = 100, line: string | null = null): ParagonDesign => ({
