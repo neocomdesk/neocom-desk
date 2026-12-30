@@ -15386,7 +15386,36 @@
         "change": "{{base}}、スキル適用後は{{value}}"
       },
       "errorTitle": "アイテム情報を読み込めませんでした",
-      "errorHint": "もう一度お試しいただくか、ページを再読み込みしてください。"
+      "errorHint": "もう一度お試しいただくか、ページを再読み込みしてください。",
+      "whatToDo": {
+        "title": "使い道",
+        "sellNow": "即時売却",
+        "sellOrder": "売り注文",
+        "noOrders": "どのトレードハブにも注文がありません",
+        "pricesUnavailable": "ハブの価格を取得できません",
+        "turnIn": "納品",
+        "lpStores": "LPストア",
+        "showAll_other": "{{count}}件すべて表示",
+        "reprocess": "再処理",
+        "reprocessBatch_other": "{{count}}個で最大",
+        "compareReprocess": "査定で価値を比較",
+        "allRegions": "全リージョン",
+        "lpUnavailable": "LPストアのデータを取得できません",
+        "reprocessUnavailable": "再処理の収量を取得できません",
+        "sell": "売却",
+        "hub": "ハブ",
+        "jumpsColumn": "ジャンプ",
+        "upTo": "最大 {{isk}}",
+        "lpRewards_other": "報酬{{count}}種",
+        "lpStore": "ストア",
+        "lpStoreSearch": "ストアを検索…",
+        "lpReward": "報酬",
+        "lpTradeIn": "渡す数",
+        "lpFilterPlaceholder": "報酬を絞り込む…",
+        "lpNoMatch": "該当なし",
+        "lpCostNote": "各報酬にはLPとISKも必要です。",
+        "lpOpenStore": "このストアを開く"
+      }
     },
     "orders": {
       "slots": {

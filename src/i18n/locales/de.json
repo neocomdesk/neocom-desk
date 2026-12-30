@@ -16226,7 +16226,39 @@
         "change": "{{base}}, {{value}} mit Ihren Skills"
       },
       "errorTitle": "Die Gegenstandsinfo konnte nicht geladen werden",
-      "errorHint": "Versuchen Sie es erneut oder laden Sie die Seite neu."
+      "errorHint": "Versuchen Sie es erneut oder laden Sie die Seite neu.",
+      "whatToDo": {
+        "title": "Was tun damit",
+        "sellNow": "Sofortverkauf",
+        "sellOrder": "Verkaufsorder",
+        "noOrders": "Keine Orders an einem Handelszentrum",
+        "pricesUnavailable": "Hub-Preise nicht verfügbar",
+        "turnIn": "Abgeben",
+        "lpStores": "LP-Shops",
+        "showAll_one": "Alle {{count}} anzeigen",
+        "showAll_other": "Alle {{count}} anzeigen",
+        "reprocess": "Wiederaufbereiten",
+        "reprocessBatch_one": "{{count}} Einheit ergibt höchstens",
+        "reprocessBatch_other": "{{count}} Einheiten ergeben höchstens",
+        "compareReprocess": "Wert in der Schätzung vergleichen",
+        "allRegions": "Alle Regionen",
+        "lpUnavailable": "LP-Shop-Daten nicht verfügbar",
+        "reprocessUnavailable": "Aufbereitungsausbeute nicht verfügbar",
+        "sell": "Verkaufen",
+        "hub": "Hub",
+        "jumpsColumn": "Sprünge",
+        "upTo": "Bis zu {{isk}}",
+        "lpRewards_one": "{{count}} Belohnung",
+        "lpRewards_other": "{{count}} Belohnungen",
+        "lpStore": "Shop",
+        "lpStoreSearch": "Shops durchsuchen…",
+        "lpReward": "Belohnung",
+        "lpTradeIn": "Du gibst ab",
+        "lpFilterPlaceholder": "Belohnungen filtern…",
+        "lpNoMatch": "Keine Treffer",
+        "lpCostNote": "Jede Belohnung kostet außerdem LP und ISK.",
+        "lpOpenStore": "Diesen Shop öffnen"
+      }
     },
     "orders": {
       "slots": {

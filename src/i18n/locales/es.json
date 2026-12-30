@@ -17008,7 +17008,42 @@
         "change": "{{base}}, {{value}} con tus habilidades"
       },
       "errorTitle": "No se pudo cargar la información del objeto",
-      "errorHint": "Inténtalo de nuevo o recarga la página."
+      "errorHint": "Inténtalo de nuevo o recarga la página.",
+      "whatToDo": {
+        "title": "Qué hacer con él",
+        "sellNow": "Vender ya",
+        "sellOrder": "Orden de venta",
+        "noOrders": "No hay órdenes en ningún centro comercial",
+        "pricesUnavailable": "Precios de los centros no disponibles",
+        "turnIn": "Entregar",
+        "lpStores": "Tiendas de LP",
+        "showAll_one": "Mostrar las {{count}}",
+        "showAll_many": "Mostrar las {{count}}",
+        "showAll_other": "Mostrar las {{count}}",
+        "reprocess": "Reprocesar",
+        "reprocessBatch_one": "{{count}} unidad da como máximo",
+        "reprocessBatch_many": "{{count}} unidades dan como máximo",
+        "reprocessBatch_other": "{{count}} unidades dan como máximo",
+        "compareReprocess": "Comparar valor en Tasación",
+        "allRegions": "Todas las regiones",
+        "lpUnavailable": "Datos de tiendas LP no disponibles",
+        "reprocessUnavailable": "Rendimiento de reprocesado no disponible",
+        "sell": "Vender",
+        "hub": "Centro",
+        "jumpsColumn": "Saltos",
+        "upTo": "Hasta {{isk}}",
+        "lpRewards_one": "{{count}} recompensa",
+        "lpRewards_many": "{{count}} recompensas",
+        "lpRewards_other": "{{count}} recompensas",
+        "lpStore": "Tienda",
+        "lpStoreSearch": "Buscar tiendas…",
+        "lpReward": "Recompensa",
+        "lpTradeIn": "Entregas",
+        "lpFilterPlaceholder": "Filtrar recompensas…",
+        "lpNoMatch": "Sin resultados",
+        "lpCostNote": "Cada recompensa cuesta además LP e ISK.",
+        "lpOpenStore": "Abrir esta tienda"
+      }
     },
     "orders": {
       "slots": {

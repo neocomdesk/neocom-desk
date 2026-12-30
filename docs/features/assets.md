@@ -290,9 +290,10 @@ Behaviour:
   - Prices: `loadOrderBookView(typeId, priceLocation)` (`:173`). Location = `location` prop (Market Browser passes its own) else the saved Location Mode and Trade Hub via `useSavedOrderBookLocation` (`orderBookView.ts:287`); null until hub, mode and global-market overrides all hydrate so the book is not fetched twice. A failed fetch hides the price line (state `error`) but not the modal; loading shows "…"; an empty side shows "—". Real price is a link into the Market Browser; shorthand with exact on long press (`IskAmount`, `marketIskDecimals`).
   - Required skills (`RequiredSkillsSection.tsx:20`): each required skill with trained status; Add to Plan button (`TargetPlanPicker`, label "Create plan and add" when the Character has no plan); no Character → name + level only. Trained levels are queue-corrected (`loadCorrectedSkills`, `skipQueueWithoutScope`, `:156`).
   - Planetary production (`:605`): for a P1+ commodity, schematic inputs, cycle time and yield; for P0 a line "an extractor pulls it off the planet"; nothing for other items.
+  - What to do with it (`WhatToDoSection.tsx`), directly under the header: one fold-out row per option, its headline figure on the row so options compare without opening; a row shows only when it applies. **Sell** (open by default): headline Sell now, the best buy and its hub (the best sell order when no hub is buying, "No orders at any trade hub" when neither); inside, a table of compared Trade Hubs with jumps (linking to Route Safety), Sell now and Sell order, hub names linking to the Market Browser, then an All regions link. Not shown for abyssal items. **Turn in**: the active Military Campaign hand-in that takes the item, with its detail and Set destination inline. **Reprocess**: headline the most one unit's materials are worth at the saved hub's buy orders (before efficiency; no figure when any material has no buy order); inside, the SDE yield per batch and Compare value in Appraisal. **LP stores**: headline the number of rewards; inside, a searchable store picker (the nearest picked, each with its jumps; a lone store is just named), that store's nearest station and jumps (linking to Route Safety), and its rewards with how many of the item each takes, each linking to the offer. 10 rewards until Show all, with a filter past 10; Open this store goes to the whole LP store. Then Used in. The header's best sell and buy line is hidden while Sell covers that hub (it stays on stream, and for region or global markets).
   - Used in (`UsedInSection.tsx`): every product whose blueprint or reaction formula consumes the item (local blueprint catalog, not ESI); pages of `USED_IN_PAGE = 50` with Show more; filter box appears above 10 rows (`FILTER_THRESHOLD`); each row has the full item menu and More actions.
   - Attributes: grouped by category via `groupItemAttributes` (skill-requirement rows omitted because Required Skills owns them, `:217`); an attribute a trained/required skill modifies (`findModifyingSkills`, `:336`, only with a Character) becomes a popover button: per-level effect, current level effect (`postPercentMagnitude`) or "untrained", and Add to Plan for level+1 (max 5).
-- States: spinner; ESI failure → "error" empty state (`market.itemDetail.errorTitle`) but **Used in still renders** because it is local SDE (`:260-266`); no attributes → "No attributes" text.
+- States: spinner; ESI failure → "error" empty state (`market.itemDetail.errorTitle`) but **What to do with it (with Used in) still renders** (`:260-266`); no attributes → "No attributes" text.
 - Permissions: no scope needed. A Character is optional (skills, plans).
 - Persistence: none of its own; price location from device-local hub and location mode settings (shared with Market); Add to Plan writes a Skill Plan (synced).
 
@@ -308,6 +309,15 @@ Full spec in `docs/features/corp.md` section 4. What it shares with Assets and w
 - Decision: `20261021-163150-corp-assets-is-an-inventory-ledger-not-a`.
 
 ## What viewers ask
+
+### What should I do with this item?
+
+Open **Show info** on it. **What to do with it** shows the trade hubs buying it, the LP store offers that take it, what it reprocesses into and what it builds, each with a link.
+
+- Page: `/assets/items`
+- Login: needed
+- Also asked as: what is this for, where do I sell this, what uses this, loot
+- Answer id: `item-what-to-do`
 
 ### Where is my stuff?
 

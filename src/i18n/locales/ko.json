@@ -15386,7 +15386,36 @@
         "change": "{{base}}, 내 스킬 적용 시 {{value}}"
       },
       "errorTitle": "아이템 정보를 불러오지 못했어요",
-      "errorHint": "다시 시도하거나 페이지를 새로고침하세요."
+      "errorHint": "다시 시도하거나 페이지를 새로고침하세요.",
+      "whatToDo": {
+        "title": "활용 방법",
+        "sellNow": "즉시 판매",
+        "sellOrder": "판매 주문",
+        "noOrders": "어느 거래 허브에도 주문이 없습니다",
+        "pricesUnavailable": "허브 가격을 불러올 수 없습니다",
+        "turnIn": "납품",
+        "lpStores": "LP 상점",
+        "showAll_other": "{{count}}개 모두 보기",
+        "reprocess": "재처리",
+        "reprocessBatch_other": "{{count}}개당 최대",
+        "compareReprocess": "감정에서 가치 비교",
+        "allRegions": "모든 리전",
+        "lpUnavailable": "LP 상점 데이터를 불러올 수 없습니다",
+        "reprocessUnavailable": "재처리 산출량을 불러올 수 없습니다",
+        "sell": "판매",
+        "hub": "허브",
+        "jumpsColumn": "점프",
+        "upTo": "최대 {{isk}}",
+        "lpRewards_other": "보상 {{count}}종",
+        "lpStore": "상점",
+        "lpStoreSearch": "상점 검색…",
+        "lpReward": "보상",
+        "lpTradeIn": "납품 수량",
+        "lpFilterPlaceholder": "보상 필터…",
+        "lpNoMatch": "일치 항목 없음",
+        "lpCostNote": "각 보상에는 LP와 ISK도 필요합니다.",
+        "lpOpenStore": "이 상점 열기"
+      }
     },
     "orders": {
       "slots": {

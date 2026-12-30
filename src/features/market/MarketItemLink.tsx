@@ -8,6 +8,7 @@ interface MarketItemLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElemen
   children: ReactNode;
   className?: string;
   hubId?: string;
+  replace?: boolean;
 }
 
 export function MarketItemLink({
@@ -15,6 +16,7 @@ export function MarketItemLink({
   children,
   className,
   hubId,
+  replace,
   ...rest
 }: MarketItemLinkProps) {
   const location = useLocation();
@@ -22,6 +24,7 @@ export function MarketItemLink({
   return (
     <Link
       {...rest}
+      replace={replace}
       to={`/market/browser?${new URLSearchParams(params).toString()}`}
       className={className ?? entityLinkClassName()}
     >

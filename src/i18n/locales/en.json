@@ -16227,7 +16227,39 @@
         "change": "{{base}}, {{value}} with your skills"
       },
       "errorTitle": "Couldn't load item info",
-      "errorHint": "Try again, or reload the page."
+      "errorHint": "Try again, or reload the page.",
+      "whatToDo": {
+        "title": "What to do with it",
+        "sellNow": "Sell now",
+        "sellOrder": "Sell order",
+        "noOrders": "No orders at any trade hub",
+        "pricesUnavailable": "Hub prices unavailable",
+        "turnIn": "Turn in",
+        "lpStores": "LP stores",
+        "showAll_one": "Show all {{count}}",
+        "showAll_other": "Show all {{count}}",
+        "reprocess": "Reprocess",
+        "reprocessBatch_one": "{{count}} unit gives at most",
+        "reprocessBatch_other": "{{count}} units give at most",
+        "compareReprocess": "Compare value in Appraisal",
+        "allRegions": "All regions",
+        "lpUnavailable": "LP store data unavailable",
+        "reprocessUnavailable": "Reprocessing yield unavailable",
+        "sell": "Sell",
+        "hub": "Hub",
+        "jumpsColumn": "Jumps",
+        "upTo": "Up to {{isk}}",
+        "lpRewards_one": "{{count}} reward",
+        "lpRewards_other": "{{count}} rewards",
+        "lpStore": "Store",
+        "lpStoreSearch": "Search stores…",
+        "lpReward": "Reward",
+        "lpTradeIn": "You trade in",
+        "lpFilterPlaceholder": "Filter rewards…",
+        "lpNoMatch": "No match",
+        "lpCostNote": "Each reward also costs LP and ISK.",
+        "lpOpenStore": "Open this store"
+      }
     },
     "orders": {
       "slots": {

@@ -17,6 +17,8 @@ export function JumpsLink({
   label,
   children,
   className,
+  replace,
+  onNavigate,
 }: {
   systemId: number;
   stationId?: number | null;
@@ -25,6 +27,8 @@ export function JumpsLink({
   preference?: RoutePreferenceKind | null;
   children: ReactNode;
   className?: string;
+  replace?: boolean;
+  onNavigate?: () => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -33,7 +37,11 @@ export function JumpsLink({
         to={routeToHref(systemId, fromId, preference, stationId)}
         className={entityLinkClassName(className)}
         aria-label={label}
-        onClick={stop}
+        replace={replace}
+        onClick={(event) => {
+          stop(event);
+          onNavigate?.();
+        }}
       >
         {children}
       </Link>

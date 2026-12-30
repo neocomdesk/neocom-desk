@@ -17008,7 +17008,42 @@
         "change": "{{base}}, {{value}} avec vos compétences"
       },
       "errorTitle": "Impossible de charger les infos de l'objet",
-      "errorHint": "Réessayez, ou rechargez la page."
+      "errorHint": "Réessayez, ou rechargez la page.",
+      "whatToDo": {
+        "title": "Qu’en faire",
+        "sellNow": "Vente immédiate",
+        "sellOrder": "Ordre de vente",
+        "noOrders": "Aucun ordre dans les centres commerciaux",
+        "pricesUnavailable": "Prix des centres indisponibles",
+        "turnIn": "Remettre",
+        "lpStores": "Boutiques LP",
+        "showAll_one": "Afficher les {{count}}",
+        "showAll_many": "Afficher les {{count}}",
+        "showAll_other": "Afficher les {{count}}",
+        "reprocess": "Retraiter",
+        "reprocessBatch_one": "{{count}} unité donne au plus",
+        "reprocessBatch_many": "{{count}} unités donnent au plus",
+        "reprocessBatch_other": "{{count}} unités donnent au plus",
+        "compareReprocess": "Comparer la valeur dans l’évaluation",
+        "allRegions": "Toutes les régions",
+        "lpUnavailable": "Données des boutiques LP indisponibles",
+        "reprocessUnavailable": "Rendement du retraitement indisponible",
+        "sell": "Vendre",
+        "hub": "Centre",
+        "jumpsColumn": "Sauts",
+        "upTo": "Jusqu’à {{isk}}",
+        "lpRewards_one": "{{count}} récompense",
+        "lpRewards_many": "{{count}} récompenses",
+        "lpRewards_other": "{{count}} récompenses",
+        "lpStore": "Boutique",
+        "lpStoreSearch": "Rechercher une boutique…",
+        "lpReward": "Récompense",
+        "lpTradeIn": "Vous remettez",
+        "lpFilterPlaceholder": "Filtrer les récompenses…",
+        "lpNoMatch": "Aucun résultat",
+        "lpCostNote": "Chaque récompense coûte aussi des LP et des ISK.",
+        "lpOpenStore": "Ouvrir cette boutique"
+      }
     },
     "orders": {
       "slots": {
