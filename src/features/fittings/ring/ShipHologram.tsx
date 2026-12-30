@@ -10,25 +10,21 @@ import { useMediaQuery, usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { readLocal, removeLocal, writeLocal } from '@/lib/safeLocalStorage';
-import type { ModuleKind, ShipView } from '@neocomdesk/eve-ship-hologram';
+import type { ShipView } from '@neocomdesk/eve-ship-hologram';
 import { loadHologram, loadShipLookScale } from './hologramRuntime';
 import {
   drawnStances,
   type DrawnStance,
   type TacticalModeKind,
 } from '@/engine/fittings/tacticalModes';
-import {
-  effectIsOn,
-  previewedModules,
-  type EffectPreview,
-  type RunningModules,
-} from '@/engine/fittings/moduleEffects';
+import type { RunningModules } from '@/engine/fittings/moduleEffects';
 import { siegeKind } from '@/engine/fittings/siege';
 import type { FittingModule } from '@/engine/fittings/types';
 import { MAX_SLOTS_PER_CATEGORY } from '@/engine/fittings/fittingShare';
 import { ShipRender } from './Readout';
 import { ShipAppearancePanel, type AppearanceSection } from './ShipAppearancePanel';
 import { ShipViewControls } from './ShipViewControls';
+import { useModuleEffects } from './useModuleEffects';
 import { useShipBackground } from './useShipBackground';
 import { useShipEmblems } from './useShipEmblems';
 import { useShipLook } from './useShipLook';
@@ -106,7 +102,6 @@ export function ShipHologram({
   const expandedNow = useRef(false);
   const [previewStance, setPreviewStance] = useState<DrawnStance | null>(null);
   const [previewSiege, setPreviewSiege] = useState<boolean | null>(null);
-  const [previewEffects, setPreviewEffects] = useState<EffectPreview<ModuleKind>>({});
   const shownStance = previewStance ?? stance;
   const shownSiege = previewSiege ?? siege;
   const stanceNow = useRef(shownStance);
@@ -176,21 +171,13 @@ export function ShipHologram({
   const wanted = picked?.typeId === typeId ? picked.skin : readSkin(typeId);
   const skin = skins.some((choice) => choice.materialSetId === wanted) ? wanted : null;
   const open = expanded && !unavailable;
-  const fittedKey = JSON.stringify([...new Set(modules.map((module) => module.typeId))]);
-  const loadEffects = useCallback(
-    () =>
-      loadHologram().then((hologram) =>
-        hologram.modulesFor(typeId, {
-          highSlots: JSON.parse(highSlotsKey),
-          modules: JSON.parse(fittedKey),
-          subsystems: JSON.parse(subsystemsKey),
-        })
-      ),
-    [typeId, highSlotsKey, fittedKey, subsystemsKey]
-  );
-  const effectsKey = [typeId, highSlotsKey, fittedKey, subsystemsKey].join('|');
-  const effects = useKeyedLoad(open ? effectsKey : null, loadEffects).data ?? [];
-  const activeKey = JSON.stringify(previewedModules(effects, running, previewEffects));
+  const modulesKey = JSON.stringify([...new Set(modules.map((module) => module.typeId))]);
+  const {
+    active,
+    controls: effects,
+    reset: resetEffects,
+  } = useModuleEffects({ typeId, highSlotsKey, subsystemsKey, modulesKey }, running, open);
+  const activeKey = JSON.stringify(active);
   const activeNow = useRef<RunningModules>(JSON.parse(activeKey));
   const { look, change: changeLook, reset: resetLook } = useShipLook(typeId);
   const lookNow = useRef(look);
@@ -231,9 +218,9 @@ export function ShipHologram({
       setPanel(null);
       setPreviewStance(null);
       setPreviewSiege(null);
-      setPreviewEffects({});
+      resetEffects();
     },
-    [typeId]
+    [typeId, resetEffects]
   );
 
   useEffect(() => {
@@ -265,7 +252,6 @@ export function ShipHologram({
     const { signal } = controller;
     const sentHighSlots = highSlotsNow.current;
     const sentSubsystems = subsystemsNow.current;
-    const sentActive = activeNow.current;
     const sentLook = lookNow.current;
     const sentBackground = backgroundNow.current;
     const sentPose = poseNow.current;
@@ -280,7 +266,6 @@ export function ShipHologram({
           emblems: sentEmblems,
           highSlots: sentHighSlots,
           subsystems: sentSubsystems,
-          active: sentActive,
           ...sentLook,
           animate: animate.current,
           glide: false,
@@ -300,7 +285,7 @@ export function ShipHologram({
         if (emblemsNow.current !== sentEmblems) shown.setEmblems(emblemsNow.current);
         if (highSlotsNow.current !== sentHighSlots) shown.setHighSlots(highSlotsNow.current);
         if (subsystemsNow.current !== sentSubsystems) shown.setSubsystems(subsystemsNow.current);
-        if (activeNow.current !== sentActive) shown.setActive(activeNow.current, animate.current);
+        shown.setActive(activeNow.current, animate.current);
         if (lookNow.current !== sentLook) {
           shown.setSun(lookNow.current.sun);
           shown.setDirt(lookNow.current.dirt);
@@ -367,7 +352,7 @@ export function ShipHologram({
       setExpanded(false);
       setPreviewStance(null);
       setPreviewSiege(null);
-      setPreviewEffects({});
+      resetEffects();
     });
   };
   useLayoutEffect(() => {
@@ -452,16 +437,7 @@ export function ShipHologram({
             }
           : null
       }
-      effects={{
-        list: effects.map((effect) => ({
-          kind: effect.kind,
-          typeId: effect.modules[0]!,
-          on: effectIsOn(effect, running, previewEffects),
-        })),
-        onToggle: (kind, on) => setPreviewEffects({ ...previewEffects, [kind]: on }),
-        onAllOff: () =>
-          setPreviewEffects(Object.fromEntries(effects.map(({ kind }) => [kind, false]))),
-      }}
+      effects={effects}
       skin={
         skins.length > 0 || logos.available
           ? { open: panel === 'skin', onToggle: () => toggleSection('skin') }

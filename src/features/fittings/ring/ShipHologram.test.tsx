@@ -869,19 +869,63 @@ describe('ShipHologram', () => {
       const running = { highSlots: [0], modules: [10] };
       render(<ShipHologram typeId={641} name="Megathron" running={running} />);
       const view = await openFull();
-      expect((show.mock.calls[0] as ShowCall)[2].active).toEqual(running);
       expect(await screen.findByRole('button', { name: /effect.guns/ })).toHaveAttribute(
         'aria-pressed',
         'true'
       );
       expect(effectButton('propulsion')).toHaveAttribute('aria-pressed', 'false');
-      expect(setActive).not.toHaveBeenCalled();
+      expect(setActive).toHaveBeenCalledTimes(1);
       fireEvent.click(effectButton('propulsion'));
       expect(setActive).toHaveBeenLastCalledWith({ highSlots: [0], modules: [10, 20] }, true);
       fireEvent.click(effectButton('guns'));
       expect(setActive).toHaveBeenLastCalledWith({ highSlots: [], modules: [20] }, true);
       fireEvent.click(view.getByRole('button', { name: 'common.close' }));
       await waitFor(() => expect(setActive).toHaveBeenLastCalledWith(running, true));
+    });
+
+    it('runs the fit’s modules only once the ship is on screen, as they stand by then', async () => {
+      let appear = () => {};
+      shows();
+      const view = await show();
+      show.mockReset();
+      show.mockReturnValue(new Promise((resolve) => (appear = () => resolve(view))));
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      const { rerender } = render(
+        <ShipHologram typeId={641} name="Megathron" running={{ highSlots: [0], modules: [10] }} />
+      );
+      await waitFor(() => expect(show).toHaveBeenCalledTimes(1));
+      expect((show.mock.calls[0] as ShowCall)[2]).not.toHaveProperty('active');
+      const now = { highSlots: [], modules: [20] };
+      rerender(<ShipHologram typeId={641} name="Megathron" running={now} />);
+      expect(setActive).not.toHaveBeenCalled();
+      await act(async () => appear());
+      expect(setActive.mock.calls).toEqual([[now, true]]);
+    });
+
+    it('drops a preview when another ship takes its place', async () => {
+      ready();
+      modulesFor.mockResolvedValue([group('propulsion', [20])]);
+      const { rerender } = render(<ShipHologram typeId={641} name="Megathron" />);
+      await openFull();
+      fireEvent.click(await screen.findByRole('button', { name: /effect.propulsion/ }));
+      expect(effectButton('propulsion')).toHaveAttribute('aria-pressed', 'true');
+      rerender(<ShipHologram typeId={587} name="Rifter" />);
+      expect(await screen.findByRole('button', { name: /effect.propulsion/ })).toHaveAttribute(
+        'aria-pressed',
+        'false'
+      );
+    });
+
+    it('folds two kinds into a closed menu in the phone’s bottom bar', async () => {
+      stubViewport(PHONE_QUERY);
+      ready();
+      modulesFor.mockResolvedValue([group('guns', [10], [0]), group('propulsion', [20])]);
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      await openFull();
+      expect(
+        await screen.findByRole('button', { name: 'fittings.ring.view.modulesOnName' })
+      ).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.queryByRole('button', { name: /view.effect/ })).toBeNull();
     });
 
     it('gathers more than two kinds under one button, with one press to stop them all', async () => {
