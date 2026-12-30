@@ -16620,7 +16620,7 @@
       "noPrice_one": "{{count}} ligne sans prix",
       "noPrice_many": "{{count}} lignes sans prix",
       "noPrice_other": "{{count}} lignes sans prix",
-      "noPriceHint": "Ne se vend pas sur le marché, et aucun prix de contrat public n'est disponible.",
+      "noPriceHint": "Ne se vend pas sur le marché, et nous n'avons pas de prix de contrat pour ces articles. Exclus du total.",
       "noPricesTitle": "Rien à estimer",
       "unmatchedLine": "ligne {{lines}} · {{name}}",
       "quantityTextHint": "Aucune quantité trouvée sur une ligne séparée par des tabulations. La quantité doit être la deuxième colonne : replacez-la à côté de Nom dans la vue détaillée de l'inventaire et copiez de nouveau.",
