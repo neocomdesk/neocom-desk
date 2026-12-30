@@ -55,7 +55,7 @@ const highSlotTypes = (modules: readonly FittingModule[]) => {
 const subsystemTypes = (modules: readonly FittingModule[]) =>
   modules.filter(({ slot }) => slot === 'subsystem').map(({ typeId }) => typeId);
 
-const NOTHING_RUNNING: RunningModules = { highSlots: [], modules: [] };
+const NOTHING_RUNNING: RunningModules = { slots: [], modules: [] };
 
 const NO_CHOICES = { canWarp: false, skins: [], canSiege: false, hasDirt: false, lookScale: null };
 

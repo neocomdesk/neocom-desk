@@ -624,7 +624,7 @@ describe('ShipHologram', () => {
       await waitFor(() => expect(show).toHaveBeenCalledTimes(1));
       expect((show.mock.calls[0] as ShowCall)[2].animate).toBe(false);
       await screen.findByRole('button', { name: 'fittings.ring.expandShip' });
-      const playing = { highSlots: [0], modules: [10] };
+      const playing = { slots: [0], modules: [10] };
       rerender(<ShipHologram typeId={587} name="Rifter" playing={playing} />);
       expect(setActive).toHaveBeenLastCalledWith(playing, false);
     });
@@ -855,9 +855,9 @@ describe('ShipHologram', () => {
       expect(screen.getByText('fittings.ring.view.noSkinMatch')).toBeInTheDocument();
     });
 
-    const group = (kind: ModuleGroup['kind'], modules: number[], highSlots: number[] = []) => ({
+    const group = (kind: ModuleGroup['kind'], modules: number[], slots: number[] = []) => ({
       kind,
-      highSlots,
+      slots,
       modules,
     });
     const effectButton = (kind: string) =>
@@ -866,7 +866,7 @@ describe('ShipHologram', () => {
     it('starts module effects from the fit, switches them as a preview, and rests on close', async () => {
       ready();
       modulesFor.mockResolvedValue([group('guns', [10], [0, 1]), group('propulsion', [20])]);
-      const running = { highSlots: [0], modules: [10] };
+      const running = { slots: [0], modules: [10] };
       render(<ShipHologram typeId={641} name="Megathron" running={running} />);
       const view = await openFull();
       expect(await screen.findByRole('button', { name: /effect.guns/ })).toHaveAttribute(
@@ -876,12 +876,12 @@ describe('ShipHologram', () => {
       expect(effectButton('propulsion')).toHaveAttribute('aria-pressed', 'false');
       expect(setActive).toHaveBeenLastCalledWith(running, true);
       fireEvent.click(effectButton('propulsion'));
-      expect(setActive).toHaveBeenLastCalledWith({ highSlots: [0], modules: [10, 20] }, true);
+      expect(setActive).toHaveBeenLastCalledWith({ slots: [0], modules: [10, 20] }, true);
       fireEvent.click(effectButton('guns'));
-      expect(setActive).toHaveBeenLastCalledWith({ highSlots: [], modules: [20] }, true);
+      expect(setActive).toHaveBeenLastCalledWith({ slots: [], modules: [20] }, true);
       fireEvent.click(view.getByRole('button', { name: 'common.close' }));
       await waitFor(() =>
-        expect(setActive).toHaveBeenLastCalledWith({ highSlots: [], modules: [] }, true)
+        expect(setActive).toHaveBeenLastCalledWith({ slots: [], modules: [] }, true)
       );
     });
 
@@ -893,11 +893,11 @@ describe('ShipHologram', () => {
       show.mockReturnValue(new Promise((resolve) => (appear = () => resolve(view))));
       vi.stubGlobal('WebGL2RenderingContext', class {});
       const { rerender } = render(
-        <ShipHologram typeId={641} name="Megathron" playing={{ highSlots: [0], modules: [10] }} />
+        <ShipHologram typeId={641} name="Megathron" playing={{ slots: [0], modules: [10] }} />
       );
       await waitFor(() => expect(show).toHaveBeenCalledTimes(1));
       expect((show.mock.calls[0] as ShowCall)[2]).not.toHaveProperty('active');
-      const now = { highSlots: [], modules: [20] };
+      const now = { slots: [], modules: [20] };
       rerender(<ShipHologram typeId={641} name="Megathron" playing={now} />);
       expect(setActive).not.toHaveBeenCalled();
       await act(async () => appear());
@@ -937,7 +937,7 @@ describe('ShipHologram', () => {
         group('propulsion', [20]),
         group('shieldBooster', [30]),
       ]);
-      const running = { highSlots: [0], modules: [10, 20] };
+      const running = { slots: [0], modules: [10, 20] };
       render(<ShipHologram typeId={24698} name="Drake" running={running} />);
       await openFull();
       const menu = await screen.findByRole('button', { name: 'fittings.ring.view.modulesOnName' });
@@ -948,18 +948,18 @@ describe('ShipHologram', () => {
       expect(effectButton('shieldBooster')).toHaveAttribute('aria-pressed', 'true');
       const allOff = screen.getByRole('button', { name: 'fittings.ring.view.allOff' });
       fireEvent.click(allOff);
-      expect(setActive).toHaveBeenLastCalledWith({ highSlots: [], modules: [] }, true);
+      expect(setActive).toHaveBeenLastCalledWith({ slots: [], modules: [] }, true);
       expect(allOff).toBeDisabled();
     });
 
     it('plays on the ring what was just switched on, never the whole fit, with no buttons there', async () => {
       ready();
       modulesFor.mockResolvedValue([group('guns', [10], [0])]);
-      const running = { highSlots: [0], modules: [10, 20] };
+      const running = { slots: [0], modules: [10, 20] };
       const { rerender } = render(<ShipHologram typeId={641} name="Megathron" running={running} />);
       await screen.findByRole('button', { name: 'fittings.ring.expandShip' });
-      expect(setActive.mock.calls).toEqual([[{ highSlots: [], modules: [] }, true]]);
-      const playing = { highSlots: [], modules: [20] };
+      expect(setActive.mock.calls).toEqual([[{ slots: [], modules: [] }, true]]);
+      const playing = { slots: [], modules: [20] };
       rerender(<ShipHologram typeId={641} name="Megathron" running={running} playing={playing} />);
       expect(setActive).toHaveBeenLastCalledWith(playing, true);
       expect(modulesFor).not.toHaveBeenCalled();

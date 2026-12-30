@@ -45,7 +45,7 @@ describe('runningModules', () => {
         at('medium', 0, 20),
         at('medium', 1, 20),
       ])
-    ).toEqual({ highSlots: [0, 2], modules: [10, 11, 20] });
+    ).toEqual({ slots: [0, 2], modules: [10, 11, 20] });
   });
 });
 
@@ -80,26 +80,26 @@ describe('effectSeconds', () => {
   });
 });
 
-const GUNS: ModuleEffect = { kind: 'guns', highSlots: [0, 1], modules: [10] };
-const PROPULSION: ModuleEffect = { kind: 'propulsion', highSlots: [], modules: [20] };
-const HARDENER: ModuleEffect = { kind: 'shieldHardener', highSlots: [], modules: [30, 31] };
+const GUNS: ModuleEffect = { kind: 'guns', slots: [0, 1], modules: [10] };
+const PROPULSION: ModuleEffect = { kind: 'propulsion', slots: [], modules: [20] };
+const HARDENER: ModuleEffect = { kind: 'shieldHardener', slots: [], modules: [30, 31] };
 const EFFECTS = [GUNS, PROPULSION, HARDENER];
 
 describe('effectIsOn', () => {
   it('follows the fit until it is switched', () => {
-    const running = { highSlots: [1], modules: [10, 30] };
+    const running = { slots: [1], modules: [10, 30] };
     expect(EFFECTS.map((effect) => effectIsOn(effect, running, {}))).toEqual([true, false, true]);
     expect(effectIsOn(GUNS, running, { guns: false })).toBe(false);
     expect(effectIsOn(PROPULSION, running, { propulsion: true })).toBe(true);
   });
 
   it('reads slot effects by slot, so one type in another slot is not mistaken for it', () => {
-    expect(effectIsOn(GUNS, { highSlots: [5], modules: [10] }, {})).toBe(false);
+    expect(effectIsOn(GUNS, { slots: [5], modules: [10] }, {})).toBe(false);
   });
 });
 
 describe('previewedModules', () => {
-  const running = { highSlots: [1], modules: [10, 30] };
+  const running = { slots: [1], modules: [10, 30] };
 
   it('is the fit itself until something is switched', () => {
     expect(previewedModules(EFFECTS, running, {})).toBe(running);
@@ -107,11 +107,11 @@ describe('previewedModules', () => {
 
   it('runs a switched-on kind whole, drops a switched-off one, and keeps the rest as fitted', () => {
     expect(previewedModules(EFFECTS, running, { propulsion: true })).toEqual({
-      highSlots: [1],
+      slots: [1],
       modules: [10, 20, 30],
     });
     expect(previewedModules(EFFECTS, running, { guns: true, shieldHardener: false })).toEqual({
-      highSlots: [0, 1],
+      slots: [0, 1],
       modules: [10],
     });
   });

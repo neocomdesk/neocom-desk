@@ -8,7 +8,7 @@ const GUN: PlacedModule = { slot: 'high', slotIndex: 0, typeId: 10 };
 const BOOSTER: PlacedModule = { slot: 'medium', slotIndex: 0, typeId: 20 };
 const BURST: PlacedModule = { slot: 'high', slotIndex: 1, typeId: 30 };
 const secondsOf = (typeId: number) => (typeId === BURST.typeId ? 17 : 12);
-const NOTHING = { highSlots: [], modules: [] };
+const NOTHING = { slots: [], modules: [] };
 
 function opened(active: PlacedModule[]) {
   const view = renderHook(useToggledModules, {
@@ -42,7 +42,7 @@ describe('useToggledModules', () => {
   it('plays a module that is switched on for its time, then rests', () => {
     const fit = opened([GUN]);
     fit.edit([GUN, BOOSTER]);
-    expect(fit.playing()).toEqual({ highSlots: [], modules: [20] });
+    expect(fit.playing()).toEqual({ slots: [], modules: [20] });
     pass(11.9);
     expect(fit.playing().modules).toEqual([20]);
     pass(0.2);
@@ -59,7 +59,7 @@ describe('useToggledModules', () => {
     expect(fit.playing()).toEqual(NOTHING);
     fit.edit([GUN]);
     pass(8);
-    expect(fit.playing()).toEqual({ highSlots: [0], modules: [10] });
+    expect(fit.playing()).toEqual({ slots: [0], modules: [10] });
     pass(4.1);
     expect(fit.playing()).toEqual(NOTHING);
   });
@@ -71,7 +71,7 @@ describe('useToggledModules', () => {
     fit.edit([BURST, BOOSTER]);
     expect(fit.playing().modules).toEqual([30, 20]);
     pass(12.1);
-    expect(fit.playing()).toEqual({ highSlots: [1], modules: [30] });
+    expect(fit.playing()).toEqual({ slots: [1], modules: [30] });
     pass(1);
     expect(fit.playing()).toEqual(NOTHING);
   });

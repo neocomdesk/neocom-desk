@@ -38,7 +38,7 @@ const ring = (
   );
 };
 
-const NOTHING = { highSlots: [], modules: [] };
+const NOTHING = { slots: [], modules: [] };
 const shown = () => {
   const { running, playing } = drawn.mock.lastCall![0];
   return { running, playing };
@@ -48,12 +48,12 @@ describe('what the ring runs on its ship', () => {
   beforeEach(() => void drawn.mockClear());
 
   it('opens quiet, and plays a module once it is switched on', async () => {
-    const both = { highSlots: [0, 1], modules: [LAUNCHER, CLOAK] };
-    const launcher = { highSlots: [0], modules: [LAUNCHER] };
+    const both = { slots: [0, 1], modules: [LAUNCHER, CLOAK] };
+    const launcher = { slots: [0], modules: [LAUNCHER] };
     const { rerender } = render(ring(['active', 'online'], false));
     await waitFor(() => expect(shown()).toEqual({ running: launcher, playing: NOTHING }));
     rerender(ring(['active', 'active'], true));
-    expect(shown()).toEqual({ running: both, playing: { highSlots: [1], modules: [CLOAK] } });
+    expect(shown()).toEqual({ running: both, playing: { slots: [1], modules: [CLOAK] } });
     rerender(ring(['active', 'offline'], true));
     expect(shown()).toEqual({ running: launcher, playing: NOTHING });
   });
@@ -63,7 +63,7 @@ describe('what the ring runs on its ship', () => {
     rerender(ring(['active', 'offline'], true, { covered: true }));
     expect(shown().playing).toEqual(NOTHING);
     rerender(ring(['active', 'offline'], true));
-    expect(shown().playing).toEqual({ highSlots: [0], modules: [LAUNCHER] });
+    expect(shown().playing).toEqual({ slots: [0], modules: [LAUNCHER] });
   });
 
   it('goes by the state a module reached, not the one asked for', async () => {

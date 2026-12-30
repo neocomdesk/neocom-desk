@@ -4,7 +4,7 @@ import type { FittingModule } from './types';
 const COMMAND_BURST_GROUP = 1770;
 
 export interface RunningModules {
-  highSlots: number[];
+  slots: number[];
   modules: number[];
 }
 
@@ -30,7 +30,7 @@ export function activeModules(
 
 export function runningModules(active: readonly PlacedModule[]): RunningModules {
   return {
-    highSlots: active
+    slots: active
       .filter(({ slot, slotIndex }) => slot === 'high' && slotIndex < MAX_SLOTS_PER_CATEGORY)
       .map(({ slotIndex }) => slotIndex),
     modules: [...new Set(active.map(({ typeId }) => typeId))],
@@ -63,13 +63,13 @@ export function sinceSeen(seen: readonly PlacedModule[], active: readonly Placed
 }
 
 export function effectIsOn<Kind extends string>(
-  { kind, highSlots, modules }: ModuleEffect<Kind>,
+  { kind, slots, modules }: ModuleEffect<Kind>,
   running: RunningModules,
   preview: EffectPreview<Kind>
 ): boolean {
   const fitted =
-    highSlots.length > 0
-      ? highSlots.some((slot) => running.highSlots.includes(slot))
+    slots.length > 0
+      ? slots.some((slot) => running.slots.includes(slot))
       : modules.some((typeId) => running.modules.includes(typeId));
   return preview[kind] ?? fitted;
 }
@@ -80,11 +80,11 @@ export function previewedModules<Kind extends string>(
   preview: EffectPreview<Kind>
 ): RunningModules {
   if (Object.keys(preview).length === 0) return running;
-  const kept = (list: 'highSlots' | 'modules') =>
+  const kept = (list: 'slots' | 'modules') =>
     effects.flatMap((effect) => {
       const on = preview[effect.kind];
       if (on === undefined) return effect[list].filter((id) => running[list].includes(id));
       return on ? effect[list] : [];
     });
-  return { highSlots: kept('highSlots'), modules: kept('modules') };
+  return { slots: kept('slots'), modules: kept('modules') };
 }
