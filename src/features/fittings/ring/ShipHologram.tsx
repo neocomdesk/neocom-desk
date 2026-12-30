@@ -80,7 +80,6 @@ export function ShipHologram({
   siegeFitted = false,
   hullGroup,
   modules = [],
-  running = NOTHING_RUNNING,
   playing = NOTHING_RUNNING,
 }: {
   typeId: number;
@@ -93,7 +92,6 @@ export function ShipHologram({
   siegeFitted?: boolean;
   hullGroup?: number;
   modules?: readonly FittingModule[];
-  running?: RunningModules;
   playing?: RunningModules;
 }) {
   const { t } = useTranslation();
@@ -104,9 +102,8 @@ export function ShipHologram({
   const shownShip = useRef<ShipView | null>(null);
   const expandedNow = useRef(false);
   const [previewStance, setPreviewStance] = useState<DrawnStance | null>(null);
-  const [previewSiege, setPreviewSiege] = useState<boolean | null>(null);
+  const [previewSiege, setPreviewSiege] = useState(false);
   const shownStance = previewStance ?? stance;
-  const shownSiege = previewSiege ?? siege;
   const stanceNow = useRef(shownStance);
   const highSlotsKey = JSON.stringify(highSlotTypes(modules));
   const highSlotsNow = useRef<(number | null)[]>(JSON.parse(highSlotsKey));
@@ -118,7 +115,13 @@ export function ShipHologram({
     setSeenSiege(siege);
     if (siege) setWarp(false);
   }
-  const pose: Pose = warp ? 'warp' : shownSiege ? 'siege' : 'rest';
+  const [status, setStatus] = useState<Status>(
+    typeof WebGL2RenderingContext === 'undefined' ? 'failed' : 'loading'
+  );
+  const unavailable = status === 'failed';
+  const open = expanded && !unavailable;
+  const inSiege = open ? previewSiege : siege;
+  const pose: Pose = warp ? 'warp' : inSiege ? 'siege' : 'rest';
   const [panel, setPanel] = useState<AppearanceSection | null>(null);
   const appearanceOpen = panel !== null;
   const [drawerHeight, setDrawerHeight] = useState(DRAWER_INITIAL_PX);
@@ -138,10 +141,6 @@ export function ShipHologram({
   useEffect(() => {
     animate.current = !reducedMotion;
   }, [reducedMotion]);
-  const [status, setStatus] = useState<Status>(
-    typeof WebGL2RenderingContext === 'undefined' ? 'failed' : 'loading'
-  );
-  const unavailable = status === 'failed';
   const loadChoices = useCallback(
     () =>
       loadHologram().then((hologram) =>
@@ -165,7 +164,6 @@ export function ShipHologram({
   );
   const choices = useKeyedLoad(unavailable ? null : String(typeId), loadChoices);
   const { canWarp, skins, canSiege, hasDirt, shows, lookScale } = choices.data ?? NO_CHOICES;
-  const open = expanded && !unavailable;
   const skinPanelWanted =
     choices.status === 'ready' &&
     (panel === 'all' || panel === 'skin' || (open && skins.length === 0));
@@ -181,7 +179,7 @@ export function ShipHologram({
     active,
     controls: effects,
     reset: resetEffects,
-  } = useModuleEffects({ typeId, highSlotsKey, subsystemsKey, modulesKey }, running, open);
+  } = useModuleEffects({ typeId, highSlotsKey, subsystemsKey, modulesKey }, open);
   const activeKey = JSON.stringify(open ? active : playing);
   const activeNow = useRef<RunningModules>(JSON.parse(activeKey));
   const { look, change: changeLook, reset: resetLook } = useShipLook(typeId);
@@ -222,7 +220,7 @@ export function ShipHologram({
       setWarp(false);
       setPanel(null);
       setPreviewStance(null);
-      setPreviewSiege(null);
+      setPreviewSiege(false);
       resetEffects();
     },
     [typeId, resetEffects]
@@ -359,7 +357,7 @@ export function ShipHologram({
       closing.current = false;
       setExpanded(false);
       setPreviewStance(null);
-      setPreviewSiege(null);
+      setPreviewSiege(false);
       resetEffects();
     });
   };

@@ -8,12 +8,6 @@ export interface RunningModules {
   modules: number[];
 }
 
-export interface ModuleEffect<Kind extends string = string> extends RunningModules {
-  kind: Kind;
-}
-
-export type EffectPreview<Kind extends string = string> = Partial<Record<Kind, boolean>>;
-
 export type PlacedModule = Pick<FittingModule, 'slot' | 'slotIndex' | 'typeId'>;
 
 export function effectSeconds(groupId: number | undefined): number {
@@ -62,30 +56,9 @@ export function sinceSeen(seen: readonly PlacedModule[], active: readonly Placed
   return { known, started };
 }
 
-export function effectIsOn<Kind extends string>(
-  { kind, slots, modules }: ModuleEffect<Kind>,
-  running: RunningModules,
-  preview: EffectPreview<Kind>,
-  highSlots: readonly (number | null)[]
-): boolean {
-  const onTurrets = new Set(slots.map((slot) => highSlots[slot]));
-  const fitted =
-    slots.some((slot) => running.slots.includes(slot)) ||
-    modules.some((typeId) => !onTurrets.has(typeId) && running.modules.includes(typeId));
-  return preview[kind] ?? fitted;
-}
-
-export function previewedModules<Kind extends string>(
-  effects: readonly ModuleEffect<Kind>[],
-  running: RunningModules,
-  preview: EffectPreview<Kind>
-): RunningModules {
-  if (Object.keys(preview).length === 0) return running;
-  const kept = (list: 'slots' | 'modules') =>
-    effects.flatMap((effect) => {
-      const on = preview[effect.kind];
-      if (on === undefined) return effect[list].filter((id) => running[list].includes(id));
-      return on ? effect[list] : [];
-    });
-  return { slots: kept('slots'), modules: kept('modules') };
+export function effectsTogether(effects: readonly RunningModules[]): RunningModules {
+  return {
+    slots: effects.flatMap(({ slots }) => slots),
+    modules: effects.flatMap(({ modules }) => modules),
+  };
 }
