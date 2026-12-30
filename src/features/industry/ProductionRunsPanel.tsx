@@ -2,7 +2,15 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { db, type ProductionRunRecord } from '@/db';
 import { scheduleSync } from '@/sync';
-import { Button, CollapsiblePanel, DataTable, EmptyState, Modal, Tooltip } from '@/components/ui';
+import {
+  Button,
+  CollapsiblePanel,
+  DataTable,
+  EmptyState,
+  Modal,
+  Tooltip,
+  Spinner,
+} from '@/components/ui';
 import type { DataTableColumn } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import type { SkillLevels } from '@/engine/industry/types';
@@ -51,6 +59,7 @@ interface ProductionRunsPanelProps {
     jobFee: number;
     sourceJobId?: number;
   } | null;
+  defaultsPending?: boolean;
   productTypeID: number | null;
   blueprintTypeId?: number;
   productName: string;
@@ -63,6 +72,7 @@ export function ProductionRunsPanel({
   characterId,
   buildPlanId,
   defaults,
+  defaultsPending = false,
   productTypeID,
   blueprintTypeId,
   productName,
@@ -245,7 +255,10 @@ export function ProductionRunsPanel({
         onClose={closeLogProduction}
         title={t('industry.logProduction')}
       >
-        {loggingModalOpen && (
+        {loggingModalOpen && defaultsPending && (
+          <Spinner block="panel" label={t('common.loading')} />
+        )}
+        {loggingModalOpen && !defaultsPending && (
           <ProductionRunForm
             key={logRequest}
             hint={t('industry.logProductionHint', { name: productName })}

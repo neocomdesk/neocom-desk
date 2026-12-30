@@ -10,6 +10,7 @@ export function useLogProductionSeed(
   const [logRequest, setLogRequest] = useState(0);
   const [jobLogSeed, setJobLogSeed] = useState<{
     request: number;
+    runs: number;
     quantity: number;
     jobFee: number;
     jobId?: number;
@@ -25,6 +26,7 @@ export function useLogProductionSeed(
     const nextRequest = logRequest + 1;
     setJobLogSeed({
       request: nextRequest,
+      runs: pendingLogProduction.runs,
       quantity,
       jobFee: pendingLogProduction.jobFee,
       jobId: pendingLogProduction.jobId,

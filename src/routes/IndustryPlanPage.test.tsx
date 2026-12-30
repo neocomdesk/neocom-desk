@@ -369,7 +369,7 @@ describe('IndustryPlanPage: Log production prefill from a job (#1787)', () => {
 
     await screen.findByRole('heading', { name: 'Rifter' });
     expect(await screen.findByRole('heading', { name: 'Log Production' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Qty')).toHaveValue('4');
+    expect(await screen.findByLabelText('Qty')).toHaveValue('4');
     expect(screen.getByLabelText('Total job cost')).toHaveValue('999');
   });
 
@@ -384,7 +384,7 @@ describe('IndustryPlanPage: Log production prefill from a job (#1787)', () => {
 
     await screen.findByRole('heading', { name: 'Mechanical Parts' });
     expect(await screen.findByRole('heading', { name: 'Log Production' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Qty')).toHaveValue('10');
+    expect(await screen.findByLabelText('Qty')).toHaveValue('10');
   });
 
   it('does not reopen Log Production prefilled a second time from PlanVerdictHero’s own button', async () => {
@@ -441,6 +441,51 @@ describe('IndustryPlanPage: Log production prefill from a job (#1787)', () => {
     expect(within(dialog).getByRole('heading', { name: 'Log Production' })).toBeInTheDocument();
     expect(within(dialog).getByLabelText('Qty')).toHaveValue('3');
     expect(within(dialog).getByLabelText('Total job cost')).toHaveValue('4,500');
+  });
+
+  it('prefills materials for the job’s runs, not the plan’s, once prices have loaded', async () => {
+    await db.buildPlans.add(seedPlan());
+    window.history.pushState(
+      { usr: { logProductionFromJob: { runs: 4, jobFee: 999 } } },
+      '',
+      '/industry/plans/bp-1'
+    );
+    await renderIndustryRoutes();
+
+    expect(await screen.findByLabelText('Material cost')).toHaveValue('6,000');
+  });
+
+  it('opens Log Production on the matching plan when clicked from another plan', async () => {
+    server.use(
+      http.get(`https://esi.evetech.net/characters/${CHAR_ID}/industry/jobs`, () =>
+        HttpResponse.json([
+          {
+            job_id: 1,
+            activity_id: 1,
+            blueprint_type_id: 638,
+            product_type_id: 587,
+            facility_id: 60003760,
+            station_id: 60003760,
+            runs: 3,
+            cost: 4500,
+            start_date: '2020-01-01T00:00:00Z',
+            end_date: '2020-01-01T01:00:00Z',
+            status: 'active',
+          },
+        ])
+      )
+    );
+    await db.buildPlans.bulkAdd([seedPlan(), seedPlan({ id: 'bp-2', blueprintTypeID: 9841 })]);
+    window.history.pushState({}, '', '/industry/plans/bp-2');
+    await renderIndustryRoutes();
+
+    await screen.findByRole('heading', { name: 'Mechanical Parts' });
+    await userEvent.click(await screen.findByLabelText('Show job list'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Log production' }));
+
+    await screen.findByRole('heading', { name: 'Rifter' });
+    expect(await screen.findByLabelText('Total job cost')).toHaveValue('4,500');
+    expect(screen.getByLabelText('Qty')).toHaveValue('3');
   });
 });
 

@@ -541,7 +541,15 @@ export function BuildPlanDetail({
           blueprintTypeId={plan.blueprintTypeID}
           characterId={plan.characterId}
           buildPlanId={plan.id}
-          defaults={productionLogDefaults(jobLogSeed, logRequest, result, productQuantity)}
+          defaults={productionLogDefaults(
+            jobLogSeed,
+            logRequest,
+            plan,
+            resolveAt,
+            result,
+            productQuantity
+          )}
+          defaultsPending={pricesLoading && snapshot === null}
           productTypeID={entry.productTypeID}
           productName={entry.productName}
           skills={modifiers.skills}
