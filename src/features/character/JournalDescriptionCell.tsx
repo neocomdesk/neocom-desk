@@ -19,6 +19,20 @@ import type { MiningTaxEntryLink } from '@/features/miningTax/corpBook/bookDonat
 
 const UNINFORMATIVE_REASONS: ReadonlySet<string> = new Set(['eve-achievements']);
 
+const itemLinkClassName = 'inline-flex w-fit items-center gap-1.5';
+
+function ItemLabel({ typeId, name, suffix }: { typeId: number; name: string; suffix?: string }) {
+  return (
+    <>
+      <TypeIcon typeId={typeId} size={32} className="h-4 w-4 shrink-0" />
+      <span>
+        {name}
+        {suffix && <span className="text-text-dim">{suffix}</span>}
+      </span>
+    </>
+  );
+}
+
 interface JournalDescriptionCellProps {
   entry: WalletJournalEntry;
   transaction: WalletTransactionCommon | undefined;
@@ -145,28 +159,26 @@ export function JournalDescriptionCell({
         </Button>
       )}
       {job && (
-        <ItemInfoLink typeId={job.typeId} className="inline-flex w-fit items-center gap-1.5">
-          <TypeIcon typeId={job.typeId} size={32} className="h-4 w-4 shrink-0" />
-          <span>
-            {job.name}
-            <span className="text-text-dim">
-              {' · '}
-              {t('industry.layout.runs', { count: job.runs, formatted: formatCount(job.runs) })}
-            </span>
-          </span>
+        <ItemInfoLink typeId={job.typeId} className={itemLinkClassName}>
+          <ItemLabel
+            typeId={job.typeId}
+            name={job.name}
+            suffix={
+              job.runs === undefined
+                ? undefined
+                : ` · ${t('industry.layout.runs', { count: job.runs, formatted: formatCount(job.runs) })}`
+            }
+          />
         </ItemInfoLink>
       )}
       {transaction && fill && (
         <Tooltip content={fill}>
-          <ItemInfoLink
-            typeId={transaction.type_id}
-            className="inline-flex w-fit items-center gap-1.5"
-          >
-            <TypeIcon typeId={transaction.type_id} size={32} className="h-4 w-4 shrink-0" />
-            <span>
-              {itemName}
-              <span className="text-text-dim"> ×{formatCount(transaction.quantity)}</span>
-            </span>
+          <ItemInfoLink typeId={transaction.type_id} className={itemLinkClassName}>
+            <ItemLabel
+              typeId={transaction.type_id}
+              name={itemName}
+              suffix={` ×${formatCount(transaction.quantity)}`}
+            />
           </ItemInfoLink>
         </Tooltip>
       )}
