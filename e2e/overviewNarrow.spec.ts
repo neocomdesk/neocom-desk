@@ -358,7 +358,7 @@ test('Open Orders sort headers meet the 36px touch floor at 390px', async ({ pag
   for (const box of boxes) expect(box.x + box.width).toBeLessThanOrEqual(PHONE.width);
   expect(await hasHorizontalOverflow(page)).toBe(false);
 
-  await expect(page.getByRole('button', { name: 'Sort by Expires' })).toHaveCount(0);
+  await expect(sortButtons.filter({ hasText: 'Expires' })).toHaveCount(0);
   const header = page.locator('main section th', {
     has: page.locator('button[aria-label^="Price"], button[aria-label$="Price"]'),
   });

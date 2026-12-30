@@ -89,7 +89,9 @@ test('the table view keeps its header row and shows the full name at 390px (#772
 
   const name = page.locator('table tbody').getByText(CHARACTER_NAME);
   await expect(name).toBeVisible();
-  const cut = await name.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+  const cut = await name.evaluate(
+    (el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1
+  );
   expect(cut).toBe(false);
   await expect(page.locator('table thead')).toBeInViewport();
 });
