@@ -26,6 +26,7 @@ function renderRow(props: Partial<ComponentProps<typeof SearchResultRow>> = {}) 
         href="/assets/items/60004588/i:1"
         characterBadge={null}
         showCharacter={false}
+        showVolume
         wrap={(children) => children}
         t={t}
         {...props}
@@ -40,6 +41,9 @@ describe.each(['table', 'card'] as const)('SearchResultRow as a %s row', (layout
     expect(screen.getByRole('link', { name: 'Pew Pew, Cormorant' })).toHaveAttribute(
       'href',
       '/assets/items/60004588/i:1'
+    );
+    expect(screen.getByRole('link', { name: 'Pew Pew, Cormorant' })).toHaveAccessibleDescription(
+      /Rens 6 - Moon 8/
     );
     expect(screen.getByText('Pew Pew')).toHaveClass('font-medium');
     expect(screen.getByText('Cormorant')).toHaveClass('text-text-dim');
@@ -82,6 +86,7 @@ describe('SearchColumnLabels', () => {
     render(
       <SearchColumnLabels
         showCharacter={false}
+        showVolume
         sort={{ columnId: 'jumps', direction: 'asc' }}
         onSort={onSort}
         t={t}

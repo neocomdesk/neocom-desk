@@ -26,7 +26,7 @@ export type AssetSortPick = AssetSort | 'auto';
 export const DEFAULT_ASSET_SORT: AssetSortPick = 'auto';
 
 const NEAREST_FIRST: AssetSort = { columnId: 'jumps', direction: 'asc' };
-const BY_NAME: AssetSort = { columnId: 'name', direction: 'asc' };
+export const BY_NAME: AssetSort = { columnId: 'name', direction: 'asc' };
 
 function isAssetSortColumn(raw: unknown): raw is AssetSortColumn {
   return typeof raw === 'string' && Object.hasOwn(FIRST_DIRECTION, raw);
@@ -40,8 +40,12 @@ function parseAssetSort(raw: unknown): AssetSortPick | null {
   return direction === 'asc' || direction === 'desc' ? { columnId, direction } : null;
 }
 
-export function resolveAssetSort(pick: AssetSortPick, searching: boolean): AssetSort {
-  if (pick !== 'auto') return pick;
+export function resolveAssetSort(
+  pick: AssetSortPick,
+  searching: boolean,
+  hidden: readonly AssetSortColumn[] = []
+): AssetSort {
+  if (pick !== 'auto' && !hidden.includes(pick.columnId)) return pick;
   return searching ? NEAREST_FIRST : BY_NAME;
 }
 

@@ -1,8 +1,11 @@
-import type { ReactElement, ReactNode } from 'react';
+import { useId, type ReactElement, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { RowMoreActions, TypeIcon } from '@/components/ui';
-import { Pill } from '@/components/ui/Pill';
-import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
+import {
+  focusRingInsetClassName,
+  hitAreaBelowClassName,
+  rowInteractiveClassName,
+} from '@/components/ui/controlStyles';
 import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import type { JumpsAwayResult } from '@/engine/clone/jumpsAway';
@@ -16,6 +19,7 @@ import {
   BlueprintBadge,
   CharacterBadge,
   JumpsAwayText,
+  PackagedPill,
   SecurityValue,
   SortColumnButton,
   ValueFigure,
@@ -29,35 +33,35 @@ const FIGURE_CELL = 'shrink-0 text-right whitespace-nowrap tabular-nums';
 const SECURITY_CELL = cx(FIGURE_CELL, 'w-12');
 const JUMPS_CELL = cx(FIGURE_CELL, 'w-20');
 const QUANTITY_CELL = cx(FIGURE_CELL, 'w-20');
-const VOLUME_CELL = cx(FIGURE_CELL, 'hidden w-24 xl:block');
+const VOLUME_CELL = cx(FIGURE_CELL, 'w-24');
 const VALUE_CELL = cx(FIGURE_CELL, 'w-20');
 const MENU_CELL = 'flex w-7 shrink-0 justify-end';
 
 export function SearchColumnLabels({
   showCharacter,
+  showVolume,
   sort,
   onSort,
   t,
 }: {
   showCharacter: boolean;
+  showVolume: boolean;
   sort: AssetSort;
   onSort: (column: AssetSortColumn) => void;
   t: Translate;
 }) {
-  const column = (id: AssetSortColumn, label: string, cellClass: string) => (
+  const text = (id: AssetSortColumn, label: string, className: string) => (
     <SortColumnButton
       id={id}
       label={label}
       sort={sort}
       onSort={onSort}
-      className={cx(
-        cellClass,
-        cellClass.includes(FIGURE_CELL) && 'justify-end',
-        id !== 'volume' && 'uppercase'
-      )}
+      className={cx(className, id !== 'volume' && 'uppercase')}
       t={t}
     />
   );
+  const figure = (id: AssetSortColumn, label: string, className: string) =>
+    text(id, label, cx(className, 'justify-end'));
   return (
     <div
       data-testid="search-column-labels"
@@ -66,18 +70,14 @@ export function SearchColumnLabels({
         'sticky top-0 z-10 flex items-center gap-2.5 border-b border-line bg-panel-2 px-3 py-1'
       )}
     >
-      {column('name', t('assets.sort.name'), NAME_CELL)}
-      {column('location', t('assets.myShips.columns.location'), LOCATION_CELL)}
-      {showCharacter && column('character', t('assets.myShips.columns.character'), CHARACTER_CELL)}
-      {column('security', t('assets.myShips.columns.security'), SECURITY_CELL)}
-      {column('jumps', t('assets.myShips.columns.jumps'), JUMPS_CELL)}
-      {column('quantity', t('assets.columns.quantity'), QUANTITY_CELL)}
-      {column(
-        'volume',
-        t('assets.columns.volume'),
-        VOLUME_CELL.replace('xl:block', 'xl:inline-flex')
-      )}
-      {column('value', t('assets.sort.value'), VALUE_CELL)}
+      {text('name', t('assets.sort.name'), NAME_CELL)}
+      {text('location', t('assets.myShips.columns.location'), LOCATION_CELL)}
+      {showCharacter && text('character', t('assets.myShips.columns.character'), CHARACTER_CELL)}
+      {figure('security', t('assets.myShips.columns.security'), SECURITY_CELL)}
+      {figure('jumps', t('assets.myShips.columns.jumps'), JUMPS_CELL)}
+      {figure('quantity', t('assets.columns.quantity'), QUANTITY_CELL)}
+      {showVolume && figure('volume', t('assets.columns.volume'), VOLUME_CELL)}
+      {figure('value', t('assets.sort.value'), VALUE_CELL)}
       <span className={MENU_CELL} />
     </div>
   );
@@ -103,6 +103,7 @@ export interface SearchResultRowProps {
   characterBadge: string | null;
   ownerName?: string;
   showCharacter: boolean;
+  showVolume: boolean;
   blueprintKind?: BlueprintKind | null;
   wrap: (children: ReactElement) => ReactElement;
   turnIn?: ReactNode;
@@ -113,6 +114,7 @@ const wrapText = '[overflow-wrap:anywhere]';
 
 export function SearchResultRow(props: SearchResultRowProps) {
   const { layout, name, gameName, href, wrap } = props;
+  const placeId = useId();
   return (
     <div className={cx('border-b border-line', rowInteractiveClassName)}>
       {wrap(
@@ -120,41 +122,50 @@ export function SearchResultRow(props: SearchResultRowProps) {
           <Link
             to={href}
             aria-label={gameName === undefined ? name : `${gameName}, ${name}`}
+            aria-describedby={placeId}
             className={cx('absolute inset-0', focusRingInsetClassName)}
           />
-          {layout === 'table' ? <TableCells {...props} /> : <CardLines {...props} />}
+          {layout === 'table' ? (
+            <TableCells {...props} placeId={placeId} />
+          ) : (
+            <CardLines {...props} placeId={placeId} />
+          )}
         </div>
       )}
     </div>
   );
 }
 
-function Jumps({ jumps, stationId, className, t }: SearchResultRowProps & { className?: string }) {
-  if (jumps?.kind === 'known' && jumps.jumps === 0) return <span>{t('assets.myShips.here')}</span>;
+type RowPart<K extends keyof SearchResultRowProps> = Pick<SearchResultRowProps, K | 't'>;
+type LayoutProps = SearchResultRowProps & { placeId: string };
+
+function Jumps({
+  jumps,
+  stationId,
+  className,
+  t,
+}: RowPart<'jumps' | 'stationId'> & { className?: string }) {
   return (
     <JumpsAwayText
       result={jumps}
       t={t}
       locationId={stationId ?? undefined}
       linkClassName={cx('relative z-10', className)}
+      hereAtZero
     />
   );
 }
 
-function Tags({ blueprintKind, packaged, t }: SearchResultRowProps) {
+function Tags({ blueprintKind, packaged, t }: RowPart<'blueprintKind' | 'packaged'>) {
   return (
     <>
       {blueprintKind && <BlueprintBadge kind={blueprintKind} t={t} />}
-      {packaged && (
-        <Pill tone="warning" className="ml-1.5 shrink-0">
-          {t('assets.myShips.packaged')}
-        </Pill>
-      )}
+      {packaged && <PackagedPill t={t} className="ml-1.5" />}
     </>
   );
 }
 
-function Owner({ characterBadge }: SearchResultRowProps) {
+function Owner({ characterBadge }: Pick<SearchResultRowProps, 'characterBadge'>) {
   if (!characterBadge) return null;
   return (
     <span className="inline-block">
@@ -163,10 +174,16 @@ function Owner({ characterBadge }: SearchResultRowProps) {
   );
 }
 
-function Value({ value, valueHint, askEstimate, turnIn, t }: SearchResultRowProps) {
+function Value({
+  value,
+  valueHint,
+  askEstimate,
+  turnIn,
+  t,
+}: RowPart<'value' | 'valueHint' | 'askEstimate' | 'turnIn'>) {
   return (
     <>
-      <span className={value === 0 ? 'text-text-faint' : 'text-isk-pos'}>
+      <span className={cx('relative z-10', value === 0 ? 'text-text-faint' : 'text-isk-pos')}>
         <ValueFigure value={value} hint={valueHint} ask={askEstimate} t={t} />
       </span>
       {turnIn && <span className="relative z-10">{turnIn}</span>}
@@ -174,8 +191,8 @@ function Value({ value, valueHint, askEstimate, turnIn, t }: SearchResultRowProp
   );
 }
 
-function TableCells(props: SearchResultRowProps) {
-  const { typeId, name, gameName, ownerName, showCharacter, t } = props;
+function TableCells(props: LayoutProps) {
+  const { typeId, name, gameName, ownerName, showCharacter, showVolume, t } = props;
   const { trail, stationHref, stationId, security, quantity, unitVolume } = props;
   const [station, ...inside] = trail;
   return (
@@ -186,10 +203,10 @@ function TableCells(props: SearchResultRowProps) {
           <span className="text-sm font-medium">{gameName ?? name}</span>
           {gameName !== undefined && <span className="ml-1.5 text-text-dim">{name}</span>}
           <Tags {...props} />
-          {!showCharacter && <Owner {...props} />}
+          {!showCharacter && <Owner characterBadge={props.characterBadge} />}
         </span>
       </span>
-      <span className={cx(LOCATION_CELL, wrapText)}>
+      <span id={props.placeId} className={cx(LOCATION_CELL, wrapText)}>
         {stationId === null ? (
           station
         ) : (
@@ -209,9 +226,11 @@ function TableCells(props: SearchResultRowProps) {
         <Jumps {...props} />
       </span>
       <span className={QUANTITY_CELL}>×{formatCount(quantity)}</span>
-      <span className={cx(VOLUME_CELL, 'text-text-dim')}>
-        {unitVolume === undefined ? t('assets.unknownValue') : formatUnitVolume(unitVolume)}
-      </span>
+      {showVolume && (
+        <span className={cx(VOLUME_CELL, 'text-text-dim')}>
+          {unitVolume === undefined ? t('assets.unknownValue') : formatUnitVolume(unitVolume)}
+        </span>
+      )}
       <span className={VALUE_CELL}>
         <Value {...props} />
       </span>
@@ -222,7 +241,7 @@ function TableCells(props: SearchResultRowProps) {
   );
 }
 
-function CardLines(props: SearchResultRowProps) {
+function CardLines(props: LayoutProps) {
   const { typeId, name, gameName, trail, security, jumps, quantity } = props;
   return (
     <div className="flex min-h-16 items-center gap-2.5 py-2 pl-3">
@@ -233,7 +252,7 @@ function CardLines(props: SearchResultRowProps) {
             <span className="text-sm font-medium">{gameName ?? name}</span>
             {gameName !== undefined && <span className="ml-1.5 text-xs text-text-dim">{name}</span>}
             <Tags {...props} />
-            <Owner {...props} />
+            <Owner characterBadge={props.characterBadge} />
           </span>
           <span className="shrink-0 text-sm tabular-nums">×{formatCount(quantity)}</span>
         </span>
@@ -243,11 +262,11 @@ function CardLines(props: SearchResultRowProps) {
             {jumps && (
               <>
                 {' '}
-                <Jumps {...props} className="-my-1.5 py-1.5" />
+                <Jumps {...props} className={hitAreaBelowClassName} />
                 {' · '}
               </>
             )}{' '}
-            {trail.join(' › ')}
+            <span id={props.placeId}>{trail.join(' › ')}</span>
           </span>
           <span className="shrink-0 tabular-nums">
             <Value {...props} />

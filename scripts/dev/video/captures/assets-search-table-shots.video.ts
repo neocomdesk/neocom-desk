@@ -9,6 +9,7 @@ mkdirSync(OUT, { recursive: true });
 
 const SIZES = {
   desktop: { viewport: { width: 1440, height: 900 }, hasTouch: false },
+  narrow: { viewport: { width: 1024, height: 768 }, hasTouch: false },
   mobile: { viewport: { width: 390, height: 844 }, hasTouch: true },
 };
 

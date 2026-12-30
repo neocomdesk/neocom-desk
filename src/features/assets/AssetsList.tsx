@@ -25,7 +25,6 @@ import { ReauthCachedNote } from '@/app/ReauthCachedNote';
 import type { RoutePreferenceKind } from '@/engine/route/jumpRoute';
 import { ROUTE_PREFERENCE_LABEL_KEYS, ROUTE_PREFERENCES } from '@/features/route/routePreferences';
 import { useIsPhone } from '@/lib/useIsPhone';
-import { useIsXlUp } from '@/lib/useIsXlUp';
 import type { CharacterAsset } from '@/esi/endpoints';
 import {
   abyssalItemRefs,
@@ -89,6 +88,7 @@ export function AssetsList({
     crossCharacterPending,
     activeCrossCharacterData,
     mergedAssets,
+    nodeIndex,
     abyssal,
     askEstimateByTypeId,
     itemValueByItemId,
@@ -133,7 +133,8 @@ export function AssetsList({
     searchSort,
     sortSearchBy,
     searchTable,
-    nodeIndex,
+    showVolume,
+    showCharacter,
     levelSort,
     toggleLevelSort,
     levelHeadingRef,
@@ -141,13 +142,10 @@ export function AssetsList({
     toggleNodeSelection,
     nodeLabel,
     ownerNamesByLocation,
-    trailFor,
     nodePathFor,
-    rootStationIdFor,
     securityForStation,
   } = assetsRows;
   const isPhone = useIsPhone();
-  const isXlUp = useIsXlUp();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const openInFittings = useOpenInFittings();
@@ -219,7 +217,6 @@ export function AssetsList({
     [scope, askEstimateByTypeId, itemValueByItemId]
   );
   if (activeCharacterId === null) return null;
-  const showCharacter = isXlUp && Boolean(activeCrossCharacterData);
   const othersLoading = crossCharacterPending ? (
     <Spinner
       size="sm"
@@ -642,6 +639,7 @@ export function AssetsList({
             >
               {flatModeActive && searchTable && (
                 <SearchColumnLabels
+                  showVolume={showVolume}
                   showCharacter={showCharacter}
                   sort={searchSort}
                   onSort={sortSearchBy}
@@ -694,14 +692,13 @@ export function AssetsList({
                         securityForStation={securityForStation}
                         jumpsAwayFor={jumpsAwayOf}
                         searchTable={searchTable}
+                        showVolume={showVolume}
                         showCharacter={showCharacter}
                         pinStateFor={pinStateFor}
                         onTogglePin={(locationId) => void handleTogglePin(locationId)}
                         pathStationId={pathStationId}
                         pathSegments={pathSegments}
-                        trailFor={trailFor}
                         nodePathFor={nodePathFor}
-                        rootStationIdFor={rootStationIdFor}
                         query={query}
                       />
                     </div>

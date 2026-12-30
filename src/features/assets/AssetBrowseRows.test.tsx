@@ -71,7 +71,14 @@ function renderMatch(asset: typeof FAILOVER_STACK) {
     row: {
       kind: 'match',
       key: 'm',
-      match: { asset, name: 'Shield Failover Report', value: 0, contentsValue: 0 },
+      match: {
+        asset,
+        name: 'Shield Failover Report',
+        value: 0,
+        contentsValue: 0,
+        stationId: 60003760,
+        trail: ['Jita IV - Moon 4'],
+      },
     },
     t: i18n.t,
     typeNames: new Map(),
@@ -89,9 +96,8 @@ function renderMatch(asset: typeof FAILOVER_STACK) {
     jumpsAwayFor: () => undefined,
     searchTable: true,
     showCharacter: false,
-    trailFor: () => ['Jita IV - Moon 4'],
+    showVolume: true,
     nodePathFor: () => null,
-    rootStationIdFor: () => 60003760,
     placeNicknames: {},
     query: 'failover',
   } as unknown as ComponentProps<typeof BrowseRowView>;

@@ -176,15 +176,14 @@ interface BrowseRowViewProps {
   jumpsAwayFor: (locationId: number) => JumpsAwayResult | undefined;
   searchTable: boolean;
   showCharacter: boolean;
+  showVolume: boolean;
   pinStateFor: (locationId: number) => PinState;
   onTogglePin: (locationId: number) => void;
   customsOfficeLinks: CustomsOfficeLinks;
   onLinkPlanet: (locationId: number) => void;
   pathStationId: number | null;
   pathSegments: readonly string[];
-  trailFor: (asset: CharacterAsset) => string[];
   nodePathFor: (asset: CharacterAsset) => FoundAssetNode | null;
-  rootStationIdFor: (asset: CharacterAsset) => number | null;
   query: string;
 }
 
@@ -287,30 +286,27 @@ function SearchMatchRow({
   t,
   characterBadges,
   securityForStation,
-  trailFor,
   nodePathFor,
-  rootStationIdFor,
-  placeNicknames,
   jumpsAwayFor,
   searchTable,
   showCharacter,
+  showVolume,
   query,
 }: BrowseRowViewProps & { match: SearchHit }) {
   const actions = useAssetItemActions();
   const openInFittings = useOpenInFittings();
   const navigate = useNavigate();
-  const { asset, name, value, contentsValue } = match;
+  const { asset, name, value, contentsValue, stationId } = match;
   const abyssalHint = useAbyssalValueHint(asset, actions.abyssal, t);
   const valueHint =
     contentsValue > 0
-      ? t('assets.search.contentsNote', { value: formatIsk(contentsValue) })
+      ? t('assets.search.contentsNote', {
+          own: formatIsk(value - contentsValue),
+          contents: formatIsk(contentsValue),
+        })
       : abyssalHint;
-  const rootStationId = rootStationIdFor(asset);
-  const trail = trailFor(asset);
-  const stationNickname = rootStationId === null ? undefined : placeNicknames[rootStationId];
-  if (stationNickname !== undefined && trail.length > 0) trail[0] = stationNickname;
   const nextQuery = queryLeavingSearch(query);
-  const stationHref = assetHref(rootStationId, [], nextQuery);
+  const stationHref = assetHref(stationId, [], nextQuery);
   const found = nodePathFor(asset);
   const opensInside = found !== null && found.node.kind !== 'item';
   const href =
@@ -338,18 +334,17 @@ function SearchMatchRow({
       layout={searchTable ? 'table' : 'card'}
       typeId={asset.type_id}
       packaged={actions.isPackaged(asset)}
-      unitVolume={actions.unitVolumeOf(asset)}
+      unitVolume={match.unitVolume}
       value={value}
       askEstimate={askEstimateFigure(asset, actions.askEstimateByTypeId, value, t)}
-      stationId={rootStationId}
+      stationId={stationId}
       stationHref={stationHref}
-      jumps={rootStationId === null ? undefined : jumpsAwayFor(rootStationId)}
+      jumps={stationId === null ? undefined : jumpsAwayFor(stationId)}
       showCharacter={showCharacter}
-      ownerName={characterBadges.nameById.get(
-        characterBadges.idByItemId.get(asset.item_id) ?? characterBadges.activeCharacterId ?? -1
-      )}
-      trail={trail}
-      security={rootStationId === null ? undefined : securityForStation(rootStationId)}
+      showVolume={showVolume}
+      ownerName={match.ownerName}
+      trail={match.trail}
+      security={stationId === null ? undefined : securityForStation(stationId)}
       href={href}
       characterBadge={characterBadgeFor(asset.item_id, characterBadges)}
       blueprintKind={assetBlueprintKind(asset, actions.blueprintTypeIds)}

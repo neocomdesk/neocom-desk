@@ -67,15 +67,17 @@ export type UnitVolumeOf = (
   asset: Pick<EngineAsset, 'type_id' | 'is_singleton'>
 ) => number | undefined;
 
+export function isPackagedStack(asset: Pick<EngineAsset, 'is_singleton'>): boolean {
+  return asset.is_singleton === false;
+}
+
 export function unitVolumeLookup(
   volumeByTypeId: ReadonlyMap<number, number>,
   packagedVolumeByTypeId: ReadonlyMap<number, number>
 ): UnitVolumeOf {
   return (asset) => {
     const full = volumeByTypeId.get(asset.type_id);
-    return asset.is_singleton === false
-      ? (packagedVolumeByTypeId.get(asset.type_id) ?? full)
-      : full;
+    return isPackagedStack(asset) ? (packagedVolumeByTypeId.get(asset.type_id) ?? full) : full;
   };
 }
 
@@ -108,6 +110,11 @@ export interface MatchTotals extends SelectionTotals {
   units: number | null;
 }
 
+function oneTypeUnits(assets: readonly TotalsAsset[]): number | null {
+  const oneType = assets.length > 0 && assets.every((a) => a.type_id === assets[0].type_id);
+  return oneType ? assets.reduce((sum, asset) => sum + asset.quantity, 0) : null;
+}
+
 export function matchTotals(
   assets: readonly TotalsAsset[],
   priceByTypeId: ReadonlyMap<number, number>,
@@ -121,11 +128,7 @@ export function matchTotals(
     itemValueByItemId,
     unitVolumeOf
   );
-  const oneType = assets.length > 0 && assets.every((a) => a.type_id === assets[0].type_id);
-  return {
-    ...totals,
-    units: oneType ? assets.reduce((sum, asset) => sum + asset.quantity, 0) : null,
-  };
+  return { ...totals, units: oneTypeUnits(assets) };
 }
 
 export function searchTotals<A extends TotalsAsset>(
@@ -138,14 +141,15 @@ export function searchTotals<A extends TotalsAsset>(
 ): { totals: MatchTotals; scope: A[] } {
   const held = new Set(matches.flatMap(contentIdsOf));
   const scopeIds = new Set([...matches.map((match) => match.item_id), ...held]);
-  const scope = [...scopeIds].flatMap((id) => assetsByItemId.get(id) ?? []);
-  const { isk, unpriced } = matchTotals(scope, priceByTypeId, itemValueByItemId, unitVolumeOf);
-  const { units } = matchTotals(matches, priceByTypeId, itemValueByItemId, unitVolumeOf);
-  const { volume } = matchTotals(
-    matches.filter((match) => !held.has(match.item_id)),
-    priceByTypeId,
-    itemValueByItemId,
-    unitVolumeOf
-  );
-  return { totals: { isk, volume, unpriced, units }, scope };
+  const totalsOf = (ids: Iterable<number>) =>
+    selectionTotals(ids, assetsByItemId, priceByTypeId, itemValueByItemId, unitVolumeOf);
+  const outermost = matches.map((match) => match.item_id).filter((id) => !held.has(id));
+  return {
+    totals: {
+      ...totalsOf(scopeIds),
+      volume: totalsOf(outermost).volume,
+      units: oneTypeUnits(matches),
+    },
+    scope: [...scopeIds].flatMap((id) => assetsByItemId.get(id) ?? []),
+  };
 }

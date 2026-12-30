@@ -214,6 +214,24 @@ describe('cross-character assets (issue #85)', () => {
       );
     });
 
+    it('gives jumps to a structure only another Character can dock at', async () => {
+      server.use(
+        altAssets(pyerite({ location_id: 1000000000009, location_type: 'item' })),
+        http.get('https://esi.evetech.net/universe/structures/1000000000009', ({ request }) =>
+          request.headers.get('authorization') === 'Bearer access-token-2'
+            ? HttpResponse.json({ name: 'Alt Keep', owner_id: 1, solar_system_id: 30002187 })
+            : HttpResponse.json({ error: 'Forbidden' }, { status: 403 })
+        )
+      );
+      await db.tokens.update(CHAR_ID_2, {
+        scopes: ['esi-assets.read_assets.v1', 'esi-universe.read_structures.v1'],
+      });
+      open('/assets/items?chars=all&q=pyerite');
+
+      expect(await screen.findByText('Alt Keep')).toBeInTheDocument();
+      expect(await screen.findByText(/^\d+ jumps?$|^Here$/)).toBeInTheDocument();
+    });
+
     it('counts the holders of a shared place and tags each item inside it', async () => {
       server.use(altAssets(pyerite({ location_id: 60003760 })));
       const user = userEvent.setup({ delay: null });

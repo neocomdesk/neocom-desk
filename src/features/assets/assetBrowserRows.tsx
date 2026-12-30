@@ -1,3 +1,4 @@
+import { Pill } from '@/components/ui/Pill';
 import { formatCount } from '@/lib/formatCount';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { type ReactElement, type ReactNode } from 'react';
@@ -59,6 +60,15 @@ interface JumpsAwayTextProps {
   locationId?: number;
   preference?: RoutePreferenceKind | null;
   linkClassName?: string;
+  hereAtZero?: boolean;
+}
+
+export function PackagedPill({ t, className }: { t: Translate; className?: string }) {
+  return (
+    <Pill tone="warning" className={cx('shrink-0', className)}>
+      {t('assets.myShips.packaged')}
+    </Pill>
+  );
 }
 
 export function JumpsAwayText({
@@ -67,8 +77,11 @@ export function JumpsAwayText({
   locationId,
   preference,
   linkClassName,
+  hereAtZero = false,
 }: JumpsAwayTextProps) {
   if (!result) return null;
+  if (hereAtZero && result.kind === 'known' && result.jumps === 0)
+    return <span>{t('assets.myShips.here')}</span>;
   if (result.kind === 'known') {
     const text = t('assets.jumpsAway.value', { count: result.jumps });
     return locationId === undefined ? (

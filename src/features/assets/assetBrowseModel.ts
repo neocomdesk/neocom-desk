@@ -33,6 +33,10 @@ export interface AssetMatch {
 export interface SearchHit extends AssetMatch {
   value: number;
   contentsValue: number;
+  stationId: number | null;
+  trail: readonly string[];
+  ownerName: string | undefined;
+  unitVolume: number | undefined;
 }
 
 export interface CharacterBadgeContext {

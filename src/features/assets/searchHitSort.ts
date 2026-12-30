@@ -1,24 +1,25 @@
+import type { PlaceDetail } from '@/features/places';
 import { sortRowsBy } from '@/components/ui/dataTableSort';
 import type { SearchHit } from './assetBrowseModel';
 import type { AssetSort } from './assetSortPreference';
 
 type HitValue = (hit: SearchHit) => string | number | undefined;
 
-export interface HitLookups {
-  character: HitValue;
-  location: HitValue;
-  security: HitValue;
-  jumps: HitValue;
-  volume: HitValue;
-}
-
 export function sortSearchHits(
   hits: readonly SearchHit[],
   sort: AssetSort,
-  lookups: HitLookups
+  placeOf: (stationId: number) => Pick<PlaceDetail, 'security' | 'jumps'> | undefined
 ): SearchHit[] {
+  const place = (hit: SearchHit) => (hit.stationId === null ? undefined : placeOf(hit.stationId));
   const figures: Record<AssetSort['columnId'], HitValue> = {
-    ...lookups,
+    character: (hit) => hit.ownerName,
+    location: (hit) => hit.trail[0],
+    security: (hit) => place(hit)?.security ?? undefined,
+    jumps: (hit) => {
+      const jumps = place(hit)?.jumps;
+      return jumps?.kind === 'known' ? jumps.jumps : undefined;
+    },
+    volume: (hit) => hit.unitVolume,
     name: (hit) => hit.gameName ?? hit.name,
     quantity: (hit) => hit.asset.quantity,
     value: (hit) => hit.value,

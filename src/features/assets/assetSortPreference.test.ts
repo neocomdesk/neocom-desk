@@ -57,6 +57,14 @@ describe('resolveAssetSort', () => {
     expect(resolveAssetSort(pick, true)).toBe(pick);
     expect(resolveAssetSort(pick, false)).toBe(pick);
   });
+
+  it('goes back to the default while the picked column is not on screen', () => {
+    const pick = { columnId: 'volume', direction: 'desc' } as const;
+    expect(resolveAssetSort(pick, true, ['volume'])).toEqual({
+      columnId: 'jumps',
+      direction: 'asc',
+    });
+  });
 });
 
 describe('nextAssetSort', () => {
