@@ -885,6 +885,26 @@ describe('ShipHologram', () => {
       );
     });
 
+    it('hands the viewer every fitted type, and names a kind it does not know yet', async () => {
+      ready();
+      modulesFor.mockResolvedValue([group('futureBeam' as ModuleGroup['kind'], [40])]);
+      const at = { state: 'active' } as const;
+      const modules = [
+        { ...at, slot: 'high', slotIndex: 0, typeId: 10 },
+        { ...at, slot: 'high', slotIndex: 1, typeId: 40 },
+        { ...at, slot: 'med', slotIndex: 0, typeId: 50 },
+      ] as Parameters<typeof ShipHologram>[0]['modules'];
+      const running = { slots: [0, 1], modules: [10, 40, 50] };
+      render(<ShipHologram typeId={641} name="Megathron" modules={modules} running={running} />);
+      await openFull();
+      await waitFor(() => expect(effectButton('other')).toHaveAttribute('aria-pressed', 'true'));
+      expect(modulesFor).toHaveBeenLastCalledWith(641, {
+        highSlots: [10, 40],
+        modules: [10, 40, 50],
+        subsystems: [],
+      });
+    });
+
     it('plays modules only once the ship is on screen, as they stand by then', async () => {
       let appear = () => {};
       shows();

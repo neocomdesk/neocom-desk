@@ -623,7 +623,14 @@
           "shieldHardener": "Shield hardener",
           "damageControl": "Damage control",
           "commandBurst": "Command burst",
-          "cloak": "Cloak"
+          "cloak": "Cloak",
+          "remoteRepair": "Remote repair",
+          "capacitor": "Capacitor",
+          "electronicWarfare": "Electronic warfare",
+          "remoteBooster": "Remote booster",
+          "scanner": "Scanner",
+          "entosis": "Entosis link",
+          "other": "Other"
         }
       },
       "light": {

@@ -635,7 +635,14 @@
           "shieldHardener": "Renforçateur de bouclier",
           "damageControl": "Contrôle des dégâts",
           "commandBurst": "Salve de commandement",
-          "cloak": "Camouflage"
+          "cloak": "Camouflage",
+          "remoteRepair": "Réparation à distance",
+          "capacitor": "Capaciteur",
+          "electronicWarfare": "Guerre électronique",
+          "remoteBooster": "Booster à distance",
+          "scanner": "Scanner",
+          "entosis": "Interface Entosis",
+          "other": "Autres"
         }
       },
       "light": {

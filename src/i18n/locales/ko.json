@@ -611,7 +611,14 @@
           "shieldHardener": "실드 강화기",
           "damageControl": "데미지 컨트롤",
           "commandBurst": "커맨드 버스트",
-          "cloak": "클로킹"
+          "cloak": "클로킹",
+          "remoteRepair": "원격 수리",
+          "capacitor": "캐패시터",
+          "electronicWarfare": "전자전",
+          "remoteBooster": "원격 부스터",
+          "scanner": "스캐너",
+          "entosis": "엔토시스 링크",
+          "other": "기타"
         }
       },
       "light": {
