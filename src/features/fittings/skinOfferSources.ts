@@ -1,4 +1,4 @@
-import { rankSources, type LpOfferInput } from '@/engine/fittings/implantSources';
+import { lpOfferInput, rankSources } from '@/engine/fittings/implantSources';
 import {
   cheapestSkinContract,
   cheapestSkinSale,
@@ -12,7 +12,7 @@ import {
 } from '@/features/contractSearch/publicContractOfferIndex';
 import { loadLpRates } from '@/features/loyalty/lpRates';
 import { loadLpStoreSnapshot, toStoreOffer } from '@/features/loyalty/lpStoreSnapshot';
-import { TRADE_HUBS, type TradeHub } from '@/market/hubs';
+import { COMPARED_HUBS, type TradeHub } from '@/market/hubs';
 import { getHubPricesWithStatus } from '@/market/prices';
 import { loadLpCorporations } from '@/sde/loadMarketSde';
 import { loadSkinLicences } from '@/sde/loadSde';
@@ -24,16 +24,14 @@ export interface SkinOffersRead {
 
 const UNREAD: SkinOffersRead = { offers: [], incomplete: true };
 
-interface LpDeal extends LpOfferInput {
-  typeId: number;
-  days: number | undefined;
-  offerId: number;
-}
+type LpDeal = ReturnType<typeof lpOfferInput> & { typeId: number; days: number | undefined };
 
 async function saleAt(licences: readonly SkinLicence[], hub: TradeHub): Promise<SkinOffersRead> {
   const { prices, unreachable } = await getHubPricesWithStatus(
     hub,
-    licences.map(([typeId]) => typeId)
+    licences.map(([typeId]) => typeId),
+    Date.now,
+    { allowStale: false }
   );
   const sale = cheapestSkinSale(licences, (typeId) => prices.get(typeId)?.sellMin ?? null);
   return {
@@ -49,7 +47,7 @@ async function marketOffers(
   const here = await saleAt(licences, hub);
   if (here.offers.length > 0) return here;
   const elsewhere = await Promise.all(
-    TRADE_HUBS.filter(({ id }) => id !== hub.id).map((other) => saleAt(licences, other))
+    COMPARED_HUBS.filter(({ id }) => id !== hub.id).map((other) => saleAt(licences, other))
   );
   return {
     offers: rankSkinOffers(elsewhere.flatMap(({ offers }) => offers)).slice(0, 1),
@@ -80,18 +78,9 @@ async function lpDeals(licences: readonly SkinLicence[]): Promise<LpDeal[]> {
   if (deals.length === 0) return [];
   const names = new Map((await loadLpCorporations()).map(({ id, name }) => [id, name]));
   return deals.map(({ corporationId, offer }) => ({
+    ...lpOfferInput(corporationId, names.get(corporationId) ?? String(corporationId), offer),
     typeId: offer.type_id,
     days: days.get(offer.type_id),
-    corporationId,
-    corpName: names.get(corporationId) ?? String(corporationId),
-    offerId: offer.offer_id,
-    iskCost: offer.isk_cost,
-    lpCost: offer.lp_cost,
-    quantity: offer.quantity,
-    requiredItems: offer.required_items.map(({ type_id, quantity }) => ({
-      typeId: type_id,
-      quantity,
-    })),
   }));
 }
 

@@ -685,7 +685,8 @@
         "items": "Gegenstände",
         "more": "+{{total}} weitere",
         "open": "Öffnen",
-        "days_one": "{{count}}-Tage-Lizenz",
+        "openOffer": "Öffnen: {{offer}}",
+        "days_one": "{{count}}-Tages-Lizenz",
         "days_other": "{{count}}-Tage-Lizenz"
       }
     },

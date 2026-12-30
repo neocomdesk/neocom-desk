@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import type { SkinOffer } from '@/engine/fittings/skinOffers';
@@ -37,7 +37,10 @@ const grid = (current: number | null) => (
   <MemoryRouter>
     <SkinGrid
       typeId={RIFTER}
-      skins={[{ skinId: 1, name: 'Krusual', materialSetId: 31 }]}
+      skins={[
+        { skinId: 1, name: 'Krusual', materialSetId: 31 },
+        { skinId: 2, name: 'Tash-Murkon', materialSetId: 32 },
+      ]}
       current={current}
       onPick={() => {}}
       wearing={false}
@@ -82,6 +85,25 @@ describe('SkinOfferStrip', () => {
     expect(
       screen.getByRole('link', { name: 'Open: 12,000 LP + 10M ISK + items at CONCORD' })
     ).toHaveAttribute('href', '/wallet/lp-store/7?offer=9');
+  });
+
+  it('starts afresh for another SKIN, whatever answers late', async () => {
+    let late: (read: SkinOffersRead) => void = () => {};
+    answer([market, contract]);
+    const { rerender } = render(grid(31));
+    fireEvent.click(await screen.findByRole('button', { name: '+1 more' }));
+    loadSkinOffers.mockReturnValue(new Promise((resolve) => (late = resolve)));
+    rerender(grid(32));
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText('Checking prices…')).toBeInTheDocument();
+    answer([lp, contract]);
+    rerender(grid(31));
+    expect(await screen.findByRole('button', { name: '+1 more' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    await act(async () => late({ offers: [market], incomplete: false }));
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/wallet/lp-store/7?offer=9');
   });
 
   it('names the hub when it is not the pilot’s own', async () => {

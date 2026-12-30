@@ -695,8 +695,9 @@
         "lp": "{{price}} chez {{corp}}",
         "lpAmount": "{{amount}} LP",
         "items": "objets",
-        "more": "+{{total}} autres",
+        "more": "+{{total}} de plus",
         "open": "Ouvrir",
+        "openOffer": "Ouvrir : {{offer}}",
         "days_one": "licence de {{count}} jour",
         "days_many": "licence de {{count}} jours",
         "days_other": "licence de {{count}} jours"

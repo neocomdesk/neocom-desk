@@ -685,6 +685,7 @@
         "items": "items",
         "more": "+{{total}} more",
         "open": "Open",
+        "openOffer": "Open: {{offer}}",
         "days_one": "{{count}}-day licence",
         "days_other": "{{count}}-day licence"
       }

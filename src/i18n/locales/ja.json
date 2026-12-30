@@ -673,6 +673,7 @@
         "items": "アイテム",
         "more": "他{{total}}件",
         "open": "開く",
+        "openOffer": "開く: {{offer}}",
         "days_other": "{{count}}日間ライセンス"
       }
     },

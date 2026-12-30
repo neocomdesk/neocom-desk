@@ -673,6 +673,7 @@
         "items": "아이템",
         "more": "+{{total}}개 더",
         "open": "열기",
+        "openOffer": "열기: {{offer}}",
         "days_other": "{{count}}일 라이선스"
       }
     },

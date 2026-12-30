@@ -67,12 +67,15 @@ function offerText(t: Translate, offer: SkinOffer, hub: TradeHub): string {
 function OfferLine({ offer, hub }: { offer: SkinOffer; hub: TradeHub }) {
   const { t } = useTranslation();
   const text = offerText(t, offer, hub);
-  const open = t('fittings.ring.buy.open');
   return (
     <span className={cx(lineClassName, 'touch:min-h-9')}>
       <span className="min-w-0 tabular-nums">{text}</span>
-      <Link to={offerPath(offer)} aria-label={`${open}: ${text}`} className={actionClassName}>
-        {open}
+      <Link
+        to={offerPath(offer)}
+        aria-label={t('fittings.ring.buy.openOffer', { offer: text })}
+        className={actionClassName}
+      >
+        {t('fittings.ring.buy.open')}
       </Link>
     </span>
   );

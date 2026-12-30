@@ -709,6 +709,7 @@
         "items": "предметы",
         "more": "ещё {{total}}",
         "open": "Открыть",
+        "openOffer": "Открыть: {{offer}}",
         "days_one": "лицензия на {{count}} день",
         "days_few": "лицензия на {{count}} дня",
         "days_many": "лицензия на {{count}} дней",

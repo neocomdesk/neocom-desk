@@ -13,6 +13,7 @@ const jita = getTradeHub('jita')!;
 
 const sells = new Map<string, number>();
 const downHubs = new Set<string>();
+let snapshotOnly = false;
 const asked: string[] = [];
 let contracts: PublicContractOfferRow[] | null = [];
 let indexed = true;
@@ -27,13 +28,18 @@ vi.mock('@/sde/loadMarketSde', () => ({
   loadLpCorporations: () => Promise.resolve([{ id: DED, name: 'DED' }]),
 }));
 vi.mock('@/market/prices', () => ({
-  getHubPricesWithStatus: (hub: { id: string }, typeIds: number[]) => {
+  getHubPricesWithStatus: (
+    hub: { id: string },
+    typeIds: number[],
+    _now: unknown,
+    { allowStale = true } = {}
+  ) => {
     asked.push(`${hub.id}:${typeIds.join()}`);
     return Promise.resolve({
       prices: new Map(
         typeIds.map((id) => [id, { sellMin: sells.get(`${hub.id}:${id}`) ?? null }] as const)
       ),
-      unreachable: downHubs.has(hub.id),
+      unreachable: downHubs.has(hub.id) || (snapshotOnly && !allowStale),
     });
   },
 }));
@@ -71,6 +77,7 @@ const read = () => loadSkinOffers(HULL, SET, jita);
 beforeEach(() => {
   sells.clear();
   downHubs.clear();
+  snapshotOnly = false;
   asked.length = 0;
   contracts = [];
   indexed = true;
@@ -101,6 +108,14 @@ describe('loadSkinOffers', () => {
     expect((await read()).offers).toEqual([
       { kind: 'market', hubId: 'amarr', typeId: LICENCE, isk: 40 },
     ]);
+    expect(asked.slice(1)).toEqual(
+      ['jita', 'amarr', 'dodixie', 'rens', 'hek'].map((id) => `${id}:${LICENCE}`)
+    );
+  });
+
+  it('does not take a stored hub price for an answer of today', async () => {
+    snapshotOnly = true;
+    expect(await read()).toEqual({ offers: [], incomplete: true });
   });
 
   it('ranks a contract against the market', async () => {

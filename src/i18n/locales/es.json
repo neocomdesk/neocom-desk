@@ -697,6 +697,7 @@
         "items": "objetos",
         "more": "+{{total}} más",
         "open": "Abrir",
+        "openOffer": "Abrir: {{offer}}",
         "days_one": "licencia de {{count}} día",
         "days_many": "licencia de {{count}} días",
         "days_other": "licencia de {{count}} días"
