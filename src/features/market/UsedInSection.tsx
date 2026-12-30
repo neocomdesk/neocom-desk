@@ -18,7 +18,15 @@ export const USED_IN_PAGE = 50;
 
 const FILTER_THRESHOLD = 10;
 
-export function UsedInSection({ typeId, onNavigate }: { typeId: number; onNavigate: () => void }) {
+export function UsedInSection({
+  typeId,
+  onNavigate,
+  className = 'border-b border-line',
+}: {
+  typeId: number;
+  onNavigate: () => void;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const actions = useOptionalItemActions();
   const [query, setQuery] = useState('');
@@ -61,7 +69,7 @@ export function UsedInSection({ typeId, onNavigate }: { typeId: number; onNaviga
         })}
         expanded={expanded}
         onToggle={() => setExpanded(!expanded)}
-        className="border-b border-line"
+        className={className}
       >
         <div className="px-2.5 pb-1">
           {uses.length > FILTER_THRESHOLD && (

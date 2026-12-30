@@ -17,7 +17,7 @@ import {
   TypeIcon,
   useTabsId,
 } from '@/components/ui';
-import { DEFAULT_TRADE_HUB, TRADE_HUBS } from '@/market/hubs';
+import { COMPARED_HUBS, DEFAULT_TRADE_HUB, TRADE_HUBS } from '@/market/hubs';
 import type { AttributeDictionary, AttributeReferenceNames } from '@/engine/market/itemAttributes';
 import {
   itemAttributeSections,
@@ -290,6 +290,12 @@ export function ItemDetailModal({
       : [];
 
   const requiredSkillTypeIds = new Set((data?.requiredSkills ?? []).map((r) => r.skillTypeID));
+  const inRouter = useInRouterContext();
+  const sellTableShowsPrices =
+    inRouter &&
+    abyssal === false &&
+    priceMarket?.kind === 'hub' &&
+    COMPARED_HUBS.some((hub) => hub.stationId === priceLocation?.hubStationId);
   const showMarketLink = showOpenInMarket && abyssal === false;
 
   const abyssalDetail = (
@@ -421,7 +427,12 @@ export function ItemDetailModal({
                             />
                           )
                         : priceState.status !== 'error' && (
-                            <p className="flex flex-wrap gap-x-4 text-text-dim">
+                            <p
+                              className={cx(
+                                'flex-wrap gap-x-4 text-text-dim',
+                                sellTableShowsPrices ? 'hidden stream:flex' : 'flex'
+                              )}
+                            >
                               {priceMarket && priceMarketName && (
                                 <span className="text-text">
                                   {t(

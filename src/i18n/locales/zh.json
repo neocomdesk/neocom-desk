@@ -15389,19 +15389,23 @@
         "title": "如何处理",
         "sellNow": "立即出售",
         "sellOrder": "出售订单",
-        "jumps_other": "{{count}} 跳",
         "noOrders": "所有贸易中心都没有订单",
         "pricesUnavailable": "无法获取贸易中心价格",
         "turnIn": "上交",
         "lpStores": "LP 商店",
-        "lpTakes_other": "上交 {{count}} 个可兑换",
-        "showAll_other": "显示全部 {{count}} 项",
+        "lpTakes_other": "上交 {{count}} 个并支付 LP 和 ISK 可兑换",
+        "showAll_other": "显示全部 {{count}} 个商店",
         "reprocess": "再处理",
         "reprocessBatch_other": "{{count}} 个最多可得",
         "compareReprocess": "在估价中比较价值",
         "allRegions": "所有星域",
         "lpUnavailable": "无法获取 LP 商店数据",
-        "reprocessUnavailable": "无法获取再处理产出"
+        "reprocessUnavailable": "无法获取再处理产出",
+        "sell": "出售",
+        "hub": "贸易中心",
+        "jumpsColumn": "跳数",
+        "upTo": "最多 {{isk}}",
+        "lpRewards_other": "{{count}} 种奖励"
       }
     },
     "orders": {

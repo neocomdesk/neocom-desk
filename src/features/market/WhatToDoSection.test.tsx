@@ -4,37 +4,48 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import { DEFAULT_TRADE_HUB, COMPARED_HUBS } from '@/market/hubs';
-import { LP_PRODUCTS_SHOWN, WhatToDoSection } from './WhatToDoSection';
+import { LP_STORES_SHOWN, WhatToDoSection } from './WhatToDoSection';
 
-const offers = Array.from({ length: LP_PRODUCTS_SHOWN + 1 }, (_, i) => [
-  100 + i,
-  500 + i,
-  1,
-  0,
-  10,
-  [[99, 3]],
-]);
+const offers = Array.from({ length: 7 }, (_, i) => [100 + i, 500, 1, 0, 10, [[99, 3]]]);
 
-const market = vi.hoisted(() => ({ hasBuys: true }));
+const market = vi.hoisted(() => ({ hasBuys: true, turnIn: false }));
 
 vi.mock('@/features/loyalty/lpStoreSnapshot', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/loyalty/lpStoreSnapshot')>()),
   loadLpStoreSnapshot: async () => ({
-    cached: { data: { rows: [{ corporationId: 7, systemIds: [], offers }] } },
+    cached: {
+      data: {
+        rows: offers.map((offer, i) => ({ corporationId: i + 1, systemIds: [], offers: [offer] })),
+      },
+    },
   }),
 }));
 vi.mock('@/sde/loadMarketSde', () => ({
-  loadLpCorporations: async () => [{ id: 7, name: 'Sisters of EVE' }],
+  loadLpCorporations: async () =>
+    Array.from({ length: 7 }, (_, i) => ({ id: i + 1, name: `Corp ${i + 1}` })),
 }));
 vi.mock('@/sde/loadSde', () => ({
   loadReprocessing: async () => ({
     '99': { portionSize: 100, materials: [{ typeID: 34, quantity: 5 }] },
   }),
 }));
+vi.mock('@/market/prices', () => ({
+  getHubPrices: async () => new Map([[34, { buyMax: 400, sellMin: null }]]),
+}));
 vi.mock('@/features/character/typeNames', () => ({
   loadTypeNames: async (ids: number[]) => new Map(ids.map((id) => [id, `Product ${id}`])),
 }));
-vi.mock('@/features/campaigns/useTurnIns', () => ({ useTurnInOffers: () => ({ data: null }) }));
+vi.mock('@/features/campaigns/useTurnIns', () => ({
+  useTurnInOffers: () => ({
+    data: {
+      offerFor: () =>
+        market.turnIn ? { totalPerItem: 60000, systemName: 'Otela', campaignTitle: 'Push' } : null,
+    },
+  }),
+}));
+vi.mock('@/features/campaigns/TurnInDetail', () => ({
+  TurnInDetailBody: ({ name }: { name: string }) => <p>Hand-in detail for {name}</p>,
+}));
 vi.mock('./useCompareHubs', () => ({
   useCompareHubs: () => ({
     hubs: Object.fromEntries(
@@ -81,30 +92,36 @@ describe('WhatToDoSection', () => {
     expect(links[0].getAttribute('href')).toContain(best.id);
   });
 
-  it('links the LP store offers that take the item, showing the rest on request', async () => {
+  it('folds the LP store offers behind their reward count, showing every store on request', async () => {
     renderSection();
-    const corps = await screen.findAllByRole('link', { name: 'Sisters of EVE' });
-    expect(corps).toHaveLength(LP_PRODUCTS_SHOWN);
-    expect(corps[0].getAttribute('href')).toBe('/wallet/lp-store/7?offer=100');
+    await userEvent.click(await screen.findByRole('button', { name: /LP stores.*1 reward/ }));
+    const corps = screen.getAllByRole('link', { name: /^Corp \d$/ });
+    expect(corps).toHaveLength(LP_STORES_SHOWN);
+    expect(corps[0].getAttribute('href')).toBe('/wallet/lp-store/1?offer=100');
 
-    await userEvent.click(
-      screen.getByRole('button', { name: `Show all ${LP_PRODUCTS_SHOWN + 1}` })
-    );
-    expect(screen.getAllByRole('link', { name: 'Sisters of EVE' })).toHaveLength(
-      LP_PRODUCTS_SHOWN + 1
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'Show all 7 stores' }));
+    expect(screen.getAllByRole('link', { name: /^Corp \d$/ })).toHaveLength(7);
   });
 
   it('falls back to a sell order when no hub is buying', () => {
     market.hasBuys = false;
     renderSection();
-    expect(screen.getByText('Sell order')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Sell order .* · / })).toBeTruthy();
     market.hasBuys = true;
   });
 
-  it('offers one batch to Appraisal when the item reprocesses', async () => {
+  it('values the yield per unit and offers one batch to Appraisal', async () => {
     renderSection();
-    const link = await screen.findByRole('link', { name: 'Compare value in Appraisal' });
+    await userEvent.click(await screen.findByRole('button', { name: /Reprocess.*Up to 20/ }));
+    const link = screen.getByRole('link', { name: 'Compare value in Appraisal' });
     expect(link.getAttribute('href')).toBe('/market/appraisal');
+  });
+
+  it('shows the hand-in itself, destination and all, inside the Turn in option', async () => {
+    market.turnIn = true;
+    renderSection();
+    await userEvent.click(screen.getByRole('button', { name: /Turn in.*60K.*Otela/ }));
+    expect(screen.getByText('Hand-in detail for Shard')).toBeTruthy();
+    market.turnIn = false;
   });
 });
