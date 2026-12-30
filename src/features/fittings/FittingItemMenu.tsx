@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { RowActionsMenu, useOpenAfterMenu } from '@/components/ui';
+import type { TooltipPlacement } from '@/components/ui/Tooltip';
 import { OpenAfterMenuContext } from './itemMenu/menuContext';
 
 export { AddCargoMenuItems, AddItemMenuItems } from './itemMenu/AddMenuItems';
@@ -12,14 +13,14 @@ export function FittingItemMenu({
   name,
   items,
   tooltip,
-  tooltipSide,
+  tooltipProps,
   onOpenChange,
   children,
 }: {
   name: string;
   items: ReactNode;
   tooltip?: ReactNode;
-  tooltipSide?: 'top' | 'bottom' | 'left' | 'right';
+  tooltipProps?: TooltipPlacement;
   onOpenChange?: (open: boolean) => void;
   children: ReactElement;
 }) {
@@ -30,7 +31,7 @@ export function FittingItemMenu({
         name={name}
         items={items}
         tooltip={tooltip}
-        tooltipSide={tooltipSide}
+        tooltipProps={tooltipProps}
         onOpenChange={onOpenChange}
         onCloseAutoFocus={openAfter.onCloseAutoFocus}
       >

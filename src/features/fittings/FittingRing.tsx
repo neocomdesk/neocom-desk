@@ -9,6 +9,7 @@ import { cx } from '@/lib/cx';
 import {
   RING_INNER_RADIUS,
   ringViewerControlsBottom,
+  cardPlacementFor,
   cardSideFor,
   RING_OUTER_RADIUS,
   RING_RACKS,
@@ -61,7 +62,7 @@ import { openItemInfo } from '@/stores/itemInfoModal';
 
 const RING_MAX_WIDTH = 'max(20rem, min(48rem, calc(100dvh - 24rem)))';
 
-const HOVER_LINGER_MS = 150;
+const HOVER_LINGER_MS = 500;
 
 interface FittingRingProps {
   fitting: Fitting;
@@ -458,6 +459,7 @@ export function FittingRing({
           )}
           {bandSlots.map((slot) => {
             const angle = angles[slot.rack][slot.index];
+            const cardPlacement = compact ? { side: cardSideFor(angle) } : cardPlacementFor(angle);
             return (
               <SlotTile
                 key={`${slot.rack}-${slot.index}`}
@@ -469,7 +471,7 @@ export function FittingRing({
                 maxState={maxStateOf(slot)}
                 takesCharges={takesChargesOf(slot)}
                 weapon={weaponOf(slot)}
-                cardSide={cardSideFor(angle)}
+                cardPlacement={cardPlacement}
                 onHoverChange={(hovered) => holdHover(`${slot.rack}-${slot.index}`, hovered)}
                 selected={isSelected(slot)}
                 {...roving(slot)}

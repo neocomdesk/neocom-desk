@@ -208,3 +208,14 @@ export function cardSideFor(angle: number): 'top' | 'right' | 'bottom' | 'left' 
   if (turn < 225) return 'bottom';
   return 'left';
 }
+
+export function cardPlacementFor(angle: number): {
+  side: 'left' | 'right';
+  align: 'start' | 'end';
+} {
+  const radians = (angle * Math.PI) / 180;
+  return {
+    side: Math.sin(radians) >= 0 ? 'right' : 'left',
+    align: Math.cos(radians) >= 0 ? 'end' : 'start',
+  };
+}

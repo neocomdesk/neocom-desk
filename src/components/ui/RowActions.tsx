@@ -55,7 +55,7 @@ import {
   type RowActions,
 } from './rowActionsContext';
 import { Popover, PopoverAnchor, PopoverContent } from './Popover';
-import { Tooltip } from './Tooltip';
+import { Tooltip, type TooltipPlacement } from './Tooltip';
 import { TooltipHoldContext } from './tooltipHold';
 
 export function MenuItem(props: ComponentProps<typeof ContextMenuItem>) {
@@ -294,12 +294,12 @@ export function RowActionsMenu({
   modal,
   openHref,
   tooltip,
-  tooltipSide,
+  tooltipProps,
   linksKeepBrowserMenu = false,
   children,
 }: RowActions & {
   tooltip?: ReactNode;
-  tooltipSide?: 'top' | 'bottom' | 'left' | 'right';
+  tooltipProps?: TooltipPlacement;
   openHref?: string;
   linksKeepBrowserMenu?: boolean;
   children: ReactElement;
@@ -321,7 +321,7 @@ export function RowActionsMenu({
           {tooltip === undefined ? (
             trigger
           ) : (
-            <Tooltip content={tooltip} side={tooltipSide}>
+            <Tooltip content={tooltip} {...tooltipProps}>
               {trigger}
             </Tooltip>
           )}
