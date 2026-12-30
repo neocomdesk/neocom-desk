@@ -70,7 +70,13 @@ interface TooltipProps {
   className?: string;
   side?: 'top' | 'bottom' | 'left' | 'right';
   align?: 'start' | 'center' | 'end';
+  disableHoverableContent?: boolean;
 }
+
+export type TooltipPlacement = Pick<
+  TooltipProps,
+  'side' | 'align' | 'openOnTap' | 'disableHoverableContent'
+>;
 
 export function Tooltip({
   content,
@@ -79,6 +85,7 @@ export function Tooltip({
   className = '',
   side = 'top',
   align = 'center',
+  disableHoverableContent,
 }: TooltipProps) {
   const holdOpens = useContext(TooltipHoldContext);
   const container = usePortalContainer();
@@ -145,12 +152,16 @@ export function Tooltip({
     const wasOpen = openAtTouchStart.current;
     const lastFingerUp = event.touches.length === 0;
     endTouchSequence();
-    const held = Date.now() - touchStartedAt.current >= HOLD_MS;
+    const held = !holdOpens && Date.now() - touchStartedAt.current >= HOLD_MS;
     if (openOnTap && lastFingerUp && !touchDragged.current && !held) {
       const opening = !wasOpen;
       if (opening) touchOpenedAt.current = Date.now();
       setTouchOpen(opening);
     }
+  }
+
+  function handleContextMenu() {
+    if (!holdOpens) touchDragged.current = true;
   }
 
   function suppressEchoedClose(event: MouseEvent) {
@@ -220,6 +231,7 @@ export function Tooltip({
       <TooltipPrimitive.Root
         open={(hoverOpen || touchOpen) && hasContent}
         onOpenChange={handleOpenChange}
+        disableHoverableContent={disableHoverableContent}
       >
         <TooltipPrimitive.Trigger
           asChild
@@ -232,6 +244,7 @@ export function Tooltip({
           onTouchEnd={handleTouchEnd}
           onTouchCancel={handleTouchCancel}
           onClick={suppressEchoedClose}
+          onContextMenu={handleContextMenu}
           onBlur={forceClose}
           data-row-control={openOnTap ? '' : undefined}
         >

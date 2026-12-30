@@ -34,6 +34,7 @@ import { RING_STATE_BORDER } from '../moduleStateStyle';
 import { SlotGlyph } from './SlotGlyph';
 import { ModuleHoverCard } from './ModuleHoverCard';
 import { weaponLines } from './weaponLines';
+import type { TooltipPlacement } from '@/components/ui/Tooltip';
 import { useLiftAfterHoldGuard } from '@/components/ui/liftAfterHold';
 
 interface DropHandlers {
@@ -67,8 +68,7 @@ interface SlotTileProps extends DropHandlers {
   maxState?: FittingItemState;
   takesCharges?: boolean;
   weapon?: ModuleWeaponFigures;
-  cardSide?: 'top' | 'bottom' | 'left' | 'right';
-  cardAlign?: 'start' | 'center' | 'end';
+  cardPlacement?: TooltipPlacement;
   onHoverChange?: (hovered: boolean) => void;
   position: CSSProperties;
   angle: number;
@@ -89,8 +89,7 @@ export function SlotTile({
   maxState,
   takesCharges,
   weapon,
-  cardSide = 'top',
-  cardAlign,
+  cardPlacement,
   onHoverChange,
   position,
   angle,
@@ -356,9 +355,15 @@ export function SlotTile({
     </button>
   );
 
+  const tooltipProps: TooltipPlacement = {
+    ...cardPlacement,
+    openOnTap: compact,
+    disableHoverableContent: !compact,
+  };
+
   if (!menu || (module !== undefined && shownState === undefined)) {
     return (
-      <Tooltip content={card} openOnTap={compact} side={cardSide} align={cardAlign}>
+      <Tooltip content={card} {...tooltipProps}>
         {tile}
       </Tooltip>
     );
@@ -367,9 +372,7 @@ export function SlotTile({
     <FittingItemMenu
       name={module ? nameOf(module.typeId) : label}
       tooltip={card}
-      tooltipSide={cardSide}
-      tooltipAlign={cardAlign}
-      tooltipOnTap={compact}
+      tooltipProps={tooltipProps}
       items={
         module && shownState ? (
           <ModuleMenuItems

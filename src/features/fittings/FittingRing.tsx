@@ -460,7 +460,7 @@ export function FittingRing({
           )}
           {bandSlots.map((slot) => {
             const angle = angles[slot.rack][slot.index];
-            const card = compact ? null : cardPlacementFor(angle);
+            const cardPlacement = compact ? { side: cardSideFor(angle) } : cardPlacementFor(angle);
             return (
               <SlotTile
                 key={`${slot.rack}-${slot.index}`}
@@ -472,8 +472,7 @@ export function FittingRing({
                 maxState={maxStateOf(slot)}
                 takesCharges={takesChargesOf(slot)}
                 weapon={weaponOf(slot)}
-                cardSide={card?.side ?? cardSideFor(angle)}
-                cardAlign={card?.align}
+                cardPlacement={cardPlacement}
                 onHoverChange={(hovered) => holdHover(`${slot.rack}-${slot.index}`, hovered)}
                 selected={isSelected(slot)}
                 {...roving(slot)}

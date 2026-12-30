@@ -11,7 +11,27 @@ describe('Tooltip', () => {
     vi.useRealTimers();
   });
 
-  it('does not open on the lift that ends a long press, which belongs to the menu', () => {
+  it.each([
+    ['a hold the menu timed', HOLD_MS, false],
+    ['the earlier contextmenu a phone fires itself', 500, true],
+  ])('under a row menu, does not open on the lift after %s', (_, heldMs, contextMenu) => {
+    vi.useFakeTimers();
+    render(
+      <TooltipHoldContext.Provider value={false}>
+        <Tooltip content="One-line explanation." openOnTap>
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </TooltipHoldContext.Provider>
+    );
+    const trigger = screen.getByRole('button', { name: 'Trigger' });
+    fireEvent.touchStart(trigger, { touches: [{ clientX: 0, clientY: 0 }] });
+    act(() => vi.advanceTimersByTime(heldMs));
+    if (contextMenu) fireEvent.contextMenu(trigger);
+    fireEvent.touchEnd(trigger, { touches: [] });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+
+  it('still opens a tap-to-open bubble after a long press with no menu to take it', () => {
     vi.useFakeTimers();
     render(
       <Tooltip content="One-line explanation." openOnTap>
@@ -22,7 +42,7 @@ describe('Tooltip', () => {
     fireEvent.touchStart(trigger, { touches: [{ clientX: 0, clientY: 0 }] });
     act(() => vi.advanceTimersByTime(HOLD_MS));
     fireEvent.touchEnd(trigger, { touches: [] });
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
   });
 
   it('portals its bubble inside a Modal, not to the body', async () => {
