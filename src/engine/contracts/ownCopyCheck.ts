@@ -18,24 +18,25 @@ export function ownCopyCheck({
   contractId,
   typeId,
   offers,
+  now,
 }: {
   contractId: number;
   typeId: number;
   offers: readonly BpcContractRow[];
+  now: number;
 }): OwnCopyCheck | null {
   const copies = offers.filter((row) => row.typeId === typeId);
   const listed = copies.filter((row) => row.contractId === contractId);
   const own = listed.length === 1 ? listed[0]! : null;
-  const similar = own && bpcPerRunCheck(own, copies);
+  const others = copies.filter((row) => row.contractId !== contractId && row.dateExpired > now);
+  const similar = own && bpcPerRunCheck(own, others);
   if (similar) return { kind: 'similar', ...similar };
 
-  const rates = copyContractRates(copies.filter((row) => row.contractId !== contractId)).map(
-    (rate) => rate.iskPerRun
-  );
+  const rates = copyContractRates(others).map((rate) => rate.iskPerRun);
   if (rates.length < MIN_COMPARABLE_OFFERS) return null;
   return {
     kind: 'any',
-    perRun: own && copyPerRun(own),
+    perRun: own ? copyPerRun(own) : (copyContractRates(listed)[0]?.iskPerRun ?? null),
     medianPerRun: median(rates),
     cheapestPerRun: Math.min(...rates),
     count: rates.length,

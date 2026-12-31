@@ -50,7 +50,8 @@ _Recorded 2026-10-20._
   for sale now** (`ownCopyCheck`), for ISK contracts only. ESI gives an own
   contract's lines no ME, TE or runs, so: a contract still in the Public Contract
   Offers snapshot takes them from there and gets the similar-copies check, its
-  difference in neutral colour; any other gets the median and cheapest per run of
+  difference in neutral colour; any other, or one with too few
+  similar copies, gets the median and cheapest per run of
   copies at any ME and TE, labelled a rough guide and with no percent, since its
   own runs are unknown. The issuer's description is never parsed for them. These
   are today's asks even for a finished contract: past listings are not kept. A

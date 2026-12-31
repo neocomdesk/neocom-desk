@@ -784,7 +784,7 @@ describe('ContractDetailModal', () => {
         te: 0,
         runs: 1,
         quantity: 1,
-        dateExpired: 0,
+        dateExpired: Date.now() + 86_400_000,
         isMultiType: false,
         ...over,
       });
@@ -815,7 +815,7 @@ describe('ContractDetailModal', () => {
         open(FINISHED_FOR_4000);
 
         const check = await screen.findByRole('region', { name: /copies for sale now/ });
-        expect(within(check).getByText(/an original or a copy/)).toBeInTheDocument();
+        expect(within(check).getByText(/an original or a copy.*rough guide/)).toBeInTheDocument();
       });
 
       it('holds an open listed contract against similar copies, in neutral colour', async () => {
@@ -840,9 +840,12 @@ describe('ContractDetailModal', () => {
         expect(await within(check).findByText(/we can't price it/)).toBeInTheDocument();
       });
 
-      it('says the copies could not be loaded', async () => {
+      it.each([
+        ['a copy', { raw_quantity: -2 }],
+        ['an unstated blueprint', {}],
+      ])('says the copies could not be loaded for %s', async (_name, over) => {
         listingsMock.loadPublicBpcContracts.mockResolvedValue(null);
-        serve([{ ...BLUEPRINT_LINE, raw_quantity: -2 }]);
+        serve([{ ...BLUEPRINT_LINE, ...over }]);
         open(FINISHED_FOR_4000);
         expect(await screen.findByText(/Couldn't load the copies/)).toBeInTheDocument();
       });

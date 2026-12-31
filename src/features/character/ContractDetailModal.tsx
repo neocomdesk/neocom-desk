@@ -206,6 +206,7 @@ export function ContractDetailModal({
     copyableBlueprintIds: items?.copyableBlueprintIds ?? NO_BLUEPRINTS,
     hub,
     isAbyssalType,
+    now,
   });
 
   const abyssalCount = items?.list.filter((item) => isAbyssalType?.(item.type_id)).length ?? 0;

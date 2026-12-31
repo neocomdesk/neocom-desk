@@ -52,12 +52,14 @@ export function useOwnContractPriceCheck({
   copyableBlueprintIds,
   hub,
   isAbyssalType,
+  now,
 }: {
   contract: Contract;
   items: readonly ContractItem[] | undefined;
   copyableBlueprintIds: ReadonlySet<number>;
   hub: TradeHub;
   isAbyssalType?: (typeId: number) => boolean;
+  now: number;
 }): ContractPriceCheckView | null {
   const { t } = useTranslation();
   const asking = ownContractAskingPrice(contract);
@@ -117,6 +119,7 @@ export function useOwnContractPriceCheck({
     kind: unpriceable,
     asking,
     plainHeading,
+    now,
   });
   if (!comparable || unpriceable === null) return check;
   if (copyCheck) return copyCheck;

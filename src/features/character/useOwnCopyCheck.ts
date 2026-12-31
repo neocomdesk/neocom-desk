@@ -29,7 +29,7 @@ function copyRows(t: Translate, check: OwnCopyCheck, asking: number): PriceCheck
   }
   return [
     check.perRun === null
-      ? { label: t('contractDetail.priceCheckAsking'), value: formatContractIsk(asking) }
+      ? { label: t('contractDetail.priceCheckAskingWhole'), value: formatContractIsk(asking) }
       : { label: t('contractDetail.priceCheckBpcThis'), value: formatContractIsk(check.perRun) },
     {
       label: t('contractDetail.priceCheckCopiesMedian'),
@@ -55,12 +55,14 @@ export function useOwnCopyCheck({
   kind,
   asking,
   plainHeading,
+  now,
 }: {
   contractId: number;
   copyTypeId: number | null;
   kind: UnpricedBlueprintKind | null;
   asking: number;
   plainHeading: string;
+  now: number;
 }): ContractPriceCheckView | null {
   const { t } = useTranslation();
   const load = useKeyedLoad(copyTypeId === null ? null : 'blueprint-listings', loadListings);
@@ -73,23 +75,19 @@ export function useOwnCopyCheck({
     () =>
       copyTypeId === null || listings === undefined || listedAsOriginal
         ? null
-        : ownCopyCheck({ contractId, typeId: copyTypeId, offers: listings.rows }),
-    [contractId, copyTypeId, listings, listedAsOriginal]
+        : ownCopyCheck({ contractId, typeId: copyTypeId, offers: listings.rows, now }),
+    [contractId, copyTypeId, listings, listedAsOriginal, now]
   );
 
   if (copyTypeId === null) return null;
   const empty = { heading: plainHeading, rows: [], busy: false };
   if (load.status === 'loading') return { ...empty, busy: true };
+  if (load.status === 'failed') {
+    return { ...empty, message: t('contractDetail.priceCheckCopiesFailed') };
+  }
   if (check === null) {
     if (kind === 'unstated') return null;
-    return {
-      ...empty,
-      message: t(
-        load.status === 'failed'
-          ? 'contractDetail.priceCheckCopiesFailed'
-          : 'contractDetail.priceCheckCopiesTooFew'
-      ),
-    };
+    return { ...empty, message: t('contractDetail.priceCheckCopiesTooFew') };
   }
   const rows = copyRows(t, check, asking);
   if (check.kind === 'similar') {

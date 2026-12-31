@@ -4,6 +4,7 @@ import { ownCopyCheck } from './ownCopyCheck';
 
 const OWN = 1;
 const TYPE = 24703;
+const NOW = 1_000;
 
 function row(overrides: Partial<BpcContractRow>): BpcContractRow {
   return {
@@ -17,13 +18,14 @@ function row(overrides: Partial<BpcContractRow>): BpcContractRow {
     te: 20,
     runs: 1,
     quantity: 1,
-    dateExpired: 0,
+    dateExpired: NOW + 1,
     isMultiType: false,
     ...overrides,
   };
 }
 
-const check = (offers: BpcContractRow[]) => ownCopyCheck({ contractId: OWN, typeId: TYPE, offers });
+const check = (offers: BpcContractRow[]) =>
+  ownCopyCheck({ contractId: OWN, typeId: TYPE, offers, now: NOW });
 
 const unresearched = [
   row({ contractId: 2, me: 0, te: 0, price: 2_000_000 }),
@@ -74,10 +76,15 @@ describe('ownCopyCheck', () => {
     ).toBeNull();
   });
 
-  it('claims no ME or TE for a contract listing several lines of the blueprint', () => {
+  it('leaves out copies whose listing has expired', () => {
+    const [first, ...rest] = unresearched;
+    expect(check([{ ...first!, dateExpired: NOW }, ...rest])).toBeNull();
+  });
+
+  it('claims no ME or TE, only the per-run ask, for several lines of the blueprint', () => {
     expect(check([row({}), row({ me: 0 }), ...unresearched])).toMatchObject({
       kind: 'any',
-      perRun: null,
+      perRun: 500_000,
     });
   });
 });
