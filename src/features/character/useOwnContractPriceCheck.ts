@@ -109,6 +109,10 @@ export function useOwnContractPriceCheck({
     message:
       unpriceable === 'copy'
         ? t('contractDetail.priceCheckCopyNotPriced')
-        : t('contractDetail.priceCheckBlueprintUnstated', { count: unpriceableSide.length }),
+        : t(
+            unpriceableSide.length === 1
+              ? 'contractDetail.priceCheckBlueprintUnstated'
+              : 'contractDetail.priceCheckBlueprintsUnstated'
+          ),
   };
 }
