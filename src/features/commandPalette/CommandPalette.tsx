@@ -1,5 +1,4 @@
 import { formatCount } from '@/lib/formatCount';
-import { marketItemUrl } from '@/engine/market/urlState';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import {
   useEffect,
@@ -37,7 +36,6 @@ import { listNavDestinations, NAV_LOCK_PATHS, type NavDestination } from '@/app/
 import { recentNavFor, viewPathFor } from '@/app/navRail';
 import { useRecentNav } from '@/app/navPreferences';
 import { useLockedRoutes } from '@/app/useGrantedScopes';
-import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useCorpViewCapabilities } from '@/features/corp/useCorpViewCapabilities';
 import { useHiddenTabPaths } from '@/app/useHiddenTabPaths';
 import { useCorpNavVisible } from '@/features/corp/useCorpNavVisible';
@@ -49,22 +47,11 @@ import {
   loadPaletteContacts,
   type PaletteContact,
 } from './contactsProvider';
-import { loadPaletteAssets, type PaletteAsset } from './assetsProvider';
-import { db } from '@/db';
-import { useCorpAccess } from '@/features/corp/useCorpAccess';
-import { isManufacturingPlan } from '@/features/industry/inventionPlan';
-import { loadBlueprintCatalog } from '@/features/industry/blueprintCatalog';
-import { assetsSearchHref } from '@/features/assets/assetsSearchHref';
-import { openItemInfo } from '@/stores/itemInfoModal';
-import { useItemActionSetting, useShipActionSetting } from './actionSettings';
-import { pageActionFor, type EntityActionId } from './entityActions';
-import { createItemsProvider, type NamedStock } from './itemsProvider';
-import { loadCorpStock } from './corpStock';
 import { searchEntities } from './searchEntities';
 import { CharacterScopeReadout } from '@/features/character/CharacterScopeReadout';
 import { marketItemCatalogue } from './marketItems';
+import { useItemsProvider } from './useItemsProvider';
 import { loadLpCorporations, loadSolarSystems } from '@/sde/loadMarketSde';
-import { loadShipTree } from '@/sde/loadSde';
 import { createPlacesProvider } from './placesProvider';
 import { createEntitiesProvider } from './entitiesProvider';
 import { PaletteLoginPrompt } from './PaletteLoginPrompt';
@@ -106,31 +93,11 @@ import { usePaletteSearch } from './usePaletteSearch';
 import { isEnterCommit } from '@/lib/isEnterCommit';
 
 const NO_CONTACTS: readonly PaletteContact[] = [];
-const NO_ASSETS: readonly PaletteAsset[] = [];
-const NO_STOCK: readonly NamedStock[] = [];
-const NO_PLANNED: ReadonlySet<number> = new Set();
-
-const ACTION_LABEL_KEYS: Record<EntityActionId, string> = {
-  fit: 'commandPalette.actions.fit',
-  info: 'commandPalette.actions.info',
-  market: 'commandPalette.actions.market',
-  assets: 'commandPalette.actions.assets',
-  corpAssets: 'commandPalette.actions.corpAssets',
-  build: 'commandPalette.actions.newPlan',
-};
-
-async function loadBuildable() {
-  return (await loadBlueprintCatalog()).byProductTypeID;
-}
-
-async function loadPlannedBlueprintIds(): Promise<ReadonlySet<number>> {
-  const plans = await db.buildPlans.toArray();
-  return new Set(plans.filter(isManufacturingPlan).map((plan) => plan.blueprintTypeID));
-}
 
 function chipsOf(result: PaletteResult): readonly PaletteAction[] {
-  const actions = result.actions ?? [];
-  return actions.length > 1 || actions[0]?.keepOpen ? actions : [];
+  const { actions = [], primary, run } = result;
+  if (actions.length === 0) return [];
+  return primary ? [{ ...primary, run }, ...actions] : actions;
 }
 
 function signedStanding(standing: number): string {
@@ -143,9 +110,6 @@ function useShippedProviders(): {
 } {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const location = useLocation();
-  const shipWindowOpen =
-    location.pathname === '/ships/tree' && new URLSearchParams(location.search).has('ship');
   const locked = useLockedRoutes(NAV_LOCK_PATHS);
   const corpVisible = useCorpNavVisible();
   const srpVisible = useSrpNavVisible();
@@ -155,25 +119,6 @@ function useShippedProviders(): {
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
   const setActiveCharacter = useActiveCharacter((state) => state.setActiveCharacter);
   const contacts = useLiveQuery(loadPaletteContacts, [], NO_CONTACTS);
-  const assetData = useLiveQuery(loadPaletteAssets, []);
-  const assets = assetData?.assets ?? NO_ASSETS;
-  const assetsScope = assetData?.scope;
-  const { capabilities: corpAccess } = useCorpAccess();
-  const corporationId = corpAccess.canReadAssets
-    ? characters.find((c) => c.characterId === activeCharacterId)?.corporationId
-    : undefined;
-  const corpStock = useLiveQuery(
-    () =>
-      activeCharacterId === null || corporationId === undefined
-        ? Promise.resolve(NO_STOCK)
-        : loadCorpStock(activeCharacterId, corporationId),
-    [activeCharacterId, corporationId],
-    NO_STOCK
-  );
-  const plannedBlueprintIds = useLiveQuery(loadPlannedBlueprintIds, [], NO_PLANNED);
-  const shipSetting = useShipActionSetting((state) => state.value);
-  const itemSetting = useItemActionSetting((state) => state.value);
-  useHydratedStore(useShipActionSetting, useItemActionSetting);
   const fleetOps = useFleetOps();
   const zone = useTimeZone();
 
@@ -267,59 +212,7 @@ function useShippedProviders(): {
   );
   const activeName = characters.find((c) => c.characterId === activeCharacterId)?.name;
 
-  const items = useMemo(
-    () =>
-      createItemsProvider({
-        catalogue: marketItemCatalogue,
-        loadShipTree,
-        loadBuildable,
-        assets,
-        assetsScope,
-        corpStock,
-        plannedBlueprintIds,
-        settings: { ship: shipSetting, item: itemSetting },
-        pageAction: pageActionFor(location.pathname),
-        actionLabel: (id, planned) =>
-          t(id === 'build' && planned ? 'commandPalette.actions.openPlan' : ACTION_LABEL_KEYS[id]),
-        ownedText: (quantity) => t('commandPalette.youOwn', { quantity: formatCount(quantity) }),
-        corpText: (quantity) => t('commandPalette.corpHas', { quantity: formatCount(quantity) }),
-        run: (id, { typeId, name }) => {
-          switch (id) {
-            case 'fit':
-              void navigate(`/ships/tree?ship=${typeId}&tab=fitting`, { replace: shipWindowOpen });
-              break;
-            case 'info':
-              openItemInfo(typeId, name);
-              break;
-            case 'market':
-              void navigate(marketItemUrl(typeId, location.search));
-              break;
-            case 'assets':
-              void navigate(assetsSearchHref(name, true));
-              break;
-            case 'corpAssets':
-              void navigate(`/corp/assets?${new URLSearchParams({ q: name }).toString()}`);
-              break;
-            case 'build':
-              void navigate(`/industry?product=${typeId}`);
-              break;
-          }
-        },
-      }),
-    [
-      assets,
-      assetsScope,
-      corpStock,
-      plannedBlueprintIds,
-      shipSetting,
-      itemSetting,
-      location.pathname,
-      location.search,
-      shipWindowOpen,
-      navigate,
-      t,
-    ]
-  );
+  const items = useItemsProvider();
 
   const searchAs = usePilotSuggestCharacterId();
   const entities = useMemo(
@@ -328,15 +221,14 @@ function useShippedProviders(): {
         search: (query, signal) => searchEntities(query, signal, searchAs),
         shownElsewhere: ({ kind, id, name }, query) =>
           name.toLowerCase().includes(query.toLowerCase()) &&
-          (contacts.some((contact) => contact.kind === kind && contact.id === id) ||
-            (kind === 'character' && characters.some((c) => c.characterId === id))),
+          contacts.some((contact) => contact.kind === kind && contact.id === id),
         openPilot: (characterId) => void navigate(pilotLookupHref(characterId)),
         openInfo: openPublicInfoModal,
         describe: (kind) => t(CONTACT_TYPE_KEY[kind]),
         pilotLabel: t('commandPalette.pilotLookupHint'),
         infoLabel: t('commandPalette.actions.info'),
       }),
-    [characters, contacts, navigate, searchAs, t]
+    [contacts, navigate, searchAs, t]
   );
 
   const providers = useMemo(
@@ -359,6 +251,9 @@ function useShippedProviders(): {
       }),
       createContactsProvider({
         contacts,
+        openPilot: (characterId) => void navigate(pilotLookupHref(characterId)),
+        pilotLabel: t('commandPalette.pilotLookupHint'),
+        infoLabel: t('commandPalette.actions.info'),
         onOpen: openPublicInfoModal,
         describe: (contact) =>
           [
@@ -485,7 +380,7 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
   const options = allOptions.filter((option) => option.row < (rowCounts.get(option.groupId) ?? 0));
   const waiting = groups.some((group) => group.status === 'loading' && !group.provider.late);
   const [actionIndex, setActionIndex] = useState<number | null>(null);
-  const queuedEnter = useRef<string | null>(null);
+  const queuedEnter = useRef<{ query: string; shift: boolean } | null>(null);
   const [altOutcome, setAltOutcome] = useState<PaletteAltOutcome>(null);
   const altInFlight = useRef(false);
   const [prevQuery, setPrevQuery] = useState(query);
@@ -562,13 +457,22 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
     void action.run();
   }
 
-  const runQueuedEnter = useEffectEvent(() => {
-    if (highlightedResult !== null) activate(highlightedResult);
+  function commit(result: PaletteResult, shift: boolean) {
+    const kept = shift ? result.actions?.find((action) => action.keepOpen) : undefined;
+    if (kept) runKeptOpen(kept);
+    else if (chip !== null) activateAction(chip);
+    else activate(result);
+  }
+
+  const runQueuedEnter = useEffectEvent((shift: boolean) => {
+    if (highlightedResult !== null) commit(highlightedResult, shift);
   });
   useEffect(() => {
-    if (waiting || queuedEnter.current !== query) return;
+    const queued = queuedEnter.current;
+    if (queued === null) return;
+    if (queued.query === query && waiting) return;
     queuedEnter.current = null;
-    runQueuedEnter();
+    if (queued.query === query) runQueuedEnter(queued.shift);
   }, [waiting, query]);
 
   function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
@@ -622,7 +526,7 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
           input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
         if (actionIndex === null && !atEnd) return;
         event.preventDefault();
-        const first = chips[0]!.keepOpen ? 0 : 1;
+        const first = highlightedResult!.primary ? 1 : 0;
         setHighlightedKey(options[highlightedIndex!]!.key);
         setActionIndex(actionIndex === null ? first : Math.min(actionIndex + 1, chips.length - 1));
         break;
@@ -637,17 +541,12 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
         if (highlightedResult === null) {
           if (waiting) {
             event.preventDefault();
-            queuedEnter.current = query;
+            queuedEnter.current = { query, shift: event.shiftKey };
           }
           return;
         }
         event.preventDefault();
-        const kept = event.shiftKey
-          ? highlightedResult.actions?.find((action) => action.keepOpen)
-          : undefined;
-        if (kept) runKeptOpen(kept);
-        else if (chip !== null) activateAction(chip);
-        else activate(highlightedResult);
+        commit(highlightedResult, event.shiftKey);
         break;
       }
       case 'Escape':
@@ -835,7 +734,7 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
                                       )}
                                     >
                                       {action.label}
-                                      {(action.keepOpen || position === 0) && (
+                                      {(action.keepOpen || (result.primary && position === 0)) && (
                                         <kbd
                                           aria-hidden="true"
                                           className="hidden text-text-dim md:inline"

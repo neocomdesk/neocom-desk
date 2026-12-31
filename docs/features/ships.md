@@ -118,7 +118,7 @@ Buttons per faction in game order with flyable counts from `statuses`; shown wit
 
 The open tab is `?tab=` beside `?ship=`; closing the window clears it. Go to opens a hull with `tab=fitting`.
 
-Opened by clicking any hull tile/row/search hit. Component state `selected` in `ShipTreeTab` only (not in URL).
+Opened by clicking any hull tile, row or search hit, and held in `?ship=`.
 
 - Verified (`ShipInfoWindow.tsx:95-122`, `src/components/ui/SlideOver.tsx`): from `sm` up (touch tablets too) a non-modal right `SlideOver`, `max-w-[40rem]`, Radix Dialog `modal={false}`, no backdrop, a click outside does NOT dismiss, so the tree behind stays live and clicking another hull retargets the window. Below `sm` (`useIsPhone`): bottom-sheet `Modal` (`placement="sheet"`, grabber, swipe down, scrim). Close on both: X, Escape, and Back (`useOverlayHistory(open, onClose, closeOnBack=true)` pushes a history entry so browser Back closes it; `SlideOver.tsx:55-56`).
 - Header: 256px render (112px thumb), name, "faction - class - Tech N", fly dot + `flyLabel` ("Can fly" or "{duration} to fly"), mastery badge + "Mastery <roman>" or "No Mastery yet" (gold at V).
@@ -179,7 +179,6 @@ Resolves the hull's blueprint via `planTargetForItem`. Spinner while the baked c
 
 ## 9. Improvement ideas
 
-- Put the open hull (`?ship=<typeID>`) and tab in the URL so Ship Info is shareable; keep window state in sync with Back.
 - Mark Alpha-impossible hulls (use `alphaCappedSteps` in `hullStatuses`) and show "Omega required" on the tile and window header.
 - Show a quiet notice when masteries or blueprints failed to load, with retry.
 - Add a "what can I fly now" cross-faction list/export and a Mastery progress summary.

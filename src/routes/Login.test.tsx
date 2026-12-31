@@ -15,11 +15,7 @@ import { takeLoginReturnTo } from '@/auth/loginReturnTo';
 import { Login } from './Login';
 
 vi.mock('@/app/navigation', () => ({ assignLocation: vi.fn() }));
-const searchPilots = vi.hoisted(() => vi.fn());
-vi.mock('@/features/travel/pilotLookup', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/features/travel/pilotLookup')>()),
-  searchPilots,
-}));
+vi.mock('@/features/commandPalette/searchEntities', () => ({ searchEntities: async () => [] }));
 
 const READ_ONLY_PHRASES: Record<string, string> = {
   'esi-skills.read_skills.v1': 'skills and training queue',
@@ -99,8 +95,6 @@ function renderLogin(url: string | { pathname: string; state?: unknown } = '/log
 afterEach(() => vi.restoreAllMocks());
 
 beforeEach(async () => {
-  searchPilots.mockReset();
-  searchPilots.mockResolvedValue([]);
   vi.mocked(assignLocation).mockClear();
   vi.stubEnv('VITE_EVE_CLIENT_ID', 'test-client-id');
   sessionStorage.clear();

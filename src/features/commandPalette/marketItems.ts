@@ -3,14 +3,12 @@ import type { MarketTypeEntry } from '@/sde/marketTypes';
 
 export interface MarketItemCatalogue {
   load(options?: { retry?: boolean }): Promise<readonly MarketTypeEntry[]>;
-  peek(): readonly MarketTypeEntry[] | null;
 }
 
 export function createMarketItemCatalogue(
   loadCatalogue: () => Promise<readonly MarketTypeEntry[]>
 ): MarketItemCatalogue {
   let pending: Promise<readonly MarketTypeEntry[]> | null = null;
-  let ready: readonly MarketTypeEntry[] | null = null;
   let failed = false;
   return {
     load({ retry = false } = {}) {
@@ -19,7 +17,7 @@ export function createMarketItemCatalogue(
         failed = false;
       }
       pending ??= loadCatalogue().then(
-        (catalogue) => (ready = catalogue),
+        (catalogue) => catalogue,
         (error: unknown) => {
           failed = true;
           throw error;
@@ -27,7 +25,6 @@ export function createMarketItemCatalogue(
       );
       return pending;
     },
-    peek: () => ready,
   };
 }
 

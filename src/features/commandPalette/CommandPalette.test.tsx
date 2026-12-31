@@ -25,7 +25,6 @@ vi.mock('./marketItems', async (importOriginal) => {
     ...actual,
     marketItemCatalogue: {
       load: () => catalogueHolder.current!.load(),
-      peek: () => catalogueHolder.current!.peek(),
     },
   };
 });
@@ -671,6 +670,18 @@ describe('CommandPalette row actions', () => {
     expect(market).toHaveAttribute('aria-selected', 'false');
     await user.keyboard('{ArrowRight}{Enter}');
     expect(screen.getByTestId('where')).toHaveTextContent('/market/browser');
+  });
+
+  it('drops a held Enter once the query changes, even if it changes back', async () => {
+    const catalogue = lateCatalogue();
+    const user = userEvent.setup();
+    renderShell();
+    await user.keyboard('{Control>}k{/Control}');
+    const input = await screen.findByRole('combobox');
+    await user.type(input, 'rifter{Enter}x{Backspace}');
+    await act(async () => catalogue.resolve(CATALOGUE));
+    expect(await screen.findByRole('option', { name: /^Rifter/ })).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toBeInTheDocument();
   });
 
   it('holds Enter until the item search has answered', async () => {

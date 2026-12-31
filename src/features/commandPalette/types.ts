@@ -17,6 +17,7 @@ export interface PaletteResult {
   readonly hint?: string;
   readonly locked?: boolean;
   run(): void;
+  readonly primary?: { readonly id: string; readonly label: string };
   readonly actions?: readonly PaletteAction[];
 }
 

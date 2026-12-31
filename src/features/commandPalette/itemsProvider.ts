@@ -1,11 +1,10 @@
 import { factionNameOf } from '@/features/fittings/shipTree/shipTreeModel';
 import { isOnline } from '@/stores/network';
-import type { MarketTypeEntry } from '@/sde/marketTypes';
 import type { ShipTreeData, ShipTreeShip } from '@/sde/types';
+import type { Buildable, ItemData, ItemSources } from './itemSources';
 import type { PaletteAsset, PaletteAssetsScope } from './assetsProvider';
 import { orderActions, type ActionChoice, type EntityActionId } from './entityActions';
 import { buildItemIndex, searchItems, type ItemIndex, type SearchableItem } from './itemSearch';
-import type { MarketItemCatalogue } from './marketItems';
 import { GROUP_LIMIT, type PaletteProvider, type PaletteResult } from './types';
 
 export const ITEMS_MIN_QUERY_LENGTH = 2;
@@ -18,9 +17,7 @@ export interface NamedStock {
 }
 
 export interface ItemsProviderOptions {
-  readonly catalogue: MarketItemCatalogue;
-  readonly loadShipTree: () => Promise<ShipTreeData>;
-  readonly loadBuildable: () => Promise<ReadonlyMap<number, { readonly blueprintTypeID: number }>>;
+  readonly sources: ItemSources;
   readonly assets: readonly PaletteAsset[];
   readonly assetsScope?: PaletteAssetsScope;
   readonly corpStock: readonly NamedStock[];
@@ -38,24 +35,17 @@ interface Loaded {
   readonly ships: ReadonlyMap<number, ShipTreeShip>;
   readonly tree: ShipTreeData | null;
   readonly market: ReadonlySet<number>;
-  readonly buildable: ReadonlyMap<number, { readonly blueprintTypeID: number }>;
+  readonly buildable: Buildable;
   readonly marketFailure: unknown;
 }
 
 export function createItemsProvider(options: ItemsProviderOptions): PaletteProvider {
   const owned = new Map(options.assets.map((asset) => [asset.typeId, asset]));
   const corp = new Map(options.corpStock.map((stock) => [stock.typeId, stock]));
-  let loaded: Loaded | null = null;
-  let pending: Promise<Loaded> | null = null;
+  let assembled: { from: ItemData; data: Loaded } | null = null;
 
-  function assemble(
-    market: PromiseSettledResult<readonly MarketTypeEntry[]>,
-    tree: PromiseSettledResult<ShipTreeData>,
-    buildable: PromiseSettledResult<ReadonlyMap<number, { readonly blueprintTypeID: number }>>
-  ): Loaded {
-    const catalogue = market.status === 'fulfilled' ? market.value : [];
-    const shipTree = tree.status === 'fulfilled' ? tree.value : null;
-    const ships = new Map(shipTree?.ships.map((ship) => [ship.typeID, ship]));
+  function assemble({ catalogue, tree, buildable, marketFailure }: ItemData): Loaded {
+    const ships = new Map(tree?.ships.map((ship) => [ship.typeID, ship]));
     const names = new Map<number, string>();
     for (const source of [corp.values(), owned.values(), ships.values()]) {
       for (const entry of source) {
@@ -70,11 +60,16 @@ export function createItemsProvider(options: ItemsProviderOptions): PaletteProvi
         [...names].map(([typeId, name]) => ({ typeId, name, isShip: ships.has(typeId) }))
       ),
       ships,
-      tree: shipTree,
+      tree,
       market: new Set(catalogue.map((entry) => entry.typeId)),
-      buildable: buildable.status === 'fulfilled' ? buildable.value : new Map(),
-      marketFailure: market.status === 'rejected' ? market.reason : null,
+      buildable,
+      marketFailure,
     };
+  }
+
+  function answerFrom(from: ItemData, query: string): PaletteResult[] {
+    if (assembled?.from !== from) assembled = { from, data: assemble(from) };
+    return answer(assembled.data, query);
   }
 
   function toResult(data: Loaded, item: SearchableItem): PaletteResult {
@@ -109,12 +104,14 @@ export function createItemsProvider(options: ItemsProviderOptions): PaletteProvi
     ]
       .filter(Boolean)
       .join(' · ');
+    const [primary, ...others] = actions;
     return {
       id: String(typeId),
       label: name,
       sublabel: sublabel || undefined,
-      run: () => actions[0]!.run(),
-      actions,
+      run: primary!.run,
+      primary: { id: primary!.id, label: primary!.label },
+      actions: others,
     };
   }
 
@@ -145,16 +142,9 @@ export function createItemsProvider(options: ItemsProviderOptions): PaletteProvi
       return isOnline() ? undefined : 'commandPalette.itemSearchNeedsDownload';
     },
     search: (query) => {
-      if (loaded && loaded.marketFailure === null) return answer(loaded, query);
-      pending ??= Promise.allSettled([
-        options.catalogue.load(),
-        options.loadShipTree(),
-        options.loadBuildable(),
-      ]).then((settled) => assemble(...settled));
-      return pending.then((data) => {
-        loaded = data;
-        return answer(data, query);
-      });
+      const ready = options.sources.peek();
+      if (ready) return answerFrom(ready, query);
+      return options.sources.load().then((data) => answerFrom(data, query));
     },
   };
 }

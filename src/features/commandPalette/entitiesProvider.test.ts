@@ -29,7 +29,7 @@ describe('entities provider', () => {
     const [pilot] = await provider.search('mero oti', new AbortController().signal);
     pilot!.run();
     expect(openPilot).toHaveBeenCalledWith(42);
-    void pilot!.actions![1]!.run();
+    void pilot!.actions![0]!.run();
     expect(openInfo).toHaveBeenCalledWith('character', 42);
   });
 

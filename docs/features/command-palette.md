@@ -67,7 +67,7 @@ Code: `src/features/commandPalette/` (`CommandPaletteHost.tsx`, `CommandPalette.
 | 3 | Items & ships | 2 (market-only items: 3) | `itemSearch.ts`: exact, prefix, substring, word prefixes ("dam con", "navy raven"); ships and owned things first, blueprints and SKINs last | see "Row actions" | SDE market catalogue, Ship Tree, blueprints, cached assets and corp assets |
 | 4 | Places | 2 | systems, stations (4+ characters; "Jita 4-4" reads as planet 4, moon 4), structures, Place Nicknames | Route Safety; Shift+Enter sets the waypoint | local reads |
 | 5 | LP Stores | 2 | NPC corp name | open the store (`/wallet/lp-store/<id>`) | SDE and cached balances |
-| 6 | Contacts | 1 | contact name | Show info | cached contacts |
+| 6 | Contacts | 1 | contact name | Show info; a pilot also offers Pilot Lookup | cached contacts |
 | 9 | Pilots, corporations & alliances | 3 | a full name (everyone) or part of one (needs the search permission) | pilot: Pilot Lookup; corporation or alliance: Show info | `POST /universe/ids`, character search |
 
 ## Row actions
@@ -116,7 +116,6 @@ Query and highlight are component state; no recents, no history. The two Enter s
 - Prefix operators (`>` commands only, `@` characters) and per-group "see all N".
 - Surface stale-cache warnings per group; allow "include uncached characters" action.
 - More commands: switch time zone, toggle compact mode, refresh page, log out.
-- Result for System/Route Safety lookups and Public Info search (character/corp by name via ESI search).
 
 ## Inline use and the empty state
 
@@ -134,3 +133,23 @@ Press Ctrl K, or Command K on a Mac, and type a page, item, pilot or place. You 
 - Login: not needed
 - Also asked as: search, find a page, shortcut, ctrl k, paste, where is
 - Answer id: `goto-paste`
+
+### How do I jump straight to a ship's market or my assets from search?
+
+Search the ship or item once. The highlighted result lists its choices underneath, such as **Fit**, **Show info**, **Market** and **Assets**. Press the right arrow to move to one, or tap it. On another result, the three dots show its choices.
+
+- Why: one result per thing is quicker than hunting through several lists for the same name.
+- Page: `/help/shortcuts`
+- Login: not needed
+- Also asked as: search actions, open market from search, find item, fit from search
+- Answer id: `goto-actions`
+
+### Can I change what Enter opens in search?
+
+Yes. In Settings, under Display, the **Search** panel has one choice for ships and one for items. **Automatic** follows the page you're on, so on your assets page Enter opens assets.
+
+- Why: a trader, a builder and a fitter each want a different place first.
+- Page: `/settings/display`
+- Login: needed
+- Also asked as: default search action, enter opens market, search settings
+- Answer id: `goto-enter`

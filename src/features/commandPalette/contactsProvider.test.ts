@@ -102,6 +102,9 @@ describe('createContactsProvider', () => {
     return createContactsProvider({
       contacts: CONTACTS,
       onOpen: vi.fn(),
+      openPilot: vi.fn(),
+      pilotLabel: 'pilot',
+      infoLabel: 'info',
       describe: (c) =>
         `${c.kind} · ${c.holders.map((h) => `${h.standing} ${h.characterName}`).join(', ')}`,
       ...overrides,

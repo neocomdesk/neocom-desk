@@ -306,7 +306,7 @@ Jump Basis (`src/features/route/jumpBasis.ts`): the one set of rules every jump 
 
 ## Command palette
 
-`src/features/commandPalette/` (Ctrl/Cmd+K, `CommandPaletteHost.tsx`). Groups: Pages, Commands, Characters, plus contacts, assets, market items, LP stores. Travel appears only as Pages entries from the nav descriptor (`createPagesProvider`, `providers.ts:25`): "Travel", its tabs (Route Safety, Thera / Turnur) and "Pilot Lookup". Commands list (`PALETTE_COMMANDS`): open settings, keyboard shortcuts, add character, notification feed - none for routes, waypoints or systems.
+`src/features/commandPalette/` (Ctrl/Cmd+K, `CommandPaletteHost.tsx`). Groups: Pages, Commands, Characters, plus fleet ops, items and ships, places, LP stores, contacts, and pilots, corporations and alliances. Travel appears only as Pages entries from the nav descriptor (`createPagesProvider`, `providers.ts:25`): "Travel", its tabs (Route Safety, Thera / Turnur) and "Pilot Lookup". Commands list (`PALETTE_COMMANDS`): open settings, keyboard shortcuts, add character, notification feed - none for routes, waypoints or systems.
 
 ## Where the route planner lives
 

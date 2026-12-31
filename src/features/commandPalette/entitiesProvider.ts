@@ -41,21 +41,20 @@ export function createEntitiesProvider({
       .slice(0, GROUP_LIMIT)
       .map((hit) => {
         const info = { id: 'info', label: infoLabel, run: () => openInfo(hit.kind, hit.id) };
-        const actions =
-          hit.kind === 'character'
-            ? [{ id: 'pilot', label: pilotLabel, run: () => openPilot(hit.id) }, info]
-            : [info];
+        const pilot = { id: 'pilot', label: pilotLabel, run: () => openPilot(hit.id) };
+        const [primary, ...actions] = hit.kind === 'character' ? [pilot, info] : [info];
         return {
           id: `${hit.kind}:${hit.id}`,
           label: hit.name,
           sublabel: describe(hit.kind),
-          run: () => actions[0]!.run(),
+          run: primary!.run,
+          primary: { id: primary!.id, label: primary!.label },
           actions,
         };
       });
   };
   return {
-    id: 'pilots',
+    id: 'entities',
     labelKey: 'commandPalette.groups.entities',
     order: 9,
     late: true,

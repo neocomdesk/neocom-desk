@@ -7,6 +7,15 @@ export const ENTITY_ACTION_IDS = [
   'build',
 ] as const;
 
+export const ACTION_LABEL_KEYS = {
+  fit: 'commandPalette.actions.fit',
+  info: 'commandPalette.actions.info',
+  market: 'commandPalette.actions.market',
+  assets: 'commandPalette.actions.assets',
+  corpAssets: 'commandPalette.actions.corpAssets',
+  build: 'commandPalette.actions.newPlan',
+} as const;
+
 export type EntityActionId = (typeof ENTITY_ACTION_IDS)[number];
 export type EntityKind = 'ship' | 'item';
 export type ActionChoice = EntityActionId | 'auto';

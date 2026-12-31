@@ -1,21 +1,29 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SHIP_TREE } from '@/features/fittings/shipTree/__fixtures__/shipTreeFixture';
 import { createItemsProvider, type ItemsProviderOptions } from './itemsProvider';
-import { createMarketItemCatalogue } from './marketItems';
+import { createItemSources } from './itemSources';
+import { createMarketItemCatalogue, type MarketItemCatalogue } from './marketItems';
 import type { PaletteResult } from './types';
 
 const TENGU = 29984;
 const signal = new AbortController().signal;
 
-function provider(overrides: Partial<ItemsProviderOptions> = {}) {
+const stocked = () =>
+  createMarketItemCatalogue(async () => [
+    { typeId: TENGU, name: 'Tengu', marketGroupId: 1, volume: 1 },
+    { typeId: 34, name: 'Tritanium', marketGroupId: 2, volume: 1 },
+  ]);
+
+type Overrides = Partial<ItemsProviderOptions> & { catalogue?: MarketItemCatalogue };
+
+function provider({ catalogue, ...overrides }: Overrides = {}) {
   const run = vi.fn();
   const items = createItemsProvider({
-    catalogue: createMarketItemCatalogue(async () => [
-      { typeId: TENGU, name: 'Tengu', marketGroupId: 1, volume: 1 },
-      { typeId: 34, name: 'Tritanium', marketGroupId: 2, volume: 1 },
-    ]),
-    loadShipTree: async () => SHIP_TREE,
-    loadBuildable: async () => new Map([[TENGU, { blueprintTypeID: 900 }]]),
+    sources: createItemSources({
+      loadCatalogue: () => (catalogue ?? stocked()).load(),
+      loadShipTree: async () => SHIP_TREE,
+      loadBuildable: async () => new Map([[TENGU, { blueprintTypeID: 900 }]]),
+    }),
     assets: [{ typeId: TENGU, name: 'Tengu', quantity: 3, holders: [] }],
     corpStock: [{ typeId: TENGU, name: 'Tengu', quantity: 40 }],
     plannedBlueprintIds: new Set(),
@@ -30,13 +38,16 @@ function provider(overrides: Partial<ItemsProviderOptions> = {}) {
   return { items, run };
 }
 
-async function rows(options: Partial<ItemsProviderOptions> = {}, query = 'tengu') {
+async function rows(options: Overrides = {}, query = 'tengu') {
   const { items, run } = provider(options);
   const results: readonly PaletteResult[] = await items.search(query, signal);
   return { results, run };
 }
 
-const actionIds = (result: PaletteResult) => result.actions!.map((action) => action.id);
+const actionIds = (result: PaletteResult) => [
+  result.primary!.id,
+  ...result.actions!.map((action) => action.id),
+];
 
 describe('items provider', () => {
   it('lists a hull once, with every way to open it and what is owned', async () => {
@@ -73,6 +84,12 @@ describe('items provider', () => {
   it('says when a Build Plan already exists', async () => {
     const { results } = await rows({ plannedBlueprintIds: new Set([900]) });
     expect(results[0]!.actions!.at(-1)!.label).toBe('openPlan');
+  });
+
+  it('answers at once when the data is already loaded', async () => {
+    const { items } = provider();
+    await items.search('tengu', signal);
+    expect(Array.isArray(items.search('trit', signal))).toBe(true);
   });
 
   it('searches market-only items from three characters', async () => {

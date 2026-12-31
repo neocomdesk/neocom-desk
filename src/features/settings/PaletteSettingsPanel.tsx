@@ -6,18 +6,9 @@ import {
   useItemActionSetting,
   useShipActionSetting,
 } from '@/features/commandPalette/actionSettings';
-import type { ActionChoice, EntityActionId } from '@/features/commandPalette/entityActions';
+import { ACTION_LABEL_KEYS, type ActionChoice } from '@/features/commandPalette/entityActions';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { SettingsFormLoading, SettingsHint } from './settingsFields';
-
-const CHOICE_LABEL_KEYS: Record<EntityActionId, string> = {
-  fit: 'commandPalette.actions.fit',
-  info: 'commandPalette.actions.info',
-  market: 'commandPalette.actions.market',
-  assets: 'commandPalette.actions.assets',
-  corpAssets: 'commandPalette.actions.corpAssets',
-  build: 'commandPalette.actions.newPlan',
-};
 
 function ChoiceField({
   id,
@@ -48,7 +39,7 @@ function ChoiceField({
               ? t('settings.palette.auto')
               : choice === 'build'
                 ? t('industry.buildPlansTab')
-                : t(CHOICE_LABEL_KEYS[choice])}
+                : t(ACTION_LABEL_KEYS[choice])}
           </option>
         ))}
       </NativeSelect>
