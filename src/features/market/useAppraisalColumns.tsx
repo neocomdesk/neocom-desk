@@ -11,6 +11,7 @@ import { pileFigures, rowFigures } from '@/engine/market/appraisalRowFigures';
 import { looksLikeEftFit } from '@/engine/import/eftFit';
 import { subtractOwnedNeedFirst, type OwnedRow } from '@/engine/market/appraisalOwned';
 import type { ResolvedStandings } from '@/engine/market/standings';
+import { sellShortfall } from '@/engine/market/sellShortfall';
 import { removeItemFromPaste } from '@/engine/market/appraisalPaste';
 import { LpStoreLink } from '@/features/loyalty/LpStoreLink';
 import { formatIskAuto } from '@/lib/isk';
@@ -127,6 +128,32 @@ export function useAppraisalColumns({
       counted: formatVolume(turnIn.reward.quantity),
       asked: formatVolume(row.quantity),
     });
+  }
+
+  function sellShortfallMark(row: OwnedRow) {
+    if (!row.hubOrders || row.need === undefined) return false;
+    const shortfall = sellShortfall(row.hubOrders, hub.stationId, row.need);
+    if (shortfall === null) return false;
+    const need = formatVolume(shortfall.need);
+    const content =
+      shortfall.kind === 'none'
+        ? t('market.appraisal.sellNoneHint', { need })
+        : t(
+            shortfall.kind === 'short'
+              ? 'market.appraisal.sellShortHint'
+              : 'market.appraisal.sellWallHint',
+            {
+              need,
+              listed: formatVolume(shortfall.listed),
+              avg: formatIskAuto(shortfall.avg),
+              best: formatIskAuto(shortfall.best),
+            }
+          );
+    return (
+      <HintText content={content} className="mr-1 text-warning">
+        !
+      </HintText>
+    );
   }
 
   const columns: DataTableColumn<OwnedRow>[] = [
@@ -276,7 +303,12 @@ export function useAppraisalColumns({
       render: (row) => (
         <>
           {priceMark(row, 'sellTotal')}
-          {comparisonCell(totalCell(row.sellTotal), asIsWins(row, 'sell'))}
+          {comparisonCell(
+            totalCell(row.sellTotal),
+            asIsWins(row, 'sell'),
+            undefined,
+            sellShortfallMark(row)
+          )}
         </>
       ),
       sortValue: (row) => row.sellTotal ?? undefined,

@@ -84,6 +84,15 @@ describe('applyLiveBooks', () => {
     expect(out[2]).toMatchObject({ buy: 1, sell: 2, priceState: 'cached' });
   });
 
+  it('carries the live book onto its row', () => {
+    const hubOrders = liveHubOrders([sell(1, 10)]);
+    const [first, second] = applyLiveBooks(items, (typeId) =>
+      typeId === 1 ? { sell: 10, buy: 8, sellIsOwn: false, hubOrders } : undefined
+    );
+    expect(first.hubOrders).toBe(hubOrders);
+    expect(second.hubOrders).toBeUndefined();
+  });
+
   it('keeps a live null side null rather than falling back to the cached price', () => {
     const [first] = applyLiveBooks(items, () => ({ sell: null, buy: 8, sellIsOwn: false }));
     expect(first.sell).toBeNull();

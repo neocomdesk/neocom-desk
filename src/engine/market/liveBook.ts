@@ -64,6 +64,7 @@ export interface LiveBookPrices {
   buy: number | null;
   sellIsOwn: boolean;
   buyWalk?: AppraisalBuyWalk;
+  hubOrders?: readonly HubOrder[];
 }
 
 export type LiveBookLookup = LiveBookPrices | 'failed' | undefined;
@@ -139,6 +140,7 @@ export function applyLiveBooks(
       sell: book.sell,
       sellIsOwn: book.sellIsOwn,
       buyWalk: book.buyWalk,
+      hubOrders: book.hubOrders,
       priceState: 'live',
     };
   });
