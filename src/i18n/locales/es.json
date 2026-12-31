@@ -4543,7 +4543,10 @@
       "suggestion": "Sugerencia: {{verdict}}",
       "clickBuild": "Clic para fabricar",
       "clickBuy": "Clic para comprar",
-      "coloniesMake": "Tus colonias fabrican esto: {{planets}}"
+      "coloniesMake": "Tus colonias fabrican esto: {{planets}}",
+      "morePlanets_one": "{{count}} más",
+      "morePlanets_many": "{{count}} más",
+      "morePlanets_other": "{{count}} más"
     },
     "results": "Resultados",
     "eiv": "EIV",

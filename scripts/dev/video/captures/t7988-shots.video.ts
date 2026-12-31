@@ -15,14 +15,14 @@ const FUEL_BLOCK_BLUEPRINT = 4314;
 
 const BEFORE = process.env.SHOT_PHASE === 'before';
 
-const ALT_COLONY: Colony = {
-  planetId: 40087944,
+const ALT_COLONIES: Colony[] = [40087933, 40087938, 40087944].map((planetId) => ({
+  planetId,
   systemId: SYSTEMS.tunttaras,
   type: 'gas',
   level: 4,
   extracts: [2310],
   heads: 8,
-};
+}));
 
 const plan = () => ({
   id: 't7988-solo',
@@ -40,22 +40,21 @@ const plan = () => ({
   updatedAt: Date.now(),
 });
 
-async function altOxygenColony(page: Page) {
+async function altOxygenColonies(page: Page) {
   await page.route(`https://esi.evetech.net/characters/${MIRA.id}/planets**`, (route) => {
-    const single = /\/planets\/\d+\/?$/.test(new URL(route.request().url()).pathname);
-    const body = single
-      ? detailFor(ALT_COLONY, Date.now())
-      : [
-          {
-            solar_system_id: ALT_COLONY.systemId,
-            planet_id: ALT_COLONY.planetId,
-            planet_type: ALT_COLONY.type,
-            owner_id: MIRA.id,
-            last_update: new Date(Date.now() - 3_600_000).toISOString(),
-            upgrade_level: ALT_COLONY.level,
-            num_pins: 4,
-          },
-        ];
+    const planetId = /\/planets\/(\d+)\/?$/.exec(new URL(route.request().url()).pathname)?.[1];
+    const colony = ALT_COLONIES.find((each) => each.planetId === Number(planetId));
+    const body = planetId
+      ? detailFor(colony!, Date.now())
+      : ALT_COLONIES.map((each) => ({
+          solar_system_id: each.systemId,
+          planet_id: each.planetId,
+          planet_type: each.type,
+          owner_id: MIRA.id,
+          last_update: new Date(Date.now() - 3_600_000).toISOString(),
+          upgrade_level: each.level,
+          num_pins: 4,
+        }));
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
   });
 }
@@ -67,7 +66,7 @@ async function open(page: Page, allCharacters: boolean) {
     pi: true,
     overview: false,
     warm: false,
-    before: allCharacters ? altOxygenColony : undefined,
+    before: allCharacters ? altOxygenColonies : undefined,
     settings: allCharacters ? [{ key: 'piColoniesShowAlts', value: true }] : [],
   });
   await expect(page.getByText('Nourvukaiken', { exact: false }).first()).toBeVisible({

@@ -6,6 +6,8 @@ import { formatList } from '@/lib/listFormat';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 
+const PLANETS_NAMED = 3;
+
 export function ColonyMadeLine({ typeID }: { typeID: number }) {
   const { t } = useTranslation();
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
@@ -20,9 +22,12 @@ export function ColonyMadeLine({ typeID }: { typeID: number }) {
   );
   const makers = data?.get(typeID);
   if (!makers) return null;
-  const planets = makers.map(({ planetId, planetName, owner }) => {
+  const planets = makers.slice(0, PLANETS_NAMED).map(({ planetId, planetName, owner }) => {
     const planet = planetName ?? t('pi.planetLabel', { id: planetId });
     return owner === null ? planet : t('piShared.planetOf', { planet, character: owner });
   });
+  if (makers.length > PLANETS_NAMED) {
+    planets.push(t('industry.makeOrBuy.morePlanets', { count: makers.length - PLANETS_NAMED }));
+  }
   return <span>{t('industry.makeOrBuy.coloniesMake', { planets: formatList(planets) })}</span>;
 }

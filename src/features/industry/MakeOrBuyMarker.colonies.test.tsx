@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import type { MakeOrBuy } from '@/engine/industry/makeOrBuy';
+import { useCharacterFilterPicks } from '@/features/character/characterFilterPicks';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { MakeOrBuyMarker } from './MakeOrBuyMarker';
 
@@ -26,7 +27,8 @@ async function openTooltip(method: MakeOrBuy['method']) {
   await screen.findByRole('tooltip');
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  await useCharacterFilterPicks.getState().setValue({});
   useActiveCharacter.setState({ activeCharacterId: 90, hydrated: true });
   loadColonyMakers.mockReset();
   loadColonyMakers.mockResolvedValue(
@@ -43,6 +45,31 @@ beforeEach(() => {
 });
 
 describe('MakeOrBuyMarker on a planetary row', () => {
+  it('asks for every Character when the PI scope covers them', async () => {
+    await useCharacterFilterPicks.getState().setValue({ planetaryIndustry: 'all' });
+    await openTooltip('planetary');
+    await waitFor(() => expect(loadColonyMakers).toHaveBeenCalledWith(90, true));
+  });
+
+  it('names three planets and counts the rest', async () => {
+    loadColonyMakers.mockResolvedValue(
+      new Map([
+        [
+          OXYGEN,
+          ['I', 'II', 'III', 'IV', 'V'].map((numeral, planetId) => ({
+            planetId,
+            planetName: `Efa ${numeral}`,
+            owner: null,
+          })),
+        ],
+      ])
+    );
+    await openTooltip('planetary');
+    expect(
+      (await screen.findAllByText('Your colonies make this: Efa I, Efa II, Efa III, and 2 more'))[0]
+    ).toBeInTheDocument();
+  });
+
   it('names the colonies that make the product', async () => {
     await openTooltip('planetary');
     expect(

@@ -4375,7 +4375,9 @@
       "suggestion": "Vorschlag: {{verdict}}",
       "clickBuild": "Klicken zum Bauen",
       "clickBuy": "Klicken zum Kaufen",
-      "coloniesMake": "Deine Kolonien stellen das her: {{planets}}"
+      "coloniesMake": "Ihre Kolonien stellen das her: {{planets}}",
+      "morePlanets_one": "{{count}} weitere",
+      "morePlanets_other": "{{count}} weitere"
     },
     "results": "Ergebnisse",
     "eiv": "EIV",

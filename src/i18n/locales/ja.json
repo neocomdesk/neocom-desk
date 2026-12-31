@@ -4207,7 +4207,8 @@
       "suggestion": "提案: {{verdict}}",
       "clickBuild": "クリックで製造",
       "clickBuy": "クリックで購入",
-      "coloniesMake": "自分のコロニーで生産中: {{planets}}"
+      "coloniesMake": "自分のコロニーで生産できます: {{planets}}",
+      "morePlanets_other": "ほか{{count}}件"
     },
     "results": "結果",
     "eiv": "EIV",

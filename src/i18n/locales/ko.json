@@ -4206,7 +4206,8 @@
       "suggestion": "추천: {{verdict}}",
       "clickBuild": "클릭하여 제작",
       "clickBuy": "클릭하여 구매",
-      "coloniesMake": "내 콜로니에서 생산 중: {{planets}}"
+      "coloniesMake": "내 식민지에서 생산: {{planets}}",
+      "morePlanets_other": "외 {{count}}개"
     },
     "results": "결과",
     "eiv": "EIV",

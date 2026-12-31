@@ -2,7 +2,7 @@ import { readCachedRows } from '@/esi/cache';
 import type { CharacterPlanet, CharacterPlanetDetail } from '@/esi/endpoints';
 import { loadPi } from '@/sde/loadSde';
 import { KEYS, readCachedColonyDetails } from './data';
-import { mapPageColonies, soldTypes } from './map/mapPageView';
+import { colonySoldTypes } from './map/mapPageView';
 import { readCachedPlanetNames } from './names';
 import { loadPiRosterSnapshot } from './roster';
 
@@ -56,20 +56,12 @@ export async function loadColonyMakers(
   ]);
   for (const { owner, planet, detail } of colonies) {
     if (!detail) continue;
-    const [{ supply }] = mapPageColonies({
-      pi,
-      nowMs,
-      colonies: [planet],
-      details: new Map([[planet.planet_id, detail]]),
-      planetRadiusKm: new Map(),
-    });
-    if (!supply) continue;
     const maker = {
       planetId: planet.planet_id,
       planetName: names.get(planet.planet_id) ?? null,
       owner,
     };
-    for (const typeId of soldTypes(supply.advice, pi, nowMs)) {
+    for (const typeId of colonySoldTypes(planet, detail, pi, nowMs)) {
       makers.set(typeId, [...(makers.get(typeId) ?? []), maker]);
     }
   }

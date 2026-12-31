@@ -14,30 +14,26 @@ const SCOPE_PARAMS = { scope: characterFilterParam('current') };
 
 function useRememberedPiScope() {
   const showedAlts = useShowAltColonies((state) => state.value);
-  return useRememberedCharacterFilter<typeof SCOPE_PARAMS>(
-    'planetaryIndustry',
-    'scope',
-    showedAlts ? 'all' : undefined
-  );
-}
-
-export function useColoniesIncludeAlts(): boolean | null {
-  const { values } = useRememberedPiScope();
   const hydrated = useHydratedStore(
     useShowAltColonies,
     useCharacterFilterPicks,
     useDefaultCharacterFilter
   );
-  return hydrated ? values.scope === 'all' : null;
+  const remembered = useRememberedCharacterFilter<typeof SCOPE_PARAMS>(
+    'planetaryIndustry',
+    'scope',
+    showedAlts ? 'all' : undefined
+  );
+  return { remembered, hydrated };
+}
+
+export function useColoniesIncludeAlts(): boolean | null {
+  const { remembered, hydrated } = useRememberedPiScope();
+  return hydrated ? remembered.values.scope === 'all' : null;
 }
 
 export function usePiScope() {
-  const storesHydrated = useHydratedStore(
-    useShowAltColonies,
-    useCharacterFilterPicks,
-    useDefaultCharacterFilter
-  );
-  const remembered = useRememberedPiScope();
+  const { remembered, hydrated: storesHydrated } = useRememberedPiScope();
   const [params, setParams] = useRememberedUrlParams(SCOPE_PARAMS, remembered);
   const characterCount = useCharacterCountOrLoading();
   const offered = (characterCount ?? 0) > 1;
