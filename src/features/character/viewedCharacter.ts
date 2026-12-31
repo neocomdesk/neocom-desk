@@ -30,6 +30,14 @@ export function viewedCharacterIdFromSearch(search: string): number | null {
   return null;
 }
 
+export function withoutViewedCharacter(search: string): URLSearchParams {
+  const params = new URLSearchParams(search);
+  for (const key of [VIEWED_CHARACTER_PARAM, ...LEGACY_VIEWED_CHARACTER_PARAMS]) {
+    if (parseId(params.get(key)) !== null) params.delete(key);
+  }
+  return params;
+}
+
 export function useViewedCharacterId(): number | undefined {
   const { search } = useLocation();
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);

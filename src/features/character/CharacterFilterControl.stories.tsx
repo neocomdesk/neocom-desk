@@ -11,12 +11,14 @@ import * as Icon from '@/components/ui/icons';
 import { db } from '@/db';
 import { CharacterFilterControl, type CharacterScopeChoice } from './CharacterFilterControl';
 import { MINUTE_MS } from '@/lib/age';
+import { useStarredCharacters } from './starredCharacters';
 
 const PILOT_IDS = [90000001, 2112625428, 91316135, 95465499, 96180548, 1338057886];
 
 function seedRoster(count: number) {
   return async () => {
     await db.characters.clear();
+    await useStarredCharacters.getState().setValue([]);
     await db.characters.bulkPut(
       PILOT_IDS.slice(0, count).map((characterId, index) => ({
         characterId,
@@ -75,6 +77,20 @@ export const InPageHeaderTablet: Story = {
 };
 
 export const ThisCharacter: Story = { args: { value: 'current' } };
+
+export const StarredCharacters: Story = {
+  args: { value: 'current' },
+  loaders: [
+    seedRoster(4),
+    async () => {
+      await useStarredCharacters.getState().setValue([PILOT_IDS[1]!, PILOT_IDS[2]!]);
+      return {};
+    },
+  ],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button'));
+  },
+};
 
 export const TwoCharacters: Story = {
   args: { characterCount: 2 },

@@ -1197,7 +1197,7 @@ describe('ActiveJobsPanel: cross-character view (issue #607)', () => {
     );
 
     expect(await screen.findByRole('button', { name: 'Show job list' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'This character' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pilot One' })).toBeNull();
   });
 
   it('carries no character filter of its own — the Industry page header holds the one picker', async () => {
@@ -1214,7 +1214,7 @@ describe('ActiveJobsPanel: cross-character view (issue #607)', () => {
     );
 
     expect(await screen.findByRole('button', { name: 'Show job list' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'This character' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pilot One' })).toBeNull();
   });
 
   it('defaults to "This character" and never fetches the other character\'s jobs', async () => {
@@ -1232,7 +1232,7 @@ describe('ActiveJobsPanel: cross-character view (issue #607)', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByRole('button', { name: 'This character' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Pilot One' })).toBeInTheDocument();
     await expandJobs(user);
     expect(screen.queryByText('Pilot Two')).not.toBeInTheDocument();
   });
@@ -1252,7 +1252,7 @@ describe('ActiveJobsPanel: cross-character view (issue #607)', () => {
       </MemoryRouter>
     );
 
-    await user.click(await screen.findByRole('button', { name: 'This character' }));
+    await user.click(await screen.findByRole('button', { name: 'Pilot One' }));
     await user.click(await screen.findByRole('menuitemradio', { name: 'All characters · 2' }));
 
     await expandJobs(user);
@@ -1283,7 +1283,7 @@ describe('ActiveJobsPanel: cross-character view (issue #607)', () => {
       </MemoryRouter>
     );
 
-    await user.click(await screen.findByRole('button', { name: 'This character' }));
+    await user.click(await screen.findByRole('button', { name: 'Pilot One' }));
     await user.click(await screen.findByRole('menuitemradio', { name: 'All characters · 3' }));
     await expandJobs(user);
 
@@ -1293,7 +1293,7 @@ describe('ActiveJobsPanel: cross-character view (issue #607)', () => {
     ).toHaveAttribute('href', '/settings/permissions?grant=industry');
 
     await user.click(screen.getByRole('button', { name: 'All characters · 3' }));
-    await user.click(screen.getByRole('menuitemradio', { name: 'This character' }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'Pilot One' }));
 
     expect(screen.queryByText(/Pilot Three —/)).not.toBeInTheDocument();
     expect(
@@ -1324,7 +1324,7 @@ describe('ActiveJobsPanel: cross-character view (issue #607)', () => {
       </MemoryRouter>
     );
 
-    await user.click(await screen.findByRole('button', { name: 'This character' }));
+    await user.click(await screen.findByRole('button', { name: 'Pilot One' }));
     await user.click(await screen.findByRole('menuitemradio', { name: 'All characters · 2' }));
 
     expect(await screen.findByText('Pilot Two: log in again')).toBeInTheDocument();
@@ -1352,7 +1352,7 @@ describe('ActiveJobsPanel: cross-character view (issue #607)', () => {
       </MemoryRouter>
     );
 
-    await user.click(await screen.findByRole('button', { name: 'This character' }));
+    await user.click(await screen.findByRole('button', { name: 'Pilot One' }));
     await user.click(await screen.findByRole('menuitemradio', { name: 'All characters · 2' }));
 
     expect(await screen.findByText("Couldn't load")).toBeInTheDocument();
@@ -1403,12 +1403,12 @@ describe('ActiveJobsPanel: cross-character view (issue #607)', () => {
       </MemoryRouter>
     );
 
-    await screen.findByRole('button', { name: 'This character' });
+    await screen.findByRole('button', { name: 'Pilot One' });
     await waitFor(() => {
       expect(container.querySelector('.cursor-help')!.textContent).toBe('Free slots3/1/1');
     });
 
-    await user.click(screen.getByRole('button', { name: 'This character' }));
+    await user.click(screen.getByRole('button', { name: 'Pilot One' }));
     await user.click(await screen.findByRole('menuitemradio', { name: 'All characters · 2' }));
 
     await waitFor(() => {

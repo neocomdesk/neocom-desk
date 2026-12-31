@@ -28,5 +28,3 @@ _Recorded 2026-09-07._
   on the device, reconciled against the roster in the route rather than hooked
   onto the remove button — a sold Character leaves via `handleOwnerHashChange`
   and never presses that button.
-- **Scoped to the Characters page.** The character switcher in the app shell
-  does not read stars yet. Extending it is a separate change, not an omission.

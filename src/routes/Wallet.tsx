@@ -15,7 +15,7 @@ import * as Icon from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
 import { useCharacters } from '@/features/character/useCharacters';
 import { CharacterFilterControl } from '@/features/character/CharacterFilterControl';
-import { useViewedCharacterId } from '@/features/character/viewedCharacter';
+import { useViewedCharacterId, withoutViewedCharacter } from '@/features/character/viewedCharacter';
 import {
   useResolvedCharacterFilter,
   type CharacterFilterValue,
@@ -78,6 +78,18 @@ export function Wallet() {
     if (drill.drilledId !== 0) drill.clearDrill();
   };
 
+  const showSwitchedCharacter = () => {
+    if (viewedCharacterId === undefined) {
+      setWalletCharacterFilter('current');
+      return;
+    }
+    rememberedCharacterFilter.remember({ char: 'current' });
+    const params = withoutViewedCharacter(location.search);
+    params.delete('drill');
+    const search = params.toString();
+    navigate({ search }, { replace: true, state: location.state });
+  };
+
   const allCharacters = useCharacters();
   const activeCharacter = allCharacters.find((c) => c.characterId === activeCharacterId);
   const drilledCharacter = allCharacters.find((c) => c.characterId === drill.drilledId);
@@ -101,6 +113,7 @@ export function Wallet() {
         activeCharacterId={activeCharacterId}
         value={viewedCharacterId === undefined ? walletCharacterFilter : 'current'}
         onChange={setWalletCharacterFilter}
+        onSwitch={showSwitchedCharacter}
         characterCount={walletFilterCandidates.length}
         missingNames={netWorthMissingNames}
         loading={loading && !data}

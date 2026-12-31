@@ -21,7 +21,7 @@ Code: `src/routes/Mail.tsx`, `src/features/character/{mail,mailAll,mailScopePref
 | Forward | Same box, empty recipients + recipient picker | `MailComposeBox.tsx` |
 | Drafts | Auto-saved per (character, mail) in Dexie | `mailDrafts.ts` |
 | Standing tag | Sender colour-tag from own contacts, inherits corp/alliance | `StandingTag`, `characterStanding` |
-| Scope | This character / All characters picker (`CharacterFilterControl`), per-Character unread in its menu | `Mail()` wrapper, `mailScopePref.ts` |
+| Scope | Active Character / starred Characters / All characters picker (`CharacterFilterControl`), per-Character unread in its menu | `Mail()` wrapper, `mailScopePref.ts` |
 | Refresh | Header icon button | `Mail.tsx:550` |
 | Data Age badge | Header meta, from headers fetch | `Mail.tsx:547` |
 | Re-login banner | 401/403 on mail endpoints | `GrantBanner` |
