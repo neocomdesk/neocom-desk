@@ -755,6 +755,32 @@ describe('BuildGroupPanel — material views', () => {
   });
 });
 
+describe('BuildGroupPanel — Get from ore or ice', () => {
+  it('is offered in every material view', () => {
+    mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
+    renderPanel([plan('a', 'jita')]);
+
+    for (const view of ['Shopping', 'By product', 'Run order']) {
+      fireEvent.click(screen.getByRole('button', { name: view }));
+      expect(screen.getAllByRole('button', { name: 'Get from ore or ice' })).toHaveLength(1);
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Shopping' }));
+  });
+
+  it('stays unavailable in every view when the plans buy at different hubs', () => {
+    renderMixedGroup();
+
+    for (const view of ['Shopping', 'By product', 'Run order']) {
+      fireEvent.click(screen.getByRole('button', { name: view }));
+      expect(screen.getByRole('button', { name: 'Get from ore or ice' })).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Shopping' }));
+  });
+});
+
 describe('BuildGroupPanel — build or buy per plan', () => {
   it('reports the plan the reader chose to buy', () => {
     const onBoughtChange = vi.fn();

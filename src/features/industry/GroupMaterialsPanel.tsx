@@ -478,20 +478,38 @@ export function GroupMaterialsPanel({
             </>
           }
         >
+          <div className="flex flex-wrap items-center gap-2 py-2.5 pr-3 pl-2.5">
+            {otherView ? (
+              <p className="text-xs text-text-dim">{t('industry.groupBeforeOwned')}</p>
+            ) : (
+              MATERIAL_FILTERS.map(([value, label]) => (
+                <FilterChip
+                  key={value}
+                  label={t(label)}
+                  count={sectioned.filter((row) => matchesMaterialFilter(row, value)).length}
+                  selected={filter === value}
+                  onToggle={() => setFilter(filter === value ? 'all' : value)}
+                />
+              ))
+            )}
+            {Object.keys(mineralNeeds).length > 0 && (
+              <span className="ml-auto">
+                <Tooltip content={hub ? null : t('industry.groupMineralsMixedHubs')}>
+                  <Button
+                    size="sm"
+                    aria-disabled={!hub || refreshing}
+                    className={hub && !refreshing ? undefined : disabledClassName}
+                    onClick={() => hub && !refreshing && setMineralsOpen(true)}
+                  >
+                    {t('industry.minerals.action')}
+                  </Button>
+                </Tooltip>
+              </span>
+            )}
+          </div>
           {otherView ?? (
             <>
-              <div className="space-y-3 p-2.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  {MATERIAL_FILTERS.map(([value, label]) => (
-                    <FilterChip
-                      key={value}
-                      label={t(label)}
-                      count={sectioned.filter((row) => matchesMaterialFilter(row, value)).length}
-                      selected={filter === value}
-                      onToggle={() => setFilter(filter === value ? 'all' : value)}
-                    />
-                  ))}
-                </div>
+              <div className="px-2.5 pb-2.5">
                 <OwnedStockScopeControl
                   scope={group.ownedStockScope}
                   detectedStock={detected.stock}
@@ -499,18 +517,6 @@ export function GroupMaterialsPanel({
                   onChange={onOwnedStockScopeChange}
                   action={
                     <div className="flex flex-wrap gap-2">
-                      {Object.keys(mineralNeeds).length > 0 && (
-                        <Tooltip content={hub ? null : t('industry.groupMineralsMixedHubs')}>
-                          <Button
-                            size="sm"
-                            aria-disabled={!hub || refreshing}
-                            className={hub && !refreshing ? undefined : disabledClassName}
-                            onClick={() => hub && !refreshing && setMineralsOpen(true)}
-                          >
-                            {t('industry.groupGetMinerals')}
-                          </Button>
-                        </Tooltip>
-                      )}
                       <Button
                         size="sm"
                         onClick={() =>

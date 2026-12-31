@@ -484,24 +484,17 @@ export function BuildGroupPanel({
             refreshing={refreshing}
             viewSwitch={viewSwitch}
             otherView={
-              layout === 'sections' ? undefined : (
-                <>
-                  <p className="px-2.5 pt-2 text-xs text-text-dim">
-                    {t('industry.groupBeforeOwned')}
-                  </p>
-                  {loading ? (
-                    <Spinner label={t('common.loading')} />
-                  ) : layout === 'tree' ? (
-                    <GroupByProduct
-                      members={members}
-                      catalog={catalog}
-                      canBuild={canBuild}
-                      onBuildHere={setBuildHere}
-                    />
-                  ) : (
-                    <GroupRunOrder members={members} catalog={catalog} />
-                  )}
-                </>
+              layout === 'sections' ? undefined : loading ? (
+                <Spinner label={t('common.loading')} />
+              ) : layout === 'tree' ? (
+                <GroupByProduct
+                  members={members}
+                  catalog={catalog}
+                  canBuild={canBuild}
+                  onBuildHere={setBuildHere}
+                />
+              ) : (
+                <GroupRunOrder members={members} catalog={catalog} />
               )
             }
           />
