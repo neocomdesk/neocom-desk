@@ -755,14 +755,14 @@ describe('BuildGroupPanel — material views', () => {
   });
 });
 
-describe('BuildGroupPanel — Get from ore or ice', () => {
+describe('BuildGroupPanel — Source minerals and ice', () => {
   it('is offered in every material view', () => {
     mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
     renderPanel([plan('a', 'jita')]);
 
     for (const view of ['Shopping', 'By product', 'Run order']) {
       fireEvent.click(screen.getByRole('button', { name: view }));
-      expect(screen.getAllByRole('button', { name: 'Get from ore or ice' })).toHaveLength(1);
+      expect(screen.getAllByRole('button', { name: 'Source minerals and ice' })).toHaveLength(1);
     }
     fireEvent.click(screen.getByRole('button', { name: 'Shopping' }));
   });
@@ -772,7 +772,7 @@ describe('BuildGroupPanel — Get from ore or ice', () => {
 
     for (const view of ['Shopping', 'By product', 'Run order']) {
       fireEvent.click(screen.getByRole('button', { name: view }));
-      expect(screen.getByRole('button', { name: 'Get from ore or ice' })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: 'Source minerals and ice' })).toHaveAttribute(
         'aria-disabled',
         'true'
       );

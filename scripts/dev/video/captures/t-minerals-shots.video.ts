@@ -42,11 +42,8 @@ async function openDialog(page: Page, id: string, characterId: number, runs: num
     },
   ]);
   await page.goto(`./industry/plans/${id}`);
-  await page.getByRole('button', { name: 'Get from ore or ice' }).click();
-  await page
-    .getByRole('dialog')
-    .getByRole('heading', { name: 'Reprocess ore and ice you own' })
-    .waitFor();
+  await page.getByRole('button', { name: 'Source minerals and ice' }).click();
+  await page.getByRole('dialog').getByRole('heading', { name: '2 · Reprocess yours' }).waitFor();
   await page.waitForTimeout(3000);
 }
 
@@ -57,7 +54,7 @@ async function shoot(page: Page, name: string): Promise<void> {
     await page.screenshot({ path: `${OUT}/${label}-${name}.png`, fullPage: false });
   }
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('heading', { name: 'Buy the rest' }).scrollIntoViewIfNeeded();
+  await dialog.getByRole('heading', { name: '3 · Buy' }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${OUT}/mobile-${name}-buy.png` });
   await dialog
     .getByRole('button', { name: /buy list|reprocess list|How this/ })

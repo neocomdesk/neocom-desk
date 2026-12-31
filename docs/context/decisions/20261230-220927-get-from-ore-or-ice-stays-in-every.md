@@ -1,4 +1,4 @@
-# Scope decisions — Get from ore or ice stays in every materials view
+# Scope decisions — Source minerals and ice stays in every materials view
 
 _Recorded 2026-12-30._
 

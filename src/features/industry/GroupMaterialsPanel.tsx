@@ -156,6 +156,13 @@ export function GroupMaterialsPanel({
       ),
     [buyRows]
   );
+  const mineralRequired = useMemo(
+    () =>
+      reprocessedShortfall(
+        buyRows.map((row) => ({ typeID: row.typeID, remainingQuantity: row.quantity }))
+      ),
+    [buyRows]
+  );
   const hub = rollup.singleHub ? getTradeHub(rollup.hubIds[0]!) : undefined;
   const menuProps = useMemo(
     () => buildItemMenuProps(catalog, (typeId) => navigate(bpcSourcingHref(typeId))),
@@ -611,6 +618,7 @@ export function GroupMaterialsPanel({
           onClose={() => setMineralsOpen(false)}
           hub={hub}
           needs={mineralNeeds}
+          required={mineralRequired}
           plan={{ ownedStockScope: group.ownedStockScope, includeCorpAssets: false }}
           corpOwnedStock={corpOwnedStock}
           haveFor={(typeID) => ownedStockMap.get(typeID)}

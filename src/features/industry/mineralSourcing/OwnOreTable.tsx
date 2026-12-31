@@ -4,6 +4,7 @@ import { Checkbox } from '@/components/ui/Checkbox';
 import { formatCount } from '@/lib/formatCount';
 import { OreName } from './OreName';
 import { OreOutputs } from './OreOutputs';
+import { SoldMark } from './SoldMark';
 import type { OwnedOre } from './useMineralSourcing';
 
 export function OwnOreTable({
@@ -21,10 +22,13 @@ export function OwnOreTable({
       id: 'ore',
       header: t('industry.minerals.oreColumn'),
       render: (o) => (
-        <label className="inline-flex min-h-6 items-center gap-2 pointer-coarse:min-h-11">
-          <Checkbox checked={o.included} onChange={() => onToggle(o.typeId)} />
-          <OreName typeId={o.typeId} name={name(o.typeId)} />
-        </label>
+        <span className="inline-flex flex-wrap items-center gap-2">
+          <label className="inline-flex min-h-6 items-center gap-2 pointer-coarse:min-h-11">
+            <Checkbox checked={o.included} onChange={() => onToggle(o.typeId)} />
+            <OreName typeId={o.typeId} name={name(o.typeId)} />
+          </label>
+          <SoldMark gain={o.soldGain} />
+        </span>
       ),
     },
     {

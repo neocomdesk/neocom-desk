@@ -9,6 +9,13 @@ export function useMaterialModals(visibleMaterials: readonly MaterialTableRow[])
 
   const [mineralsOpen, setMineralsOpen] = useState(false);
   const shortfall = useMemo(() => reprocessedShortfall(visibleMaterials), [visibleMaterials]);
+  const required = useMemo(
+    () =>
+      reprocessedShortfall(
+        visibleMaterials.map((row) => ({ ...row, remainingQuantity: row.quantity }))
+      ),
+    [visibleMaterials]
+  );
   const hasShortfall = Object.keys(shortfall).length > 0;
 
   const [acquisitionPickerTypeId, setAcquisitionPickerTypeId] = useState<number | null>(null);
@@ -37,6 +44,7 @@ export function useMaterialModals(visibleMaterials: readonly MaterialTableRow[])
     mineralsOpen,
     setMineralsOpen,
     shortfall,
+    required,
     hasShortfall,
     acquisitionPickerTypeId,
     setAcquisitionPickerTypeId,

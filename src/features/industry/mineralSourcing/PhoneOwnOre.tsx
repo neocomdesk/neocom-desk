@@ -3,6 +3,7 @@ import { DataTable, type DataTableColumn } from '@/components/ui';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { formatCompactNumber } from '@/lib/compactNumber';
 import { formatCount } from '@/lib/formatCount';
+import { SoldMark } from './SoldMark';
 import type { OwnedOre } from './useMineralSourcing';
 
 const shortPlace = (label: string) => label.split(' - ').slice(0, 2).join(' · ');
@@ -43,6 +44,7 @@ export function PhoneOwnOre({
               </span>
             )}
             <span className="block text-xs text-text-dim">{gives(o)}</span>
+            <SoldMark gain={o.soldGain} />
           </span>
         </label>
       ),

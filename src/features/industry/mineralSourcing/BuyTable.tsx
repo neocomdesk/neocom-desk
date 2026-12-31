@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { DataTable, IskAmount, type DataTableColumn } from '@/components/ui';
+import { Pill } from '@/components/ui/Pill';
 import type { BuyLine } from '@/engine/industry/mineralSourcing';
 import { formatCount } from '@/lib/formatCount';
 import { formatVolume } from '../format';
@@ -30,6 +31,7 @@ export function BuyTable({
         return (
           <span className="inline-flex items-center gap-1.5">
             <OreName typeId={r.typeId} name={name(r.typeId)} />
+            {showGives && !r.outputs && <Pill>{t('industry.minerals.asMinerals')}</Pill>}
             {short && <HubShortageMark hub={hub} shortage={short} />}
           </span>
         );

@@ -58,7 +58,7 @@ async function openDialog(page: Page, id: string, characterId: number, runs: num
     },
   ]);
   await page.goto(`./industry/plans/${id}`);
-  await page.getByRole('button', { name: 'Get from ore or ice' }).click();
+  await page.getByRole('button', { name: 'Source minerals and ice' }).click();
   await page
     .getByRole('dialog')
     .getByRole('heading', { name: /^Reprocess/ })
