@@ -44,7 +44,6 @@ every other ship.
 
 The files under `hologram-skins/v7/` keep their format and names. A package version that changes the file
 format moves to a new prefix (`v8/`) together with the client change that reads it; never overwrite a prefix
-that a production release reads. `v6/` and `v5/` stay for clients that read them. `v4/` stays as it is for clients on package 0.1.5 up to, but not
-including, 1.1.0. Older data was deleted on 2026-12-23, after production moved to `v5/`: `v2/`, `v3/` and version 1,
-which sat directly under `hologram-skins/` (`skins.json`, `sets/`, `decals/`). A client from before 0.1.5 shows CCP's
-flat render in place of the 3D ship until it updates.
+that a production release reads. Only `v7/` is hosted, which keeps the bucket
+under R2's 10 GB free storage. A client that reads an older version shows CCP's flat render in place of the 3D ship
+until it updates.
