@@ -1816,6 +1816,35 @@ describe('AppraisalPanel — shopping list (#2868)', () => {
     expect(written).toEqual(['Civilian Gatling Railgun\t4']);
   });
 
+  it('marks a Sell total the station cannot fill, only while Minus owned is on', async () => {
+    await seedAssetsGrant();
+    useAppraisalOwnedPref.setState({
+      value: { ...DEFAULT_APPRAISAL_OWNED_PREF, enabled: true },
+      hydrated: true,
+    });
+    loadAllCharactersAssets.mockResolvedValue({ entries: [], skipped: [] });
+    const short = [
+      {
+        price: 460_800,
+        volume_remain: 1,
+        is_buy_order: false,
+        location_id: TRADE_HUBS[0].stationId,
+      },
+    ];
+    const rows = APPRAISAL.rows.map((row) =>
+      row.typeId === 2048 ? { ...row, sellOrders: short } : row
+    );
+    renderPanel({
+      controller: controller({ result: outcome({ appraisal: { ...APPRAISAL, rows } }) }),
+    });
+    const mark = await screen.findByText('!');
+    expect(mark.closest('tr')).toHaveTextContent('Damage Control II');
+    expect(screen.getAllByText('!')).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Minus what I own at' }));
+    await waitFor(() => expect(screen.queryByText('!')).not.toBeInTheDocument());
+  });
+
   it('hides the owned stock controls without the assets permission', async () => {
     useActiveCharacter.setState({ activeCharacterId: 1, hydrated: true });
     await seedGrant(1, []);
