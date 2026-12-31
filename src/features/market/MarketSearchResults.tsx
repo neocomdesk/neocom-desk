@@ -44,7 +44,7 @@ export function MarketSearchResults({
         <div
           role="group"
           aria-label={t('market.hauling.category')}
-          className="mb-2 flex shrink-0 flex-wrap gap-1.5 lg:max-h-40 lg:overflow-y-auto"
+          className="mb-2 flex shrink-0 flex-wrap gap-1.5 lg:-mx-1 lg:-mt-1 lg:mb-1 lg:max-h-40 lg:overflow-y-auto lg:p-1"
         >
           {chips.map(({ id, count }) => (
             <FilterChip
