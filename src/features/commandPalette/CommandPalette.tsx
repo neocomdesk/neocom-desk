@@ -703,7 +703,7 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
                                       setActionIndex(null);
                                     }}
                                     className={cx(
-                                      'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xs border border-line bg-panel-2 text-text hover:border-line-bright',
+                                      'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xs border border-line bg-panel-2 text-text hover:border-line-bright active:bg-panel',
                                       interactiveClassName
                                     )}
                                   >
