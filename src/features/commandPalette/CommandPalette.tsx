@@ -648,7 +648,7 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
                           const rowChips = chipsOf(result);
                           return (
                             <div key={result.id} role="presentation">
-                              <div role="presentation" className="flex items-center gap-1">
+                              <div role="presentation" className="flex items-center gap-1 py-0.5">
                                 <div
                                   id={optionDomId(index)}
                                   role="option"
@@ -703,11 +703,11 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
                                       setActionIndex(null);
                                     }}
                                     className={cx(
-                                      'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xs text-text-dim',
-                                      rowInteractiveClassName
+                                      'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xs border border-line bg-panel-2 text-text hover:border-line-bright',
+                                      interactiveClassName
                                     )}
                                   >
-                                    <Icon.More aria-hidden="true" size={Icon.ICON_SIZE.sm} />
+                                    <Icon.More aria-hidden="true" />
                                   </div>
                                 )}
                               </div>
