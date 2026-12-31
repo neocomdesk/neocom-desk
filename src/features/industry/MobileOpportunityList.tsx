@@ -32,6 +32,7 @@ import type { OpportunityPlanSeed, OpportunityRow } from './opportunities';
 import { MobileSortToolbar } from './MobileSortToolbar';
 import { OpportunityBlueprintChip } from './OpportunityBlueprintChip';
 import { SkillGateMarker } from './SkillGateMarker';
+import { TotalProfitFigure } from './TotalProfitFigure';
 import { useUrlSort } from '@/lib/useUrlState';
 import { OPPORTUNITIES_DEFAULT_SORT, OPPORTUNITIES_SORT_KEY } from './opportunitiesUrl';
 
@@ -50,7 +51,14 @@ interface MobileOpportunityListProps {
 }
 
 type SortFieldId =
-  'iskPerHour' | 'unitMargin' | 'margin' | 'vs90d' | 'stockCovers' | 'stillToBuy' | 'duration';
+  | 'iskPerHour'
+  | 'unitMargin'
+  | 'margin'
+  | 'totalProfit'
+  | 'vs90d'
+  | 'stockCovers'
+  | 'stillToBuy'
+  | 'duration';
 
 interface HeroValue {
   node: ReactNode | null;
@@ -113,6 +121,17 @@ function sortFields(t: ReturnType<typeof useTranslation>['t']): Record<
         };
       },
     },
+    totalProfit: {
+      label: t('industry.opportunitiesTotalProfit'),
+      sortValue: (row) => row.result.profit ?? undefined,
+      hero: (row) => {
+        const value = row.result.profit;
+        return {
+          node: <TotalProfitFigure row={row} card />,
+          toneClassName: value === null ? undefined : iskToneClass(value),
+        };
+      },
+    },
     vs90d: {
       label: t('industry.vs90d'),
       sortValue: (row) => row.vs90d ?? undefined,
@@ -142,12 +161,18 @@ function sortFields(t: ReturnType<typeof useTranslation>['t']): Record<
   };
 }
 
-const PROFIT_FIELDS: ReadonlySet<SortFieldId> = new Set(['iskPerHour', 'unitMargin', 'margin']);
+const PROFIT_FIELDS: ReadonlySet<SortFieldId> = new Set([
+  'iskPerHour',
+  'unitMargin',
+  'margin',
+  'totalProfit',
+]);
 
 const SORT_FIELD_ORDER: readonly SortFieldId[] = [
   'iskPerHour',
   'unitMargin',
   'margin',
+  'totalProfit',
   'vs90d',
   'stockCovers',
   'stillToBuy',

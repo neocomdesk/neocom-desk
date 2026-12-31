@@ -1,12 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import '@/i18n';
+import i18n from '@/i18n';
 import { db } from '@/db';
 import type { BlueprintCatalog } from './blueprintCatalog';
 import type { OwnedStockSnapshot } from './ownedStockDetection';
 import { DEFAULT_ACTIVITY_FACILITY_DEFAULTS } from './facilityDefaults';
 import { OpportunitiesPanel } from './OpportunitiesPanel';
+import { opportunitiesCsvColumns } from './opportunitiesCsv';
+import type { OpportunityRow } from './opportunities';
+import { formatIskCompact } from '@/lib/isk';
 import { PRICING_INPUTS_FIXTURE } from './pricingInputsFixtures.testutil';
 import {
   OPPORTUNITIES_DEFAULT_COLUMNS,
@@ -286,14 +289,26 @@ describe('OpportunitiesPanel', () => {
     function entry(productTypeID: number | null, name: string) {
       return {
         blueprintTypeID: 900,
-        blueprint: { activity: 'manufacturing', skills: [] },
+        blueprint: {
+          activity: 'manufacturing',
+          skills: [],
+          products: [{ typeID: 1000, quantity: 1 }],
+        },
         productTypeID,
         productName: name,
         productNameLower: name.toLowerCase(),
       };
     }
 
-    async function renderWithRow(productTypeID: number | null, handlers = {}) {
+    async function renderWithRow(
+      productTypeID: number | null,
+      handlers = {},
+      {
+        runs = -1,
+        profit = null as number | null,
+        reactionLocation = undefined as string | undefined,
+      } = {}
+    ) {
       const e = entry(productTypeID, 'Widget Alpha');
       const catalog = {
         ...CATALOG,
@@ -313,15 +328,16 @@ describe('OpportunitiesPanel', () => {
             id: `${CHARACTER_ID}:1`,
             characterId: CHARACTER_ID,
             characterName: 'Pilot One',
-            blueprint: { item_id: 1, type_id: 900, runs: -1 },
+            blueprint: { item_id: 1, type_id: 900, runs },
             catalogEntry: e,
           },
+          reactionLocation,
           result: {
             seconds: 60,
             materials: [],
             iskPerHour: null,
             marginPct: null,
-            profit: null,
+            profit,
             totalCost: 0,
             revenue: null,
           },
@@ -369,6 +385,56 @@ describe('OpportunitiesPanel', () => {
       act(() => useVisibleOpportunitiesColumns.setState({ value: ['duration'] }));
       expect(await within(table).findByRole('columnheader', { name: /Time/ })).toBeInTheDocument();
       act(() => useVisibleOpportunitiesColumns.setState({ value: OPPORTUNITIES_DEFAULT_COLUMNS }));
+    });
+
+    describe('Profit, all runs column', () => {
+      const tick = () =>
+        act(() => useVisibleOpportunitiesColumns.setState({ value: ['totalProfit'] }));
+      afterEach(() => {
+        act(() =>
+          useVisibleOpportunitiesColumns.setState({ value: OPPORTUNITIES_DEFAULT_COLUMNS })
+        );
+      });
+
+      it('is hidden until ticked, then shows the CSV profit and the runs it covers', async () => {
+        const profit = 4_250_000;
+        const { row } = await renderWithRow(1000, {}, { runs: 10, profit });
+        const table = row.closest('table')!;
+        const name = { name: /Profit, all runs/ };
+        expect(within(table).queryByRole('columnheader', name)).not.toBeInTheDocument();
+        tick();
+        expect(within(table).getByRole('columnheader', name)).toBeInTheDocument();
+        const cell = within(row).getByText('×10').closest('td')!;
+        expect(cell).toHaveTextContent(formatIskCompact(profit));
+        expect(
+          within(cell).getByText(formatIskCompact(profit)).closest('.text-isk-pos')
+        ).not.toBeNull();
+        const columns = opportunitiesCsvColumns(i18n.t);
+        const csvProfit = columns.find((c) => c.header === 'Profit')!;
+        expect(csvProfit.value(stub.rows[0] as OpportunityRow)).toBe(profit);
+      });
+
+      it('reads an original as one run and an unpriceable row as unknown, never zero', async () => {
+        const { row } = await renderWithRow(1000);
+        const unpriced = stub.rows[0] as OpportunityRow;
+        stub.rows = [
+          unpriced,
+          {
+            ...unpriced,
+            candidate: { ...unpriced.candidate, id: `${CHARACTER_ID}:2` },
+            result: { ...unpriced.result, profit: 5 },
+          },
+        ];
+        tick();
+        const cell = within(row).getByText('×1').closest('td')!;
+        expect(cell).toHaveTextContent('— ×1');
+      });
+
+      it('is blank for a row with no reaction location', async () => {
+        const { row } = await renderWithRow(1000, {}, { profit: 5, reactionLocation: 'unset' });
+        tick();
+        expect(within(row).queryByText('×1')).not.toBeInTheDocument();
+      });
     });
 
     it('shows the product price against its 90-day median, amber from +20%', async () => {

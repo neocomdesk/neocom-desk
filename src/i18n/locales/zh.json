@@ -4766,6 +4766,8 @@
     "opportunitiesRankLabel": "第 {{rank}} 名",
     "opportunitiesBlueprint": "蓝图",
     "opportunitiesUnitMargin": "单件利润",
+    "opportunitiesTotalProfit": "全部运行利润",
+    "opportunitiesRunsCovered": "×{{runs}}",
     "vs90d": "对比 90 天",
     "vs90dTooltip": "该中心所在星域最近一个完整日的均价，与过去 {{windowDays}} 天每日价格的中位数相比。从 +{{spikePct}}% 起显示琥珀色：建立在短期飙升上的利润可能在你制造完成前就消失了。如果该物品在这些天里成交不足 {{minDays}} 天，则留空。",
     "opportunitiesStockCovers": "库存覆盖",

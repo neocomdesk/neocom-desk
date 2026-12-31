@@ -5154,6 +5154,8 @@
     "opportunitiesRankLabel": "Rang {{rank}}",
     "opportunitiesBlueprint": "Blueprint",
     "opportunitiesUnitMargin": "Marge unitaire",
+    "opportunitiesTotalProfit": "Profit, tous les cycles",
+    "opportunitiesRunsCovered": "×{{runs}}",
     "vs90d": "vs 90 j",
     "vs90dTooltip": "Prix moyen du dernier jour complet dans la région du hub, comparé au prix quotidien médian des {{windowDays}} derniers jours. Ambre à partir de +{{spikePct}} % : un profit bâti sur un pic bref peut avoir disparu avant la fin de votre fabrication. Vide si l'objet s'est échangé moins de {{minDays}} jours sur cette période.",
     "opportunitiesStockCovers": "Le stock couvre",

@@ -5349,6 +5349,8 @@
     "opportunitiesRankLabel": "Место {{rank}}",
     "opportunitiesBlueprint": "Чертёж",
     "opportunitiesUnitMargin": "Маржа за ед.",
+    "opportunitiesTotalProfit": "Прибыль за все циклы",
+    "opportunitiesRunsCovered": "×{{runs}}",
     "vs90d": "к 90 дн.",
     "vs90dTooltip": "Средняя цена последнего полного дня в регионе хаба в сравнении с медианной дневной ценой за последние {{windowDays}} дн. Янтарный цвет начиная с +{{spikePct}}%: прибыль, построенная на коротком всплеске, может исчезнуть до завершения производства. Пусто, если предмет торговался менее чем в {{minDays}} из этих дней.",
     "opportunitiesStockCovers": "Покрытие запасом",

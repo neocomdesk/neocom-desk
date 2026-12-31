@@ -5155,6 +5155,8 @@
     "opportunitiesRankLabel": "Puesto {{rank}}",
     "opportunitiesBlueprint": "Plano",
     "opportunitiesUnitMargin": "Margen unitario",
+    "opportunitiesTotalProfit": "Beneficio, todas las ejecuciones",
+    "opportunitiesRunsCovered": "×{{runs}}",
     "vs90d": "vs 90 d",
     "vs90dTooltip": "Precio medio del último día completo en la región del centro, comparado con la mediana del precio diario de los últimos {{windowDays}} días. Ámbar desde +{{spikePct}}%: un beneficio basado en un pico breve puede desaparecer antes de que termine tu fabricación. En blanco si el objeto se negoció en menos de {{minDays}} de esos días.",
     "opportunitiesStockCovers": "El stock cubre",
