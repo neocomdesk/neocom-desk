@@ -620,7 +620,7 @@ Yes, no original needed. Open your Tech two Build Plan and press **Change tier**
 
 ### Should I buy compressed ore or ice instead of the materials?
 
-Open a Build Plan and press **Source minerals and ice** at the top of **Materials**. No button? It is in the three-dot menu there. It works out a compressed basket for your minerals and ice products using your reprocessing skills when you are logged in, shows what you can supply, what to reprocess and what to buy, and marks ore worth more sold.
+Open a Build Plan and press **Source minerals and ice** at the top of **Materials**. No button? It is in the three-dot menu there. It works out a compressed basket for your minerals and ice products using your reprocessing skills when you are logged in, shows what you can supply, reprocess and buy, and marks ore worth more sold.
 
 - Page: `/industry/plans`
 - Login: not needed
