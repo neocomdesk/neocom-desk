@@ -11,6 +11,9 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.numberFormatLabel',
     'settings.weekStartLabel',
     'settings.singleKeyShortcutsLabel',
+    'settings.palette.title',
+    'settings.palette.shipLabel',
+    'settings.palette.itemLabel',
   ],
   notifications: [
     `${NOTIFICATIONS}.reach.openTitle`,

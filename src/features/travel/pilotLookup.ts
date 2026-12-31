@@ -1,7 +1,6 @@
 import { getCharacterPublicInfo, postUniverseIds, type CharacterPublicInfo } from '@/esi/endpoints';
 import { EsiError } from '@/esi/errors';
 import { affiliationFetchedAt, resolveAffiliations } from '@/features/character/affiliations';
-import { searchMailRecipients } from '@/features/character/mailRecipientSearch';
 import { resolveNames } from '@/features/character/names';
 import { loadPublicCharacterInfoWithAge } from '@/features/character/publicInfoData';
 import {
@@ -65,23 +64,6 @@ export const PILOT_SEARCH_ENDPOINTS = ['getCharacterSearch'] as const;
 
 export function pilotLookupHref(characterId: number): string {
   return `/travel/pilot?pilot=${characterId}`;
-}
-
-export async function searchPilots(
-  query: string,
-  signal: AbortSignal,
-  searchAs: number | null
-): Promise<PilotSummary[]> {
-  const [exact, partial] = await Promise.all([
-    resolvePilotByName(query, signal),
-    searchAs === null
-      ? []
-      : searchMailRecipients(searchAs, query, signal).catch((): PilotSummary[] => []),
-  ]);
-  const byId = new Map<number, PilotSummary>();
-  if (exact !== null) byId.set(exact.characterId, exact);
-  for (const pilot of partial) if (!byId.has(pilot.characterId)) byId.set(pilot.characterId, pilot);
-  return [...byId.values()];
 }
 
 async function publicInfoOrNull(characterId: number): Promise<CharacterPublicInfo | null> {

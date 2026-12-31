@@ -1,4 +1,5 @@
 import { rankedSearch } from '@/lib/rankedSearch';
+import { TRADE_HUBS } from '@/market/hubs';
 import { classifyPlaceId } from '@/features/places/classify';
 import type { FoundPlace } from '@/features/places/useKnownPlaces';
 import type { SolarSystemEntry } from '@/sde/marketTypes';
@@ -33,13 +34,21 @@ interface PlaceRow {
 const STATION_MIN_QUERY_LENGTH = 4;
 const STATION_FETCH_LIMIT = GROUP_LIMIT * 8;
 
+const HUB_STATION_IDS: ReadonlySet<number> = new Set(TRADE_HUBS.map((hub) => hub.stationId));
+
+export function normalizePlaceQuery(query: string): string {
+  return query.trim().replace(/ (\d+)\s*-\s*(\d+)$/, ' $1 - Moon $2');
+}
+
 export function createPlacesProvider(options: PlacesProviderOptions): PaletteProvider {
   return {
     id: 'places',
     labelKey: 'commandPalette.groups.places',
     order: 4,
     minQueryLength: 2,
-    async search(query) {
+    claims: (typed) => normalizePlaceQuery(typed) !== typed,
+    async search(typed) {
+      const query = normalizePlaceQuery(typed);
       const nicknames = options.nicknames();
       const wantStations = query.trim().length >= STATION_MIN_QUERY_LENGTH;
       const [systems, searched, nicknamed] = await Promise.all([
@@ -54,7 +63,10 @@ export function createPlacesProvider(options: PlacesProviderOptions): PalettePro
       const systemById = new Map(systems.map((system) => [system.id, system]));
 
       const rows = new Map<number, PlaceRow>();
-      for (const place of found) {
+      const hubsFirst = [...found].sort(
+        (a, b) => Number(HUB_STATION_IDS.has(b.id)) - Number(HUB_STATION_IDS.has(a.id))
+      );
+      for (const place of hubsFirst) {
         const nickname = nicknames[place.id];
         rows.set(place.id, {
           id: place.id,
@@ -67,6 +79,13 @@ export function createPlacesProvider(options: PlacesProviderOptions): PalettePro
       }
       for (const place of nicknamed) if (!rows.has(place.id)) rows.set(place.id, place);
 
+      const waypoint = (id: number, name: string) => ({
+        id: 'waypoint',
+        label: options.waypointLabel,
+        keepOpen: true,
+        run: () => options.setWaypoint(id, name),
+      });
+
       const systemResults = rankedSearch(systems, query, {
         primary: (system) => system.name,
         ignoreSeparators: true,
@@ -76,10 +95,7 @@ export function createPlacesProvider(options: PlacesProviderOptions): PalettePro
         label: system.name,
         sublabel: options.describeSystem(system),
         run: () => options.openRoute(system.id, null),
-        altAction: {
-          label: options.waypointLabel,
-          run: () => options.setWaypoint(system.id, system.name),
-        },
+        actions: [waypoint(system.id, system.name)],
       }));
       const placeResults = [...rows.values()].map((place): PaletteResult => ({
         id: `${place.kind}:${place.id}`,
@@ -89,12 +105,15 @@ export function createPlacesProvider(options: PlacesProviderOptions): PalettePro
           place.nickname
         ),
         run: () => options.openRoute(place.systemId, place.id),
-        altAction: {
-          label: options.waypointLabel,
-          run: () => options.setWaypoint(place.id, place.name),
-        },
+        actions: [waypoint(place.id, place.name)],
       }));
-      return [...systemResults, ...placeResults].slice(0, GROUP_LIMIT);
+      const nicknameIds = new Set(nicknamed.map((place) => `${place.kind}:${place.id}`));
+      const exactSystem = systemResults.filter((result) => result.label.toLowerCase() === prefix);
+      const byNickname = placeResults.filter((result) => nicknameIds.has(result.id));
+      return [...new Set([...exactSystem, ...byNickname, ...systemResults, ...placeResults])].slice(
+        0,
+        GROUP_LIMIT
+      );
     },
   };
 }

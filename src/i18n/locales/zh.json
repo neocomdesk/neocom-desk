@@ -5450,6 +5450,10 @@
         "pilot": {
           "name": "飞行员查询",
           "hint": "一个名字或粘贴本地列表"
+        },
+        "ship": {
+          "name": "舰船查询",
+          "hint": "任意舰体：加成、槽位和装配"
         }
       }
     },
@@ -16461,7 +16465,7 @@
           "settings": "这些偏好。其他所有偏好只保留在此设备上：",
           "settingsDetail": {
             "notifications": "通知：你的通知偏好。",
-            "defaults": "默认值：贸易中心（默认值、每个角色的贸易中心、你为各页面单独设置的贸易中心（包括已切回你的贸易中心的页面）、各页面的价格百分比，以及是否使用最近的贸易中心）、工业设施、反应设施、假设的 ME/TE、运输成本、行星开发即将到期窗口、军团沉寂阈值、默认显示的角色。",
+            "defaults": "默认值：贸易中心（默认值、每个角色的贸易中心、你为各页面单独设置的贸易中心（包括已切回你的贸易中心的页面）、各页面的价格百分比，以及是否使用最近的贸易中心）、工业设施、反应设施、假设的 ME/TE、运输成本、行星开发即将到期窗口、军团沉寂阈值、默认显示的角色。搜索：对舰船和物品按 Enter 键时打开什么。",
             "industry": "工业：建造分组，以及 BPC 采购的隐藏拍卖 / 隐藏 PLEX。",
             "market": "市场：估价价格百分比、每 LP 的 ISK 价值、快递抵押警告、物品合同标记倍数，以及你输入的建筑中介费。",
             "skills": "技能：每个角色的阿尔法/欧米伽、目标技能计划、SP 提取监控及其阈值，以及你标记为 SP 农场的角色。克隆体：你给跳跃克隆体起的名字。",
@@ -17202,7 +17206,14 @@
         "spare": "关闭同步后，在此设备上丢失的数据将无法找回。<backup>导出备份</backup>以保留一份。"
       }
     },
-    "deviceLogoutHintSyncOff": "移除所有登录信息和本地数据，并停止“关闭应用时警报”。同步已关闭，因此你的计划不会恢复。"
+    "deviceLogoutHintSyncOff": "移除所有登录信息和本地数据，并停止“关闭应用时警报”。同步已关闭，因此你的计划不会恢复。",
+    "palette": {
+      "title": "搜索",
+      "shipLabel": "在舰船上按回车",
+      "itemLabel": "在物品上按回车",
+      "hint": "在“前往”中按回车打开什么。“自动”跟随当前页面。你选定的项目在所有可行的页面上生效。",
+      "auto": "自动"
+    }
   },
   "commandPalette": {
     "setWaypoint": "设置航点",
@@ -17213,7 +17224,7 @@
     "placeholder": "搜索页面、物品、飞行员…",
     "inputLabel": "搜索页面、命令、角色、资产、物品和飞行员",
     "resultsLabel": "结果",
-    "keyHint": "↑ ↓ 移动 · ↵ 打开 · Esc 关闭",
+    "keyHint": "↑ ↓ 移动 · → 操作 · ↵ 打开 · Esc 关闭",
     "noResults": "没有匹配项。",
     "noResultsVisitor": "未找到结果。使用 EVE Online 登录后，还可搜索飞行员名称片段、你的资产和你的联系人。",
     "loadingGroup": "正在搜索…",
@@ -17225,26 +17236,34 @@
     "contactStanding": "{{standing}} {{character}}",
     "lpBalance": "{{lp}} LP",
     "pilotLookupHint": "飞行员查询",
-    "assetHolder": "{{character}} ×{{quantity}}",
-    "assetQuantity": "×{{quantity}}",
     "groups": {
       "pages": "页面",
       "commands": "命令",
       "characters": "角色",
-      "assets": "资产",
       "contacts": "联系人",
       "lpStores": "LP 商店",
-      "ships": "舰船",
       "places": "地点",
-      "pilots": "飞行员",
-      "marketItems": "市场物品"
+      "items": "物品与舰船",
+      "entities": "飞行员、军团与联盟"
     },
     "commands": {
       "openSettings": "打开设置",
       "keyboardShortcuts": "键盘快捷键",
       "addCharacter": "添加角色",
       "notificationFeed": "打开通知列表"
-    }
+    },
+    "actions": {
+      "fit": "装配",
+      "info": "查看信息",
+      "market": "市场",
+      "assets": "资产",
+      "corpAssets": "军团资产",
+      "newPlan": "新建建造方案",
+      "openPlan": "打开建造方案"
+    },
+    "youOwn": "你拥有 {{quantity}}",
+    "corpHas": "军团拥有 {{quantity}}",
+    "moreActions": "{{name}} 的更多操作"
   },
   "shortcuts": {
     "title": "键盘快捷键",
@@ -22964,7 +22983,7 @@
       "groupBySegments": "列表顶行淡色“分组依据”标签后的 SegmentedControl：对同一批行重新分组，并记在此设备上",
       "dimmedZeroChip": "变暗但仍可用的计数标签：当前筛选条件下无匹配项",
       "rowMenu": "⋮：包含两个或更多实际操作的行菜单",
-      "altAction": "高亮结果上的小按钮，桌面端带 ⇧↵",
+      "altAction": "高亮结果下方列出的操作",
       "menuOpensDialog": "打开对话框的菜单项：焦点回到菜单按钮",
       "tabCount": "标签文字后的圆形计数徽章：该标签包含多少项",
       "selectedRow": "强调色 2px 左边框：选中的行",
@@ -23000,7 +23019,7 @@
       "balanceFigure": "数字保持其色调；旁边的名称保留自己的操作。",
       "iskAmount": "悬停、聚焦或轻触可显示精确数字。",
       "rowMenu": "仅当该行有两个或更多别处无法触及的操作时使用。右键和长按会打开同一个菜单。",
-      "altAction": "命令面板的第二个操作（地点：设置路径点）。回车执行该行的主要操作；此按钮执行另一个，并保持面板打开以显示结果。该按钮是触屏的操作途径。",
+      "altAction": "命令面板中同一事物的其他去处（装配、市场、资产、设置航点）。左右键在它们之间移动；其他行上的 ⋮ 会把它们显示在该行。",
       "menuOpensDialog": "对话框在菜单关闭后打开 (useOpenAfterMenu)。用键盘打开并按 Escape。",
       "tabCount": "标签名称的一部分（成员 12）。绝不是控件、状态或待处理数量。",
       "selectedRow": "点击一行。选中状态绝不会看起来像悬停。",

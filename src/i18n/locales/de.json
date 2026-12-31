@@ -5689,6 +5689,10 @@
         "pilot": {
           "name": "Pilotensuche",
           "hint": "Ein Name oder eine Local-Liste"
+        },
+        "ship": {
+          "name": "Schiffssuche",
+          "hint": "Jeder Rumpf: Boni, Slots und Fittings"
         }
       }
     },
@@ -17344,7 +17348,7 @@
           "settings": "Diese Präferenzen. Jede andere Präferenz bleibt auf diesem Gerät:",
           "settingsDetail": {
             "notifications": "Benachrichtigungen: Ihre Benachrichtigungspräferenzen.",
-            "defaults": "Standardwerte: Handelshub (der Standard, der Handelshub jedes Charakters, der Handelshub jeder Seite, für die Sie einen festgelegt haben (auch solche, die auf Ihren Handelshub zurückgestellt wurden), der Preisprozentsatz jeder Seite und ob der nächstgelegene Handelshub genutzt wird), Industrieanlage, Reaktionsanlage, angenommene ME/TE, Transportkosten, PI-Fenster für bald ablaufend, Corp-Inaktivitätsschwelle, standardmäßig angezeigte Charaktere.",
+            "defaults": "Standardwerte: Handelshub (der Standard, der Handelshub jedes Charakters, der Handelshub jeder Seite, für die Sie einen festgelegt haben (auch solche, die auf Ihren Handelshub zurückgestellt wurden), der Preisprozentsatz jeder Seite und ob der nächstgelegene Handelshub genutzt wird), Industrieanlage, Reaktionsanlage, angenommene ME/TE, Transportkosten, PI-Fenster für bald ablaufend, Corp-Inaktivitätsschwelle, standardmäßig angezeigte Charaktere. Suche: was die Eingabetaste bei einem Schiff und bei einem Gegenstand öffnet.",
             "industry": "Industrie: Baugruppen und BPC-Beschaffung mit Auktionen ausblenden / PLEX ausblenden.",
             "market": "Markt: Schätzungs-Preisprozentsatz, ISK-pro-LP-Wert, Warnung zur Kuriersicherheit, Markierungsfaktor für Gegenstandskontrakte und die von Ihnen eingegebenen Maklergebühren für Strukturen.",
             "skills": "Skills: Alpha/Omega pro Charakter, der Ziel-Skillplan, die SP-Extraktionsüberwachung samt Schwelle und welche Charaktere Sie als SP-Farm markiert haben. Klone: die Namen, die Sie Ihren Sprungklonen gegeben haben.",
@@ -18109,7 +18113,14 @@
         "spare": "Bei ausgeschalteter Synchronisierung sind Daten, die Sie auf diesem Gerät verlieren, weg. <backup>Exportieren Sie ein Backup</backup>, um eine Kopie zu behalten."
       }
     },
-    "deviceLogoutHintSyncOff": "Entfernt alle Anmeldungen und lokalen Daten und beendet Benachrichtigungen bei geschlossener App. Die Synchronisierung ist aus, daher kehren Ihre Pläne nicht zurück."
+    "deviceLogoutHintSyncOff": "Entfernt alle Anmeldungen und lokalen Daten und beendet Benachrichtigungen bei geschlossener App. Die Synchronisierung ist aus, daher kehren Ihre Pläne nicht zurück.",
+    "palette": {
+      "title": "Suche",
+      "shipLabel": "Eingabetaste bei einem Schiff",
+      "itemLabel": "Eingabetaste bei einem Gegenstand",
+      "hint": "Was die Eingabetaste in „Gehe zu“ öffnet. Automatisch richtet sich nach der aktuellen Seite. Eine eigene Wahl gilt auf jeder Seite, wo sie möglich ist.",
+      "auto": "Automatisch"
+    }
   },
   "commandPalette": {
     "setWaypoint": "Wegpunkt setzen",
@@ -18120,7 +18131,7 @@
     "placeholder": "Seiten, Gegenstände, Piloten suchen…",
     "inputLabel": "Seiten, Befehle, Charaktere, Assets, Gegenstände und Piloten suchen",
     "resultsLabel": "Ergebnisse",
-    "keyHint": "↑ ↓ bewegen · ↵ öffnen · Esc schließen",
+    "keyHint": "↑ ↓ bewegen · → Aktionen · ↵ öffnen · Esc schließen",
     "noResults": "Nichts passt.",
     "noResultsVisitor": "Keine Ergebnisse gefunden. Melden Sie sich mit EVE Online an, um auch nach Teilen von Pilotennamen, Ihren Assets und Ihren Kontakten zu suchen.",
     "loadingGroup": "Suche…",
@@ -18133,26 +18144,34 @@
     "contactStanding": "{{standing}} {{character}}",
     "lpBalance": "{{lp}} LP",
     "pilotLookupHint": "Pilotensuche",
-    "assetHolder": "{{character}} ×{{quantity}}",
-    "assetQuantity": "×{{quantity}}",
     "groups": {
       "pages": "Seiten",
       "commands": "Befehle",
       "characters": "Charaktere",
-      "assets": "Assets",
       "contacts": "Kontakte",
       "lpStores": "LP-Shops",
-      "ships": "Schiffe",
       "places": "Orte",
-      "pilots": "Piloten",
-      "marketItems": "Marktgegenstände"
+      "items": "Gegenstände & Schiffe",
+      "entities": "Piloten, Corporations & Allianzen"
     },
     "commands": {
       "openSettings": "Einstellungen öffnen",
       "keyboardShortcuts": "Tastenkürzel",
       "addCharacter": "Charakter hinzufügen",
       "notificationFeed": "Benachrichtigungsliste öffnen"
-    }
+    },
+    "actions": {
+      "fit": "Fitting",
+      "info": "Info anzeigen",
+      "market": "Markt",
+      "assets": "Inventar",
+      "corpAssets": "Corp-Inventar",
+      "newPlan": "Neuer Bauplan",
+      "openPlan": "Bauplan öffnen"
+    },
+    "youOwn": "Du besitzt {{quantity}}",
+    "corpHas": "Corp hat {{quantity}}",
+    "moreActions": "Weitere Aktionen für {{name}}"
   },
   "shortcuts": {
     "title": "Tastenkürzel",
@@ -24113,7 +24132,7 @@
       "groupBySegments": "SegmentedControl nach einem blassen Label „Gruppieren nach“, in der obersten Zeile einer Liste: gruppiert dieselben Zeilen neu, auf diesem Gerät gespeichert",
       "dimmedZeroChip": "Abgedunkelter, aber aktiver Zähler-Chip: keine Treffer bei den aktuellen Filtern",
       "rowMenu": "⋮: das Menü einer Zeile mit zwei oder mehr echten Aktionen",
-      "altAction": "Ein kleiner Knopf, auf dem Desktop mit ⇧↵, am hervorgehobenen Ergebnis",
+      "altAction": "Aktionen unter dem markierten Ergebnis",
       "menuOpensDialog": "Menüeintrag, der einen Dialog öffnet: Der Fokus kehrt zum Menüknopf zurück",
       "tabCount": "Runder Zähler nach einem Tab-Label: wie viele Dinge der Tab enthält",
       "selectedRow": "Akzentfarbener 2-px-Rand links: ausgewählte Zeile",
@@ -24149,7 +24168,7 @@
       "balanceFigure": "Die Zahl behält ihren Ton; der Name daneben behält seine eigene Aktion.",
       "iskAmount": "Hover, Fokus oder Tippen zeigt die genaue Zahl.",
       "rowMenu": "Nur wo die Zeile zwei oder mehr Aktionen hat, die sonst nichts erreicht. Rechtsklick und langes Drücken öffnen dasselbe Menü.",
-      "altAction": "Die zweite Aktion der Befehlspalette (Orte: Wegpunkt setzen). Enter tut das Hauptsächliche der Zeile; dies tut das andere und lässt die Palette offen, um das Ergebnis zu zeigen. Der Knopf ist der Touch-Weg.",
+      "altAction": "Die weiteren Ziele der Befehlspalette für eine Sache (Fit, Markt, Assets, Wegpunkt setzen). Rechts und Links wechseln zwischen ihnen; ein ⋮ an einer anderen Zeile holt sie dorthin.",
       "menuOpensDialog": "Der Dialog öffnet sich, nachdem das Menü geschlossen wurde (useOpenAfterMenu). Öffnen Sie ihn per Tastatur und drücken Sie Escape.",
       "tabCount": "Teil des Tab-Namens (Mitglieder 12). Nie ein Steuerelement, ein Status oder eine Wartezahl.",
       "selectedRow": "Klicken Sie eine Zeile an. Ausgewählt sieht nie wie Hover aus.",

@@ -67,12 +67,18 @@ export interface ContactsProviderOptions {
   readonly contacts: readonly PaletteContact[];
   readonly onOpen: (kind: PublicInfoKind, id: number) => void;
   readonly describe: (contact: PaletteContact) => string;
+  readonly openPilot: (characterId: number) => void;
+  readonly pilotLabel: string;
+  readonly infoLabel: string;
 }
 
 export function createContactsProvider({
   contacts,
   onOpen,
   describe,
+  openPilot,
+  pilotLabel,
+  infoLabel,
 }: ContactsProviderOptions): PaletteProvider {
   return {
     id: 'contacts',
@@ -85,6 +91,10 @@ export function createContactsProvider({
         label: c.name,
         sublabel: describe(c),
         run: () => onOpen(c.kind, c.id),
+        ...(c.kind === 'character' && {
+          primary: { id: 'info', label: infoLabel },
+          actions: [{ id: 'pilot', label: pilotLabel, run: () => openPilot(c.id) }],
+        }),
       })),
   };
 }

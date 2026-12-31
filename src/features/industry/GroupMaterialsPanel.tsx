@@ -36,6 +36,8 @@ import { materialKindOf } from './materialKind';
 import { useOwnOreMinerals } from './useOwnOreMinerals';
 import { MineralSourcingDialog } from './mineralSourcing/MineralSourcingDialog';
 import { SwapButton } from './SwapButton';
+import { ColonyMadeMark } from './ColonyMadeMark';
+import { useColonyMadeText } from './useColonyMadeText';
 import type { DataTableColumn } from '@/components/ui';
 import { TableActionsMenu } from '@/components/ui/TableExport';
 import { useTableExport } from '@/components/ui/useTableExport';
@@ -267,6 +269,8 @@ export function GroupMaterialsPanel({
   );
   const useAllPending = pendingUnits(useAllChanges, offerQuantityFor, jobs.units);
 
+  const colonyMadeText = useColonyMadeText();
+
   const buyMaterialColumns = useMemo<DataTableColumn<ShoppingRow>[]>(
     () => [
       {
@@ -278,7 +282,10 @@ export function GroupMaterialsPanel({
         sortValue: (material) => nameForType(catalog, material.typeID),
         render: (material) => (
           <span className="flex flex-wrap items-center gap-x-2">
-            <span className="truncate">{nameForType(catalog, material.typeID)}</span>
+            <span className="inline-flex min-w-0 items-center gap-x-1.5">
+              <span className="truncate">{nameForType(catalog, material.typeID)}</span>
+              <ColonyMadeMark text={colonyMadeText(material.typeID)} />
+            </span>
             {canBuild(material.typeID) && (
               <SwapButton
                 material={material}
@@ -433,6 +440,7 @@ export function GroupMaterialsPanel({
       jobs,
       request,
       fromOreFor,
+      colonyMadeText,
     ]
   );
 

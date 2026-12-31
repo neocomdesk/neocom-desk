@@ -13,6 +13,7 @@ import { useCommandPalette } from './store';
 import { useRecentNav } from '@/app/navPreferences';
 import { GLOBAL_CACHE_CHARACTER_ID, writeCached } from '@/esi/cache';
 import { usePublicInfoModalStore } from '@/stores/publicInfoModal';
+import { useItemInfoModalStore } from '@/stores/itemInfoModal';
 import { SHIP_TREE } from '@/features/fittings/shipTree/__fixtures__/shipTreeFixture';
 import { stubViewport } from '@/test/viewport';
 import { loadPaletteContacts } from './contactsProvider';
@@ -24,7 +25,6 @@ vi.mock('./marketItems', async (importOriginal) => {
     ...actual,
     marketItemCatalogue: {
       load: () => catalogueHolder.current!.load(),
-      peek: () => catalogueHolder.current!.peek(),
     },
   };
 });
@@ -68,11 +68,8 @@ const loadShipTree = vi.hoisted(() => vi.fn());
 vi.mock('@/sde/loadSde', () => ({ loadShipTree }));
 const beginAddCharacterLogin = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock('@/app/loginFlow', () => ({ beginAddCharacterLogin }));
-const searchPilots = vi.hoisted(() => vi.fn());
-vi.mock('@/features/travel/pilotLookup', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/features/travel/pilotLookup')>()),
-  searchPilots,
-}));
+const searchEntities = vi.hoisted(() => vi.fn());
+vi.mock('./searchEntities', () => ({ searchEntities }));
 
 function Where() {
   const { pathname, search } = useLocation();
@@ -107,7 +104,7 @@ beforeEach(async () => {
   await useActiveCharacter.getState().setActiveCharacter(1);
   await db.esiCache.clear();
   loadShipTree.mockResolvedValue(SHIP_TREE);
-  searchPilots.mockResolvedValue([]);
+  searchEntities.mockResolvedValue([]);
   loadSolarSystems.mockResolvedValue([
     { id: 30000142, name: 'Jita', security: 0.9, regionId: 10000002 },
   ]);
@@ -299,7 +296,9 @@ describe('CommandPalette', () => {
     renderShell();
     await user.keyboard('{Control>}k{/Control}');
     await user.type(await screen.findByRole('combobox'), 'settings');
-    await waitFor(() => expect(screen.queryByRole('group', { name: 'Pilots' })).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole('group', { name: 'Pilots, corporations & alliances' })).toBeNull()
+    );
 
     const groups = screen
       .getAllByRole('group')
@@ -370,18 +369,18 @@ describe('CommandPalette', () => {
 
     await user.type(input, 'rif');
     expect(input).toHaveValue('rif');
-    const marketItems = () => screen.getByRole('group', { name: 'Market items' });
+    const marketItems = () => screen.getByRole('group', { name: /^Items & ships/ });
     expect(within(marketItems()).getByText('Searching…')).toBeInTheDocument();
     await user.type(input, 't');
     expect(input).toHaveValue('rift');
 
     await act(async () => catalogue.resolve(CATALOGUE));
-    const items = await screen.findByRole('group', { name: 'Market items' });
+    const items = await screen.findByRole('group', { name: /^Items & ships/ });
     expect(
       within(items)
         .getAllByRole('option')
         .map((option) => option.textContent)
-    ).toEqual(['Rifter']);
+    ).toEqual(['Rifter', 'Show info↵', 'Market']);
     expect(within(items).queryByText('Searching…')).not.toBeInTheDocument();
     expect(catalogue.load).toHaveBeenCalledTimes(1);
   });
@@ -393,7 +392,7 @@ describe('CommandPalette', () => {
     await user.keyboard('{Control>}k{/Control}');
     await user.type(await screen.findByRole('combobox'), 'settings');
 
-    const items = await screen.findByRole('group', { name: 'Market items' });
+    const items = await screen.findByRole('group', { name: /^Items & ships/ });
     expect(await within(items).findByText("Couldn't load these results.")).toHaveAttribute(
       'aria-hidden',
       'true'
@@ -417,7 +416,7 @@ describe('CommandPalette', () => {
     renderShell();
     await user.keyboard('{Control>}k{/Control}');
     await user.type(await screen.findByRole('combobox'), 'settings');
-    const items = await screen.findByRole('group', { name: 'Market items' });
+    const items = await screen.findByRole('group', { name: /^Items & ships/ });
     expect(
       await within(items).findByText(
         'Item search needs a one-time download. Connect once to get it.'
@@ -450,13 +449,13 @@ describe('CommandPalette', () => {
     expect(list).not.toContainElement(input);
   });
 
-  it('opens the Market Browser on a picked item', async () => {
+  it('opens the Market Browser from a picked item', async () => {
     const user = userEvent.setup();
     renderShell();
     await user.keyboard('{Control>}k{/Control}');
     await user.type(await screen.findByRole('combobox'), 'rifter');
-    const items = await screen.findByRole('group', { name: 'Market items' });
-    await user.click(within(items).getByRole('option', { name: 'Rifter' }));
+    const items = await screen.findByRole('group', { name: /^Items & ships/ });
+    await user.click(within(items).getByRole('option', { name: /^Market/ }));
 
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     expect(screen.getByTestId('where')).toHaveTextContent('/market/browser');
@@ -538,11 +537,11 @@ describe('CommandPalette', () => {
       renderShell();
       await user.keyboard('{Control>}k{/Control}');
       await user.type(await screen.findByRole('combobox'), 'tengu');
-      const ships = await screen.findByRole('group', { name: 'Ships' });
+      const ships = await screen.findByRole('group', { name: /^Items & ships/ });
       expect(await within(ships).findByRole('option', { name: /Tengu/ })).toBeVisible();
       await user.keyboard('{Enter}');
       expect(screen.getByTestId('where')).toHaveTextContent('/ships/tree');
-      expect(screen.getByTestId('search')).toHaveTextContent('?ship=29984');
+      expect(screen.getByTestId('search')).toHaveTextContent('?ship=29984&tab=fitting');
     });
   });
 
@@ -599,14 +598,16 @@ describe('CommandPalette', () => {
 
 describe('CommandPalette pilots and the empty state', () => {
   it('lists a pilot the typed name finds, and Enter opens that pilot in Pilot Lookup', async () => {
-    searchPilots.mockResolvedValue([{ characterId: 42, name: 'Mero Otichoda' }]);
+    searchEntities.mockResolvedValue([{ kind: 'character', id: 42, name: 'Mero Otichoda' }]);
     const user = userEvent.setup();
     renderShell();
     await user.keyboard('{Control>}k{/Control}');
     await user.type(await screen.findByRole('combobox'), 'Mero Otichoda');
     expect(await screen.findByRole('option', { name: /Mero Otichoda/ })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Pilots' })).toBeInTheDocument();
-    expect(searchPilots).toHaveBeenLastCalledWith('Mero Otichoda', expect.any(AbortSignal), null);
+    expect(
+      screen.getByRole('group', { name: 'Pilots, corporations & alliances' })
+    ).toBeInTheDocument();
+    expect(searchEntities).toHaveBeenLastCalledWith('Mero Otichoda', expect.any(AbortSignal), null);
     await user.keyboard('{Enter}');
     expect(screen.getByTestId('where')).toHaveTextContent('/travel/pilot');
     expect(screen.getByTestId('search')).toHaveTextContent('?pilot=42');
@@ -620,7 +621,7 @@ describe('CommandPalette pilots and the empty state', () => {
       await user.keyboard('{Control>}k{/Control}');
       await user.type(await screen.findByRole('combobox'), 'mero oti');
       await waitFor(() =>
-        expect(searchPilots).toHaveBeenLastCalledWith('mero oti', expect.any(AbortSignal), 1)
+        expect(searchEntities).toHaveBeenLastCalledWith('mero oti', expect.any(AbortSignal), 1)
       );
     } finally {
       pilotSearchGranted.value = false;
@@ -646,5 +647,52 @@ describe('CommandPalette pilots and the empty state', () => {
     await user.type(await screen.findByRole('combobox'), 'zzzzqq');
     expect(await screen.findByText('Nothing matches.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /log in with eve online/i })).toBeNull();
+  });
+});
+
+describe('CommandPalette row actions', () => {
+  async function typeRifter() {
+    const user = userEvent.setup();
+    renderShell();
+    await user.keyboard('{Control>}k{/Control}');
+    const input = await screen.findByRole('combobox');
+    await user.type(input, 'rifter');
+    await screen.findByRole('option', { name: /^Market/ });
+    return { user, input };
+  }
+
+  it('moves into the actions with Right, out with Left, and Enter runs the one chosen', async () => {
+    const { user } = await typeRifter();
+    const market = screen.getByRole('option', { name: /^Market/ });
+    await user.keyboard('{ArrowRight}');
+    expect(market).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(market).toHaveAttribute('aria-selected', 'false');
+    await user.keyboard('{ArrowRight}{Enter}');
+    expect(screen.getByTestId('where')).toHaveTextContent('/market/browser');
+  });
+
+  it('drops a held Enter once the query changes, even if it changes back', async () => {
+    const catalogue = lateCatalogue();
+    const user = userEvent.setup();
+    renderShell();
+    await user.keyboard('{Control>}k{/Control}');
+    const input = await screen.findByRole('combobox');
+    await user.type(input, 'rifter{Enter}x{Backspace}');
+    await act(async () => catalogue.resolve(CATALOGUE));
+    expect(await screen.findByRole('option', { name: /^Rifter/ })).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toBeInTheDocument();
+  });
+
+  it('holds Enter until the item search has answered', async () => {
+    const catalogue = lateCatalogue();
+    const user = userEvent.setup();
+    renderShell();
+    await user.keyboard('{Control>}k{/Control}');
+    await user.type(await screen.findByRole('combobox'), 'rifter{Enter}');
+    expect(screen.getByTestId('where')).toHaveTextContent('/overview');
+    await act(async () => catalogue.resolve(CATALOGUE));
+    await waitFor(() => expect(screen.queryByRole('combobox')).not.toBeInTheDocument());
+    expect(useItemInfoModalStore.getState().request).toMatchObject({ typeId: 587 });
   });
 });
