@@ -8,7 +8,7 @@
 | "Jita 4-4" | No station | The station leads |
 | Ship from search | Attributes tab | Fitting tab |
 
-## Desktop (1440 layout)
+## Desktop (1280 wide)
 
 ### Ship, from Overview
 ![](01-ship-overview.png)
