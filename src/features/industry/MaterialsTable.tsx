@@ -104,7 +104,6 @@ interface MaterialsTableProps {
   canBuildHere?: (typeID: number) => boolean;
   onToggleBuildHere?: (typeID: number, undoing?: boolean) => void;
   onBuildAll?: (typeIDs: readonly number[]) => void;
-  onGetMinerals?: () => void;
   ownedSellNet?: number | null;
   sellValueFor?: (typeID: number) => number | undefined;
   onShowRecipe?: (typeID: number) => void;
@@ -143,7 +142,6 @@ export function MaterialsTable({
   canBuildHere,
   onToggleBuildHere,
   onBuildAll,
-  onGetMinerals,
   ownedSellNet,
   sellValueFor,
   onShowRecipe,
@@ -709,11 +707,6 @@ export function MaterialsTable({
               count: cheaperBuilt.length,
               amount: formatIskCompact(cheaperSaves),
             })}
-          </button>
-        )}
-        {errand === 'toBuy' && onGetMinerals && (
-          <button type="button" className={textActionClassName('mr-auto')} onClick={onGetMinerals}>
-            {t('industry.minerals.action')}
           </button>
         )}
         {errand === 'have' && ownedSellNet != null && ownedSellNet > 0 && (

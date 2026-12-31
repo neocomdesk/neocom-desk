@@ -140,6 +140,9 @@ export function PlanMaterialsPanel({
           }
           showExport={!error && !!result && visibleMaterials.length > 0}
           materialsExport={materialsExport}
+          onGetMinerals={
+            !error && result && modals.hasShortfall ? () => modals.setMineralsOpen(true) : undefined
+          }
           onRefresh={onRefresh}
         />
       }
@@ -208,7 +211,6 @@ export function PlanMaterialsPanel({
             canBuildHere={canBuildHere}
             onToggleBuildHere={toggleBuildHere}
             onBuildAll={buildHereAll}
-            onGetMinerals={modals.hasShortfall ? () => modals.setMineralsOpen(true) : undefined}
             ownedSellNet={ownedForSale?.net ?? null}
             sellValueFor={(typeID) =>
               ownedForSale?.lines.find((line) => line.typeID === typeID)?.net

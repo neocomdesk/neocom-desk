@@ -3,8 +3,11 @@ import { Button, Checkbox, DataAgeBadge, IconButton, LiveStatus, Tooltip } from 
 import { cx } from '@/lib/cx';
 import { touchCheckboxLabelClassName } from '@/components/ui/controlStyles';
 import * as Icon from '@/components/ui/icons';
+import { MenuItem } from '@/components/ui/RowActions';
 import { TableActionsMenu } from '@/components/ui/TableExport';
+import { useOpenAfterMenu } from '@/components/ui/useOpenAfterMenu';
 import type { UseTableExport } from '@/components/ui/useTableExport';
+import { useIsBelowDesktop } from '@/lib/useIsBelowDesktop';
 import type { MaterialTableRow } from './subBuildPlan';
 import type { useShoppingListCopy } from './useShoppingListCopy';
 
@@ -16,6 +19,7 @@ interface PlanMaterialsActionsProps {
   compressedGas?: { checked: boolean; onChange: (checked: boolean) => void };
   showExport: boolean;
   materialsExport?: UseTableExport<MaterialTableRow>;
+  onGetMinerals?: () => void;
   onRefresh?: () => void;
 }
 
@@ -27,9 +31,13 @@ export function PlanMaterialsActions({
   compressedGas,
   showExport,
   materialsExport,
+  onGetMinerals,
   onRefresh,
 }: PlanMaterialsActionsProps) {
   const { t } = useTranslation();
+  const belowDesktop = useIsBelowDesktop();
+  const crowded = belowDesktop || !!compressedGas;
+  const afterMenu = useOpenAfterMenu();
   return (
     <span className="flex flex-wrap items-center gap-2 text-[0.6875rem] text-text-dim">
       {fetchedAt && <DataAgeBadge date={fetchedAt} />}
@@ -48,6 +56,11 @@ export function PlanMaterialsActions({
           />
           {t('industry.compressedGasToggle')}
         </label>
+      )}
+      {onGetMinerals && !crowded && (
+        <Button size="sm" onClick={onGetMinerals}>
+          {t('industry.minerals.action')}
+        </Button>
       )}
       <Tooltip content={copyDisabled ? t('industry.copyShoppingListNothing') : null}>
         <Button size="sm" onClick={onCopy} aria-disabled={copyDisabled || undefined}>
@@ -75,7 +88,17 @@ export function PlanMaterialsActions({
         </Button>
       </Tooltip>
       {showExport && materialsExport && (
-        <TableActionsMenu name={t('industry.materials')} tableExport={materialsExport} />
+        <TableActionsMenu
+          name={t('industry.materials')}
+          tableExport={materialsExport}
+          onCloseAutoFocus={afterMenu.onCloseAutoFocus}
+        >
+          {onGetMinerals && crowded && (
+            <MenuItem onSelect={() => afterMenu.run(onGetMinerals)}>
+              {t('industry.minerals.action')}
+            </MenuItem>
+          )}
+        </TableActionsMenu>
       )}
       {onRefresh && (
         <IconButton
