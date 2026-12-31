@@ -11,7 +11,7 @@ import { formatCountdown } from '@/lib/duration';
 import { formatCount } from '@/lib/formatCount';
 import { ItemInfoLink } from '@/features/entities';
 import { BuildJobMeta } from './BuildJobMeta';
-import { buyingSaves } from './materialRow';
+import { buildSavings, buyingSaves } from './materialRow';
 import { ROOT, runStages, type RunJob, type RunStage } from './materialsGraph';
 import type { MaterialsLayoutKit } from './materialsLayoutKit';
 import { BUILD_GLYPH } from './makeOrBuyText';
@@ -51,6 +51,11 @@ export function MaterialsRunOrder({ kit }: { kit: MaterialsLayoutKit }) {
   const longest = Math.max(1, ...stages.map((stage) => stage.seconds));
   const scrollerRef = useRef<HTMLDivElement>(null);
   const { edges, pageScroll } = useScrollEdges(scrollerRef);
+
+  function savesByBuilding(typeID: number): boolean {
+    const row = kit.rowFor(typeID);
+    return row !== undefined && buildSavings(row, kit.advice(typeID)) !== null;
+  }
 
   function stageLabel(stage: RunStage): string {
     return t('industry.layout.stage', {
@@ -121,7 +126,9 @@ export function MaterialsRunOrder({ kit }: { kit: MaterialsLayoutKit }) {
                     {edge.built ? (
                       <span className="text-text-dim">{inputName}</span>
                     ) : (
-                      <ItemInfoLink typeId={id}>{inputName}</ItemInfoLink>
+                      <span data-material-for={id} className="min-w-0">
+                        <ItemInfoLink typeId={id}>{inputName}</ItemInfoLink>
+                      </span>
                     )}
                   </span>
                   {from !== undefined && (
@@ -129,7 +136,9 @@ export function MaterialsRunOrder({ kit }: { kit: MaterialsLayoutKit }) {
                       {t('industry.layout.fromStage', { stage: from })}
                     </span>
                   )}
-                  {!edge.built && kit.swap(id, false)}
+                  {!edge.built &&
+                    (!kit.canToggle(id) || savesByBuilding(id)) &&
+                    kit.swap(id, false)}
                 </span>
                 <span className="flex shrink-0 items-baseline gap-3 tabular-nums">
                   <span>

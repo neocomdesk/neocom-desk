@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, it, expect, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { configureClipboard, type ClipboardWriter } from '@/lib/clipboard';
 import {
@@ -9,6 +9,8 @@ import {
   valueOf,
   openSetup,
   installBuildPlanDetailHarness,
+  buildInstead,
+  openOptions,
 } from './buildPlanDetailHarness.testutil';
 
 vi.mock('@/features/market/priceVsMedian', async () =>
@@ -345,16 +347,15 @@ describe('BuildPlanDetail shopping list', () => {
 });
 
 describe('BuildPlanDetail sub-builds', () => {
-  const buildButton = () => screen.getByRole('button', { name: 'Build instead: Tritanium' });
-
   afterEach(() => configureClipboard(null));
 
   it('offers to build a material a blueprint produces, even with no prices to quote it', async () => {
+    const user = userEvent.setup();
     render(<Harness />);
 
-    expect(
-      await screen.findByRole('button', { name: 'Build instead: Tritanium' })
-    ).toBeInTheDocument();
+    await buildInstead(user, 'Tritanium');
+
+    expect(await screen.findByRole('button', { name: 'Buy: Tritanium' })).toHaveFocus();
   });
 
   it('records the choice on the plan', async () => {
@@ -362,7 +363,7 @@ describe('BuildPlanDetail sub-builds', () => {
     const onUpdate = vi.fn();
     render(<Harness onUpdate={onUpdate} />);
 
-    await user.click(buildButton());
+    await buildInstead(user, 'Tritanium');
 
     expect(onUpdate).toHaveBeenCalledWith({ buildHere: [34], buildStrategy: 'custom' });
   });
@@ -371,7 +372,7 @@ describe('BuildPlanDetail sub-builds', () => {
     const user = userEvent.setup();
     render(<Harness plan={{ runs: 10 }} />);
 
-    await user.click(buildButton());
+    await buildInstead(user, 'Tritanium');
 
     expect(await screen.findByText('250 runs')).toBeInTheDocument();
     const pyerite = screen.getByText('Pyerite').closest('tr');
@@ -382,23 +383,27 @@ describe('BuildPlanDetail sub-builds', () => {
     const user = userEvent.setup();
     render(<Harness plan={{ runs: 10 }} />);
 
-    await user.click(buildButton());
+    await buildInstead(user, 'Tritanium');
 
-    expect(
-      await screen.findByRole('button', { name: 'Build instead: Pyerite' })
-    ).toBeInTheDocument();
+    await buildInstead(user, 'Pyerite');
+
+    expect(await screen.findByRole('button', { name: 'Buy: Pyerite' })).toBeInTheDocument();
   });
 
   it('keeps drilling down as many levels as the recipe tree actually has', async () => {
     const user = userEvent.setup();
     render(<Harness plan={{ runs: 10 }} />);
 
-    await user.click(buildButton());
-    await user.click(await screen.findByRole('button', { name: 'Build instead: Pyerite' }));
+    await buildInstead(user, 'Tritanium');
+    await buildInstead(user, 'Pyerite');
 
     const mexallon = (await screen.findByText('Mexallon')).closest('tr') as HTMLElement;
     expect(mexallon.querySelector('[data-label="Need"]')).toHaveTextContent('2,500');
     expect(within(mexallon).queryByRole('button', { name: /Build|Buy/ })).not.toBeInTheDocument();
+    await user.click(within(mexallon).getByRole('button', { name: /More actions/ }));
+    await screen.findByRole('menuitem', { name: 'Show info' });
+    expect(screen.queryByRole('menuitem', { name: 'Build instead' })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
 
     expect(screen.queryByText(/of this plan's own material/)).not.toBeInTheDocument();
     expect(screen.queryByText(/sub-jobs take/)).not.toBeInTheDocument();
@@ -408,8 +413,8 @@ describe('BuildPlanDetail sub-builds', () => {
     const user = userEvent.setup();
     render(<Harness plan={{ runs: 10 }} />);
 
-    await user.click(buildButton());
-    await user.click(await screen.findByRole('button', { name: 'Build instead: Pyerite' }));
+    await buildInstead(user, 'Tritanium');
+    await buildInstead(user, 'Pyerite');
 
     await screen.findByText('Mexallon');
     for (const name of ['Tritanium', 'Pyerite', 'Mexallon']) {
@@ -421,7 +426,7 @@ describe('BuildPlanDetail sub-builds', () => {
     const user = userEvent.setup();
     render(<Harness plan={{ runs: 10 }} />);
 
-    await user.click(buildButton());
+    await buildInstead(user, 'Tritanium');
     await user.click(await screen.findByRole('button', { name: 'Recipe: Tritanium' }));
 
     const dialog = await screen.findByRole('dialog');
@@ -435,7 +440,7 @@ describe('BuildPlanDetail sub-builds', () => {
     configureClipboard(writeText);
     render(<Harness plan={{ runs: 10 }} />);
 
-    await user.click(buildButton());
+    await buildInstead(user, 'Tritanium');
     await user.click(screen.getByRole('button', { name: 'Copy shopping list for multibuy' }));
 
     expect(writeText).toHaveBeenCalledWith('Pyerite\t1250');
@@ -447,7 +452,7 @@ describe('BuildPlanDetail sub-builds', () => {
     configureClipboard(writeText);
     render(<Harness plan={{ runs: 10, materialSourcing: { 34: { ownedQuantity: 200 } } }} />);
 
-    await user.click(buildButton());
+    await buildInstead(user, 'Tritanium');
     await user.click(screen.getByRole('button', { name: 'Copy shopping list for multibuy' }));
 
     expect(writeText).toHaveBeenCalledWith('Pyerite\t1000');
@@ -459,8 +464,8 @@ describe('BuildPlanDetail sub-builds', () => {
     configureClipboard(writeText);
     render(<Harness plan={{ runs: 10 }} />);
 
-    await user.click(buildButton());
-    await user.click(screen.getByRole('button', { name: 'Buy instead: Tritanium' }));
+    await buildInstead(user, 'Tritanium');
+    await user.click(screen.getByRole('button', { name: 'Buy: Tritanium' }));
     await user.click(screen.getByRole('button', { name: 'Copy shopping list for multibuy' }));
 
     expect(writeText).toHaveBeenCalledWith('Tritanium\t1000');
@@ -486,16 +491,16 @@ describe('BuildPlanDetail hero runs field', () => {
 });
 
 describe('BuildPlanDetail Auto Build (issue #695)', () => {
-  const strategySelect = () => screen.getByRole('combobox', { name: 'Build Strategy' });
-  const tritaniumBuildButton = () =>
-    screen.getByRole('button', { name: 'Build instead: Tritanium' });
+  const summary = () => screen.getByText(/ · Assets: /);
 
   async function applyBuildStrategy(
     user: ReturnType<typeof userEvent.setup>,
     strategyLabel: string
   ) {
-    await user.click(strategySelect());
+    await openOptions(user);
+    await user.click(screen.getByRole('combobox', { name: 'Build Strategy' }));
     await user.click(await screen.findByRole('option', { name: strategyLabel }));
+    await user.keyboard('{Escape}');
   }
 
   it('has no depth control — the single-plan Auto Build pass always walks the whole tree', async () => {
@@ -535,31 +540,29 @@ describe('BuildPlanDetail Auto Build (issue #695)', () => {
     const user = userEvent.setup();
     render(<Harness plan={{ runs: 10, buildStrategy: 'build', buildHere: [34, 35] }} />);
     await screen.findByText('Tritanium');
-    expect(strategySelect()).toHaveTextContent('Build');
+    expect(summary()).toHaveTextContent(/^Build ·/);
 
-    await user.click(screen.getByRole('button', { name: 'Buy instead: Tritanium' }));
-    expect(strategySelect()).toHaveTextContent('Custom');
+    await user.click(screen.getByRole('button', { name: 'Buy: Tritanium' }));
+    expect(summary()).toHaveTextContent(/^Custom ·/);
 
     await user.click(screen.getByRole('button', { name: 'Undo' }));
 
-    expect(strategySelect()).toHaveTextContent('Build');
-    expect(screen.getByRole('button', { name: 'Buy instead: Tritanium' })).toBeInTheDocument();
+    expect(summary()).toHaveTextContent(/^Build ·/);
+    expect(screen.getByRole('button', { name: 'Buy: Tritanium' })).toBeInTheDocument();
   });
 
   it('keeps the strategy a pick replaced when the earlier hand pick is undone', async () => {
     const user = userEvent.setup();
     render(<Harness plan={{ runs: 10, buildStrategy: 'build', buildHere: [34, 35] }} />);
     await screen.findByText('Tritanium');
-    await user.click(screen.getByRole('button', { name: 'Buy instead: Tritanium' }));
+    await user.click(screen.getByRole('button', { name: 'Buy: Tritanium' }));
     const undoHandPick = screen.getByRole('button', { name: 'Undo' });
 
     await applyBuildStrategy(user, 'Buy');
-    await user.click(undoHandPick);
+    fireEvent.click(undoHandPick);
 
-    expect(strategySelect()).toHaveTextContent('Buy');
-    expect(
-      await screen.findByRole('button', { name: 'Build instead: Tritanium' })
-    ).toBeInTheDocument();
+    expect(summary()).toHaveTextContent(/^Buy ·/);
+    expect(screen.queryByRole('button', { name: 'Buy: Tritanium' })).not.toBeInTheDocument();
   });
 
   it('shows Custom once a build/buy is picked by hand, and picking a Build Strategy resets it', async () => {
@@ -567,20 +570,18 @@ describe('BuildPlanDetail Auto Build (issue #695)', () => {
     const onUpdate = vi.fn();
     render(<Harness plan={{ runs: 10 }} onUpdate={onUpdate} />);
     await screen.findByText('Tritanium');
-    expect(screen.queryByText('Custom')).not.toBeInTheDocument();
+    expect(summary()).toHaveTextContent(/^Cost-effective ·/);
 
-    await user.click(tritaniumBuildButton());
+    await buildInstead(user, 'Tritanium');
     expect(onUpdate).toHaveBeenLastCalledWith({ buildHere: [34], buildStrategy: 'custom' });
-    expect(screen.getByRole('combobox', { name: 'Build Strategy' })).toHaveTextContent('Custom');
+    expect(summary()).toHaveTextContent(/^Custom ·/);
     expect(screen.queryByText(/manual choice/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Reset/ })).not.toBeInTheDocument();
 
     await applyBuildStrategy(user, 'Buy');
 
     expect(onUpdate).toHaveBeenLastCalledWith({ buildHere: [], buildStrategy: 'buy' });
-    expect(screen.getByRole('combobox', { name: 'Build Strategy' })).toHaveTextContent('Buy');
-    expect(
-      await screen.findByRole('button', { name: 'Build instead: Tritanium' })
-    ).toBeInTheDocument();
+    expect(summary()).toHaveTextContent(/^Buy ·/);
+    expect(screen.queryByRole('button', { name: 'Buy: Tritanium' })).not.toBeInTheDocument();
   });
 });

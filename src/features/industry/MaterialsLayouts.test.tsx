@@ -35,6 +35,20 @@ const swapped = vi.fn();
 
 beforeEach(() => swapped.mockClear());
 
+function swapLink(typeID: number, built: boolean, onSwap?: () => void) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onSwap?.();
+        swapped(typeID, built);
+      }}
+    >
+      {`${built ? 'Buy' : 'Build'} instead: ${NAMES[typeID] ?? typeID}`}
+    </button>
+  );
+}
+
 function kitFor(overrides: Partial<MaterialsLayoutKit> = {}): MaterialsLayoutKit {
   const graph = buildMaterialsGraph(sample());
   return {
@@ -46,20 +60,11 @@ function kitFor(overrides: Partial<MaterialsLayoutKit> = {}): MaterialsLayoutKit
     advice: () => undefined,
     skillGate: () => undefined,
     canToggle: () => true,
-    swap: (typeID, built, onSwap) => (
-      <button
-        type="button"
-        onClick={() => {
-          onSwap?.();
-          swapped(typeID, built);
-        }}
-      >
-        {`${built ? 'Buy' : 'Build'} instead: ${NAMES[typeID] ?? typeID}`}
-      </button>
-    ),
+    swap: swapLink,
     haveCell: () => <span>have</span>,
     priceCell: () => <span>price</span>,
-    action: () => null,
+    useAll: null,
+    suggestion: (row, built, onSwap) => swapLink(row.typeID, built, onSwap),
     ...overrides,
   };
 }
@@ -291,14 +296,46 @@ describe('MaterialsRunOrder', () => {
     expect(screen.getAllByText('Buy for this job').length).toBe(5);
   });
 
-  it('lets a bought input be built instead', async () => {
+  it('offers to build a bought input only when that is cheaper', async () => {
     const user = userEvent.setup();
-    renderWith(<MaterialsRunOrder kit={kitFor()} />);
+    const { unmount } = renderWith(<MaterialsRunOrder kit={kitFor()} />);
+    expect(screen.queryByRole('button', { name: 'Build instead: Gas' })).not.toBeInTheDocument();
+    unmount();
+
+    renderWith(
+      <MaterialsRunOrder
+        kit={kitFor({
+          advice: () => ({
+            method: 'manufacturing',
+            verdict: 'build',
+            makeUnitPrice: 1,
+            buyUnitPrice: 10,
+            savings: 500,
+            me: 0,
+            blueprintCost: 0,
+          }),
+        })}
+      />
+    );
 
     await user.click(screen.getAllByRole('button', { name: 'Build instead: Gas' })[0]!);
 
     expect(swapped).toHaveBeenCalledWith(GAS, false);
     expect(screen.queryByText('your choice')).not.toBeInTheDocument();
+  });
+
+  it('keeps the note on an input that cannot be built, whatever it would save', () => {
+    renderWith(
+      <MaterialsRunOrder
+        kit={kitFor({
+          canToggle: (typeID) => typeID !== GAS,
+          swap: (typeID) => <span>{`note ${NAMES[typeID]}`}</span>,
+        })}
+      />
+    );
+
+    expect(screen.getAllByText('note Gas').length).toBeGreaterThan(0);
+    expect(screen.queryByText('note Ore')).not.toBeInTheDocument();
   });
 
   it('says a job, an input and a stage have no price, rather than buying them for nothing', () => {

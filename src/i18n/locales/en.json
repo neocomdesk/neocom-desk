@@ -5225,6 +5225,13 @@
       "tableLabel": "Materials: {{section}}",
       "need": "Need",
       "haveColumn": "Have",
+      "suggestionColumn": "Suggestion",
+      "buildAction": "Build",
+      "buyAction": "Buy",
+      "actionFor": "{{action}}: {{material}}",
+      "actionsColumn": "Actions",
+      "useAssetsAll": "Use assets for all {{count}}",
+      "editHave": "Edit what I have",
       "total": "Total",
       "unpricedCount_one": "+{{count}} unpriced",
       "unpricedCount_other": "+{{count}} unpriced",
@@ -5251,7 +5258,6 @@
       },
       "at": "@",
       "buyColumn": "Buy",
-      "buildColumn": "Build",
       "badge": {
         "build": "Build",
         "buy": "Buy",
@@ -5259,7 +5265,7 @@
         "reaction": "React"
       },
       "isk": "ISK",
-      "atPrice": "@ {{price}} ISK",
+      "atPrice": "@ {{price}}",
       "buildCheaper": "Build {{count}} cheaper parts · save {{amount}}",
       "haveSellsFor": "resale {{amount}} after fees",
       "rowSellsFor": "resale {{amount}}",
@@ -5318,6 +5324,11 @@
       "buildThere": "Build there",
       "costIndex": "Cost index"
     },
+    "materialsOptions": {
+      "button": "Options",
+      "title": "Materials options",
+      "assets": "Assets: {{scope}}"
+    },
     "ownedControl": {
       "label": "Owned materials",
       "fill": "Fill the Have column",
@@ -5334,6 +5345,7 @@
         "run": "Run order"
       },
       "reactionsOff": "Reactions are off, so it is bought",
+      "reactionsOffShort": "Reactions off",
       "buyingSaves": "buying saves <amount/> ISK",
       "makes": "makes {{formatted}}",
       "leftOverHint": "Needs {{needed}} and makes {{made}}, so {{left}} are left over.",
@@ -24116,6 +24128,10 @@
       "addPreview": "Card beside the hovered row in the Add panel: hover or keyboard-focus a module row to see what adding it changes (never on touch)",
       "infoButton": "ⓘ IconButton: opens Show Info or an explanation modal",
       "pencil": "Faint pencil after a value: edit in place",
+      "suggestionAction": "Text action in a Suggestion column: does the one thing worth doing on that row",
+      "priceMark": "Mark before a price: how the hub fills the order",
+      "stockPin": "Dim pin beside a figure: opens where that stock is",
+      "quietPencil": "Pencil in a dense table: shows on the hovered or focused row",
       "editGenerated": "Edit under text the app wrote (a mail preview): Save makes yours the one sent; an Edited tag and Use the standard mail go back",
       "assumed": "Amber warning mark: a default you have not confirmed",
       "myOrder": "Person glyph left of a price: an order of yours",

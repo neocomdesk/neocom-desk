@@ -16,20 +16,22 @@ export function makeOrBuyVerdict(advice: MakeOrBuy, t: Translate): string {
   });
 }
 
-export function makeOrBuyReason(advice: MakeOrBuy, remaining: number, t: Translate): string {
+export function makeOrBuyPrices(advice: MakeOrBuy, t: Translate): string {
   const method =
     advice.method === 'manufacturing'
       ? 'Manufacturing'
       : advice.method === 'reaction'
         ? 'Reaction'
         : 'Planetary';
-  const parts = [
-    t(`industry.makeOrBuy.reason${method}`, {
-      make: formatIsk(advice.makeUnitPrice, 2),
-      buy: formatIsk(advice.buyUnitPrice, 2),
-      me: advice.me,
-    }),
-  ];
+  return t(`industry.makeOrBuy.reason${method}`, {
+    make: formatIsk(advice.makeUnitPrice, 2),
+    buy: formatIsk(advice.buyUnitPrice, 2),
+    me: advice.me,
+  });
+}
+
+export function makeOrBuyReason(advice: MakeOrBuy, remaining: number, t: Translate): string {
+  const parts = [makeOrBuyPrices(advice, t)];
   if (advice.blueprintCost > 0) {
     parts.push(t('industry.makeOrBuy.blueprintCost', { amount: formatIsk(advice.blueprintCost) }));
   }

@@ -5207,6 +5207,13 @@
       "tableLabel": "Materialien: {{section}}",
       "need": "Bedarf",
       "haveColumn": "Vorhanden",
+      "suggestionColumn": "Vorschlag",
+      "buildAction": "Bauen",
+      "buyAction": "Kaufen",
+      "actionFor": "{{action}}: {{material}}",
+      "actionsColumn": "Aktionen",
+      "useAssetsAll": "Assets für alle {{count}} verwenden",
+      "editHave": "Vorhandene Menge bearbeiten",
       "total": "Gesamt",
       "unpricedCount_one": "+{{count}} ohne Preis",
       "unpricedCount_other": "+{{count}} ohne Preis",
@@ -5233,7 +5240,6 @@
       },
       "at": "@",
       "buyColumn": "Kaufen",
-      "buildColumn": "Bauen",
       "badge": {
         "build": "Bauen",
         "buy": "Kaufen",
@@ -5241,7 +5247,7 @@
         "reaction": "Reakt."
       },
       "isk": "ISK",
-      "atPrice": "@ {{price}} ISK",
+      "atPrice": "@ {{price}}",
       "buildCheaper": "{{count}} günstigere Teile bauen · {{amount}} sparen",
       "haveSellsFor": "Wiederverkauf {{amount}} nach Gebühren",
       "rowSellsFor": "Wiederverkauf {{amount}}",
@@ -5300,6 +5306,11 @@
       "buildThere": "Dort bauen",
       "costIndex": "Kostenindex"
     },
+    "materialsOptions": {
+      "button": "Optionen",
+      "title": "Materialoptionen",
+      "assets": "Assets: {{scope}}"
+    },
     "ownedControl": {
       "label": "Vorhandene Materialien",
       "fill": "Spalte „Vorhanden“ füllen",
@@ -5316,6 +5327,7 @@
         "run": "Ablauf"
       },
       "reactionsOff": "Reaktionen sind aus, daher wird es gekauft",
+      "reactionsOffShort": "Reaktionen aus",
       "buyingSaves": "Kaufen spart <amount/> ISK",
       "makes": "ergibt {{formatted}}",
       "leftOverHint": "Braucht {{needed}} und ergibt {{made}}, daher bleiben {{left}} übrig.",
@@ -24115,6 +24127,10 @@
       "addPreview": "Karte rechts neben der Zeile im Hinzufügen-Panel: Mit der Maus oder Tastatur auf eine Modulzeile gehen, um zu sehen, was das Hinzufügen ändert (nie auf Touchgeräten)",
       "infoButton": "ⓘ IconButton: öffnet Info anzeigen oder einen Erklärungsdialog",
       "pencil": "Blasser Stift nach einem Wert: direkt bearbeiten",
+      "suggestionAction": "Textaktion in einer Vorschlagsspalte: erledigt das eine, was sich in dieser Zeile lohnt",
+      "priceMark": "Zeichen vor einem Preis: wie der Hub die Bestellung füllt",
+      "stockPin": "Blasse Nadel neben einer Zahl: öffnet, wo dieser Bestand liegt",
+      "quietPencil": "Stift in einer dichten Tabelle: erscheint in der Zeile unter dem Zeiger oder im Fokus",
       "editGenerated": "Bearbeiten unter von der App geschriebenem Text (einer Mail-Vorschau): Speichern macht Ihren Text zum gesendeten; ein Tag Bearbeitet und Standard-Mail verwenden führen zurück",
       "assumed": "Gelbes Warnzeichen: ein Standardwert, den Sie nicht bestätigt haben",
       "myOrder": "Personensymbol links von einem Preis: eine Order von Ihnen",

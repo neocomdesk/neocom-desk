@@ -5410,6 +5410,13 @@
       "tableLabel": "Materiales: {{section}}",
       "need": "Necesario",
       "haveColumn": "Tienes",
+      "suggestionColumn": "Sugerencia",
+      "buildAction": "Fabricar",
+      "buyAction": "Comprar",
+      "actionFor": "{{action}}: {{material}}",
+      "actionsColumn": "Acciones",
+      "useAssetsAll": "Usar activos para los {{count}}",
+      "editHave": "Editar lo que tengo",
       "total": "Total",
       "unpricedCount_one": "+{{count}} sin precio",
       "unpricedCount_many": "+{{count}} sin precio",
@@ -5438,7 +5445,6 @@
       },
       "at": "@",
       "buyColumn": "Comprar",
-      "buildColumn": "Fabricar",
       "badge": {
         "build": "Fabricar",
         "buy": "Comprar",
@@ -5446,7 +5452,7 @@
         "reaction": "Reac."
       },
       "isk": "ISK",
-      "atPrice": "@ {{price}} ISK",
+      "atPrice": "@ {{price}}",
       "buildCheaper": "Fabrica {{count}} piezas más baratas · ahorra {{amount}}",
       "haveSellsFor": "reventa {{amount}} tras tasas",
       "rowSellsFor": "reventa {{amount}}",
@@ -5512,6 +5518,11 @@
       "buildThere": "Fabricar allí",
       "costIndex": "Índice de costes"
     },
+    "materialsOptions": {
+      "button": "Opciones",
+      "title": "Opciones de materiales",
+      "assets": "Activos: {{scope}}"
+    },
     "ownedControl": {
       "label": "Materiales propios",
       "fill": "Rellenar la columna Tienes",
@@ -5529,6 +5540,7 @@
         "run": "Orden"
       },
       "reactionsOff": "Las reacciones están desactivadas, así que se compra",
+      "reactionsOffShort": "Reacciones desactivadas",
       "buyingSaves": "comprar ahorra <amount/> ISK",
       "makes": "produce {{formatted}}",
       "leftOverHint": "Necesita {{needed}} y produce {{made}}, así que sobran {{left}}.",
@@ -25208,6 +25220,10 @@
       "addPreview": "Tarjeta junto a la fila en el panel Añadir: pasa el cursor o enfoca con el teclado una fila de módulo para ver qué cambia al añadirlo (nunca en pantallas táctiles)",
       "infoButton": "ⓘ IconButton: abre Mostrar información o un modal explicativo",
       "pencil": "Lápiz tenue tras un valor: editar en el sitio",
+      "suggestionAction": "Acción de texto en una columna de sugerencias: hace lo único que merece la pena en esa fila",
+      "priceMark": "Marca antes de un precio: cómo cubre el pedido el centro comercial",
+      "stockPin": "Chincheta tenue junto a una cifra: abre dónde está ese material",
+      "quietPencil": "Lápiz en una tabla densa: aparece en la fila señalada o enfocada",
       "editGenerated": "Editar bajo texto escrito por la app (una vista previa de correo): Guardar hace que el tuyo sea el que se envía; una etiqueta Editado y Usar el correo estándar vuelven atrás",
       "assumed": "Marca de advertencia ámbar: un valor por defecto que no has confirmado",
       "myOrder": "Símbolo de persona a la izquierda de un precio: una orden tuya",

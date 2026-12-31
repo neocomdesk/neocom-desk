@@ -34,5 +34,6 @@ export interface MaterialsLayoutKit extends MaterialsLayoutData {
   swap: (typeID: number, built: boolean, onSwap?: () => void) => ReactNode;
   haveCell: (row: MaterialTableRow, instance?: EditId) => ReactNode;
   priceCell: (row: MaterialTableRow, instance?: EditId) => ReactNode;
-  action: (row: MaterialTableRow) => ReactNode;
+  suggestion: (row: MaterialTableRow, built: boolean, onSwap?: () => void) => ReactNode;
+  useAll: ReactNode;
 }

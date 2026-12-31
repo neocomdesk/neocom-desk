@@ -1,12 +1,14 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { DepthPrice } from '@/engine/industry/depthPrice';
 import type { MaterialSourcingMap } from '@/engine/industry/types';
 import { cx } from '@/lib/cx';
 import { formatIskCompact, maskIsk } from '@/lib/isk';
 import { formatCount } from '@/lib/formatCount';
-import { DepthPriceLine } from './DepthPriceLine';
-import { EditableValue } from '@/components/ui';
+import { DepthPriceMark } from './DepthPriceLine';
+import { EditableValue, MenuItem } from '@/components/ui';
+import { useOpenAfterMenu } from '@/components/ui/useOpenAfterMenu';
+import type { ItemActionsFor } from '@/features/market/ItemContextMenu';
 import { whenFocusLeaves } from './focusLeaves';
 import { acquisitionTierLabel, materialRowState } from './materialRow';
 import type { MaterialTableRow } from './subBuildPlan';
@@ -46,7 +48,8 @@ function PhonePrice({
   const overridden = state.priceSource === 'override';
   const shownDepth = overridden ? undefined : depth;
   return (
-    <>
+    <span className="inline-flex items-center">
+      {shownDepth && <DepthPriceMark depth={shownDepth} />}
       <EditableValue
         label={t('industry.editPriceFor', { material: nameFor(material.typeID) })}
         onEdit={onEdit}
@@ -59,12 +62,7 @@ function PhonePrice({
           <span className="ml-1.5 text-[0.6875rem]">{t('industry.priceSourceOverride')}</span>
         )}
       </EditableValue>
-      {shownDepth && (
-        <span className="mt-0.5 block text-right">
-          <DepthPriceLine depth={shownDepth} />
-        </span>
-      )}
-    </>
+    </span>
   );
 }
 
@@ -86,9 +84,11 @@ interface MaterialsPhoneRowProps {
   onRefocused: () => void;
   name: ReactNode;
   total: ReactNode;
-  ownedHint: ReactNode;
-  action: ReactNode;
-  menu?: ReactNode;
+  where: ReactNode;
+  stockNotes: ReactNode;
+  suggestion: ReactNode;
+  itemActionsFor?: ItemActionsFor;
+  menuItems: ReactNode;
   haveField: ReactNode;
   priceField: (autoFocus: boolean) => ReactNode;
   unpricedField: ReactNode;
@@ -112,9 +112,11 @@ export function MaterialsPhoneRow({
   onRefocused,
   name,
   total,
-  ownedHint,
-  action,
-  menu,
+  where,
+  stockNotes,
+  suggestion,
+  itemActionsFor,
+  menuItems,
   haveField,
   priceField,
   unpricedField,
@@ -125,33 +127,50 @@ export function MaterialsPhoneRow({
   const ownedBlueprint = tier !== undefined && material.remainingQuantity === 0;
   const fullyOwned = !tier && !building && material.remainingQuantity === 0;
   const owned = sourcing?.[material.typeID]?.ownedQuantity ?? 0;
+  const [haveShown, setHaveShown] = useState(false);
+  const afterMenu = useOpenAfterMenu();
+  const showHave =
+    !tier && (!itemActionsFor || owned > 0 || editingHave || refocusHave || haveShown);
   const price = (
-    <span className="ml-auto text-right">
-      <PhonePrice
-        material={material}
-        sourcing={sourcing}
-        pricesReady={pricesReady}
-        nameFor={nameFor}
-        depth={depth}
-        editing={editingPrice}
-        onEdit={onEditPrice}
-        onStopEditing={onStopEditingPrice}
-        refocus={refocusPrice}
-        onRefocused={onRefocused}
-        field={priceField}
-      />
-    </span>
+    <PhonePrice
+      material={material}
+      sourcing={sourcing}
+      pricesReady={pricesReady}
+      nameFor={nameFor}
+      depth={depth}
+      editing={editingPrice}
+      onEdit={onEditPrice}
+      onStopEditing={onStopEditingPrice}
+      refocus={refocusPrice}
+      onRefocused={onRefocused}
+      field={priceField}
+    />
+  );
+  const editHaveItem = !tier && (
+    <MenuItem
+      onSelect={() =>
+        afterMenu.run(
+          () => {
+            setHaveShown(true);
+            onEditHave();
+          },
+          { keepFocus: true }
+        )
+      }
+    >
+      {t('industry.errands.editHave')}
+    </MenuItem>
   );
   return (
     <li
       className={cx(
-        'flex flex-col gap-1 px-3 py-2 even:bg-white/[0.025]',
+        'flex flex-col border-b border-line px-2 py-1 last:border-b-0',
         ownedBlueprint && 'opacity-80'
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="min-w-0 text-sm font-semibold">{name}</span>
-        <span className="flex shrink-0 items-baseline gap-1 text-sm font-semibold tabular-nums">
+        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold tabular-nums">
           {ownedBlueprint ? (
             <span className="text-[0.6875rem] leading-5 font-bold tracking-widest text-blueprint-copy uppercase">
               {t('industry.blueprintAcquisitionOwned')}
@@ -159,47 +178,52 @@ export function MaterialsPhoneRow({
           ) : (
             total
           )}
-          {menu}
+          {itemActionsFor?.(material.typeID, {
+            extraItems: (
+              <>
+                {editHaveItem}
+                {menuItems}
+              </>
+            ),
+            onCloseAutoFocus: afterMenu.onCloseAutoFocus,
+          })}
         </span>
       </div>
 
-      {building ? (
-        <div className="flex items-baseline justify-between gap-2 text-xs">
-          <span className="text-success">{t('industry.errands.buildColumn')}</span>
-          {savings !== null ? (
-            <span className="text-success tabular-nums">
-              {t('industry.errands.saves', { amount: formatIskCompact(savings) })}
+      <div className="flex min-h-9 flex-wrap items-center gap-x-3 text-xs text-text-dim tabular-nums">
+        {building ? (
+          <>
+            <span>
+              {t('industry.errands.needQuantity', { quantity: formatCount(material.quantity) })}
             </span>
-          ) : (
-            material.unpriced && unpricedField
-          )}
-        </div>
-      ) : tier ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
-          <span className="text-[0.6875rem] text-text-dim">{acquisitionTierLabel(t, tier)}</span>
-          {!ownedBlueprint && price}
-        </div>
-      ) : (
-        !fullyOwned && (
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
-            <span className="text-text-dim tabular-nums">
-              <Trans
-                i18nKey="industry.errands.buyQuantity"
-                values={{ quantity: formatCount(material.remainingQuantity) }}
-                components={{ b: <span className="font-semibold text-text" /> }}
-              />
+            {savings !== null ? (
+              <span className="text-success">
+                {t('industry.errands.saves', { amount: formatIskCompact(savings) })}
+              </span>
+            ) : (
+              material.unpriced && unpricedField
+            )}
+          </>
+        ) : tier ? (
+          <>
+            <span className="text-[0.6875rem]">{acquisitionTierLabel(t, tier)}</span>
+            {!ownedBlueprint && price}
+          </>
+        ) : (
+          !fullyOwned && (
+            <span className="inline-flex flex-wrap items-center gap-x-1">
+              <span>
+                <Trans
+                  i18nKey="industry.errands.buyQuantity"
+                  values={{ quantity: formatCount(material.remainingQuantity) }}
+                  components={{ b: <span className="font-semibold text-text" /> }}
+                />
+              </span>
+              {price}
             </span>
-            {price}
-          </div>
-        )
-      )}
-
-      {!tier && (
-        <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-text-dim tabular-nums">
-          <span>
-            {t('industry.errands.needQuantity', { quantity: formatCount(material.quantity) })}
-          </span>
-          <span aria-hidden="true">·</span>
+          )
+        )}
+        {showHave && (
           <span className="inline-flex items-center gap-1">
             {t('industry.errands.haveColumn')}
             {editingHave ? (
@@ -218,13 +242,13 @@ export function MaterialsPhoneRow({
               </EditableValue>
             )}
           </span>
-        </div>
-      )}
-
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 empty:hidden">
-        {ownedHint}
-        {action}
+        )}
+        <span className="ml-auto inline-flex items-center gap-2 empty:hidden">
+          {where}
+          {suggestion}
+        </span>
       </div>
+      {stockNotes}
     </li>
   );
 }

@@ -1,3 +1,4 @@
+import { needColumnClassName } from './materialsTableStyle';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DataTable, Eyebrow, IskAmount, type DataTableColumn } from '@/components/ui';
@@ -6,9 +7,10 @@ import * as Icon from '@/components/ui/icons';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { cx } from '@/lib/cx';
 import { formatCount } from '@/lib/formatCount';
+import { useIsBelowDesktop } from '@/lib/useIsBelowDesktop';
 import { ItemInfoLink } from '@/features/entities';
 import { BuildJobMeta } from './BuildJobMeta';
-import { buyingSaves } from './materialRow';
+import { acquisitionTierLabel, buyingSaves } from './materialRow';
 import { treeEntries, type TreeEntry } from './materialsGraph';
 import type { MaterialsLayoutKit } from './materialsLayoutKit';
 import { BUILD_GLYPH } from './makeOrBuyText';
@@ -39,6 +41,9 @@ export function MaterialsTree({ kit }: { kit: MaterialsLayoutKit }) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const { graph, root } = kit;
   const entries = useMemo(() => treeEntries(graph), [graph]);
+
+  const hasBadge = entries.some((entry) => entry.usedIn >= 2);
+  const itemThenSuggestion = useIsBelowDesktop();
 
   const rows = useMemo<TreeRow[]>(() => {
     const list: TreeRow[] = [{ key: 'root', kind: 'root' }];
@@ -132,17 +137,19 @@ export function MaterialsTree({ kit }: { kit: MaterialsLayoutKit }) {
             <span className="min-w-0">
               <ItemInfoLink typeId={typeID}>{name}</ItemInfoLink>
               {built && gate && <SkillGateMarker {...gate} lockOnly />} {badge(entry, name)}
+              {entry.line.acquisitionTier && (
+                <span className="ml-1 inline-block text-[0.6875rem] whitespace-nowrap text-text-dim">
+                  {acquisitionTierLabel(t, entry.line.acquisitionTier)}
+                </span>
+              )}
             </span>
           </span>
           {entry.recipe && (
             <BuildJobMeta
               recipe={entry.recipe}
               buyingSaves={buyingSaves(entry.line, kit.advice(typeID))}
-              action={kit.swap(typeID, true, () => unfold(typeID))}
             />
           )}
-          {!built && kit.swap(typeID, false, () => unfold(typeID))}
-          {blueprint && flat && kit.action(flat)}
         </span>
       </span>
     );
@@ -175,6 +182,18 @@ export function MaterialsTree({ kit }: { kit: MaterialsLayoutKit }) {
     </>
   );
 
+  const suggestionColumn: DataTableColumn<TreeRow> = {
+    id: 'suggestion',
+    header: t('industry.errands.suggestionColumn'),
+    headerCellClassName: 'w-32',
+    render: (row) => {
+      if (row.kind === 'root') return null;
+      const { typeID, kind } = row.entry;
+      const flat = kit.rowFor(typeID);
+      return flat ? kit.suggestion(flat, kind === 'built', () => unfold(typeID)) : null;
+    },
+  };
+
   const columns: DataTableColumn<TreeRow>[] = [
     {
       id: 'item',
@@ -183,16 +202,17 @@ export function MaterialsTree({ kit }: { kit: MaterialsLayoutKit }) {
       stickyStartOnPanel: true,
       className: 'pl-0',
       headerClassName: 'pl-0',
-      headerCellClassName: 'min-w-56',
+      headerCellClassName: 'min-w-44',
       render: (row) =>
         row.kind === 'root' ? renderRoot() : row.kind === 'entry' ? renderItem(row.entry) : null,
     },
+    ...(itemThenSuggestion ? [suggestionColumn] : []),
     {
       id: 'need',
       header: t('industry.errands.need'),
       align: 'right',
-      className: 'tabular-nums',
-      headerCellClassName: 'w-20',
+      className: cx('tabular-nums', needColumnClassName),
+      headerCellClassName: cx('w-20', needColumnClassName),
       render: (row) =>
         row.kind === 'root' ? (
           <span>{formatCount(root.runs)}</span>
@@ -245,7 +265,6 @@ export function MaterialsTree({ kit }: { kit: MaterialsLayoutKit }) {
         ) : (
           <span className="inline-flex items-center gap-1 border border-transparent px-1 text-text-dim">
             <IskAmount value={unit} decimals={0} />
-            <Icon.Rename size={Icon.ICON_SIZE.sm} aria-hidden="true" className="invisible" />
           </span>
         );
       },
@@ -255,7 +274,7 @@ export function MaterialsTree({ kit }: { kit: MaterialsLayoutKit }) {
       header: t('industry.errands.total'),
       align: 'right',
       className: 'tabular-nums',
-      headerCellClassName: 'w-24',
+      headerCellClassName: 'w-20',
       render: (row) =>
         row.kind === 'root' ? (
           <span className="font-semibold">
@@ -267,16 +286,16 @@ export function MaterialsTree({ kit }: { kit: MaterialsLayoutKit }) {
           </span>
         ) : null,
     },
+    ...(itemThenSuggestion ? [] : [suggestionColumn]),
   ];
 
   return (
     <section aria-label={t('industry.layout.treeTitle')} className="flex flex-col gap-2">
-      <p className="px-2 text-[0.6875rem] text-text-dim">
-        <Eyebrow as="span" className="mr-2">
-          {t('industry.layout.treeTitle')}
-        </Eyebrow>
-        {t('industry.layout.treeHint')}
-      </p>
+      <div className="flex flex-wrap items-center gap-x-4 px-2 text-[0.6875rem] text-text-dim">
+        <Eyebrow as="span">{t('industry.layout.treeTitle')}</Eyebrow>
+        {kit.useAll}
+        {hasBadge && <span>{t('industry.layout.treeHint')}</span>}
+      </div>
       <TableScroll>
         <DataTable
           columns={columns}
@@ -285,7 +304,7 @@ export function MaterialsTree({ kit }: { kit: MaterialsLayoutKit }) {
           label={t('industry.layout.treeTitle')}
           density="compact"
           responsive="table"
-          className="min-w-[44rem]"
+          className="min-w-[41rem]"
           rowClassName={(row) =>
             row.kind === 'root'
               ? 'bg-panel-2 [&>*:first-child]:bg-panel-2'

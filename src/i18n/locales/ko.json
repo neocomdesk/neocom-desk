@@ -5003,6 +5003,13 @@
       "tableLabel": "재료: {{section}}",
       "need": "필요",
       "haveColumn": "보유",
+      "suggestionColumn": "제안",
+      "buildAction": "제작",
+      "buyAction": "구매",
+      "actionFor": "{{action}}: {{material}}",
+      "actionsColumn": "작업",
+      "useAssetsAll": "{{count}}개 모두 자산 사용",
+      "editHave": "보유 수량 편집",
       "total": "합계",
       "unpricedCount_other": "+{{count}}개 가격 없음",
       "buildInstead": "대신 제작",
@@ -5027,7 +5034,6 @@
       },
       "at": "@",
       "buyColumn": "구매",
-      "buildColumn": "제작",
       "badge": {
         "build": "제작",
         "buy": "구매",
@@ -5035,7 +5041,7 @@
         "reaction": "반응"
       },
       "isk": "ISK",
-      "atPrice": "@ {{price}} ISK",
+      "atPrice": "@ {{price}}",
       "buildCheaper": "더 싼 부품 {{count}}개 제작 · {{amount}} 절약",
       "haveSellsFor": "수수료 후 재판매 {{amount}}",
       "rowSellsFor": "재판매 {{amount}}",
@@ -5087,6 +5093,11 @@
       "buildThere": "그곳에서 제작",
       "costIndex": "비용 지수"
     },
+    "materialsOptions": {
+      "button": "옵션",
+      "title": "재료 옵션",
+      "assets": "자산: {{scope}}"
+    },
     "ownedControl": {
       "label": "보유 재료",
       "fill": "보유 열 채우기",
@@ -5102,6 +5113,7 @@
         "run": "실행 순서"
       },
       "reactionsOff": "반응이 꺼져 있어서 구매해요",
+      "reactionsOffShort": "반응 꺼짐",
       "buyingSaves": "구매하면 <amount/> ISK 절약",
       "makes": "{{formatted}}개 생산",
       "leftOverHint": "{{needed}}개가 필요하고 {{made}}개를 만들어 {{left}}개가 남아요.",
@@ -22966,6 +22978,10 @@
       "addPreview": "추가 패널에서 행 옆에 뜨는 카드: 모듈 행에 마우스를 올리거나 키보드로 포커스하면 추가했을 때 바뀌는 내용을 볼 수 있어요 (터치에서는 표시 안 함)",
       "infoButton": "ⓘ IconButton: 정보 보기 또는 설명 모달을 열어요",
       "pencil": "값 뒤의 희미한 연필: 그 자리에서 편집해요",
+      "suggestionAction": "제안 열의 텍스트 동작: 그 행에서 할 만한 한 가지를 실행해요",
+      "priceMark": "가격 앞의 표시: 허브가 주문을 어떻게 채우는지 알려요",
+      "stockPin": "수치 옆의 희미한 핀: 그 재고가 있는 곳을 열어요",
+      "quietPencil": "촘촘한 표의 연필: 가리키거나 포커스한 행에 나타나요",
       "editGenerated": "앱이 작성한 텍스트 아래의 편집 (메일 미리보기): 저장하면 내가 쓴 내용이 발송돼요. 편집됨 태그와 기본 메일 사용으로 되돌릴 수 있어요",
       "assumed": "호박색 경고 표시: 확인하지 않은 기본값이에요",
       "myOrder": "가격 왼쪽의 사람 기호: 내 주문이에요",

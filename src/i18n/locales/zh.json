@@ -5003,6 +5003,13 @@
       "tableLabel": "材料：{{section}}",
       "need": "需要",
       "haveColumn": "已有",
+      "suggestionColumn": "建议",
+      "buildAction": "制造",
+      "buyAction": "购买",
+      "actionFor": "{{action}}：{{material}}",
+      "actionsColumn": "操作",
+      "useAssetsAll": "为全部 {{count}} 种使用资产",
+      "editHave": "编辑已有数量",
       "total": "合计",
       "unpricedCount_other": "另有 {{count}} 项未定价",
       "buildInstead": "改为制造",
@@ -5027,7 +5034,6 @@
       },
       "at": "@",
       "buyColumn": "购买",
-      "buildColumn": "制造",
       "badge": {
         "build": "制造",
         "buy": "购买",
@@ -5035,7 +5041,7 @@
         "reaction": "反应"
       },
       "isk": "ISK",
-      "atPrice": "@ {{price}} ISK",
+      "atPrice": "@ {{price}}",
       "buildCheaper": "制造 {{count}} 个更便宜的零件 · 节省 {{amount}}",
       "haveSellsFor": "扣费后转售 {{amount}}",
       "rowSellsFor": "转售 {{amount}}",
@@ -5087,6 +5093,11 @@
       "buildThere": "在那里制造",
       "costIndex": "成本指数"
     },
+    "materialsOptions": {
+      "button": "选项",
+      "title": "材料选项",
+      "assets": "资产：{{scope}}"
+    },
     "ownedControl": {
       "label": "自有材料",
       "fill": "填写“已有”列",
@@ -5102,6 +5113,7 @@
         "run": "运行顺序"
       },
       "reactionsOff": "反应已关闭，因此改为购买",
+      "reactionsOffShort": "反应已关闭",
       "buyingSaves": "购买可节省 <amount/> ISK",
       "makes": "产出 {{formatted}}",
       "leftOverHint": "需要 {{needed}}，产出 {{made}}，因此剩余 {{left}}。",
@@ -22966,6 +22978,10 @@
       "addPreview": "添加面板中紧邻该行的卡片：悬停或键盘聚焦某个模块行，查看添加后的变化（触屏上不显示）",
       "infoButton": "ⓘ IconButton：打开显示信息或说明对话框",
       "pencil": "数值后的淡色铅笔：就地编辑",
+      "suggestionAction": "建议列中的文字操作：执行该行最值得做的一件事",
+      "priceMark": "价格前的标记：贸易中心如何满足该订单",
+      "stockPin": "数值旁的淡色图钉：打开该库存所在位置",
+      "quietPencil": "密集表格中的铅笔：在悬停或聚焦的行显示",
       "editGenerated": "应用生成文本（邮件预览）下方的编辑：保存后以你的版本为准发送；出现“已编辑”标签，“使用标准邮件”可还原",
       "assumed": "琥珀色警告标记：你尚未确认的默认值",
       "myOrder": "价格左侧的人形图标：你自己的订单",

@@ -22,7 +22,7 @@ type EditableValueProps = Omit<
   ComponentPropsWithRef<'button'>,
   'children' | 'onClick' | 'onKeyDown' | 'type' | 'aria-label' | 'aria-labelledby'
 > & {
-  /** @summary The visible value, e.g. "3,000" or "@ 4 ISK". */
+  /** @summary The visible value, e.g. "3,000" or "@ 4". */
   children: ReactNode;
   /** @summary The action, for a screen reader: "Edit Have for Tritanium". */
   label: string;
@@ -32,6 +32,8 @@ type EditableValueProps = Omit<
   focusOnMount?: boolean;
   /** @summary Called once the value has taken focus for `focusOnMount`, to clear the request. */
   onFocused?: () => void;
+  /** @summary For a dense table: a mouse sees the pencil only on the hovered or focused row; touch always sees it. */
+  quietPencil?: boolean;
 };
 
 /** @summary A number edited in place (DESIGN.md §6c, "Faint pencil after a value"): the value as text with a faint pencil, a field box on hover or focus, and the caller's field once clicked. */
@@ -42,6 +44,7 @@ export function EditableValue({
   className,
   focusOnMount = false,
   onFocused,
+  quietPencil = false,
   ref,
   ...rest
 }: EditableValueProps) {
@@ -74,11 +77,19 @@ export function EditableValue({
         onEdit();
       }}
       onKeyDown={onKeyDown}
-      className={cx(editableValueClassName, className)}
+      className={cx(editableValueClassName, quietPencil && 'flex-row-reverse', className)}
     >
       <span className="sr-only">{label}, </span>
       {children}
-      <Icon.Rename size={Icon.ICON_SIZE.sm} aria-hidden="true" className="text-text-faint" />
+      <Icon.Rename
+        size={Icon.ICON_SIZE.sm}
+        aria-hidden="true"
+        className={cx(
+          'text-text-faint',
+          quietPencil &&
+            'pointer-fine:opacity-0 pointer-fine:in-[tr:hover]:opacity-100 pointer-fine:in-[tr:focus-within]:opacity-100'
+        )}
+      />
     </button>
   );
 }

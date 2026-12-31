@@ -1,64 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Tooltip, textActionClassName } from '@/components/ui';
-import type { SiblingClaim } from '@/engine/industry/groupStockClaims';
-import type { JobReduction, OwnedStockDetection } from './ownedStockDetection';
 import { formatCount } from '@/lib/formatCount';
+import { useOwnedStockNotes, type OwnedStockOffer } from './useOwnedStockNotes';
 
-interface OwnedStockHintProps {
-  inJobs?: number;
-  scopedQuantity: number;
-  fromOre?: number;
-  detection: OwnedStockDetection;
-  materialName: string;
-  suggestion: number;
-  claimedAhead?: readonly SiblingClaim[];
-  reduction?: JobReduction | null;
-  onApply: () => void;
-}
-
-export function OwnedStockHint({
-  inJobs = 0,
-  scopedQuantity,
-  fromOre = 0,
-  detection,
-  materialName,
-  suggestion,
-  claimedAhead = [],
-  reduction = null,
-  onApply,
-}: OwnedStockHintProps) {
+export function OwnedStockHint(props: OwnedStockOffer) {
   const { t } = useTranslation();
-
-  const quantity = formatCount(scopedQuantity);
-  const detected = detection.lowerBound
-    ? t('industry.detectedOwnedAtLeast', { quantity })
-    : t('industry.detectedOwned', { quantity });
-  const claimedQuantity = claimedAhead.reduce((sum, claim) => sum + claim.quantity, 0);
-  const claim =
-    claimedAhead.length === 0
-      ? null
-      : claimedAhead.length === 1
-        ? t('industry.groupClaimedIn', {
-            quantity: formatCount(claimedQuantity),
-            plan: claimedAhead[0].name,
-          })
-        : t('industry.groupClaimedInPlans', {
-            quantity: formatCount(claimedQuantity),
-            count: claimedAhead.length,
-          });
-  const reducedNote =
-    reduction === null
-      ? null
-      : t('industry.jobReducedOffer', {
-          quantity: formatCount(reduction.quantity),
-          jobs: reduction.blueprintNames.join(', '),
-        });
-  const oreNote =
-    fromOre > 0 ? t('industry.detectedFromOre', { quantity: formatCount(fromOre) }) : null;
-  const jobNote = inJobs > 0 ? t('industry.inJobs', { quantity: formatCount(inJobs) }) : null;
-  const owned = [detected, jobNote, oreNote, claim, reducedNote]
-    .filter((part) => part !== null)
-    .join(' · ');
+  const { jobNote, offerNotes, owned } = useOwnedStockNotes(props);
+  const { inJobs = 0, suggestion, materialName, onApply } = props;
 
   const offer = (
     <Tooltip content={owned}>
@@ -87,18 +35,17 @@ export function OwnedStockHint({
               quantity: formatCount(suggestion),
               jobs: formatCount(inJobs),
             })
-          : claim === null && reducedNote === null && oreNote === null
+          : offerNotes.length === 0
             ? t('industry.useDetected')
             : t('industry.useDetectedQuantity', { quantity: formatCount(suggestion) })}
       </button>
     </Tooltip>
   );
-  const note = [oreNote, claim, reducedNote].filter((part) => part !== null).join(' · ');
-  if (note === '') return offer;
+  if (offerNotes.length === 0) return offer;
   return (
     <span className="flex flex-wrap items-baseline justify-end gap-x-1">
       <span className="text-[0.6875rem] text-text-dim">
-        {note}
+        {offerNotes.join(' · ')}
         <span aria-hidden="true"> ·</span>
       </span>
       {offer}
