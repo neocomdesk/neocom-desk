@@ -458,18 +458,7 @@ export function OpportunitiesPanel({
       align: 'right',
       className: 'tabular-nums',
       sortValue: SORT_VALUE.totalProfit,
-      render: (row) =>
-        row.reactionLocation ? null : (
-          <TotalProfitFigure row={row}>
-            {numericCell(
-              row.result.profit,
-              (v) => (
-                <IskAmount value={v} decimals={0} />
-              ),
-              unknown
-            )}
-          </TotalProfitFigure>
-        ),
+      render: (row) => (row.reactionLocation ? null : <TotalProfitFigure row={row} />),
     },
     {
       id: 'vs90d',

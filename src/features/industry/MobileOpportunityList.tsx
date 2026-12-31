@@ -127,18 +127,8 @@ function sortFields(t: ReturnType<typeof useTranslation>['t']): Record<
       hero: (row) => {
         const value = row.result.profit;
         return {
-          node: (
-            <TotalProfitFigure row={row}>
-              {value === null ? (
-                unknown
-              ) : (
-                <>
-                  {value > 0 ? '+' : ''}
-                  <IskAmount value={value} decimals={0} />
-                </>
-              )}
-            </TotalProfitFigure>
-          ),
+          node: <TotalProfitFigure row={row} card />,
+          toneClassName: value === null ? undefined : iskToneClass(value),
         };
       },
     },

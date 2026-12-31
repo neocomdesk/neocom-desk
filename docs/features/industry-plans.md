@@ -676,7 +676,7 @@ Go to Industry, then **Opportunities**. It ranks what you can build from your ow
 
 ### How much would a whole blueprint copy make?
 
-Go to Industry, then **Opportunities**. In the ranked list, open **Columns** and tick **Profit, all runs**. It shows what building every run on the copy would make, with the run count beside it. An original counts as one run. On a phone, pick it under **Sort by**.
+Go to Industry, then **Opportunities**. In the ranked list, open **Columns** and tick **Profit, all runs**. It shows what building every run on the copy would make, with the run count beside it. An original counts as one run. On a phone every card shows it, and **Sort by** can rank by it.
 
 - Page: `/industry/opportunities`
 - Login: needed

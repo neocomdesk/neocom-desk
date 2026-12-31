@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { hideSandboxNoise } from '../kit/recorder';
 import { ARDEN, STATIONS } from '../world/cast';
 import { blueprints } from '../world/industry';
+import { UNTRADED_TYPES } from '../world/market';
 import { openWorld } from '../world/world';
 
 test.setTimeout(300_000);
@@ -10,10 +11,12 @@ const OUT = process.env.VIDEO_OUT ?? 'test-results/t7986-shots';
 mkdirSync(OUT, { recursive: true });
 
 const METHANOFULLERENE_FORMULA = 46157;
+UNTRADED_TYPES.add(582);
 const COPIES: readonly (readonly [number, number])[] = [
   [691, 10],
   [24703, 4],
   [17479, 5],
+  [683, 3],
 ];
 
 async function open(page: Page): Promise<void> {
@@ -56,14 +59,15 @@ async function open(page: Page): Promise<void> {
     .first()
     .waitFor();
   await page.waitForTimeout(5000);
+  await page
+    .getByRole('button', { name: 'Dismiss' })
+    .first()
+    .click({ timeout: 5000 })
+    .catch(() => {});
+  await page.waitForTimeout(500);
 }
 
 async function shot(page: Page, name: string): Promise<void> {
-  const dismiss = page.getByRole('button', { name: 'Dismiss' });
-  if ((await dismiss.count()) > 0 && (await page.getByRole('menu').count()) === 0) {
-    await dismiss.first().click();
-    await page.waitForTimeout(400);
-  }
   await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: false });
 }
 
