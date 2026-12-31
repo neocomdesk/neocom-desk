@@ -46,6 +46,8 @@ function questionButtons(): HTMLElement[] {
 }
 
 const SETTING_KEY_TO_PHRASE: Readonly<Record<string, RegExp>> = {
+  'sync.paletteShipAction': /what Enter opens/i,
+  'sync.paletteItemAction': /what Enter opens/i,
   'sync.notificationFeedPrefs': /notification preferences/i,
   'sync.piCustomsRates': /customs rate overrides/i,
   'sync.piColonyCustomsRates': /single colony/i,
