@@ -168,7 +168,6 @@ export function MaterialsTable({
         {buildInMenu(material) && (
           <BuildInsteadMenuItem
             advice={makeOrBuy?.get(material.typeID)}
-            remaining={material.remainingQuantity}
             gate={gateFor(material.typeID)}
             onSelect={() => toggleBuild(material)}
           />

@@ -1889,7 +1889,7 @@ describe('MaterialsTable item menu (issue #5381)', () => {
     expect(parts().queryByRole('button', { name: /^Build:/ })).toBeNull();
 
     await user.click(parts().getByRole('button', { name: /More actions/ }));
-    await user.click(await screen.findByRole('menuitem', { name: /^Build instead.*Buy 2.00\/u/ }));
+    await user.click(await screen.findByRole('menuitem', { name: /^Build instead.*Buy 2.00\/u$/ }));
     expect(onToggle).toHaveBeenCalledWith(9840);
 
     rerender(table(0));
