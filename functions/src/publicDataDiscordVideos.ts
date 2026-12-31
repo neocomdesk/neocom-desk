@@ -1,3 +1,5 @@
+import { chunk } from './chunk.js';
+import { postBody } from './discordFormat.js';
 import { isRecord } from './guards.js';
 import { createR2Get, createR2Put, r2ConfigFromEnv, type R2Get, type R2Put } from './r2Client.js';
 import {
@@ -50,10 +52,10 @@ async function uploadIds(list: ListYouTube): Promise<string[]> {
 
 async function finishedPublicIds(list: ListYouTube, ids: string[]): Promise<string[]> {
   const found: { id: string; publishedAt: string }[] = [];
-  for (let start = 0; start < ids.length; start += YOUTUBE_PAGE_SIZE) {
+  for (const batch of chunk(ids, YOUTUBE_PAGE_SIZE)) {
     const videos = await listed(list, 'videos', {
       part: 'snippet,status',
-      id: ids.slice(start, start + YOUTUBE_PAGE_SIZE).join(','),
+      id: batch.join(','),
     });
     for (const video of videos) {
       const snippet = field(video, 'snippet');
@@ -70,15 +72,17 @@ async function finishedPublicIds(list: ListYouTube, ids: string[]): Promise<stri
 
 function postedIds(state: unknown): string[] {
   const posted = isRecord(state) ? state.posted : undefined;
-  if (!Array.isArray(posted)) throw new Error('Discord videos: posted list is malformed');
-  return posted.filter((id): id is string => typeof id === 'string');
+  if (!Array.isArray(posted) || !posted.every((id) => typeof id === 'string')) {
+    throw new Error('Discord videos: posted list is malformed');
+  }
+  return posted;
 }
 
 async function send(fetchImpl: typeof fetch, webhookUrl: string, content: string): Promise<void> {
   const response = await fetchImpl(`${webhookUrl}?wait=true`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
+    body: JSON.stringify(postBody(content)),
     signal: AbortSignal.timeout(30_000),
   }).catch(() => {
     throw new Error('Discord videos: webhook request failed');

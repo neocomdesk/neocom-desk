@@ -63,7 +63,6 @@ jobs:
       R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
       YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-      DISCORD_YOUTUBE_WEBHOOK: ${{ secrets.DISCORD_YOUTUBE_WEBHOOK }}
     steps:
       - name: Require the R2 secrets
         run: |
@@ -88,4 +87,5 @@ jobs:
       - name: Run the job
         env:
           SCRIPT: ${{ inputs.script }}
+          DISCORD_YOUTUBE_WEBHOOK: ${{ secrets.DISCORD_YOUTUBE_WEBHOOK }}
         run: node "$SCRIPT"

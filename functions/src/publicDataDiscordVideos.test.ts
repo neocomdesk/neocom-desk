@@ -14,11 +14,12 @@ interface Video {
 }
 
 function world(videos: Record<string, Video>, posted: string[] | null = null) {
-  const state = { posted, sent: [] as string[], discordStatus: 200 };
+  const state = { posted, sent: [] as string[], discordStatus: 200, accept: Infinity };
   const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(input));
     if (url.host === 'discord.example') {
       if (state.discordStatus !== 200) return new Response('', { status: state.discordStatus });
+      if (state.sent.length >= state.accept) return new Response('', { status: 500 });
       state.sent.push((JSON.parse(String(init?.body)) as { content: string }).content);
       return Response.json({ id: 'message' });
     }
@@ -118,6 +119,19 @@ describe('postNewVideos', () => {
     state.discordStatus = 200;
     await postNewVideos(deps);
     expect(state.sent).toEqual([link('fresh')]);
+  });
+
+  it('keeps what was sent when a later send fails', async () => {
+    const { state, deps } = world(
+      {
+        first: { publishedAt: '2026-03-01T00:00:00Z' },
+        second: { publishedAt: '2026-03-02T00:00:00Z' },
+      },
+      []
+    );
+    state.accept = 1;
+    await expect(postNewVideos(deps)).rejects.toThrow('webhook returned 500');
+    expect(state.posted).toEqual(['first']);
   });
 
   it('keeps the webhook out of a network error', async () => {

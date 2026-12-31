@@ -1,3 +1,4 @@
+import { chunk } from './chunk.js';
 import { createR2Put, r2ConfigFromEnv, type R2Put } from './r2Client.js';
 import {
   YOUTUBE_CHANNEL_HANDLE,
@@ -93,10 +94,10 @@ async function playlistVideos(list: ListYouTube, playlistId: string): Promise<He
     ...new Set(entries.map((entry) => stringField(field(entry, 'contentDetails'), 'videoId'))),
   ].filter(Boolean);
   const videos = new Map<string, HelpVideo>();
-  for (let start = 0; start < ids.length; start += YOUTUBE_PAGE_SIZE) {
+  for (const batch of chunk(ids, YOUTUBE_PAGE_SIZE)) {
     const found = await list('videos', {
       part: 'snippet,contentDetails,status',
-      id: ids.slice(start, start + YOUTUBE_PAGE_SIZE).join(','),
+      id: batch.join(','),
     });
     if (!found) return null;
     for (const video of found.flatMap((item) => toHelpVideo(item) ?? [])) {
