@@ -41,7 +41,7 @@ describe('Contacts', () => {
       renderContactsRoute();
       await screen.findByText('Good Friend');
 
-      expect(screen.queryByRole('button', { name: 'This character' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Pilot One' })).not.toBeInTheDocument();
     });
 
     it('gives each tab its own path, and restores the across tab and its toggle on reload', async () => {

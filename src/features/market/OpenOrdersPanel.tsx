@@ -136,6 +136,7 @@ export function OpenOrdersPanel({
     filter: urlFilter,
     rowsFilter: urlRowsFilter,
     setFilter: setUrlFilter,
+    followActiveCharacter,
   } = useOpenOrdersFilterState(activeCharacterId);
   const filter = useMemo(
     () => (corporation ? { ...urlFilter, characterIds: [] } : urlFilter),
@@ -425,6 +426,10 @@ export function OpenOrdersPanel({
             corporation={onChooseCorporation !== undefined}
             loading={loading && !data}
             missingNames={snapshot?.openOrders.skipped.map((c) => c.name)}
+            onSwitch={() => {
+              followActiveCharacter();
+              if (corporation) onLeaveCorporation?.();
+            }}
             onChange={(next) => {
               if (next === 'corporation') {
                 if (!corporation) onChooseCorporation?.();

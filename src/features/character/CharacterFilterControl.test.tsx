@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import '@/i18n';
 import { db } from '@/db';
 import { seedCharacter } from '@/test/seed';
+import { useActiveCharacter } from '@/stores/activeCharacter';
+import { STARRED_CHARACTERS_SETTING_KEY, useStarredCharacters } from './starredCharacters';
 import { IconButton, PageHeader } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { stubViewport } from '@/test/viewport';
@@ -625,6 +627,7 @@ describe('CharacterFilterControl', () => {
     });
 
     it("names the chosen corporation in the trigger's accessible name, and checks it", async () => {
+      await db.characters.clear();
       render(
         <CharacterFilterControl
           activeCharacterId={1}
@@ -652,5 +655,103 @@ describe('CharacterFilterControl', () => {
       for (const option of screen.getAllByRole('menuitemradio')) expect(option).not.toBeChecked();
       expect(screen.getByText('Widgets differ. Pick one to set them all.')).toBeInTheDocument();
     });
+  });
+});
+
+describe('CharacterFilterControl: the active Character by name, and starred Characters', () => {
+  beforeEach(async () => {
+    await db.characters.clear();
+    await db.settings.clear();
+    await seedCharacter(1, 'Aria Kest', { addedAt: 1 });
+    await seedCharacter(2, 'Bram Vale', { addedAt: 2 });
+    await seedCharacter(3, 'Cato Renn', { addedAt: 3 });
+    await db.settings.put({ key: STARRED_CHARACTERS_SETTING_KEY, value: [3, 1, 99] });
+    await useStarredCharacters.getState().setValue([3, 1, 99]);
+    await useActiveCharacter.getState().setActiveCharacter(1);
+  });
+
+  const items = () =>
+    screen.getAllByRole('menuitemradio').map((item) => item.textContent?.replace('✓', ''));
+
+  async function open(name: string | RegExp) {
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name }));
+    return user;
+  }
+
+  it('names the active Character and lists the other starred ones as their own options', async () => {
+    render(<CharacterFilterControl activeCharacterId={1} value="current" onChange={() => {}} />);
+    await open('Aria Kest');
+    await waitFor(() => expect(items()).toEqual(['Aria Kest', 'Cato Renn', 'All characters']));
+    expect(screen.getByRole('menuitemradio', { name: 'Aria Kest' })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+  });
+
+  it.each(['current', 'all'] as const)(
+    'picking a starred Character from "%s" makes it active and reads that Character',
+    async (value) => {
+      const onChange = vi.fn();
+      const onSwitch = vi.fn();
+      render(
+        <CharacterFilterControl
+          activeCharacterId={1}
+          value={value}
+          onChange={onChange}
+          onSwitch={onSwitch}
+        />
+      );
+      const user = await open(value === 'all' ? /^All characters/ : 'Aria Kest');
+      await user.click(await screen.findByRole('menuitemradio', { name: 'Cato Renn' }));
+      expect(onSwitch).toHaveBeenCalledWith(3);
+      expect(onChange).not.toHaveBeenCalled();
+      await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(3));
+    }
+  );
+
+  it('keeps starred options when only one Character has data for the page', async () => {
+    render(
+      <CharacterFilterControl
+        activeCharacterId={1}
+        value="current"
+        onChange={() => {}}
+        characterCount={1}
+      />
+    );
+    await open('Aria Kest');
+    expect(await screen.findByRole('menuitemradio', { name: 'Cato Renn' })).toBeInTheDocument();
+  });
+
+  it('asks for the switched Character when the page has no handler of its own', async () => {
+    const onChange = vi.fn();
+    render(<CharacterFilterControl activeCharacterId={1} value="all" onChange={onChange} />);
+    const user = await open(/^All characters/);
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Cato Renn' }));
+    expect(onChange.mock.calls).toEqual([['current']]);
+  });
+
+  it('switches without rewriting a mixed page scope', async () => {
+    const onChange = vi.fn();
+    render(
+      <CharacterFilterControl activeCharacterId={1} value="current" mixed onChange={onChange} />
+    );
+    const user = await open(/^Mixed/);
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Cato Renn' }));
+    await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(3));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('leaves the settings field as "This character" with no starred options', async () => {
+    render(
+      <CharacterFilterControl
+        variant="field"
+        activeCharacterId={1}
+        value="current"
+        onChange={() => {}}
+      />
+    );
+    await open('This character');
+    expect(items()).toEqual(['This character', 'All characters']);
   });
 });

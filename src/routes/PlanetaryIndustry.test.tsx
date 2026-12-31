@@ -372,8 +372,7 @@ function detailItem(panel: HTMLElement, name: string): HTMLElement {
   return item;
 }
 
-const scopePicker = () =>
-  screen.findByRole('button', { name: /^(This character|All characters · )/ });
+const scopePicker = () => screen.findByRole('button', { name: /^(Pilot One|All characters · )/ });
 async function pickScope(user: ReturnType<typeof userEvent.setup>, name: RegExp) {
   await user.click(await scopePicker());
   await user.click(await screen.findByRole('menuitemradio', { name }));
@@ -663,7 +662,7 @@ describe('PlanetaryIndustry', () => {
     expect(await screen.findByRole('button', { name: altRow })).toHaveTextContent('Alt Two');
     expect(await scopePicker()).toHaveAccessibleName(/^All characters · 2/);
 
-    await pickScope(user, /^This character/);
+    await pickScope(user, /^Pilot One/);
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: altRow })).not.toBeInTheDocument()
     );
@@ -712,7 +711,7 @@ describe('PlanetaryIndustry', () => {
     await addAlt(92, 'Alt Two', [PLANETS_SCOPE]);
     window.history.pushState({}, '', `/planetary-industry/${tab}`);
     await renderIndustryRoutes();
-    expect(await scopePicker()).toHaveAccessibleName(/^This character/);
+    expect(await scopePicker()).toHaveAccessibleName(/^Pilot One/);
   });
 
   it('starts on All characters for a pilot who had alts shown before', async () => {

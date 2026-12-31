@@ -8,7 +8,7 @@ _Recorded 2026-09-27._
   comments described only "current" or "all," no test ever exercised a
   genuine partial subset, and it cost the picker a full checkbox-list-plus-
   search UI to offer something nobody used. `CharacterFilterControl` drops
-  `MultiSelect` in favor of a two-item `DropdownMenuRadioGroup`. This applies
+  `MultiSelect` in favor of a `DropdownMenuRadioGroup`. This applies
   uniformly to every caller, including `OpenOrdersPanel`'s own character
   strip (a distinct filter-chip feature, not the this/all identity toggle,
   but narrowed the same way rather than forked into two components).
@@ -35,6 +35,3 @@ _Recorded 2026-09-27._
   Characters always lands on Overview instead. Character-switching is
   infrequent enough that this isn't worth keeping a second, floating control
   for.
-- **At `md` and up, `CharacterFilterControl` is unchanged**: the usual text
-  button ("This character" / "All characters"). There's room for the words
-  there; the icon-only treatment is a phone-width space problem specifically.

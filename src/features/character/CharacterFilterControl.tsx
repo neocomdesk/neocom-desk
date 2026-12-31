@@ -7,6 +7,9 @@ import {
   type ReactNode,
 } from 'react';
 import { useCharacters } from './useCharacters';
+import { partitionStarredFirst, useStarredCharacters } from './starredCharacters';
+import { useActiveCharacter } from '@/stores/activeCharacter';
+import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useTranslation } from 'react-i18next';
 import { PageHeaderClusterContext } from '@/components/ui/pageHeaderCluster';
 import * as Icon from '@/components/ui/icons';
@@ -59,11 +62,14 @@ export interface CharacterFilterControlProps<V extends PickerChoice = CharacterF
   allCharacterIds?: readonly number[];
   corporations?: readonly { id: number; name: string }[];
   mixed?: boolean;
+  onSwitch?: (characterId: number) => void;
 }
 
 const FACE_BOX = 'size-6 md:size-5 touch:size-6';
 const FACE_OVERLAP = '-ml-3 md:-ml-2.5 touch:-ml-3';
 const FACE_RING = 'rounded-full ring-2 ring-panel-2';
+
+const SWITCH_PREFIX = 'switch:';
 
 const triggerBaseClassName =
   `group relative inline-flex shrink-0 items-center rounded-xs border border-line px-1 ` +
@@ -86,6 +92,7 @@ export function CharacterFilterControl<V extends PickerChoice = CharacterFilterV
   allCharacterIds,
   corporations,
   mixed = false,
+  onSwitch,
 }: CharacterFilterControlProps<V>) {
   const { t, i18n } = useTranslation();
   const size = useContext(PageHeaderClusterContext) ? 'md' : sizeProp;
@@ -111,6 +118,27 @@ export function CharacterFilterControl<V extends PickerChoice = CharacterFilterV
         .map((c) => ({ characterId: c.characterId, name: c.name })),
     [characters]
   );
+  const starred = useStarredCharacters((state) => state.value);
+  useHydratedStore(useStarredCharacters);
+  const activeName = roster.find((c) => c.characterId === activeCharacterId)?.name;
+  const currentLabel =
+    variant === 'field'
+      ? t('character.filter.thisCharacter')
+      : (activeName ?? t('character.filter.thisCharacter'));
+  const starredOthers =
+    variant === 'field'
+      ? []
+      : partitionStarredFirst(
+          roster.map((c) => c.characterId),
+          starred
+        )
+          .filter((id) => starred.includes(id) && id !== activeCharacterId)
+          .flatMap((id) => roster.find((c) => c.characterId === id) ?? []);
+  const switchTo = (characterId: number) => {
+    if (onSwitch) onSwitch(characterId);
+    else if (!mixed) onChange('current' as V);
+    void useActiveCharacter.getState().setActiveCharacter(characterId);
+  };
   const isNarrow = useIsNarrow();
   const isCorporation = !mixed && corporation && value === 'corporation';
   const isNamed = !mixed && named !== undefined;
@@ -134,14 +162,19 @@ export function CharacterFilterControl<V extends PickerChoice = CharacterFilterV
         ? corporationLabel
         : isAll
           ? allLabel
-          : t('character.filter.thisCharacter');
+          : currentLabel;
   const soloCharacter = characterCount !== undefined && characterCount <= 1;
-  const showAll = !hideAll && !(corporation && soloCharacter);
+  const showAll = !hideAll && !(soloCharacter && (corporation || starredOthers.length > 0));
   const showCurrent = activeCharacterId !== null;
   const isPartial = isAll && showAll && missingNote !== null;
-  if (!corporation && soloCharacter && variant === 'icon') return null;
+  if (!corporation && soloCharacter && variant === 'icon' && starredOthers.length === 0) {
+    return null;
+  }
   const options = (
-    <DropdownMenuContent align="start" className={unreadByCharacter ? 'w-60' : 'w-48'}>
+    <DropdownMenuContent
+      align="start"
+      className={unreadByCharacter || starredOthers.length > 0 ? 'w-64' : 'w-48'}
+    >
       <DropdownMenuRadioGroup
         value={
           mixed
@@ -154,13 +187,19 @@ export function CharacterFilterControl<V extends PickerChoice = CharacterFilterV
                   ? 'all'
                   : 'current'
         }
-        onValueChange={(next) => onChange(next as V)}
+        onValueChange={(next) => {
+          if (next.startsWith(SWITCH_PREFIX)) switchTo(Number(next.slice(SWITCH_PREFIX.length)));
+          else onChange(next as V);
+        }}
       >
         {showCurrent && (
-          <DropdownMenuRadioItem value="current">
-            {t('character.filter.thisCharacter')}
-          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="current">{currentLabel}</DropdownMenuRadioItem>
         )}
+        {starredOthers.map((c) => (
+          <DropdownMenuRadioItem key={c.characterId} value={`${SWITCH_PREFIX}${c.characterId}`}>
+            {c.name}
+          </DropdownMenuRadioItem>
+        ))}
         {showAll && <DropdownMenuRadioItem value="all">{allLabel}</DropdownMenuRadioItem>}
         {corporation && (
           <DropdownMenuRadioItem value="corporation">{corporationLabel}</DropdownMenuRadioItem>

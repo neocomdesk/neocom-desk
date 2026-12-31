@@ -1,3 +1,4 @@
+import { CHARACTER_NAME } from './support/fixtureData';
 import type { Page } from '@playwright/test';
 import { PHONE, test, expect } from './support/testBase';
 import { openTanoo } from './support/piTanoo';
@@ -78,7 +79,7 @@ for (const [label, viewport] of VIEWPORTS) {
 
     test('shows the alts by pilot, on the page', async ({ page }) => {
       await openColonies(page, true);
-      await page.getByRole('button', { name: 'This character' }).click();
+      await page.getByRole('button', { name: CHARACTER_NAME }).click();
       await page.getByRole('menuitemradio', { name: /^All characters/ }).click();
       await expect(
         page.getByRole('heading', { name: '2 colonies need you now, and 2 on 2 alts' })
