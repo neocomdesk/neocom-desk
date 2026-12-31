@@ -264,6 +264,7 @@ Panel actions: `DataAgeBadge` (snapshot fetch time), Copy shopping list for mult
 - Phone (`useIsPhone`): per-section ledger rows (NEED | HAVE | BUY header), Have and Price are tap-to-edit text with pencil, actions on the left, sort picker (Plan order / Total / To buy / Name) in the first heading.
 - Row actions (text links): Recipe (opens `BuildRecipeModal`), "Build instead" / "Buy instead" (`SwapButton`, per-material `buildHere` toggle; green + "saves X" when advice says build), "Change tier" (Blueprint row, opens acquisition modal), "Find blueprint" on an unpriced blueprint row. Allowed only when the recipe's method is in Craft Scope (`canBuildHere`).
 - Make-or-buy marker (`MakeOrBuyMarker`): glyph per method (hammer manufacturing, flask reaction, planet planetary; cart = buy) with tooltip: verdict, both unit prices (2 decimals), blueprint cost, savings. Verdict is one level deep: recipe inputs at hub price, never recursive (`makeOrBuy.ts`); Blueprint Acquisition tier and blueprint cost folded in when available.
+- A planetary row's marker tooltip also says "Your colonies make this: <planets>" (`ColonyMadeLine`, `loadColonyMakers`) when a cached colony makes the product by the PI Map mark's definition (`soldTypes`), for the Characters the PI page's scope covers. An expired extractor still counts, as on the map. Cached colony data only: Industry asks ESI for no planet, so a colony the PI pages never loaded adds no line. No quantity, and nothing is deducted. A Build Group has no make-or-buy marker, so it has no line.
 - No footnote under the table. What building parts saves against buying them ready-made is the Costs & revenue "Buying the N parts built here instead" row (6.8).
 - Item name click: Show info; right-click/⋮: item context menu (Market, Build Plan for that material, copy, compare). No row context menu of its own; "More actions" from `exportProps`.
 - Shopping list copy (`shoppingList.ts`, `shoppingListMaterials`): `name<TAB>quantity` per leaf with remaining > 0; blueprints dropped (toast says N left out, #1778); disabled with no remainder / error; icon turns check/warn for 2 s.
@@ -595,6 +596,16 @@ Go to Industry, choose **Add Build Plan** and pick a blueprint. It shows materia
 - Login: not needed
 - Also asked as: build plan, manufacturing, industry, craft, blueprint, build ship, reactions
 - Answer id: `build-plan`
+
+### Do my own planets already make a material?
+
+Open the Build Plan and hover or tap the planet mark beside a planetary material. If a colony of yours makes it, the tooltip names the planet. It does not take anything off the shopping list.
+
+- Why: Colony data is only what the Planetary Industry pages last read, so it names planets and counts no stock.
+- Page: `/industry/plans`
+- Login: needed
+- Also asked as: PI materials, P2, do I need to buy, colony, planets already produce
+- Answer id: `colony-made-material`
 
 ### Can I invent from the T1 copies I already have?
 

@@ -4392,7 +4392,8 @@
       "savings": "Saves {{amount}} on {{quantity}}",
       "suggestion": "Suggestion: {{verdict}}",
       "clickBuild": "Click to Build",
-      "clickBuy": "Click to Buy"
+      "clickBuy": "Click to Buy",
+      "coloniesMake": "Your colonies make this: {{planets}}"
     },
     "results": "Results",
     "eiv": "EIV",

@@ -4710,7 +4710,8 @@
       "savings": "Экономия {{amount}} на {{quantity}}",
       "suggestion": "Совет: {{verdict}}",
       "clickBuild": "Нажмите, чтобы произвести",
-      "clickBuy": "Нажмите, чтобы купить"
+      "clickBuy": "Нажмите, чтобы купить",
+      "coloniesMake": "Ваши колонии это производят: {{planets}}"
     },
     "results": "Результаты",
     "eiv": "EIV",

@@ -3,16 +3,19 @@ import { Tooltip } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import type { MakeOrBuy } from '@/engine/industry/makeOrBuy';
 import { cx } from '@/lib/cx';
+import { ColonyMadeLine } from './ColonyMadeLine';
 import { BUILD_GLYPH, makeOrBuyLabel, makeOrBuyReason, makeOrBuyVerdict } from './makeOrBuyText';
 
 export function MakeOrBuyTooltip({
   advice,
   remaining,
   action,
+  colonyTypeID,
 }: {
   advice?: MakeOrBuy;
   remaining: number;
   action?: 'build' | 'buy';
+  colonyTypeID?: number;
 }) {
   const { t } = useTranslation();
   return (
@@ -23,6 +26,7 @@ export function MakeOrBuyTooltip({
           <span>{makeOrBuyReason(advice, remaining, t)}</span>
         </>
       )}
+      {colonyTypeID !== undefined && <ColonyMadeLine typeID={colonyTypeID} />}
       {action && (
         <span>{t(`industry.makeOrBuy.${action === 'build' ? 'clickBuild' : 'clickBuy'}`)}</span>
       )}
@@ -31,10 +35,12 @@ export function MakeOrBuyTooltip({
 }
 
 export function MakeOrBuyMarker({
+  typeID,
   advice,
   remaining,
   badge = false,
 }: {
+  typeID: number;
   advice: MakeOrBuy;
   remaining: number;
   badge?: boolean;
@@ -46,7 +52,16 @@ export function MakeOrBuyMarker({
   const Glyph = building ? BUILD_GLYPH[advice.method] : Icon.Buy;
   const tone = planetary ? 'text-accent' : building ? 'text-isk-pos' : 'text-text-dim';
   return (
-    <Tooltip content={<MakeOrBuyTooltip advice={advice} remaining={remaining} />} openOnTap>
+    <Tooltip
+      content={
+        <MakeOrBuyTooltip
+          advice={advice}
+          remaining={remaining}
+          colonyTypeID={advice.method === 'planetary' ? typeID : undefined}
+        />
+      }
+      openOnTap
+    >
       <span
         role="img"
         aria-label={label}

@@ -4542,7 +4542,8 @@
       "savings": "Ahorra {{amount}} en {{quantity}}",
       "suggestion": "Sugerencia: {{verdict}}",
       "clickBuild": "Clic para fabricar",
-      "clickBuy": "Clic para comprar"
+      "clickBuy": "Clic para comprar",
+      "coloniesMake": "Tus colonias fabrican esto: {{planets}}"
     },
     "results": "Resultados",
     "eiv": "EIV",

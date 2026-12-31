@@ -4206,7 +4206,8 @@
       "savings": "{{quantity}}個で{{amount}}節約",
       "suggestion": "提案: {{verdict}}",
       "clickBuild": "クリックで製造",
-      "clickBuy": "クリックで購入"
+      "clickBuy": "クリックで購入",
+      "coloniesMake": "自分のコロニーで生産中: {{planets}}"
     },
     "results": "結果",
     "eiv": "EIV",

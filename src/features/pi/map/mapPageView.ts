@@ -18,7 +18,7 @@ import type { ColonyScope } from '../colonyOwners';
 import { offerId, plannedOffers, waitingOn, type FactoryOffer } from '../plannedFactory';
 import { hostsOf, rawInputsOf } from '../productPlanets';
 import { currentProductTypeIds } from '../stopTierModel';
-import { allExtractionStopped, builtAdvice } from '../systemPlanetModel';
+import { allExtractionStopped, builtAdvice, type BuiltColonyAdvice } from '../systemPlanetModel';
 import type { ChainEstimateOf } from '../useChainEstimates';
 import { canMake, type MapGraph, type MapTier } from './mapModel';
 
@@ -71,6 +71,15 @@ export interface MapOwnership {
   restartedPerDay: (typeId: number) => number;
 }
 
+export function soldTypes(built: BuiltColonyAdvice, pi: PiData, nowMs: number): Set<number> {
+  const products = currentProductTypeIds(built, pi);
+  return new Set(
+    products.length > 0
+      ? products
+      : [...built.extractedPerHour.map((line) => line.typeId), ...stoppedRaws(built, nowMs)]
+  );
+}
+
 export function mapOwnership(
   colonies: readonly MapPageColony[],
   pi: PiData,
@@ -91,8 +100,7 @@ export function mapOwnership(
     for (const typeId of new Set([...extracted, ...idle, ...products])) {
       push(makers, typeId, planetId);
     }
-    const sold = products.length > 0 ? products : [...extracted, ...idle];
-    for (const typeId of new Set(sold)) push(sellers, typeId, planetId);
+    for (const typeId of soldTypes(built, pi, nowMs)) push(sellers, typeId, planetId);
     const halted = haltedTypes(built, pi, nowMs);
     for (const typeId of halted) push(stopped, typeId, planetId);
     const made = (typeId: number, perHour: number) =>
