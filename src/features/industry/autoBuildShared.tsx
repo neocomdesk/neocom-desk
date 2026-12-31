@@ -11,17 +11,9 @@ import {
 import type { PlanBuildStrategy } from '@/db';
 import type { BuildStrategy } from '@/engine/industry/autoMakeOrBuy';
 import type { MakeMethod } from '@/engine/industry/makeOrBuy';
+import { useBuildStrategyLabels } from './useBuildStrategyLabels';
 
 const BUILD_STRATEGIES: readonly BuildStrategy[] = ['cost-effective', 'build', 'buy'];
-
-function useBuildStrategyLabels(): Record<BuildStrategy, string> {
-  const { t } = useTranslation();
-  return {
-    'cost-effective': t('industry.buildStrategyCostEffective'),
-    build: t('industry.buildStrategyBuild'),
-    buy: t('industry.buildStrategyBuy'),
-  };
-}
 
 interface BuildStrategySelectProps {
   strategy: PlanBuildStrategy;

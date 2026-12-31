@@ -60,7 +60,7 @@ test('visitor', async ({ page }) => {
   await page.waitForURL(/\/industry\/plans\/.+/);
   await page.waitForTimeout(2500);
   await shoot(page, 'visitor-build');
-  await page.getByRole('button', { name: 'Owned materials' }).click();
+  await page.getByRole('button', { name: 'Options' }).click();
   await page.waitForTimeout(600);
   await shoot(page, 'visitor-owned-materials');
   await page.keyboard.press('Escape');

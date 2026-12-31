@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NO_CHARACTER_MODIFIERS } from '@/engine/industry/characterModifiers';
 import { beforeEach, expect, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import type userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
@@ -242,6 +242,16 @@ export const valueOf = (input: HTMLElement) => (input as HTMLInputElement).value
 
 export async function openSetup(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Edit setup' }));
+}
+
+export async function openOptions(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'Options' }));
+}
+
+export async function buildInstead(user: ReturnType<typeof userEvent.setup>, material: string) {
+  const row = (await screen.findByText(material)).closest('tr') as HTMLElement;
+  await user.click(within(row).getByRole('button', { name: /More actions/ }));
+  await user.click(await screen.findByRole('menuitem', { name: 'Build instead' }));
 }
 
 export function installBuildPlanDetailHarness(): void {

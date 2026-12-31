@@ -5410,6 +5410,13 @@
       "tableLabel": "Materiales: {{section}}",
       "need": "Necesario",
       "haveColumn": "Tienes",
+      "suggestionColumn": "Sugerencia",
+      "buildAction": "Fabricar",
+      "buyAction": "Comprar",
+      "actionFor": "{{action}}: {{material}}",
+      "actionsColumn": "Acciones",
+      "useAssetsAll": "Usar activos para los {{count}}",
+      "editHave": "Editar lo que tengo",
       "total": "Total",
       "unpricedCount_one": "+{{count}} sin precio",
       "unpricedCount_many": "+{{count}} sin precio",
@@ -5512,6 +5519,11 @@
       "buildThere": "Fabricar allí",
       "costIndex": "Índice de costes"
     },
+    "materialsOptions": {
+      "button": "Opciones",
+      "title": "Opciones de materiales",
+      "assets": "Activos: {{scope}}"
+    },
     "ownedControl": {
       "label": "Materiales propios",
       "fill": "Rellenar la columna Tienes",
@@ -5529,6 +5541,7 @@
         "run": "Orden"
       },
       "reactionsOff": "Las reacciones están desactivadas, así que se compra",
+      "reactionsOffShort": "Reacciones desactivadas",
       "buyingSaves": "comprar ahorra <amount/> ISK",
       "makes": "produce {{formatted}}",
       "leftOverHint": "Necesita {{needed}} y produce {{made}}, así que sobran {{left}}.",

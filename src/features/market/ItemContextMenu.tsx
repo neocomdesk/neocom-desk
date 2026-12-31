@@ -48,6 +48,13 @@ export type ItemMenuFor = (
   extraItems?: ReactNode
 ) => ReactElement;
 
+export type ItemActionsFor = (
+  typeId: number,
+  bordered?: boolean,
+  extraItems?: ReactNode,
+  onCloseAutoFocus?: (event: Event) => void
+) => ReactElement;
+
 type ItemMenuProps = Omit<ItemContextMenuProps, 'children'>;
 
 export function ShowInfoMenuItem({
@@ -286,9 +293,12 @@ export function ItemContextMenu(props: ItemContextMenuProps) {
 }
 
 export function ItemMoreActions(
-  props: ItemMenuProps & Pick<ComponentProps<typeof RowMoreActions>, 'variant' | 'size' | 'hints'>
+  props: ItemMenuProps &
+    Pick<ComponentProps<typeof RowMoreActions>, 'variant' | 'size' | 'hints'> & {
+      onCloseAutoFocus?: (event: Event) => void;
+    }
 ) {
-  const { typeId, itemName, variant, size, hints } = props;
+  const { typeId, itemName, variant, size, hints, onCloseAutoFocus } = props;
   const [alertOpen, setAlertOpen] = useState(false);
   const [stockOpen, setStockOpen] = useState(false);
   const items = useItemMenuItems(
@@ -303,7 +313,7 @@ export function ItemMoreActions(
 
   return (
     <>
-      <RowActionsContext.Provider value={{ name: itemName, items, onOpenChange }}>
+      <RowActionsContext.Provider value={{ name: itemName, items, onOpenChange, onCloseAutoFocus }}>
         <RowMoreActions variant={variant} size={size} hints={hints} />
       </RowActionsContext.Provider>
       {alertOpen && (

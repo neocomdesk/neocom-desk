@@ -2,7 +2,9 @@ import { useTranslation } from 'react-i18next';
 import { Tooltip, textActionClassName } from '@/components/ui';
 import type { SiblingClaim } from '@/engine/industry/groupStockClaims';
 import type { JobReduction, OwnedStockDetection } from './ownedStockDetection';
+import { formatCompactNumber } from '@/lib/compactNumber';
 import { formatCount } from '@/lib/formatCount';
+import { suggestionClassName } from './materialsTableStyle';
 
 interface OwnedStockHintProps {
   inJobs?: number;
@@ -13,6 +15,7 @@ interface OwnedStockHintProps {
   suggestion: number;
   claimedAhead?: readonly SiblingClaim[];
   reduction?: JobReduction | null;
+  compact?: boolean;
   onApply: () => void;
 }
 
@@ -25,6 +28,7 @@ export function OwnedStockHint({
   suggestion,
   claimedAhead = [],
   reduction = null,
+  compact = false,
   onApply,
 }: OwnedStockHintProps) {
   const { t } = useTranslation();
@@ -60,6 +64,29 @@ export function OwnedStockHint({
     .filter((part) => part !== null)
     .join(' · ');
 
+  const exact = t('industry.useDetectedQuantity', { quantity: formatCount(suggestion) });
+  if (compact) {
+    const action = t('industry.useDetectedQuantity', { quantity: formatCompactNumber(suggestion) });
+    const compactNote = [jobNote, oreNote, claim, reducedNote].filter((part) => part !== null);
+    return (
+      <span className="flex flex-col items-start">
+        <Tooltip content={action === exact ? owned : `${exact} · ${owned}`}>
+          <button
+            type="button"
+            onClick={onApply}
+            aria-label={t('industry.errands.actionFor', { action, material: materialName })}
+            className={suggestionClassName('accent')}
+          >
+            {action}
+          </button>
+        </Tooltip>
+        {compactNote.length > 0 && (
+          <span className="text-[0.6875rem] text-text-dim">{compactNote.join(' · ')}</span>
+        )}
+      </span>
+    );
+  }
+
   const offer = (
     <Tooltip content={owned}>
       <button
@@ -89,7 +116,7 @@ export function OwnedStockHint({
             })
           : claim === null && reducedNote === null && oreNote === null
             ? t('industry.useDetected')
-            : t('industry.useDetectedQuantity', { quantity: formatCount(suggestion) })}
+            : exact}
       </button>
     </Tooltip>
   );

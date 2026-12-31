@@ -7,7 +7,7 @@ import { formatIskCompact } from '@/lib/isk';
 import { MakeOrBuyTooltip } from './MakeOrBuyMarker';
 import { BUILD_GLYPH } from './makeOrBuyText';
 import { SkillGateMarker } from './SkillGateMarker';
-import { linkClassName } from './materialsTableStyle';
+import { linkClassName, suggestionClassName } from './materialsTableStyle';
 import type { MaterialTableRow } from './subBuildPlan';
 
 export function SwapButton({
@@ -18,6 +18,7 @@ export function SwapButton({
   skillGate,
   nameForCharacter,
   nameForSkill,
+  compact = false,
   onClick,
 }: {
   material: Pick<MaterialTableRow, 'typeID' | 'remainingQuantity'>;
@@ -27,6 +28,7 @@ export function SwapButton({
   skillGate?: SkillGateVerdict;
   nameForCharacter?: (characterId: number) => string;
   nameForSkill?: (typeID: number) => string;
+  compact?: boolean;
   onClick: () => void;
 }) {
   const { t } = useTranslation();
@@ -37,6 +39,9 @@ export function SwapButton({
     material.remainingQuantity > 0
       ? advice.savings
       : null;
+  const label = compact
+    ? t(kind === 'build' ? 'industry.errands.buildAction' : 'industry.errands.buyAction')
+    : t(kind === 'build' ? 'industry.errands.buildInstead' : 'industry.errands.buyInstead');
   const Glyph = kind === 'build' ? BUILD_GLYPH[advice?.method ?? 'manufacturing'] : Icon.Buy;
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1.5">
@@ -49,19 +54,34 @@ export function SwapButton({
           type="button"
           data-swap-for={material.typeID}
           data-swap-kind={kind}
-          aria-label={t(kind === 'build' ? 'industry.buildHereFor' : 'industry.buyInsteadFor', {
-            material: name,
-          })}
-          className={linkClassName(savings !== null ? 'build' : 'quiet')}
+          aria-label={
+            compact
+              ? t('industry.errands.actionFor', { action: label, material: name })
+              : t(kind === 'build' ? 'industry.buildHereFor' : 'industry.buyInsteadFor', {
+                  material: name,
+                })
+          }
+          className={(compact ? suggestionClassName : linkClassName)(
+            savings !== null ? 'build' : 'quiet'
+          )}
           onClick={onClick}
         >
           <Glyph size={Icon.ICON_SIZE.sm} aria-hidden="true" />
-          {t(kind === 'build' ? 'industry.errands.buildInstead' : 'industry.errands.buyInstead')}
+          {label}
         </button>
       </Tooltip>
       {savings !== null && (
-        <span className="text-[0.6875rem] text-success tabular-nums">
-          {t('industry.errands.saves', { amount: formatIskCompact(savings) })}
+        <span className="relative text-[0.6875rem] text-success tabular-nums">
+          {compact ? (
+            <>
+              <span aria-hidden="true">+{formatIskCompact(savings)}</span>
+              <span className="sr-only">
+                {t('industry.errands.saves', { amount: formatIskCompact(savings) })}
+              </span>
+            </>
+          ) : (
+            t('industry.errands.saves', { amount: formatIskCompact(savings) })
+          )}
         </span>
       )}
       {kind === 'build' && skillGate?.gated && nameForCharacter && nameForSkill && (

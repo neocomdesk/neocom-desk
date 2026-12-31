@@ -5613,6 +5613,13 @@
       "tableLabel": "Материалы: {{section}}",
       "need": "Нужно",
       "haveColumn": "Есть",
+      "suggestionColumn": "Предложение",
+      "buildAction": "Произвести",
+      "buyAction": "Купить",
+      "actionFor": "{{action}}: {{material}}",
+      "actionsColumn": "Действия",
+      "useAssetsAll": "Взять из имущества для всех ({{count}})",
+      "editHave": "Изменить, сколько есть",
       "total": "Итого",
       "unpricedCount_one": "+{{count}} без цены",
       "unpricedCount_few": "+{{count}} без цены",
@@ -5724,6 +5731,11 @@
       "buildThere": "Производить там",
       "costIndex": "Индекс стоимости"
     },
+    "materialsOptions": {
+      "button": "Параметры",
+      "title": "Параметры материалов",
+      "assets": "Имущество: {{scope}}"
+    },
     "ownedControl": {
       "label": "Имеющиеся материалы",
       "fill": "Заполнить столбец «Есть»",
@@ -5742,6 +5754,7 @@
         "run": "Порядок"
       },
       "reactionsOff": "Реакции отключены, поэтому покупается",
+      "reactionsOffShort": "Реакции отключены",
       "buyingSaves": "покупка экономит <amount/> ISK",
       "makes": "производит {{formatted}}",
       "leftOverHint": "Нужно {{needed}}, производится {{made}}, поэтому остаётся {{left}}.",

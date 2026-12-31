@@ -1,7 +1,20 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Popover, PopoverContent, PopoverTrigger, eyebrowClassName } from '@/components/ui';
-import { figureOpenerClassName, gripHitAreaClassName } from '@/components/ui/controlStyles';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Tooltip,
+  eyebrowClassName,
+} from '@/components/ui';
+import {
+  figureOpenerClassName,
+  focusRingClassName,
+  gripHitAreaClassName,
+  interactiveClassName,
+} from '@/components/ui/controlStyles';
+import * as Icon from '@/components/ui/icons';
+import { cx } from '@/lib/cx';
 import { SecurityStatus } from '@/components/SecurityStatus';
 import type { OwnedStockPlacement } from '@/engine/industry/ownedStock';
 import { placeKey, usePlaceDetails, type PlaceDetail, type PlaceRef } from '@/features/places';
@@ -16,6 +29,7 @@ interface StockWhereProps {
   detection: OwnedStockDetection;
   typeID: number;
   materialName: string;
+  trigger?: 'figure' | 'pin';
 }
 
 function placeRefOf(placement: OwnedStockPlacement): PlaceRef {
@@ -35,27 +49,51 @@ function jumpsCellOf(jumps: PlaceDetail['jumps']): JumpsCellValue {
   return jumps.reason === 'noLocation' ? { kind: 'no-origin' } : { kind: 'unknown' };
 }
 
-export function StockWhere({ detection, typeID, materialName }: StockWhereProps) {
+export function StockWhere({
+  detection,
+  typeID,
+  materialName,
+  trigger = 'figure',
+}: StockWhereProps) {
   const { t } = useTranslation();
   const placements = detection.scopedPlacementsFor(typeID);
   if (placements.length === 0) return null;
   const total = placements.reduce((sum, p) => sum + p.quantity, 0);
+  const title = t('industry.stockWhere.title', { material: materialName });
+  const pin = trigger === 'pin';
+  const opener = (
+    <PopoverTrigger asChild>
+      <button
+        type="button"
+        onClick={(event) => event.stopPropagation()}
+        className={
+          pin
+            ? cx(
+                'relative inline-flex shrink-0 items-center rounded-xs p-0.5 text-text-dim hover:text-accent',
+                gripHitAreaClassName,
+                interactiveClassName,
+                focusRingClassName
+              )
+            : `${figureOpenerClassName} ${gripHitAreaClassName} text-[0.6875rem] text-text-dim`
+        }
+      >
+        <span className="sr-only">{title}, </span>
+        {pin ? (
+          <>
+            <Icon.Location size={Icon.ICON_SIZE.sm} aria-hidden="true" />
+            <span className="sr-only">{formatCount(total)}</span>
+          </>
+        ) : (
+          formatCount(total)
+        )}
+      </button>
+    </PopoverTrigger>
+  );
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          onClick={(event) => event.stopPropagation()}
-          className={`${figureOpenerClassName} ${gripHitAreaClassName} text-[0.6875rem] text-text-dim`}
-        >
-          <span className="sr-only">
-            {t('industry.stockWhere.title', { material: materialName })},{' '}
-          </span>
-          {formatCount(total)}
-        </button>
-      </PopoverTrigger>
+      {pin ? <Tooltip content={title}>{opener}</Tooltip> : opener}
       <PopoverContent
-        aria-label={t('industry.stockWhere.title', { material: materialName })}
+        aria-label={title}
         className="w-auto max-w-[min(30rem,calc(100vw-2rem))] p-2"
         align="end"
       >

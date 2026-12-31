@@ -5207,6 +5207,13 @@
       "tableLabel": "Materialien: {{section}}",
       "need": "Bedarf",
       "haveColumn": "Vorhanden",
+      "suggestionColumn": "Vorschlag",
+      "buildAction": "Bauen",
+      "buyAction": "Kaufen",
+      "actionFor": "{{action}}: {{material}}",
+      "actionsColumn": "Aktionen",
+      "useAssetsAll": "Assets für alle {{count}} verwenden",
+      "editHave": "Vorhandene Menge bearbeiten",
       "total": "Gesamt",
       "unpricedCount_one": "+{{count}} ohne Preis",
       "unpricedCount_other": "+{{count}} ohne Preis",
@@ -5300,6 +5307,11 @@
       "buildThere": "Dort bauen",
       "costIndex": "Kostenindex"
     },
+    "materialsOptions": {
+      "button": "Optionen",
+      "title": "Materialoptionen",
+      "assets": "Assets: {{scope}}"
+    },
     "ownedControl": {
       "label": "Vorhandene Materialien",
       "fill": "Spalte „Vorhanden“ füllen",
@@ -5316,6 +5328,7 @@
         "run": "Ablauf"
       },
       "reactionsOff": "Reaktionen sind aus, daher wird es gekauft",
+      "reactionsOffShort": "Reaktionen aus",
       "buyingSaves": "Kaufen spart <amount/> ISK",
       "makes": "ergibt {{formatted}}",
       "leftOverHint": "Braucht {{needed}} und ergibt {{made}}, daher bleiben {{left}} übrig.",

@@ -5003,6 +5003,13 @@
       "tableLabel": "材料：{{section}}",
       "need": "需要",
       "haveColumn": "已有",
+      "suggestionColumn": "建议",
+      "buildAction": "制造",
+      "buyAction": "购买",
+      "actionFor": "{{action}}：{{material}}",
+      "actionsColumn": "操作",
+      "useAssetsAll": "为全部 {{count}} 种使用资产",
+      "editHave": "编辑已有数量",
       "total": "合计",
       "unpricedCount_other": "另有 {{count}} 项未定价",
       "buildInstead": "改为制造",
@@ -5087,6 +5094,11 @@
       "buildThere": "在那里制造",
       "costIndex": "成本指数"
     },
+    "materialsOptions": {
+      "button": "选项",
+      "title": "材料选项",
+      "assets": "资产：{{scope}}"
+    },
     "ownedControl": {
       "label": "自有材料",
       "fill": "填写“已有”列",
@@ -5102,6 +5114,7 @@
         "run": "运行顺序"
       },
       "reactionsOff": "反应已关闭，因此改为购买",
+      "reactionsOffShort": "反应已关闭",
       "buyingSaves": "购买可节省 <amount/> ISK",
       "makes": "产出 {{formatted}}",
       "leftOverHint": "需要 {{needed}}，产出 {{made}}，因此剩余 {{left}}。",

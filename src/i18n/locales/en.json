@@ -5225,6 +5225,13 @@
       "tableLabel": "Materials: {{section}}",
       "need": "Need",
       "haveColumn": "Have",
+      "suggestionColumn": "Suggestion",
+      "buildAction": "Build",
+      "buyAction": "Buy",
+      "actionFor": "{{action}}: {{material}}",
+      "actionsColumn": "Actions",
+      "useAssetsAll": "Use assets for all {{count}}",
+      "editHave": "Edit what I have",
       "total": "Total",
       "unpricedCount_one": "+{{count}} unpriced",
       "unpricedCount_other": "+{{count}} unpriced",
@@ -5318,6 +5325,11 @@
       "buildThere": "Build there",
       "costIndex": "Cost index"
     },
+    "materialsOptions": {
+      "button": "Options",
+      "title": "Materials options",
+      "assets": "Assets: {{scope}}"
+    },
     "ownedControl": {
       "label": "Owned materials",
       "fill": "Fill the Have column",
@@ -5334,6 +5346,7 @@
         "run": "Run order"
       },
       "reactionsOff": "Reactions are off, so it is bought",
+      "reactionsOffShort": "Reactions off",
       "buyingSaves": "buying saves <amount/> ISK",
       "makes": "makes {{formatted}}",
       "leftOverHint": "Needs {{needed}} and makes {{made}}, so {{left}} are left over.",

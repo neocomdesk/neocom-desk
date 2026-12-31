@@ -5004,6 +5004,13 @@
       "tableLabel": "材料: {{section}}",
       "need": "必要数",
       "haveColumn": "所有",
+      "suggestionColumn": "提案",
+      "buildAction": "製造",
+      "buyAction": "購入",
+      "actionFor": "{{action}}: {{material}}",
+      "actionsColumn": "操作",
+      "useAssetsAll": "{{count}}件すべてにアセットを使う",
+      "editHave": "所有数を編集",
       "total": "合計",
       "unpricedCount_other": "+価格なし{{count}}",
       "buildInstead": "代わりに製造",
@@ -5088,6 +5095,11 @@
       "buildThere": "そこで製造",
       "costIndex": "コストインデックス"
     },
+    "materialsOptions": {
+      "button": "オプション",
+      "title": "材料のオプション",
+      "assets": "アセット: {{scope}}"
+    },
     "ownedControl": {
       "label": "所有材料",
       "fill": "所有列を自動入力",
@@ -5103,6 +5115,7 @@
         "run": "実行順"
       },
       "reactionsOff": "リアクションがオフのため、購入します",
+      "reactionsOffShort": "リアクションオフ",
       "buyingSaves": "購入で<amount/> ISK節約",
       "makes": "{{formatted}}を製造",
       "leftOverHint": "{{needed}}が必要で{{made}}を製造するため、{{left}}が余ります。",

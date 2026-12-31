@@ -16,15 +16,8 @@ import {
   type Ref,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Caret,
-  DataTable,
-  IskAmount,
-  MenuItem,
-  NativeSelect,
-  Toast,
-  textActionClassName,
-} from '@/components/ui';
+import { Caret, DataTable, IskAmount, MenuItem, Toast, textActionClassName } from '@/components/ui';
+import { HintText } from '@/components/ui/HintText';
 import { focusRingClassName, interactiveClassName } from '@/components/ui/controlStyles';
 import * as Icon from '@/components/ui/icons';
 import type { UseTableExport } from '@/components/ui/useTableExport';
@@ -34,7 +27,7 @@ import type { SkillGateVerdict } from '@/engine/industry/skillGate';
 import { cx } from '@/lib/cx';
 import { formatIskCompact } from '@/lib/isk';
 import { ItemInfoLink } from '@/features/entities';
-import type { ItemMenuFor } from '@/features/market/ItemContextMenu';
+import type { ItemActionsFor, ItemMenuFor } from '@/features/market/ItemContextMenu';
 import { buildMaterialsColumns } from './MaterialsColumns';
 import { NotApplicable } from './NotApplicable';
 import { HaveCell, HaveInput, PriceCell, PriceResetButton } from './EditableCell';
@@ -48,7 +41,7 @@ import {
   materialRowState,
   shownDepth,
 } from './materialRow';
-import { DepthPriceLine } from './DepthPriceLine';
+import { DepthPriceMark } from './DepthPriceLine';
 import type { DepthPrice } from '@/engine/industry/depthPrice';
 import {
   clearEveryOwned,
@@ -72,14 +65,20 @@ import {
   reduceEditSession,
   type SessionToastMessage,
 } from './materialsEditSession';
-import { useIsPhone } from '@/lib/useIsPhone';
+import { useIsBelowDesktop } from '@/lib/useIsBelowDesktop';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { ownedStockBulkText } from './ownedStockBulkText';
 import { MaterialsPhoneRow } from './MaterialsPhoneRow';
+import type { PhoneSort } from './MaterialsPhoneSort';
 import { MakeOrBuyMarker } from './MakeOrBuyMarker';
 import { SwapButton } from './SwapButton';
 import { ChangeTierButton } from './ChangeTierButton';
-import { ERRAND_GLYPH, ERRAND_LABEL_KEY, ERRAND_TONE, linkClassName } from './materialsTableStyle';
+import {
+  ERRAND_GLYPH,
+  ERRAND_LABEL_KEY,
+  ERRAND_TONE,
+  suggestionClassName,
+} from './materialsTableStyle';
 import { formatCount } from '@/lib/formatCount';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -112,9 +111,10 @@ interface MaterialsTableProps {
   characterNameFor?: (characterId: number) => string;
   exportProps?: UseTableExport<MaterialTableRow>['tableProps'];
   itemMenuFor?: ItemMenuFor;
-  itemActionsFor?: (typeId: number, bordered?: boolean, extraItems?: ReactNode) => ReactElement;
+  itemActionsFor?: ItemActionsFor;
   onShowUsedBy?: (typeID: number) => void;
   layoutData?: MaterialsLayoutData;
+  phoneSort?: PhoneSort;
 }
 
 export interface MaterialsTableHandle {
@@ -123,9 +123,6 @@ export interface MaterialsTableHandle {
 }
 
 const VOLUME_HIDDEN_QUERY = '(max-width: 95.999rem)';
-
-type PhoneSort = 'plan' | 'total' | 'toBuy' | 'name';
-const PHONE_SORTS: readonly PhoneSort[] = ['plan', 'total', 'toBuy', 'name'];
 
 export function MaterialsTable({
   materials,
@@ -154,9 +151,10 @@ export function MaterialsTable({
   itemActionsFor,
   depthFor,
   layoutData,
+  phoneSort = 'plan',
 }: MaterialsTableProps) {
   const { t } = useTranslation();
-  const isPhone = useIsPhone();
+  const asRows = useIsBelowDesktop();
   const storedLayout = useMaterialsLayout((state) => state.value);
   useHydratedStore(useMaterialsLayout);
   const layout = layoutData ? storedLayout : 'sections';
@@ -165,26 +163,41 @@ export function MaterialsTable({
 
   const [session, dispatch] = useReducer(reduceEditSession, INITIAL_EDIT_SESSION);
   const [haveOpen, setHaveOpen] = useState(false);
-  const [phoneSort, setPhoneSort] = useState<PhoneSort>('plan');
   const have = useEditedCell();
   const price = useEditedCell();
-  const usedByItem = useCallback(
-    (material: MaterialTableRow) =>
-      onShowUsedBy && !isBuilt(material) && material.acquisitionTier === undefined ? (
-        <MenuItem onSelect={() => onShowUsedBy(material.typeID)}>
-          {t('industry.usedBy.menuItem')}
-        </MenuItem>
-      ) : undefined,
-    [onShowUsedBy, t]
-  );
-  const rowContextMenu = useMemo(
-    () =>
-      itemMenuFor
-        ? (material: MaterialTableRow, tr: ReactElement) =>
-            itemMenuFor(material.typeID, tr, usedByItem(material))
-        : undefined,
-    [itemMenuFor, usedByItem]
-  );
+  function rowItems(material: MaterialTableRow): ReactNode {
+    const usedBy = onShowUsedBy && !isBuilt(material) && material.acquisitionTier === undefined;
+    const quietBuild =
+      !isBuilt(material) &&
+      material.acquisitionTier === undefined &&
+      canToggle(material.typeID) &&
+      !suggestsBuild(material);
+    return (
+      <>
+        {quietBuild && (
+          <MenuItem onSelect={() => toggleBuild(material)}>
+            {t('industry.errands.buildInstead')}
+            {gateFor(material.typeID) && (
+              <Icon.Locked
+                size={Icon.ICON_SIZE.sm}
+                aria-label={t('industry.skillGateTooltipTitle')}
+                className="text-warning"
+              />
+            )}
+          </MenuItem>
+        )}
+        {usedBy && (
+          <MenuItem onSelect={() => onShowUsedBy(material.typeID)}>
+            {t('industry.usedBy.menuItem')}
+          </MenuItem>
+        )}
+      </>
+    );
+  }
+  const rowContextMenu = itemMenuFor
+    ? (material: MaterialTableRow, tr: ReactElement) =>
+        itemMenuFor(material.typeID, tr, rowItems(material))
+    : undefined;
   const containerRef = useRef<HTMLDivElement>(null);
 
   const { held } = session;
@@ -216,6 +229,9 @@ export function MaterialsTable({
       el.focus();
     } else if (shown.get(target.typeID) !== target.from) {
       dispatch({ type: 'focusSettled' });
+      containerRef.current
+        ?.querySelector<HTMLElement>(`[data-material-for="${target.typeID}"] :is(a, button)`)
+        ?.focus();
     }
   });
 
@@ -267,11 +283,13 @@ export function MaterialsTable({
     else applyBulk('all', write.changes);
   });
 
+  function fillAll() {
+    const changes = takeEveryOffer(materials, ownedFor, offerQuantityFor);
+    request(pendingUnits(changes, offerQuantityFor, jobsFor), { kind: 'all', changes });
+  }
+
   useImperativeHandle(ref, () => ({
-    fillAll: () => {
-      const changes = takeEveryOffer(materials, ownedFor, offerQuantityFor);
-      request(pendingUnits(changes, offerQuantityFor, jobsFor), { kind: 'all', changes });
-    },
+    fillAll,
     clearAll: () => applyBulk('none', clearEveryOwned(materials, ownedFor)),
   }));
 
@@ -302,7 +320,11 @@ export function MaterialsTable({
     return { advice: makeOrBuy?.get(material.typeID), toggleable: canToggle(material.typeID) };
   }
 
-  function renderSwap(material: MaterialTableRow, built: boolean, onSwap?: () => void) {
+  function renderSwap(
+    material: MaterialTableRow,
+    built: boolean,
+    { onSwap, compact = false }: { onSwap?: () => void; compact?: boolean } = {}
+  ) {
     if (material.acquisitionTier) return null;
     const name = nameFor(material.typeID);
     const { advice, toggleable } = buildChoice(material);
@@ -312,12 +334,24 @@ export function MaterialsTable({
     };
     if (built) {
       return toggleable ? (
-        <SwapButton material={material} name={name} kind="buy" advice={advice} onClick={swap} />
+        <SwapButton
+          material={material}
+          name={name}
+          kind="buy"
+          advice={advice}
+          compact={compact}
+          onClick={swap}
+        />
       ) : null;
     }
     if (!toggleable) {
       return isLocked(material.typeID) ? (
-        <span className="text-[0.6875rem] text-text-dim">{t('industry.layout.reactionsOff')}</span>
+        <HintText
+          content={t('industry.layout.reactionsOff')}
+          className="text-[0.6875rem] text-text-dim"
+        >
+          {t('industry.layout.reactionsOffShort')}
+        </HintText>
       ) : null;
     }
     if (material.subBuilds.length > 0) return null;
@@ -331,21 +365,40 @@ export function MaterialsTable({
         skillGate={gate?.verdict}
         nameForCharacter={gate?.nameForCharacter}
         nameForSkill={gate?.nameForSkill}
+        compact={compact}
         onClick={swap}
       />
     );
+  }
+
+  function offerFor(material: MaterialTableRow): number | null {
+    if (!detection || material.acquisitionTier) return null;
+    return ownedStockOffer(
+      material,
+      offerQuantityFor(material.typeID),
+      sourcing?.[material.typeID]?.ownedQuantity
+    );
+  }
+
+  function suggestsBuild(material: MaterialTableRow): boolean {
+    return offerFor(material) === null && buildSavingsOf(material) !== null;
   }
 
   function buildSavingsOf(material: MaterialTableRow): number | null {
     return buildSavings(material, buildChoice(material).advice);
   }
 
-  function renderName(material: MaterialTableRow, withAction: boolean, badge = false) {
+  function renderName(material: MaterialTableRow, withNotes: boolean, badge = false) {
     const name = nameFor(material.typeID);
     const { advice, toggleable } = buildChoice(material);
-    const gate = isBuilt(material) ? gateFor(material.typeID) : undefined;
+    const built = isBuilt(material);
+    const gate = built ? gateFor(material.typeID) : undefined;
+    const savings = built ? buildSavingsOf(material) : null;
     return (
-      <span className="flex min-w-0 flex-col items-start gap-0.5">
+      <span
+        data-material-for={material.typeID}
+        className="flex min-w-0 flex-wrap items-center gap-x-1.5"
+      >
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <ItemInfoLink typeId={material.typeID}>{name}</ItemInfoLink>
           {!toggleable && !material.acquisitionTier && advice && (
@@ -356,73 +409,86 @@ export function MaterialsTable({
               badge={badge}
             />
           )}
-          {gate && <SkillGateMarker {...gate} />}
         </span>
-        {withAction && renderAction(material)}
+        {gate && <SkillGateMarker {...gate} />}
+        {withNotes && material.acquisitionTier && (
+          <span className="text-[0.6875rem] whitespace-nowrap text-text-dim">
+            {acquisitionTierLabel(t, material.acquisitionTier)}
+          </span>
+        )}
+        {withNotes && savings !== null && (
+          <span className="text-[0.6875rem] text-success tabular-nums">
+            {t('industry.errands.savesVsBuying', { amount: formatIskCompact(savings) })}
+          </span>
+        )}
       </span>
     );
   }
 
-  function renderAction(material: MaterialTableRow, withSavings = true) {
+  function renderSuggestion(
+    material: MaterialTableRow,
+    {
+      built = isBuilt(material),
+      quietBuild,
+      onSwap,
+      withRecipe = false,
+    }: { built?: boolean; quietBuild: boolean; onSwap?: () => void; withRecipe?: boolean }
+  ) {
     const name = nameFor(material.typeID);
     if (material.acquisitionTier) {
       return onOpenAcquisitionPicker ? (
-        <ChangeTierButton name={name} onClick={() => onOpenAcquisitionPicker(material.typeID)} />
+        <ChangeTierButton
+          name={name}
+          compact
+          onClick={() => onOpenAcquisitionPicker(material.typeID)}
+        />
       ) : null;
     }
-    if (isBuilt(material)) {
-      const savings = withSavings ? buildSavingsOf(material) : null;
-      const swap = renderSwap(material, true);
-      if (!onShowRecipe && !swap && savings === null) return null;
-      return (
-        <span className="inline-flex flex-wrap items-center gap-x-2">
-          {savings !== null && (
-            <span className="text-[0.6875rem] text-success tabular-nums">
-              {t('industry.errands.savesVsBuying', { amount: formatIskCompact(savings) })}
-            </span>
-          )}
-          {onShowRecipe && (
-            <button
-              type="button"
-              aria-label={t('industry.errands.recipeFor', { material: name })}
-              className={linkClassName('accent')}
-              onClick={() => onShowRecipe(material.typeID)}
-            >
-              {t('industry.errands.recipe')}
-            </button>
-          )}
-          {swap}
-        </span>
-      );
-    }
-    return renderSwap(material, false);
+    const offer = renderOffer(material);
+    const recipe = built && withRecipe && onShowRecipe && (
+      <button
+        type="button"
+        aria-label={t('industry.errands.recipeFor', { material: name })}
+        className={suggestionClassName('accent')}
+        onClick={() => onShowRecipe(material.typeID)}
+      >
+        {t('industry.errands.recipe')}
+      </button>
+    );
+    const hidden = !built && !quietBuild && canToggle(material.typeID) && !suggestsBuild(material);
+    const swap = hidden ? null : renderSwap(material, built, { onSwap, compact: true });
+    if (!offer && !recipe && !swap) return null;
+    return (
+      <span className="flex flex-wrap items-center gap-x-2">
+        {offer}
+        {recipe}
+        {swap}
+      </span>
+    );
   }
 
   function isLocked(typeID: number): boolean {
     return layoutData?.methodFor(typeID) === 'reaction' && canBuildHere?.(typeID) !== true;
   }
 
-  function renderOwnedHint(material: MaterialTableRow) {
+  function renderWhere(material: MaterialTableRow) {
+    if (!detection || material.acquisitionTier) return null;
+    return (
+      <StockWhere
+        trigger="pin"
+        detection={detection}
+        typeID={material.typeID}
+        materialName={nameFor(material.typeID)}
+      />
+    );
+  }
+
+  function renderStockNotes(material: MaterialTableRow) {
     if (!detection || material.acquisitionTier) return null;
     const claims = groupClaimsFor?.(material.typeID) ?? null;
-    const offer = ownedStockOffer(
-      material,
-      offerQuantityFor(material.typeID),
-      sourcing?.[material.typeID]?.ownedQuantity
-    );
-    const inJobs = pendingUnits(
-      [{ typeID: material.typeID, to: offer ?? 0 }],
-      offerQuantityFor,
-      jobsFor
-    );
     const overClaim = claims && !detection.lowerBound ? claims.overClaim : 0;
     return (
       <>
-        <StockWhere
-          detection={detection}
-          typeID={material.typeID}
-          materialName={nameFor(material.typeID)}
-        />
         <JobBreakdown
           assets={detection.scopedQuantityFor(material.typeID)}
           jobs={jobsFor(material.typeID)}
@@ -432,26 +498,51 @@ export function MaterialsTable({
             {t('industry.groupOverClaim', { quantity: formatCount(overClaim) })}
           </span>
         )}
-        {offer !== null && (
-          <OwnedStockHint
-            inJobs={inJobs}
-            scopedQuantity={detection.scopedQuantityFor(material.typeID)}
-            fromOre={detection.fromOreFor?.(material.typeID) ?? 0}
-            detection={detection}
-            materialName={nameFor(material.typeID)}
-            suggestion={offer}
-            claimedAhead={claims?.ahead}
-            reduction={detection.reducedFor?.(material.typeID) ?? null}
-            onApply={() => request(inJobs, { kind: 'row', typeID: material.typeID, to: offer })}
-          />
-        )}
       </>
+    );
+  }
+
+  function renderOffer(material: MaterialTableRow) {
+    const offer = offerFor(material);
+    if (!detection || offer === null) return null;
+    const inJobs = pendingUnits(
+      [{ typeID: material.typeID, to: offer }],
+      offerQuantityFor,
+      jobsFor
+    );
+    return (
+      <OwnedStockHint
+        compact
+        inJobs={inJobs}
+        scopedQuantity={detection.scopedQuantityFor(material.typeID)}
+        fromOre={detection.fromOreFor?.(material.typeID) ?? 0}
+        detection={detection}
+        materialName={nameFor(material.typeID)}
+        suggestion={offer}
+        claimedAhead={groupClaimsFor?.(material.typeID)?.ahead}
+        reduction={detection.reducedFor?.(material.typeID) ?? null}
+        onApply={() => request(inJobs, { kind: 'row', typeID: material.typeID, to: offer })}
+      />
+    );
+  }
+
+  function renderUseAll() {
+    const changes = takeEveryOffer(materials, ownedFor, offerQuantityFor);
+    if (!detection || changes.length < 2) return null;
+    return (
+      <button
+        type="button"
+        className={textActionClassName('gap-1.5 max-lg:order-last')}
+        onClick={fillAll}
+      >
+        <Icon.Container size={Icon.ICON_SIZE.sm} aria-hidden="true" />
+        {t('industry.errands.useAssetsAll', { count: changes.length })}
+      </button>
     );
   }
 
   function renderHave(
     material: MaterialTableRow,
-    withHint = true,
     fill = false,
     autoFocus = false,
     seed?: string,
@@ -466,34 +557,37 @@ export function MaterialsTable({
         <NotApplicable />
       );
     }
-    const owned = sourcing?.[material.typeID]?.ownedQuantity;
     return (
       <span className={cx('flex flex-col items-start gap-0.5 sm:items-end', fill && 'w-full')}>
         <HaveInput
           name={nameFor(material.typeID)}
-          owned={owned}
+          owned={sourcing?.[material.typeID]?.ownedQuantity}
           widthClassName={fill ? 'w-full' : 'w-20'}
           autoFocus={autoFocus}
           seed={seed}
           onSettle={onSettle}
           onCommit={(ownedQuantity) => commitOwned(material.typeID, ownedQuantity)}
         />
-        {withHint && renderOwnedHint(material)}
       </span>
     );
   }
 
   function renderHaveCell(material: MaterialTableRow, instance?: EditId) {
     if (material.acquisitionTier) return renderHave(material);
+    const id = instance ?? material.typeID;
     return (
-      <HaveCell
-        id={instance ?? material.typeID}
-        name={nameFor(material.typeID)}
-        owned={sourcing?.[material.typeID]?.ownedQuantity}
-        cell={have}
-        hint={renderOwnedHint(material)}
-        onCommit={(ownedQuantity) => commitOwned(material.typeID, ownedQuantity)}
-      />
+      <span className="flex items-start justify-end gap-0.5">
+        {have.editing !== id && renderWhere(material)}
+        <HaveCell
+          id={id}
+          name={nameFor(material.typeID)}
+          owned={sourcing?.[material.typeID]?.ownedQuantity}
+          cell={have}
+          quietPencil
+          hint={renderStockNotes(material)}
+          onCommit={(ownedQuantity) => commitOwned(material.typeID, ownedQuantity)}
+        />
+      </span>
     );
   }
 
@@ -514,7 +608,9 @@ export function MaterialsTable({
     }
     const state = materialRowState(material, sourcing, pricesReady);
     const overridden = state.priceSource === 'override';
-    const depth = inline ? undefined : shownDepth(material, sourcing, depthFor);
+    const id = instance ?? material.typeID;
+    const depth =
+      inline || price.editing === id ? undefined : shownDepth(material, sourcing, depthFor);
     const unpriced = priceTag === 'unpriced';
     const tag =
       priceTag === 'override'
@@ -541,17 +637,23 @@ export function MaterialsTable({
             {t('industry.errands.at')}
           </span>
         )}
-        <PriceCell
-          id={instance ?? material.typeID}
-          name={name}
-          cell={price}
-          shown={inline ? null : state.unitPrice}
-          editValue={editablePrice(material, state.unitPrice)}
-          overridden={overridden}
-          className={overridden ? 'text-accent' : state.fullyOwned ? 'text-text-dim' : 'text-text'}
-          autoFocus={autoFocus}
-          onCommit={(overridePrice) => onSourcingChange(material.typeID, { overridePrice })}
-        />
+        <span className="inline-flex items-center">
+          {depth && <DepthPriceMark depth={depth} />}
+          <PriceCell
+            id={id}
+            name={name}
+            cell={price}
+            shown={inline ? null : state.unitPrice}
+            editValue={editablePrice(material, state.unitPrice)}
+            overridden={overridden}
+            className={
+              overridden ? 'text-accent' : state.fullyOwned ? 'text-text-dim' : 'text-text'
+            }
+            autoFocus={autoFocus}
+            quietPencil
+            onCommit={(overridePrice) => onSourcingChange(material.typeID, { overridePrice })}
+          />
+        </span>
         {inline && <span className="text-text-dim">{t('industry.errands.isk')}</span>}
         {(tag || overridden) && (
           <span className="inline-flex items-center gap-1">
@@ -573,12 +675,6 @@ export function MaterialsTable({
                 onReset={() => onSourcingChange(material.typeID, { overridePrice: undefined })}
               />
             )}
-          </span>
-        )}
-        {depth && <DepthPriceLine depth={depth} />}
-        {!inline && material.acquisitionTier && (
-          <span className="text-[0.6875rem] text-text-dim">
-            {acquisitionTierLabel(t, material.acquisitionTier)}
           </span>
         )}
       </span>
@@ -615,21 +711,22 @@ export function MaterialsTable({
     );
   }
 
-  const anyDepth = materials.some((m) => shownDepth(m, sourcing, depthFor) !== undefined);
-  const columns = buildMaterialsColumns({
-    t,
-    nameFor,
-    volumeFor,
-    sourcing,
-    pricesReady,
-    anyDepth,
-    renderName,
-    renderHave: renderHaveCell,
-    renderPrice,
-    renderTotal,
-  });
-
-  const tableColumns = volumeHidden ? columns.filter((column) => column.id !== 'volume') : columns;
+  function tableColumns(errand: MaterialErrand) {
+    return buildMaterialsColumns({
+      t,
+      nameFor,
+      volumeFor,
+      sourcing,
+      pricesReady,
+      actionsHeader: errand === 'building' || errand === 'blueprint',
+      renderName: (material) => renderName(material, true),
+      renderHave: renderHaveCell,
+      renderPrice,
+      renderTotal,
+      renderSuggestion: (material) =>
+        renderSuggestion(material, { quietBuild: !itemMenuFor, withRecipe: true }),
+    }).filter((column) => !volumeHidden || column.id !== 'volume');
+  }
 
   function holdSection(errand: MaterialErrand) {
     dispatch({ type: 'focusEntered', errand, typeIDs: groups[errand].map((row) => row.typeID) });
@@ -665,8 +762,8 @@ export function MaterialsTable({
     return (
       <div
         className={cx(
-          'flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line px-2 py-1.5',
-          !isPhone && 'bg-panel-2'
+          'flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-2 py-1.5',
+          !asRows && 'bg-panel-2'
         )}
       >
         <h3
@@ -694,10 +791,12 @@ export function MaterialsTable({
             title
           )}
         </h3>
+        {asRows && <span aria-hidden="true" className="order-last basis-full" />}
+        {errand === 'toBuy' && renderUseAll()}
         {cheaperBuilt.length >= 2 && onBuildAll && (
           <button
             type="button"
-            className={textActionClassName('mr-auto')}
+            className={textActionClassName('max-lg:order-last')}
             onClick={() => {
               dispatch({ type: 'toastExpired' });
               onBuildAll(cheaperBuilt.map((row) => row.typeID));
@@ -715,7 +814,7 @@ export function MaterialsTable({
           </span>
         )}
         {saved > 0 && (
-          <span className="text-[0.6875rem] font-semibold text-success tabular-nums">
+          <span className="ml-auto text-[0.6875rem] font-semibold text-success tabular-nums">
             {t('industry.errands.saves', { amount: formatIskCompact(saved) })}
           </span>
         )}
@@ -725,7 +824,7 @@ export function MaterialsTable({
           </span>
         ) : (
           subtotal && (
-            <span className="flex items-baseline gap-2 text-xs font-semibold tabular-nums">
+            <span className="ml-auto flex items-baseline gap-2 text-xs font-semibold tabular-nums">
               {subtotal.unpricedCount > 0 && (
                 <span className="text-[0.6875rem] font-normal text-warning">
                   {t('industry.errands.unpricedCount', { count: subtotal.unpricedCount })}
@@ -775,32 +874,19 @@ export function MaterialsTable({
           canToggle,
           swap: (typeID, built, onSwap) => {
             const row = layoutData.graph.rows.get(typeID);
-            return row ? renderSwap(row, built, onSwap) : null;
+            return row ? renderSwap(row, built, { onSwap, compact: true }) : null;
           },
           haveCell: renderHaveCell,
           priceCell: (row, instance) => renderPrice(row, false, false, instance),
-          action: (row) => renderAction(row),
+          suggestion: (row, built, onSwap) =>
+            renderSuggestion(row, { built, quietBuild: true, onSwap }),
+          useAll: renderUseAll(),
         }
       : null;
 
-  const sortPicker = (
-    <NativeSelect
-      size="sm"
-      className="w-32 shrink-0 [&>select]:min-h-9 [&>select]:normal-case"
-      value={phoneSort}
-      onChange={(event) => setPhoneSort(event.target.value as PhoneSort)}
-    >
-      {PHONE_SORTS.map((key) => (
-        <option key={key} value={key}>
-          {t(`industry.errands.sort.${key}`)}
-        </option>
-      ))}
-    </NativeSelect>
-  );
-
   if (layoutKit) {
     return (
-      <div ref={containerRef} className="flex flex-col gap-3">
+      <div ref={containerRef} className="@container flex flex-col gap-3">
         {layout === 'tree' ? (
           <MaterialsTree kit={layoutKit} />
         ) : (
@@ -821,13 +907,7 @@ export function MaterialsTable({
   }
 
   return (
-    <div ref={containerRef} className="flex flex-col gap-3">
-      {isPhone && visible.length > 0 && (
-        <label className="flex items-center justify-end gap-2 text-xs text-text-dim">
-          {t('industry.errands.sortLabel')}
-          {sortPicker}
-        </label>
-      )}
+    <div ref={containerRef} className="@container flex flex-col gap-3">
       {visible.map((errand) => {
         const rows = groups[errand];
         const open = errand !== 'have' || haveOpen;
@@ -840,7 +920,7 @@ export function MaterialsTable({
           >
             {renderHeading(errand, rows)}
             {open &&
-              (isPhone ? (
+              (asRows ? (
                 <>
                   <ul>
                     {sortForPhone(rows).map((material) => (
@@ -866,14 +946,29 @@ export function MaterialsTable({
                         onStopEditingPrice={() => price.edit(null)}
                         name={renderName(material, false, true)}
                         total={renderTotal(material)}
-                        ownedHint={renderOwnedHint(material)}
-                        action={renderAction(material, false)}
-                        menu={itemActionsFor?.(material.typeID, false, usedByItem(material))}
+                        where={renderWhere(material)}
+                        stockNotes={renderStockNotes(material)}
+                        suggestion={renderSuggestion(material, {
+                          quietBuild: !itemActionsFor,
+                          withRecipe: true,
+                        })}
+                        menu={
+                          itemActionsFor &&
+                          ((editHave, onCloseAutoFocus) =>
+                            itemActionsFor(
+                              material.typeID,
+                              false,
+                              <>
+                                {editHave}
+                                {rowItems(material)}
+                              </>,
+                              onCloseAutoFocus
+                            ))
+                        }
                         haveField={
                           have.editing === material.typeID
                             ? renderHave(
                                 material,
-                                false,
                                 true,
                                 true,
                                 have.seed,
@@ -893,7 +988,7 @@ export function MaterialsTable({
                     {...exportProps}
                     rowContextMenu={rowContextMenu}
                     rowMoreActions={itemMenuFor !== undefined}
-                    columns={tableColumns}
+                    columns={tableColumns(errand)}
                     rows={rows}
                     className="table-fixed"
                     rowKey={(material) => material.typeID}

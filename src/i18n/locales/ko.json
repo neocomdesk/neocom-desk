@@ -5003,6 +5003,13 @@
       "tableLabel": "재료: {{section}}",
       "need": "필요",
       "haveColumn": "보유",
+      "suggestionColumn": "제안",
+      "buildAction": "제작",
+      "buyAction": "구매",
+      "actionFor": "{{action}}: {{material}}",
+      "actionsColumn": "작업",
+      "useAssetsAll": "{{count}}개 모두 자산 사용",
+      "editHave": "보유 수량 편집",
       "total": "합계",
       "unpricedCount_other": "+{{count}}개 가격 없음",
       "buildInstead": "대신 제작",
@@ -5087,6 +5094,11 @@
       "buildThere": "그곳에서 제작",
       "costIndex": "비용 지수"
     },
+    "materialsOptions": {
+      "button": "옵션",
+      "title": "재료 옵션",
+      "assets": "자산: {{scope}}"
+    },
     "ownedControl": {
       "label": "보유 재료",
       "fill": "보유 열 채우기",
@@ -5102,6 +5114,7 @@
         "run": "실행 순서"
       },
       "reactionsOff": "반응이 꺼져 있어서 구매해요",
+      "reactionsOffShort": "반응 꺼짐",
       "buyingSaves": "구매하면 <amount/> ISK 절약",
       "makes": "{{formatted}}개 생산",
       "leftOverHint": "{{needed}}개가 필요하고 {{made}}개를 만들어 {{left}}개가 남아요.",

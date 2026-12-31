@@ -15,9 +15,11 @@ import { MATERIALS_LAYOUTS, useMaterialsLayout, type MaterialsLayout } from './m
 export function MaterialsLayoutSwitch({
   viewKey = 'industry.layout.views',
   inHeader = false,
+  hideLabel = false,
 }: {
   viewKey?: 'industry.layout.views' | 'industry.groupViews';
   inHeader?: boolean;
+  hideLabel?: boolean;
 }) {
   const { t } = useTranslation();
   const phone = useIsPhone();
@@ -43,9 +45,11 @@ export function MaterialsLayoutSwitch({
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className={inHeader ? `${eyebrowClassName} max-lg:hidden` : eyebrowClassName}>
-        {t('industry.layout.label')}
-      </span>
+      {!hideLabel && (
+        <span className={inHeader ? `${eyebrowClassName} max-lg:hidden` : eyebrowClassName}>
+          {t('industry.layout.label')}
+        </span>
+      )}
       <SegmentedControl<MaterialsLayout>
         label={t('industry.layout.label')}
         size="sm"

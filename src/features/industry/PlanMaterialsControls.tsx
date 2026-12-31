@@ -3,12 +3,12 @@ import type { BuildPlanRecord, PlanBuildStrategy } from '@/db';
 import type { BuildStrategy } from '@/engine/industry/autoMakeOrBuy';
 import type { craftScope } from '@/engine/industry/craftScope';
 import { nameForType, type BlueprintCatalog } from './blueprintCatalog';
-import { BuildPlanAutoBuildControl } from './BuildPlanAutoBuildControl';
 import type { CorpOwnedStockState } from './corpOwnedStock';
 import { GroupOwnedDiffersHint } from './GroupOwnedDiffersHint';
 import { MaterialsLayoutSwitch } from './MaterialsLayoutSwitch';
 import type { MaterialsTableHandle } from './MaterialsTable';
-import { PlanOwnedStockControl } from './PlanOwnedStockControl';
+import type { PhoneSort } from './MaterialsPhoneSort';
+import { PlanMaterialsOptions } from './PlanMaterialsOptions';
 import { groupOwnedDifference } from './planMaterialsView';
 import type { PlanPatch } from './planPatch';
 import type { MaterialTableRow } from './subBuildPlan';
@@ -28,6 +28,8 @@ interface PlanMaterialsControlsProps {
   materialsTable: RefObject<MaterialsTableHandle | null>;
   group: PlanGroup | null;
   update: (patch: PlanPatch) => void;
+  phoneSort: PhoneSort;
+  onPhoneSort: (sort: PhoneSort) => void;
 }
 
 export function PlanMaterialsControls({
@@ -44,34 +46,38 @@ export function PlanMaterialsControls({
   materialsTable,
   group,
   update,
+  phoneSort,
+  onPhoneSort,
 }: PlanMaterialsControlsProps) {
   return (
     <div className="mb-3 flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <BuildPlanAutoBuildControl
-          maxDepth={autoBuildMaxDepth}
-          scope={craftScopeList}
-          disabled={autoBuildDisabled}
-          strategy={strategy}
-          onApply={onApplyAutoBuild}
+      <div className="flex items-center justify-between gap-2 md:gap-4">
+        <MaterialsLayoutSwitch hideLabel />
+        <PlanMaterialsOptions
+          autoBuild={{
+            maxDepth: autoBuildMaxDepth,
+            scope: craftScopeList,
+            disabled: autoBuildDisabled,
+            strategy,
+            onApply: onApplyAutoBuild,
+          }}
+          owned={{
+            scope: plan.ownedStockScope,
+            includeCorpAssets: plan.includeCorpAssets ?? false,
+            countOwnedOre: plan.countOwnedOre ?? false,
+            corpAvailable: corpOwnedStock.available,
+            detectedStock: ownedStock.detectedStock,
+            detection: ownedStock.detection,
+            onScopeChange: (ownedStockScope) => update({ ownedStockScope }),
+            onIncludeCorpAssetsChange: (include) => update({ includeCorpAssets: include }),
+            onCountOwnedOreChange: (count) => update({ countOwnedOre: count }),
+            includesJobs: ownedStock.useAllIncludesJobs,
+            onFillAll: () => materialsTable.current?.fillAll(),
+            onClearAll: () => materialsTable.current?.clearAll(),
+          }}
+          phoneSort={phoneSort}
+          onPhoneSort={onPhoneSort}
         />
-        <PlanOwnedStockControl
-          scope={plan.ownedStockScope}
-          includeCorpAssets={plan.includeCorpAssets ?? false}
-          countOwnedOre={plan.countOwnedOre ?? false}
-          corpAvailable={corpOwnedStock.available}
-          detectedStock={ownedStock.detectedStock}
-          detection={ownedStock.detection}
-          onScopeChange={(ownedStockScope) => update({ ownedStockScope })}
-          onIncludeCorpAssetsChange={(include) => update({ includeCorpAssets: include })}
-          onCountOwnedOreChange={(count) => update({ countOwnedOre: count })}
-          includesJobs={ownedStock.useAllIncludesJobs}
-          onFillAll={() => materialsTable.current?.fillAll()}
-          onClearAll={() => materialsTable.current?.clearAll()}
-        />
-        <div className="sm:ml-auto max-sm:w-full">
-          <MaterialsLayoutSwitch />
-        </div>
       </div>
       <GroupOwnedDiffersHint
         difference={

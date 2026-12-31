@@ -445,14 +445,14 @@ describe('BuildPlanDetail Include Reactions (issue #698)', () => {
     render(<Harness plan={{ runs: 10, includeReactions: true }} />);
     await screen.findByText('Tritanium');
 
-    expect(screen.getByText('incl. reactions')).toBeInTheDocument();
+    expect(screen.getByText(/ · incl. reactions · /)).toBeInTheDocument();
   });
 
   it('says Auto Build leaves reactions out while Include Reactions is off', async () => {
     render(<Harness plan={{ runs: 10 }} />);
     await screen.findByText('Tritanium');
 
-    expect(screen.getByText('no reactions')).toBeInTheDocument();
+    expect(screen.getByText(/ · no reactions · /)).toBeInTheDocument();
   });
 });
 

@@ -82,8 +82,8 @@ describe('MaterialsTable in the Tree view', () => {
       built(UNIT, 1, [built(FIBER, 7, [bought(GAS, 7)])]),
     ]);
 
-    expect(screen.getByRole('button', { name: 'Buy instead: Fiber' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Build instead: Fiber' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Buy: Fiber' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Build: Fiber' })).not.toBeInTheDocument();
   });
 
   it('says why a reaction stays bought while Reactions are off', () => {
@@ -95,8 +95,8 @@ describe('MaterialsTable in the Tree view', () => {
       },
     });
 
-    expect(screen.getAllByText('Reactions are off, so it is bought').length).toBeGreaterThan(0);
-    expect(screen.queryByRole('button', { name: 'Build instead: Gas' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Reactions off').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Build: Gas' })).not.toBeInTheDocument();
   });
 });
 

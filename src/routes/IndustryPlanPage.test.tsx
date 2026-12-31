@@ -541,7 +541,7 @@ describe('IndustryPlanPage: make-or-buy marker on materials', () => {
   async function controlFor(name: string) {
     const row = (await screen.findByText(name)).closest('tr');
     if (!row) throw new Error(`expected a ${name} materials row`);
-    return within(row).queryByRole('button', { name: /^(Build|Buy) / });
+    return within(row).queryByRole('button', { name: /^(Build|Buy):/ });
   }
 
   it('marks a material this plan is better off building, priced against its own job', async () => {
@@ -563,7 +563,7 @@ describe('IndustryPlanPage: make-or-buy marker on materials', () => {
     await renderIndustryRoutes();
 
     const control = await screen.findByRole('button', {
-      name: 'Build instead: Mechanical Parts',
+      name: 'Build: Mechanical Parts',
     });
     fireEvent.pointerMove(control);
     const tooltip = await screen.findByRole('tooltip');
@@ -594,7 +594,7 @@ describe('IndustryPlanPage: make-or-buy marker on materials', () => {
     await renderIndustryRoutes();
 
     const control = await screen.findByRole('button', {
-      name: 'Build instead: Mechanical Parts',
+      name: 'Build: Mechanical Parts',
     });
     fireEvent.pointerMove(control);
     const tooltip = await screen.findByRole('tooltip');
@@ -605,7 +605,7 @@ describe('IndustryPlanPage: make-or-buy marker on materials', () => {
   it('leaves minerals with no control — nothing in the SDE produces them', async () => {
     await db.buildPlans.add(seedPlan());
     await renderIndustryRoutes();
-    await screen.findByRole('button', { name: 'Build instead: Mechanical Parts' });
+    await screen.findByText('Mechanical Parts');
 
     expect(await controlFor('Tritanium')).toBeNull();
     expect(await controlFor('Pyerite')).toBeNull();
@@ -620,13 +620,11 @@ describe('IndustryPlanPage: make-or-buy marker on materials', () => {
     await renderIndustryRoutes();
     expect((await screen.findAllByText('Prices unavailable right now')).length).toBeGreaterThan(0);
 
-    const control = await screen.findByRole('button', {
-      name: 'Build instead: Mechanical Parts',
-    });
-    fireEvent.pointerMove(control);
-    const tooltip = await screen.findByRole('tooltip');
-    expect(tooltip).toHaveTextContent('Click to Build');
-    expect(tooltip).not.toHaveTextContent('Suggestion:');
+    expect(await controlFor('Mechanical Parts')).toBeNull();
+    const row = screen.getByText('Mechanical Parts').closest('tr') as HTMLElement;
+    fireEvent.click(within(row).getByRole('button', { name: /More actions/ }));
+    fireEvent.keyDown(within(row).getByRole('button', { name: /More actions/ }), { key: 'Enter' });
+    expect(await screen.findByRole('menuitem', { name: 'Build instead' })).toBeInTheDocument();
   });
 });
 
@@ -638,7 +636,7 @@ describe('IndustryPlanPage: owned-stock scope (#454)', () => {
     await renderIndustryRoutes();
 
     await screen.findByRole('heading', { name: 'Rifter' });
-    await user.click(screen.getByRole('button', { name: /^Owned materials/ }));
+    await user.click(screen.getByRole('button', { name: 'Options' }));
     const select = screen.getByRole('combobox', { name: 'Owned Material Source' });
     expect(select).toHaveTextContent('Everywhere');
 

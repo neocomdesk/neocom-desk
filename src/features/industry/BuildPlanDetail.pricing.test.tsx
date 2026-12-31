@@ -12,6 +12,8 @@ import {
   valueOf,
   openSetup,
   installBuildPlanDetailHarness,
+  buildInstead,
+  openOptions,
 } from './buildPlanDetailHarness.testutil';
 import { loadMarketSnapshot, breakEvenRuns, implantsGrant } from './buildPlanDetailMocks.testutil';
 
@@ -192,7 +194,7 @@ describe('BuildPlanDetail material price basis', () => {
 describe('BuildPlanDetail Corp Assets (issue #798)', () => {
   const corpAssetsToggle = () => screen.getByRole('button', { name: 'Corp Assets' });
   async function openOwned() {
-    fireEvent.click(await screen.findByRole('button', { name: /^Owned materials/ }));
+    await openOptions(userEvent.setup());
   }
 
   it("renders as a toggle button, not a checkbox — matches the app's other toggles", async () => {
@@ -246,7 +248,7 @@ describe('BuildPlanDetail item context menu', () => {
     const user = userEvent.setup();
     render(<Harness plan={{ runs: 10 }} />);
 
-    await user.click(screen.getByRole('button', { name: 'Build instead: Tritanium' }));
+    await buildInstead(user, 'Tritanium');
     await user.click(await screen.findByRole('button', { name: 'Recipe: Tritanium' }));
     const dialog = await screen.findByRole('dialog');
 
@@ -333,7 +335,7 @@ describe('BuildPlanDetail Use all / Use none', () => {
         />
       );
 
-      await user.click(await screen.findByRole('button', { name: /^Owned materials/ }));
+      await openOptions(user);
       expect(await screen.findByRole('button', { name: label })).toBeInTheDocument();
       if (inHangar === 100) {
         expect(screen.getByText('Stock covers 1 run', { exact: false })).toBeInTheDocument();
@@ -354,7 +356,7 @@ describe('BuildPlanDetail Use all / Use none', () => {
       />
     );
 
-    await user.click(await screen.findByRole('button', { name: /^Owned materials/ }));
+    await openOptions(user);
     await user.click(await screen.findByRole('button', { name: 'Use all' }));
 
     expect(onSourcing).toHaveBeenLastCalledWith([{ typeID: 34, patch: { ownedQuantity: 100 } }]);
@@ -386,7 +388,7 @@ describe('BuildPlanDetail Use all / Use none', () => {
       />
     );
 
-    await user.click(await screen.findByRole('button', { name: /^Owned materials/ }));
+    await openOptions(user);
     await user.click(await screen.findByRole('button', { name: 'Use all' }));
 
     expect(onSourcing).toHaveBeenLastCalledWith([{ typeID: 34, patch: { ownedQuantity: 100 } }]);
@@ -402,7 +404,7 @@ describe('BuildPlanDetail Use all / Use none', () => {
       />
     );
 
-    await user.click(await screen.findByRole('button', { name: /^Owned materials/ }));
+    await openOptions(user);
     await user.click(await screen.findByRole('button', { name: 'Use none' }));
 
     expect(onSourcing).toHaveBeenLastCalledWith([
@@ -415,7 +417,7 @@ describe('BuildPlanDetail Use all / Use none', () => {
     const onSourcing = vi.fn();
     render(<Harness plan={{ runs: 1 }} onSourcing={onSourcing} />);
 
-    await user.click(await screen.findByRole('button', { name: /^Owned materials/ }));
+    await openOptions(user);
     await user.click(await screen.findByRole('button', { name: 'Use all' }));
 
     expect(onSourcing).not.toHaveBeenCalled();

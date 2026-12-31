@@ -45,7 +45,12 @@ describe('PlanMaterialsActions: Get from ore or ice', () => {
     renderActions(onGetMinerals);
     await userEvent.click(screen.getByRole('button', { name: 'Get from ore or ice' }));
     expect(onGetMinerals).toHaveBeenCalledOnce();
-    expect(screen.getByRole('button', { name: 'Export Materials' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Materials actions' }));
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Refresh',
+      expect.stringContaining('Export table'),
+    ]);
   });
 
   it('sits in the more actions menu, above the export, below desktop width', async () => {
@@ -57,9 +62,10 @@ describe('PlanMaterialsActions: Get from ore or ice', () => {
     expect(screen.getAllByRole('button').at(-1)).toBe(more);
     await userEvent.click(more);
     const items = screen.getAllByRole('menuitem');
-    expect(items).toHaveLength(2);
+    expect(items).toHaveLength(3);
     expect(items[0]).toHaveTextContent('Get from ore or ice');
-    expect(items[1]).toHaveTextContent('Export table');
+    expect(items[1]).toHaveTextContent('Refresh');
+    expect(items[2]).toHaveTextContent('Export table');
     await userEvent.click(items[0]!);
     expect(onGetMinerals).toHaveBeenCalledOnce();
   });
@@ -70,10 +76,29 @@ describe('PlanMaterialsActions: Get from ore or ice', () => {
     expect(screen.getByRole('button', { name: 'Materials actions' })).toBeInTheDocument();
   });
 
-  it('is absent when nothing can come from ore or ice', () => {
+  it('is absent when nothing can come from ore or ice', async () => {
     narrow.value = true;
     renderActions();
+    await userEvent.click(screen.getByRole('button', { name: 'Materials actions' }));
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Refresh',
+      expect.stringContaining('Export table'),
+    ]);
+  });
+
+  it('keeps Refresh as its own button when there is no menu to hold it', () => {
+    render(
+      <PlanMaterialsActions
+        fetchedAt={null}
+        copyState={null}
+        copyDisabled={false}
+        onCopy={() => {}}
+        showExport={false}
+        materialsExport={materialsExport}
+        onRefresh={() => {}}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Materials actions' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Export Materials' })).toBeInTheDocument();
   });
 });

@@ -14,7 +14,7 @@ _Recorded 2026-12-18._
 - **The view switch sits inside the panel, which the phone rule allows.**
   `20261013-122802-phones-keep-the-tab-strip-no-view-picker.md` removed the page-level
   view picker and left selects that switch a view inside one panel out of scope; this is
-  one of those. It keeps its label and all three options at every width, never a select.
+  one of those. It keeps all three options at every width, never a select.
 - **In Tree, the caret only folds a section; Build instead and Buy instead change the
   plan.** The caret on a built row shows or hides what goes into it and never changes
   whether it is built, so a section can be tucked away without touching the plan. Build
