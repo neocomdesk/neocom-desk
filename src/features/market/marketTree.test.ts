@@ -120,6 +120,54 @@ describe('filterMarketTree', () => {
     expect(result?.capped).toBe(false);
   });
 
+  describe('ranking', () => {
+    const SHIPS = 1;
+    const BLUEPRINTS = 2;
+    const SKINS = 1954;
+    const roots: MarketGroupNode[] = [
+      { id: SHIPS, name: 'Ships', parentId: null, hasTypes: true },
+      { id: BLUEPRINTS, name: 'Blueprints & Reactions', parentId: null, hasTypes: true },
+      { id: SKINS, name: 'Ship SKINs', parentId: null, hasTypes: false },
+      { id: 90, name: 'Battleship SKINs', parentId: SKINS, hasTypes: true },
+    ];
+    const type = (typeId: number, name: string, marketGroupId: number): MarketTypeEntry => ({
+      typeId,
+      name,
+      marketGroupId,
+      volume: 1,
+    });
+    const skins = Array.from({ length: MARKET_TREE_MATCH_LIMIT }, (_, i) =>
+      type(100 + i, `Raven Livery ${i} SKIN`, 90)
+    );
+    const shownIds = (types: readonly MarketTypeEntry[], query: string) =>
+      [...(filterMarketTree(roots, types, query)?.matchedTypesByGroup.values() ?? [])]
+        .flat()
+        .map((t) => t.typeId);
+
+    it.each(['raven', 'ravne'])('never lets SKINs push a ship out of the cap: %s', (query) => {
+      const ids = shownIds([...skins, type(1, 'Raven State Issue', SHIPS)], query);
+      expect(ids).toHaveLength(MARKET_TREE_MATCH_LIMIT);
+      expect(ids[0]).toBe(1);
+    });
+
+    it('keeps an exact blueprint name inside the cap', () => {
+      const ships = Array.from({ length: MARKET_TREE_MATCH_LIMIT }, (_, i) =>
+        type(200 + i, `Raven Blueprint Hull ${i}`, SHIPS)
+      );
+      const result = filterMarketTree(
+        roots,
+        [...ships, type(2, 'Raven Blueprint', BLUEPRINTS)],
+        'raven blueprint'
+      );
+      expect(result?.bestMatch?.typeId).toBe(2);
+    });
+
+    it('puts a word that starts with the query above one that only contains it', () => {
+      const types = [type(3, 'Vigilant', SHIPS), type(4, 'Gila Blueprint', BLUEPRINTS)];
+      expect(shownIds(types, 'gila')).toEqual([4, 3]);
+    });
+  });
+
   describe('when nothing matches exactly', () => {
     it('falls back to close matches for a typo', () => {
       const result = filterMarketTree(GROUPS, TYPES, 'rifetr');
