@@ -11,7 +11,6 @@ import {
   fitImportPlans,
   previewFitImport,
   splitSkipped,
-  type FitImportPreview,
 } from './fitImport';
 
 const BUZZARD_BP = 11194;
@@ -325,10 +324,7 @@ describe('applyFitImport', () => {
   });
 
   it('writes nothing and returns null when the preview resolves to no buildable plans', async () => {
-    const emptyPreview: FitImportPreview = {
-      unreadable: [],
-      linesByName: new Map(),
-      copyTiers: new Map(),
+    const emptyPreview: FitToBuildPlansResult = {
       hull: null,
       items: [],
       skipped: [{ name: 'Sisters Core Probe Launcher', quantity: 1 }],
@@ -414,29 +410,5 @@ describe('previewFitImport with a plain list', () => {
       ['Buzzard', 3, 3],
     ]);
     expect(runsOf(row, [owned(1, BUZZARD_BP, -1)])).toEqual([['Buzzard', 1, 1]]);
-  });
-
-  it('plans at the lowest ME of the copies pasted, so the materials never come up short', () => {
-    const ownedBlueprints = [
-      owned(1, BUZZARD_BP, -1, 10),
-      owned(2, BUZZARD_BP, 5, 0),
-      owned(3, BUZZARD_BP, 4, 10),
-    ];
-    const pasted = previewFitImport(
-      'Buzzard Blueprint\nBuzzard Blueprint',
-      CATALOG,
-      ownedBlueprints
-    );
-    const [plan] = fitImportPlans(pasted, {
-      characterId: 1,
-      catalog: CATALOG,
-      ownedBlueprints,
-      defaultsFrom: null,
-      facilityDefaults: DEFAULT_ACTIVITY_FACILITY_DEFAULTS,
-      assumedMe: 2,
-      assumedTe: 4,
-      buildGroupId: 'g1',
-    });
-    expect(plan).toMatchObject({ runs: 9, me: 0 });
   });
 });

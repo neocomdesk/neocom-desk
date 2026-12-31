@@ -1,3 +1,4 @@
+import type { BlueprintCopy } from '@/engine/market/appraisalBlueprints';
 import { getCharacterBlueprints, type CharacterBlueprint } from '@/esi/endpoints';
 import {
   conditionalPagedFetch,
@@ -16,17 +17,13 @@ export function loadCharacterBlueprints(
   return loadPaginatedWithCacheStatus(characterId, KEY, fetchLive, { conditional });
 }
 
-export interface HeldCopy {
-  runs: number;
-  me: number;
-  te: number;
-}
-
-export function heldCopies(blueprints: readonly CharacterBlueprint[]): Map<number, HeldCopy[]> {
-  const copies = new Map<number, HeldCopy[]>();
-  for (const { type_id, runs, material_efficiency, time_efficiency } of blueprints) {
+export function heldCopies(
+  blueprints: readonly CharacterBlueprint[]
+): Map<number, BlueprintCopy[]> {
+  const copies = new Map<number, BlueprintCopy[]>();
+  for (const { type_id, runs, material_efficiency } of blueprints) {
     if (runs <= 0) continue;
-    const copy = { runs, me: material_efficiency, te: time_efficiency };
+    const copy = { runs, me: material_efficiency };
     copies.set(type_id, [...(copies.get(type_id) ?? []), copy]);
   }
   return copies;

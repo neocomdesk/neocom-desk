@@ -36,10 +36,10 @@ export interface BlueprintBuild {
 
 export type BlueprintLookup = (typeId: number, copies: number) => BlueprintBuild | null;
 
-export function pastedCopyRuns<T extends BlueprintCopy>(
-  held: readonly T[],
+export function pastedCopyRuns(
+  held: readonly BlueprintCopy[],
   quantity: number
-): { used: T[]; spare: number; runs: number } {
+): { used: BlueprintCopy[]; spare: number; runs: number } {
   const used = [...held].sort((a, b) => a.me - b.me || a.runs - b.runs).slice(0, quantity);
   const spare = quantity - used.length;
   return { used, spare, runs: sum(used.map((copy) => copy.runs)) + spare };
