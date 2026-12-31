@@ -108,7 +108,7 @@ export function buildMaterialsColumns({
       header: t('industry.errands.total'),
       align: 'right',
       className: 'tabular-nums',
-      headerCellClassName: 'w-20',
+      headerCellClassName: 'w-24',
       sortValue: (material) =>
         material.subBuilds.length > 0
           ? undefined

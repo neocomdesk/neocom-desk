@@ -15,11 +15,9 @@ _Recorded 2026-12-18._
   `20261013-122802-phones-keep-the-tab-strip-no-view-picker.md` removed the page-level
   view picker and left selects that switch a view inside one panel out of scope; this is
   one of those. It keeps all three options at every width, never a select.
-- **In Tree, the caret only folds a section; Build instead and Buy instead change the
-  plan.** The caret on a built row shows or hides what goes into it and never changes
+- **In Tree, the caret only folds a section; Build and Buy change the plan.** The caret on a built row shows or hides what goes into it and never changes
   whether it is built, so a section can be tucked away without touching the plan. Build
-  instead and Buy instead are separate links on the row, the same toggle as in Sections
-  and Run order. Tree opens with every built section open, in whatever state the plan is
+  and Buy are separate actions on the row, the same toggle as in Sections and Run order. Tree opens with every built section open, in whatever state the plan is
   in. The folded state is local to the view and is not remembered or shared. This
   replaces the first design, where opening a row built it and closing it bought it.
 - **The layout is a browser-wide view preference, not plan data.** One `materialsLayout`
@@ -28,7 +26,7 @@ _Recorded 2026-12-18._
 - **A build several parents use appears under each parent in Tree.** Each copy has that
   parent's own count and recipe, because the engine sizes each parent's share as its own
   job. There is no Shared builds section and no pointer rows. Build and buy are still
-  per material, so Buy instead on one copy buys it under every parent. Run order merges
+  per material, so Buy on one copy buys it under every parent. Run order merges
   the copies into one card per stage, with runs and left-over units summed across
   parents, and quotes the longest of its jobs as the card's time, because every job is
   assumed a free slot. The footnote that used to sit under the materials ("Building N of

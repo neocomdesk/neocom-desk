@@ -44,9 +44,7 @@ export function buildItemMenuProps(
 
   const itemActionsFor: ItemActionsFor = (
     typeId,
-    bordered = false,
-    extraItems,
-    onCloseAutoFocus
+    { bordered = false, extraItems, onCloseAutoFocus } = {}
   ) => (
     <ItemMoreActions
       variant={bordered ? 'ghost' : undefined}

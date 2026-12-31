@@ -83,9 +83,7 @@ for (const width of [1440, 390]) {
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${OUT}/options-${width}.png` });
     await page.keyboard.press('Escape');
-    const more = page
-      .getByRole('button', { name: /^More actions for (Morphite|Phenolic)/ })
-      .first();
+    const more = page.getByRole('button', { name: /^More actions for Nanomechanical/ }).first();
     await more.scrollIntoViewIfNeeded();
     await more.click();
     await page.waitForTimeout(400);

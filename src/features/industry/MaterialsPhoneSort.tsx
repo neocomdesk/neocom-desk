@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { NativeSelect } from '@/components/ui';
+import type { PhoneSort } from './phoneSort';
 
-export type PhoneSort = 'plan' | 'total' | 'toBuy' | 'name';
 const PHONE_SORTS: readonly PhoneSort[] = ['plan', 'total', 'toBuy', 'name'];
 
 export function MaterialsPhoneSort({

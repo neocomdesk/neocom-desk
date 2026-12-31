@@ -17,7 +17,7 @@ import type { TradeHub } from '@/market/hubs';
 import { nameForType, volumeForType, type BlueprintCatalog } from './blueprintCatalog';
 import type { buildItemMenuProps } from './buildItemMenuProps';
 import type { CorpOwnedStockState } from './corpOwnedStock';
-import type { PhoneSort } from './MaterialsPhoneSort';
+import type { PhoneSort } from './phoneSort';
 import { MaterialsTable, type MaterialsTableHandle } from './MaterialsTable';
 import { PlanMaterialModals } from './PlanMaterialModals';
 import { PlanMaterialsActions } from './PlanMaterialsActions';

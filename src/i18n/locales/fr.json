@@ -5445,7 +5445,6 @@
       },
       "at": "@",
       "buyColumn": "Achat",
-      "buildColumn": "Fabrication",
       "badge": {
         "build": "Fabriquer",
         "buy": "Acheter",
@@ -5453,7 +5452,7 @@
         "reaction": "Réaction"
       },
       "isk": "ISK",
-      "atPrice": "@ {{price}} ISK",
+      "atPrice": "@ {{price}}",
       "buildCheaper": "Fabriquer {{count}} pièces moins chères · économisez {{amount}}",
       "haveSellsFor": "revente {{amount}} après frais",
       "rowSellsFor": "revente {{amount}}",
@@ -25221,6 +25220,10 @@
       "addPreview": "Carte à côté de la ligne dans le panneau Ajouter : survolez une ligne de module ou mettez-la au focus clavier pour voir ce que l'ajout change (jamais au tactile)",
       "infoButton": "IconButton ⓘ : ouvre Afficher les infos ou une fenêtre d'explication",
       "pencil": "Crayon discret après une valeur : modifier sur place",
+      "suggestionAction": "Action texte dans une colonne de suggestions : fait la seule chose utile sur cette ligne",
+      "priceMark": "Marque avant un prix : comment le hub remplit la commande",
+      "stockPin": "Épingle discrète à côté d'un chiffre : ouvre l'emplacement de ce stock",
+      "quietPencil": "Crayon dans un tableau dense : visible sur la ligne survolée ou ciblée",
       "editGenerated": "Modifier sous un texte écrit par l'app (aperçu d'un mail) : Enregistrer fait du vôtre celui qui est envoyé ; une étiquette Modifié et Utiliser le mail standard permettent de revenir en arrière",
       "assumed": "Marque d'avertissement ambre : une valeur par défaut que vous n'avez pas confirmée",
       "myOrder": "Symbole de personne à gauche d'un prix : un de vos ordres",

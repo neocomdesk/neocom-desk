@@ -8,6 +8,8 @@ import { plainTextActionClassName } from '@/components/ui/plainTextActionClassNa
 import { Pill } from '@/components/ui/Pill';
 import { BuildStrategySelect } from '@/features/industry/autoBuildShared';
 import { SkillGateMarker } from '@/features/industry/SkillGateMarker';
+import { DepthPriceMark } from '@/features/industry/DepthPriceLine';
+import { SwapButton } from '@/features/industry/SwapButton';
 import { TraceBadge } from '@/features/industry/TraceBadge';
 import { AddPreviewBody } from '@/features/fittings/AddPreviewReadout';
 import { NeedsLoginAction } from '@/features/character/NeedsLoginAction';
@@ -53,6 +55,7 @@ import {
   useOpenAfterMenu,
   useTabsId,
 } from '@/components/ui';
+import { EditableValue } from '@/components/ui/EditableValue';
 import { Well } from '@/components/ui/Well';
 import { ExternalLink, ExternalMark } from '@/components/ui/ExternalLink';
 import { HintText } from '@/components/ui/HintText';
@@ -532,6 +535,65 @@ export function InteractionGrammar() {
           <span className="inline-flex items-center gap-1">
             {k('samples.editableValue')}
             <Icon.Rename size={Icon.ICON_SIZE.sm} className="text-text-faint" aria-hidden="true" />
+          </span>
+        </Cue>
+        <Cue rule={k('rules.quietPencil')}>
+          <table>
+            <tbody>
+              <tr>
+                <td>
+                  <EditableValue label={k('samples.editableValue')} quietPencil onEdit={() => {}}>
+                    3,000
+                  </EditableValue>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </Cue>
+        <Cue rule={k('rules.suggestionAction')}>
+          <SwapButton
+            compact
+            material={{ typeID: 34, remainingQuantity: 1 }}
+            name="Tritanium"
+            kind="build"
+            advice={{
+              method: 'manufacturing',
+              verdict: 'build',
+              makeUnitPrice: 1,
+              buyUnitPrice: 2,
+              savings: 604_000,
+              me: 10,
+              blueprintCost: 0,
+            }}
+            onClick={() => {}}
+          />
+        </Cue>
+        <Cue rule={k('rules.priceMark')}>
+          <span className="inline-flex items-center tabular-nums">
+            <DepthPriceMark
+              depth={{
+                best: 4,
+                avg: 5,
+                need: 3000,
+                filled: 1000,
+                listed: 1000,
+                covered: false,
+                levels: [],
+              }}
+            />
+            4.00
+          </span>
+        </Cue>
+        <Cue rule={k('rules.stockPin')}>
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <button
+              type="button"
+              aria-label={k('rules.stockPin')}
+              className={`inline-flex rounded-xs p-0.5 text-text-dim hover:text-accent ${interactiveClassName} ${focusRingClassName}`}
+            >
+              <Icon.Location size={Icon.ICON_SIZE.sm} aria-hidden="true" />
+            </button>
+            3,000
           </span>
         </Cue>
         <Cue rule={k('rules.editGenerated')}>

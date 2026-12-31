@@ -6,12 +6,14 @@ _Recorded 2026-12-30._
   The row used to carry its number, where the stock sits, an offer, a price note, a build
   link and a saving, stacked under the name, the Have and the price. The last column is now
   **Suggestion** in Sections and Tree: "Use 6.8M" when the pilot owns stock the row can
-  take, else "Build +604K" in green when building is cheaper. Never both: owned stock is
-  free, and after it is applied the saving is worked out on what is left. Building and
+  take, else "Build +604K" in green when building is cheaper. Never two recommendations:
+  owned stock is free, and after it is applied the saving is worked out on what is left, so
+  until then Tree's Build is dim and carries no figure. Building and
   Blueprint rows have no suggestion, so their column reads **Actions** (Recipe, Buy, Change
   tier).
 - **Building a part that is not cheaper is in the row's ⋮ in Sections, and a quiet Build in
-  Tree.** A link on every buildable row said nothing about which ones to press. Tree has no
+  Tree.** A link on every buildable row said nothing about which ones to press. The menu item
+  carries both prices and any missing skill, which the link had in its tooltip and lock. Tree has no
   row menu, so it keeps the link, and with it the tooltip comparing both prices.
 - **Notes became marks with a tooltip.** A thin market is an amber warning mark before the
   price, and an average above the lowest sell a dim info mark; when the whole order fills at

@@ -26,7 +26,7 @@ import { applySourcingPatch } from '@/engine/industry/sourcingEdits';
 import { MaterialsTable, type MaterialsTableHandle } from './MaterialsTable';
 import type { GroupStockClaims } from '@/engine/industry/groupStockClaims';
 import { BELOW_DESKTOP_QUERY } from '@/lib/useIsBelowDesktop';
-import type { PhoneSort } from './MaterialsPhoneSort';
+import type { PhoneSort } from './phoneSort';
 import type { MaterialTableRow } from './subBuildPlan';
 import type { OwnedStockDetection } from './ownedStockDetection';
 import type { DepthPrice } from '@/engine/industry/depthPrice';
@@ -1889,7 +1889,7 @@ describe('MaterialsTable item menu (issue #5381)', () => {
     expect(parts().queryByRole('button', { name: /^Build:/ })).toBeNull();
 
     await user.click(parts().getByRole('button', { name: /More actions/ }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Build instead' }));
+    await user.click(await screen.findByRole('menuitem', { name: /^Build instead.*Buy 2.00\/u/ }));
     expect(onToggle).toHaveBeenCalledWith(9840);
 
     rerender(table(0));

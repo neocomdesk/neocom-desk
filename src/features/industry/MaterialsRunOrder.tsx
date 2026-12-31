@@ -126,7 +126,9 @@ export function MaterialsRunOrder({ kit }: { kit: MaterialsLayoutKit }) {
                     {edge.built ? (
                       <span className="text-text-dim">{inputName}</span>
                     ) : (
-                      <ItemInfoLink typeId={id}>{inputName}</ItemInfoLink>
+                      <span data-material-for={id} className="min-w-0">
+                        <ItemInfoLink typeId={id}>{inputName}</ItemInfoLink>
+                      </span>
                     )}
                   </span>
                   {from !== undefined && (
@@ -134,7 +136,9 @@ export function MaterialsRunOrder({ kit }: { kit: MaterialsLayoutKit }) {
                       {t('industry.layout.fromStage', { stage: from })}
                     </span>
                   )}
-                  {!edge.built && savesByBuilding(id) && kit.swap(id, false)}
+                  {!edge.built &&
+                    (!kit.canToggle(id) || savesByBuilding(id)) &&
+                    kit.swap(id, false)}
                 </span>
                 <span className="flex shrink-0 items-baseline gap-3 tabular-nums">
                   <span>

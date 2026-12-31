@@ -7,7 +7,7 @@ import type { CorpOwnedStockState } from './corpOwnedStock';
 import { GroupOwnedDiffersHint } from './GroupOwnedDiffersHint';
 import { MaterialsLayoutSwitch } from './MaterialsLayoutSwitch';
 import type { MaterialsTableHandle } from './MaterialsTable';
-import type { PhoneSort } from './MaterialsPhoneSort';
+import type { PhoneSort } from './phoneSort';
 import { PlanMaterialsOptions } from './PlanMaterialsOptions';
 import { groupOwnedDifference } from './planMaterialsView';
 import type { PlanPatch } from './planPatch';

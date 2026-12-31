@@ -324,6 +324,20 @@ describe('MaterialsRunOrder', () => {
     expect(screen.queryByText('your choice')).not.toBeInTheDocument();
   });
 
+  it('keeps the note on an input that cannot be built, whatever it would save', () => {
+    renderWith(
+      <MaterialsRunOrder
+        kit={kitFor({
+          canToggle: (typeID) => typeID !== GAS,
+          swap: (typeID) => <span>{`note ${NAMES[typeID]}`}</span>,
+        })}
+      />
+    );
+
+    expect(screen.getAllByText('note Gas').length).toBeGreaterThan(0);
+    expect(screen.queryByText('note Ore')).not.toBeInTheDocument();
+  });
+
   it('says a job, an input and a stage have no price, rather than buying them for nothing', () => {
     const unpriced = (typeID: number) => ({
       ...bought(typeID, 3, 0),

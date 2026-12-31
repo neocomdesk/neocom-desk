@@ -22,7 +22,7 @@ type EditableValueProps = Omit<
   ComponentPropsWithRef<'button'>,
   'children' | 'onClick' | 'onKeyDown' | 'type' | 'aria-label' | 'aria-labelledby'
 > & {
-  /** @summary The visible value, e.g. "3,000" or "@ 4 ISK". */
+  /** @summary The visible value, e.g. "3,000" or "@ 4". */
   children: ReactNode;
   /** @summary The action, for a screen reader: "Edit Have for Tritanium". */
   label: string;

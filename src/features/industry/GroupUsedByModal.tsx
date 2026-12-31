@@ -17,7 +17,7 @@ interface GroupUsedByModalProps {
   nameFor: (typeID: number) => string;
   onOpenPlan: (planId: string) => void;
   itemMenuFor?: ItemMenuFor;
-  itemActionsFor?: (typeId: number, bordered?: boolean) => ReactElement;
+  itemActionsFor?: (typeId: number) => ReactElement;
 }
 
 export function GroupUsedByModal({

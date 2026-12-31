@@ -50,9 +50,11 @@ export type ItemMenuFor = (
 
 export type ItemActionsFor = (
   typeId: number,
-  bordered?: boolean,
-  extraItems?: ReactNode,
-  onCloseAutoFocus?: (event: Event) => void
+  options?: {
+    bordered?: boolean;
+    extraItems?: ReactNode;
+    onCloseAutoFocus?: (event: Event) => void;
+  }
 ) => ReactElement;
 
 type ItemMenuProps = Omit<ItemContextMenuProps, 'children'>;

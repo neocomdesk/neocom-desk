@@ -8,6 +8,7 @@ import { formatCount } from '@/lib/formatCount';
 import { DepthPriceMark } from './DepthPriceLine';
 import { EditableValue, MenuItem } from '@/components/ui';
 import { useOpenAfterMenu } from '@/components/ui/useOpenAfterMenu';
+import type { ItemActionsFor } from '@/features/market/ItemContextMenu';
 import { whenFocusLeaves } from './focusLeaves';
 import { acquisitionTierLabel, materialRowState } from './materialRow';
 import type { MaterialTableRow } from './subBuildPlan';
@@ -86,7 +87,8 @@ interface MaterialsPhoneRowProps {
   where: ReactNode;
   stockNotes: ReactNode;
   suggestion: ReactNode;
-  menu?: (editHave: ReactNode, onCloseAutoFocus: (event: Event) => void) => ReactNode;
+  itemActionsFor?: ItemActionsFor;
+  menuItems: ReactNode;
   haveField: ReactNode;
   priceField: (autoFocus: boolean) => ReactNode;
   unpricedField: ReactNode;
@@ -113,7 +115,8 @@ export function MaterialsPhoneRow({
   where,
   stockNotes,
   suggestion,
-  menu,
+  itemActionsFor,
+  menuItems,
   haveField,
   priceField,
   unpricedField,
@@ -126,7 +129,8 @@ export function MaterialsPhoneRow({
   const owned = sourcing?.[material.typeID]?.ownedQuantity ?? 0;
   const [haveShown, setHaveShown] = useState(false);
   const afterMenu = useOpenAfterMenu();
-  const showHave = !tier && (!menu || owned > 0 || editingHave || refocusHave || haveShown);
+  const showHave =
+    !tier && (!itemActionsFor || owned > 0 || editingHave || refocusHave || haveShown);
   const price = (
     <PhonePrice
       material={material}
@@ -174,7 +178,15 @@ export function MaterialsPhoneRow({
           ) : (
             total
           )}
-          {menu?.(editHaveItem, afterMenu.onCloseAutoFocus)}
+          {itemActionsFor?.(material.typeID, {
+            extraItems: (
+              <>
+                {editHaveItem}
+                {menuItems}
+              </>
+            ),
+            onCloseAutoFocus: afterMenu.onCloseAutoFocus,
+          })}
         </span>
       </div>
 

@@ -15,7 +15,7 @@ interface UsedByModalProps {
   mainJob: { typeID: number; runs: number };
   nameFor: (typeID: number) => string;
   itemMenuFor?: ItemMenuFor;
-  itemActionsFor?: (typeId: number, bordered?: boolean) => ReactElement;
+  itemActionsFor?: (typeId: number) => ReactElement;
 }
 
 export function UsedByModal({

@@ -5034,7 +5034,6 @@
       },
       "at": "@",
       "buyColumn": "购买",
-      "buildColumn": "制造",
       "badge": {
         "build": "制造",
         "buy": "购买",
@@ -5042,7 +5041,7 @@
         "reaction": "反应"
       },
       "isk": "ISK",
-      "atPrice": "@ {{price}} ISK",
+      "atPrice": "@ {{price}}",
       "buildCheaper": "制造 {{count}} 个更便宜的零件 · 节省 {{amount}}",
       "haveSellsFor": "扣费后转售 {{amount}}",
       "rowSellsFor": "转售 {{amount}}",
@@ -22979,6 +22978,10 @@
       "addPreview": "添加面板中紧邻该行的卡片：悬停或键盘聚焦某个模块行，查看添加后的变化（触屏上不显示）",
       "infoButton": "ⓘ IconButton：打开显示信息或说明对话框",
       "pencil": "数值后的淡色铅笔：就地编辑",
+      "suggestionAction": "建议列中的文字操作：执行该行最值得做的一件事",
+      "priceMark": "价格前的标记：贸易中心如何满足该订单",
+      "stockPin": "数值旁的淡色图钉：打开该库存所在位置",
+      "quietPencil": "密集表格中的铅笔：在悬停或聚焦的行显示",
       "editGenerated": "应用生成文本（邮件预览）下方的编辑：保存后以你的版本为准发送；出现“已编辑”标签，“使用标准邮件”可还原",
       "assumed": "琥珀色警告标记：你尚未确认的默认值",
       "myOrder": "价格左侧的人形图标：你自己的订单",

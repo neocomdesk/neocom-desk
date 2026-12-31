@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger, Tooltip } from '@/components/ui';
 import { focusRingClassName, interactiveClassName } from '@/components/ui/controlStyles';
 import * as Icon from '@/components/ui/icons';
+import { skillGateLabel } from './skillGateLabel';
 import { cx } from '@/lib/cx';
 import { romanLevel } from '@/engine/projection';
 import type { SkillGateVerdict } from '@/engine/industry/skillGate';
@@ -37,14 +38,7 @@ export function SkillGateMarker({
   lockOnly = false,
 }: SkillGateMarkerProps) {
   const { t } = useTranslation();
-  const { shortfall } = verdict;
-  const label =
-    shortfall.length === 1
-      ? t('industry.skillGateMarkerSingle', {
-          skill: nameForSkill(shortfall[0]!.typeID),
-          level: romanLevel(shortfall[0]!.needLevel),
-        })
-      : t('industry.skillGateMarkerMany', { count: shortfall.length });
+  const label = skillGateLabel(t, verdict, nameForSkill);
 
   const trigger = (
     <PopoverTrigger asChild>
