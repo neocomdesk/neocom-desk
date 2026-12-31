@@ -70,6 +70,8 @@ for (const view of VIEWS) {
         .first();
       const shot = async (state: string) => {
         await page.waitForTimeout(900);
+        const dismiss = page.getByRole('button', { name: 'Dismiss', exact: true });
+        if (await dismiss.isVisible()) await dismiss.click();
         await page.screenshot({ path: `${OUT}/${state}-${view.name}.png`, scale: 'css' });
       };
       const tableShot = async (state: string) => {
@@ -89,6 +91,13 @@ for (const view of VIEWS) {
       await expect(page.getByText(/Live prices/).first()).toBeVisible({ timeout: 60_000 });
       await expect(page.getByText(/\d+ owned/).first()).toBeAttached({ timeout: 60_000 });
       await tableShot('owned-on');
+      const edit = page.getByRole('button', { name: /Edit list/ });
+      if (await edit.isVisible()) await edit.click();
+      const minusOwned = page.getByRole('checkbox', { name: /Minus what I own/ });
+      await minusOwned.uncheck();
+      await tableShot('owned-off');
+      await minusOwned.check();
+      await expect(page.getByText(/\d+ owned/).first()).toBeAttached();
       for (const [name, state] of [
         ['Warp Disruptor II', 'short'],
         ['Damage Control II', 'wall'],
@@ -106,10 +115,6 @@ for (const view of VIEWS) {
         await page.keyboard.press('Escape');
         await page.mouse.move(0, 0);
       }
-      const edit = page.getByRole('button', { name: /Edit list/ });
-      if (await edit.isVisible()) await edit.click();
-      await page.getByRole('checkbox', { name: /Minus what I own/ }).uncheck();
-      await tableShot('owned-off');
     });
   });
 }

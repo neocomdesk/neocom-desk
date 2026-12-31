@@ -8,7 +8,6 @@ import {
 import {
   applyLiveBooks,
   applyLiveMinerals,
-  liveHubOrders,
   liveStationBook,
   mineralUnits,
   type LiveBookLookup,
@@ -78,13 +77,13 @@ function lookupFrom(books: Books, hub: TradeHub, own: ReadonlySet<number>, jumps
   return (typeId: number, quantity: number): LiveBookLookup => {
     const book = books.get(bookKey(hub, typeId));
     if (book === undefined) return undefined;
-    if (book === 'failed') return 'failed';
-    const prices = liveStationBook(book.orders, hub.stationId, own, {
-      systemId: hub.systemId,
-      jumps: jumps.get(hub.systemId),
-      units: quantity,
-    });
-    return { ...prices, hubOrders: liveHubOrders(book.orders) };
+    return book === 'failed'
+      ? 'failed'
+      : liveStationBook(book.orders, hub.stationId, own, {
+          systemId: hub.systemId,
+          jumps: jumps.get(hub.systemId),
+          units: quantity,
+        });
   };
 }
 

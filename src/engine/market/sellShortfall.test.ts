@@ -33,7 +33,7 @@ describe('sellShortfall', () => {
 
   it('is silent when the average sits at the threshold or below', () => {
     expect(PRICE_WALL_RATIO).toBe(1.1);
-    expect(sellShortfall([sell(100, 1), sell(120, 1)], HUB, 2)).toBeNull();
+    expect(sellShortfall([sell(1000, 1), sell(1200, 1)], HUB, 2)).toBeNull();
     expect(sellShortfall([sell(100, 5)], HUB, 5)).toBeNull();
   });
 

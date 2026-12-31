@@ -37,7 +37,7 @@ describe('liveStationBook', () => {
       HUB,
       new Set()
     );
-    expect(book).toEqual({ sell: 100, buy: 85, sellIsOwn: false });
+    expect(book).toMatchObject({ sell: 100, buy: 85, sellIsOwn: false });
   });
 
   it('is null on a side with no orders', () => {
@@ -45,7 +45,24 @@ describe('liveStationBook', () => {
       sell: null,
       buy: null,
       sellIsOwn: false,
+      sellOrders: [],
     });
+  });
+
+  it('keeps the station sell orders the pilot can buy, not their own', () => {
+    const book = liveStationBook(
+      [
+        { ...sell(1, 100), volume_remain: 5 },
+        { ...sell(2, 110), volume_remain: 7 },
+        sell(3, 90, 60008494),
+        buy(4, 80),
+      ],
+      HUB,
+      new Set([1])
+    );
+    expect(book.sellOrders).toEqual([
+      { price: 110, volume_remain: 7, is_buy_order: false, location_id: HUB },
+    ]);
   });
 
   it('marks the sell own when the pilot holds the cheapest order', () => {
@@ -85,12 +102,12 @@ describe('applyLiveBooks', () => {
   });
 
   it('carries the live book onto its row', () => {
-    const hubOrders = liveHubOrders([sell(1, 10)]);
+    const { sellOrders } = liveStationBook([sell(1, 10)], HUB, new Set());
     const [first, second] = applyLiveBooks(items, (typeId) =>
-      typeId === 1 ? { sell: 10, buy: 8, sellIsOwn: false, hubOrders } : undefined
+      typeId === 1 ? { sell: 10, buy: 8, sellIsOwn: false, sellOrders } : undefined
     );
-    expect(first.hubOrders).toBe(hubOrders);
-    expect(second.hubOrders).toBeUndefined();
+    expect(first.sellOrders).toBe(sellOrders);
+    expect(second.sellOrders).toBeUndefined();
   });
 
   it('keeps a live null side null rather than falling back to the cached price', () => {
@@ -195,7 +212,7 @@ describe('liveStationBook with a buy walk', () => {
       new Set(),
       walkAt(40)
     );
-    expect(book).toEqual({ sell: null, buy: 4.5, sellIsOwn: false });
+    expect(book).toEqual({ sell: null, buy: 4.5, sellIsOwn: false, sellOrders: [] });
   });
 });
 

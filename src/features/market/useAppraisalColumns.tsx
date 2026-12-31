@@ -131,8 +131,8 @@ export function useAppraisalColumns({
   }
 
   function sellShortfallMark(row: OwnedRow) {
-    if (!row.hubOrders || row.need === undefined) return false;
-    const shortfall = sellShortfall(row.hubOrders, hub.stationId, row.need);
+    if (!row.sellOrders || row.need === undefined) return false;
+    const shortfall = sellShortfall(row.sellOrders, hub.stationId, row.need);
     if (shortfall === null) return false;
     const need = formatVolume(shortfall.need);
     const content =

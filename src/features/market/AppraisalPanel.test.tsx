@@ -1832,7 +1832,7 @@ describe('AppraisalPanel — shopping list (#2868)', () => {
       },
     ];
     const rows = APPRAISAL.rows.map((row) =>
-      row.typeId === 2048 ? { ...row, hubOrders: short } : row
+      row.typeId === 2048 ? { ...row, sellOrders: short } : row
     );
     renderPanel({
       controller: controller({ result: outcome({ appraisal: { ...APPRAISAL, rows } }) }),

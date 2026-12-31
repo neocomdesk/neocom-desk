@@ -61,7 +61,7 @@ export interface AppraisalItem {
   sellIsOwn?: boolean;
   priceState?: PriceState;
   buyWalk?: AppraisalBuyWalk;
-  hubOrders?: readonly HubOrder[];
+  sellOrders?: readonly HubOrder[];
   contractEach?: number;
   contractPerRun?: number;
   contractOnly?: true;
@@ -99,7 +99,7 @@ export interface AppraisalRow {
   volume: number | null;
   priceState?: PriceState;
   buyWalk?: AppraisalBuyWalk;
-  hubOrders?: readonly HubOrder[];
+  sellOrders?: readonly HubOrder[];
   contractEach?: number;
   contractOnly?: true;
 }
@@ -193,7 +193,7 @@ export function buildAppraisal(items: readonly AppraisalItem[], pricePercent: nu
       buyEach,
       sellEach,
       buyWalk: item.buyWalk,
-      hubOrders: item.hubOrders,
+      sellOrders: item.sellOrders,
       buyTotal,
       sellTotal,
       refineTotal,
