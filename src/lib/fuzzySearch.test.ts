@@ -9,8 +9,8 @@ const names = [
   'Rifter',
   'Caldari Navy Antimatter Charge',
 ];
-const search = (query: string, limit = 50) =>
-  fuzzySearch(names, query, { primary: (name) => name, limit });
+const byName = { primary: (name: string) => name, limit: 50 };
+const search = (query: string, limit = 50) => fuzzySearch(names, query, { ...byName, limit });
 
 describe('editDistance', () => {
   it('counts insert, delete, substitute and adjacent swap as one edit', () => {
@@ -42,7 +42,7 @@ describe('fuzzySearch', () => {
 
   it('ranks the closer match first, then alphabetical', () => {
     expect(search('riftor')).toEqual(['Rifter']);
-    expect(search('rocket fual')).toEqual(['Rocket Fuel', 'Rocket Launcher']);
+    expect(search('rocket fual')).toEqual(['Rocket Fuel']);
   });
 
   it('returns nothing for gibberish and for an empty query', () => {
@@ -54,8 +54,43 @@ describe('fuzzySearch', () => {
     expect(search('rix')).toEqual([]);
   });
 
-  it('gives up on a query longer than any item name', () => {
-    expect(search('rocket launcher'.repeat(4))).toEqual([]);
+  it('checks each word on its own, so a typo can sit beside skipped or reordered words', () => {
+    expect(search('caldri charge')).toEqual(['Caldari Navy Antimatter Charge']);
+    expect(search('launcher rokcet')).toEqual(['Rocket Launcher']);
+  });
+
+  it('needs every word to match', () => {
+    expect(search('rokcet zzzzzz')).toEqual([]);
+  });
+
+  it('forgives a typo in a query longer than 40 characters', () => {
+    const crystal = 'Ubiquitous Moon Mining Crystal Type B II';
+    const hits = fuzzySearch(
+      [crystal, 'Ubiquitous Moon Mining Crystal Type A II'],
+      'ubiquitious moon mining crystals type b 2',
+      byName
+    );
+    expect(hits).toEqual([crystal]);
+  });
+
+  it('never forgives a wrong number', () => {
+    expect(fuzzySearch(['Salvo 1250 Cannon'], 'salov 1350', byName)).toEqual([]);
+  });
+
+  it('puts the name with the fewest words first among equally close names', () => {
+    const bars = ['Alloyed Tritanium Bar', 'Tritanium'];
+    expect(fuzzySearch(bars, 'tritanuim', byName)).toEqual(['Tritanium', 'Alloyed Tritanium Bar']);
+  });
+
+  it('lets the caller order equally close names, but never above a closer one', () => {
+    const last = (name: string) => (name === 'Rocket Fuel' ? 1 : 0);
+    const tieBreak = (a: string, b: string) => last(a) - last(b);
+    const options = { ...byName, tieBreak };
+    expect(fuzzySearch(names, 'rockt', options)).toEqual(['Rocket Launcher', 'Rocket Fuel']);
+    expect(fuzzySearch(['Rockat Launcher', 'Rocket Fuel'], 'rocket', options)).toEqual([
+      'Rocket Fuel',
+      'Rockat Launcher',
+    ]);
   });
 
   it('honours the limit', () => {
