@@ -36,7 +36,16 @@ export function PlanMaterialsActions({
 }: PlanMaterialsActionsProps) {
   const { t } = useTranslation();
   const belowDesktop = useIsBelowDesktop();
-  const crowded = belowDesktop || !!compressedGas;
+  const hasMenu = showExport && !!materialsExport;
+  const oreInMenu = !!onGetMinerals && hasMenu && (belowDesktop || !!compressedGas);
+  const refresh = onRefresh && (
+    <IconButton
+      size="sm"
+      icon={<Icon.Refresh />}
+      label={t('industry.refresh')}
+      onClick={onRefresh}
+    />
+  );
   const afterMenu = useOpenAfterMenu();
   return (
     <span className="flex flex-wrap items-center gap-2 text-[0.6875rem] text-text-dim">
@@ -57,7 +66,7 @@ export function PlanMaterialsActions({
           {t('industry.compressedGasToggle')}
         </label>
       )}
-      {onGetMinerals && !crowded && (
+      {onGetMinerals && !oreInMenu && (
         <Button size="sm" onClick={onGetMinerals}>
           {t('industry.minerals.action')}
         </Button>
@@ -87,27 +96,22 @@ export function PlanMaterialsActions({
           </span>
         </Button>
       </Tooltip>
-      {showExport && materialsExport && (
+      {oreInMenu && refresh}
+      {hasMenu && (
         <TableActionsMenu
           name={t('industry.materials')}
           tableExport={materialsExport}
           onCloseAutoFocus={afterMenu.onCloseAutoFocus}
         >
-          {onGetMinerals && crowded && (
+          {oreInMenu && (
             <MenuItem onSelect={() => afterMenu.run(onGetMinerals)}>
+              <Icon.NavMining size={Icon.ICON_SIZE.sm} aria-hidden="true" />
               {t('industry.minerals.action')}
             </MenuItem>
           )}
         </TableActionsMenu>
       )}
-      {onRefresh && (
-        <IconButton
-          size="sm"
-          icon={<Icon.Refresh />}
-          label={t('industry.refresh')}
-          onClick={onRefresh}
-        />
-      )}
+      {!oreInMenu && refresh}
     </span>
   );
 }

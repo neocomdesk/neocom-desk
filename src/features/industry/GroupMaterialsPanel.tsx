@@ -470,7 +470,7 @@ export function GroupMaterialsPanel({
             </>
           }
         >
-          <div className="flex flex-wrap items-center gap-2 pt-2.5 pr-3 pl-2.5">
+          <div className="flex flex-wrap items-center gap-2 py-2.5 pr-3 pl-2.5">
             {otherView ? (
               <p className="text-xs text-text-dim">{t('industry.groupBeforeOwned')}</p>
             ) : (
@@ -493,7 +493,7 @@ export function GroupMaterialsPanel({
                     className={hub && !refreshing ? undefined : disabledClassName}
                     onClick={() => hub && !refreshing && setMineralsOpen(true)}
                   >
-                    {t('industry.groupGetMinerals')}
+                    {t('industry.minerals.action')}
                   </Button>
                 </Tooltip>
               </span>
@@ -501,7 +501,7 @@ export function GroupMaterialsPanel({
           </div>
           {otherView ?? (
             <>
-              <div className="px-2.5 pt-3 pb-2.5">
+              <div className="px-2.5 pb-2.5">
                 <OwnedStockScopeControl
                   scope={group.ownedStockScope}
                   detectedStock={detected.stock}

@@ -50,7 +50,7 @@ test('industry screens in long languages', async ({ page }) => {
       'minerals',
       './industry/groups/g1',
       async (l) =>
-        page.getByText(label(l, 'industry.groupGetMinerals'), { exact: true }).first().click(),
+        page.getByText(label(l, 'industry.minerals.action'), { exact: true }).first().click(),
     ],
     [
       'compare',

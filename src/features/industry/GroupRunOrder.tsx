@@ -21,7 +21,7 @@ export function GroupRunOrder({ members, catalog }: GroupRunOrderProps) {
   }
 
   return (
-    <ol className="flex flex-col gap-3 p-2.5 md:flex-row md:items-start md:overflow-x-auto">
+    <ol className="flex flex-col gap-3 px-2.5 pb-2.5 md:flex-row md:items-start md:overflow-x-auto">
       {stages.map(({ stage, jobs, seconds, buyTotal, unpriced }) => (
         <li key={stage} className="space-y-2 md:w-64 md:shrink-0">
           <h3 className="flex justify-between gap-2 border-b border-line pb-1 text-xs font-semibold">

@@ -1,6 +1,8 @@
 import { test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { hideSandboxNoise } from '../kit/recorder';
+import { MIRA } from '../world/cast';
+import { worldNow } from '../world/clock';
 import { putRows, setSetting } from '../world/seed';
 import { openWorld } from '../world/world';
 
@@ -8,13 +10,12 @@ test.setTimeout(300_000);
 const OUT = process.env.VIDEO_OUT ?? 'test-results/ore-button-shots';
 mkdirSync(OUT, { recursive: true });
 
-const MIRA = 90000011;
 const WIDTHS = [1440, 1280, 1024, 768, 390];
 const LAYOUTS = ['sections', 'tree', 'run'];
 
 const plan = (id: string, name: string, blueprintTypeID: number, extra: object = {}) => ({
   id,
-  characterId: MIRA,
+  characterId: MIRA.id,
   name,
   blueprintTypeID,
   runs: 5,
@@ -25,7 +26,7 @@ const plan = (id: string, name: string, blueprintTypeID: number, extra: object =
   security: 'highsec',
   hubId: 'jita',
   materialSourcing: {},
-  updatedAt: Date.now(),
+  updatedAt: worldNow(),
   ...extra,
 });
 
@@ -77,7 +78,7 @@ async function openPlans(page: Page) {
   await openWorld(page, './industry/plans', { active: 'mira', warm: true });
   await hideSandboxNoise(page);
   await setSetting(page, 'sync.industryBuildGroups', {
-    [MIRA]: [{ id: 'g1', name: 'Doctrine', order: 0 }],
+    [MIRA.id]: [{ id: 'g1', name: 'Doctrine', order: 0 }],
   });
   await putRows(page, 'buildPlans', [
     plan('solo', 'Hurricane', 24703),

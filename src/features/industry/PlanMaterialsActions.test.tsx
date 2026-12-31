@@ -30,6 +30,7 @@ function renderActions(
       materialsExport={materialsExport}
       onGetMinerals={onGetMinerals}
       compressedGas={compressedGas}
+      onRefresh={() => {}}
     />
   );
 }
@@ -52,7 +53,9 @@ describe('PlanMaterialsActions: Get from ore or ice', () => {
     const onGetMinerals = vi.fn();
     renderActions(onGetMinerals);
     expect(screen.queryByRole('button', { name: 'Get from ore or ice' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Materials actions' }));
+    const more = screen.getByRole('button', { name: 'Materials actions' });
+    expect(screen.getAllByRole('button').at(-1)).toBe(more);
+    await userEvent.click(more);
     const items = screen.getAllByRole('menuitem');
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveTextContent('Get from ore or ice');
