@@ -1,7 +1,65 @@
 import { describe, expect, it } from 'vitest';
-import { assetBlueprintKind, mayBeBlueprintName } from './blueprintKind';
+import {
+  assetBlueprintKind,
+  contractLineBlueprintKind,
+  isCopyableBlueprintName,
+  isUnpricedBlueprint,
+  mayBeBlueprintName,
+  statedBlueprintKind,
+} from './blueprintKind';
 
 const BLUEPRINTS: ReadonlySet<number> = new Set([691, 46166]);
+
+describe('statedBlueprintKind', () => {
+  it('reads a copy from raw_quantity -2 or from its runs', () => {
+    expect(statedBlueprintKind({ raw_quantity: -2 })).toBe('copy');
+    expect(statedBlueprintKind({ runs: 1 })).toBe('copy');
+    expect(statedBlueprintKind({ raw_quantity: -1, runs: 1 })).toBe('copy');
+  });
+
+  it('reads an original from raw_quantity -1, and nothing from its absence', () => {
+    expect(statedBlueprintKind({ raw_quantity: -1 })).toBe('original');
+    expect(statedBlueprintKind({})).toBeNull();
+  });
+});
+
+describe('contractLineBlueprintKind', () => {
+  it('never takes a blueprint ESI says nothing about for an original', () => {
+    expect(contractLineBlueprintKind({ type_id: 691 }, BLUEPRINTS)).toBe('unstated');
+  });
+
+  it('keeps what ESI states', () => {
+    expect(contractLineBlueprintKind({ type_id: 691, raw_quantity: -1 }, BLUEPRINTS)).toBe(
+      'original'
+    );
+    expect(contractLineBlueprintKind({ type_id: 691, raw_quantity: -2 }, BLUEPRINTS)).toBe('copy');
+  });
+
+  it('reads a copy even when its type is not in the blueprint set', () => {
+    expect(contractLineBlueprintKind({ type_id: 7, raw_quantity: -2 }, BLUEPRINTS)).toBe('copy');
+  });
+
+  it('says nothing about an assembled item that is not a blueprint', () => {
+    expect(contractLineBlueprintKind({ type_id: 34, raw_quantity: -1 }, BLUEPRINTS)).toBeNull();
+    expect(contractLineBlueprintKind({ type_id: 34 }, BLUEPRINTS)).toBeNull();
+  });
+});
+
+describe('isUnpricedBlueprint', () => {
+  it('holds for a copy and an unstated blueprint only', () => {
+    expect(isUnpricedBlueprint('copy')).toBe(true);
+    expect(isUnpricedBlueprint('unstated')).toBe(true);
+    expect(isUnpricedBlueprint('original')).toBe(false);
+    expect(isUnpricedBlueprint(null)).toBe(false);
+  });
+});
+
+describe('isCopyableBlueprintName', () => {
+  it('leaves out reaction formulas, which have no copies', () => {
+    expect(isCopyableBlueprintName('Porpoise Blueprint')).toBe(true);
+    expect(isCopyableBlueprintName('Carbon Fiber Reaction Formula')).toBe(false);
+  });
+});
 
 describe('assetBlueprintKind', () => {
   it('reads a flagged copy as a BPC', () => {

@@ -24,7 +24,7 @@ Corp assets (`/corp/assets`, `routes/CorpAssets.tsx`) are a separate inventory l
 | Item context menu | `features/market/ItemContextMenu.tsx` | right-click / long-press / More actions |
 | Item name link | `assetBrowserRows.tsx` `ItemRow` | name → Show info (Item Detail) |
 | Value estimates + totals | `engine/assetTree.ts` | average price; BPC from contract listings |
-| BPO/BPC badge | `assetBrowserRows.tsx:134-148` | blueprint stacks |
+| BPO/BPC badge | `BlueprintBadge.tsx` | blueprint stacks |
 | Open in Fittings | `Assets.tsx:1841-1855` | shown on a ship level |
 | CSV/XLSX/copy export | `assetsCsv.ts` | every picked Character, search-matched only |
 | Re-login, offline, truncated, stale-link states | `Assets.tsx:1691-1722,1939` |  |

@@ -24,7 +24,7 @@ import { loadContractPrices, type PriceBasisChoice } from './contractPrices';
 export interface ContractPriceCheckView {
   heading: string;
   rows: PriceCheckRowModel[];
-  flip: PriceCheckFlip;
+  flip?: PriceCheckFlip;
   hubMenu?: PriceCheckHubMenu;
   message?: string;
   busy: boolean;

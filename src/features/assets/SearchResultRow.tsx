@@ -16,7 +16,6 @@ import { formatUnitVolume } from '@/lib/volume';
 import type { Translate } from '@/lib/translate';
 import type { AskEstimateFigure } from './assetAskFigure';
 import {
-  BlueprintBadge,
   CharacterBadge,
   JumpsAwayText,
   PackagedPill,
@@ -24,6 +23,7 @@ import {
   SortColumnButton,
   ValueFigure,
 } from './assetBrowserRows';
+import { BlueprintBadge } from './BlueprintBadge';
 import type { AssetSort, AssetSortColumn } from './assetSortPreference';
 
 const NAME_CELL = 'min-w-0 flex-[4_1_0]';

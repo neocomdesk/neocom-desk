@@ -76,6 +76,7 @@ export interface SnapshotInputs {
   contractStock?: {
     contracts: readonly StockContract[];
     itemsByContractId: ReadonlyMap<number, readonly StockContractItem[] | null>;
+    copyableBlueprintIds: ReadonlySet<number>;
   } | null;
   itemValueByItemId?: ReadonlyMap<number, number>;
 }

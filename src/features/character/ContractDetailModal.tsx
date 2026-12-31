@@ -2,7 +2,7 @@ import { createNumberFormat } from '@/lib/numberLocale';
 import { formatCount } from '@/lib/formatCount';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { cx } from '@/lib/cx';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   DataTable,
@@ -48,6 +48,9 @@ import { StandingTag } from './StandingTag';
 import { ContractReceiverLink } from './ContractReceiverLink';
 import { contractIssuer, type ContractReceiver } from './contractCounterparty';
 import type { EffectiveStanding } from './contactStandings';
+import { contractLineBlueprintKind, isCopyableBlueprintName } from '@/engine/blueprintKind';
+import { loadCopyableBlueprintTypeIds } from '@/sde/copyableBlueprints';
+import { BlueprintBadge } from '@/features/assets/BlueprintBadge';
 import { useOwnContractPriceCheck } from './useOwnContractPriceCheck';
 import { formatContractIsk, formatIsk } from '@/lib/isk';
 import { Link } from 'react-router-dom';
@@ -110,7 +113,20 @@ async function loadLocationSystem(
 interface ItemsState {
   list: ContractItem[];
   typeNames: Map<number, string>;
+  copyableBlueprintIds: ReadonlySet<number>;
   notKept?: boolean;
+}
+
+const NO_BLUEPRINTS: ReadonlySet<number> = new Set();
+
+async function describeItems(list: ContractItem[]): Promise<ItemsState> {
+  const typeNames = await loadTypeNames(list.map((item) => item.type_id));
+  const byName = [...typeNames].filter(([, name]) => isCopyableBlueprintName(name));
+  const copyableBlueprintIds =
+    byName.length === 0
+      ? NO_BLUEPRINTS
+      : await loadCopyableBlueprintTypeIds().catch(() => new Set(byName.map(([typeId]) => typeId)));
+  return { list, typeNames, copyableBlueprintIds };
 }
 
 const HAS_ITEMS = new Set<Contract['type']>(['item_exchange', 'auction']);
@@ -164,19 +180,15 @@ export function ContractDetailModal({
   const contractId = contract.contract_id;
   const loadItems = useCallback(async (): Promise<ItemsState> => {
     const outcome = await loadContractItemsDetailed(characterId, contractId, corporationId);
-    if (outcome.result !== null) {
-      const list = outcome.result.data;
-      return { list, typeNames: await loadTypeNames(list.map((item) => item.type_id)) };
-    }
+    if (outcome.result !== null) return describeItems(outcome.result.data);
     const kept =
       corporationId === undefined ? await archivedContractItems(characterId, contractId) : null;
-    if (kept) {
-      return { list: kept, typeNames: await loadTypeNames(kept.map((item) => item.type_id)) };
-    }
+    if (kept) return describeItems(kept);
     if (outcome.failureStatus !== 404) throw new Error('contract items unavailable');
     return {
       list: [],
       typeNames: new Map(),
+      copyableBlueprintIds: NO_BLUEPRINTS,
       notKept: corporationId === undefined && pastEsi,
     };
   }, [characterId, corporationId, contractId, pastEsi]);
@@ -191,6 +203,7 @@ export function ContractDetailModal({
   const priceCheck = useOwnContractPriceCheck({
     contract,
     items: HAS_ITEMS.has(contract.type) ? items?.list : undefined,
+    copyableBlueprintIds: items?.copyableBlueprintIds ?? NO_BLUEPRINTS,
     hub,
     isAbyssalType,
   });
@@ -206,22 +219,29 @@ export function ContractDetailModal({
     {
       id: 'name',
       stickyStart: true,
+      stickyStartOnPanel: true,
       header: t('contracts.detailItemName'),
       sortValue: (item) => items.typeNames.get(item.type_id) ?? `#${item.type_id}`,
-      render: (item) => (
-        <ItemInfoLink typeId={item.type_id}>
-          <span className="flex items-center gap-1.5">
-            <TypeIcon
-              typeId={item.type_id}
-              size={32}
-              width={20}
-              height={20}
-              className="shrink-0 rounded-xs border border-line"
-            />
-            {items.typeNames.get(item.type_id) ?? `#${item.type_id}`}
+      render: (item) => {
+        const kind = contractLineBlueprintKind(item, items.copyableBlueprintIds);
+        return (
+          <span className="flex items-center">
+            <ItemInfoLink typeId={item.type_id}>
+              <span className="flex items-center gap-1.5">
+                <TypeIcon
+                  typeId={item.type_id}
+                  size={32}
+                  width={20}
+                  height={20}
+                  className="shrink-0 rounded-xs border border-line"
+                />
+                {items.typeNames.get(item.type_id) ?? `#${item.type_id}`}
+              </span>
+            </ItemInfoLink>
+            {(kind === 'copy' || kind === 'original') && <BlueprintBadge kind={kind} t={t} />}
           </span>
-        </ItemInfoLink>
-      ),
+        );
+      },
     },
     {
       id: 'quantity',
@@ -240,9 +260,9 @@ export function ContractDetailModal({
     { key: 'buyout', label: t('contracts.detailBuyout'), value: contract.buyout },
   ].filter((figure): figure is typeof figure & { value: number } => (figure.value ?? 0) > 0);
   const itemForItem = items !== undefined && iskFigures.length === 0 && requested.length > 0;
-  const finishedAt = contract.date_completed;
   const timeline = contractTimeline(contract, now);
   const timelineEnd = timeline[timeline.length - 1]!.key;
+  const acceptedByReader = corporationId === undefined && contract.acceptor_id === characterId;
   const hasItemLines = items !== undefined && items.list.length > 0;
   const volumeText =
     contract.volume !== undefined && contract.volume > 0
@@ -267,7 +287,7 @@ export function ContractDetailModal({
         </span>
       }
       subtitle={
-        <span className="flex flex-wrap items-center gap-x-1 gap-y-1">
+        <span className="mt-1.5 flex flex-wrap items-center gap-x-1 gap-y-1">
           <span className="tabular-nums">{contract.contract_id}</span>
           <CopyContractIdButton contractId={contract.contract_id} />
           <OpenInEveButton
@@ -335,12 +355,7 @@ export function ContractDetailModal({
               value={formatTimestamp(new Date(deliverByMs), timeZone)}
             />
           )}
-          {finishedAt ? (
-            <StatChip
-              label={t('contractDetail.timelineCompleted')}
-              value={formatTimestamp(new Date(finishedAt), timeZone)}
-            />
-          ) : timelineEnd === 'expires' ? (
+          {timelineEnd === 'expires' ? (
             countdown !== null ? (
               <StatChip label={t('contractDetail.headlineExpiresIn')} value={countdown} />
             ) : (
@@ -414,15 +429,19 @@ export function ContractDetailModal({
               <StandingTag standing={issuerStanding} />
             </p>
           </div>
-          {receiver && (
+          {(receiver || acceptedByReader) && (
             <div>
               <Eyebrow>{t('contracts.detailReceivedBy')}</Eyebrow>
               <p>
-                <ContractReceiverLink
-                  receiver={receiver}
-                  name={receiverName}
-                  standing={receiverStanding}
-                />
+                {receiver ? (
+                  <ContractReceiverLink
+                    receiver={receiver}
+                    name={receiverName}
+                    standing={receiverStanding}
+                  />
+                ) : (
+                  t('contracts.detailReceivedByYou')
+                )}
               </p>
             </div>
           )}
@@ -481,17 +500,18 @@ function ContractItems({
     qualifier: String(contractId),
     source: 'rows',
   });
+  const exportMenu = (
+    <TableActionsMenu name={t('contracts.detailItemsAll')} tableExport={tableExport} />
+  );
   return (
     <>
-      <div className="flex justify-end">
-        <TableActionsMenu name={t('contracts.detailItemsAll')} tableExport={tableExport} />
-      </div>
       <ItemSection
         title={t('contracts.detailItemsIncluded')}
         columns={columns}
         items={included}
         typeNames={typeNames}
         tableExport={tableExport}
+        action={exportMenu}
       />
       <ItemSection
         title={t('contracts.detailItemsRequested')}
@@ -499,6 +519,7 @@ function ContractItems({
         items={requested}
         typeNames={typeNames}
         tableExport={tableExport}
+        action={included.length === 0 && exportMenu}
       />
     </>
   );
@@ -510,18 +531,21 @@ function ItemSection({
   items,
   typeNames,
   tableExport,
+  action,
 }: {
   title: string;
   columns: DataTableColumn<ContractItem>[];
   items: ContractItem[];
   typeNames: ReadonlyMap<number, string>;
   tableExport: UseTableExport<ContractItem>;
+  action?: ReactNode;
 }) {
   if (items.length === 0) return null;
   return (
     <div>
       <div className="flex items-center justify-between gap-2 border-b border-line pb-1">
         <h3 className={cx(eyebrowClassName, 'flex items-center gap-1.5')}>{title}</h3>
+        {action}
       </div>
       <TableScroll>
         <DataTable

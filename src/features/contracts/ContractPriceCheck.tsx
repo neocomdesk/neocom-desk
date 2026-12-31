@@ -72,7 +72,7 @@ export function ContractPriceCheck({
           <Spinner size="sm" label={heading} />
         </div>
       ) : message ? (
-        <p className="border-y border-line py-2 text-text-dim">{message}</p>
+        <p className="mt-1 border-y border-line py-2 text-text-dim">{message}</p>
       ) : (
         <dl className="mt-1 divide-y divide-line border-y border-line">
           {rows.map((row) => (
