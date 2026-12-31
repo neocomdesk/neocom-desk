@@ -703,11 +703,11 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
                                       setActionIndex(null);
                                     }}
                                     className={cx(
-                                      'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xs text-text-dim',
+                                      'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xs text-text',
                                       rowInteractiveClassName
                                     )}
                                   >
-                                    <Icon.More aria-hidden="true" size={Icon.ICON_SIZE.sm} />
+                                    <Icon.More aria-hidden="true" />
                                   </div>
                                 )}
                               </div>
