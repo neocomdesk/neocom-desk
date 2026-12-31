@@ -3,9 +3,11 @@ import type { CharacterScopeReadoutProps } from '@/features/character/CharacterS
 
 export type PaletteAltOutcome = { tone: 'status' | 'alert'; text: ReactNode } | null;
 
-export interface PaletteAltAction {
+export interface PaletteAction {
+  readonly id: string;
   readonly label: string;
-  run(): PaletteAltOutcome | PromiseLike<PaletteAltOutcome>;
+  readonly keepOpen?: boolean;
+  run(): void | PaletteAltOutcome | PromiseLike<PaletteAltOutcome>;
 }
 
 export interface PaletteResult {
@@ -15,7 +17,7 @@ export interface PaletteResult {
   readonly hint?: string;
   readonly locked?: boolean;
   run(): void;
-  readonly altAction?: PaletteAltAction;
+  readonly actions?: readonly PaletteAction[];
 }
 
 export interface PaletteProvider {
@@ -25,6 +27,8 @@ export interface PaletteProvider {
   readonly errorKey?: string;
   readonly scope?: CharacterScopeReadoutProps;
   readonly minQueryLength?: number;
+  readonly late?: boolean;
+  claims?(query: string): boolean;
   search(
     query: string,
     signal: AbortSignal

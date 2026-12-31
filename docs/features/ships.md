@@ -116,6 +116,8 @@ Buttons per faction in game order with flyable counts from `statuses`; shown wit
 
 ## 5. Ship Info window (`ShipInfoWindow.tsx`)
 
+The open tab is `?tab=` beside `?ship=`; closing the window clears it. Go to opens a hull with `tab=fitting`.
+
 Opened by clicking any hull tile/row/search hit. Component state `selected` in `ShipTreeTab` only (not in URL).
 
 - Verified (`ShipInfoWindow.tsx:95-122`, `src/components/ui/SlideOver.tsx`): from `sm` up (touch tablets too) a non-modal right `SlideOver`, `max-w-[40rem]`, Radix Dialog `modal={false}`, no backdrop, a click outside does NOT dismiss, so the tree behind stays live and clicking another hull retargets the window. Below `sm` (`useIsPhone`): bottom-sheet `Modal` (`placement="sheet"`, grabber, swipe down, scrim). Close on both: X, Escape, and Back (`useOverlayHistory(open, onClose, closeOnBack=true)` pushes a history entry so browser Back closes it; `SlideOver.tsx:55-56`).

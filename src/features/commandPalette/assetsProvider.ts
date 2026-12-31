@@ -4,10 +4,7 @@ import { readCachedRows } from '@/esi/cache';
 import type { CharacterAsset } from '@/esi/endpoints';
 import { requiredScopesForEndpoints } from '@/esi/registry';
 import { KEY as ASSETS_KEY } from '@/features/assets/assets';
-import { assetsSearchHref } from '@/features/assets/assetsSearchHref';
 import { readCachedTypeNames } from '@/features/character/typeNames';
-import { rankedSearch } from '@/lib/rankedSearch';
-import { GROUP_LIMIT, type PaletteProvider, type PaletteResult } from './types';
 
 export interface PaletteAssetHolder {
   readonly characterId: number;
@@ -35,7 +32,6 @@ export function buildPaletteAssets(
   const byType = new Map<number, Map<number, PaletteAssetHolder>>();
   for (const list of lists) {
     for (const { type_id, quantity } of list.assets) {
-      if (!names.has(type_id)) continue;
       let holders = byType.get(type_id);
       if (!holders) byType.set(type_id, (holders = new Map()));
       const held = holders.get(list.characterId)?.quantity ?? 0;
@@ -50,7 +46,7 @@ export function buildPaletteAssets(
     const all = [...holders.values()];
     return {
       typeId,
-      name: names.get(typeId)!,
+      name: names.get(typeId) ?? '',
       quantity: all.reduce((sum, holder) => sum + holder.quantity, 0),
       holders: all,
     };
@@ -95,48 +91,5 @@ export async function loadPaletteAssets(): Promise<PaletteAssetData> {
         .filter((character) => !rows.has(character.characterId))
         .map((character) => character.name),
     },
-  };
-}
-
-export interface AssetsProviderOptions {
-  readonly scope?: PaletteAssetsScope;
-  readonly assets: readonly PaletteAsset[];
-  readonly activeCharacterId: number | null;
-  readonly navigate: (path: string) => void;
-  readonly describe: (asset: PaletteAsset) => string;
-  readonly quantityHint: (quantity: number) => string;
-}
-
-export function createAssetsProvider({
-  scope,
-  assets,
-  activeCharacterId,
-  navigate,
-  describe,
-  quantityHint,
-}: AssetsProviderOptions): PaletteProvider {
-  return {
-    id: 'assets',
-    labelKey: 'commandPalette.groups.assets',
-    order: 3,
-    scope:
-      scope && scope.total > 0
-        ? { scope: 'all', total: scope.total, missing: scope.missing }
-        : undefined,
-    minQueryLength: 2,
-    search: (query): PaletteResult[] =>
-      rankedSearch(assets, query, { primary: (a) => a.name, limit: GROUP_LIMIT }).map((a) => ({
-        id: String(a.typeId),
-        label: a.name,
-        sublabel: describe(a),
-        hint: quantityHint(a.quantity),
-        run: () =>
-          navigate(
-            assetsSearchHref(
-              a.name,
-              a.holders.some((holder) => holder.characterId !== activeCharacterId)
-            )
-          ),
-      })),
   };
 }

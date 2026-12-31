@@ -5923,6 +5923,10 @@
         "pilot": {
           "name": "Consulta de piloto",
           "hint": "Un nombre o un pegado de Local"
+        },
+        "ship": {
+          "name": "Consulta de nave",
+          "hint": "Cualquier casco: bonificaciones, ranuras y fits"
         }
       }
     },
@@ -18952,7 +18956,14 @@
         "spare": "Con la sincronización desactivada, los datos que pierdas en este dispositivo no se recuperan. <backup>Exporta una copia de seguridad</backup> para tener una."
       }
     },
-    "deviceLogoutHintSyncOff": "Quita todos los inicios de sesión y los datos locales, y detiene las Alertas con la app cerrada. La sincronización está desactivada, así que tus planes no vuelven."
+    "deviceLogoutHintSyncOff": "Quita todos los inicios de sesión y los datos locales, y detiene las Alertas con la app cerrada. La sincronización está desactivada, así que tus planes no vuelven.",
+    "palette": {
+      "title": "Búsqueda",
+      "shipLabel": "Intro en una nave",
+      "itemLabel": "Intro en un objeto",
+      "hint": "Qué abre Intro en «Ir a». Automático sigue la página en la que estás. Lo que elijas se aplica en todas las páginas donde sea posible.",
+      "auto": "Automático"
+    }
   },
   "commandPalette": {
     "setWaypoint": "Fijar waypoint",
@@ -18963,7 +18974,7 @@
     "placeholder": "Buscar páginas, objetos, pilotos…",
     "inputLabel": "Buscar páginas, comandos, personajes, activos, objetos y pilotos",
     "resultsLabel": "Resultados",
-    "keyHint": "↑ ↓ mover · ↵ abrir · Esc cerrar",
+    "keyHint": "↑ ↓ mover · → acciones · ↵ abrir · Esc cerrar",
     "noResults": "No hay coincidencias.",
     "noResultsVisitor": "No se encontraron resultados. Inicia sesión con EVE Online para buscar también nombres parciales de pilotos, tus activos y tus contactos.",
     "loadingGroup": "Buscando…",
@@ -18977,26 +18988,34 @@
     "contactStanding": "{{standing}} {{character}}",
     "lpBalance": "{{lp}} LP",
     "pilotLookupHint": "Consulta de pilotos",
-    "assetHolder": "{{character}} ×{{quantity}}",
-    "assetQuantity": "×{{quantity}}",
     "groups": {
       "pages": "Páginas",
       "commands": "Comandos",
       "characters": "Personajes",
-      "assets": "Activos",
       "contacts": "Contactos",
       "lpStores": "Tiendas de LP",
-      "ships": "Naves",
       "places": "Lugares",
-      "pilots": "Pilotos",
-      "marketItems": "Objetos del mercado"
+      "items": "Objetos y naves",
+      "entities": "Pilotos, corporaciones y alianzas"
     },
     "commands": {
       "openSettings": "Abrir ajustes",
       "keyboardShortcuts": "Atajos de teclado",
       "addCharacter": "Añadir personaje",
       "notificationFeed": "Abrir la lista de notificaciones"
-    }
+    },
+    "actions": {
+      "fit": "Fit",
+      "info": "Mostrar información",
+      "market": "Mercado",
+      "assets": "Activos",
+      "corpAssets": "Activos de la corp",
+      "newPlan": "Nuevo plan de fabricación",
+      "openPlan": "Abrir plan de fabricación"
+    },
+    "youOwn": "Tienes {{quantity}}",
+    "corpHas": "La corp tiene {{quantity}}",
+    "moreActions": "Más acciones para {{name}}"
   },
   "shortcuts": {
     "title": "Atajos de teclado",
@@ -25200,7 +25219,7 @@
       "groupBySegments": "SegmentedControl tras una etiqueta tenue «Agrupar por», en la línea superior de una lista: reagrupa las mismas filas, se recuerda en este dispositivo",
       "dimmedZeroChip": "Chip de recuento atenuado pero activo: sin coincidencias con los filtros actuales",
       "rowMenu": "⋮: el menú de una fila con dos o más acciones reales",
-      "altAction": "Un botón pequeño, con ⇧↵ en escritorio, en el resultado resaltado",
+      "altAction": "Acciones listadas bajo el resultado resaltado",
       "menuOpensDialog": "Elemento de menú que abre un diálogo: el foco vuelve al botón del menú",
       "tabCount": "Insignia redonda de recuento tras la etiqueta de una pestaña: cuántas cosas contiene la pestaña",
       "selectedRow": "Borde izquierdo de acento de 2 px: fila seleccionada",
@@ -25236,7 +25255,7 @@
       "balanceFigure": "La cifra conserva su tono; el nombre a su lado conserva su propia acción.",
       "iskAmount": "Pasar el cursor, enfocar o tocar muestra la cifra exacta.",
       "rowMenu": "Solo donde la fila tiene dos o más acciones que nada más alcanza. El clic derecho y mantener pulsado abren el mismo menú.",
-      "altAction": "La segunda acción de la paleta de comandos (Lugares: Fijar punto de ruta). Intro hace lo principal de la fila; esto hace lo otro y mantiene la paleta abierta para mostrar el resultado. El botón es la vía táctil.",
+      "altAction": "Los demás destinos de la paleta de comandos para una misma cosa (Fit, Mercado, Activos, Fijar punto de ruta). Derecha e Izquierda se mueven entre ellos; un ⋮ en otra fila los lleva a ella.",
       "menuOpensDialog": "El diálogo se abre después de que el menú se cierre (useOpenAfterMenu). Ábrelo con el teclado y pulsa Escape.",
       "tabCount": "Parte del nombre de la pestaña (Miembros 12). Nunca un control, un estado ni un recuento de pendientes.",
       "selectedRow": "Haz clic en una fila. Seleccionada nunca se ve como al pasar el cursor.",

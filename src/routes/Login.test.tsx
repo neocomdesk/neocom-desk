@@ -221,6 +221,7 @@ describe('Login', () => {
       'Build Plans': '/industry/plans',
       Route: '/travel/route',
       'Pilot Lookup': '/travel/pilot',
+      'Ship lookup': '/ships/tree',
     };
     for (const [name, href] of Object.entries(hrefs)) {
       expect(screen.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute(

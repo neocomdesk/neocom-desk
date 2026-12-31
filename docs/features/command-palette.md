@@ -11,7 +11,8 @@ Code: `src/features/commandPalette/` (`CommandPaletteHost.tsx`, `CommandPalette.
 | Open: chord | Ctrl+K (Windows/Linux) / Cmd+K (Apple), also from inside text fields; again to close | `CommandPaletteHost.tsx`, `shortcuts.ts` `isCommandPaletteShortcut` |
 | Open: desktop button | "Go to..." button top of the rail, shows the chord | `RailNav.tsx:47` |
 | Open: phone | Search field at top of the More sheet (closes sheet first) | `MobileMoreSheet.tsx:106,153` |
-| Groups (fixed order) | Pages, Commands, Characters, Assets, Places, LP Stores, Contacts, Ships, Market items, Pilots | `CommandPalette.tsx` `useShippedProviders` |
+| Groups | Pages, Commands, Characters, Fleet ops, Items & ships, Places, LP Stores, Contacts, Pilots, corporations & alliances; ranked by match quality | `CommandPalette.tsx` `useShippedProviders`, `rowBudget.ts` |
+| Row actions | One row per thing; its other destinations are options under the highlighted row | `entityActions.ts`, `itemsProvider.ts` |
 | Keyboard | ArrowUp/Down, Home, End, Enter, Escape; focus stays in input | `CommandPalette.tsx` `handleKeyDown` |
 | Pointer | Click a row to activate; mouse-down does not steal focus | same |
 | Locked pages | Marked with amber dot + sr-only text, still navigate | `result.locked` |
@@ -49,53 +50,55 @@ Code: `src/features/commandPalette/` (`CommandPaletteHost.tsx`, `CommandPalette.
 
 ## Search model
 
-- `usePaletteSearch(providers, query)`: trims the query, sorts providers by `order`, skips those whose `minQueryLength` exceeds the trimmed length, asks each provider during render (memoised on providers + query). Sync answer renders immediately; Promise answer shows that group as `loading` until it settles; rejection shows an error row in that group only; stale answers for an old query are dropped and their `AbortSignal` aborted. Empty groups are hidden. No debounce (all providers are in-memory).
-- **Places** (#5742, `placesProvider.ts`): solar systems (SDE), NPC stations, structures Dexie already knows (`searchKnownPlaces`) and Place Nicknames; local reads only. Enter opens Route Safety there (`routeToHref`); a result's `altAction` (Shift+Enter, or the small button on the highlighted row for touch) sets the in-game waypoint and keeps the palette open to show the outcome. No jumps-away sublabel: it would need the Character's location per keystroke.
-- Highlight is one index across groups, tracked by `groupId:resultId`, so an async group landing above does not move it; new query resets to the top, so Enter takes the best match. Home/End/arrows wrap via `moveHighlight`.
+- `usePaletteSearch(providers, query)`: trims the query, sorts providers by `order`, skips those whose `minQueryLength` exceeds the trimmed length, asks each provider during render (memoised on providers + query). Sync answer renders immediately; Promise answer shows that group as `loading` until it settles; rejection shows an error row in that group only; stale answers for an old query are dropped and their `AbortSignal` aborted. Empty groups are hidden. Only the network lookup (pilots, corporations, alliances) is debounced.
+- **Places** (#5742, `placesProvider.ts`): solar systems (SDE), NPC stations, structures Dexie already knows (`searchKnownPlaces`) and Place Nicknames; local reads only. An exact system leads, then matching nicknames, then other systems and stations (trade-hub stations first). Enter opens Route Safety there; the row's waypoint action (Shift+Enter) sets the in-game waypoint and keeps the palette open to show the outcome.
+- Highlight is tracked by `groupId:resultId`, so a late group cannot move a row the pilot arrowed to; a new query resets it. With no arrow press it is the top row, and only once no non-late group is loading. Home/End/arrows wrap via `moveHighlight`.
 - Ranking (`rankedSearch.ts`): case-insensitive; exact name > prefix > substring > secondary-field-only match; alphabetical within rank; empty query returns nothing. Per group cap `GROUP_LIMIT = 6` rows.
 - ARIA: hand-built combobox (input `role=combobox`, `aria-activedescendant`), one `role=group` per provider labelled by heading, results `role=option`. "Nothing matches." when query non-empty and no group has rows.
 
 ## Groups
 
-| Order | Group | Min chars | Matches | On select | Source |
+| Order | Group | Min chars | Matches | Enter | Source |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Pages | 0 | label (primary), breadcrumb and translated keywords (secondary) | `navigate(path)` | `listNavDestinations` |
+| 0 | Pages | 0 (an empty query lists none) | label, breadcrumb, keywords | `navigate(path)` | `listNavDestinations` |
 | 1 | Commands | 1 | label | run command | `PALETTE_COMMANDS` |
-| 2 | Characters | 1 | Character name; "Active" hint on the current one | `setActiveCharacter(id)` | Dexie `characters` live query |
-| 3 | Assets | 2 | item name; sublabel "Char xN" per holder, hint total "xN" | navigate `/assets?q=<name>[&chars=all]` | cached assets of all Characters whose token has the assets scope |
-| 4 | Market items | 3 | name: exact, prefix, substring (own scan, alphabetical per rank) | navigate `/market/browser?type=<id>` (keeps the browser's hub/region) | SDE market catalogue (~19.5k types, lazy ~1.5 MB, outside precache) |
-| 5 | LP Stores | 2 | NPC corp name; hint "N LP" for corps the active Character holds LP with | navigate `/market/lp-store/<corpId>` | SDE `loadLpCorporations` + cached loyalty balances |
-| 6 | Contacts | 1 | contact name; sublabel type + "+standing Character" per holder | open Public Info modal | cached contacts across Characters whose token has contacts scope |
-| 9 | Pilots | 3 | a pilot name typed in full (everyone) or in part (needs the active Character's search permission); one pause of 300 ms, then one lookup | navigate `/travel/pilot?pilot=<id>` (`pilotLookupHref`) | ESI `POST /universe/ids` plus `GET /characters/{id}/search` (`searchPilots`) |
+| 2 | Characters | 1 | Character name | switch Character | Dexie `characters` |
+| 2.5 | Fleet ops | 1 | op name | open the op | fleet store |
+| 3 | Items & ships | 2 (market-only items: 3) | `itemSearch.ts`: exact, prefix, substring, word prefixes ("dam con", "navy raven"); ships and owned things first, blueprints and SKINs last | see "Row actions" | SDE market catalogue, Ship Tree, blueprints, cached assets and corp assets |
+| 4 | Places | 2 | systems, stations (4+ characters; "Jita 4-4" reads as planet 4, moon 4), structures, Place Nicknames | Route Safety; Shift+Enter sets the waypoint | local reads |
+| 5 | LP Stores | 2 | NPC corp name | open the store (`/wallet/lp-store/<id>`) | SDE and cached balances |
+| 6 | Contacts | 1 | contact name | Show info | cached contacts |
+| 9 | Pilots, corporations & alliances | 3 | a full name (everyone) or part of one (needs the search permission) | pilot: Pilot Lookup; corporation or alliance: Show info | `POST /universe/ids`, character search |
 
-- Pages: empty query lists pages only (kind `page`), uncapped, as a quick navigator; with a query, tabs and sub-views are included, capped to 6 (`providers.ts:34-53`). Corp pages are listed only while the Corp entry is visible (hidden, never locked); other scope-gated pages are marked locked, never hidden. Contacts lists Standings but not its character-filter views (`controlTabs`: no `/contacts/across` entry).
-- Commands (`PALETTE_COMMANDS`, `providers.ts:70-95`): Open settings (`/settings`), Keyboard shortcuts (`/help/shortcuts`), Add character (`beginAddCharacterLogin()`), Open notification feed (`/alerts`).
-- Assets href (`assetsHref`): `chars=all` added when any holder is not the active Character, so an alt-only item never opens an empty search. A type with no cached name is dropped. Scope check uses `requiredScopesForEndpoints(['getCharacterAssets'])` against `db.tokens.scopes`; a Character without it contributes nothing; with no grant anywhere the group never shows. No request is ever made.
-- Contacts: cache-only; names read from the name cache (`readCachedNames`), unresolved names are dropped, factions dropped (no Public Info). Open goes through `openPublicInfoModal` (URL-backed `?info=`).
-- Market items: while the catalogue is cold the group returns a Promise (loading row); `marketItemCatalogue.load({retry:true})` starts at palette open, one retry per opening after a failure; failure shows only inside this group.
-- LP Stores: corporation list and balances are fetched lazily on first qualifying search, then answered synchronously; missing balance only loses the hint.
+## Row actions
+
+A ship or item has Show info, and also Market (if it is on the market), Fit (a hull: the Ship Info window's Fitting tab), Assets (if any Character owns it), Corp assets (the active Character's corp has it and they can read it) and Build (it has a blueprint; "New" or "Open" Build Plan). A pilot has Pilot Lookup and Show info.
+
+Enter runs the first that applies: the setting (Settings › Display, one for ships, one for items), then the page (`pageActionFor`: Assets, Corp assets, Market, Build Plans, Ships), then Fit for a ship and Show info for an item.
+
+The highlighted row lists its actions under it. Right (with the caret at the end) and Left move between them; another row has a ⋮ that highlights it. While a group that could outrank the top row is loading nothing is highlighted, and Enter is held until it answers.
 
 ## Persistence and permissions
 
-Nothing persisted: query and highlight are component state; no recents, no history. Open state is a zustand store (`store.ts`). ESI: only the Pilots group, which sends the typed text to `POST /universe/ids` (and the character search when the active Character may use it) after a 300 ms pause for any query shaped like a pilot name, including a Visitor's; its failure shows the group's own error row. Every other group reads Dexie caches (assets, contacts, names, loyalty) and the SDE snapshot. Scope handling: assets and contacts groups need their scope on the Character's token; pages are marked locked via `useLockedRoutes(NAV_LOCK_PATHS)`.
+Query and highlight are component state; no recents, no history. The two Enter settings are synced settings (`actionSettings.ts`). Open state is a zustand store (`store.ts`). ESI: only the pilots, corporations and alliances group, which sends the typed text to `POST /universe/ids` (and the character search when the active Character may use it) after a 300 ms pause for any query of 3 to 50 name characters, including a Visitor's; its failure shows the group's own error row. Every other group reads Dexie caches and the SDE snapshot. Scope handling: assets and contacts need their scope on the Character's token, corp assets need the role that reads them; pages are marked locked via `useLockedRoutes(NAV_LOCK_PATHS)`.
 
-## Test-covered behaviours (`CommandPalette.test.tsx`, `providers.test.ts`, `usePaletteSearch.test.tsx`, provider tests)
+## Test-covered behaviours
 
-Ctrl+K from a text field (:120), no stacking over dialogs (:137), empty query lists pages (:152), "opp" finds Industry > Opportunities (:161), history replace on navigate (:177), fixed group order and cross-group arrows (:199), locked page marked but navigable (:223), Character switch (:233), catalogue load on open (:243), catalogue failure scoped to its group (:268), Market items pick opens the Market Browser, Add character (:310), contacts never fetch and need scope (:350, :365), LP store open and balance hint (:381, :393), LP list loading does not block typing (:412).
+`CommandPalette.test.tsx` (opening, keyboard, row actions, held Enter, group failures), `entityActions.test.ts`, `itemSearch.test.ts`, `itemsProvider.test.ts`, `entitiesProvider.test.ts`, `placesProvider.test.ts`, `rowBudget.test.ts`, `usePaletteSearch.test.tsx` and the other provider tests.
 
 ## Interview Q&A
 
 1. **Why is the palette rendered only while open?** So every open starts clean and the live Dexie queries (characters, contacts, assets) and corp-access reads cost nothing otherwise (`CommandPaletteHost.tsx` comment).
-2. **How does Enter pick a result and why is it stable under async groups?** Highlight tracks a `provider:id` key; a new query clears it so index 0 (best match, groups ordered 0-6) is used; late groups cannot shift it (`CommandPalette.tsx` `highlightedKey`).
-3. **Why can Pages show everything on an empty query but other groups show nothing?** `createPagesProvider` returns all `page` destinations on an empty query as a navigator; `rankedSearch` returns `[]` for empty and other providers have `minQueryLength >= 1` (`providers.ts:36-41`).
-4. **Why do thresholds differ per group (1/2/3 chars)?** Market items would match half the catalogue under 3 chars (same threshold as the Market Browser tree search, `marketItems.ts` constant); assets/LP at 2; people/commands at 1.
+2. **How does Enter pick a result?** The highlighted row's first action: the pilot's setting, else the page they are on, else Fit for a ship and Show info for anything else (`entityActions.ts`).
+3. **What does an empty query show?** A hint, and on desktop the recent views; no groups.
+4. **Why do thresholds differ per group?** Market-only items would match half the catalogue under 3 characters; owned things, ships and LP Stores start at 2; people and commands at 1.
 5. **How does it avoid costing ESI calls?** Assets/contacts/LP balances are read from Dexie only; names from cache; no ESI request on typing or open (`assetsProvider.ts`, `contactsProvider.ts` file comments).
 6. **What does a locked page do?** Still navigates so `ScopeGate` can explain; the row gets an amber dot and sr-only "locked" text (`result.locked`, `navDestinations.ts` `listNavDestinations`).
 7. **Why does it refuse to open over a dialog?** Two stacked modals would leave Escape closing the palette back onto a forgotten dialog (`CommandPaletteHost.tsx`).
 8. **Why was the on-screen opener added after the shortcut-only decision?** Discoverability and phones without keyboards; it says "Go to" with a caret, not "Search" with a magnifier, to avoid reading as a page filter (decision `20261002-145653`).
 9. **What happens when a provider rejects?** Only its group shows `groupError`; others render; the status region appends the error (`usePaletteSearch.ts`, `CommandPalette.tsx`).
-10. **How are market item results ranked without `rankedSearch`?** A pre-lowercased, pre-sorted index scanned linearly: exact, prefix, substring, early-exit when limits are filled; measured 0.1-0.8 ms/keystroke vs ~1.5 ms (`marketItems.ts` header).
-11. **What does selecting an asset do for an alt-only item?** Navigates to `/assets?q=<name>&chars=all` so the page searches across Characters (`assetsHref`).
+10. **How are items ranked?** An exact name first; then ships and owned things, other items, blueprints, SKINs; within each, prefix, substring, then word prefixes (`itemSearch.ts`).
+11. **What does the Assets action open?** `/assets?q=<name>&chars=all`, so the page searches every Character (`assetsSearchHref`).
 
 ## Observed gaps
 

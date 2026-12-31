@@ -18,10 +18,24 @@ function group(
   labels: string[],
   status: PaletteGroup['status'] = 'ready'
 ): PaletteGroup {
-  const provider = { id, order, labelKey: id } as unknown as PaletteProvider;
+  const provider = {
+    id,
+    order,
+    labelKey: id,
+    late: id === 'pilots',
+  } as unknown as PaletteProvider;
   return { provider, status, results: labels.map(result) };
 }
 const ids = (groups: readonly PaletteGroup[]) => groups.map((g) => g.provider.id);
+
+describe('rankGroups claims', () => {
+  it('leads with a group that claims the query', () => {
+    const items = group('items', 3, ['Jita 4-4 Crew Pants']);
+    const places = group('places', 4, ['Jita 4 - Moon 4 - Navy Plant']);
+    const claiming = { ...places, provider: { ...places.provider, claims: () => true } };
+    expect(ids(rankGroups([items, claiming], 'Jita 4-4'))).toEqual(['places', 'items']);
+  });
+});
 
 describe('matchTier', () => {
   it('ranks exact, prefix or word start, substring, then anything else', () => {

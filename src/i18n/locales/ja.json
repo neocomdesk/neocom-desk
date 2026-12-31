@@ -5447,6 +5447,10 @@
         "pilot": {
           "name": "パイロット検索",
           "hint": "名前またはローカルの貼り付け"
+        },
+        "ship": {
+          "name": "艦船検索",
+          "hint": "あらゆる船体のボーナス、スロット、フィット"
         }
       }
     },
@@ -17198,7 +17202,14 @@
         "spare": "同期がオフのとき、このデバイスで失ったデータは戻りません。<backup>バックアップをエクスポート</backup>して保管してください。"
       }
     },
-    "deviceLogoutHintSyncOff": "すべてのログインとローカルデータを削除し、「アプリを閉じているときのアラート」を停止します。同期がオフのため、プランは戻りません。"
+    "deviceLogoutHintSyncOff": "すべてのログインとローカルデータを削除し、「アプリを閉じているときのアラート」を停止します。同期がオフのため、プランは戻りません。",
+    "palette": {
+      "title": "検索",
+      "shipLabel": "艦船でEnter",
+      "itemLabel": "アイテムでEnter",
+      "hint": "「移動」でEnterを押したときに開くもの。自動は現在のページに合わせます。選んだ項目は、可能なすべてのページで適用されます。",
+      "auto": "自動"
+    }
   },
   "commandPalette": {
     "setWaypoint": "ウェイポイントを設定",
@@ -17209,7 +17220,7 @@
     "placeholder": "ページ、アイテム、パイロットを検索…",
     "inputLabel": "ページ、コマンド、キャラクター、アセット、アイテム、パイロットを検索",
     "resultsLabel": "検索結果",
-    "keyHint": "↑ ↓ 移動 · ↵ 開く · Esc 閉じる",
+    "keyHint": "↑ ↓ 移動 · → 操作 · ↵ 開く · Esc 閉じる",
     "noResults": "一致するものはありません。",
     "noResultsVisitor": "結果が見つかりません。EVE Onlineでログインすると、パイロット名の部分一致、自分のアセット、連絡先も検索できます。",
     "loadingGroup": "検索中…",
@@ -17221,26 +17232,34 @@
     "contactStanding": "{{standing}} {{character}}",
     "lpBalance": "{{lp}} LP",
     "pilotLookupHint": "パイロット検索",
-    "assetHolder": "{{character}} ×{{quantity}}",
-    "assetQuantity": "×{{quantity}}",
     "groups": {
       "pages": "ページ",
       "commands": "コマンド",
       "characters": "キャラクター",
-      "assets": "アセット",
       "contacts": "連絡先",
       "lpStores": "LPストア",
-      "ships": "艦船",
       "places": "場所",
-      "pilots": "パイロット",
-      "marketItems": "マーケットアイテム"
+      "items": "アイテムと艦船",
+      "entities": "パイロット・コーポ・アライアンス"
     },
     "commands": {
       "openSettings": "設定を開く",
       "keyboardShortcuts": "キーボードショートカット",
       "addCharacter": "キャラクターを追加",
       "notificationFeed": "通知フィードを開く"
-    }
+    },
+    "actions": {
+      "fit": "フィット",
+      "info": "情報を表示",
+      "market": "マーケット",
+      "assets": "資産",
+      "corpAssets": "コーポ資産",
+      "newPlan": "新規製造プラン",
+      "openPlan": "製造プランを開く"
+    },
+    "youOwn": "所持数 {{quantity}}",
+    "corpHas": "コーポ所持 {{quantity}}",
+    "moreActions": "{{name}}のその他の操作"
   },
   "shortcuts": {
     "title": "キーボードショートカット",
@@ -22960,7 +22979,7 @@
       "groupBySegments": "一覧の最上行にある薄い「グループ化」ラベルの後のSegmentedControl: 同じ行をグループ分けし直す。この端末に記憶される",
       "dimmedZeroChip": "薄いが有効な件数チップ: 現在のフィルターに一致するものがない",
       "rowMenu": "⋮: 2つ以上の実際の操作がある行のメニュー",
-      "altAction": "強調された結果にある、デスクトップでは⇧↵付きの小さなボタン",
+      "altAction": "ハイライトされた結果の下に並ぶアクション",
       "menuOpensDialog": "ダイアログを開くメニュー項目: フォーカスはメニューボタンに戻る",
       "tabCount": "タブ名の後ろの丸い件数バッジ: そのタブにあるものの数",
       "selectedRow": "アクセント色の左2pxの枠線: 選択中の行",
@@ -22996,7 +23015,7 @@
       "balanceFigure": "数字は色合いを保ち、横の名前は独自の操作を保ちます。",
       "iskAmount": "ホバー、フォーカス、タップで正確な値が表示されます。",
       "rowMenu": "ほかの手段では実行できない操作が2つ以上ある行のみ。右クリックと長押しでも同じメニューが開きます。",
-      "altAction": "コマンドパレットの2つ目の操作 (場所: ウェイポイントを設定)。Enterは行の主操作を実行し、これはもう一方を実行して、結果を見せるためにパレットを開いたままにします。タッチ用にはこのボタンを使います。",
+      "altAction": "コマンドパレットで同じ対象を開く他の行き先（フィット、マーケット、アセット、ウェイポイント設定）。左右キーで移動し、他の行の ⋮ でその行に表示します。",
       "menuOpensDialog": "ダイアログはメニューが閉じた後に開きます (useOpenAfterMenu)。キーボードで開いてEscapeを押してください。",
       "tabCount": "タブ名の一部です (メンバー 12)。コントロールや状態、待機件数ではありません。",
       "selectedRow": "行をクリックします。選択はホバーと同じ見た目になりません。",

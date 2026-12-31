@@ -3,6 +3,7 @@ import { marketItemUrl } from '@/engine/market/urlState';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useMemo,
   useRef,
@@ -22,6 +23,7 @@ import {
   focusRingClassName,
   interactiveClassName,
   rowInteractiveClassName,
+  tappableRowClassName,
 } from '@/components/ui/controlStyles';
 import { COARSE_POINTER_QUERY, MD_UP_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
 import { cx } from '@/lib/cx';
@@ -35,6 +37,7 @@ import { listNavDestinations, NAV_LOCK_PATHS, type NavDestination } from '@/app/
 import { recentNavFor, viewPathFor } from '@/app/navRail';
 import { useRecentNav } from '@/app/navPreferences';
 import { useLockedRoutes } from '@/app/useGrantedScopes';
+import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useCorpViewCapabilities } from '@/features/corp/useCorpViewCapabilities';
 import { useHiddenTabPaths } from '@/app/useHiddenTabPaths';
 import { useCorpNavVisible } from '@/features/corp/useCorpNavVisible';
@@ -46,16 +49,26 @@ import {
   loadPaletteContacts,
   type PaletteContact,
 } from './contactsProvider';
-import { createAssetsProvider, loadPaletteAssets, type PaletteAsset } from './assetsProvider';
+import { loadPaletteAssets, type PaletteAsset } from './assetsProvider';
+import { db } from '@/db';
+import { useCorpAccess } from '@/features/corp/useCorpAccess';
+import { isManufacturingPlan } from '@/features/industry/inventionPlan';
+import { loadBlueprintCatalog } from '@/features/industry/blueprintCatalog';
+import { assetsSearchHref } from '@/features/assets/assetsSearchHref';
+import { openItemInfo } from '@/stores/itemInfoModal';
+import { useItemActionSetting, useShipActionSetting } from './actionSettings';
+import { pageActionFor, type EntityActionId } from './entityActions';
+import { createItemsProvider, type NamedStock } from './itemsProvider';
+import { loadCorpStock } from './corpStock';
+import { searchEntities } from './searchEntities';
 import { CharacterScopeReadout } from '@/features/character/CharacterScopeReadout';
-import { createMarketItemsProvider, marketItemCatalogue } from './marketItems';
+import { marketItemCatalogue } from './marketItems';
 import { loadLpCorporations, loadSolarSystems } from '@/sde/loadMarketSde';
 import { loadShipTree } from '@/sde/loadSde';
-import { createShipsProvider } from './shipsProvider';
 import { createPlacesProvider } from './placesProvider';
-import { createPilotsProvider } from './pilotsProvider';
+import { createEntitiesProvider } from './entitiesProvider';
 import { PaletteLoginPrompt } from './PaletteLoginPrompt';
-import { pilotLookupHref, searchPilots } from '@/features/travel/pilotLookup';
+import { pilotLookupHref } from '@/features/travel/pilotLookup';
 import { usePilotSuggestCharacterId } from '@/features/travel/usePilotSuggestCharacterId';
 import { GrantMissingLink } from '@/app/GrantMissingLink';
 import { useCharacterLacksEndpoints } from '@/app/useGrantedScopes';
@@ -82,13 +95,43 @@ import { useFleetCommand } from '@/features/fleets/fleetCommandStore';
 import { audienceLabel } from '@/features/fleets/fleetLabels';
 import { formatOpStart } from '@/features/fleets/opText';
 import { useTimeZone } from '@/lib/timeFormat';
-import { type PaletteAltOutcome, type PaletteProvider, type PaletteResult } from './types';
+import {
+  type PaletteAction,
+  type PaletteAltOutcome,
+  type PaletteProvider,
+  type PaletteResult,
+} from './types';
 import { groupCountLabel, rankGroups, visibleRowCounts } from './rowBudget';
 import { usePaletteSearch } from './usePaletteSearch';
 import { isEnterCommit } from '@/lib/isEnterCommit';
 
 const NO_CONTACTS: readonly PaletteContact[] = [];
 const NO_ASSETS: readonly PaletteAsset[] = [];
+const NO_STOCK: readonly NamedStock[] = [];
+const NO_PLANNED: ReadonlySet<number> = new Set();
+
+const ACTION_LABEL_KEYS: Record<EntityActionId, string> = {
+  fit: 'commandPalette.actions.fit',
+  info: 'commandPalette.actions.info',
+  market: 'commandPalette.actions.market',
+  assets: 'commandPalette.actions.assets',
+  corpAssets: 'commandPalette.actions.corpAssets',
+  build: 'commandPalette.actions.newPlan',
+};
+
+async function loadBuildable() {
+  return (await loadBlueprintCatalog()).byProductTypeID;
+}
+
+async function loadPlannedBlueprintIds(): Promise<ReadonlySet<number>> {
+  const plans = await db.buildPlans.toArray();
+  return new Set(plans.filter(isManufacturingPlan).map((plan) => plan.blueprintTypeID));
+}
+
+function chipsOf(result: PaletteResult): readonly PaletteAction[] {
+  const actions = result.actions ?? [];
+  return actions.length > 1 || actions[0]?.keepOpen ? actions : [];
+}
 
 function signedStanding(standing: number): string {
   return standing > 0 ? `+${standing}` : String(standing);
@@ -115,6 +158,22 @@ function useShippedProviders(): {
   const assetData = useLiveQuery(loadPaletteAssets, []);
   const assets = assetData?.assets ?? NO_ASSETS;
   const assetsScope = assetData?.scope;
+  const { capabilities: corpAccess } = useCorpAccess();
+  const corporationId = corpAccess.canReadAssets
+    ? characters.find((c) => c.characterId === activeCharacterId)?.corporationId
+    : undefined;
+  const corpStock = useLiveQuery(
+    () =>
+      activeCharacterId === null || corporationId === undefined
+        ? Promise.resolve(NO_STOCK)
+        : loadCorpStock(activeCharacterId, corporationId),
+    [activeCharacterId, corporationId],
+    NO_STOCK
+  );
+  const plannedBlueprintIds = useLiveQuery(loadPlannedBlueprintIds, [], NO_PLANNED);
+  const shipSetting = useShipActionSetting((state) => state.value);
+  const itemSetting = useItemActionSetting((state) => state.value);
+  useHydratedStore(useShipActionSetting, useItemActionSetting);
   const fleetOps = useFleetOps();
   const zone = useTimeZone();
 
@@ -144,16 +203,6 @@ function useShippedProviders(): {
         balanceHint: (lp) => t('commandPalette.lpBalance', { lp: formatCount(lp) }),
       }),
     [activeCharacterId, navigate, t]
-  );
-
-  const ships = useMemo(
-    () =>
-      createShipsProvider({
-        loadShipTree,
-        onOpen: (typeID) =>
-          void navigate(`/ships/tree?ship=${typeID}`, { replace: shipWindowOpen }),
-      }),
-    [navigate, shipWindowOpen]
   );
 
   const online = useOnline();
@@ -218,15 +267,76 @@ function useShippedProviders(): {
   );
   const activeName = characters.find((c) => c.characterId === activeCharacterId)?.name;
 
-  const searchAs = usePilotSuggestCharacterId();
-  const pilots = useMemo(
+  const items = useMemo(
     () =>
-      createPilotsProvider({
-        search: (query, signal) => searchPilots(query, signal, searchAs),
-        open: (characterId) => void navigate(pilotLookupHref(characterId)),
-        hint: t('commandPalette.pilotLookupHint'),
+      createItemsProvider({
+        catalogue: marketItemCatalogue,
+        loadShipTree,
+        loadBuildable,
+        assets,
+        assetsScope,
+        corpStock,
+        plannedBlueprintIds,
+        settings: { ship: shipSetting, item: itemSetting },
+        pageAction: pageActionFor(location.pathname),
+        actionLabel: (id, planned) =>
+          t(id === 'build' && planned ? 'commandPalette.actions.openPlan' : ACTION_LABEL_KEYS[id]),
+        ownedText: (quantity) => t('commandPalette.youOwn', { quantity: formatCount(quantity) }),
+        corpText: (quantity) => t('commandPalette.corpHas', { quantity: formatCount(quantity) }),
+        run: (id, { typeId, name }) => {
+          switch (id) {
+            case 'fit':
+              void navigate(`/ships/tree?ship=${typeId}&tab=fitting`, { replace: shipWindowOpen });
+              break;
+            case 'info':
+              openItemInfo(typeId, name);
+              break;
+            case 'market':
+              void navigate(marketItemUrl(typeId, location.search));
+              break;
+            case 'assets':
+              void navigate(assetsSearchHref(name, true));
+              break;
+            case 'corpAssets':
+              void navigate(`/corp/assets?${new URLSearchParams({ q: name }).toString()}`);
+              break;
+            case 'build':
+              void navigate(`/industry?product=${typeId}`);
+              break;
+          }
+        },
       }),
-    [navigate, searchAs, t]
+    [
+      assets,
+      assetsScope,
+      corpStock,
+      plannedBlueprintIds,
+      shipSetting,
+      itemSetting,
+      location.pathname,
+      location.search,
+      shipWindowOpen,
+      navigate,
+      t,
+    ]
+  );
+
+  const searchAs = usePilotSuggestCharacterId();
+  const entities = useMemo(
+    () =>
+      createEntitiesProvider({
+        search: (query, signal) => searchEntities(query, signal, searchAs),
+        shownElsewhere: ({ kind, id, name }, query) =>
+          name.toLowerCase().includes(query.toLowerCase()) &&
+          (contacts.some((contact) => contact.kind === kind && contact.id === id) ||
+            (kind === 'character' && characters.some((c) => c.characterId === id))),
+        openPilot: (characterId) => void navigate(pilotLookupHref(characterId)),
+        openInfo: openPublicInfoModal,
+        describe: (kind) => t(CONTACT_TYPE_KEY[kind]),
+        pilotLabel: t('commandPalette.pilotLookupHint'),
+        infoLabel: t('commandPalette.actions.info'),
+      }),
+    [characters, contacts, navigate, searchAs, t]
   );
 
   const providers = useMemo(
@@ -261,47 +371,23 @@ function useShippedProviders(): {
             ),
           ].join(' · '),
       }),
-      createAssetsProvider({
-        scope: assetsScope,
-        assets,
-        activeCharacterId,
-        navigate: (path) => void navigate(path),
-        describe: (asset) =>
-          asset.holders
-            .map((holder) =>
-              t('commandPalette.assetHolder', {
-                quantity: formatCount(holder.quantity),
-                character: holder.characterName,
-              })
-            )
-            .join(' · '),
-        quantityHint: (quantity) =>
-          t('commandPalette.assetQuantity', { quantity: formatCount(quantity) }),
-      }),
+      items,
       places,
       lpStores,
-      ships,
-      pilots,
-      createMarketItemsProvider({
-        catalogue: marketItemCatalogue,
-        onSelect: ({ typeId }) => void navigate(marketItemUrl(typeId, location.search)),
-      }),
+      entities,
     ],
     [
       destinations,
       navigate,
-      location.search,
       t,
       characters,
       activeCharacterId,
       setActiveCharacter,
       contacts,
-      assets,
-      assetsScope,
+      items,
       places,
       lpStores,
-      ships,
-      pilots,
+      entities,
       fleets,
       activeName,
     ]
@@ -397,19 +483,32 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
     highlightedGroupId === undefined ? expanded : new Set(expanded).add(highlightedGroupId)
   );
   const options = allOptions.filter((option) => option.row < (rowCounts.get(option.groupId) ?? 0));
+  const waiting = groups.some((group) => group.status === 'loading' && !group.provider.late);
+  const [actionIndex, setActionIndex] = useState<number | null>(null);
+  const queuedEnter = useRef<string | null>(null);
   const [altOutcome, setAltOutcome] = useState<PaletteAltOutcome>(null);
   const altInFlight = useRef(false);
   const [prevQuery, setPrevQuery] = useState(query);
   if (prevQuery !== query) {
     setPrevQuery(query);
     setHighlightedKey(null);
+    setActionIndex(null);
     setExpanded(new Set());
     setAltOutcome(null);
   }
   const foundIndex = options.findIndex((option) => option.key === highlightedKey);
-  const highlightedIndex = foundIndex >= 0 ? foundIndex : options.length > 0 ? 0 : null;
+  const highlightedIndex = foundIndex >= 0 ? foundIndex : options.length > 0 && !waiting ? 0 : null;
+  const highlightedResult = highlightedIndex === null ? null : options[highlightedIndex]!.result;
+  const chips = highlightedResult === null ? [] : chipsOf(highlightedResult);
+  const chip = actionIndex === null ? null : (chips[actionIndex] ?? null);
   const optionDomId = (index: number) => `${baseId}-option-${index}`;
-  const activeDescendant = highlightedIndex === null ? undefined : optionDomId(highlightedIndex);
+  const chipDomId = (index: number) => `${baseId}-action-${index}`;
+  const activeDescendant =
+    highlightedIndex === null
+      ? undefined
+      : chip === null
+        ? optionDomId(highlightedIndex)
+        : chipDomId(actionIndex!);
 
   const isInline = inline !== undefined;
   useEffect(() => {
@@ -435,15 +534,14 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
     document.getElementById(activeDescendant)?.scrollIntoView?.({ block: 'nearest' });
   }, [activeDescendant]);
 
-  function activateAlt(result: PaletteResult) {
-    const action = result.altAction;
-    if (!action) return;
+  function runKeptOpen(action: PaletteAction) {
     if (altInFlight.current) return;
     altInFlight.current = true;
     setAltOutcome(null);
     void Promise.resolve(action.run())
-      .then(setAltOutcome, () =>
-        setAltOutcome({ tone: 'alert', text: t('travel.waypoints.unknownError') })
+      .then(
+        (outcome) => setAltOutcome(outcome ?? null),
+        () => setAltOutcome({ tone: 'alert', text: t('travel.waypoints.unknownError') })
       )
       .finally(() => {
         altInFlight.current = false;
@@ -454,6 +552,24 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
     onClose();
     result.run();
   }
+
+  function activateAction(action: PaletteAction) {
+    if (action.keepOpen) {
+      runKeptOpen(action);
+      return;
+    }
+    onClose();
+    void action.run();
+  }
+
+  const runQueuedEnter = useEffectEvent(() => {
+    if (highlightedResult !== null) activate(highlightedResult);
+  });
+  useEffect(() => {
+    if (waiting || queuedEnter.current !== query) return;
+    queuedEnter.current = null;
+    runQueuedEnter();
+  }, [waiting, query]);
 
   function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
     const text = event.clipboardData.getData('text/plain');
@@ -493,23 +609,51 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
         }
         const target = allOptions[next];
         setHighlightedKey(target.key);
+        setActionIndex(null);
         if (!expanded.has(target.groupId)) {
           setExpanded((previous) => new Set(previous).add(target.groupId));
         }
         break;
       }
-      case 'Enter':
-        if (highlightedIndex === null || !isEnterCommit(event)) return;
+      case 'ArrowRight': {
+        if (chips.length === 0) return;
+        const input = event.currentTarget;
+        const atEnd =
+          input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
+        if (actionIndex === null && !atEnd) return;
         event.preventDefault();
-        if (event.shiftKey && options[highlightedIndex].result.altAction) {
-          activateAlt(options[highlightedIndex].result);
-          break;
-        }
-        activate(options[highlightedIndex].result);
+        const first = chips[0]!.keepOpen ? 0 : 1;
+        setHighlightedKey(options[highlightedIndex!]!.key);
+        setActionIndex(actionIndex === null ? first : Math.min(actionIndex + 1, chips.length - 1));
         break;
+      }
+      case 'ArrowLeft':
+        if (actionIndex === null) return;
+        event.preventDefault();
+        setActionIndex(actionIndex === 0 ? null : actionIndex - 1);
+        break;
+      case 'Enter': {
+        if (!isEnterCommit(event)) return;
+        if (highlightedResult === null) {
+          if (waiting) {
+            event.preventDefault();
+            queuedEnter.current = query;
+          }
+          return;
+        }
+        event.preventDefault();
+        const kept = event.shiftKey
+          ? highlightedResult.actions?.find((action) => action.keepOpen)
+          : undefined;
+        if (kept) runKeptOpen(kept);
+        else if (chip !== null) activateAction(chip);
+        else activate(highlightedResult);
+        break;
+      }
       case 'Escape':
         event.preventDefault();
-        onClose();
+        if (actionIndex !== null) setActionIndex(null);
+        else onClose();
         break;
     }
   }
@@ -602,62 +746,106 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
                         .map((result) => {
                           const index = optionIndex++;
                           const highlighted = index === highlightedIndex;
+                          const rowChips = chipsOf(result);
                           return (
-                            <div
-                              key={result.id}
-                              id={optionDomId(index)}
-                              role="option"
-                              aria-selected={highlighted}
-                              aria-keyshortcuts={result.altAction ? 'Shift+Enter' : undefined}
-                              onMouseDown={(event) => event.preventDefault()}
-                              onClick={() => activate(result)}
-                              className={cx(
-                                'flex min-h-9 cursor-pointer items-center gap-2 rounded-xs px-2 py-1.5 text-sm',
-                                highlighted
-                                  ? `bg-panel-2 text-text ${activeOptionClassName}`
-                                  : cx('text-text-dim', rowInteractiveClassName)
-                              )}
-                            >
-                              <span className="flex min-w-0 flex-1 flex-col">
-                                <span className="truncate">{result.label}</span>
-                                {result.sublabel && (
-                                  <span className="truncate text-xs text-text-dim">
-                                    {result.sublabel}
-                                  </span>
-                                )}
-                              </span>
-                              {highlighted && result.altAction && (
-                                <button
-                                  type="button"
-                                  tabIndex={-1}
+                            <div key={result.id} role="presentation">
+                              <div role="presentation" className="flex items-center gap-1">
+                                <div
+                                  id={optionDomId(index)}
+                                  role="option"
+                                  aria-selected={highlighted && chip === null}
+                                  aria-keyshortcuts={
+                                    result.actions?.some((action) => action.keepOpen)
+                                      ? 'Shift+Enter'
+                                      : undefined
+                                  }
                                   onMouseDown={(event) => event.preventDefault()}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    activateAlt(result);
-                                  }}
+                                  onClick={() => activate(result)}
                                   className={cx(
-                                    'min-h-9 shrink-0 rounded-xs border border-line px-2 text-xs text-text',
-                                    interactiveClassName,
-                                    focusRingClassName
+                                    'flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xs px-2 py-1.5 text-sm',
+                                    highlighted && chip === null
+                                      ? `bg-panel-2 text-text ${activeOptionClassName}`
+                                      : cx('text-text-dim', rowInteractiveClassName)
                                   )}
                                 >
-                                  {result.altAction.label}
-                                  <kbd className="ml-1.5 hidden text-text-dim md:inline">⇧↵</kbd>
-                                </button>
-                              )}
-                              {result.hint && (
-                                <span className="shrink-0 text-xs text-text-dim">
-                                  {result.hint}
-                                </span>
-                              )}
-                              {result.locked && (
-                                <>
-                                  <span
-                                    aria-hidden="true"
-                                    className="size-1.5 shrink-0 rounded-full bg-warning"
-                                  />
-                                  <span className="sr-only">{`, ${t('reauth.navLocked')}`}</span>
-                                </>
+                                  <span className="flex min-w-0 flex-1 flex-col">
+                                    <span className="truncate">{result.label}</span>
+                                    {result.sublabel && (
+                                      <span className="truncate text-xs text-text-dim">
+                                        {result.sublabel}
+                                      </span>
+                                    )}
+                                  </span>
+                                  {result.hint && (
+                                    <span className="shrink-0 text-xs text-text-dim">
+                                      {result.hint}
+                                    </span>
+                                  )}
+                                  {result.locked && (
+                                    <>
+                                      <span
+                                        aria-hidden="true"
+                                        className="size-1.5 shrink-0 rounded-full bg-warning"
+                                      />
+                                      <span className="sr-only">{`, ${t('reauth.navLocked')}`}</span>
+                                    </>
+                                  )}
+                                </div>
+                                {!highlighted && rowChips.length > 0 && (
+                                  <div
+                                    role="option"
+                                    aria-selected={false}
+                                    aria-label={t('commandPalette.moreActions', {
+                                      name: result.label,
+                                    })}
+                                    onMouseDown={(event) => event.preventDefault()}
+                                    onClick={() => {
+                                      setHighlightedKey(`${group.provider.id}:${result.id}`);
+                                      setActionIndex(null);
+                                    }}
+                                    className={cx(
+                                      'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xs text-text-dim',
+                                      rowInteractiveClassName
+                                    )}
+                                  >
+                                    <Icon.More aria-hidden="true" size={Icon.ICON_SIZE.sm} />
+                                  </div>
+                                )}
+                              </div>
+                              {highlighted && rowChips.length > 0 && (
+                                <div
+                                  role="presentation"
+                                  className="flex flex-wrap gap-1.5 px-2 py-1"
+                                >
+                                  {rowChips.map((action, position) => (
+                                    <div
+                                      key={action.id}
+                                      id={chipDomId(position)}
+                                      role="option"
+                                      aria-selected={actionIndex === position}
+                                      onMouseDown={(event) => event.preventDefault()}
+                                      onClick={() => activateAction(action)}
+                                      className={cx(
+                                        'flex cursor-pointer items-center gap-1.5 rounded-xs border px-2 text-xs',
+                                        tappableRowClassName,
+                                        actionIndex === position
+                                          ? `border-accent bg-panel-2 text-text ${activeOptionClassName}`
+                                          : 'border-line text-text hover:border-line-bright',
+                                        interactiveClassName
+                                      )}
+                                    >
+                                      {action.label}
+                                      {(action.keepOpen || position === 0) && (
+                                        <kbd
+                                          aria-hidden="true"
+                                          className="hidden text-text-dim md:inline"
+                                        >
+                                          {action.keepOpen ? '⇧↵' : '↵'}
+                                        </kbd>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
                               )}
                             </div>
                           );

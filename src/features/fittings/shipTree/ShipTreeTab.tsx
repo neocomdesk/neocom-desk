@@ -10,6 +10,7 @@ import { useActiveCharacter } from '@/stores/activeCharacter';
 import { useOnline } from '@/stores/network';
 import { FactionBar } from './FactionBar';
 import { ShipInfoWindow } from './ShipInfoWindow';
+import { INFO_TABS } from './shipInfoTabs';
 import { ShipTreeLadder } from './ShipTreeLadder';
 import { VisitorSignInCard } from '../VisitorSignInCard';
 import { PilotDataContext } from './pilotDataContext';
@@ -39,6 +40,7 @@ const TREE_PARAMS = {
   fly: enumParam(['all', 'canFly', 'cantFly'] as const, 'all'),
   mastery: enumSetParam(MASTERY_KEYS, []),
   ship: optionalIdParam(),
+  tab: enumParam(INFO_TABS, 'attributes'),
 };
 
 export function ShipTreeTab() {
@@ -154,7 +156,7 @@ function ShipTree({ source }: { source: ShipTreeSource }) {
       ),
     [setParams, params.ship]
   );
-  const closeShip = useCallback(() => setParams({ ship: null }), [setParams]);
+  const closeShip = useCallback(() => setParams({ ship: null, tab: 'attributes' }), [setParams]);
 
   const isPhone = useIsPhone();
   const storedView = useShipTreeViewPreference((state) => state.value);
@@ -234,7 +236,13 @@ function ShipTree({ source }: { source: ShipTreeSource }) {
           viewSwitch={viewSwitch}
         />
       )}
-      <ShipInfoWindow ship={selected} source={source} onClose={closeShip} />
+      <ShipInfoWindow
+        ship={selected}
+        source={source}
+        onClose={closeShip}
+        tab={params.tab}
+        onTabChange={(tab) => setParams({ tab })}
+      />
     </>
   );
 }

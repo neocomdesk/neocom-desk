@@ -5447,6 +5447,10 @@
         "pilot": {
           "name": "파일럿 조회",
           "hint": "이름 또는 로컬 붙여넣기"
+        },
+        "ship": {
+          "name": "함선 조회",
+          "hint": "모든 함선의 보너스, 슬롯, 피팅"
         }
       }
     },
@@ -17198,7 +17202,14 @@
         "spare": "동기화가 꺼져 있으면 이 기기에서 잃은 데이터는 되찾을 수 없어요. <backup>백업을 내보내</backup> 보관하세요."
       }
     },
-    "deviceLogoutHintSyncOff": "모든 로그인과 로컬 데이터를 제거하고 “앱을 닫았을 때 알림”을 멈춰요. 동기화가 꺼져 있어서 계획이 돌아오지 않아요."
+    "deviceLogoutHintSyncOff": "모든 로그인과 로컬 데이터를 제거하고 “앱을 닫았을 때 알림”을 멈춰요. 동기화가 꺼져 있어서 계획이 돌아오지 않아요.",
+    "palette": {
+      "title": "검색",
+      "shipLabel": "함선에서 Enter",
+      "itemLabel": "아이템에서 Enter",
+      "hint": "이동 창에서 Enter로 여는 항목입니다. 자동은 현재 페이지를 따릅니다. 직접 고른 항목은 가능한 모든 페이지에 적용됩니다.",
+      "auto": "자동"
+    }
   },
   "commandPalette": {
     "setWaypoint": "경유 지점 설정",
@@ -17209,7 +17220,7 @@
     "placeholder": "페이지, 아이템, 파일럿 검색…",
     "inputLabel": "페이지, 명령, 캐릭터, 자산, 아이템, 파일럿 검색",
     "resultsLabel": "결과",
-    "keyHint": "↑ ↓ 이동 · ↵ 열기 · Esc 닫기",
+    "keyHint": "↑ ↓ 이동 · → 작업 · ↵ 열기 · Esc 닫기",
     "noResults": "일치하는 항목이 없어요.",
     "noResultsVisitor": "결과가 없어요. EVE Online으로 로그인하면 파일럿 이름 일부, 내 자산, 연락처도 검색할 수 있어요.",
     "loadingGroup": "검색 중…",
@@ -17221,26 +17232,34 @@
     "contactStanding": "{{standing}} {{character}}",
     "lpBalance": "{{lp}} LP",
     "pilotLookupHint": "파일럿 조회",
-    "assetHolder": "{{character}} ×{{quantity}}",
-    "assetQuantity": "×{{quantity}}",
     "groups": {
       "pages": "페이지",
       "commands": "명령",
       "characters": "캐릭터",
-      "assets": "자산",
       "contacts": "연락처",
       "lpStores": "LP 상점",
-      "ships": "함선",
       "places": "장소",
-      "pilots": "파일럿",
-      "marketItems": "시장 아이템"
+      "items": "아이템 및 함선",
+      "entities": "파일럿, 코퍼레이션, 얼라이언스"
     },
     "commands": {
       "openSettings": "설정 열기",
       "keyboardShortcuts": "키보드 단축키",
       "addCharacter": "캐릭터 추가",
       "notificationFeed": "알림 피드 열기"
-    }
+    },
+    "actions": {
+      "fit": "피팅",
+      "info": "정보 보기",
+      "market": "시장",
+      "assets": "자산",
+      "corpAssets": "코퍼 자산",
+      "newPlan": "새 제작 계획",
+      "openPlan": "제작 계획 열기"
+    },
+    "youOwn": "보유 {{quantity}}",
+    "corpHas": "코퍼 보유 {{quantity}}",
+    "moreActions": "{{name}} 추가 작업"
   },
   "shortcuts": {
     "title": "키보드 단축키",
@@ -22960,7 +22979,7 @@
       "groupBySegments": "목록 맨 윗줄에서 흐린 \"그룹 기준\" 라벨 뒤의 SegmentedControl: 같은 행을 다시 묶고, 이 기기에 기억돼요",
       "dimmedZeroChip": "흐리지만 동작하는 개수 칩: 현재 필터에 맞는 항목이 없어요",
       "rowMenu": "⋮: 둘 이상의 실제 동작이 있는 행의 메뉴",
-      "altAction": "강조된 결과의 작은 버튼, 데스크톱에서는 ⇧↵ 표시",
+      "altAction": "강조된 결과 아래에 나열되는 작업",
       "menuOpensDialog": "대화상자를 여는 메뉴 항목: 포커스가 메뉴 버튼으로 돌아와요",
       "tabCount": "탭 라벨 뒤의 둥근 개수 배지: 탭에 들어 있는 항목 수",
       "selectedRow": "2px 강조색 왼쪽 테두리: 선택된 행",
@@ -22996,7 +23015,7 @@
       "balanceFigure": "수치는 색조를 유지하고, 옆의 이름은 자기 동작을 유지해요.",
       "iskAmount": "마우스를 올리거나 포커스하거나 탭하면 정확한 수치가 나타나요.",
       "rowMenu": "다른 곳에서 할 수 없는 동작이 둘 이상 있는 행에만 써요. 오른쪽 클릭과 길게 누르기도 같은 메뉴를 열어요.",
-      "altAction": "명령 팔레트의 두 번째 동작 (장소: 경유지 설정). Enter는 행의 주 동작을 하고, 이 버튼은 다른 동작을 하면서 결과를 보여주도록 팔레트를 열어 둬요. 버튼은 터치용 경로예요.",
+      "altAction": "명령 팔레트에서 같은 대상을 여는 다른 목적지(피팅, 시장, 자산, 경유지 설정). 좌우 키로 이동하며, 다른 행의 ⋮를 누르면 그 행에 표시됩니다.",
       "menuOpensDialog": "메뉴가 닫힌 뒤에 대화상자가 열려요 (useOpenAfterMenu). 키보드로 열고 Escape를 누르세요.",
       "tabCount": "탭 이름의 일부예요 (멤버 12). 컨트롤, 상태, 대기 개수가 아니에요.",
       "selectedRow": "행을 클릭하세요. 선택된 모습은 마우스 올림과 절대 같지 않아요.",

@@ -93,6 +93,8 @@ Default / storage / sync for every control. "Local" = device-only.
 | Time format | 2 chips: My local time / EVE time (UTC). Calendar grids excluded (bucket by local day) | `local` | `timeFormat` (`lib/timeFormat.ts:29`) | Local |
 | Calendar week start | 2 chips: Monday / Sunday (Month + Fortnight grids). Rendered only after its store hydrates | `monday` | `calendarWeekStart` (`features/character/calendarWeekStart.ts:12`) | Local |
 | Phone tab bar | Chips for every `mobileTab` destination; pick exactly 4; unpicked chips disabled at 4 with tooltip; "N of 4 picked"; "Use the default four". Draft only commits at 4. Mounted only below `md` (`useIsNarrow`) | `/overview, /skills, /industry, /market` | `mobileTabs` (`lib/mobileTabs.ts:26`) | Local (laptop change does nothing on phone) |
+| Enter on a ship (Search panel) | Select: Automatic / Fit / Show info / Market / Assets / Corp assets / Build Plans | Automatic (follows the page) | `sync.paletteShipAction` (`features/commandPalette/actionSettings.ts`) | Synced |
+| Enter on an item (Search panel) | Same, without Fit | Automatic | `sync.paletteItemAction` | Synced |
 
 ### Permissions (`/settings/permissions`)
 

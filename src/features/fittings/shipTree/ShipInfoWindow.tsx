@@ -11,24 +11,26 @@ import { FittingTab } from './FittingTab';
 import { HullFlyStatus } from './HullFlyStatus';
 import { SkillsMasteryTab, type AddedToPlan } from './SkillsMasteryTab';
 import { factionNameOf } from './shipTreeModel';
+import { INFO_TABS, type InfoTab } from './shipInfoTabs';
 import type { ShipTreeSource } from './useShipTreeData';
 
-type InfoTab = 'attributes' | 'fitting' | 'skills' | 'blueprint';
 export const SHIP_INFO_WINDOW_REM = 40;
-const TABS: readonly InfoTab[] = ['attributes', 'fitting', 'skills', 'blueprint'];
 export function ShipInfoWindow({
   ship,
   source,
   onClose,
+  tab,
+  onTabChange,
 }: {
   ship: ShipTreeShip | null;
   source: ShipTreeSource;
   onClose: () => void;
+  tab: InfoTab;
+  onTabChange: (tab: InfoTab) => void;
 }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
   const tabsId = useTabsId();
-  const [tab, setTab] = useState<InfoTab>('attributes');
   const [added, setAdded] = useState<AddedToPlan | null>(null);
   const target = useTargetPlan(source.characterId);
 
@@ -38,12 +40,12 @@ export function ShipInfoWindow({
       <Tabs
         tabsId={tabsId}
         label={t('ships.info.tabsLabel')}
-        tabs={TABS.map((id) => ({
+        tabs={INFO_TABS.map((id) => ({
           id,
           label: t(isPhone ? `ships.info.tabsShort.${id}` : `ships.info.tabs.${id}`),
         }))}
         value={tab}
-        onChange={(id) => setTab(id as InfoTab)}
+        onChange={(id) => onTabChange(id as InfoTab)}
       />
       <TabPanel key={ship.typeID} tabsId={tabsId} tabId={tab}>
         {tab === 'attributes' && <AttributesTab ship={ship} source={source} />}
