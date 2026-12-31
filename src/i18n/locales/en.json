@@ -5690,6 +5690,10 @@
         "pilot": {
           "name": "Pilot Lookup",
           "hint": "A name or a Local paste"
+        },
+        "ship": {
+          "name": "Ship lookup",
+          "hint": "Any hull: bonuses, slots and fits"
         }
       }
     },
@@ -17346,7 +17350,7 @@
           "settings": "These preferences. Every other preference stays on this device:",
           "settingsDetail": {
             "notifications": "Notifications: your notification preferences.",
-            "defaults": "Defaults: trade hub (the default, the trade hub of each character, the trade hub of each page you set one for (including ones switched back to your trade hub), the price percent of each page, and whether to use the closest trade hub), industry facility, reaction facility, assumed ME/TE, hauling cost, PI expiring-soon window, corp dark threshold, default characters shown.",
+            "defaults": "Defaults: trade hub (the default, the trade hub of each character, the trade hub of each page you set one for (including ones switched back to your trade hub), the price percent of each page, and whether to use the closest trade hub), industry facility, reaction facility, assumed ME/TE, hauling cost, PI expiring-soon window, corp dark threshold, default characters shown. Search: what Enter opens for a ship and for an item.",
             "industry": "Industry: build groups and BPC Sourcing's hide auctions / hide PLEX.",
             "market": "Market: appraisal price %, ISK-per-LP value, courier collateral warning, item contract flag multiple, and the structure broker fees you typed.",
             "skills": "Skills: Alpha/Omega per character, the target skill plan, SP Extraction monitoring and its threshold, and which characters you marked as SP Farm. Clones: the names you gave your jump clones.",
@@ -18111,7 +18115,14 @@
         "spare": "With sync off, data you lose on this device is gone. <backup>Export a backup</backup> to keep one."
       }
     },
-    "deviceLogoutHintSyncOff": "Removes all logins and local data, and stops Alerts when closed. Sync is off, so your plans do not come back."
+    "deviceLogoutHintSyncOff": "Removes all logins and local data, and stops Alerts when closed. Sync is off, so your plans do not come back.",
+    "palette": {
+      "title": "Search",
+      "shipLabel": "Enter on a ship",
+      "itemLabel": "Enter on an item",
+      "hint": "What Enter opens in Go to. Automatic follows the page you are on. A choice you pick applies on every page where it is possible.",
+      "auto": "Automatic"
+    }
   },
   "commandPalette": {
     "setWaypoint": "Set waypoint",
@@ -18122,7 +18133,7 @@
     "placeholder": "Search pages, items, pilots…",
     "inputLabel": "Search pages, commands, characters, assets, items and pilots",
     "resultsLabel": "Results",
-    "keyHint": "↑ ↓ move · ↵ open · Esc close",
+    "keyHint": "↑ ↓ move · → actions · ↵ open · Esc close",
     "noResults": "Nothing matches.",
     "noResultsVisitor": "No results found. Log in with EVE Online to also search partial pilot names, your assets and your contacts.",
     "loadingGroup": "Searching…",
@@ -18135,26 +18146,34 @@
     "contactStanding": "{{standing}} {{character}}",
     "lpBalance": "{{lp}} LP",
     "pilotLookupHint": "Pilot Lookup",
-    "assetHolder": "{{character}} ×{{quantity}}",
-    "assetQuantity": "×{{quantity}}",
     "groups": {
       "pages": "Pages",
       "commands": "Commands",
       "characters": "Characters",
-      "assets": "Assets",
       "contacts": "Contacts",
       "lpStores": "LP Stores",
-      "ships": "Ships",
       "places": "Places",
-      "pilots": "Pilots",
-      "marketItems": "Market items"
+      "items": "Items & ships",
+      "entities": "Pilots, corporations & alliances"
     },
     "commands": {
       "openSettings": "Open settings",
       "keyboardShortcuts": "Keyboard shortcuts",
       "addCharacter": "Add character",
       "notificationFeed": "Open notification feed"
-    }
+    },
+    "actions": {
+      "fit": "Fit",
+      "info": "Show info",
+      "market": "Market",
+      "assets": "Assets",
+      "corpAssets": "Corp assets",
+      "newPlan": "New Build Plan",
+      "openPlan": "Open Build Plan"
+    },
+    "youOwn": "You own {{quantity}}",
+    "corpHas": "Corp has {{quantity}}",
+    "moreActions": "More actions for {{name}}"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -24115,7 +24134,7 @@
       "groupBySegments": "SegmentedControl after a dim \"Group by\" label, on a list's top line: regroups the same rows, remembered on this device",
       "dimmedZeroChip": "Count chip dimmed but live: no matches under the current filters",
       "rowMenu": "⋮: a row's menu of two or more real actions",
-      "altAction": "A small button, with ⇧↵ on desktop, on the highlighted result",
+      "altAction": "Actions listed under the highlighted result",
       "menuOpensDialog": "Menu item that opens a dialog: focus comes back to the menu button",
       "tabCount": "Round count badge after a tab label: how many things the tab holds",
       "selectedRow": "Accent 2px left border: selected row",
@@ -24151,7 +24170,7 @@
       "balanceFigure": "The figure keeps its tone; the name beside it keeps its own action.",
       "iskAmount": "Hover, focus or tap reveals the exact figure.",
       "rowMenu": "Only where the row has two or more actions nothing else reaches. Right-click and touch-and-hold open the same menu.",
-      "altAction": "The Command Palette's second action (Places: Set waypoint). Enter does the row's main thing; this does the other and keeps the palette open to show the outcome. The button is the touch path.",
+      "altAction": "The Command Palette's other destinations for one thing (Fit, Market, Assets, Set waypoint). Right and Left move between them; a ⋮ on another row brings them to it.",
       "menuOpensDialog": "The dialog opens after the menu closes (useOpenAfterMenu). Open it with the keyboard and press Escape.",
       "tabCount": "Part of the tab's name (Members 12). Never a control, a status or a waiting count.",
       "selectedRow": "Click a row. Selected never looks like hover.",

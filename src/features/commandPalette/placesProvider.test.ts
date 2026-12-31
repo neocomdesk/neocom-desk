@@ -1,7 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { FoundPlace } from '@/features/places/useKnownPlaces';
 import type { SolarSystemEntry } from '@/sde/marketTypes';
-import { createPlacesProvider, type PlacesProviderOptions } from './placesProvider';
+import {
+  createPlacesProvider,
+  normalizePlaceQuery,
+  type PlacesProviderOptions,
+} from './placesProvider';
 
 const signal = new AbortController().signal;
 
@@ -51,7 +55,7 @@ describe('createPlacesProvider', () => {
   it('Shift+Enter action sets the waypoint for the system', async () => {
     const setWaypoint = vi.fn(() => Promise.resolve(null));
     const [row] = await provider({ setWaypoint }).search('dodixie', signal);
-    await row.altAction?.run();
+    await row!.actions![0]!.run();
     expect(setWaypoint).toHaveBeenCalledWith(30002659, 'Dodixie');
   });
 
@@ -73,7 +77,7 @@ describe('createPlacesProvider', () => {
       setWaypoint,
       searchPlaces: () => Promise.resolve([STRUCTURE]),
     }).search('trading tower', signal);
-    await results[0].altAction?.run();
+    await results[0]!.actions![0]!.run();
     expect(setWaypoint).toHaveBeenCalledWith(STRUCTURE.id, STRUCTURE.name);
   });
 
@@ -133,6 +137,26 @@ describe('createPlacesProvider', () => {
       resolvePlace: () => Promise.resolve({ name: JITA_4_4.name, systemId: 30000142 }),
     }).search('hu', signal);
     expect(row.label).toBe('Hub');
+  });
+
+  it('reads "4-4" as planet 4, moon 4', () => {
+    expect(normalizePlaceQuery('Jita 4-4')).toBe('Jita 4 - Moon 4');
+    expect(normalizePlaceQuery('Jita')).toBe('Jita');
+  });
+
+  it('lists a matching Place Nickname above the systems, so the row cap never drops it', async () => {
+    const systems = Array.from({ length: 8 }, (_, i) => ({
+      id: 30001000 + i,
+      name: `Homeworld ${i}`,
+      security: 0.5,
+      regionId: 10000002,
+    }));
+    const results = await provider({
+      loadSystems: () => Promise.resolve(systems),
+      nicknames: () => ({ [JITA_4_4.id]: 'Home' }),
+      resolvePlace: () => Promise.resolve({ name: JITA_4_4.name, systemId: 30000142 }),
+    }).search('home', signal);
+    expect(results[0]!.label).toBe('Home');
   });
 
   it('needs two characters and sits between Assets and LP Stores', () => {

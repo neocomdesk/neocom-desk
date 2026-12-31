@@ -56,6 +56,8 @@ export const SYNCED_SETTING_KEYS: readonly string[] = [
   'sync.piColonyCustomsRates',
   'sync.piExpiringSoonHours',
   'sync.moonsHiddenCorps',
+  'sync.paletteItemAction',
+  'sync.paletteShipAction',
   'sync.permissionMarkDismissals',
   'sync.placeNicknames',
   'sync.podKillThreshold',

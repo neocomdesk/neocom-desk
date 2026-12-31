@@ -28,7 +28,7 @@ Corp assets (`/corp/assets`, `routes/CorpAssets.tsx`) are a separate inventory l
 | Open in Fittings | `Assets.tsx:1841-1855` | shown on a ship level |
 | CSV/XLSX/copy export | `assetsCsv.ts` | every picked Character, search-matched only |
 | Re-login, offline, truncated, stale-link states | `Assets.tsx:1691-1722,1939` |  |
-| Command Palette "Assets" group | `features/commandPalette/assetsProvider.ts` | item → `/assets/items?q=` |
+| Command Palette "Assets" action | `features/commandPalette/itemsProvider.ts` | owned item → `/assets/items?q=` |
 
 ## Purpose and user goal
 
@@ -189,7 +189,7 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 
 ## Related
 
-- Command Palette: "Assets" group lists every owned type once (summed across Characters, cache-only, no request) → `/assets/items?q=<name>` (adds `chars=all` if an alt holds it, `assetsProvider.ts:78`).
+- Command Palette: an owned item or ship shows "You own N" (summed across Characters, cache-only) and an Assets action → `/assets/items?q=<name>&chars=all`.
 - Industry Build Plans read all Characters' assets for owned stock (`loadAllCharactersAssets`, `assets.ts`); Fittings reads asset ships.
 - Corp assets `/corp/assets` (`routes/CorpAssets.tsx`): an inventory ledger since #4671, no longer a division tree; see `docs/features/corp.md` section 4 and `20261021-163150-corp-assets-is-an-inventory-ledger-not-a.md`. Pointer only.
 

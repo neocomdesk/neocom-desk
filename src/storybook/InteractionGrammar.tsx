@@ -767,12 +767,16 @@ export function InteractionGrammar() {
           </div>
         </Cue>
         <Cue rule={k('rules.altAction')} note={k('notes.altAction')}>
-          <div className="flex min-h-9 w-72 items-center gap-2 rounded-xs bg-panel-2 px-2 py-1.5 text-sm text-text">
-            <span className="min-w-0 flex-1 truncate">{k('samples.altActionRow')}</span>
-            <Button size="sm">
-              {k('samples.altActionButton')}
-              <kbd className="ml-1.5 hidden text-text-dim md:inline">⇧↵</kbd>
-            </Button>
+          <div className="w-72 text-sm text-text">
+            <div className="truncate rounded-xs bg-panel-2 px-2 py-1.5">
+              {k('samples.altActionRow')}
+            </div>
+            <div className="flex gap-1.5 px-2 py-1">
+              <Button size="sm">
+                {k('samples.altActionButton')}
+                <kbd className="ml-1.5 hidden text-text-dim md:inline">⇧↵</kbd>
+              </Button>
+            </div>
           </div>
         </Cue>
         <Cue rule={k('rules.rowMenu')} note={k('notes.rowMenu')}>

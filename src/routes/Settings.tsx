@@ -48,6 +48,7 @@ import { useSingleKeyShortcuts } from '@/lib/singleKeyShortcuts';
 import { NUMBER_FORMATS, useNumberFormat } from '@/lib/numberFormat';
 import { numberFormatExample } from '@/lib/numberLocale';
 import { LanguageField } from '@/features/settings/LanguageField';
+import { PaletteSettingsPanel } from '@/features/settings/PaletteSettingsPanel';
 import { useTimeFormat, TIME_FORMATS } from '@/lib/timeFormat';
 import {
   useCalendarWeekStart,
@@ -193,6 +194,7 @@ export function Settings() {
                   </Fields>
                 </div>
               </Panel>
+              <PaletteSettingsPanel />
               {isNarrow && <MobileTabsPanel />}
             </>
           )}

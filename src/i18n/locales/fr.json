@@ -5929,6 +5929,10 @@
         "pilot": {
           "name": "Recherche de pilote",
           "hint": "Un nom ou un collage de Local"
+        },
+        "ship": {
+          "name": "Recherche de vaisseau",
+          "hint": "N'importe quelle coque : bonus, emplacements et fits"
         }
       }
     },
@@ -18170,7 +18174,7 @@
           "settings": "Ces préférences. Toute autre préférence reste sur cet appareil :",
           "settingsDetail": {
             "notifications": "Notifications : vos préférences de notification.",
-            "defaults": "Valeurs par défaut : hub commercial (celui par défaut, celui de chaque personnage, celui de chaque page pour laquelle vous en avez défini un (y compris celles revenues à votre hub commercial), le pourcentage de prix de chaque page, et l’usage du hub commercial le plus proche), installation industrielle, installation de réactions, ME/TE supposés, coût du transport, délai d’expiration prochaine en PI, seuil d’inactivité de la corp, personnages affichés par défaut.",
+            "defaults": "Valeurs par défaut : hub commercial (celui par défaut, celui de chaque personnage, celui de chaque page pour laquelle vous en avez défini un (y compris celles revenues à votre hub commercial), le pourcentage de prix de chaque page, et l’usage du hub commercial le plus proche), installation industrielle, installation de réactions, ME/TE supposés, coût du transport, délai d’expiration prochaine en PI, seuil d’inactivité de la corp, personnages affichés par défaut. Recherche : ce qu’Entrée ouvre pour un vaisseau et pour un objet.",
             "industry": "Industrie : groupes de construction et, pour l’approvisionnement en BPC, masquer les enchères / masquer le PLEX.",
             "market": "Marché : % de prix de l’évaluation, valeur ISK par LP, avertissement de caution de transport, multiple de signalement des contrats d’objets, et les frais de courtage de structure que vous avez saisis.",
             "skills": "Compétences : Alpha/Omega par personnage, le plan de compétences cible, le suivi de l’extraction de SP et son seuil, et les personnages que vous avez marqués comme Ferme à SP. Clones : les noms que vous avez donnés à vos clones de saut.",
@@ -18959,7 +18963,14 @@
         "spare": "Sans synchronisation, les données perdues sur cet appareil le sont pour de bon. <backup>Exportez une sauvegarde</backup> pour en garder une."
       }
     },
-    "deviceLogoutHintSyncOff": "Supprime toutes les connexions et les données locales, et arrête les Alertes application fermée. La synchronisation est désactivée, donc vos plans ne reviennent pas."
+    "deviceLogoutHintSyncOff": "Supprime toutes les connexions et les données locales, et arrête les Alertes application fermée. La synchronisation est désactivée, donc vos plans ne reviennent pas.",
+    "palette": {
+      "title": "Recherche",
+      "shipLabel": "Entrée sur un vaisseau",
+      "itemLabel": "Entrée sur un objet",
+      "hint": "Ce qu'Entrée ouvre dans « Aller à ». Automatique suit la page où vous êtes. Votre choix s'applique à toutes les pages où c'est possible.",
+      "auto": "Automatique"
+    }
   },
   "commandPalette": {
     "setWaypoint": "Définir un point de passage",
@@ -18970,7 +18981,7 @@
     "placeholder": "Rechercher pages, objets, pilotes…",
     "inputLabel": "Rechercher pages, commandes, personnages, possessions, objets et pilotes",
     "resultsLabel": "Résultats",
-    "keyHint": "↑ ↓ naviguer · ↵ ouvrir · Échap fermer",
+    "keyHint": "↑ ↓ naviguer · → actions · ↵ ouvrir · Échap fermer",
     "noResults": "Aucun résultat.",
     "noResultsVisitor": "Aucun résultat. Connectez-vous avec EVE Online pour chercher aussi des noms de pilotes partiels, vos possessions et vos contacts.",
     "loadingGroup": "Recherche…",
@@ -18984,26 +18995,34 @@
     "contactStanding": "{{standing}} {{character}}",
     "lpBalance": "{{lp}} LP",
     "pilotLookupHint": "Recherche de pilote",
-    "assetHolder": "{{character}} ×{{quantity}}",
-    "assetQuantity": "×{{quantity}}",
     "groups": {
       "pages": "Pages",
       "commands": "Commandes",
       "characters": "Personnages",
-      "assets": "Possessions",
       "contacts": "Contacts",
       "lpStores": "Boutiques LP",
-      "ships": "Vaisseaux",
       "places": "Lieux",
-      "pilots": "Pilotes",
-      "marketItems": "Objets du marché"
+      "items": "Objets et vaisseaux",
+      "entities": "Pilotes, corporations et alliances"
     },
     "commands": {
       "openSettings": "Ouvrir les paramètres",
       "keyboardShortcuts": "Raccourcis clavier",
       "addCharacter": "Ajouter un personnage",
       "notificationFeed": "Ouvrir le fil de notifications"
-    }
+    },
+    "actions": {
+      "fit": "Fit",
+      "info": "Afficher les infos",
+      "market": "Marché",
+      "assets": "Actifs",
+      "corpAssets": "Actifs de la corpo",
+      "newPlan": "Nouveau plan de production",
+      "openPlan": "Ouvrir le plan de production"
+    },
+    "youOwn": "Vous en avez {{quantity}}",
+    "corpHas": "La corpo en a {{quantity}}",
+    "moreActions": "Plus d'actions pour {{name}}"
   },
   "shortcuts": {
     "title": "Raccourcis clavier",
@@ -25207,7 +25226,7 @@
       "groupBySegments": "SegmentedControl après une étiquette atténuée « Grouper par », sur la première ligne d'une liste : regroupe les mêmes lignes, mémorisé sur cet appareil",
       "dimmedZeroChip": "Pastille de compte atténuée mais active : aucun résultat avec les filtres actuels",
       "rowMenu": "⋮ : le menu d'une ligne avec au moins deux vraies actions",
-      "altAction": "Un petit bouton, avec ⇧↵ sur ordinateur, sur le résultat en surbrillance",
+      "altAction": "Actions listées sous le résultat en surbrillance",
       "menuOpensDialog": "Élément de menu qui ouvre une boîte de dialogue : le focus revient au bouton du menu",
       "tabCount": "Pastille ronde de compte après le libellé d'un onglet : combien d'éléments l'onglet contient",
       "selectedRow": "Bordure gauche d'accent de 2 px : ligne sélectionnée",
@@ -25243,7 +25262,7 @@
       "balanceFigure": "Le chiffre garde sa teinte ; le nom à côté garde sa propre action.",
       "iskAmount": "Le survol, le focus ou le toucher révèle le chiffre exact.",
       "rowMenu": "Seulement quand la ligne a au moins deux actions qu'aucun autre élément ne propose. Le clic droit et l'appui long ouvrent le même menu.",
-      "altAction": "La seconde action de la palette de commandes (Lieux : Définir un point de passage). Entrée fait l'action principale de la ligne ; celle-ci fait l'autre et garde la palette ouverte pour montrer le résultat. Le bouton est le chemin tactile.",
+      "altAction": "Les autres destinations de la palette de commandes pour un même élément (Fit, Marché, Biens, Définir un point de passage). Droite et Gauche passent de l'une à l'autre ; un ⋮ sur une autre ligne les y amène.",
       "menuOpensDialog": "La boîte de dialogue s'ouvre après la fermeture du menu (useOpenAfterMenu). Ouvrez-la au clavier et appuyez sur Échap.",
       "tabCount": "Fait partie du nom de l'onglet (Membres 12). Jamais un contrôle, un statut ou un compte d'attente.",
       "selectedRow": "Cliquez sur une ligne. Sélectionné ne ressemble jamais au survol.",

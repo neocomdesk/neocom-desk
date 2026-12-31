@@ -10,6 +10,7 @@ import {
   Market,
   Orders,
   Route,
+  Ships,
   type IconProps,
 } from '@/components/ui/icons';
 import { InlineCommandSearch } from '@/features/commandPalette/InlineCommandSearch';
@@ -19,7 +20,7 @@ import { isApplePlatform, pasteDisplayKey } from '@/lib/shortcuts';
 const APPLE = isApplePlatform();
 
 interface QuickLink {
-  key: 'market' | 'appraisal' | 'plans' | 'route' | 'pilot';
+  key: 'market' | 'appraisal' | 'plans' | 'route' | 'pilot' | 'ship';
   to: string;
   Glyph: ComponentType<IconProps>;
 }
@@ -30,6 +31,7 @@ const QUICK_LINKS: readonly QuickLink[] = [
   { key: 'plans', to: '/industry/plans', Glyph: Industry },
   { key: 'route', to: '/travel/route', Glyph: Route },
   { key: 'pilot', to: '/travel/pilot', Glyph: Combat },
+  { key: 'ship', to: '/ships/tree', Glyph: Ships },
 ];
 
 const ROW_CLASS = cx(
