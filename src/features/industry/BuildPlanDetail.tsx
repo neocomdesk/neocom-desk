@@ -70,6 +70,10 @@ export function BuildPlanDetail({
   const visitor = useVisitorMode();
 
   const [refreshTick, setRefreshTick] = useState(0);
+  const { logRequest, setLogRequest, jobLogSeed } = useLogProductionSeed(
+    pendingLogProduction,
+    pendingLogProductionKey
+  );
   const {
     entry,
     blueprint,
@@ -93,6 +97,7 @@ export function BuildPlanDetail({
     ownedBlueprints,
     modifiers,
     refreshTick,
+    jobRuns: jobLogSeed?.runs ?? null,
   });
   const {
     latestPlan,
@@ -121,11 +126,6 @@ export function BuildPlanDetail({
   const [costsOpen, setCostsOpen] = useState<boolean | null>(null);
   const costsExpanded = costsOpen ?? isDesktop;
   const [breakdownOpen, setBreakdownOpen] = useState(false);
-  const { logRequest, setLogRequest, jobLogSeed } = useLogProductionSeed(
-    blueprint,
-    pendingLogProduction,
-    pendingLogProductionKey
-  );
   useDerivedSecurityBand(buildSystem?.id, hub.security, plan.security, (security) =>
     onChange({ kind: 'derived', patch: { security } })
   );
@@ -161,6 +161,8 @@ export function BuildPlanDetail({
     pricesUnreachable,
     pricesReady,
     materials,
+    jobMaterialCost,
+    materialCostPending,
   } = resolution;
   useFacilityMemoryRecall(plan, costIndexMissing, latestPlan, latestOnChange);
   const { result, error, makeOrBuyContext, resolvedMe, resolvedTe, bpcCoverage } = resolved;
@@ -541,7 +543,14 @@ export function BuildPlanDetail({
           blueprintTypeId={plan.blueprintTypeID}
           characterId={plan.characterId}
           buildPlanId={plan.id}
-          defaults={productionLogDefaults(jobLogSeed, logRequest, result, productQuantity)}
+          defaults={productionLogDefaults(
+            jobLogSeed,
+            jobMaterialCost,
+            blueprint?.products[0]?.quantity ?? 0,
+            result,
+            productQuantity
+          )}
+          defaultsPending={materialCostPending}
           productTypeID={entry.productTypeID}
           productName={entry.productName}
           skills={modifiers.skills}

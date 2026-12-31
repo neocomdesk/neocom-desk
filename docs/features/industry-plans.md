@@ -42,7 +42,7 @@ Prior docs this expands: ADR 0006 (`docs/adr/0006-build-plan-dual-verdict-and-pr
 | Calculation Breakdown modal | `CalculationBreakdown.tsx` | Rule + live values per figure |
 | Production Runs panel | `ProductionRunsPanel.tsx` | Log Production, edit, link sales, watch orders, CSV |
 | Auto-link market sales to runs | `autoLinkSales.ts`, `useAutoSaleLinks.ts`, `engine/industry/autoSaleLinks.ts` | Wallet sales FIFO onto the oldest run with room; stored as `auto` sale links; removal ignores the sale |
-| Log production from Active Jobs | `IndustryPlanPage.tsx:59-66`, `BuildPlanDetail.tsx:398` | Router state seeds Log Production form |
+| Log production from Active Jobs | `IndustryPlanPage.tsx`, `BuildPlanDetail.tsx` | Router state seeds Log Production form |
 | Group page | `/industry/groups/:id` `BuildGroupPanel.tsx` | Verdict band, Auto Build, Retarget, copy list (per hub), Members, Crafted, Materials + owned overlay |
 | Retarget group dialog | `RetargetGroupDialog.tsx` | Two-step bulk write of hub/facility/security/system |
 | Auto Build (group) | `AutoBuildControl.tsx` | Strategy select + Apply... confirm; per-member |
@@ -314,7 +314,7 @@ Sections: Prices (materials basis, ore/owned/built rules, product), Materials (M
 
 Panel "Production Runs", collapsible only once a run exists (folded by default then; with no runs it shows the empty state open), rollup in header ("N runs - profit - open"), `TableActionsMenu` CSV (`build-plan-runs`), Log Production button.
 
-- Log Production modal (hero button, panel button, or Active Jobs seed): Quantity, Material cost, Job fee (`SourcingInput`s, no validation: blank = 0), live Total cost, Save. Defaults = plan's live quantity/material cost/job fee, or a job seed (job runs x yield, job fee; material cost stays the plan's estimate). Writes `productionRuns` (Dexie), `scheduleSync`.
+- Log Production modal (hero button, panel button, or Active Jobs seed): Quantity, Material cost, Job fee (`SourcingInput`s, no validation: blank = 0), live Total cost, Save. Defaults = plan's live quantity/material cost/job fee, or a job seed (job runs x yield, the job's ESI fee, and the plan's material estimate at the job's runs; ESI reports no materials). The form waits for prices, blueprint offers and order books before filling in. Writes `productionRuns` (Dexie), `scheduleSync`.
 - Table columns: Logged, Quantity, Total cost, Qty sold ("sold / made"), Realized profit (with `RealizedProfitBreakdown`; no separate revenue column), Status (new / open / closed), actions (Sold split button: link past sale, watch open order, manual sale; Edit). Empty state `industry.productionRunsEmptyTitle/Hint`.
 - Edit run modal: same three fields, linked sales + watched orders lists with unlink / unwatch icons, "Delete run" danger button (no confirm in this modal; a confirm modal exists in `SaleLinkingControls.tsx:268` for the other path).
 - Realized profit (`engine/industry/realizedProfit.ts`): confirmed sales only; sales tax on all, broker only on watched-order revenue. Full Logs view: other doc.
@@ -336,7 +336,7 @@ Panel "Production Runs", collapsible only once a run exists (folded by default t
 
 ### 6.14 Log production from Active Jobs (`LogProductionFromJobDialog.tsx`, `logProductionFromJob.ts`)
 
-Row action in Active Jobs resolves the job's blueprint to the Character's plans: one match navigates straight to that plan page with router state `logProductionFromJob` (runs, job fee); none opens a dialog "Create plan" (`createBuildPlanForJob`, failure alert); many opens a picker. `IndustryPlanPage.tsx:59-66` strips state after read (keyed on `location.key`); `BuildPlanDetail.tsx:398` opens the Log Production form prefilled.
+Row action in Active Jobs resolves the job's blueprint to the Character's plans: one match navigates straight to that plan page with router state `logProductionFromJob` (runs, job fee); none opens a dialog "Create plan" (`createBuildPlanForJob`, failure alert); many opens a picker. `IndustryPlanPage.tsx` strips state once the target plan's detail has rendered (keyed on `location.key`), never against the previously open plan; `BuildPlanDetail.tsx` opens the Log Production form prefilled.
 
 ## 7. Dialogs and modals index
 

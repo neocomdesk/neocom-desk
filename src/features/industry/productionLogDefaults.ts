@@ -3,14 +3,15 @@ import type { useLogProductionSeed } from './useLogProductionSeed';
 
 export function productionLogDefaults(
   jobLogSeed: ReturnType<typeof useLogProductionSeed>['jobLogSeed'],
-  logRequest: number,
+  jobMaterialCost: number | null,
+  unitsPerRun: number,
   result: BuildResult | null,
   productQuantity: number | null
 ) {
-  return jobLogSeed && jobLogSeed.request === logRequest
+  return jobLogSeed
     ? {
-        quantity: jobLogSeed.quantity,
-        materialCost: result?.materialCost ?? 0,
+        quantity: unitsPerRun * jobLogSeed.runs,
+        materialCost: jobMaterialCost ?? 0,
         jobFee: jobLogSeed.jobFee,
         sourceJobId: jobLogSeed.jobId,
       }

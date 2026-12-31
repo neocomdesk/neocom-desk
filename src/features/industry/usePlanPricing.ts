@@ -35,6 +35,7 @@ export function usePlanPricing(
     offersFor: blueprintPurchaseOffersFor,
     inventionMarket,
     ready: blueprintOffersReady,
+    pending: blueprintOffersPending,
   } = useBlueprintPurchaseOffers(plan.characterId, hub, blueprintTypeIds);
 
   return {
@@ -50,5 +51,6 @@ export function usePlanPricing(
     blueprintPurchaseOffersFor,
     inventionMarket,
     blueprintOffersReady,
+    blueprintOffersPending,
   };
 }

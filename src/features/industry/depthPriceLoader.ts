@@ -13,6 +13,7 @@ export type DepthPrices = ReadonlyMap<number, DepthPrice>;
 type Books = ReadonlyMap<number, readonly HubOrder[]>;
 
 const NO_DEPTH_PRICES: DepthPrices = new Map();
+const NO_NEEDS: ReadonlyMap<number, number> = new Map();
 
 export async function loadBooks(regionId: number, typeIds: readonly number[]): Promise<Books> {
   const books = new Map<number, readonly HubOrder[]>();
@@ -63,27 +64,34 @@ export async function loadDepthPrices(
 export interface PlanDepthPrices {
   depth: DepthPrices;
   walk: (needs: ReadonlyMap<number, number>) => DepthPrices;
+  pending: boolean;
 }
 
 export function useDepthPrices(
   hub: TradeHub,
   needs: ReadonlyMap<number, number>,
-  pricesFetchedAt: number | undefined
+  pricesFetchedAt: number | undefined,
+  alsoLoad: ReadonlyMap<number, number> = NO_NEEDS
 ): PlanDepthPrices {
-  const typeIds = [...needs.keys()].sort((a, b) => a - b);
+  const typeIds = [...new Set([...needs.keys(), ...alsoLoad.keys()])].sort((a, b) => a - b);
   const booksKey = typeIds.join(',');
   const regionId = hub.regionId;
   const loader = useCallback(
-    () => loadBooks(regionId, booksKey === '' ? [] : booksKey.split(',').map(Number)),
+    async () => ({
+      booksKey,
+      books: await loadBooks(regionId, booksKey === '' ? [] : booksKey.split(',').map(Number)),
+    }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [regionId, booksKey, pricesFetchedAt]
   );
-  const { data: books = null } = useKeyedLoad(String(regionId), loader, booksKey === '');
+  const { data } = useKeyedLoad(String(regionId), loader, booksKey === '');
+  const books = data?.books ?? null;
+  const pending = booksKey !== '' && data?.booksKey !== booksKey;
   const walk = useCallback(
     (wanted: ReadonlyMap<number, number>) =>
       books && wanted.size > 0 ? walkBooks(books, hub.stationId, wanted) : NO_DEPTH_PRICES,
     [books, hub.stationId]
   );
   const depth = useMemo(() => walk(needs), [walk, needs]);
-  return { depth, walk };
+  return { depth, walk, pending };
 }
