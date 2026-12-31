@@ -27,11 +27,7 @@ vi.mock('@/sde/loadSde', async () => (await import('@/test/skillPlansMocks')).lo
 installSkillPlansHarness();
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date('2026-08-10T12:00:00Z'));
-});
-afterEach(() => {
-  vi.useRealTimers();
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-08-10T12:00:00Z') });
 });
 
 describe('SkillPlans editor: add-skill picker', () => {
