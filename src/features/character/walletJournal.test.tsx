@@ -46,6 +46,23 @@ describe('wallet journal columns', () => {
     expect(date?.sortValue?.(entry)).toBe(entry.date);
   });
 
+  it('names what an industry job fee was for', () => {
+    const { result } = renderHook(() => useJournalColumnsBuilder());
+    const description = result
+      .current(
+        () => undefined,
+        () => '',
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        () => ({ typeId: 34, name: 'Tritanium', runs: 3 })
+      )
+      .find((column) => column.id === 'description');
+    const { container } = render(<MemoryRouter>{description?.render(entry)}</MemoryRouter>);
+    expect(container.textContent).toContain('Tritanium · 3 runs');
+  });
+
   describe('Player column and description links', () => {
     const corpEntry = {
       ...entry,

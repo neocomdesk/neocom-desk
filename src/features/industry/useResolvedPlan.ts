@@ -20,6 +20,7 @@ export interface UseResolvedPlanInput {
   snapshot: MarketSnapshot | null;
   reactionSystemCostIndex: number | null | undefined;
   fetchedAtMs: number | undefined;
+  jobRuns?: number | null;
 }
 
 export interface UseResolvedPlanResult {
@@ -27,6 +28,8 @@ export interface UseResolvedPlanResult {
   depth: ReturnType<typeof useDepthPrices>['depth'];
   resolveAt: (candidate: BuildPlanRecord) => ResolvedBuildPlan;
   resolveQuantitiesAt: (candidate: BuildPlanRecord) => ResolvedBuildPlan;
+  jobMaterialCost: number | null;
+  depthPending: boolean;
 }
 
 export function useResolvedPlan({
@@ -36,6 +39,7 @@ export function useResolvedPlan({
   snapshot,
   reactionSystemCostIndex,
   fetchedAtMs,
+  jobRuns = null,
 }: UseResolvedPlanInput): UseResolvedPlanResult {
   const {
     catalog,
@@ -104,7 +108,19 @@ export function useResolvedPlan({
   );
   const topOfBook = useMemo(() => resolveWith(plan), [resolveWith, plan]);
   const depthNeeds = useMemo(() => depthNeedsOf(plan, topOfBook), [depthNeedsOf, plan, topOfBook]);
-  const { depth, walk: walkDepth } = useDepthPrices(hub, depthNeeds, fetchedAtMs);
+  const jobPlan = useMemo(
+    () => (jobRuns === null ? null : { ...plan, runs: jobRuns }),
+    [plan, jobRuns]
+  );
+  const jobDepthNeeds = useMemo(
+    () => (jobPlan ? depthNeedsOf(jobPlan, resolveWith(jobPlan)) : undefined),
+    [jobPlan, depthNeedsOf, resolveWith]
+  );
+  const {
+    depth,
+    walk: walkDepth,
+    pending: depthPending,
+  } = useDepthPrices(hub, depthNeeds, fetchedAtMs, jobDepthNeeds);
   const resolved = useMemo(
     () => (depth.size > 0 ? resolveWith(plan, depthAt(depthPriceMap(depth))) : topOfBook),
     [depth, resolveWith, plan, topOfBook, depthAt]
@@ -120,5 +136,17 @@ export function useResolvedPlan({
     [resolveWith, walkDepth, depthNeedsOf, depthAt]
   );
 
-  return { resolved, depth, resolveAt, resolveQuantitiesAt: resolveWith };
+  const jobMaterialCost = useMemo(
+    () => (jobPlan ? (resolveAt(jobPlan).result?.materialCost ?? null) : null),
+    [jobPlan, resolveAt]
+  );
+
+  return {
+    resolved,
+    depth,
+    resolveAt,
+    resolveQuantitiesAt: resolveWith,
+    jobMaterialCost,
+    depthPending,
+  };
 }

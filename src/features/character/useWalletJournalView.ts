@@ -22,6 +22,7 @@ import {
   loadWalletScopedCharacterIds,
   type AllJournalsSnapshot,
 } from '@/features/character/walletJournalAll';
+import { useJournalJobs } from '@/features/character/useJournalJobs';
 import { usePartyNames } from '@/features/character/usePartyNames';
 import { journalTransactionLinks } from '@/features/character/journalTransactionLink';
 import {
@@ -189,6 +190,7 @@ export function useWalletJournalView({
     (entry: JournalRow) => entry.characterId ?? activeCharacterId ?? undefined,
     [activeCharacterId]
   );
+  const jobFor = useJournalJobs(journalRows, journalOpen);
   const buildJournalColumns = useJournalColumnsBuilder();
   const journalColumns = useMemo(
     () =>
@@ -198,11 +200,13 @@ export function useWalletJournalView({
         miningTaxEntriesFor,
         showingBeyondActive ? characterNameFor : undefined,
         undefined,
-        lossCharacterFor
+        lossCharacterFor,
+        jobFor
       ),
     [
       buildJournalColumns,
       lossCharacterFor,
+      jobFor,
       personalLinkFor,
       personalNameFor,
       miningTaxEntriesFor,

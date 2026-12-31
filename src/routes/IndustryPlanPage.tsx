@@ -46,24 +46,32 @@ export function IndustryPlanPage() {
     blueprintsNeedsReauth,
   } = workspace;
 
+  const planQuery = useLiveQuery(async () => {
+    if (planId === undefined) return undefined;
+    return { planId, plan: await db.buildPlans.get(planId) };
+  }, [planId]);
+  const planStale = planQuery !== undefined && planQuery.planId !== planId;
+  const detailReady =
+    workspace.hydrated &&
+    !!catalog &&
+    pricingInputs.hydrated &&
+    planQuery !== undefined &&
+    !planStale;
+
   const pendingLogProduction =
     (location.state as { logProductionFromJob?: JobProductionSeed } | null)?.logProductionFromJob ??
     null;
   const clearedLogProductionKeyRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!pendingLogProduction || !catalog) return;
+    if (!pendingLogProduction || !detailReady) return;
     if (clearedLogProductionKeyRef.current === location.key) return;
     clearedLogProductionKeyRef.current = location.key;
     navigate(location.pathname, { replace: true, state: null });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reapplication is gated on `location.key` via the ref above, not a dependency list; `pendingLogProduction` is derived from `location.state` each render and would otherwise report false churn
-  }, [location.key, catalog]);
+  }, [location.key, detailReady]);
 
   const itemActions = usePageItemActions({ activeCharacterId: visitor ? null : activeCharacterId });
 
-  const planQuery = useLiveQuery(async () => {
-    if (planId === undefined) return undefined;
-    return { plan: await db.buildPlans.get(planId) };
-  }, [planId]);
   const buildGroupId = planQuery?.plan?.buildGroupId;
   useDocumentTitleName(planQuery?.plan?.name);
   const groupMembers = useLiveQuery(async () => {
@@ -80,13 +88,13 @@ export function IndustryPlanPage() {
   }
 
   const plan = planQuery.plan;
-  if (!plan || plan.characterId !== activeCharacterId) {
+  if (!planStale && (!plan || plan.characterId !== activeCharacterId)) {
     return <Navigate to={industryTabHref('plans')} replace />;
   }
 
   const groups = buildGroupsFor(workspace.buildGroups, activeCharacterId);
   const planGroup =
-    plan.buildGroupId === undefined
+    plan?.buildGroupId === undefined
       ? null
       : (groups.find((g) => g.id === plan.buildGroupId) ?? null);
   const groupSnapshot = planGroup?.snapshot ?? null;
@@ -106,7 +114,7 @@ export function IndustryPlanPage() {
 
         <TabPanel tabsId={INDUSTRY_TABS_ID} tabId="plans" className="space-y-4">
           <DataGate
-            status={catalogFailed ? 'failed' : !catalog || !pricingInputs.hydrated ? 'busy' : 'ok'}
+            status={catalogFailed ? 'failed' : !detailReady ? 'busy' : 'ok'}
             title={t('industry.catalogUnavailable')}
             hint={
               ownedBlueprints.length > 0 ? t('industry.catalogUnavailableOwnedHint') : undefined
@@ -114,7 +122,7 @@ export function IndustryPlanPage() {
             onRetry={retryCatalog}
             resetKey={activeCharacterId}
           >
-            {catalog && pricingInputs.hydrated && isInventionPlan(plan) && (
+            {catalog && detailReady && plan && isInventionPlan(plan) && (
               <InventionPlanDetail
                 key={plan.id}
                 plan={plan}
@@ -128,7 +136,7 @@ export function IndustryPlanPage() {
                 onChange={(change) => void applyBuildPlanChange(plan.id, change)}
               />
             )}
-            {catalog && pricingInputs.hydrated && !isInventionPlan(plan) && (
+            {catalog && detailReady && plan && !isInventionPlan(plan) && (
               <BuildPlanDetail
                 key={plan.id}
                 plan={plan}

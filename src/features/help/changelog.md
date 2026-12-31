@@ -1,3 +1,43 @@
+## Dec 27 – Dec 30, 2026
+
+<!-- through: dea133cf88ee988b15d3ff4c8dad3d3773b45203 -->
+
+**New: Change Log**
+
+- Help now has a Change log tab with these notes.
+
+**Fittings and 3D Ship Viewer**
+
+- The full-window viewer has new controls for warp, stance, siege and your modules' effects.
+- Pick SKINs, backgrounds and corporation or alliance logos, and move the sun or dirty up the hull.
+- Preview player designs on sale in the Paragon Hub, with their prices.
+- See the cheapest place to get a SKIN and open it there.
+- Strategic cruisers now change shape to match their fitted subsystems.
+
+**Market and LP Store**
+
+- Show info now says what to do with an item: sell it, trade it at an LP store, reprocess it or build with it.
+- The Appraisal sell plan can tell you to reprocess, build, keep, contract, list or sell now, with a total.
+- LP Stores that charge items instead of LP now rank offers by what each item you spend is worth.
+- The LP spend plan is now a to-do list, with build materials you can copy to Multibuy.
+- Items with no price are listed apart from lines Appraisal couldn't match.
+- The Stock list can filter by several statuses at once.
+
+**Phone**
+
+- Stacked label-and-value cards are now compact tables or cards across many pages.
+- Characters can be compared in a table with names pinned.
+- Star Map, ship tree and Calendar layouts fit small screens better.
+- Names that were cut off now wrap, and tab strips show when there's more to scroll.
+
+**Everything Else**
+
+- Routes no longer pass through Zarzakh.
+- Asset search results are a sortable table, nearest first.
+- Survey links open on the Mining Survey tab.
+- Wallet journal industry job fees name the product.
+- Skill plans show one row per skill level, under month headings.
+
 ## Dec 23 – Dec 27, 2026
 
 <!-- through: bbfc523ff5dccb359399304978939a499acc9798 -->
