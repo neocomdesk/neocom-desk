@@ -13204,7 +13204,7 @@
     "priceCheckNotPriced": "Not priced at {{hub}}",
     "priceCheckCopyNotPriced": "Blueprint copies don't sell at Trade Hubs, so there is no price to compare.",
     "priceCheckBlueprintUnstated_one": "EVE didn't say whether this blueprint is an original or a copy, so we can't price it.",
-    "priceCheckBlueprintUnstated_other": "EVE didn't say whether these blueprints are originals or copies, so we can't price them.",
+    "priceCheckBlueprintUnstated_other": "EVE didn't say for every blueprint here whether it's an original or a copy, so we can't price them.",
     "priceCheckNoDayPrice": "No Open Price for {{date}}",
     "timelineLabel": "Contract progress",
     "timelineIssued": "Issued",

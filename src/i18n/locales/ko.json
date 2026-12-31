@@ -12482,7 +12482,7 @@
     "priceCheckOtherItemsNote_other": "검색하지 않은 항목 {{count}}개",
     "priceCheckNotPriced": "{{hub}}에 가격 없음",
     "priceCheckCopyNotPriced": "블루프린트 사본은 거래 허브에서 판매되지 않아 비교할 가격이 없어요.",
-    "priceCheckBlueprintUnstated_other": "이 블루프린트가 원본인지 사본인지 EVE가 알려 주지 않아 가격을 매길 수 없어요.",
+    "priceCheckBlueprintUnstated_other": "여기 있는 블루프린트마다 원본인지 사본인지 EVE가 모두 알려 주지는 않아 가격을 매길 수 없어요.",
     "priceCheckNoDayPrice": "{{date}}의 시가 없음",
     "timelineLabel": "계약 진행 상황",
     "timelineIssued": "발행",

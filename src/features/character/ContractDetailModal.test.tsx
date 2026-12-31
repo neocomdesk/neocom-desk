@@ -770,9 +770,7 @@ describe('ContractDetailModal', () => {
       open(OUTSTANDING_FOR_4000);
 
       const check = await screen.findByRole('region', { name: 'Is it fair?' });
-      expect(
-        within(check).getByText(/these blueprints are originals or copies/)
-      ).toBeInTheDocument();
+      expect(within(check).getByText(/for every blueprint here/)).toBeInTheDocument();
     });
 
     it('gives a swap no figures when one side is only a copy', async () => {
