@@ -351,7 +351,12 @@ export function MaterialsTable({
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <ItemInfoLink typeId={material.typeID}>{name}</ItemInfoLink>
           {!toggleable && !material.acquisitionTier && advice && (
-            <MakeOrBuyMarker advice={advice} remaining={material.remainingQuantity} badge={badge} />
+            <MakeOrBuyMarker
+              typeID={material.typeID}
+              advice={advice}
+              remaining={material.remainingQuantity}
+              badge={badge}
+            />
           )}
           {gate && <SkillGateMarker {...gate} />}
         </span>

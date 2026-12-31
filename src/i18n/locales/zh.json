@@ -4205,7 +4205,9 @@
       "savings": "{{quantity}} 件可节省 {{amount}}",
       "suggestion": "建议：{{verdict}}",
       "clickBuild": "点击以制造",
-      "clickBuy": "点击以购买"
+      "clickBuy": "点击以购买",
+      "coloniesMake": "你的殖民地生产此物品：{{planets}}",
+      "morePlanets_other": "另外 {{count}} 个"
     },
     "results": "结果",
     "eiv": "EIV",

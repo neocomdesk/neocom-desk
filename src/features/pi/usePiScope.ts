@@ -12,9 +12,9 @@ import { useShowAltColonies } from './showAltColoniesPref';
 
 const SCOPE_PARAMS = { scope: characterFilterParam('current') };
 
-export function usePiScope() {
+function useRememberedPiScope() {
   const showedAlts = useShowAltColonies((state) => state.value);
-  const storesHydrated = useHydratedStore(
+  const hydrated = useHydratedStore(
     useShowAltColonies,
     useCharacterFilterPicks,
     useDefaultCharacterFilter
@@ -24,6 +24,16 @@ export function usePiScope() {
     'scope',
     showedAlts ? 'all' : undefined
   );
+  return { remembered, hydrated };
+}
+
+export function useColoniesIncludeAlts(): boolean | null {
+  const { remembered, hydrated } = useRememberedPiScope();
+  return hydrated ? remembered.values.scope === 'all' : null;
+}
+
+export function usePiScope() {
+  const { remembered, hydrated: storesHydrated } = useRememberedPiScope();
   const [params, setParams] = useRememberedUrlParams(SCOPE_PARAMS, remembered);
   const characterCount = useCharacterCountOrLoading();
   const offered = (characterCount ?? 0) > 1;

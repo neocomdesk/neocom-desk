@@ -4374,7 +4374,10 @@
       "savings": "Spart {{amount}} bei {{quantity}}",
       "suggestion": "Vorschlag: {{verdict}}",
       "clickBuild": "Klicken zum Bauen",
-      "clickBuy": "Klicken zum Kaufen"
+      "clickBuy": "Klicken zum Kaufen",
+      "coloniesMake": "Ihre Kolonien stellen das her: {{planets}}",
+      "morePlanets_one": "{{count}} weitere",
+      "morePlanets_other": "{{count}} weitere"
     },
     "results": "Ergebnisse",
     "eiv": "EIV",
