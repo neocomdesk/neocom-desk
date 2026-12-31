@@ -11,6 +11,29 @@ export function assetBlueprintKind(
   return null;
 }
 
+interface ContractLine {
+  type_id: number;
+  raw_quantity?: number;
+  runs?: number;
+}
+
+export function statedBlueprintKind(line: Omit<ContractLine, 'type_id'>): BlueprintKind | null {
+  if (line.raw_quantity === -2 || line.runs !== undefined) return 'copy';
+  return line.raw_quantity === -1 ? 'original' : null;
+}
+
+export type ContractLineBlueprintKind = BlueprintKind | 'unstated';
+
+export function contractLineBlueprintKind(
+  line: ContractLine,
+  copyableBlueprintIds: ReadonlySet<number>
+): ContractLineBlueprintKind | null {
+  const stated = statedBlueprintKind(line);
+  if (stated === 'copy') return 'copy';
+  if (!copyableBlueprintIds.has(line.type_id)) return null;
+  return stated ?? 'unstated';
+}
+
 export function mayBeBlueprintName(name: string): boolean {
   return / (Blueprint|Formula)$/.test(name);
 }

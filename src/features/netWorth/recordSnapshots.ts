@@ -21,6 +21,7 @@ import { loadWalletBalanceWithStatus } from '@/features/character/wallet';
 import { tradeHubIdFor } from '@/features/market/hub';
 import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
 import { getAveragePriceByType, getHubPrices } from '@/market/prices';
+import { loadCopyableBlueprintTypeIds } from '@/sde/copyableBlueprints';
 import { scheduleSync } from '@/sync';
 import { loadGrantedScopes } from '@/app/grantedScopes';
 
@@ -57,7 +58,8 @@ async function readContractStock(
     }
     itemsByContractId.set(contract.contract_id, outcome.result.data);
   }
-  return { contracts: contracts.cached.data, itemsByContractId };
+  const copyableBlueprintIds = await loadCopyableBlueprintTypeIds();
+  return { contracts: contracts.cached.data, itemsByContractId, copyableBlueprintIds };
 }
 
 export type SnapshotFetch = Omit<SnapshotInputs, 'characterId' | 'now'>;

@@ -6,7 +6,7 @@ import { Pill } from '@/components/ui/Pill';
 import { TableActionsMenu } from '@/components/ui/TableExport';
 import { useTableExport } from '@/components/ui/useTableExport';
 import { touchCheckboxLabelClassName } from '@/components/ui/controlStyles';
-import { BlueprintBadge } from '@/features/assets/assetBrowserRows';
+import { BlueprintBadge } from '@/features/assets/BlueprintBadge';
 import { ItemContextMenu } from '@/features/market/ItemContextMenu';
 import { assetBlueprintKind } from '@/engine/blueprintKind';
 import type { ItemLedgerRow, StockStatus } from '@/engine/corp/assetLedger';

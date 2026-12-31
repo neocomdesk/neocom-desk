@@ -572,6 +572,16 @@ describe('ContractDetailModal', () => {
     expect(screen.queryByText('Received By')).not.toBeInTheDocument();
   });
 
+  it('says You under Received By when the reader accepted the contract', () => {
+    renderModal({
+      characterId: CHAR_ID,
+      contract: { ...ITEM_EXCHANGE, acceptor_id: CHAR_ID },
+      issuerName: 'Mero Otichoda',
+      onClose: () => {},
+    });
+    expect(screen.getByText('Received By').parentElement).toHaveTextContent('Received ByYou');
+  });
+
   it('shows a standing tag beside the issuer when one is passed', () => {
     renderModal({
       characterId: CHAR_ID,
@@ -729,6 +739,51 @@ describe('ContractDetailModal', () => {
       expect(await within(check).findByText('3,720 ISK')).toBeInTheDocument();
       expect(within(check).getByText(/\(1 item unpriced\)/)).toBeInTheDocument();
       expect(within(check).queryByText(/900,000,000/)).not.toBeInTheDocument();
+    });
+
+    const BLUEPRINT_LINE = {
+      record_id: 1,
+      type_id: 638,
+      quantity: 1,
+      is_included: true,
+      is_singleton: false,
+    };
+
+    it.each([
+      ['a copy', { raw_quantity: -2 }, /Blueprint copies don't sell/],
+      ['a blueprint ESI says nothing about', {}, /original or a copy/],
+    ])('shows a sentence and no figures for %s on its own', async (_name, over, sentence) => {
+      openPricesOn('2026-08-25', { 638: { buy: 900_000_000, sell: 1_000_000_000 } });
+      serve([{ ...BLUEPRINT_LINE, ...over }]);
+      open(ITEM_EXCHANGE);
+
+      const check = await screen.findByRole('region', { name: 'Is it fair?' });
+      expect(within(check).getByText(sentence)).toBeInTheDocument();
+      expect(within(check).queryByRole('button')).not.toBeInTheDocument();
+      expect(screen.queryByText(/900,000,000/)).not.toBeInTheDocument();
+      expect(snapshotMock.loadHubSnapshotRange).not.toHaveBeenCalled();
+    });
+
+    it('still prices a blueprint ESI calls an original', async () => {
+      openPricesOn('2026-08-25', { 638: { buy: 900_000_000, sell: 1_000_000_000 } });
+      serve([{ ...BLUEPRINT_LINE, raw_quantity: -1 }]);
+      open(ITEM_EXCHANGE);
+
+      const check = await screen.findByRole('region', { name: /^Price check/ });
+      expect(await within(check).findByText('900,000,000 ISK')).toBeInTheDocument();
+      expect(screen.getByText('Blueprint original')).toBeInTheDocument();
+    });
+
+    it('labels a copy, and leaves a blueprint ESI says nothing about unlabelled', async () => {
+      serve([
+        { ...BLUEPRINT_LINE, raw_quantity: -2 },
+        { ...BLUEPRINT_LINE, record_id: 2 },
+      ]);
+      open(ITEM_EXCHANGE);
+
+      expect(await screen.findAllByText('Rifter Blueprint')).toHaveLength(2);
+      expect(screen.getAllByText('Blueprint copy')).toHaveLength(1);
+      expect(screen.queryByText('Blueprint original')).not.toBeInTheDocument();
     });
 
     it('counts lines it could not price instead of treating them as free', async () => {
@@ -932,7 +987,7 @@ describe('ContractDetailModal', () => {
       expect(screen.getByText('4,400 m³')).toBeInTheDocument();
     });
 
-    it('counts down to the expiry of a contract that can still be taken, and dates a finished one', () => {
+    it('counts down to the expiry of a contract that can still be taken, and leaves a finished one to the timeline', () => {
       const { unmount } = renderModal({
         characterId: CHAR_ID,
         contract: { ...COURIER, date_expired: '2099-01-01T00:00:00Z' },
@@ -950,7 +1005,7 @@ describe('ContractDetailModal', () => {
         onClose: () => {},
       });
       expect(screen.queryByText('Expires in')).not.toBeInTheDocument();
-      expect(screen.getAllByText('Completed').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Completed')).toHaveLength(1);
     });
 
     it('ends a deleted or cancelled contract on its outcome, with no acceptance to wait for', () => {

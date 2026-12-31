@@ -31,6 +31,7 @@ const item = (over: Partial<StockContractItem> & { type_id: number }): StockCont
 const prices = new Map([
   [34, 6],
   [35, 10],
+  [691, 350_000_000],
 ]);
 
 const value = (
@@ -43,6 +44,7 @@ const value = (
     contracts,
     itemsByContractId: new Map(items),
     priceByTypeId: prices,
+    copyableBlueprintIds: new Set([691]),
   });
 
 describe('openIssuedItemContracts', () => {
@@ -142,6 +144,12 @@ describe('contractStockValue', () => {
     expect(
       value([contract({ contract_id: 1 })], [[1, [item({ type_id: 34, raw_quantity: -2 })]]])
     ).toBe(0);
+  });
+
+  it('leaves out a contract holding a blueprint ESI does not call an original', () => {
+    const one = contract({ contract_id: 1 });
+    expect(value([one], [[1, [item({ type_id: 691 })]]])).toBe(0);
+    expect(value([one], [[1, [item({ type_id: 691, raw_quantity: -1 })]]])).toBe(350_000_000);
   });
 
   it('adds up several contracts', () => {

@@ -175,7 +175,11 @@ describe('buildSnapshotRow contract stock', () => {
   });
 
   it('writes the value, zero included, when contracts were read', () => {
-    const empty = { contracts: [], itemsByContractId: new Map() };
+    const empty = {
+      contracts: [],
+      itemsByContractId: new Map(),
+      copyableBlueprintIds: new Set<number>(),
+    };
     expect(buildSnapshotRow({ ...base, contractStock: empty })?.contractStock).toBe(0);
     const open = {
       contracts: [
@@ -192,6 +196,7 @@ describe('buildSnapshotRow contract stock', () => {
       itemsByContractId: new Map([
         [7, [{ record_id: 1, type_id: 34, quantity: 10, is_included: true }]],
       ]),
+      copyableBlueprintIds: new Set<number>(),
     };
     expect(buildSnapshotRow({ ...base, contractStock: open })?.contractStock).toBe(60);
   });

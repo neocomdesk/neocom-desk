@@ -4,6 +4,7 @@ import {
 } from '@/engine/contracts/contractStatus';
 import { courierDeliveryDeadlineMs } from '@/engine/contracts/courierDeadline';
 import type { Contract } from '@/esi/endpoints';
+import { contractLineBlueprintKind } from '../blueprintKind';
 import { parseInstant } from '../esiInstant';
 
 export type StockContract = Pick<
@@ -27,6 +28,7 @@ export interface StockContractItem {
   quantity: number;
   is_included: boolean;
   raw_quantity?: number;
+  runs?: number;
 }
 
 function runningDeadline(contract: StockContract): number | null {
@@ -70,13 +72,15 @@ export function openIssuedItemContracts(
 
 function itemsValue(
   items: readonly StockContractItem[],
-  priceByTypeId: ReadonlyMap<number, number>
+  priceByTypeId: ReadonlyMap<number, number>,
+  copyableBlueprintIds: ReadonlySet<number>
 ): number | null {
   let total = 0;
   for (const line of items) {
     if (!line.is_included) continue;
     const price = priceByTypeId.get(line.type_id);
-    if (price === undefined || line.raw_quantity === -2) return null;
+    const kind = contractLineBlueprintKind(line, copyableBlueprintIds);
+    if (price === undefined || kind === 'copy' || kind === 'unstated') return null;
     total += line.quantity * price;
   }
   return total;
@@ -88,6 +92,7 @@ export function contractStockValue(input: {
   contracts: readonly StockContract[];
   itemsByContractId: ReadonlyMap<number, readonly StockContractItem[] | null>;
   priceByTypeId: ReadonlyMap<number, number>;
+  copyableBlueprintIds: ReadonlySet<number>;
 }): number {
   let total = 0;
   for (const contract of input.contracts) {
@@ -97,7 +102,7 @@ export function contractStockValue(input: {
       total += contract.reward ?? 0;
     } else if (isItemContract(contract)) {
       const items = input.itemsByContractId.get(contract.contract_id);
-      if (items) total += itemsValue(items, input.priceByTypeId) ?? 0;
+      if (items) total += itemsValue(items, input.priceByTypeId, input.copyableBlueprintIds) ?? 0;
     }
   }
   return total;

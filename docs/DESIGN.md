@@ -216,9 +216,9 @@ The two golds are tokens because the app chrome around the tree (the Ship Info w
 
 ### Blueprints
 
-| Token            | Value     | Use                                                      |
-| ---------------- | --------- | -------------------------------------------------------- |
-| `blueprint-copy` | `#ea86ea` | The **BPC** badge on Assets item rows, and nothing else. |
+| Token | Value | Use |
+| --- | --- | --- |
+| `blueprint-copy` | `#ea86ea` | The **BPC** badge (`BlueprintBadge`) on Assets item rows and a contract's item lines, and nothing else. |
 
 Its **BPO** sibling is plain `accent`, the convention Industry's owned blueprints already use. A copy needed a hue of its own: grey read as "no kind", and every existing token already means something — a clock kind or a status tone would give one hue two meanings. It sits ≥ 34 ΔE from every other colour token and at 7.3:1 on `panel-2`. Always paired with the written "BPO" / "BPC" label (§7).
 

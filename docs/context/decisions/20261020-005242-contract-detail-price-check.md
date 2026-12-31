@@ -36,8 +36,15 @@ _Recorded 2026-10-20._
   value it at the BPO's price: a 1-run Raven copy against a billion-ISK
   original. A copy line is marked unpriceable and counted ("N items
   unpriced"); an original is priced from its type's book like any item.
-  ESI marks a copy in an own contract with `raw_quantity` -2; the public
-  snapshot flags it `isBlueprintCopy`.
+  ESI marks a copy in an own contract with `raw_quantity` -2 and an original
+  with -1; the public snapshot flags a copy `isBlueprintCopy`.
+- **A blueprint is an original only when ESI says so.** `raw_quantity` is
+  optional and was missing on a finished 1-run Porpoise copy, which was then
+  valued at the original's 350M. An own contract's blueprint line with neither
+  mark is "unstated": unpriceable like a copy, with no BPO or BPC badge. Some
+  real originals go unpriced; that beats a wrong figure. Reaction formulas have
+  no copies, so they keep their price. When every line on a side is
+  unpriceable the panel shows one sentence and no hub or side controls.
 - **A blueprint copy listing is held per run against similar copies** of the
   same blueprint (ME within 2, TE within 4), shown as median and cheapest, and
   only with at least three similar copies, in Contract Search as well as BPC

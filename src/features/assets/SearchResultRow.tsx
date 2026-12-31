@@ -1,3 +1,4 @@
+import { BlueprintBadge } from './BlueprintBadge';
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { RowMoreActions, TypeIcon } from '@/components/ui';
@@ -16,7 +17,6 @@ import { formatUnitVolume } from '@/lib/volume';
 import type { Translate } from '@/lib/translate';
 import type { AskEstimateFigure } from './assetAskFigure';
 import {
-  BlueprintBadge,
   CharacterBadge,
   JumpsAwayText,
   PackagedPill,

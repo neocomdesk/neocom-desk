@@ -1,0 +1,76 @@
+import { test, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { DAY_MS, MINUTE_MS } from '../../../../src/lib/age';
+import { hideSandboxNoise } from '../kit/recorder';
+import { ARDEN, MIRA } from '../world/cast';
+import { worldNow } from '../world/clock';
+import { openWorld } from '../world/world';
+
+const OUT = process.env.VIDEO_OUT ?? 'test-results/contract-copy-price-shots';
+mkdirSync(OUT, { recursive: true });
+
+const PORPOISE_BLUEPRINT = 43910;
+const TRITANIUM = 34;
+const CONTRACT_ID = 239300162;
+
+const blueprint = { record_id: 1, type_id: PORPOISE_BLUEPRINT, quantity: 1, is_included: true };
+const STATES = {
+  unstated: [{ ...blueprint, is_singleton: false }],
+  copy: [{ ...blueprint, is_singleton: true, raw_quantity: -2 }],
+  original: [{ ...blueprint, is_singleton: true, raw_quantity: -1 }],
+  mixed: [
+    { ...blueprint, is_singleton: true, raw_quantity: -2 },
+    { record_id: 2, type_id: TRITANIUM, quantity: 90_000, is_included: true, is_singleton: false },
+  ],
+};
+
+async function installContract(page: Page, items: readonly object[]) {
+  const accepted = worldNow() - 11 * DAY_MS;
+  const contract = {
+    contract_id: CONTRACT_ID,
+    issuer_id: MIRA.id,
+    issuer_corporation_id: 98000001,
+    assignee_id: 0,
+    acceptor_id: ARDEN.id,
+    type: 'item_exchange',
+    status: 'finished',
+    title: '10/20 1 run',
+    for_corporation: false,
+    availability: 'public',
+    date_issued: new Date(accepted - DAY_MS).toISOString(),
+    date_accepted: new Date(accepted).toISOString(),
+    date_completed: new Date(accepted + MINUTE_MS / 60).toISOString(),
+    date_expired: new Date(accepted + 13 * DAY_MS).toISOString(),
+    price: 300_000,
+    volume: 0.01,
+    start_location_id: 60008494,
+    end_location_id: 60008494,
+  };
+  await page.route(`https://esi.evetech.net/characters/${ARDEN.id}/contracts*`, (route) =>
+    route.fulfill({ json: [contract] })
+  );
+  await page.route(`https://esi.evetech.net/characters/${ARDEN.id}/contracts/*/items*`, (route) =>
+    route.fulfill({ json: items })
+  );
+}
+
+for (const [state, items] of Object.entries(STATES)) {
+  for (const viewport of [
+    { width: 1440, height: 960 },
+    { width: 390, height: 844 },
+  ]) {
+    test(`contract detail: ${state} at ${viewport.width}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await hideSandboxNoise(page);
+      await openWorld(page, `./contracts/history?open=${CONTRACT_ID}`, {
+        warm: false,
+        before: (p) => installContract(p, items),
+      });
+      const dialog = page.getByRole('dialog');
+      await dialog.getByText('Porpoise Blueprint').waitFor({ timeout: 40_000 });
+      await dialog.getByText(/Emperor Family Academy/).waitFor();
+      await page.waitForTimeout(2_500);
+      await page.screenshot({ path: `${OUT}/${state}-${viewport.width}.png`, scale: 'css' });
+    });
+  }
+}

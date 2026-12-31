@@ -15,6 +15,7 @@ import {
   type DeliverySlot,
   type SlotDelivery,
 } from '@/engine/communities/delivery';
+import { statedBlueprintKind } from '@/engine/blueprintKind';
 import {
   isOpenRequest,
   type CommunityRequest,
@@ -49,16 +50,10 @@ export const slotKey = (requestId: string, index: number) => `${requestId}#${ind
 
 export function toDeliveryItem(item: ContractItem): DeliveryItem | null {
   if (!item.is_included) return null;
-  const blueprint =
-    item.raw_quantity === -2 || item.runs !== undefined
-      ? 'copy'
-      : item.raw_quantity === -1
-        ? 'original'
-        : null;
   return {
     typeId: item.type_id,
     quantity: item.quantity,
-    blueprint,
+    blueprint: statedBlueprintKind(item),
     ...(item.runs !== undefined ? { runs: item.runs } : {}),
   };
 }
