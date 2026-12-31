@@ -22,7 +22,7 @@ import {
 } from '@/components/ui';
 import { disabledClassName } from '@/components/ui/controlStyles';
 import { MATERIAL_SECTIONS, type MaterialSection } from '@/engine/industry/groupSummary';
-import { reprocessedShortfall } from '@/engine/industry/oreBuyPlan';
+import { reprocessedDemand, reprocessedShortfall } from '@/engine/industry/oreBuyPlan';
 import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
 import { formatIsk, formatIskCompact } from '@/lib/isk';
 import type { CorpOwnedStockState } from './corpOwnedStock';
@@ -156,13 +156,7 @@ export function GroupMaterialsPanel({
       ),
     [buyRows]
   );
-  const mineralRequired = useMemo(
-    () =>
-      reprocessedShortfall(
-        buyRows.map((row) => ({ typeID: row.typeID, remainingQuantity: row.quantity }))
-      ),
-    [buyRows]
-  );
+  const mineralRequired = useMemo(() => reprocessedDemand(buyRows), [buyRows]);
   const hub = rollup.singleHub ? getTradeHub(rollup.hubIds[0]!) : undefined;
   const menuProps = useMemo(
     () => buildItemMenuProps(catalog, (typeId) => navigate(bpcSourcingHref(typeId))),

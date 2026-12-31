@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { reprocessedShortfall } from '@/engine/industry/oreBuyPlan';
+import { reprocessedDemand, reprocessedShortfall } from '@/engine/industry/oreBuyPlan';
 import { buildRecipe, type MaterialTableRow } from './subBuildPlan';
 
 export function useMaterialModals(visibleMaterials: readonly MaterialTableRow[]) {
@@ -9,13 +9,7 @@ export function useMaterialModals(visibleMaterials: readonly MaterialTableRow[])
 
   const [mineralsOpen, setMineralsOpen] = useState(false);
   const shortfall = useMemo(() => reprocessedShortfall(visibleMaterials), [visibleMaterials]);
-  const required = useMemo(
-    () =>
-      reprocessedShortfall(
-        visibleMaterials.map((row) => ({ ...row, remainingQuantity: row.quantity }))
-      ),
-    [visibleMaterials]
-  );
+  const required = useMemo(() => reprocessedDemand(visibleMaterials), [visibleMaterials]);
   const hasShortfall = Object.keys(shortfall).length > 0;
 
   const [acquisitionPickerTypeId, setAcquisitionPickerTypeId] = useState<number | null>(null);

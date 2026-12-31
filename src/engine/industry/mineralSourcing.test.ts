@@ -311,7 +311,19 @@ describe('oreSoldGain', () => {
   };
 
   it('is what selling after tax beats buying the credited materials by', () => {
-    expect(oreSoldGain(input)).toBeCloseTo(4500 - (4000 - 200));
+    const spare = 100 * 8 * 0.9;
+    expect(oreSoldGain({ ...input, rawSellNow: 60 })).toBeCloseTo(5400 - (4000 + spare - 200));
+  });
+
+  it('counts the spare output reprocessing would leave', () => {
+    expect(
+      oreSoldGain({
+        ...input,
+        rawSellNow: 60,
+        use: { ...input.use, outputs: { 34: 500, 35: 1000 } },
+        mineralSellNow: { 34: 8, 35: 5 },
+      })
+    ).toBe(0);
   });
 
   it('is zero when reprocessing is worth more', () => {

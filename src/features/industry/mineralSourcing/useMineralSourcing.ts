@@ -7,7 +7,6 @@ import {
   oreSoldGain,
   sideToBuyDirect,
   sourceMinerals,
-  supplyRows,
   splitHaveForOre,
   summarizeSourcing,
 } from '@/engine/industry/mineralSourcing';
@@ -57,7 +56,11 @@ export interface OwnedOre {
 
 const nothingHeld = () => undefined;
 
-async function loadOreData(wanted: ReadonlySet<number>, characterId: number | null) {
+async function loadOreData(
+  wanted: ReadonlySet<number>,
+  characterId: number | null,
+  namedOnly: readonly number[]
+) {
   const [reprocessing, compressedByRaw, types, modifiers] = await Promise.all([
     loadReprocessing(),
     loadCompressedOreTypeIds(),
@@ -88,7 +91,13 @@ async function loadOreData(wanted: ReadonlySet<number>, characterId: number | nu
   ];
   const mineralVolume: Record<number, number> = {};
   for (const id of wanted) mineralVolume[id] = types[String(id)]?.volume ?? 0;
-  return { recipes, ids, mineralVolume, modifiers, names: await loadTypeNames(ids) };
+  return {
+    recipes,
+    ids,
+    mineralVolume,
+    modifiers,
+    names: await loadTypeNames([...new Set([...ids, ...namedOnly])]),
+  };
 }
 
 export function useMineralSourcing({
@@ -118,15 +127,23 @@ export function useMineralSourcing({
   const { setup } = useRefiningSetup();
   const { stationRate, taxRate } = setup;
   const needsKey = JSON.stringify(Object.entries(needs).sort());
-  const materialIds = Object.keys({ ...required, ...needs }).map(Number);
-  const mineralKey = idSetKey(materialIds);
+  const mineralKey = idSetKey(Object.keys(needs).map(Number));
+  const namedKey = idSetKey(Object.keys(required ?? {}).map(Number));
 
   const oreLoader = useCallback(
-    () => loadOreData(new Set(materialIds), characterId),
+    () =>
+      loadOreData(
+        new Set(Object.keys(needs).map(Number)),
+        characterId,
+        Object.keys(required ?? {}).map(Number)
+      ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mineralKey, characterId]
+    [mineralKey, namedKey, characterId]
   );
-  const ore = useKeyedLoad(mineralKey === '' ? null : `${mineralKey}|${characterId}`, oreLoader);
+  const ore = useKeyedLoad(
+    mineralKey === '' ? null : `${mineralKey}|${namedKey}|${characterId}`,
+    oreLoader
+  );
   const data = ore.data;
 
   const priceLoader = useCallback(() => getHubPrices(hub, data?.ids ?? []), [hub, data?.ids]);
@@ -327,7 +344,6 @@ export function useMineralSourcing({
 
   return {
     compareInput,
-    supply: (coverage: Parameters<typeof supplyRows>[1]) => supplyRows(required ?? {}, coverage),
     failed: ore.status === 'failed' || priceLoad.status === 'failed',
     retry: () => {
       ore.retry();

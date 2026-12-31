@@ -5180,12 +5180,11 @@
       "compareButton": "Preise prüfen",
       "compareGroupCost": "Kosten",
       "compareGroupHaul": "Volumen & Alter",
-      "supplyTitle": "Was du selbst liefern kannst",
+      "supplyTitle": "Was Sie selbst liefern können",
       "haveColumn": "Vorhanden",
-      "fromOreColumn": "Aus deinem Erz",
+      "fromOreColumn": "Aus Ihrem Erz",
       "toBuyColumn": "Zu kaufen",
       "covered": "Gedeckt",
-      "supplyLine": "Bedarf {{need}} · Vorhanden {{have}} · Erz {{ore}}",
       "worthMoreSold": "Verkauft {{amount}} ISK mehr wert"
     },
     "errands": {

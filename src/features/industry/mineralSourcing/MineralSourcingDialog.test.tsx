@@ -241,10 +241,11 @@ describe('MineralSourcingDialog', () => {
     expect(screen.getByRole('table', { name: 'Compare hubs' }).textContent).toContain('Data age');
   });
 
-  it('picks what to buy from select boxes and groups minerals by source on a phone', async () => {
+  it('picks what to buy from select boxes and lists supply as a table on a phone', async () => {
     phone.value = true;
     renderDialog();
-    expect(await screen.findByText(/^Need 1,000 · Have —/)).toBeTruthy();
+    const supply = await screen.findByRole('table', { name: 'What you can supply' });
+    expect(supply.textContent).toContain('From your ore');
     for (const name of ['Buy the rest as', 'Optimise for']) {
       expect(screen.getByRole('combobox', { name })).toBeTruthy();
     }

@@ -5388,7 +5388,6 @@
       "fromOreColumn": "De votre minerai",
       "toBuyColumn": "À acheter",
       "covered": "Couvert",
-      "supplyLine": "Besoin {{need}} · En stock {{have}} · Minerai {{ore}}",
       "worthMoreSold": "Vaut {{amount}} ISK de plus à la vente"
     },
     "errands": {

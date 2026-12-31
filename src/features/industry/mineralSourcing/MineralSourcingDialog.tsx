@@ -19,6 +19,7 @@ import { DataGate } from '@/components/DataGate';
 import type { BuildPlanRecord } from '@/db';
 import { buyListText, type OreOrdering } from '@/engine/industry/oreBuyPlan';
 import type { OwnedQuantityFor, OwnedStockChange } from '@/engine/industry/ownedStockOffer';
+import { supplyRows } from '@/engine/industry/mineralSourcing';
 import { TradeHubSelect } from '@/features/loyalty/TradeHubSelect';
 import { RefiningSetupChips } from '@/features/refining/RefiningSetupChips';
 import { getTradeHub, TRADE_HUBS, type TradeHub } from '@/market/hubs';
@@ -282,7 +283,7 @@ export function MineralSourcingDialog({
                 <p className="text-warning">{t('industry.minerals.unpriced')}</p>
               )}
               <Step step={1} title={t('industry.minerals.supplyTitle')}>
-                <SupplyTable rows={model.supply(option.coverage)} name={name} />
+                <SupplyTable rows={supplyRows(required, option.coverage)} name={name} />
               </Step>
 
               <Step

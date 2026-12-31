@@ -4909,7 +4909,7 @@
       "mineralColumn": "材料",
       "needColumn": "需要",
       "spareColumn": "多余",
-      "ownTitle": "精炼你的库存",
+      "ownTitle": "再处理你的库存",
       "notNeeded": "不需要",
       "otherOres_other": "已拥有但用不到 {{count}} 种",
       "groupMinerals": "直接购买",
@@ -4981,7 +4981,6 @@
       "fromOreColumn": "来自你的矿石",
       "toBuyColumn": "需购买",
       "covered": "已满足",
-      "supplyLine": "需求 {{need}} · 已有 {{have}} · 矿石 {{ore}}",
       "worthMoreSold": "出售可多得 {{amount}} ISK"
     },
     "errands": {

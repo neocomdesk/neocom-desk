@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { DataTable, type DataTableColumn } from '@/components/ui';
 import type { SupplyRow } from '@/engine/industry/mineralSourcing';
+import { ItemInfoLink } from '@/features/entities';
+import { formatCompactNumber } from '@/lib/compactNumber';
 import { formatCount } from '@/lib/formatCount';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { OreName } from './OreName';
@@ -20,14 +22,19 @@ export function SupplyTable({
   const material: DataTableColumn<SupplyRow> = {
     id: 'material',
     header: t('industry.minerals.mineralColumn'),
-    primary: true,
-    render: (r) => <OreName typeId={r.typeId} name={name(r.typeId)} />,
+    render: (r) =>
+      isPhone ? (
+        <ItemInfoLink typeId={r.typeId} itemName={name(r.typeId)}>
+          {name(r.typeId)}
+        </ItemInfoLink>
+      ) : (
+        <OreName typeId={r.typeId} name={name(r.typeId)} />
+      ),
   };
   const toBuy: DataTableColumn<SupplyRow> = {
     id: 'toBuy',
     header: t('industry.minerals.toBuyColumn'),
     align: 'right',
-    stackEdge: 'end',
     className: NUMERIC,
     render: (r) =>
       r.toBuy > 0 ? (
@@ -43,19 +50,34 @@ export function SupplyTable({
     className: NUMERIC,
     render: (r) => amount(r[id]),
   });
+  const short = (value: number) => (value > 0 ? formatCompactNumber(value) : '—');
+  const compact = (
+    id: 'need' | 'have' | 'fromOre',
+    header: string
+  ): DataTableColumn<SupplyRow> => ({
+    ...figure(id, header),
+    render: (r) => short(r[id]),
+  });
   const columns: DataTableColumn<SupplyRow>[] = isPhone
     ? [
-        material,
-        toBuy,
+        { ...material, stickyStart: true },
+        compact('need', t('industry.minerals.needColumn')),
+        compact('have', t('industry.minerals.haveColumn')),
+        compact('fromOre', t('industry.minerals.fromOreColumn')),
         {
-          id: 'yours',
-          header: t('industry.minerals.needColumn'),
-          render: (r) =>
-            t('industry.minerals.supplyLine', {
-              need: formatCount(r.need),
-              have: amount(r.have),
-              ore: amount(r.fromOre),
-            }),
+          ...toBuy,
+          render: (r) => (
+            <>
+              {r.toBuy > 0 ? (
+                <span className="font-semibold">{short(r.toBuy)}</span>
+              ) : (
+                <span className="text-success">{t('industry.minerals.covered')}</span>
+              )}
+              {r.spare > 0 && (
+                <span className="block text-xs text-text-dim">+{short(r.spare)}</span>
+              )}
+            </>
+          ),
         },
       ]
     : [
@@ -78,7 +100,9 @@ export function SupplyTable({
       rows={rows}
       rowKey={(r) => r.typeId}
       label={t('industry.minerals.supplyTitle')}
-      stackLayout="dense"
+      responsive="table"
+      stickyHeader={false}
+      density={isPhone ? 'compact' : 'default'}
     />
   );
 }

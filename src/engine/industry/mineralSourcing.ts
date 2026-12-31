@@ -339,5 +339,10 @@ export function oreSoldGain({
     0
   );
   const tax = reprocessingTaxOn(use.outputs, mineralSellNow, reprocessingTaxRate);
-  return Math.max(0, sold - (replaced - tax));
+  const spare = Object.entries(use.outputs).reduce(
+    (sum, [id, quantity]) =>
+      sum + (quantity - (use.credited[Number(id)] ?? 0)) * (mineralSellNow[Number(id)] ?? 0),
+    0
+  );
+  return Math.max(0, sold - (replaced + spare * (1 - salesTaxPct / 100) - tax));
 }

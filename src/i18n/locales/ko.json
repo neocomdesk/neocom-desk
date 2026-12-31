@@ -4909,7 +4909,7 @@
       "mineralColumn": "재료",
       "needColumn": "필요",
       "spareColumn": "여유",
-      "ownTitle": "보유분 재처리",
+      "ownTitle": "보유분 정제",
       "notNeeded": "필요 없음",
       "otherOres_other": "보유 중이지만 필요 없음 {{count}}개",
       "groupMinerals": "직접 구매",
@@ -4981,7 +4981,6 @@
       "fromOreColumn": "보유 광석에서",
       "toBuyColumn": "구매 필요",
       "covered": "충족",
-      "supplyLine": "필요 {{need}} · 보유 {{have}} · 광석 {{ore}}",
       "worthMoreSold": "판매 시 {{amount}} ISK 이득"
     },
     "errands": {

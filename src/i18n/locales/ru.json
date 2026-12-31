@@ -5591,7 +5591,6 @@
       "fromOreColumn": "Из вашей руды",
       "toBuyColumn": "Купить",
       "covered": "Хватает",
-      "supplyLine": "Нужно {{need}} · Есть {{have}} · Руда {{ore}}",
       "worthMoreSold": "Продать выгоднее на {{amount}} ISK"
     },
     "errands": {

@@ -4910,7 +4910,7 @@
       "mineralColumn": "材料",
       "needColumn": "必要数",
       "spareColumn": "余り",
-      "ownTitle": "手持ちを再処理",
+      "ownTitle": "手持ちをリプロセス",
       "notNeeded": "不要",
       "otherOres_other": "所有する{{count}}種類は不要",
       "groupMinerals": "直接購入",
@@ -4982,7 +4982,6 @@
       "fromOreColumn": "手持ち鉱石から",
       "toBuyColumn": "要購入",
       "covered": "充足",
-      "supplyLine": "必要 {{need}} · 所持 {{have}} · 鉱石 {{ore}}",
       "worthMoreSold": "売ると{{amount}} ISK得"
     },
     "errands": {

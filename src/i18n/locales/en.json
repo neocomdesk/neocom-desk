@@ -5203,7 +5203,6 @@
       "fromOreColumn": "From your ore",
       "toBuyColumn": "To buy",
       "covered": "Covered",
-      "supplyLine": "Need {{need}} · Have {{have}} · Ore {{ore}}",
       "worthMoreSold": "Worth {{amount}} ISK more sold"
     },
     "errands": {

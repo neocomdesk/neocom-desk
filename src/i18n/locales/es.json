@@ -5388,7 +5388,6 @@
       "fromOreColumn": "De tu mena",
       "toBuyColumn": "Por comprar",
       "covered": "Cubierto",
-      "supplyLine": "Necesario {{need}} · Tienes {{have}} · Mena {{ore}}",
       "worthMoreSold": "Vendido vale {{amount}} ISK más"
     },
     "errands": {
