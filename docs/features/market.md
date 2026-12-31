@@ -727,6 +727,15 @@ Go to Market, pick the item and set a jump range from your system. It searches a
 - Also asked as: market, find item, buy near me, jump range, cheapest, where to buy
 - Answer id: `market-search`
 
+### How do I search for an item by name?
+
+Go to Market and type any part of the name. Word order doesn't matter, and you can skip words: "mining type b" finds every type B mining crystal. If nothing matches, it shows the closest spellings. Ships and modules come before their blueprints and SKINs.
+
+- Page: `/market/browser`
+- Login: not needed
+- Also asked as: search, item name, typo, spelling, misspelled, can't find item
+- Answer id: `market-item-name`
+
 ### Can I see price history?
 
 Yes. Open an item in Market and choose **Price history**. You can change the time range and compare regions.

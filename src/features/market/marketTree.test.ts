@@ -162,6 +162,16 @@ describe('filterMarketTree', () => {
       expect(result?.bestMatch?.typeId).toBe(2);
     });
 
+    it('finds a name typed without its space', () => {
+      const types = [type(5, 'Rocket Fuel', SHIPS), type(6, 'Rocket Launcher', SHIPS)];
+      expect(shownIds(types, 'rocketfuel')).toEqual([5]);
+    });
+
+    it('pins a quoted name typed without its quotes', () => {
+      const types = [type(7, "'Augmented' Wasp", SHIPS)];
+      expect(filterMarketTree(roots, types, 'augmented wasp')?.bestMatch?.typeId).toBe(7);
+    });
+
     it('puts a word that starts with the query above one that only contains it', () => {
       const types = [type(3, 'Vigilant', SHIPS), type(4, 'Gila Blueprint', BLUEPRINTS)];
       expect(shownIds(types, 'gila')).toEqual([4, 3]);

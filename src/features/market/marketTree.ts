@@ -46,30 +46,41 @@ function searchByRelevance(
   types: readonly MarketTypeEntry[],
   query: string,
   groupsById: ReadonlyMap<number, MarketGroupNode>
-): { matches: MarketTypeEntry[]; fuzzy: boolean } {
+): { matches: MarketTypeEntry[]; exact: MarketTypeEntry | null; fuzzy: boolean } {
   const byName = { primary: (entry: MarketTypeEntry) => entry.name, limit: Infinity };
   const categoryRank = (entry: MarketTypeEntry) =>
     RANKED_LAST_ROOT_GROUP_IDS.has(rootOf(entry.marketGroupId, groupsById)) ? 1 : 0;
 
-  const plain = rankedSearch(types, query, byName);
-  if (plain.length === 0) {
+  const asTyped = rankedSearch(types, query, { ...byName, ignoreSeparators: true });
+  if (asTyped.length === 0) {
     const tieBreak = (a: MarketTypeEntry, b: MarketTypeEntry) => categoryRank(a) - categoryRank(b);
     const matches = fuzzySearch(types, query, { ...byName, tieBreak });
-    return { matches, fuzzy: matches.length > 0 };
+    return { matches, exact: null, fuzzy: matches.length > 0 };
   }
 
   const key = searchKey(query.trim());
   const tokens = queryTokens(key) ?? [];
-  const rank = (entry: MarketTypeEntry) => {
-    const name = searchKey(entry.name);
-    if (name === key) return 0;
-    return (tokenPrefixMatchText(name, tokens) ? 1 : 3) + categoryRank(entry);
+  const ranked = asTyped
+    .map((entry) => {
+      const name = searchKey(entry.name);
+      return {
+        entry,
+        exactRank: name === key ? 0 : 1,
+        wordStartRank: tokenPrefixMatchText(name, tokens) ? 0 : 1,
+        categoryRank: categoryRank(entry),
+      };
+    })
+    .sort(
+      (a, b) =>
+        a.exactRank - b.exactRank ||
+        a.wordStartRank - b.wordStartRank ||
+        a.categoryRank - b.categoryRank
+    );
+  return {
+    matches: ranked.map(({ entry }) => entry),
+    exact: ranked[0].exactRank === 0 ? ranked[0].entry : null,
+    fuzzy: false,
   };
-  const matches = plain
-    .map((entry) => ({ entry, rank: rank(entry) }))
-    .sort((a, b) => a.rank - b.rank)
-    .map(({ entry }) => entry);
-  return { matches, fuzzy: false };
 }
 
 export function filterMarketTree(
@@ -80,16 +91,13 @@ export function filterMarketTree(
   if (query.trim().length < MARKET_TREE_MIN_QUERY_LENGTH) return null;
 
   const groupsById = new Map(groups.map((g) => [g.id, g]));
-  const { matches, fuzzy } = searchByRelevance(types, query, groupsById);
+  const { matches, exact: bestMatch, fuzzy } = searchByRelevance(types, query, groupsById);
   const totalMatches = matches.length;
   const capped = totalMatches > MARKET_TREE_MATCH_LIMIT;
   const shown = capped ? matches.slice(0, MARKET_TREE_MATCH_LIMIT) : matches;
 
   const visibleGroupIds = new Set<number>();
   const matchedTypesByGroup = new Map<number, MarketTypeEntry[]>();
-
-  const needle = query.trim().toLowerCase();
-  const bestMatch = shown.find((type) => type.name.toLowerCase() === needle) ?? null;
 
   for (const type of shown) {
     if (type === bestMatch) continue;

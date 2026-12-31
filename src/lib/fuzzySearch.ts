@@ -46,7 +46,7 @@ function distanceToWord(token: string, word: string): number {
   return best <= maxEdits ? best : Infinity;
 }
 
-function wordDistances(token: string): (word: string) => number {
+function memoizedWordDistance(token: string): (word: string) => number {
   const known = new Map<string, number>();
   return (word) => {
     let distance = known.get(word);
@@ -59,11 +59,11 @@ function wordDistances(token: string): (word: string) => number {
 }
 
 function distanceToName(
-  distances: readonly ((word: string) => number)[],
+  tokenDistances: readonly ((word: string) => number)[],
   words: readonly string[]
 ): number {
   let total = 0;
-  for (const distanceTo of distances) {
+  for (const distanceTo of tokenDistances) {
     let best = Infinity;
     for (const word of words) best = Math.min(best, distanceTo(word));
     if (best === Infinity) return Infinity;
@@ -79,13 +79,13 @@ export function fuzzySearch<T>(
 ): T[] {
   const tokens = queryTokens(searchKey(query));
   if (!tokens) return [];
-  const distances = tokens.map(wordDistances);
+  const tokenDistances = tokens.map(memoizedWordDistance);
 
   const matches: { item: T; name: string; wordCount: number; distance: number }[] = [];
   for (const item of items) {
     const name = primary(item);
     const words = wordsOf(searchKey(name));
-    const distance = distanceToName(distances, words);
+    const distance = distanceToName(tokenDistances, words);
     if (distance < Infinity) matches.push({ item, name, wordCount: words.length, distance });
   }
   matches.sort(

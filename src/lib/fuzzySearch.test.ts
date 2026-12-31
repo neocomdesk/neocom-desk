@@ -9,8 +9,8 @@ const names = [
   'Rifter',
   'Caldari Navy Antimatter Charge',
 ];
-const search = (query: string, limit = 50) =>
-  fuzzySearch(names, query, { primary: (name) => name, limit });
+const byName = { primary: (name: string) => name, limit: 50 };
+const search = (query: string, limit = 50) => fuzzySearch(names, query, { ...byName, limit });
 
 describe('editDistance', () => {
   it('counts insert, delete, substitute and adjacent swap as one edit', () => {
@@ -68,29 +68,24 @@ describe('fuzzySearch', () => {
     const hits = fuzzySearch(
       [crystal, 'Ubiquitous Moon Mining Crystal Type A II'],
       'ubiquitious moon mining crystals type b 2',
-      { primary: (name) => name, limit: 50 }
+      byName
     );
     expect(hits).toEqual([crystal]);
   });
 
   it('never forgives a wrong number', () => {
-    expect(
-      fuzzySearch(['Salvo 1250 Cannon'], 'salov 1350', { primary: (name) => name, limit: 50 })
-    ).toEqual([]);
+    expect(fuzzySearch(['Salvo 1250 Cannon'], 'salov 1350', byName)).toEqual([]);
   });
 
   it('puts the name with the fewest words first among equally close names', () => {
     const bars = ['Alloyed Tritanium Bar', 'Tritanium'];
-    expect(fuzzySearch(bars, 'tritanuim', { primary: (name) => name, limit: 50 })).toEqual([
-      'Tritanium',
-      'Alloyed Tritanium Bar',
-    ]);
+    expect(fuzzySearch(bars, 'tritanuim', byName)).toEqual(['Tritanium', 'Alloyed Tritanium Bar']);
   });
 
   it('lets the caller order equally close names, but never above a closer one', () => {
     const last = (name: string) => (name === 'Rocket Fuel' ? 1 : 0);
     const tieBreak = (a: string, b: string) => last(a) - last(b);
-    const options = { primary: (name: string) => name, limit: 50, tieBreak };
+    const options = { ...byName, tieBreak };
     expect(fuzzySearch(names, 'rockt', options)).toEqual(['Rocket Launcher', 'Rocket Fuel']);
     expect(fuzzySearch(['Rockat Launcher', 'Rocket Fuel'], 'rocket', options)).toEqual([
       'Rocket Fuel',
