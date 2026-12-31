@@ -704,24 +704,11 @@ describe('CharacterFilterControl: the active Character by name, and starred Char
       );
       const user = await open(value === 'all' ? /^All characters/ : 'Aria Kest');
       await user.click(await screen.findByRole('menuitemradio', { name: 'Cato Renn' }));
-      expect(onSwitch).toHaveBeenCalledWith(3);
+      expect(onSwitch).toHaveBeenCalledOnce();
       expect(onChange).not.toHaveBeenCalled();
       await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(3));
     }
   );
-
-  it('keeps starred options when only one Character has data for the page', async () => {
-    render(
-      <CharacterFilterControl
-        activeCharacterId={1}
-        value="current"
-        onChange={() => {}}
-        characterCount={1}
-      />
-    );
-    await open('Aria Kest');
-    expect(await screen.findByRole('menuitemradio', { name: 'Cato Renn' })).toBeInTheDocument();
-  });
 
   it('asks for the switched Character when the page has no handler of its own', async () => {
     const onChange = vi.fn();

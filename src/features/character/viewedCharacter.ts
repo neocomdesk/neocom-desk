@@ -33,7 +33,7 @@ export function viewedCharacterIdFromSearch(search: string): number | null {
 export function withoutViewedCharacter(search: string): URLSearchParams {
   const params = new URLSearchParams(search);
   for (const key of [VIEWED_CHARACTER_PARAM, ...LEGACY_VIEWED_CHARACTER_PARAMS]) {
-    params.delete(key);
+    if (parseId(params.get(key)) !== null) params.delete(key);
   }
   return params;
 }

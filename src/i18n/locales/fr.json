@@ -19723,7 +19723,7 @@
         "character": "Corporations",
         "header": "Corporation de ce personnage",
         "all": "Tous les personnages",
-        "showsOnOne": "Flux et Sources lisent une seule corporation : choisissez la corporation de votre personnage actif ou une corporation nommée pour eux."
+        "showsOnOne": "Flux et Sources lisent une seule corporation : choisissez la corporation de ce personnage ou une corporation nommée pour eux."
       },
       "header": {
         "breakdownCaption": "Quand chaque widget du Tableau de corp a lu ses données pour la dernière fois"

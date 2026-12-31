@@ -19723,7 +19723,7 @@
         "character": "Corporaciones",
         "header": "Corporación de este personaje",
         "all": "Todos los personajes",
-        "showsOnOne": "Flujo y Orígenes leen una corporación: elige la corporación de tu personaje activo o una con nombre para ellos."
+        "showsOnOne": "Flujo y Orígenes leen una corporación: elige la corporación de este personaje o una con nombre para ellos."
       },
       "header": {
         "breakdownCaption": "Cuándo leyó por última vez sus datos cada widget del Tablero de corp"

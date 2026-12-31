@@ -18850,7 +18850,7 @@
         "character": "Corporations",
         "header": "Corporation dieses Charakters",
         "all": "Alle Charaktere",
-        "showsOnOne": "Fluss und Quellen lesen eine Corporation: Wählen Sie dafür die Corporation Ihres aktiven Charakters oder eine benannte."
+        "showsOnOne": "Fluss und Quellen lesen eine Corporation: Wählen Sie dafür die Corporation dieses Charakters oder eine benannte."
       },
       "header": {
         "breakdownCaption": "Wann jedes Widget auf dem Corp-Board seine Daten zuletzt gelesen hat"

@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useCharacters } from './useCharacters';
-import { partitionStarredFirst, useStarredCharacters } from './starredCharacters';
+import { isCharacterStarred, useStarredCharacters } from './starredCharacters';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useTranslation } from 'react-i18next';
@@ -62,7 +62,7 @@ export interface CharacterFilterControlProps<V extends PickerChoice = CharacterF
   allCharacterIds?: readonly number[];
   corporations?: readonly { id: number; name: string }[];
   mixed?: boolean;
-  onSwitch?: (characterId: number) => void;
+  onSwitch?: () => void;
 }
 
 const FACE_BOX = 'size-6 md:size-5 touch:size-6';
@@ -128,14 +128,11 @@ export function CharacterFilterControl<V extends PickerChoice = CharacterFilterV
   const starredOthers =
     variant === 'field'
       ? []
-      : partitionStarredFirst(
-          roster.map((c) => c.characterId),
-          starred
-        )
-          .filter((id) => starred.includes(id) && id !== activeCharacterId)
-          .flatMap((id) => roster.find((c) => c.characterId === id) ?? []);
+      : roster.filter(
+          (c) => c.characterId !== activeCharacterId && isCharacterStarred(starred, c.characterId)
+        );
   const switchTo = (characterId: number) => {
-    if (onSwitch) onSwitch(characterId);
+    if (onSwitch) onSwitch();
     else if (!mixed) onChange('current' as V);
     void useActiveCharacter.getState().setActiveCharacter(characterId);
   };
@@ -164,12 +161,10 @@ export function CharacterFilterControl<V extends PickerChoice = CharacterFilterV
           ? allLabel
           : currentLabel;
   const soloCharacter = characterCount !== undefined && characterCount <= 1;
-  const showAll = !hideAll && !(soloCharacter && (corporation || starredOthers.length > 0));
+  const showAll = !hideAll && !(corporation && soloCharacter);
   const showCurrent = activeCharacterId !== null;
   const isPartial = isAll && showAll && missingNote !== null;
-  if (!corporation && soloCharacter && variant === 'icon' && starredOthers.length === 0) {
-    return null;
-  }
+  if (!corporation && soloCharacter && variant === 'icon') return null;
   const options = (
     <DropdownMenuContent
       align="start"

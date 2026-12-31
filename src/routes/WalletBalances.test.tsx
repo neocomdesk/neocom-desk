@@ -4,7 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import '@/i18n';
 import { db } from '@/db';
-import { useStarredCharacters } from '@/features/character/starredCharacters';
+import {
+  STARRED_CHARACTERS_SETTING_KEY,
+  useStarredCharacters,
+} from '@/features/character/starredCharacters';
 import { REQUIRED_SCOPES } from '@/features/netWorth/recordSnapshots';
 import { installWalletHarness, renderWalletRoute, CHAR_ID, server } from '@/test/walletPage';
 
@@ -64,7 +67,7 @@ describe('Wallet', () => {
 
     it('leaves a viewed Character when a starred one is picked in the header', async () => {
       await seedSecondCharacter();
-      await db.settings.put({ key: 'characters.starred', value: [CHAR_ID] });
+      await db.settings.put({ key: STARRED_CHARACTERS_SETTING_KEY, value: [CHAR_ID] });
       await useStarredCharacters.getState().setValue([CHAR_ID]);
       window.history.pushState({}, '', `/wallet?char=${CHAR_B}`);
       renderWalletRoute();

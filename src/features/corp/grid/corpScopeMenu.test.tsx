@@ -95,7 +95,7 @@ describe('Corp Board scope choice', () => {
     }
     expect(
       screen.getByText(
-        "Flow and Sources read one corporation: pick your active Character's corporation or a named one for them."
+        "Flow and Sources read one corporation: pick This character's corporation or a named one for them."
       )
     ).toBeInTheDocument();
   });

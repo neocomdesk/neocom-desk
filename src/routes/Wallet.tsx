@@ -84,8 +84,9 @@ export function Wallet() {
       return;
     }
     rememberedCharacterFilter.remember({ char: 'current' });
-    if (drill.drilledId !== 0) drill.clearDrill();
-    const search = withoutViewedCharacter(location.search).toString();
+    const params = withoutViewedCharacter(location.search);
+    params.delete('drill');
+    const search = params.toString();
     navigate({ search }, { replace: true, state: location.state });
   };
 

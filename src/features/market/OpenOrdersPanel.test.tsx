@@ -1163,6 +1163,34 @@ describe('OpenOrdersPanel — Corporation source', () => {
     );
   }
 
+  describe('a starred Character in the picker', () => {
+    afterEach(async () => {
+      await useStarredCharacters.getState().setValue([]);
+      await db.characters.clear();
+      await db.settings.clear();
+    });
+
+    it('leaves the corporation source when a starred Character is picked', async () => {
+      await db.characters.bulkPut([
+        { characterId: 1, name: 'Alpha', ownerHash: 'a', addedAt: 1 },
+        { characterId: 2, name: 'Bravo', ownerHash: 'b', addedAt: 2 },
+      ]);
+      await useStarredCharacters.getState().setValue([2]);
+      vi.mocked(CORP_FEED_SOURCES.corpOrders.load).mockResolvedValue(
+        corpFeed([BELOW_FLOOR_ORDER], [[1, 'Alpha']])
+      );
+      const onLeaveCorporation = vi.fn();
+      const user = userEvent.setup();
+      renderCorp({ onLeaveCorporation });
+
+      await user.click(await screen.findByRole('button', { name: 'Corporation' }));
+      await user.click(await screen.findByRole('menuitemradio', { name: 'Bravo' }));
+
+      expect(onLeaveCorporation).toHaveBeenCalledOnce();
+      await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(2));
+    });
+  });
+
   function headers(table: HTMLElement) {
     return within(table)
       .getAllByRole('columnheader')
