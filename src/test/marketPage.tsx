@@ -250,7 +250,7 @@ export function installMarketHarness(): void {
   beforeEach(resetMarketSession);
 }
 
-export const SHIPS_GROUP = { name: /^Ships(?: ·|$)/ } as const;
+export const SHIPS_GROUP = { name: 'Ships' } as const;
 
 export async function openVariationsTab(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('tab', { name: /^Variations/ }));
