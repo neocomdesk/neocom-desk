@@ -2,6 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { MARKET_TABS } from '@/app/pageTabs';
 import { tabPath } from '@/lib/pageTabs';
+import { toggleInSet } from '@/lib/sets';
 import { useRememberedUrlParams, useUrlParam, type UrlParamValues } from '@/lib/useUrlState';
 import {
   enumParam,
@@ -13,13 +14,8 @@ import { DEFAULT_TRADE_HUB, getTradeHub, type TradeHub } from '@/market/hubs';
 import { useDeviceMarketHubMigrated } from '@/features/market/browserHub';
 import { setPageHubEntry, useHubFor } from '@/features/market/hub';
 import { useLocationMode, type LocationMode } from '@/features/market/locationMode';
-import {
-  filterMarketTree,
-  addAncestors,
-  summarizeSearchCategories,
-  type MarketTreeFilterResult,
-  type SearchCategorySummary,
-} from '@/features/market/marketTree';
+import { addAncestors } from '@/features/market/marketTree';
+import { searchMarket, type MarketSearchResult } from '@/features/market/marketSearch';
 import { ALL_REGIONS, type RegionChoice } from '@/engine/market/locationMode';
 import {
   parseMarketParams,
@@ -33,8 +29,6 @@ import { useHydratedStore } from '@/lib/useHydratedStore';
 import { addRecentItem, useRecentMarketItems } from '@/features/market/recentItems';
 
 const BROWSER_SEARCH_KEY = 'browser.q';
-
-const NO_IDS: ReadonlySet<number> = new Set();
 
 export type MarketItemTab = 'orders' | 'variations' | 'history';
 
@@ -91,9 +85,7 @@ export interface MarketBrowserController {
   query: string;
   setQuery: (next: string) => void;
   expandedIds: ReadonlySet<number>;
-  searchCollapsedIds: ReadonlySet<number>;
-  searchCategories: SearchCategorySummary | null;
-  filterResult: MarketTreeFilterResult | null;
+  searchResult: MarketSearchResult | null;
   handleToggle: (groupId: number) => void;
 
   itemTab: MarketItemTab;
@@ -162,10 +154,6 @@ export function useMarketBrowser({
     }, TEXT_DEBOUNCE_MS);
   }
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<number>>(new Set());
-  const [searchToggles, setSearchToggles] = useState<{
-    query: string;
-    ids: ReadonlySet<number>;
-  }>({ query: '', ids: new Set() });
 
   const [itemTab, setItemTab] = useUrlParam('browser.itemTab', ITEM_TAB_PARAM);
   const [compareRegionIds, setCompareRegionIds] = useUrlParam(
@@ -284,32 +272,13 @@ export function useMarketBrowser({
       : effectiveHub.regionId;
 
   const deferredQuery = useDeferredValue(query);
-  const filterResult = useMemo(
-    () => (groups && types ? filterMarketTree(groups, types, deferredQuery) : null),
-    [groups, types, deferredQuery]
-  );
-
-  const searchCollapsedIds = searchToggles.query === deferredQuery ? searchToggles.ids : NO_IDS;
-  const searchCategories = useMemo(
-    () => (filterResult && groupsById ? summarizeSearchCategories(groupsById, filterResult) : null),
-    [filterResult, groupsById]
+  const searchResult = useMemo(
+    () => (groups && types ? searchMarket(types, groupsById, deferredQuery) : null),
+    [groups, types, groupsById, deferredQuery]
   );
 
   function handleToggle(groupId: number) {
-    const flip = (current: ReadonlySet<number>) => {
-      const next = new Set(current);
-      if (next.has(groupId)) next.delete(groupId);
-      else next.add(groupId);
-      return next;
-    };
-    if (filterResult !== null) {
-      setSearchToggles((current) => ({
-        query: deferredQuery,
-        ids: flip(current.query === deferredQuery ? current.ids : NO_IDS),
-      }));
-    } else {
-      setExpandedIds(flip);
-    }
+    setExpandedIds((current) => toggleInSet(current, groupId));
   }
 
   function navigateTo(typeId: number | null, next: MarketLocationParam) {
@@ -376,9 +345,7 @@ export function useMarketBrowser({
     query,
     setQuery,
     expandedIds,
-    searchCollapsedIds,
-    searchCategories,
-    filterResult,
+    searchResult,
     handleToggle,
     itemTab,
     setItemTab,

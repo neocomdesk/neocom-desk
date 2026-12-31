@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { MarketGroupNode, MarketTypeEntry } from '@/sde/marketTypes';
 import { MarketGroupTree } from './MarketGroupTree';
-import { filterMarketTree } from './marketTree';
 import type { NoOrdersCue } from './regionMarketTypes';
 
 const GROUPS: MarketGroupNode[] = [
@@ -49,10 +48,7 @@ const meta = {
     groups: GROUPS,
     childrenByParent,
     typesByGroup,
-    filterResult: null,
     expandedIds: new Set([4, 1361, 64, 1838]),
-    searchCollapsedIds: new Set<number>(),
-    searchCategories: null,
     onToggle: () => {},
     onSelect: () => {},
     selectedTypeId: null,
@@ -73,12 +69,6 @@ type Story = StoryObj<typeof meta>;
 export const MixedBranch: Story = {};
 
 export const SelectedUnlisted: Story = { args: { selectedTypeId: 11940 } };
-
-export const SearchResults: Story = {
-  args: {
-    filterResult: filterMarketTree(GROUPS, TYPES, 'magnate'),
-  },
-};
 
 export const NoCue: Story = { args: { noOrders: null } };
 

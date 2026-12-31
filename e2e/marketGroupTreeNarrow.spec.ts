@@ -19,41 +19,47 @@ async function heightOf(page: Page, name: string) {
   return box!.height;
 }
 
-test('item-finder tree rows meet the 36px touch floor at 390px', async ({ page }) => {
-  await page.setViewportSize(PHONE);
-  await searchTritanium(page);
+async function openMinerals(page: Page) {
+  await signInAndGoto(page, './market/browser?group=1857');
+  await page.getByRole('searchbox', { name: 'Search items' }).waitFor();
+}
 
+test('item-finder rows meet the 36px touch floor at 390px', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await openMinerals(page);
   expect(await heightOf(page, 'Minerals')).toBeGreaterThanOrEqual(36);
   expect(await heightOf(page, 'Tritanium')).toBeGreaterThanOrEqual(36);
+
+  await page.getByRole('searchbox', { name: 'Search items' }).fill('Tritaniu');
+  await expect(page.getByRole('button', { name: 'Minerals', exact: true })).toHaveCount(0);
+  expect(await heightOf(page, 'Tritanium')).toBeGreaterThanOrEqual(44);
 });
 
-test('item-finder tree rows keep their dense height at and above md (1280px)', async ({ page }) => {
-  await page.setViewportSize(DESKTOP);
-  await searchTritanium(page);
+for (const size of [MD_EDGE, DESKTOP]) {
+  test(`item-finder rows keep their dense height at ${size.width}px`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await openMinerals(page);
+    expect(await heightOf(page, 'Minerals')).toBe(24);
+    expect(await heightOf(page, 'Tritanium')).toBe(24);
 
-  expect(await heightOf(page, 'Minerals')).toBe(24);
-  expect(await heightOf(page, 'Tritanium')).toBe(24);
-});
-
-test('item-finder tree rows keep their dense height at exactly md (768px)', async ({ page }) => {
-  await page.setViewportSize(MD_EDGE);
-  await searchTritanium(page);
-
-  expect(await heightOf(page, 'Minerals')).toBe(24);
-  expect(await heightOf(page, 'Tritanium')).toBe(24);
-});
+    await page.getByRole('searchbox', { name: 'Search items' }).fill('Tritaniu');
+    await expect(page.getByRole('button', { name: 'Minerals', exact: true })).toHaveCount(0);
+    expect(await heightOf(page, 'Tritanium')).toBeLessThanOrEqual(40);
+  });
+}
 
 for (const viewport of [PHONE, DESKTOP]) {
-  test(`a broad search shows category headers in the first viewport at ${viewport.width}px`, async ({
+  test(`a broad search shows its best match in the first viewport at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await signInAndGoto(page, './market');
     await page.getByRole('searchbox', { name: 'Search items' }).fill('Caldari');
 
-    const headers = page.getByRole('button', { name: /^.+ · \d+$/ });
-    await expect(headers.first()).toBeVisible();
-    const box = await headers.first().boundingBox();
+    await expect(page.getByRole('group', { name: 'Category' })).toBeVisible();
+    const best = page.getByRole('button', { name: /^Caldari / }).first();
+    await expect(best).toBeVisible();
+    const box = await best.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
 
