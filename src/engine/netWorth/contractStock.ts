@@ -4,7 +4,7 @@ import {
 } from '@/engine/contracts/contractStatus';
 import { courierDeliveryDeadlineMs } from '@/engine/contracts/courierDeadline';
 import type { Contract } from '@/esi/endpoints';
-import { contractLineBlueprintKind } from '../blueprintKind';
+import { contractLineBlueprintKind, isUnpricedBlueprint } from '../blueprintKind';
 import { parseInstant } from '../esiInstant';
 
 export type StockContract = Pick<
@@ -79,8 +79,8 @@ function itemsValue(
   for (const line of items) {
     if (!line.is_included) continue;
     const price = priceByTypeId.get(line.type_id);
-    const kind = contractLineBlueprintKind(line, copyableBlueprintIds);
-    if (price === undefined || kind === 'copy' || kind === 'unstated') return null;
+    if (price === undefined) return null;
+    if (isUnpricedBlueprint(contractLineBlueprintKind(line, copyableBlueprintIds))) return null;
     total += line.quantity * price;
   }
   return total;

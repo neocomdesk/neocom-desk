@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   assetBlueprintKind,
   contractLineBlueprintKind,
+  isCopyableBlueprintName,
+  isUnpricedBlueprint,
   mayBeBlueprintName,
   statedBlueprintKind,
 } from './blueprintKind';
@@ -40,6 +42,22 @@ describe('contractLineBlueprintKind', () => {
   it('says nothing about an assembled item that is not a blueprint', () => {
     expect(contractLineBlueprintKind({ type_id: 34, raw_quantity: -1 }, BLUEPRINTS)).toBeNull();
     expect(contractLineBlueprintKind({ type_id: 34 }, BLUEPRINTS)).toBeNull();
+  });
+});
+
+describe('isUnpricedBlueprint', () => {
+  it('holds for a copy and an unstated blueprint only', () => {
+    expect(isUnpricedBlueprint('copy')).toBe(true);
+    expect(isUnpricedBlueprint('unstated')).toBe(true);
+    expect(isUnpricedBlueprint('original')).toBe(false);
+    expect(isUnpricedBlueprint(null)).toBe(false);
+  });
+});
+
+describe('isCopyableBlueprintName', () => {
+  it('leaves out reaction formulas, which have no copies', () => {
+    expect(isCopyableBlueprintName('Porpoise Blueprint')).toBe(true);
+    expect(isCopyableBlueprintName('Carbon Fiber Reaction Formula')).toBe(false);
   });
 });
 

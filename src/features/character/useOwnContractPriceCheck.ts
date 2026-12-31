@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { contractLineBlueprintKind } from '@/engine/blueprintKind';
+import {
+  contractLineBlueprintKind,
+  isUnpricedBlueprint,
+  type UnpricedBlueprintKind,
+} from '@/engine/blueprintKind';
 import type { PriceCheckLine } from '@/engine/contracts/contractPriceCheck';
 import { PLEX_TYPE_ID } from '@/engine/contracts/contractOffers';
 import { isActiveContractStatus } from '@/engine/contracts/contractStatus';
@@ -18,10 +22,8 @@ export function ownContractAskingPrice(contract: Contract): number {
   return (contract.price ?? 0) > 0 ? contract.price! : 0;
 }
 
-type UnpriceableKind = 'copy' | 'unstated';
-
 interface OwnContractLine extends PriceCheckLine {
-  unpriceableKind?: UnpriceableKind;
+  unpriceableKind?: UnpricedBlueprintKind;
 }
 
 function toLine(item: ContractItem, copyableBlueprintIds: ReadonlySet<number>): OwnContractLine {
@@ -29,11 +31,11 @@ function toLine(item: ContractItem, copyableBlueprintIds: ReadonlySet<number>): 
   return {
     typeId: item.type_id,
     quantity: item.quantity,
-    ...(kind === 'copy' || kind === 'unstated' ? { unpriceable: true, unpriceableKind: kind } : {}),
+    ...(isUnpricedBlueprint(kind) ? { unpriceable: true, unpriceableKind: kind } : {}),
   };
 }
 
-function whollyUnpriceable(lines: readonly OwnContractLine[]): UnpriceableKind | null {
+function whollyUnpriceable(lines: readonly OwnContractLine[]): UnpricedBlueprintKind | null {
   if (lines.length === 0 || lines.some((line) => !line.unpriceable)) return null;
   return lines.some((line) => line.unpriceableKind === 'unstated') ? 'unstated' : 'copy';
 }
@@ -82,7 +84,8 @@ export function useOwnContractPriceCheck({
 
   const comparable =
     items !== undefined && lines.anyIncluded && (lines.requested.length > 0 || asking > 0);
-  const unpriceable = whollyUnpriceable(lines.included) ?? whollyUnpriceable(lines.requested);
+  const unpriceableSide = [lines.included, lines.requested].find(whollyUnpriceable) ?? [];
+  const unpriceable = whollyUnpriceable(unpriceableSide);
 
   const check = useContractPriceCheck({
     identity: String(contract.contract_id),
@@ -98,13 +101,14 @@ export function useOwnContractPriceCheck({
   });
   if (!comparable || unpriceable === null) return check;
   return {
-    heading: t('contractDetail.priceCheckHeadingBpcNone'),
+    heading: t(
+      over ? 'contractDetail.priceCheckHeadingPlain' : 'contractDetail.priceCheckHeadingBpcNone'
+    ),
     rows: [],
     busy: false,
-    message: t(
+    message:
       unpriceable === 'copy'
-        ? 'contractDetail.priceCheckCopyNotPriced'
-        : 'contractDetail.priceCheckBlueprintUnstated'
-    ),
+        ? t('contractDetail.priceCheckCopyNotPriced')
+        : t('contractDetail.priceCheckBlueprintUnstated', { count: unpriceableSide.length }),
   };
 }

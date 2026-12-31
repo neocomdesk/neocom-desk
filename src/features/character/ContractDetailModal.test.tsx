@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { mswServer, sdeRecords, SDE_TEST_RELEASE } from '@/test/msw';
 import { sdeStationHandlers } from '@/test/sdeStation';
 import { SDE_API_BASE } from '@/sde/sdeApi';
+import { loadBlueprints } from '@/sde/loadSde';
 import '@/i18n';
 import { configureEsi, ESI_BASE_URL } from '@/esi/client';
 import { db } from '@/db';
@@ -757,11 +758,42 @@ describe('ContractDetailModal', () => {
       serve([{ ...BLUEPRINT_LINE, ...over }]);
       open(ITEM_EXCHANGE);
 
-      const check = await screen.findByRole('region', { name: 'Is it fair?' });
+      const check = await screen.findByRole('region', { name: 'Price check' });
       expect(within(check).getByText(sentence)).toBeInTheDocument();
       expect(within(check).queryByRole('button')).not.toBeInTheDocument();
       expect(screen.queryByText(/900,000,000/)).not.toBeInTheDocument();
       expect(snapshotMock.loadHubSnapshotRange).not.toHaveBeenCalled();
+    });
+
+    it('says so for several blueprints, under the live heading while the contract is open', async () => {
+      serve([BLUEPRINT_LINE, { ...BLUEPRINT_LINE, record_id: 2 }]);
+      open(OUTSTANDING_FOR_4000);
+
+      const check = await screen.findByRole('region', { name: 'Is it fair?' });
+      expect(
+        within(check).getByText(/these blueprints are originals or copies/)
+      ).toBeInTheDocument();
+    });
+
+    it('gives a swap no figures when one side is only a copy', async () => {
+      serve([
+        ...ONE_LINE,
+        { ...BLUEPRINT_LINE, record_id: 9, raw_quantity: -2, is_included: false },
+      ]);
+      open(ITEM_EXCHANGE);
+
+      const check = await screen.findByRole('region', { name: 'Price check' });
+      expect(within(check).getByText(/Blueprint copies don't sell/)).toBeInTheDocument();
+    });
+
+    it('still lists the items, unpriced, when the blueprint data cannot be read', async () => {
+      vi.mocked(loadBlueprints).mockRejectedValueOnce(new Error('offline'));
+      serve([BLUEPRINT_LINE]);
+      open(ITEM_EXCHANGE);
+
+      const check = await screen.findByRole('region', { name: 'Price check' });
+      expect(within(check).getByText(/original or a copy/)).toBeInTheDocument();
+      expect(screen.getByText('Rifter Blueprint')).toBeInTheDocument();
     });
 
     it('still prices a blueprint ESI calls an original', async () => {

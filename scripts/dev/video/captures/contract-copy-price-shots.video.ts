@@ -11,6 +11,7 @@ mkdirSync(OUT, { recursive: true });
 
 const PORPOISE_BLUEPRINT = 43910;
 const TRITANIUM = 34;
+const LONG_NAMED_BLUEPRINT = 45545;
 const CONTRACT_ID = 239300162;
 
 const blueprint = { record_id: 1, type_id: PORPOISE_BLUEPRINT, quantity: 1, is_included: true };
@@ -18,6 +19,17 @@ const STATES = {
   unstated: [{ ...blueprint, is_singleton: false }],
   copy: [{ ...blueprint, is_singleton: true, raw_quantity: -2 }],
   original: [{ ...blueprint, is_singleton: true, raw_quantity: -1 }],
+  several: [
+    { ...blueprint, is_singleton: true, raw_quantity: -2 },
+    { ...blueprint, record_id: 2, type_id: LONG_NAMED_BLUEPRINT, is_singleton: false },
+    {
+      ...blueprint,
+      record_id: 3,
+      type_id: LONG_NAMED_BLUEPRINT,
+      is_singleton: true,
+      raw_quantity: -2,
+    },
+  ],
   mixed: [
     { ...blueprint, is_singleton: true, raw_quantity: -2 },
     { record_id: 2, type_id: TRITANIUM, quantity: 90_000, is_included: true, is_singleton: false },
@@ -67,7 +79,7 @@ for (const [state, items] of Object.entries(STATES)) {
         before: (p) => installContract(p, items),
       });
       const dialog = page.getByRole('dialog');
-      await dialog.getByText('Porpoise Blueprint').waitFor({ timeout: 40_000 });
+      await dialog.getByText('Porpoise Blueprint').first().waitFor({ timeout: 40_000 });
       await dialog.getByText(/Emperor Family Academy/).waitFor();
       await page.waitForTimeout(2_500);
       await page.screenshot({ path: `${OUT}/${state}-${viewport.width}.png`, scale: 'css' });

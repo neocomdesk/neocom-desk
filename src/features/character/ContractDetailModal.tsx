@@ -48,7 +48,7 @@ import { StandingTag } from './StandingTag';
 import { ContractReceiverLink } from './ContractReceiverLink';
 import { contractIssuer, type ContractReceiver } from './contractCounterparty';
 import type { EffectiveStanding } from './contactStandings';
-import { contractLineBlueprintKind, mayBeBlueprintName } from '@/engine/blueprintKind';
+import { contractLineBlueprintKind, isCopyableBlueprintName } from '@/engine/blueprintKind';
 import { loadCopyableBlueprintTypeIds } from '@/sde/copyableBlueprints';
 import { BlueprintBadge } from '@/features/assets/BlueprintBadge';
 import { useOwnContractPriceCheck } from './useOwnContractPriceCheck';
@@ -121,9 +121,11 @@ const NO_BLUEPRINTS: ReadonlySet<number> = new Set();
 
 async function describeItems(list: ContractItem[]): Promise<ItemsState> {
   const typeNames = await loadTypeNames(list.map((item) => item.type_id));
-  const copyableBlueprintIds = [...typeNames.values()].some(mayBeBlueprintName)
-    ? await loadCopyableBlueprintTypeIds()
-    : NO_BLUEPRINTS;
+  const byName = [...typeNames].filter(([, name]) => isCopyableBlueprintName(name));
+  const copyableBlueprintIds =
+    byName.length === 0
+      ? NO_BLUEPRINTS
+      : await loadCopyableBlueprintTypeIds().catch(() => new Set(byName.map(([typeId]) => typeId)));
   return { list, typeNames, copyableBlueprintIds };
 }
 

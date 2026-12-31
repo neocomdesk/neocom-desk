@@ -22,7 +22,15 @@ export function statedBlueprintKind(line: Omit<ContractLine, 'type_id'>): Bluepr
   return line.raw_quantity === -1 ? 'original' : null;
 }
 
-export type ContractLineBlueprintKind = BlueprintKind | 'unstated';
+export type UnpricedBlueprintKind = 'copy' | 'unstated';
+
+export type ContractLineBlueprintKind = 'original' | UnpricedBlueprintKind;
+
+export function isUnpricedBlueprint(
+  kind: ContractLineBlueprintKind | null
+): kind is UnpricedBlueprintKind {
+  return kind === 'copy' || kind === 'unstated';
+}
 
 export function contractLineBlueprintKind(
   line: ContractLine,
@@ -32,6 +40,10 @@ export function contractLineBlueprintKind(
   if (stated === 'copy') return 'copy';
   if (!copyableBlueprintIds.has(line.type_id)) return null;
   return stated ?? 'unstated';
+}
+
+export function isCopyableBlueprintName(name: string): boolean {
+  return name.endsWith(' Blueprint');
 }
 
 export function mayBeBlueprintName(name: string): boolean {

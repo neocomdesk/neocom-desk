@@ -1,4 +1,3 @@
-import { BlueprintBadge } from './BlueprintBadge';
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { RowMoreActions, TypeIcon } from '@/components/ui';
@@ -24,6 +23,7 @@ import {
   SortColumnButton,
   ValueFigure,
 } from './assetBrowserRows';
+import { BlueprintBadge } from './BlueprintBadge';
 import type { AssetSort, AssetSortColumn } from './assetSortPreference';
 
 const NAME_CELL = 'min-w-0 flex-[4_1_0]';

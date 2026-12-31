@@ -58,7 +58,8 @@ async function readContractStock(
     }
     itemsByContractId.set(contract.contract_id, outcome.result.data);
   }
-  const copyableBlueprintIds = await loadCopyableBlueprintTypeIds();
+  const anyItems = [...itemsByContractId.values()].some((items) => items !== null);
+  const copyableBlueprintIds = anyItems ? await loadCopyableBlueprintTypeIds() : new Set<number>();
   return { contracts: contracts.cached.data, itemsByContractId, copyableBlueprintIds };
 }
 
