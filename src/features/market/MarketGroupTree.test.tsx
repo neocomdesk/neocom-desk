@@ -3,7 +3,6 @@ import { render, screen } from '@testing-library/react';
 import '@/i18n';
 import type { MarketGroupNode, MarketTypeEntry } from '@/sde/marketTypes';
 import { MarketGroupTree, type MarketGroupTreeProps } from './MarketGroupTree';
-import { filterMarketTree } from './marketTree';
 
 const GROUPS: MarketGroupNode[] = [{ id: 1, name: 'Frigates', parentId: null, hasTypes: true }];
 const TYPES: MarketTypeEntry[] = [
@@ -17,10 +16,7 @@ function renderTree(over: Partial<MarketGroupTreeProps> = {}) {
       groups={GROUPS}
       childrenByParent={new Map([[null, GROUPS]])}
       typesByGroup={new Map([[1, TYPES]])}
-      filterResult={null}
       expandedIds={new Set([1])}
-      searchCollapsedIds={new Set()}
-      searchCategories={null}
       onToggle={() => {}}
       onSelect={() => {}}
       selectedTypeId={null}
@@ -37,12 +33,6 @@ describe('MarketGroupTree no-orders cue (issue #6200)', () => {
       screen.getByRole('button', { name: 'Gold Magnate No orders in The Forge' })
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Rifter' })).toBeTruthy();
-  });
-
-  it('marks a search match the same way, Best match included', () => {
-    renderTree({ filterResult: filterMarketTree(GROUPS, TYPES, 'gold magnate') });
-    expect(screen.getAllByText('No orders in The Forge')).toHaveLength(1);
-    expect(screen.getByText('Best match')).toBeTruthy();
   });
 
   it('draws nothing without a cue', () => {

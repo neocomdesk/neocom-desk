@@ -72,9 +72,9 @@ Default tab (`/market` and unknown segments redirect here; `src/app/pageTabs.ts:
 
 | Feature | Notes |
 | --- | --- |
-| Search box | Filters EVE Market Group tree by item name, min 3 chars (`MARKET_TREE_MIN_QUERY_LENGTH`), debounced write to URL `browser.q` (reload/share restores). Words match in any order, by their start. Ranked (`searchByRelevance` in `features/market/marketTree.ts`): exact name, then names with words starting as typed, then names only containing the text; within each, blueprints, SKINs, apparel, personalization and special edition items come last. Hints: "too short", "closest spellings" (`lib/fuzzySearch`: each word may hold a typo, only when nothing matches as typed), capped at the 50 best matches with total shown. Exact-name match pinned as "Best match" above tree |
+| Search box | Lists matching items best first (`MarketSearchResults`, `features/market/marketSearch.ts`), min 3 chars (`MARKET_SEARCH_MIN_QUERY_LENGTH`), debounced write to URL `browser.q` (reload/share restores). Words match in any order, by their start. Order: exact name, then names with words starting as typed, then names only containing the text; within each, blueprints and then SKINs, apparel, personalization and special edition items come last. Each row names its category path and, when nobody sells it there, "No orders in {region}". A chip per top-level category, with its count, narrows the list to it; a second press or a new search clears it. Hints: "too short", "similar names" (`lib/fuzzySearch`: each word may hold a typo, only when nothing matches as typed), "Showing 50 of N" (`MARKET_SEARCH_ROW_LIMIT`, per category when one is picked) |
 | Filter funnel (`BrowserFilterBar`) | Same `BrowserFilterValue` as the scope bar: Distance (Jump Range select + Current System picker), Min quantity, Security chips (high/low/null/etc via `SPACE_KINDS`), NPC stations only. Security + NPC only appear when the book spans stations (Region mode or Jump Range set). Active-count badge. Phone: sheet with draft + Apply. `OrderBookScopeBar.tsx:59-125` |
-| Market Group tree | Expand/collapse, items with type icon, `aria-current` on selected. Search forces matched branches open but user can still collapse (separate `searchCollapsedIds`). `?group=` cross-link pre-expands a category once. Max height 32rem / viewport on desktop. 44px rows on touch. `Market.tsx:156-258` |
+| Market Group tree | Expand/collapse, items with type icon, `aria-current` on selected. Shown while the search box holds fewer than 3 characters. `?group=` cross-link pre-expands a category once. Max height 32rem / viewport on desktop. 44px rows on touch. `Market.tsx:156-258` |
 | Empty/loading/error | Spinner while loading; `market.loadFailedTitle` + Refresh retries; "no results" EmptyState |
 | Quickbar list | Below tree. See section 4.6 |
 
@@ -730,7 +730,7 @@ Go to Market, pick the item and set a jump range from your system. It searches a
 
 ### How do I search for an item by name?
 
-Go to Market and type any part of the name. Word order doesn't matter, and you can skip words: "mining type b" finds every type B mining crystal. If nothing matches, it shows the closest spellings. Ships and modules come before their blueprints and SKINs.
+Go to Market and type any part of the name. You can skip words, and word order doesn't matter. If nothing matches, it shows similar names. The best match comes first, with ships and modules ahead of their blueprints and SKINs. Press a category above the list to see only that kind.
 
 - Page: `/market/browser`
 - Login: not needed

@@ -1,5 +1,4 @@
 import { describe, it, expect, vi } from 'vitest';
-import type { MarketTypeEntry } from '@/sde/marketTypes';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -33,28 +32,42 @@ vi.mock('@/sde/loadMarketSde', async () =>
 installMarketHarness();
 
 describe('Market Browser', () => {
-  it('filters the Market Group tree in place, hiding branches with no match', async () => {
+  it('swaps the Market Group tree for the matching items, and back when the search is cleared', async () => {
     const user = userEvent.setup({ delay: null });
     renderMarketRoute();
 
     expect(await screen.findByRole('button', SHIPS_GROUP)).toBeInTheDocument();
-    expect(screen.getByText('Ore')).toBeInTheDocument();
-
     await user.type(screen.getByRole('searchbox'), 'rift');
 
-    expect(await screen.findByText('Rifter')).toBeInTheDocument();
-    expect(screen.getByRole('button', SHIPS_GROUP)).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Rifter' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', SHIPS_GROUP)).not.toBeInTheDocument();
     expect(screen.queryByText('Ore')).not.toBeInTheDocument();
+
+    await user.clear(screen.getByRole('searchbox'));
+    expect(await screen.findByRole('button', SHIPS_GROUP)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Rifter' })).not.toBeInTheDocument();
   });
 
-  it('pins an exact-name match under a "Best match" heading above the tree (issue #1742)', async () => {
+  it('forgets the picked category on a new search, even one typed back', async () => {
+    vi.mocked(loadMarketTypes).mockResolvedValueOnce([
+      ...TYPES,
+      { typeId: 90001, name: 'Zephyr Hull', marketGroupId: 2, volume: 1 },
+      { typeId: 90002, name: 'Zephyr Ore', marketGroupId: 3, volume: 1 },
+    ]);
     const user = userEvent.setup({ delay: null });
     renderMarketRoute();
+    const box = await screen.findByRole('searchbox');
+    await user.type(box, 'zephyr');
 
-    await user.type(await screen.findByRole('searchbox'), 'rifter');
+    await user.click(await screen.findByRole('button', { name: 'Ore1' }));
+    expect(screen.queryByRole('button', { name: 'Zephyr Hull' })).not.toBeInTheDocument();
 
-    expect(await screen.findByText('Best match')).toBeInTheDocument();
-    expect(screen.getAllByText('Rifter')).toHaveLength(1);
+    await user.type(box, ' ');
+    expect(await screen.findByRole('button', { name: 'Zephyr Hull' })).toBeInTheDocument();
+    await user.type(box, '{Backspace}');
+    await waitFor(() => expect(box).toHaveValue('zephyr'));
+    expect(await screen.findByRole('button', { name: 'Zephyr Hull' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ore1' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('tells assistive tech whether a Market Group is expanded', async () => {
@@ -96,96 +109,6 @@ describe('Market Browser', () => {
     await user.clear(screen.getByRole('searchbox'));
     await user.type(screen.getByRole('searchbox'), 'zzzzqqq');
     await waitFor(() => expect(statusTexts()).toContain('No items match your search.'));
-  });
-
-  it('lets a matched group be collapsed and re-expanded while a search is active', async () => {
-    const user = userEvent.setup({ delay: null });
-    renderMarketRoute();
-
-    await user.type(await screen.findByRole('searchbox'), 'rift');
-    expect(await screen.findByText('Rifter')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', SHIPS_GROUP));
-    expect(screen.queryByText('Rifter')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', SHIPS_GROUP)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', SHIPS_GROUP));
-    expect(await screen.findByText('Rifter')).toBeInTheDocument();
-  });
-
-  describe('search category headers (issue #3136)', () => {
-    const zephyrs = (count: number, marketGroupId: number): MarketTypeEntry[] =>
-      Array.from({ length: count }, (_, i) => ({
-        typeId: 90000 + marketGroupId * 100 + i,
-        name: `Zephyr ${marketGroupId}-${i}`,
-        marketGroupId,
-        volume: 1,
-      }));
-
-    it('starts a lone matching category expanded, with its count in the header name', async () => {
-      const user = userEvent.setup({ delay: null });
-      renderMarketRoute();
-      await user.type(await screen.findByRole('searchbox'), 'rift');
-
-      const ships = await screen.findByRole('button', { name: 'Ships · 1' });
-      expect(ships).toHaveAttribute('aria-expanded', 'true');
-      expect(screen.getByText('Rifter')).toBeInTheDocument();
-    });
-
-    it('opens every category when the matches fit in a dozen rows', async () => {
-      vi.mocked(loadMarketTypes).mockResolvedValueOnce([
-        ...TYPES,
-        ...zephyrs(2, 2),
-        ...zephyrs(3, 3),
-      ]);
-      const user = userEvent.setup({ delay: null });
-      renderMarketRoute();
-      await user.type(await screen.findByRole('searchbox'), 'zephyr');
-
-      expect(await screen.findByRole('button', { name: 'Ships · 2' })).toHaveAttribute(
-        'aria-expanded',
-        'true'
-      );
-      expect(screen.getByRole('button', { name: 'Ore · 3' })).toHaveAttribute(
-        'aria-expanded',
-        'true'
-      );
-      expect(screen.getByText('Zephyr 3-2')).toBeInTheDocument();
-    });
-
-    it('starts broad searches collapsed, expands one on click, and resets when the text changes', async () => {
-      vi.mocked(loadMarketTypes).mockResolvedValueOnce([
-        ...TYPES,
-        ...zephyrs(8, 2),
-        ...zephyrs(8, 3),
-      ]);
-      const user = userEvent.setup({ delay: null });
-      renderMarketRoute();
-      const box = await screen.findByRole('searchbox');
-      await user.type(box, 'zephyr');
-
-      const ships = await screen.findByRole('button', { name: 'Ships · 8' });
-      const ore = screen.getByRole('button', { name: 'Ore · 8' });
-      expect(ships).toHaveAttribute('aria-expanded', 'false');
-      expect(ore).toHaveAttribute('aria-expanded', 'false');
-      expect(screen.queryByText('Zephyr 3-0')).not.toBeInTheDocument();
-
-      await user.click(ore);
-      expect(await screen.findByText('Zephyr 3-0')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Ore · 8' })).toHaveAttribute(
-        'aria-expanded',
-        'true'
-      );
-
-      await user.clear(box);
-      await user.type(box, 'phyr');
-      await waitFor(() =>
-        expect(screen.getByRole('button', { name: 'Ore · 8' })).toHaveAttribute(
-          'aria-expanded',
-          'false'
-        )
-      );
-    });
   });
 
   it('a ?group= link lands the tree expanded down to that category (issue #407)', async () => {

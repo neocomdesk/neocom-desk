@@ -44,10 +44,8 @@ import { pickHubFor, useHubFor } from '@/features/market/hub';
 import { HubField } from '@/features/market/HubMenu';
 import { DEFAULT_JUMP_RANGE } from '@/engine/route/jumpRange';
 import { JumpRangeNote } from '@/features/route/JumpRangeControls';
-import {
-  MARKET_TREE_MATCH_LIMIT,
-  MARKET_TREE_MIN_QUERY_LENGTH,
-} from '@/features/market/marketTree';
+import { MARKET_SEARCH_MIN_QUERY_LENGTH } from '@/features/market/marketSearch';
+import { MarketSearchResults } from '@/features/market/MarketSearchResults';
 import { MarketGroupTree } from '@/features/market/MarketGroupTree';
 import { useIsDesktop } from '@/lib/useIsDesktop';
 import { useIsPhone } from '@/lib/useIsPhone';
@@ -223,9 +221,7 @@ export function Market() {
     query,
     setQuery,
     expandedIds,
-    searchCollapsedIds,
-    searchCategories,
-    filterResult,
+    searchResult,
     handleToggle,
     itemTab,
     setItemTab,
@@ -240,13 +236,13 @@ export function Market() {
   });
 
   let browserStatus: string | null = null;
-  if (filterResult) {
+  if (searchResult) {
     browserStatus =
-      filterResult.visibleGroupIds.size === 0 && !filterResult.bestMatch
+      searchResult.matches.length === 0
         ? t('market.noResults')
-        : t('market.searchMatchCount', { count: filterResult.totalMatches });
+        : t('market.searchMatchCount', { count: searchResult.matches.length });
   } else if (query.trim().length > 0) {
-    browserStatus = t('market.searchTooShort', { min: MARKET_TREE_MIN_QUERY_LENGTH });
+    browserStatus = t('market.searchTooShort', { min: MARKET_SEARCH_MIN_QUERY_LENGTH });
   }
 
   const itemHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -272,11 +268,11 @@ export function Market() {
     const wantedTypeId = backToFinderTypeIdRef.current;
     if (wantedTypeId === null) return;
     backToFinderTypeIdRef.current = null;
-    const treeButton = finderPanelRef.current?.querySelector<HTMLElement>(
-      `[data-tree-item-id="${wantedTypeId}"]`
+    const itemButton = finderPanelRef.current?.querySelector<HTMLElement>(
+      `[data-finder-item-id="${wantedTypeId}"]`
     );
     const target =
-      treeButton ??
+      itemButton ??
       finderPanelRef.current?.querySelector<HTMLElement>(`[data-recent-item-id="${wantedTypeId}"]`);
     if (target) target.focus();
     else searchInputRef.current?.focus();
@@ -709,26 +705,12 @@ export function Market() {
                   />
                 )}
 
-                {query.trim().length > 0 && query.trim().length < MARKET_TREE_MIN_QUERY_LENGTH && (
-                  <p className="shrink-0 pt-2 text-[0.6875rem] text-text-dim uppercase">
-                    {t('market.searchTooShort', { min: MARKET_TREE_MIN_QUERY_LENGTH })}
-                  </p>
-                )}
-
-                {filterResult?.fuzzy && (
-                  <p className="shrink-0 pt-2 text-[0.6875rem] text-text-dim uppercase">
-                    {t('market.searchFuzzy')}
-                  </p>
-                )}
-
-                {filterResult?.capped && (
-                  <p className="shrink-0 pt-2 text-[0.6875rem] text-warning uppercase">
-                    {t('market.searchCapped', {
-                      limit: MARKET_TREE_MATCH_LIMIT,
-                      total: filterResult.totalMatches,
-                    })}
-                  </p>
-                )}
+                {query.trim().length > 0 &&
+                  query.trim().length < MARKET_SEARCH_MIN_QUERY_LENGTH && (
+                    <p className="shrink-0 pt-2 text-[0.6875rem] text-text-dim uppercase">
+                      {t('market.searchTooShort', { min: MARKET_SEARCH_MIN_QUERY_LENGTH })}
+                    </p>
+                  )}
 
                 {catalogueError ? (
                   <EmptyState
@@ -738,28 +720,34 @@ export function Market() {
                   />
                 ) : catalogueLoading ? (
                   <Spinner block="panel" label={t('common.loading')} />
-                ) : filterResult &&
-                  filterResult.visibleGroupIds.size === 0 &&
-                  !filterResult.bestMatch ? (
+                ) : searchResult?.matches.length === 0 ? (
                   <EmptyState title={t('market.noResults')} className="py-8" />
                 ) : (
                   <div
                     ref={treeRef}
                     className="mt-3 flex min-h-0 flex-col border-t border-line pt-2 lg:flex-1"
                   >
-                    <MarketGroupTree
-                      groups={groups ?? []}
-                      childrenByParent={childrenByParent}
-                      typesByGroup={typesByGroup}
-                      filterResult={filterResult}
-                      expandedIds={expandedIds}
-                      searchCollapsedIds={searchCollapsedIds}
-                      searchCategories={searchCategories}
-                      onToggle={handleToggle}
-                      onSelect={handleSelectItem}
-                      selectedTypeId={selectedTypeId}
-                      noOrders={noOrders}
-                    />
+                    {searchResult ? (
+                      <MarketSearchResults
+                        key={searchResult.query}
+                        result={searchResult}
+                        groupsById={groupsById}
+                        onSelect={handleSelectItem}
+                        selectedTypeId={selectedTypeId}
+                        noOrders={noOrders}
+                      />
+                    ) : (
+                      <MarketGroupTree
+                        groups={groups ?? []}
+                        childrenByParent={childrenByParent}
+                        typesByGroup={typesByGroup}
+                        expandedIds={expandedIds}
+                        onToggle={handleToggle}
+                        onSelect={handleSelectItem}
+                        selectedTypeId={selectedTypeId}
+                        noOrders={noOrders}
+                      />
+                    )}
                   </div>
                 )}
 
