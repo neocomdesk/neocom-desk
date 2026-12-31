@@ -1,6 +1,11 @@
 import { createColumnVisibilitySetting } from '@/lib/columnVisibility';
 
-export const OPPORTUNITIES_COLUMN_IDS = ['blueprint', 'duration', 'orderDepth'] as const;
+export const OPPORTUNITIES_COLUMN_IDS = [
+  'blueprint',
+  'totalProfit',
+  'duration',
+  'orderDepth',
+] as const;
 export type OpportunitiesColumnId = (typeof OPPORTUNITIES_COLUMN_IDS)[number];
 export const OPPORTUNITIES_DEFAULT_COLUMNS: readonly OpportunitiesColumnId[] = [];
 export const useVisibleOpportunitiesColumns = createColumnVisibilitySetting({

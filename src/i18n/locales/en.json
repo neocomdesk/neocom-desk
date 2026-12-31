@@ -4979,6 +4979,8 @@
     "opportunitiesRankLabel": "Rank {{rank}}",
     "opportunitiesBlueprint": "Blueprint",
     "opportunitiesUnitMargin": "Unit margin",
+    "opportunitiesTotalProfit": "Profit, all runs",
+    "opportunitiesRunsCovered": "×{{runs}}",
     "vs90d": "vs 90d",
     "vs90dTooltip": "Latest full day's average price in the hub's region, compared with the median daily price over the last {{windowDays}} days. Amber from +{{spikePct}}%: a profit built on a short spike may be gone before your build finishes. Blank if the item traded on fewer than {{minDays}} of those days.",
     "opportunitiesStockCovers": "Stock covers",

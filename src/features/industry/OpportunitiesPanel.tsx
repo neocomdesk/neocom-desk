@@ -74,6 +74,7 @@ import { priceVsMedianFor, usePriceVsMedian } from './usePriceVsMedian';
 import { Vs90dFigure } from './Vs90dFigure';
 import { vs90dTooltip } from './vs90d';
 import { StartPlanButton } from './StartPlanButton';
+import { TotalProfitFigure } from './TotalProfitFigure';
 import { COL_ICON, COL_SMALL_NUMBER } from '@/components/ui/dataTableWidths';
 import { opportunitiesCsvColumns, skillGateExport } from './opportunitiesCsv';
 import { TableActionsMenu } from '@/components/ui/TableExport';
@@ -117,6 +118,7 @@ const SORT_VALUE = {
     row.candidate.blueprint.runs === -1 ? Number.MAX_SAFE_INTEGER : row.candidate.blueprint.runs,
   unitMargin: (row: OpportunityRow) => unitMargin(row) ?? undefined,
   margin: (row: OpportunityRow) => row.result.marginPct ?? undefined,
+  totalProfit: (row: OpportunityRow) => row.result.profit ?? undefined,
   vs90d: (row: OpportunityRow) => row.vs90d ?? undefined,
   stockCovers: (row: OpportunityRow) => stockCoverage(row)?.coveredPct,
   stillToBuy: (row: OpportunityRow) => stockCoverage(row)?.stillToBuyIsk,
@@ -448,6 +450,26 @@ export function OpportunitiesPanel({
       sortValue: SORT_VALUE.margin,
       render: (row) =>
         row.reactionLocation ? null : numericCell(row.result.marginPct, formatPercent, unknown),
+    },
+    {
+      id: 'totalProfit',
+      header: t('industry.opportunitiesTotalProfit'),
+      width: '16ch',
+      align: 'right',
+      className: 'tabular-nums',
+      sortValue: SORT_VALUE.totalProfit,
+      render: (row) =>
+        row.reactionLocation ? null : (
+          <TotalProfitFigure row={row}>
+            {numericCell(
+              row.result.profit,
+              (v) => (
+                <IskAmount value={v} decimals={0} />
+              ),
+              unknown
+            )}
+          </TotalProfitFigure>
+        ),
     },
     {
       id: 'vs90d',

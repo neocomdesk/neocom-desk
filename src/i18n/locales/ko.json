@@ -4766,6 +4766,8 @@
     "opportunitiesRankLabel": "{{rank}}위",
     "opportunitiesBlueprint": "블루프린트",
     "opportunitiesUnitMargin": "개당 마진",
+    "opportunitiesTotalProfit": "이익(전체 횟수)",
+    "opportunitiesRunsCovered": "×{{runs}}",
     "vs90d": "90일 대비",
     "vs90dTooltip": "허브 지역에서 가장 최근의 온전한 하루 평균 가격을 최근 {{windowDays}}일의 일일 가격 중앙값과 비교한 값이에요. +{{spikePct}}%부터 주황색: 짧은 급등에 기댄 이익은 제작이 끝나기 전에 사라질 수 있어요. 그 기간 중 거래일이 {{minDays}}일 미만인 아이템은 비워 둬요.",
     "opportunitiesStockCovers": "재고 충당",

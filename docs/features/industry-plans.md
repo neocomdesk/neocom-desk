@@ -673,3 +673,12 @@ Go to Industry, then **Opportunities**. It ranks what you can build from your ow
 - Login: needed
 - Also asked as: what should i build, profitable, opportunities, best item to build
 - Answer id: `build-ideas`
+
+### How much would a whole blueprint copy make?
+
+Go to Industry, then **Opportunities**. In the ranked list, open **Columns** and tick **Profit, all runs**. It shows what building every run on the copy would make, with the run count beside it. An original counts as one run. On a phone, pick it under **Sort by**.
+
+- Page: `/industry/opportunities`
+- Login: needed
+- Also asked as: total profit, all runs, whole bpc, blueprint copy profit
+- Answer id: `bpc-total-profit`

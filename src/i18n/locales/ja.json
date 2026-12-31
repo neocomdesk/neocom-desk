@@ -4767,6 +4767,8 @@
     "opportunitiesRankLabel": "{{rank}}位",
     "opportunitiesBlueprint": "ブループリント",
     "opportunitiesUnitMargin": "1個あたりのマージン",
+    "opportunitiesTotalProfit": "利益（全ラン）",
+    "opportunitiesRunsCovered": "×{{runs}}",
     "vs90d": "90日比",
     "vs90dTooltip": "ハブのリージョンで直近の丸1日の平均価格を、過去{{windowDays}}日間の日次価格の中央値と比べたものです。+{{spikePct}}%以上は琥珀色で表示します。短期的な高騰による利益は、製造が終わる前に消えている可能性があります。そのうち{{minDays}}日未満しか取引がなかったアイテムは空欄です。",
     "opportunitiesStockCovers": "在庫でまかなえる",

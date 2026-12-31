@@ -9,7 +9,11 @@ import { MobileOpportunityList } from './MobileOpportunityList';
 
 const catalogEntry = {
   blueprintTypeID: 900,
-  blueprint: { activity: 'manufacturing', skills: [] },
+  blueprint: {
+    activity: 'manufacturing',
+    skills: [],
+    products: [{ typeID: 1000, quantity: 1 }],
+  },
   productTypeID: 1000,
   productName: 'Widget Alpha',
   productNameLower: 'widget alpha',
@@ -68,5 +72,56 @@ describe('MobileOpportunityList', () => {
         candidate: expect.objectContaining({ catalogEntry: catalogEntry }),
       })
     );
+  });
+
+  it('sorts by profit over all runs, shows the run count, and blanks a row with no reaction location', async () => {
+    const user = userEvent.setup();
+    const priced = (id: number, name: string, runs: number, profit: number | null, extra = {}) =>
+      ({
+        ...row,
+        candidate: {
+          ...row.candidate,
+          id: `91:${id}`,
+          blueprint: { item_id: id, type_id: 900 + id, runs },
+          catalogEntry: { ...catalogEntry, productName: name },
+        },
+        result: { ...row.result, profit },
+        ...extra,
+      }) as unknown as OpportunityRow;
+    render(
+      withItemActions(
+        <MobileOpportunityList
+          rows={[
+            priced(1, 'Small', 2, 100),
+            priced(2, 'Large', 10, 900),
+            priced(3, 'Unpriced', 3, null),
+            priced(4, 'Stranded', 4, null, { reactionLocation: 'unset' }),
+          ]}
+          showCharacterColumn={false}
+          selectedIds={new Set()}
+          onToggleSelected={() => {}}
+          onClearSelected={() => {}}
+          onCompare={() => {}}
+          onStartPlan={() => Promise.resolve(false)}
+          onViewHistory={() => {}}
+          skillGateFor={() => undefined}
+          nameForSkill={(id) => String(id)}
+          nameForCharacter={(id) => String(id)}
+        />,
+        fakeItemActions()
+      ),
+      { wrapper: MemoryRouter }
+    );
+    await user.click(screen.getByRole('button', { name: /Sort by/ }));
+    await user.click(screen.getByRole('menuitem', { name: 'Profit, all runs' }));
+    const cards = screen.getAllByRole('listitem');
+    expect(cards[0]).toHaveTextContent('Large');
+    expect(cards[0]).toHaveTextContent('+900');
+    expect(cards[0]).toHaveTextContent('×10');
+    expect(cards[1]).toHaveTextContent('Small');
+    const unpriced = cards.find((card) => card.textContent?.includes('Unpriced'))!;
+    expect(unpriced).toHaveTextContent('— ×3');
+    const stranded = cards.find((card) => card.textContent?.includes('Stranded'))!;
+    expect(stranded).not.toHaveTextContent('×4');
   });
 });
