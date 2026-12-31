@@ -38,36 +38,31 @@ export interface MarketSearchResult {
   fuzzy: boolean;
 }
 
-function rankMatches(
+function rankEntries(
   types: readonly MarketTypeEntry[],
   query: string,
-  groupsById: ReadonlyMap<number, MarketGroupNode>
-): { matches: MarketSearchMatch[]; fuzzy: boolean } {
+  categoryOf: (entry: MarketTypeEntry) => number
+): { entries: MarketTypeEntry[]; fuzzy: boolean } {
   const byName = { primary: (entry: MarketTypeEntry) => entry.name, limit: Infinity };
-  const categoryOf = (entry: MarketTypeEntry) => rootOf(entry.marketGroupId, groupsById);
+  const rankOf = (entry: MarketTypeEntry) => categoryRank(categoryOf(entry));
 
   const asTyped = rankedSearch(types, query, { ...byName, ignoreSeparators: true });
   if (asTyped.length === 0) {
-    const tieBreak = (a: MarketTypeEntry, b: MarketTypeEntry) =>
-      categoryRank(categoryOf(a)) - categoryRank(categoryOf(b));
-    const close = fuzzySearch(types, query, { ...byName, tieBreak });
-    return {
-      matches: close.map((entry) => ({ entry, categoryId: categoryOf(entry) })),
-      fuzzy: close.length > 0,
-    };
+    const tieBreak = (a: MarketTypeEntry, b: MarketTypeEntry) => rankOf(a) - rankOf(b);
+    const entries = fuzzySearch(types, query, { ...byName, tieBreak });
+    return { entries, fuzzy: entries.length > 0 };
   }
 
   const key = searchKey(query.trim());
   const tokens = queryTokens(key) ?? [];
-  const matches = asTyped
+  const entries = asTyped
     .map((entry) => {
       const name = searchKey(entry.name);
-      const categoryId = categoryOf(entry);
       return {
-        match: { entry, categoryId },
+        entry,
         exactRank: name === key ? 0 : 1,
         wordStartRank: tokenPrefixMatchText(name, tokens) ? 0 : 1,
-        categoryRank: categoryRank(categoryId),
+        categoryRank: rankOf(entry),
       };
     })
     .sort(
@@ -76,8 +71,8 @@ function rankMatches(
         a.wordStartRank - b.wordStartRank ||
         a.categoryRank - b.categoryRank
     )
-    .map(({ match }) => match);
-  return { matches, fuzzy: false };
+    .map(({ entry }) => entry);
+  return { entries, fuzzy: false };
 }
 
 export function searchMarket(
@@ -86,7 +81,9 @@ export function searchMarket(
   query: string
 ): MarketSearchResult | null {
   if (query.trim().length < MARKET_SEARCH_MIN_QUERY_LENGTH) return null;
-  const { matches, fuzzy } = rankMatches(types, query, groupsById);
+  const categoryOf = (entry: MarketTypeEntry) => rootOf(entry.marketGroupId, groupsById);
+  const { entries, fuzzy } = rankEntries(types, query, categoryOf);
+  const matches = entries.map((entry) => ({ entry, categoryId: categoryOf(entry) }));
   const counts = new Map<number, number>();
   for (const { categoryId } of matches) counts.set(categoryId, (counts.get(categoryId) ?? 0) + 1);
   const categories = [...counts].map(([id, count]) => ({ id, count }));

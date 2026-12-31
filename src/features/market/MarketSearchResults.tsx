@@ -25,11 +25,10 @@ export function MarketSearchResults({
   noOrders = null,
 }: MarketSearchResultsProps) {
   const { t } = useTranslation();
-  const [picked, setPicked] = useState<{ query: string; categoryId: number } | null>(null);
+  const [pickedId, setPickedId] = useState<number | null>(null);
   const [allChips, setAllChips] = useState(false);
 
-  const { matches, categories, fuzzy, query } = result;
-  const pickedId = picked?.query === query ? picked.categoryId : null;
+  const { matches, categories, fuzzy } = result;
   const narrowed =
     pickedId === null ? matches : matches.filter(({ categoryId }) => categoryId === pickedId);
   const shown = narrowed.slice(0, MARKET_SEARCH_ROW_LIMIT);
@@ -45,7 +44,7 @@ export function MarketSearchResults({
         <div
           role="group"
           aria-label={t('market.hauling.category')}
-          className="flex shrink-0 flex-wrap gap-1.5 pb-2"
+          className="mb-2 flex shrink-0 flex-wrap gap-1.5 lg:max-h-40 lg:overflow-y-auto"
         >
           {chips.map(({ id, count }) => (
             <FilterChip
@@ -53,7 +52,7 @@ export function MarketSearchResults({
               label={groupsById.get(id)?.name ?? ''}
               count={count}
               selected={pickedId === id}
-              onToggle={() => setPicked(pickedId === id ? null : { query, categoryId: id })}
+              onToggle={() => setPickedId(pickedId === id ? null : id)}
             />
           ))}
           {foldable && (
@@ -74,7 +73,7 @@ export function MarketSearchResults({
         </p>
       )}
       <ul
-        key={`${query}:${pickedId}`}
+        key={pickedId ?? 'all'}
         className="max-h-[32rem] divide-y divide-line overflow-y-auto border-t border-line lg:max-h-none lg:min-h-0 lg:flex-1"
       >
         {shown.map(({ entry }) => (
@@ -119,7 +118,7 @@ function ResultRow({
       aria-labelledby={`${id}-name`}
       aria-describedby={`${id}-about`}
       className={cx(
-        'flex min-h-11 w-full items-center gap-2 px-1 py-1 text-left hover:bg-panel-2 md:min-h-0 md:py-0.5',
+        'flex min-h-9 w-full items-center gap-2 px-1 py-1 text-left hover:bg-panel-2 md:min-h-0 md:py-0.5',
         interactiveClassName,
         focusRingInsetClassName
       )}
@@ -138,7 +137,7 @@ function ResultRow({
         <span id={`${id}-about`} className="flex gap-2 text-[0.6875rem] text-text-dim">
           <span className="min-w-0 flex-1 truncate">{path}</span>{' '}
           {noOrdersIn !== null && (
-            <span className="max-w-[50%] shrink-0 truncate">
+            <span className="max-w-[75%] shrink-0 truncate">
               {t('market.noOrdersInRegion', { regionName: noOrdersIn })}
             </span>
           )}

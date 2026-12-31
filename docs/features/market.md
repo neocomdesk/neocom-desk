@@ -730,7 +730,7 @@ Go to Market, pick the item and set a jump range from your system. It searches a
 
 ### How do I search for an item by name?
 
-Go to Market and type any part of the name. Word order doesn't matter, and you can skip words: "mining type b" finds every type B mining crystal. If nothing matches, it shows the closest spellings. Ships and modules come before their blueprints and SKINs.
+Go to Market and type any part of the name. You can skip words, and word order doesn't matter. If nothing matches, it shows similar names. The best match comes first, with ships and modules ahead of their blueprints and SKINs. Press a category above the list to see only that kind.
 
 - Page: `/market/browser`
 - Login: not needed

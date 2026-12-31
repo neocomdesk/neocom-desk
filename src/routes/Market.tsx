@@ -729,6 +729,7 @@ export function Market() {
                   >
                     {searchResult ? (
                       <MarketSearchResults
+                        key={searchResult.query}
                         result={searchResult}
                         groupsById={groupsById}
                         onSelect={handleSelectItem}

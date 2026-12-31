@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { loadGlobalMarkets, loadNpcStations } from '@/sde/loadMarketSde';
+import { loadGlobalMarkets, loadMarketTypes, loadNpcStations } from '@/sde/loadMarketSde';
 import { ESI_BASE_URL } from '@/esi/client';
 import { CORMORANT_TYPE_ID, PLEX_TYPE_ID, RECENT_DATE, TYPES } from '@/test/marketMocks';
 import {
@@ -46,6 +46,28 @@ describe('Market Browser', () => {
     await user.clear(screen.getByRole('searchbox'));
     expect(await screen.findByRole('button', SHIPS_GROUP)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Rifter' })).not.toBeInTheDocument();
+  });
+
+  it('forgets the picked category on a new search, even one typed back', async () => {
+    vi.mocked(loadMarketTypes).mockResolvedValueOnce([
+      ...TYPES,
+      { typeId: 90001, name: 'Zephyr Hull', marketGroupId: 2, volume: 1 },
+      { typeId: 90002, name: 'Zephyr Ore', marketGroupId: 3, volume: 1 },
+    ]);
+    const user = userEvent.setup({ delay: null });
+    renderMarketRoute();
+    const box = await screen.findByRole('searchbox');
+    await user.type(box, 'zephyr');
+
+    await user.click(await screen.findByRole('button', { name: 'Ore1' }));
+    expect(screen.queryByRole('button', { name: 'Zephyr Hull' })).not.toBeInTheDocument();
+
+    await user.type(box, ' ');
+    expect(await screen.findByRole('button', { name: 'Zephyr Hull' })).toBeInTheDocument();
+    await user.type(box, '{Backspace}');
+    await waitFor(() => expect(box).toHaveValue('zephyr'));
+    expect(await screen.findByRole('button', { name: 'Zephyr Hull' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ore1' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('tells assistive tech whether a Market Group is expanded', async () => {

@@ -32,7 +32,7 @@ test('item-finder rows meet the 36px touch floor at 390px', async ({ page }) => 
 
   await page.getByRole('searchbox', { name: 'Search items' }).fill('Tritaniu');
   await expect(page.getByRole('button', { name: 'Minerals', exact: true })).toHaveCount(0);
-  expect(await heightOf(page, 'Tritanium')).toBeGreaterThanOrEqual(44);
+  expect(await heightOf(page, 'Tritanium')).toBeGreaterThanOrEqual(36);
 });
 
 for (const size of [MD_EDGE, DESKTOP]) {

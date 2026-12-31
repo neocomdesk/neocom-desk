@@ -31,6 +31,15 @@ for (const [size, { viewport, hasTouch }] of Object.entries(SIZES)) {
         await box.fill(query);
         await page.waitForTimeout(1200);
         await page.screenshot({ path: `${OUT}/${name}-${size}.png`, scale: 'css' });
+        if (name === 'wide') {
+          const all = page.getByRole('button', { name: /^Show all \(/ });
+          if ((await all.count()) === 0) continue;
+          await all.click();
+          if (size === 'desktop') await page.setViewportSize({ width: 1024, height: 768 });
+          await page.waitForTimeout(700);
+          await page.screenshot({ path: `${OUT}/wide-all-${size}.png`, scale: 'css' });
+          await page.setViewportSize(viewport);
+        }
         if (name !== 'raven') continue;
         const chip = page.getByRole('button', { name: /^Ship SKINs/, pressed: false });
         if ((await chip.count()) === 0) continue;

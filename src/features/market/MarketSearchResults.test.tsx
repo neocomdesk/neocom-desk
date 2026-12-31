@@ -63,13 +63,6 @@ describe('MarketSearchResults', () => {
     expect(rows()).toHaveLength(2);
   });
 
-  it('drops the picked category when the search changes, so it never hides the best match', () => {
-    const { rerender } = render(<MarketSearchResults {...props([SHIP, DRONE])} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Drones1' }));
-    rerender(<MarketSearchResults {...props([SHIP, DRONE], 'rave')} />);
-    expect(rows()).toHaveLength(2);
-  });
-
   it('offers no chips when every match is in one category', () => {
     render(<MarketSearchResults {...props([SHIP])} />);
     expect(screen.queryByRole('group')).toBeNull();
