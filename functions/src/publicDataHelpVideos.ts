@@ -1,11 +1,15 @@
-import { ESI_USER_AGENT } from './esiClient.js';
-import { isRecord } from './guards.js';
+import { chunk } from './chunk.js';
 import { createR2Put, r2ConfigFromEnv, type R2Put } from './r2Client.js';
+import {
+  YOUTUBE_CHANNEL_HANDLE,
+  YOUTUBE_PAGE_SIZE,
+  field,
+  stringField,
+  youtubeLister,
+  type ListYouTube,
+} from './youtubeApi.js';
 
 export const HELP_VIDEOS_R2_KEY = 'help-videos/videos.json';
-export const YOUTUBE_CHANNEL_HANDLE = 'neocomdesk';
-const API = 'https://www.googleapis.com/youtube/v3';
-const PAGE_SIZE = 50;
 const HEADERS = {
   'Content-Type': 'application/json',
   'Cache-Control': 'public, max-age=3600',
@@ -31,8 +35,6 @@ export interface PublicHelpVideosDeps {
   now?: () => number;
 }
 
-type ListYouTube = (path: string, params: Record<string, string>) => Promise<unknown[] | null>;
-
 export function descriptionLine(description: string, label: string): string | null {
   const pattern = new RegExp(`^\\s*${label}:[ \\t]*(.+?)\\s*$`, 'im');
   return pattern.exec(description)?.[1] ?? null;
@@ -44,37 +46,6 @@ export function formatDuration(iso: string): string | null {
   const [hours, minutes, seconds] = match.slice(1).map((part) => Number(part ?? 0));
   const pad = (value: number) => String(value).padStart(2, '0');
   return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`;
-}
-
-function field(value: unknown, key: string): unknown {
-  return isRecord(value) ? value[key] : undefined;
-}
-
-function stringField(value: unknown, key: string): string {
-  const found = field(value, key);
-  return typeof found === 'string' ? found : '';
-}
-
-function youtubeLister(fetchImpl: typeof fetch, apiKey: string): ListYouTube {
-  return async (path, params) => {
-    const items: unknown[] = [];
-    let pageToken = '';
-    do {
-      const query = new URLSearchParams({ ...params, key: apiKey });
-      if (pageToken) query.set('pageToken', pageToken);
-      const response = await fetchImpl(`${API}/${path}?${query}`, {
-        headers: { Accept: 'application/json', 'User-Agent': ESI_USER_AGENT },
-        signal: AbortSignal.timeout(30_000),
-      });
-      if (!response.ok) return null;
-      const body: unknown = await response.json().catch(() => null);
-      const page = field(body, 'items');
-      if (!Array.isArray(page)) return null;
-      items.push(...page);
-      pageToken = stringField(body, 'nextPageToken');
-    } while (pageToken);
-    return items;
-  };
 }
 
 function toHelpVideo(item: unknown): HelpVideo | null {
@@ -116,17 +87,17 @@ async function playlistVideos(list: ListYouTube, playlistId: string): Promise<He
   const entries = await list('playlistItems', {
     part: 'contentDetails',
     playlistId,
-    maxResults: String(PAGE_SIZE),
+    maxResults: String(YOUTUBE_PAGE_SIZE),
   });
   if (!entries) return null;
   const ids = [
     ...new Set(entries.map((entry) => stringField(field(entry, 'contentDetails'), 'videoId'))),
   ].filter(Boolean);
   const videos = new Map<string, HelpVideo>();
-  for (let start = 0; start < ids.length; start += PAGE_SIZE) {
+  for (const batch of chunk(ids, YOUTUBE_PAGE_SIZE)) {
     const found = await list('videos', {
       part: 'snippet,contentDetails,status',
-      id: ids.slice(start, start + PAGE_SIZE).join(','),
+      id: batch.join(','),
     });
     if (!found) return null;
     for (const video of found.flatMap((item) => toHelpVideo(item) ?? [])) {
@@ -144,7 +115,7 @@ export async function publishHelpVideos(deps: PublicHelpVideosDeps): Promise<boo
   const playlists = await list('playlists', {
     part: 'snippet',
     channelId,
-    maxResults: String(PAGE_SIZE),
+    maxResults: String(YOUTUBE_PAGE_SIZE),
   });
   if (!playlists) return false;
   const marked = markedPlaylists(playlists);
