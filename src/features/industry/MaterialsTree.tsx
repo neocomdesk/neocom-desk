@@ -265,7 +265,6 @@ export function MaterialsTree({ kit }: { kit: MaterialsLayoutKit }) {
         ) : (
           <span className="inline-flex items-center gap-1 border border-transparent px-1 text-text-dim">
             <IskAmount value={unit} decimals={0} />
-            <Icon.Rename size={Icon.ICON_SIZE.sm} aria-hidden="true" className="invisible" />
           </span>
         );
       },
