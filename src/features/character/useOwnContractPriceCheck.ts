@@ -15,6 +15,7 @@ import {
   type ContractPriceCheckView,
 } from '@/features/contracts/useContractPriceCheck';
 import type { PriceBasisChoice } from '@/features/contracts/contractPrices';
+import { useOwnCopyCheck } from './useOwnCopyCheck';
 import type { TradeHub } from '@/market/hubs';
 
 export function ownContractAskingPrice(contract: Contract): number {
@@ -38,6 +39,11 @@ function toLine(item: ContractItem, copyableBlueprintIds: ReadonlySet<number>): 
 function whollyUnpriceable(lines: readonly OwnContractLine[]): UnpricedBlueprintKind | null {
   if (lines.length === 0 || lines.some((line) => !line.unpriceable)) return null;
   return lines.some((line) => line.unpriceableKind === 'unstated') ? 'unstated' : 'copy';
+}
+
+function onlyTypeId(lines: readonly OwnContractLine[]): number | null {
+  const [first] = lines;
+  return first && lines.every((line) => line.typeId === first.typeId) ? first.typeId : null;
 }
 
 export function useOwnContractPriceCheck({
@@ -66,6 +72,7 @@ export function useOwnContractPriceCheck({
       included: all.filter((i) => i.is_included && !abyssal(i)).map(line),
       requested: all.filter((i) => !i.is_included && !abyssal(i)).map(line),
       anyIncluded: all.some((i) => i.is_included),
+      anyAbyssal: all.some(abyssal),
     };
   }, [items, copyableBlueprintIds, isAbyssalType]);
 
@@ -99,11 +106,22 @@ export function useOwnContractPriceCheck({
     defaultSide: 'buy',
     sellOverrides,
   });
+  const plainHeading = t(
+    over ? 'contractDetail.priceCheckHeadingPlain' : 'contractDetail.priceCheckHeadingBpcNone'
+  );
+  const soleCopy =
+    comparable && unpriceable !== null && lines.requested.length === 0 && !lines.anyAbyssal;
+  const copyCheck = useOwnCopyCheck({
+    contractId: contract.contract_id,
+    copyTypeId: soleCopy ? onlyTypeId(lines.included) : null,
+    kind: unpriceable,
+    asking,
+    plainHeading,
+  });
   if (!comparable || unpriceable === null) return check;
+  if (copyCheck) return copyCheck;
   return {
-    heading: t(
-      over ? 'contractDetail.priceCheckHeadingPlain' : 'contractDetail.priceCheckHeadingBpcNone'
-    ),
+    heading: plainHeading,
     rows: [],
     busy: false,
     message:

@@ -44,7 +44,18 @@ _Recorded 2026-10-20._
   mark is "unstated": unpriceable like a copy, with no BPO or BPC badge. Some
   real originals go unpriced; that beats a wrong figure. Reaction formulas have
   no copies, so they keep their price. When every line on a side is
-  unpriceable the panel shows one sentence and no hub or side controls.
+  unpriceable there are no hub or side controls: the panel shows copies for sale
+  (next bullet) or one sentence.
+- **An own contract for one blueprint, copy or unstated, is held against copies
+  for sale now** (`ownCopyCheck`), for ISK contracts only. ESI gives an own
+  contract's lines no ME, TE or runs, so: a contract still in the Public Contract
+  Offers snapshot takes them from there and gets the similar-copies check, its
+  difference in neutral colour; any other gets the median and cheapest per run of
+  copies at any ME and TE, labelled a rough guide and with no percent, since its
+  own runs are unknown. The issuer's description is never parsed for them. These
+  are today's asks even for a finished contract: past listings are not kept. A
+  contract the snapshot lists as an original is never held against copies.
+  Swaps, mixed blueprints and contracts with an abyssal module get a sentence.
 - **A blueprint copy listing is held per run against similar copies** of the
   same blueprint (ME within 2, TE within 4), shown as median and cheapest, and
   only with at least three similar copies, in Contract Search as well as BPC

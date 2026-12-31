@@ -6,6 +6,7 @@ import { mswServer, sdeRecords, SDE_TEST_RELEASE } from '@/test/msw';
 import { sdeStationHandlers } from '@/test/sdeStation';
 import { SDE_API_BASE } from '@/sde/sdeApi';
 import { loadBlueprints } from '@/sde/loadSde';
+import type { BpcContractRow } from '@/engine/contracts/bpcSearch';
 import '@/i18n';
 import { configureEsi, ESI_BASE_URL } from '@/esi/client';
 import { db } from '@/db';
@@ -68,6 +69,9 @@ vi.mock('@/features/contracts/contractFittingLink', () => fittingLink);
 
 const snapshotMock = vi.hoisted(() => ({ loadHubSnapshotRange: vi.fn() }));
 vi.mock('@/features/market/hubSnapshot', () => snapshotMock);
+
+const listingsMock = vi.hoisted(() => ({ loadPublicBpcContracts: vi.fn() }));
+vi.mock('@/features/bpcContracts/syncedContracts', () => listingsMock);
 
 function openPricesOn(
   date: string,
@@ -154,6 +158,9 @@ beforeEach(async () => {
   await db.contractItemArchive.clear();
   usePublicInfoModalStore.setState({ request: null });
   pricesMock.getHubPrices.mockReset().mockResolvedValue(new Map());
+  listingsMock.loadPublicBpcContracts
+    .mockReset()
+    .mockResolvedValue({ data: { rows: [], originals: [] } });
   snapshotMock.loadHubSnapshotRange
     .mockReset()
     .mockResolvedValue({ saved: new Map(), historical: new Map() });
@@ -751,7 +758,7 @@ describe('ContractDetailModal', () => {
     };
 
     it.each([
-      ['a copy', { raw_quantity: -2 }, /Blueprint copies don't sell/],
+      ['a copy', { raw_quantity: -2 }, /Too few copies of this blueprint/],
       ['a blueprint ESI says nothing about', {}, /original or a copy/],
     ])('shows a sentence and no figures for %s on its own', async (_name, over, sentence) => {
       openPricesOn('2026-08-25', { 638: { buy: 900_000_000, sell: 1_000_000_000 } });
@@ -759,10 +766,96 @@ describe('ContractDetailModal', () => {
       open(ITEM_EXCHANGE);
 
       const check = await screen.findByRole('region', { name: 'Price check' });
-      expect(within(check).getByText(sentence)).toBeInTheDocument();
+      expect(await within(check).findByText(sentence)).toBeInTheDocument();
       expect(within(check).queryByRole('button')).not.toBeInTheDocument();
       expect(screen.queryByText(/900,000,000/)).not.toBeInTheDocument();
       expect(snapshotMock.loadHubSnapshotRange).not.toHaveBeenCalled();
+    });
+
+    describe('against copies for sale', () => {
+      const listing = (over: Partial<BpcContractRow>): BpcContractRow => ({
+        contractId: 1,
+        regionId: 10000002,
+        locationId: 60003760,
+        typeId: 638,
+        price: 1_000_000,
+        isAuction: false,
+        me: 0,
+        te: 0,
+        runs: 1,
+        quantity: 1,
+        dateExpired: 0,
+        isMultiType: false,
+        ...over,
+      });
+      const others = [2_000_000, 3_000_000, 4_000_000].map((price, i) =>
+        listing({ contractId: i + 1, price })
+      );
+      const forSale = (rows: BpcContractRow[], originals: BpcContractRow[] = []) =>
+        listingsMock.loadPublicBpcContracts.mockResolvedValue({ data: { rows, originals } });
+
+      it('shows what copies ask today, with no percent, for a finished contract', async () => {
+        forSale(others);
+        serve([{ ...BLUEPRINT_LINE, raw_quantity: -2 }]);
+        open(FINISHED_FOR_4000);
+
+        const check = await screen.findByRole('region', {
+          name: 'Price check · 3 copies for sale now',
+        });
+        expect(within(check).getByText('4,000 ISK')).toBeInTheDocument();
+        expect(within(check).getByText('3,000,000 ISK')).toBeInTheDocument();
+        expect(within(check).getByText('2,000,000 ISK')).toBeInTheDocument();
+        expect(within(check).getByText(/A rough guide/)).toBeInTheDocument();
+        expect(within(check).queryByText(/%/)).not.toBeInTheDocument();
+      });
+
+      it('keeps saying a blueprint may be an original beside the copies', async () => {
+        forSale(others);
+        serve([BLUEPRINT_LINE]);
+        open(FINISHED_FOR_4000);
+
+        const check = await screen.findByRole('region', { name: /copies for sale now/ });
+        expect(within(check).getByText(/an original or a copy/)).toBeInTheDocument();
+      });
+
+      it('holds an open listed contract against similar copies, in neutral colour', async () => {
+        forSale([listing({ contractId: 12345, price: 6_000_000 }), ...others]);
+        serve([BLUEPRINT_LINE]);
+        open(OUTSTANDING_FOR_4000);
+
+        const check = await screen.findByRole('region', {
+          name: 'Is it fair? · 3 similar copies for sale now',
+        });
+        const difference = within(check).getByText('+100.0%');
+        expect(difference).not.toHaveClass('text-isk-neg');
+        expect(within(check).getByText('6,000,000 ISK')).toBeInTheDocument();
+      });
+
+      it('never holds a contract listed as an original against copies', async () => {
+        forSale(others, [listing({ contractId: 12345, runs: -1 })]);
+        serve([BLUEPRINT_LINE]);
+        open(OUTSTANDING_FOR_4000);
+
+        const check = await screen.findByRole('region', { name: 'Is it fair?' });
+        expect(await within(check).findByText(/we can't price it/)).toBeInTheDocument();
+      });
+
+      it('says the copies could not be loaded', async () => {
+        listingsMock.loadPublicBpcContracts.mockResolvedValue(null);
+        serve([{ ...BLUEPRINT_LINE, raw_quantity: -2 }]);
+        open(FINISHED_FOR_4000);
+        expect(await screen.findByText(/Couldn't load the copies/)).toBeInTheDocument();
+      });
+
+      it('compares nothing for two different blueprints', async () => {
+        forSale(others);
+        serve([
+          { ...BLUEPRINT_LINE, raw_quantity: -2 },
+          { ...BLUEPRINT_LINE, record_id: 2, type_id: 34, raw_quantity: -2 },
+        ]);
+        open(FINISHED_FOR_4000);
+        expect(await screen.findByText(/can't price this contract/)).toBeInTheDocument();
+      });
     });
 
     it('says so for several blueprints, under the live heading while the contract is open', async () => {
@@ -770,7 +863,7 @@ describe('ContractDetailModal', () => {
       open(OUTSTANDING_FOR_4000);
 
       const check = await screen.findByRole('region', { name: 'Is it fair?' });
-      expect(within(check).getByText(/for every blueprint here/)).toBeInTheDocument();
+      expect(await within(check).findByText(/for every blueprint here/)).toBeInTheDocument();
     });
 
     it('gives a swap no figures when one side is only a copy', async () => {
@@ -790,7 +883,7 @@ describe('ContractDetailModal', () => {
       open(ITEM_EXCHANGE);
 
       const check = await screen.findByRole('region', { name: 'Price check' });
-      expect(within(check).getByText(/original or a copy/)).toBeInTheDocument();
+      expect(await within(check).findByText(/original or a copy/)).toBeInTheDocument();
       expect(screen.getByText('Rifter Blueprint')).toBeInTheDocument();
     });
 

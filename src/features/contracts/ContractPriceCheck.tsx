@@ -42,6 +42,7 @@ export function ContractPriceCheck({
   flip,
   hubMenu,
   message,
+  footnote,
   busy = false,
 }: {
   heading: string;
@@ -49,6 +50,7 @@ export function ContractPriceCheck({
   flip?: PriceCheckFlip;
   hubMenu?: PriceCheckHubMenu;
   message?: ReactNode;
+  footnote?: string;
   busy?: boolean;
 }) {
   return (
@@ -98,6 +100,7 @@ export function ContractPriceCheck({
           ))}
         </dl>
       )}
+      {footnote && <p className="mt-1.5 text-text-dim">{footnote}</p>}
     </section>
   );
 }
