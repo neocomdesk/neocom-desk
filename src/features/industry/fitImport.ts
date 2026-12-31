@@ -13,9 +13,9 @@ import {
   parseAppraisalPasteDetailed,
   type AppraisalUnreadableLine,
 } from '@/engine/market/appraisalPaste';
-import { pastedCopyJobs } from '@/engine/market/appraisalBlueprints';
+import { pastedCopyRuns } from '@/engine/market/appraisalBlueprints';
 import type { ActivityFacilityDefaults } from './facilityDefaults';
-import { findOwnedBlueprint } from './data';
+import { findOwnedBlueprint, heldCopies, type HeldCopy } from './data';
 import type { BlueprintCatalog, BlueprintCatalogEntry } from './blueprintCatalog';
 import { newBuildPlan } from './newBuildPlan';
 import { addBuildGroup, type BuildGroupsValue } from './buildGroups';
@@ -83,6 +83,7 @@ export type FitImportUnreadableLine = Pick<AppraisalUnreadableLine, 'name' | 'li
 export interface FitImportPreview extends FitToBuildPlansResult {
   unreadable: FitImportUnreadableLine[];
   linesByName: ReadonlyMap<string, number[]>;
+  copyTiers: ReadonlyMap<number, HeldCopy>;
 }
 
 function linesByName(rows: readonly { name: string; lines: number[] }[]): Map<string, number[]> {
@@ -94,24 +95,24 @@ function linesByName(rows: readonly { name: string; lines: number[] }[]): Map<st
   return byName;
 }
 
-function pastedBlueprintUnits(
-  entry: BlueprintCatalogEntry,
-  copies: number,
-  ownedBlueprints: readonly CharacterBlueprint[]
-): number {
-  const held = ownedBlueprints
-    .filter(({ type_id, runs }) => type_id === entry.blueprintTypeID && runs > 0)
-    .map(({ runs, material_efficiency }) => ({ runs, me: material_efficiency }));
-  const unitsPerRun = resolutionOf(entry)?.unitsPerRun ?? 1;
-  return pastedCopyJobs(held, copies).runs * unitsPerRun;
-}
-
 function listAsFit(
   text: string,
   catalog: BlueprintCatalog,
   ownedBlueprints: readonly CharacterBlueprint[]
-): { fit: EftFit; unreadable: FitImportUnreadableLine[]; lines: Map<string, number[]> } {
+): {
+  fit: EftFit;
+  unreadable: FitImportUnreadableLine[];
+  lines: Map<string, number[]>;
+  copyTiers: Map<number, HeldCopy>;
+} {
   const blueprints = blueprintIndexFor(catalog);
+  const held = heldCopies(ownedBlueprints);
+  const copyTiers = new Map<number, HeldCopy>();
+  const unitsOf = (entry: BlueprintCatalogEntry, copies: number): number => {
+    const { used, runs } = pastedCopyRuns(held.get(entry.blueprintTypeID) ?? [], copies);
+    if (used[0]) copyTiers.set(entry.blueprintTypeID, used[0]);
+    return runs * (resolutionOf(entry)?.unitsPerRun ?? 1);
+  };
   const { entries, unreadable } = parseAppraisalPasteDetailed(text, { textQuantityAsOne: true });
   return {
     fit: {
@@ -122,9 +123,7 @@ function listAsFit(
         const blueprint = blueprints.get(entry.name.trim().toLowerCase());
         return {
           name: entry.name,
-          quantity: blueprint
-            ? pastedBlueprintUnits(blueprint, entry.quantity, ownedBlueprints)
-            : entry.quantity,
+          quantity: blueprint ? unitsOf(blueprint, entry.quantity) : entry.quantity,
           line: entry.lines[0],
         };
       }),
@@ -133,16 +132,15 @@ function listAsFit(
     },
     unreadable,
     lines: linesByName(entries),
+    copyTiers,
   };
 }
 
 export function previewFitImport(
   text: string,
   catalog: BlueprintCatalog,
-  {
-    ownedBlueprints = [],
-    ...options
-  }: { includeCharges?: boolean; ownedBlueprints?: readonly CharacterBlueprint[] } = {}
+  ownedBlueprints: readonly CharacterBlueprint[],
+  options: { includeCharges?: boolean } = {}
 ): FitImportPreview {
   if (looksLikeEftFit(text)) {
     const fit = parseEftFit(text);
@@ -153,13 +151,14 @@ export function previewFitImport(
       ...hull,
       ...fit.items.map(({ name, line }) => ({ name, lines: [line] })),
     ]);
-    return { ...result, unreadable, linesByName: lines };
+    return { ...result, unreadable, linesByName: lines, copyTiers: new Map() };
   }
-  const { fit, unreadable, lines } = listAsFit(text, catalog, ownedBlueprints);
+  const { fit, unreadable, lines, copyTiers } = listAsFit(text, catalog, ownedBlueprints);
   return {
     ...fitToBuildPlans(fit, listLookup(catalog), { ...options, asList: true }),
     unreadable,
     linesByName: lines,
+    copyTiers,
   };
 }
 
@@ -210,13 +209,14 @@ function entryFor(
 }
 
 export function fitImportPlans(
-  preview: FitToBuildPlansResult,
+  preview: FitImportPreview,
   context: FitImportPlanContext
 ): BuildPlanRecord[] {
   const now = Date.now();
   const make = (candidate: FitBuildCandidate, updatedAt: number): BuildPlanRecord | null => {
     const entry = entryFor(context.catalog, candidate);
     if (!entry) return null;
+    const tier = preview.copyTiers.get(candidate.blueprintTypeID);
     return newBuildPlan(
       context.characterId,
       entry,
@@ -225,6 +225,8 @@ export function fitImportPlans(
       context.facilityDefaults,
       {
         runs: candidate.runs,
+        me: tier?.me,
+        te: tier?.te,
         assumedMe: context.assumedMe,
         assumedTe: context.assumedTe,
         buildGroupId: context.buildGroupId,
@@ -250,7 +252,7 @@ export interface FitImportApplyContext extends Omit<FitImportPlanContext, 'build
 }
 
 export async function applyFitImport(
-  preview: FitToBuildPlansResult,
+  preview: FitImportPreview,
   context: FitImportApplyContext
 ): Promise<{ groupId: string } | null> {
   const buildGroupId = crypto.randomUUID();

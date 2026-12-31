@@ -73,8 +73,7 @@ import {
   removeBuildPlan,
 } from '@/features/industry/buildPlanStore';
 import { useExpandedGroups, withGroupExpanded } from '@/features/industry/expandedGroups';
-import { applyFitImport } from '@/features/industry/fitImport';
-import type { FitToBuildPlansResult } from '@/engine/import/fitToBuildPlans';
+import { applyFitImport, type FitImportPreview } from '@/features/industry/fitImport';
 import { useComparedBuildResults } from '@/features/industry/useComparedBuildResults';
 import { computeGroupIndexStats } from '@/features/industry/groupIndexStats';
 import { INDUSTRY_TABS, INDUSTRY_TABS_ID } from '@/features/industry/industryTabs';
@@ -519,7 +518,7 @@ export function Industry() {
     if (groupId !== null) await setGroupExpanded(groupId, true);
   }
 
-  async function handleFitImport(preview: FitToBuildPlansResult, groupName: string) {
+  async function handleFitImport(preview: FitImportPreview, groupName: string) {
     if (!catalog) return;
     const result = await applyFitImport(preview, {
       characterId: activeCharacterId,

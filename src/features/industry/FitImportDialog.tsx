@@ -61,7 +61,7 @@ export function FitImportDialog({
     () =>
       text.trim() === ''
         ? null
-        : previewFitImport(text, catalog, { includeCharges, ownedBlueprints }),
+        : previewFitImport(text, catalog, ownedBlueprints, { includeCharges }),
     [text, catalog, includeCharges, ownedBlueprints]
   );
 

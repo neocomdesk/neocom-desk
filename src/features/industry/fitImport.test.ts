@@ -11,6 +11,7 @@ import {
   fitImportPlans,
   previewFitImport,
   splitSkipped,
+  type FitImportPreview,
 } from './fitImport';
 
 const BUZZARD_BP = 11194;
@@ -89,7 +90,8 @@ describe('previewFitImport', () => {
   it('parses and resolves a paste in one step', () => {
     const preview = previewFitImport(
       '[Buzzard, Max Hacker]\n\nScourge Fury Heavy Missile x150\nSisters Core Probe Launcher',
-      CATALOG
+      CATALOG,
+      []
     );
     expect(preview.hull?.productName).toBe('Buzzard');
     expect(preview.groupName).toBe('Max Hacker');
@@ -101,17 +103,17 @@ describe('previewFitImport', () => {
 
 describe('previewFitImport — lines it cannot read', () => {
   it('reports a list line whose quantity is unreadable', () => {
-    const preview = previewFitImport('Buzzard 2\nBuzzard\t1.5', CATALOG);
+    const preview = previewFitImport('Buzzard 2\nBuzzard\t1.5', CATALOG, []);
     expect(preview.unreadable).toMatchObject([{ name: 'Buzzard\t1.5', lines: [2] }]);
   });
 
   it('reports an EFT body line that does not parse', () => {
-    const preview = previewFitImport('[Buzzard, Scout]\n\n, Some Charge', CATALOG);
+    const preview = previewFitImport('[Buzzard, Scout]\n\n, Some Charge', CATALOG, []);
     expect(preview.unreadable).toEqual([{ name: ', Some Charge', lines: [3] }]);
   });
 
   it('lists a failed header with its line', () => {
-    const preview = previewFitImport('[oops\nBuzzard', CATALOG);
+    const preview = previewFitImport('[oops\nBuzzard', CATALOG, []);
     expect(preview.headerFailed).toBe(true);
     expect(preview.unreadable).toEqual([{ name: '[oops', lines: [1] }]);
   });
@@ -119,19 +121,19 @@ describe('previewFitImport — lines it cannot read', () => {
 
 describe('previewFitImport — source lines', () => {
   it('gives every line of a list name', () => {
-    const preview = previewFitImport('Damge x2\nBuzzard\nDamge', CATALOG);
+    const preview = previewFitImport('Damge x2\nBuzzard\nDamge', CATALOG, []);
     expect(preview.linesByName.get('damge')).toEqual([1, 3]);
   });
 
   it('gives every line of an EFT name', () => {
-    const preview = previewFitImport('[Buzzard, Scout]\n\nDamge\nDamge', CATALOG);
+    const preview = previewFitImport('[Buzzard, Scout]\n\nDamge\nDamge', CATALOG, []);
     expect(preview.linesByName.get('damge')).toEqual([3, 4]);
   });
 });
 
 describe('previewFitImport — EFT hull line', () => {
   it('gives the header line of the hull name', () => {
-    const preview = previewFitImport('[Buzzrd, Scout]', CATALOG);
+    const preview = previewFitImport('[Buzzrd, Scout]', CATALOG, []);
     expect(preview.linesByName.get('buzzrd')).toEqual([1]);
   });
 });
@@ -158,9 +160,10 @@ describe('splitSkipped', () => {
 });
 
 describe('fitImportPlans', () => {
-  const preview: FitToBuildPlansResult = previewFitImport(
+  const preview = previewFitImport(
     '[Buzzard, Max Hacker]\n\nScourge Fury Heavy Missile x150',
-    CATALOG
+    CATALOG,
+    []
   );
 
   function build(assumedMe = 2, assumedTe = 4) {
@@ -260,9 +263,10 @@ describe('fitImportGroupName', () => {
 });
 
 describe('applyFitImport', () => {
-  const preview: FitToBuildPlansResult = previewFitImport(
+  const preview = previewFitImport(
     '[Buzzard, Max Hacker]\n\nScourge Fury Heavy Missile x150',
-    CATALOG
+    CATALOG,
+    []
   );
 
   function context(overrides: { buildGroups?: BuildGroupsValue } = {}) {
@@ -321,7 +325,10 @@ describe('applyFitImport', () => {
   });
 
   it('writes nothing and returns null when the preview resolves to no buildable plans', async () => {
-    const emptyPreview: FitToBuildPlansResult = {
+    const emptyPreview: FitImportPreview = {
+      unreadable: [],
+      linesByName: new Map(),
+      copyTiers: new Map(),
       hull: null,
       items: [],
       skipped: [{ name: 'Sisters Core Probe Launcher', quantity: 1 }],
@@ -347,7 +354,8 @@ describe('previewFitImport with a plain list', () => {
   it('plans each item and blueprint, one run per copy not held, with no ship header', () => {
     const preview = previewFitImport(
       ['Buzzard Blueprint\t5', 'Scourge Fury Heavy Missile\t250', 'Nonsense\t1'].join('\n'),
-      CATALOG
+      CATALOG,
+      []
     );
     expect(preview.headerFailed).toBe(false);
     expect(preview.hull).toBeNull();
@@ -370,7 +378,7 @@ describe('previewFitImport with a plain list', () => {
     runs,
   });
   const runsOf = (rows: string[], ownedBlueprints: ReturnType<typeof owned>[] = []) =>
-    previewFitImport(rows.join('\n'), CATALOG, { ownedBlueprints }).items.map((c) => [
+    previewFitImport(rows.join('\n'), CATALOG, ownedBlueprints).items.map((c) => [
       c.productName,
       c.runs,
       c.quantity,
@@ -406,5 +414,29 @@ describe('previewFitImport with a plain list', () => {
       ['Buzzard', 3, 3],
     ]);
     expect(runsOf(row, [owned(1, BUZZARD_BP, -1)])).toEqual([['Buzzard', 1, 1]]);
+  });
+
+  it('plans at the lowest ME of the copies pasted, so the materials never come up short', () => {
+    const ownedBlueprints = [
+      owned(1, BUZZARD_BP, -1, 10),
+      owned(2, BUZZARD_BP, 5, 0),
+      owned(3, BUZZARD_BP, 4, 10),
+    ];
+    const pasted = previewFitImport(
+      'Buzzard Blueprint\nBuzzard Blueprint',
+      CATALOG,
+      ownedBlueprints
+    );
+    const [plan] = fitImportPlans(pasted, {
+      characterId: 1,
+      catalog: CATALOG,
+      ownedBlueprints,
+      defaultsFrom: null,
+      facilityDefaults: DEFAULT_ACTIVITY_FACILITY_DEFAULTS,
+      assumedMe: 2,
+      assumedTe: 4,
+      buildGroupId: 'g1',
+    });
+    expect(plan).toMatchObject({ runs: 9, me: 0 });
   });
 });
