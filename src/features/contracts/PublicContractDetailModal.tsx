@@ -35,7 +35,7 @@ import {
 } from '@/engine/contracts/contractFlags';
 import { flagDetail } from '@/features/contractSearch/contractFlagText';
 import * as Icon from '@/components/ui/icons';
-import { SIMILAR_COPY_WINDOW, type BpcPerRunCheck } from '@/engine/contracts/bpcPerRunCheck';
+import type { BpcPerRunCheck } from '@/engine/contracts/bpcPerRunCheck';
 import { useHubFor } from '@/features/market/hub';
 import { useMutaplasmidLookup } from '@/features/abyssal/mutaplasmidData';
 import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
@@ -43,12 +43,12 @@ import { BuildPlanContextMenu } from '@/features/industry/BuildPlanContextMenu';
 import { ContractAbyssalValue } from './ContractAbyssalValue';
 import { loadAbyssalContractValue, type AbyssalContractValue } from './abyssalValueMath';
 import type { PriceSide } from '@/engine/miningTax/priceBasis';
-import { ContractPriceCheck, type PriceCheckRowModel } from './ContractPriceCheck';
+import { ContractPriceCheck } from './ContractPriceCheck';
+import { similarCopyRows } from './copyPriceRows';
 import { CopyContractIdButton } from './CopyContractIdButton';
 import { OpenAsFittingLink } from './OpenAsFittingLink';
 import { OpenInEveButton } from '@/features/openInEve/OpenInEveButton';
 import { formatSignedPercent, percentDirection, savingTone } from '@/lib/formatSignedPercent';
-import { formatContractIsk } from '@/lib/isk';
 import { useContractPriceCheck } from './useContractPriceCheck';
 import {
   mergeContractItemLines,
@@ -394,18 +394,7 @@ function BpcPriceCheck({ check }: { check: BpcPerRunCheck | null }) {
       />
     );
   }
-  const rows: PriceCheckRowModel[] = [
-    { label: t('contractDetail.priceCheckBpcThis'), value: formatContractIsk(check.perRun) },
-    {
-      label: t('contractDetail.priceCheckBpcMedian'),
-      value: formatContractIsk(check.medianPerRun),
-      note: t('contractDetail.priceCheckBpcMedianNote', SIMILAR_COPY_WINDOW),
-    },
-    {
-      label: t('contractDetail.priceCheckBpcCheapest'),
-      value: formatContractIsk(check.cheapestPerRun),
-    },
-  ];
+  const rows = similarCopyRows(t, check);
   if (check.diff !== null) {
     const saving = -check.diff;
     const direction = percentDirection(saving);

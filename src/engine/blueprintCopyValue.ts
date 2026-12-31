@@ -9,7 +9,7 @@ export interface OwnedBlueprintCopyAsset {
   runs?: number;
 }
 
-interface CopyRate {
+export interface CopyRate {
   typeId: number;
   me: number;
   te: number;
@@ -22,7 +22,7 @@ function tierKey(typeId: number, me: number, te: number): string {
   return `${typeId}:${me}:${te}`;
 }
 
-function contractRates(offers: readonly BpcContractRow[]): CopyRate[] {
+export function copyContractRates(offers: readonly BpcContractRow[]): CopyRate[] {
   const byContract = new Map<number, BpcContractRow[]>();
   for (const row of offers) {
     if (row.isAuction || row.requestedPlex || row.requestsItems) continue;
@@ -69,7 +69,7 @@ export function blueprintCopyValues(
     list.push(rate);
     map.set(key, list);
   };
-  for (const rate of contractRates(offers)) {
+  for (const rate of copyContractRates(offers)) {
     if (rate.mixed) push(mixedRatesByType, rate.typeId, rate);
     else push(ratesByTier, tierKey(rate.typeId, rate.me, rate.te), rate);
   }

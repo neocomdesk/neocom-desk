@@ -27,6 +27,7 @@ export interface ContractPriceCheckView {
   flip?: PriceCheckFlip;
   hubMenu?: PriceCheckHubMenu;
   message?: string;
+  footnote?: string;
   busy: boolean;
   split?: BundleSplit & { restLines: number; side: PriceSide };
 }

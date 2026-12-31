@@ -13,7 +13,7 @@ export interface BpcPerRunCheck {
   diff: number | null;
 }
 
-function perRunOf(row: BpcContractRow): number | null {
+export function copyPerRun(row: BpcContractRow): number | null {
   return iskPerRun(effectivePrice(row), row.runs, row.quantity, row.isMultiType);
 }
 
@@ -21,14 +21,14 @@ export function bpcPerRunCheck(
   row: BpcContractRow,
   candidates: readonly BpcContractRow[]
 ): BpcPerRunCheck | null {
-  const perRun = perRunOf(row);
+  const perRun = copyPerRun(row);
   if (perRun === null) return null;
   const rates: number[] = [];
   for (const other of candidates) {
     if (other.contractId === row.contractId || other.typeId !== row.typeId) continue;
     if (Math.abs(other.me - row.me) > SIMILAR_COPY_WINDOW.me) continue;
     if (Math.abs(other.te - row.te) > SIMILAR_COPY_WINDOW.te) continue;
-    const rate = perRunOf(other);
+    const rate = copyPerRun(other);
     if (rate !== null) rates.push(rate);
   }
   if (rates.length < MIN_COMPARABLE_OFFERS) return null;
