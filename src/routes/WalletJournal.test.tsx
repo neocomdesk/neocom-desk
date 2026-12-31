@@ -411,7 +411,7 @@ describe('Wallet', () => {
     }
 
     async function pickAllCharacters(user: ReturnType<typeof userEvent.setup>) {
-      await user.click(await screen.findByRole('button', { name: 'This character' }));
+      await user.click(await screen.findByRole('button', { name: 'Pilot One' }));
       await user.click(await screen.findByRole('menuitemradio', { name: /^All characters/ }));
     }
 

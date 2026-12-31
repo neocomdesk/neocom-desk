@@ -50,7 +50,7 @@ const affiliationPayload = [
 
 export async function showAllCharacters() {
   const user = userEvent.setup({ delay: null });
-  await user.click(screen.getByRole('button', { name: 'This character' }));
+  await user.click(screen.getByRole('button', { name: 'Pilot One' }));
   await user.click(await screen.findByRole('menuitemradio', { name: /^All characters · 2$/ }));
 }
 

@@ -84,7 +84,7 @@ Route `/wallet` (`src/routes/Wallet.tsx`). Economy nav group, mobile tab. Tabbed
 
 ## Balance tab
 
-Character filter (`CharacterFilterControl`) rides first in the page header's right-hand cluster (`PageHeader` `scope`) on Balance and Journal; LP Store has none. Absent when the account has one Character (`walletScopePicker` in `Wallet.tsx`). State in `?char=` (codec `characterFilterParam`, default = synced Settings "default character filter" `useDefaultCharacterFilter`; URL value never written back to the setting). Options: This character / All characters.
+Character filter (`CharacterFilterControl`) rides first in the page header's right-hand cluster (`PageHeader` `scope`) on Balance and Journal; LP Store has none. Absent when the account has one Character (`walletScopePicker` in `Wallet.tsx`). State in `?char=` (codec `characterFilterParam`, default = synced Settings "default character filter" `useDefaultCharacterFilter`; URL value never written back to the setting). Options: the active Character by name, other starred Characters (picking one switches the active Character), All characters.
 
 ### Single-Character panel ("Worth", issue #3004)
 

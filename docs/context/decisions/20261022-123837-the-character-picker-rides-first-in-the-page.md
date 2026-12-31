@@ -6,7 +6,7 @@ _Recorded 2026-10-22. Supersedes the placement half of
 
 > On the Overview on a phone the scope picker sits above the widgets, not in the header (`20261128-070711`).
 
-- **Every page that offers the This character / All characters / Corporation
+- **Every page that offers the active Character / All characters / Corporation
   picker renders exactly one, in its `PageHeader`'s `scope` slot: the first
   item of the right-hand control cluster.** Before this the picker sat in six
   different places — `PageHeader.meta`, `PageHeader.actions`, `Panel.meta`,

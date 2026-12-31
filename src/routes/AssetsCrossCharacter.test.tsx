@@ -102,13 +102,13 @@ describe('cross-character assets (issue #85)', () => {
   });
 
   async function selectAllCharacters(user: ReturnType<typeof userEvent.setup>) {
-    await user.click(screen.getByRole('button', { name: 'This character' }));
+    await user.click(screen.getByRole('button', { name: 'Pilot One' }));
     await user.click(await screen.findByRole('menuitemradio', { name: /^All characters/ }));
   }
 
   async function selectThisCharacter(user: ReturnType<typeof userEvent.setup>) {
     await user.click(screen.getByRole('button', { name: /^All characters/ }));
-    await user.click(await screen.findByRole('menuitemradio', { name: 'This character' }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Pilot One' }));
   }
 
   it('reaches other characters once "All characters" is picked, tagging the match with a character badge', async () => {
@@ -306,10 +306,8 @@ describe('cross-character assets (issue #85)', () => {
   it('puts the one Character picker in the page header', async () => {
     renderAssetsRoute();
     await screen.findByText(JITA);
-    expect(
-      within(pageHeader()).getByRole('button', { name: 'This character' })
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'This character' })).toHaveLength(1);
+    expect(within(pageHeader()).getByRole('button', { name: 'Pilot One' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Pilot One' })).toHaveLength(1);
   });
 
   it('marks the picker when "All characters" leaves someone out, naming them', async () => {
@@ -324,7 +322,7 @@ describe('cross-character assets (issue #85)', () => {
     const user = userEvent.setup({ delay: null });
     renderAssetsRoute();
     await screen.findByText(JITA);
-    await user.click(within(pageHeader()).getByRole('button', { name: 'This character' }));
+    await user.click(within(pageHeader()).getByRole('button', { name: 'Pilot One' }));
     await user.click(await screen.findByRole('menuitemradio', { name: /^All characters/ }));
     await user.type(screen.getByPlaceholderText(/search items/i), 'pyerite');
 
@@ -347,7 +345,7 @@ describe('cross-character assets (issue #85)', () => {
     const user = userEvent.setup({ delay: null });
     renderAssetsRoute();
     await screen.findByText(JITA);
-    await user.click(within(pageHeader()).getByRole('button', { name: 'This character' }));
+    await user.click(within(pageHeader()).getByRole('button', { name: 'Pilot One' }));
     await user.click(await screen.findByRole('menuitemradio', { name: /^All characters/ }));
 
     await waitFor(() =>
@@ -411,7 +409,7 @@ describe('cross-character assets (issue #85)', () => {
       const panel = await openMyShips(user);
       await within(panel).findByText('Rifter');
 
-      await user.click(screen.getByRole('button', { name: 'This character' }));
+      await user.click(screen.getByRole('button', { name: 'Pilot One' }));
       await user.click(await screen.findByRole('menuitemradio', { name: /^All characters/ }));
 
       await waitFor(() =>
@@ -431,9 +429,9 @@ describe('cross-character assets (issue #85)', () => {
       window.history.replaceState({}, '', '/assets/ships');
       renderAssetsRoute();
       await screen.findAllByText("Couldn't load");
-      const picker = within(pageHeader()).getByRole('button', { name: 'This character' });
+      const picker = within(pageHeader()).getByRole('button', { name: 'Pilot One' });
       await user.click(picker);
-      await screen.findByRole('menuitemradio', { name: 'This character' });
+      await screen.findByRole('menuitemradio', { name: 'Pilot One' });
       expect(screen.queryByText(/Not included/)).not.toBeInTheDocument();
     });
 
@@ -455,7 +453,7 @@ describe('cross-character assets (issue #85)', () => {
       renderAssetsRoute();
       const panel = await openMyShips(user);
       await within(panel).findByText('Rifter');
-      await user.click(within(pageHeader()).getByRole('button', { name: 'This character' }));
+      await user.click(within(pageHeader()).getByRole('button', { name: 'Pilot One' }));
       await user.click(await screen.findByRole('menuitemradio', { name: /^All characters/ }));
 
       const partial = /^All characters · 3\. Not included: Pilot Three$/;

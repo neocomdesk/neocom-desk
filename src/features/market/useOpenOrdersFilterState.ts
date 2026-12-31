@@ -1,4 +1,6 @@
 import { useDeferredValue, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { withoutViewedCharacter } from '@/features/character/viewedCharacter';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import {
   filterFromParamValues,
@@ -57,5 +59,13 @@ export function useOpenOrdersFilterState(activeCharacterId: number | null) {
   function setFilter(next: OpenOrdersFilter) {
     setParams(paramsPatchFromFilter(next, OPEN_ORDERS_FIELD_TO_PARAM));
   }
-  return { filter, rowsFilter, setFilter };
+  const location = useLocation();
+  const navigate = useNavigate();
+  function followActiveCharacter() {
+    void rememberCharacterPick('current');
+    const params = withoutViewedCharacter(location.search);
+    params.delete(OPEN_ORDERS_FIELD_TO_PARAM.characterIds);
+    navigate({ search: params.toString() }, { replace: true, state: location.state });
+  }
+  return { filter, rowsFilter, setFilter, followActiveCharacter };
 }
