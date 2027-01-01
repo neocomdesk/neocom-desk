@@ -560,7 +560,7 @@ export function GroupMaterialsPanel({
               materialsExport={buyMaterialsExport}
               exportName={t('industry.groupMaterials')}
               onGetMinerals={
-                Object.keys(mineralNeeds).length > 0 ? () => setMineralsOpen(true) : undefined
+                Object.keys(mineralRequired).length > 0 ? () => setMineralsOpen(true) : undefined
               }
               mineralsBlocked={
                 !hub
@@ -696,10 +696,19 @@ export function GroupMaterialsPanel({
           hub={hub}
           needs={mineralNeeds}
           required={mineralRequired}
-          plan={{ ownedStockScope: group.ownedStockScope, includeCorpAssets: false }}
+          plan={{
+            countOwnedOre: group.countOwnedOre,
+            ownedStockScope: group.ownedStockScope,
+            includeCorpAssets: false,
+          }}
           corpOwnedStock={corpOwnedStock}
           haveFor={(typeID) => ownedStockMap.get(typeID)}
           onApplyHave={ownedBulk.fill}
+          onSetHave={setOwnedQuantity}
+          onUseHave={ownedBulk.fillOffers}
+          onClearHave={ownedBulk.clearAll}
+          onScopeChange={onOwnedStockScopeChange}
+          scopeTypeIds={materialTypeIds}
         />
       )}
       <GroupUsedByModal

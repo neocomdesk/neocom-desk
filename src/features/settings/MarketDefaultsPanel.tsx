@@ -9,8 +9,6 @@ import { PageHubsField } from '@/features/settings/PageHubsField';
 import { useCourierCollateralRatio } from '@/features/contractSearch/collateralThreshold';
 import { useItemFlagMultiple } from '@/features/contractSearch/contractFlagThreshold';
 import { ContractFlagRows } from '@/features/settings/ContractFlagSettingsForm';
-import { RefiningSetupFields } from '@/features/refining/RefiningSetupFields';
-import { useRefiningSetup } from '@/features/refining/useRefiningSetup';
 import { LpValueField } from '@/features/settings/LpValueSettingsForm';
 import { SettingsPanelLoading } from '@/features/settings/settingsFields';
 
@@ -25,8 +23,7 @@ export function MarketDefaultsPanel() {
   );
   const collateralHydrated = useHydratedStore(useCourierCollateralRatio);
   const itemFlagHydrated = useHydratedStore(useItemFlagMultiple);
-  const refining = useRefiningSetup();
-  const hydrated = hubHydrated && collateralHydrated && itemFlagHydrated && refining.hydrated;
+  const hydrated = hubHydrated && collateralHydrated && itemFlagHydrated;
 
   if (!hydrated) return <SettingsPanelLoading />;
 
@@ -37,8 +34,6 @@ export function MarketDefaultsPanel() {
           <TradeHubField />
 
           <PageHubsField />
-
-          <RefiningSetupFields refining={refining} />
 
           <ContractFlagRows />
 

@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Tooltip } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
+import { formatIsk } from '@/lib/isk';
 
-export function SoldMark() {
+export function SoldMark({ gain }: { gain: number }) {
   const { t } = useTranslation();
-  const text = t('industry.minerals.sellInstead');
+  const text = t('industry.minerals.sellingSaves', { amount: formatIsk(gain) });
   return (
     <Tooltip content={text} openOnTap>
       <span

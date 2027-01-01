@@ -66,6 +66,8 @@ const PINNED_SYNCED_SETTING_KEYS: string[] = [
   'sync.permissionMarkDismissals',
   'sync.placeNicknames',
   'sync.reprocessingTaxRate',
+  'sync.reprocessingTaxSource',
+  'sync.reprocessingTaxStationId',
   'sync.skillCloneStates',
   'sync.spExtractionMonitoringEnabled',
   'sync.spExtractionThresholdSp',

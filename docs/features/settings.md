@@ -9,7 +9,7 @@ Terms per `GLOSSARY.md`: Permission, Base Grant, Core Grant, Notification Event,
 | App | Display | `/settings/display` | Text size, time format, calendar week start, phone tab bar (phone only) |
 | Preferences | Display | `/settings/display` | Text size, time/number format, week start, shortcuts |
 | Preferences | Notifications | `/settings/notifications` | Master switch, channels, per-Character per-event toggles, thresholds |
-| Defaults | Industry | `/settings/industry` | Assumed ME/TE, blueprint cost, BPC Sourcing defaults |
+| Defaults | Industry | `/settings/industry` | Assumed ME/TE, blueprint cost, Refining, BPC Sourcing defaults |
 | Defaults | Planetary Industry | `/settings/pi` | PI defaults |
 | Defaults | Market | `/settings/market` | Trade Hub, courier collateral flag, LP value |
 | Defaults | Mining tax | `/settings/miningTax` | Compressed ore, per-ore values, auto-continue sessions |
@@ -110,7 +110,7 @@ Default / storage / sync for every control. "Local" = device-only.
 - Related, outside Settings: "Customize permissions" at sign-in (`CustomizePermissionsDialog.tsx`, Login + Characters add flow): Core Grant rows locked, all 26 Permissions, every read ticked by default, only the Write to EVE ones tagged opt-in. Selection stored device-local on submit (`customizeSelection.ts`, key via `useCustomizePermissionsSelection`).
 - Data: JWT scopes from Dexie `tokens`; `useCorpAccess` reads `GET /characters/{id}/roles` (scope `esi-characters.read_corporation_roles.v1`). No other ESI call.
 
-### Industry (`/settings/industry`) — three panels
+### Industry (`/settings/industry`) — four panels
 
 | Setting | Control | Default | Range | Storage key | Sync |
 | --- | --- | --- | --- | --- | --- |
@@ -118,6 +118,10 @@ Default / storage / sync for every control. "Local" = device-only.
 | Assumed TE | number | 0 | 0-20 (clamped); invented copy still TE 4 per hint | `sync.industryAssumedTe` | Yes |
 | Hauling cost (ISK per m3) | number, blank = off | blank | above 0 | `sync.industryHauling` | Yes |
 | Haul the product too | checkbox, disabled until a rate is set | off | - | `sync.industryHauling` | Yes |
+| Refining: Reprocessing yield (saved as the facility base yield) | inline percent | 50% base | skills-dependent | `sync.oreRefiningStructureRate` | Yes |
+| Refining: Tax source | Manual / NPC station | Manual | - | `sync.reprocessingTaxSource` | Yes |
+| Refining: Manual reprocessing tax | inline percent; typing one switches to Manual | 0 | 0-100 | `sync.reprocessingTaxRate` | Yes |
+| Refining: Station (NPC station source) | search of NPC stations that reprocess; "Use my current station" clears a pick | none: the station you are docked at | - | `sync.reprocessingTaxStationId` | Yes |
 | BPC Sourcing: Hide auctions | checkbox | off | - | `sync.bpcHideAuctions` | Yes |
 | BPC Sourcing: Hide PLEX contracts | checkbox | off | - | `sync.bpcHidePlex` | Yes |
 | PI: Sell at (only in Settings; on the page, the price line) | hub picker: app setting or PI only; Closest or one of the 5 Trade Hubs; sell percent (above or below 100 is treated as buyback) | hub from `piSettings`, percent 100 | percent 0-1000 | `piSettings.hub` / `buybackPct`, plus the page hub and percent stores | Local |
@@ -388,6 +392,16 @@ Rate limits: Settings makes no ESI calls except corp roles (cached 1 h) and Upda
 - Surface a "Permissions needed" summary at the top of Notifications listing every disabled event's missing Permission with one Grant selected action.
 
 ## What viewers ask
+
+### Can it fill in the reprocessing tax for me?
+
+Yes. Open **Settings**, then **Industry**, and under **Refining** pick **NPC station**. It uses the station you are docked at, at your standing, or one you search for. In a player structure, pick **Manual** and type the rate.
+
+- Why: An NPC station's fee follows your standings, but a structure's owner sets their own.
+- Page: `/settings/industry`
+- Login: needed
+- Also asked as: reprocessing tax, refining tax, station tax, facility tax, refine fee
+- Answer id: `reprocessing-tax-station`
 
 ### Does it work on my phone?
 

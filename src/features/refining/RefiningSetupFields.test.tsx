@@ -14,9 +14,16 @@ vi.mock('./useReferenceSkillsMultiplier', () => ({
 function setup(stationRate = 0.51) {
   const refining: ReturnType<typeof useRefiningSetup> = {
     setup: { stationRate, taxRate: 0 },
+    loaded: true,
     hydrated: true,
     setYieldRate: vi.fn(() => Promise.resolve()),
     setTaxRate: vi.fn(() => Promise.resolve()),
+    manualTaxRate: 0,
+    taxSource: 'manual',
+    setTaxSource: vi.fn(() => Promise.resolve()),
+    pinnedStationId: 0,
+    setPinnedStationId: vi.fn(() => Promise.resolve()),
+    stationTax: null,
   };
   render(
     <Fields variant="form">
@@ -64,5 +71,14 @@ describe('RefiningSetupFields', () => {
     await user.clear(field);
     await user.type(field, '51{Enter}');
     expect(refining.setYieldRate).toHaveBeenCalledWith(0.51);
+  });
+});
+
+describe('RefiningSetupFields tax source', () => {
+  it('saves the choice to read the tax from an NPC station', async () => {
+    const user = userEvent.setup();
+    const refining = setup();
+    await user.click(screen.getByRole('button', { name: 'NPC station' }));
+    expect(refining.setTaxSource).toHaveBeenCalledWith('station');
   });
 });

@@ -132,7 +132,7 @@ export function OreDecisionDialog({
   const isPhone = useIsPhone();
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
   const { hubId, hydrated: hubHydrated } = useHubFor('assets');
-  const { setup: refiningSetup } = useRefiningSetup();
+  const { setup: refiningSetup, hydrated: refiningHydrated } = useRefiningSetup();
   const [data, setData] = useState<OreData | null>(null);
   const [planId, setPlanId] = useState<string | null>(null);
 
@@ -235,7 +235,7 @@ export function OreDecisionDialog({
 
   const exits = useMemo(
     () =>
-      stack && data
+      stack && data && refiningHydrated
         ? valueOreExits({
             stack,
             mineralPrices: data.buyPrices,
@@ -243,7 +243,7 @@ export function OreDecisionDialog({
             reprocessingTaxRate: refiningSetup.taxRate,
           })
         : null,
-    [stack, data, taxPct, refiningSetup.taxRate]
+    [stack, data, taxPct, refiningSetup.taxRate, refiningHydrated]
   );
 
   const eligible = useMemo(() => {

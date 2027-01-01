@@ -88,6 +88,8 @@ const SETTING_KEY_TO_PHRASE: Readonly<Record<string, RegExp>> = {
   'sync.miningTaxCompressedOre': /compressed ore/i,
   'sync.oreRefiningStructureRate': /refining rate you type/i,
   'sync.reprocessingTaxRate': /reprocessing tax/i,
+  'sync.reprocessingTaxSource': /where your reprocessing tax comes from/i,
+  'sync.reprocessingTaxStationId': /the station you picked for it/i,
   'sync.surveyHistory': /survey links you created or opened/i,
   'sync.surveyInfoTemplates': /info templates/i,
   'sync.stockLists': /markets you stock/i,

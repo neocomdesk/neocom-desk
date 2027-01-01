@@ -47,7 +47,7 @@ export function PhoneOwnOre({
               <span className="block text-xs text-text-dim">{gives(o)}</span>
             </span>
           </label>
-          {o.sellInstead && <SoldMark />}
+          {o.sellGain > 0 && <SoldMark gain={o.sellGain} />}
         </div>
       ),
     },

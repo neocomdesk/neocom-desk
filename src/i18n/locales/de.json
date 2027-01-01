@@ -5161,7 +5161,7 @@
       "howRoute": "Erz und Eis werden in ganzen Portionen gekauft. Die Liste ist die beste gefundene, nicht die nachweislich beste.",
       "howStock": "Ihr Erz und Eis werden von den Bestandsorten dieses Plans gelesen. Bestände im Frachtraum eines Schiffs werden nicht gezählt.",
       "copyBuy": "Kaufliste kopieren",
-      "addToHave": "Zu „Vorhanden“ addieren",
+      "addToHave": "Erz-Mineralien als Vorhanden zählen",
       "copyReprocess": "Wiederaufbereitungsliste kopieren",
       "copied": "Kopiert",
       "copyFailed": "Kopieren fehlgeschlagen",
@@ -5186,7 +5186,13 @@
       "fromOreColumn": "Aus Ihrem Erz",
       "toBuyColumn": "Zu kaufen",
       "covered": "Gedeckt",
-      "sellInstead": "Empfehlung: Am Handelsplatz verkaufen und stattdessen Mineralien kaufen"
+      "sellingSaves": "Verkaufen spart {{amount}} ISK gegenüber dem Wiederaufbereiten",
+      "betterSold_one": "{{count}} besser am Handelsplatz verkaufen",
+      "betterSold_other": "{{count}} besser am Handelsplatz verkaufen",
+      "inAssets": "{{amount}} im Bestand",
+      "inAssetsColumn": "Im Bestand",
+      "oreToSellHint": "Erlös des besser verkauften Erzes nach Verkaufssteuer. „Noch auszugeben“ zieht ihn nicht ab.",
+      "oreToSell": "Erz zum Verkaufen"
     },
     "errands": {
       "toBuy": "Zu kaufen",
@@ -17370,7 +17376,7 @@
             "market": "Markt: Schätzungs-Preisprozentsatz, ISK-pro-LP-Wert, Warnung zur Kuriersicherheit, Markierungsfaktor für Gegenstandskontrakte und die von Ihnen eingegebenen Maklergebühren für Strukturen.",
             "skills": "Skills: Alpha/Omega pro Charakter, der Ziel-Skillplan, die SP-Extraktionsüberwachung samt Schwelle und welche Charaktere Sie als SP-Farm markiert haben. Klone: die Namen, die Sie Ihren Sprungklonen gegeben haben.",
             "fittings": "Fittings: Ihre Schadens- und Zielprofile und welche davon aktiv sind.",
-            "pi": "PI und Mondabbau-Steuer: Überschreibungen des Zollsatzes (für ein ganzes System oder eine einzelne Kolonie), von Ihnen markierte Erztypen, ob Erz als komprimiertes Erz bewertet wird, wie das Zuweisungsformular Erzwerte bearbeitet, die Mondvermessungen, die Sie mit Steuern zuweisen einem Empfänger zugeordnet haben, und die Hauptbuchtage, deren Zuweisung Sie aufgehoben haben, damit die Standardsysteme eines Empfängers sie in Ruhe lassen. Assets: der Raffinierungssatz, den Sie für Ihre eigene Struktur eingeben, und deren Wiederaufbereitungssteuer sowie die Spitznamen, die Sie Ihren Stationen und Strukturen gegeben haben (nur auf der Assets-Seite angezeigt) und die Zollämter, die Sie mit einem Planeten verknüpft haben. Markt: die Märkte, die Sie bevorraten, mit ihren Lagerzielen. Bergbau-Vermessung: die Vermessungslinks, die Sie erstellt oder geöffnet haben, die Namen, die Sie ihnen gegeben haben, Ihre Vorlagen für Vermessungsinfos und die Corporations, die Sie bei Meine anderen Corps hinzufügen ausgeblendet haben.",
+            "pi": "PI und Mondabbau-Steuer: Überschreibungen des Zollsatzes (für ein ganzes System oder eine einzelne Kolonie), von Ihnen markierte Erztypen, ob Erz als komprimiertes Erz bewertet wird, wie das Zuweisungsformular Erzwerte bearbeitet, die Mondvermessungen, die Sie mit Steuern zuweisen einem Empfänger zugeordnet haben, und die Hauptbuchtage, deren Zuweisung Sie aufgehoben haben, damit die Standardsysteme eines Empfängers sie in Ruhe lassen. Assets: der Raffinierungssatz, den Sie für Ihre eigene Struktur eingeben, und deren Wiederaufbereitungssteuer sowie die Spitznamen, die Sie Ihren Stationen und Strukturen gegeben haben (nur auf der Assets-Seite angezeigt) und die Zollämter, die Sie mit einem Planeten verknüpft haben. Markt: die Märkte, die Sie bevorraten, mit ihren Lagerzielen. Bergbau-Vermessung: die Vermessungslinks, die Sie erstellt oder geöffnet haben, die Namen, die Sie ihnen gegeben haben, Ihre Vorlagen für Vermessungsinfos und die Corporations, die Sie bei Meine anderen Corps hinzufügen ausgeblendet haben. Außerdem, woher Ihre Aufbereitungssteuer kommt, und die dafür gewählte Station.",
             "layout": "Layout: Ihr Corp-Board-Layout, eine alte Kopie Ihres Übersichtslayouts (nur aufbewahrt, damit ein neues Gerät damit starten kann; jedes Gerät behält nun sein eigenes), die Lagerziele, die Sie für Corporation-Assets festgelegt haben, ausgeblendete und neu geordnete Übersichtskarten aus der Zeit vor dem Widget-Raster, aus der Navigation ausgeblendete Seiten und die Farben, die Sie Seiten gegeben haben. Berechtigungen: die Berechtigungen, nach denen Sie nicht mehr gefragt werden wollten.",
             "travel": "Reisen: Routenpräferenz, Sicherheitsstrafe, gemiedene Systeme (und ob die Liste aktiv ist) sowie das Meiden von EDENCOM- und Triglavia-Systemen, Systemen mit kürzlichen Kapselabschüssen (mit Ihrer Schwelle) und gesetzlosen Systemen. Routensicherheit: ob über Thera / Turnur geroutet wird, Ihre Schiffsgröße, die minimale Lebensdauer des Lochs und welche Hubs. Die Notizen, die Sie zu Sonnensystemen geschrieben haben (bis zu 500 Zeichen je Notiz, schreiben Sie also nichts Privates hinein). Ortsinfo: Ihre Spielzeiten.",
             "fleets": "Flotten: Ihre Standardwerte für Flottenauszahlungen (Aufteilungsregel, Einbehalt, Hub und Preisbasis für die Beutebewertung) und Ihre Regelsätze für Erstattungen."
@@ -17987,6 +17993,21 @@
     "refiningYieldHint": "Wo Sie raffinieren, vor Ihren Skills und Implantaten: 50 % an einer NPC-Station. Nutzen Sie bei einer Struktur die Zeile „Basisausbeute“ im Tooltip ihres Wiederaufbereitungsfensters, nicht die Überschrift „Ausbeute“, in der Ihre Skills bereits enthalten sind.",
     "refiningTaxLabel": "Wiederaufbereitungssteuer",
     "refiningTaxHint": "Die Gebühr der Anlage, vom raffinierten Wert abgezogen. Die einer NPC-Station hängt von Ihrem Ansehen ab; die einer Struktur legt ihr Besitzer fest. Prüfen Sie die Struktur im Strukturen-Browser.",
+    "refiningTaxStationHint": "Die Gebühr einer NPC-Station hängt von Ihrem Ansehen bei ihrem Besitzer ab.",
+    "refiningTitle": "Raffinieren",
+    "refiningTaxSourceLabel": "Quelle der Steuer",
+    "refiningTaxManual": "Manuell",
+    "refiningTaxStation": "NPC-Station",
+    "refiningTaxLoading": "Stationssteuer wird gelesen…",
+    "refiningStationLabel": "Station",
+    "refiningStationPlaceholder": "Name der Station oder des Systems…",
+    "refiningStationOptions": "Stationen",
+    "refiningNoStation": "Sie sind an keiner NPC-Station mit Aufbereitung angedockt. Es gilt Ihr manueller Wert {{tax}}.",
+    "refiningCurrentStation": "Folgt der Station, an der Sie angedockt sind.",
+    "refiningNoLocation": "Ihr Standort ist nicht freigegeben, daher ist Ihre Station unbekannt. Es gilt Ihr manueller Wert {{tax}}.",
+    "refiningStationFailed": "Die Station konnte nicht gelesen werden. Es gilt Ihr manueller Wert {{tax}}.",
+    "refiningNoStanding": "Ihr Ansehen ist nicht verfügbar, daher ist dies der Grundsatz der Station.",
+    "refiningUseCurrent": "Meine aktuelle Station verwenden",
     "assumedMeLabel": "Angenommene ME für Blaupausen, die Sie nicht besitzen",
     "assumedMeHint": "Berechnet neue Pläne und Unterbauten mit dieser ME. Eine Blaupause, die Sie besitzen, nutzt ihre echte ME.",
     "assumedTeLabel": "Angenommene TE für Blaupausen, die Sie nicht besitzen",
@@ -26982,9 +27003,7 @@
       },
       "copied": "Kopiert",
       "copyFailed": "Kopieren fehlgeschlagen",
-      "grant": "Zugriff erteilen",
-      "searching": "Strukturen werden gesucht…",
-      "noPlaces": "Keine passenden Orte"
+      "grant": "Zugriff erteilen"
     }
   },
   "discord": {
@@ -27085,5 +27104,9 @@
       "isk": "ISK",
       "solo": "Solo-Kills"
     }
+  },
+  "places": {
+    "searching": "Strukturen werden gesucht…",
+    "noMatch": "Keine passenden Orte"
   }
 }

@@ -5364,7 +5364,7 @@
       "howRoute": "La mena y el hielo se compran en porciones completas. La lista es la mejor encontrada, no demostrada como la mejor.",
       "howStock": "Tu mena y tu hielo se leen de las ubicaciones de stock de este plan. Lo que haya en la bodega de una nave no se cuenta.",
       "copyBuy": "Copiar lista de compra",
-      "addToHave": "Añadir a «Tienes»",
+      "addToHave": "Contar minerales de la mena en «Tienes»",
       "copyReprocess": "Copiar lista de reprocesado",
       "copied": "Copiado",
       "copyFailed": "Error al copiar",
@@ -5389,7 +5389,14 @@
       "fromOreColumn": "De tu mena",
       "toBuyColumn": "Por comprar",
       "covered": "Cubierto",
-      "sellInstead": "Recomendación: vende en el centro comercial y compra minerales en su lugar"
+      "sellingSaves": "Vender ahorra {{amount}} ISK frente a reprocesar",
+      "betterSold_many": "{{count}} mejor vendidos en el centro",
+      "betterSold_one": "{{count}} mejor vendido en el centro",
+      "betterSold_other": "{{count}} mejor vendidos en el centro",
+      "inAssets": "{{amount}} en activos",
+      "inAssetsColumn": "En activos",
+      "oreToSellHint": "Lo que da el mineral mejor vendido tras el impuesto de venta. Lo que queda por gastar no lo resta.",
+      "oreToSell": "Mineral para vender"
     },
     "errands": {
       "toBuy": "Por comprar",
@@ -18196,7 +18203,7 @@
             "market": "Mercado: % de precio de tasación, valor de ISK por LP, aviso de fianza de mensajería, múltiplo de marca de contrato de objeto y las comisiones de corredor de estructuras que escribiste.",
             "skills": "Habilidades: Alpha/Omega por personaje, el plan de habilidades objetivo, la monitorización de extracción de SP y su umbral, y qué personajes marcaste como granja de SP. Clones: los nombres que diste a tus clones de salto.",
             "fittings": "Fittings: tus perfiles de daño y de objetivo, y cuáles están activos.",
-            "pi": "PI e impuesto de minería: sustituciones de tasa de aduanas (para un sistema entero o una sola colonia), tipos de mineral que etiquetaste, si el mineral se valora como comprimido, cómo edita el formulario Asignar los valores de mineral, las prospecciones lunares que conectaste a un beneficiario con Asignar impuestos y los días del registro que desasignaste para que los sistemas por defecto de un beneficiario los dejen en paz. Activos: la tasa de refinado que escribes para tu propia estructura y su impuesto de reprocesado, y los apodos que diste a tus estaciones y estructuras (solo se muestran en la página Activos), y las oficinas de aduanas que vinculaste a un planeta. Mercado: los mercados que abasteces, con sus objetivos de stock. Prospección minera: los enlaces de prospección que creaste o abriste, los nombres que les diste, tus plantillas de información de prospección y las corporaciones que ocultaste de Añadir mis otras corps.",
+            "pi": "PI e impuesto de minería: sustituciones de tasa de aduanas (para un sistema entero o una sola colonia), tipos de mineral que etiquetaste, si el mineral se valora como comprimido, cómo edita el formulario Asignar los valores de mineral, las prospecciones lunares que conectaste a un beneficiario con Asignar impuestos y los días del registro que desasignaste para que los sistemas por defecto de un beneficiario los dejen en paz. Activos: la tasa de refinado que escribes para tu propia estructura y su impuesto de reprocesado, y los apodos que diste a tus estaciones y estructuras (solo se muestran en la página Activos), y las oficinas de aduanas que vinculaste a un planeta. Mercado: los mercados que abasteces, con sus objetivos de stock. Prospección minera: los enlaces de prospección que creaste o abriste, los nombres que les diste, tus plantillas de información de prospección y las corporaciones que ocultaste de Añadir mis otras corps. También de dónde sale tu impuesto de reprocesado y la estación que elegiste.",
             "layout": "Diseño: la disposición de tu Tablero de corp, una copia antigua de la disposición de tu Resumen (se conserva solo para que un dispositivo nuevo pueda partir de ella; ahora cada dispositivo guarda la suya), los objetivos de stock que fijaste en activos de la corporación, las tarjetas del Resumen ocultas y reordenadas de antes de la cuadrícula de widgets, las páginas ocultas de la navegación y los colores que diste a las páginas. Permisos: los permisos que dijiste que no se volvieran a pedir.",
             "travel": "Viajes: preferencia de ruta, penalización de seguridad, sistemas evitados (y si la lista está activada), y evitar sistemas EDENCOM, Triglavian, con muertes de cápsula recientes (con tu umbral) y sin ley. Seguridad de ruta: si enruta por Thera / Turnur, el tamaño de tu nave, la vida mínima del agujero y qué centros. Las notas que escribiste sobre sistemas solares (hasta 500 caracteres cada una, así que no pongas nada privado). Información del lugar: tus horas de juego.",
             "fleets": "Flotas: tus valores por defecto de reparto de flota (regla de reparto, retención, centro de precios del botín y base de precio) y tus conjuntos de reglas de reembolso."
@@ -18835,6 +18842,21 @@
     "refiningYieldHint": "Donde refinas, antes de tus habilidades e implantes: 50% en una estación NPC. En una estructura, usa la línea de «rendimiento base» del tooltip de su ventana de reprocesado, no la cifra principal «rendimiento», que ya incluye tus habilidades.",
     "refiningTaxLabel": "Impuesto de reprocesado",
     "refiningTaxHint": "La comisión de la instalación, tomada del valor refinado. La de una estación NPC depende de tus relaciones; la de una estructura la fija su propietario. Consulta la estructura en el explorador de Estructuras.",
+    "refiningTaxStationHint": "La comisión de una estación NPC depende de tus relaciones con su propietario.",
+    "refiningTitle": "Refinado",
+    "refiningTaxSourceLabel": "Origen del impuesto",
+    "refiningTaxManual": "Manual",
+    "refiningTaxStation": "Estación NPC",
+    "refiningTaxLoading": "Leyendo el impuesto de la estación…",
+    "refiningStationLabel": "Estación",
+    "refiningStationPlaceholder": "Nombre de la estación o del sistema…",
+    "refiningStationOptions": "Estaciones",
+    "refiningNoStation": "No estás atracado en una estación NPC con reprocesado. Se usa tu valor manual, {{tax}}.",
+    "refiningCurrentStation": "Sigue la estación en la que estás atracado.",
+    "refiningNoLocation": "Tu ubicación no está compartida, así que no se sabe en qué estación estás. Se usa tu valor manual, {{tax}}.",
+    "refiningStationFailed": "No se pudo leer la estación. Se usa tu valor manual, {{tax}}.",
+    "refiningNoStanding": "Tus relaciones no están disponibles, así que esta es la tasa base de la estación.",
+    "refiningUseCurrent": "Usar mi estación actual",
     "assumedMeLabel": "ME supuesto para planos que no posees",
     "assumedMeHint": "Cotiza planes nuevos y subfabricaciones con este ME. Un plano que posees usa su ME real.",
     "assumedTeLabel": "TE supuesto para planos que no posees",
@@ -28157,9 +28179,7 @@
       "aboard_many": "{{count}} a bordo, sin equipar",
       "copied": "Copiado",
       "copyFailed": "Error al copiar",
-      "grant": "Conceder acceso",
-      "searching": "Buscando estructuras…",
-      "noPlaces": "Ningún lugar coincide"
+      "grant": "Conceder acceso"
     }
   },
   "discord": {
@@ -28260,5 +28280,9 @@
       "isk": "ISK",
       "solo": "Bajas en solitario"
     }
+  },
+  "places": {
+    "searching": "Buscando estructuras…",
+    "noMatch": "Ningún lugar coincide"
   }
 }
