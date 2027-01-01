@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readAudit } from '../taxBook/bookClient';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -19,6 +19,9 @@ vi.mock('@/features/corpTaxBook/mailQueueStore', () => ({
   listQueue: vi.fn().mockResolvedValue([]),
 }));
 vi.mock('@/features/character/useEntityName', () => ({ useEntityName: () => 'Ore & Glory' }));
+
+beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-18T14:00:00Z') }));
+afterEach(() => vi.useRealTimers());
 
 function Where() {
   return <span data-testid="where">{useLocation().pathname}</span>;
