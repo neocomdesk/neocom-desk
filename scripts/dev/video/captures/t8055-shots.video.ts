@@ -48,6 +48,9 @@ async function installStructures(page: Page): Promise<void> {
         })),
     });
   });
+  await page.route(/\/characters\/\d+\/search/, (route) =>
+    route.fulfill({ json: { structure: [STRUCTURES[1].id] } })
+  );
   await page.route(/\/universe\/structures\/(\d+)/, (route) => {
     const id = Number(/structures\/(\d+)/.exec(route.request().url())![1]);
     const row = STRUCTURES.find((entry) => entry.id === id);
@@ -85,6 +88,16 @@ for (const [size, { viewport, hasTouch }] of Object.entries(SIZES)) {
       await page.getByRole('dialog').waitFor();
       await page.waitForTimeout(800);
       await page.screenshot({ path: `${OUT}/dialog-${size}.png` });
+      const name = page.getByPlaceholder('Structure name');
+      await name.fill('Sa');
+      await page.waitForTimeout(600);
+      if (await page.getByText(/no match/i).isVisible())
+        throw new Error('no match before a search');
+      await name.fill('Salt');
+      await page.getByRole('option', { name: 'Tunttaras - Salt Market' }).click();
+      await page.getByRole('button', { name: 'Remove Tunttaras - Salt Market' }).waitFor();
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: `${OUT}/added-${size}.png` });
     });
 
     if (!BASELINE)

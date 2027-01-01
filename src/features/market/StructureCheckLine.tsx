@@ -10,6 +10,7 @@ import {
   LiveStatus,
   Modal,
   plainTextActionClassName,
+  Spinner,
 } from '@/components/ui';
 import { DividedList } from '@/components/ui/DividedList';
 import * as Icon from '@/components/ui/icons';
@@ -215,6 +216,7 @@ function AddStructure({ check, characterId }: { check: StructureCheck; character
   const canSearch = useEndpointsGranted(SEARCH_ENDPOINTS);
   const [outside, setOutside] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [adding, setAdding] = useState(false);
   if (canSearch === undefined) return null;
   if (!canSearch)
     return (
@@ -227,7 +229,9 @@ function AddStructure({ check, characterId }: { check: StructureCheck; character
   async function add({ id: structureId, name }: PickedPlace) {
     setOutside(null);
     setFailed(false);
+    setAdding(true);
     const summary = await loadStructureSummary(characterId, structureId).catch(() => null);
+    setAdding(false);
     if (summary === null) {
       setFailed(true);
       return;
@@ -251,6 +255,7 @@ function AddStructure({ check, characterId }: { check: StructureCheck; character
         onPick={(place) => void add(place)}
       />
       <p className="m-0 text-xs text-text-dim">{t('market.structures.addHint')}</p>
+      {adding && <Spinner size="sm" label={t('market.structures.checking')} showLabel />}
       {outside !== null && (
         <LiveNote className="m-0 text-xs">
           {t('market.structures.addedOutside', { name: outside })}
