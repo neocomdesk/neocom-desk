@@ -5,7 +5,7 @@ import { formatIsk } from '@/lib/isk';
 
 export function SoldMark({ gain }: { gain: number }) {
   const { t } = useTranslation();
-  const text = t('industry.minerals.sellInstead', { amount: formatIsk(gain) });
+  const text = t('industry.minerals.sellingSaves', { amount: formatIsk(gain) });
   return (
     <Tooltip content={text} openOnTap>
       <span

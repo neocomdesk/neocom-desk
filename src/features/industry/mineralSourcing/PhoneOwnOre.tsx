@@ -24,8 +24,8 @@ export function PhoneOwnOre({
     return ores.some((o) => o.where !== where && shortPlace(o.where) === short) ? where : short;
   };
   const gives = (o: OwnedOre) =>
-    o.betterSold && !o.included
-      ? t('industry.minerals.sellInstead', { amount: formatIsk(o.sellGain) })
+    o.betterSold
+      ? t('industry.minerals.sellingSaves', { amount: formatIsk(o.sellGain) })
       : o.unitsUsed > 0
         ? Object.entries(o.outputs)
             .map(([id, quantity]) => `${name(Number(id))} ${formatCompactNumber(quantity)}`)
@@ -50,7 +50,7 @@ export function PhoneOwnOre({
               <span className="block text-xs text-text-dim">{gives(o)}</span>
             </span>
           </label>
-          {o.sellGain > 0 && !(o.betterSold && !o.included) && <SoldMark gain={o.sellGain} />}
+          {o.sellGain > 0 && !o.betterSold && <SoldMark gain={o.sellGain} />}
         </div>
       ),
     },

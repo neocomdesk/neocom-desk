@@ -5389,10 +5389,11 @@
       "fromOreColumn": "De tu mena",
       "toBuyColumn": "Por comprar",
       "covered": "Cubierto",
-      "sellInstead": "Vender ahorra {{amount}} ISK frente a reprocesar",
+      "sellingSaves": "Vender ahorra {{amount}} ISK frente a reprocesar",
       "betterSold_many": "{{count}} mejor vendidos en el centro",
       "betterSold_one": "{{count}} mejor vendido en el centro",
       "betterSold_other": "{{count}} mejor vendidos en el centro",
+      "oreToSellHint": "Lo que da el mineral mejor vendido tras el impuesto de venta. Lo que queda por gastar no lo resta.",
       "oreToSell": "Mineral para vender"
     },
     "errands": {

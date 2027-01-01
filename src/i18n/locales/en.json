@@ -5204,9 +5204,10 @@
       "fromOreColumn": "From your ore",
       "toBuyColumn": "To buy",
       "covered": "Covered",
-      "sellInstead": "Selling saves {{amount}} ISK over reprocessing",
+      "sellingSaves": "Selling saves {{amount}} ISK over reprocessing",
       "betterSold_one": "{{count}} better sold at the hub",
       "betterSold_other": "{{count}} better sold at the hub",
+      "oreToSellHint": "What the ore marked better sold fetches after sales tax. Still to spend does not subtract it.",
       "oreToSell": "Ore to sell"
     },
     "errands": {

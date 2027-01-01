@@ -70,27 +70,27 @@ export function chooseOwnOre(input: {
   mineralPrices: Readonly<Record<number, number>>;
   directPrices: Readonly<Record<number, number>>;
   reprocessingTaxRate?: number;
-}): { used: OreStack[]; betterSold: BetterSoldOre[] } {
+}): { used: OreStack[]; betterSold: BetterSoldOre[]; gains: Map<number, number> } {
   const { needs, overrides, directPrices } = input;
   let used = input.owned.filter((s) => overrides.get(s.typeId) !== false);
   const betterSold: BetterSoldOre[] = [];
   for (;;) {
     let worst: BetterSoldOre | null = null;
+    const gains = new Map<number, number>();
     for (const use of allocateOwnOre(needs, used, directPrices).owned) {
-      if (overrides.get(use.typeId)) continue;
       const gain = oreSoldGain({
         use,
-        rawSellNow: used.find(
-          (s) => s.typeId === use.typeId && s.rawUnitPrice < Number.MAX_SAFE_INTEGER
-        )?.rawUnitPrice,
+        rawSellNow: input.mineralPrices[use.typeId],
         salesTaxPct: input.salesTaxPct,
         mineralCost: directPrices,
         mineralSellNow: input.mineralPrices,
         reprocessingTaxRate: input.reprocessingTaxRate ?? 0,
       });
-      if (gain > (worst?.gain ?? 0)) worst = { typeId: use.typeId, use, gain };
+      gains.set(use.typeId, gain);
+      if (!overrides.get(use.typeId) && gain > (worst?.gain ?? 0))
+        worst = { typeId: use.typeId, use, gain };
     }
-    if (!worst) return { used, betterSold };
+    if (!worst) return { used, betterSold, gains };
     const { typeId } = worst;
     betterSold.push(worst);
     used = used.filter((s) => s.typeId !== typeId);
@@ -309,7 +309,8 @@ export function splitHaveForOre(
   required: Readonly<Record<number, number>>,
   stillToBuy: Readonly<Record<number, number>>,
   haveFor: OwnedQuantityFor,
-  assetsFor: ScopedQuantityFor
+  assetsFor: ScopedQuantityFor,
+  isOwnSupply: (typeID: number) => boolean = () => false
 ): {
   oreNeeds: Record<number, number>;
   stillToBuy: Record<number, number>;
@@ -322,7 +323,7 @@ export function splitHaveForOre(
     const typeID = Number(key);
     left[typeID] = stillToBuy[typeID] ?? 0;
     const have = Math.min(haveFor(typeID) ?? 0, Math.max(0, need - left[typeID]));
-    inAssets[typeID] = Math.min(have, assetsFor(typeID));
+    inAssets[typeID] = isOwnSupply(typeID) ? have : Math.min(have, assetsFor(typeID));
     oreNeeds[typeID] = left[typeID] + have - inAssets[typeID];
   }
   return { oreNeeds, stillToBuy: left, inAssets };

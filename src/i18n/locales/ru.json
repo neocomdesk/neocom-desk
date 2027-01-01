@@ -5592,11 +5592,12 @@
       "fromOreColumn": "Из вашей руды",
       "toBuyColumn": "Купить",
       "covered": "Хватает",
-      "sellInstead": "Продажа выгоднее переработки на {{amount}} ISK",
+      "sellingSaves": "Продажа выгоднее переработки на {{amount}} ISK",
       "betterSold_few": "{{count}} выгоднее продать в хабе",
       "betterSold_many": "{{count}} выгоднее продать в хабе",
       "betterSold_one": "{{count}} выгоднее продать в хабе",
       "betterSold_other": "{{count}} выгоднее продать в хабе",
+      "oreToSellHint": "Выручка за руду, выгодную к продаже, после налога с продаж. Из суммы к оплате не вычитается.",
       "oreToSell": "Руда на продажу"
     },
     "errands": {

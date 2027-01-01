@@ -4982,8 +4982,9 @@
       "fromOreColumn": "보유 광석에서",
       "toBuyColumn": "구매 필요",
       "covered": "충족",
-      "sellInstead": "재처리보다 판매하면 {{amount}} ISK 절약",
+      "sellingSaves": "재처리보다 판매하면 {{amount}} ISK 절약",
       "betterSold_other": "허브에 파는 편이 나은 항목 {{count}}개",
+      "oreToSellHint": "팔기로 한 광석의 판매세 제외 수익입니다. 남은 지출에서 빼지 않습니다.",
       "oreToSell": "판매할 광석"
     },
     "errands": {

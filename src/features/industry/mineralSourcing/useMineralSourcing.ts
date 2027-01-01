@@ -5,7 +5,6 @@ import type { BuyableOre, OreOrdering, OrePurchase } from '@/engine/industry/ore
 import {
   chooseOwnOre,
   oreHaveChanges,
-  oreSoldGain,
   sideToBuyDirect,
   sourceMinerals,
   splitHaveForOre,
@@ -58,6 +57,7 @@ export interface OwnedOre {
 
 const nothingHeld = () => undefined;
 const NO_TYPE_IDS: readonly number[] = [];
+const NO_TYPED: ReadonlySet<number> = new Set();
 
 async function loadOreData(wanted: ReadonlySet<number>, characterId: number | null) {
   const [reprocessing, compressedByRaw, types, modifiers] = await Promise.all([
@@ -111,18 +111,20 @@ export function useMineralSourcing({
   haveFor = nothingHeld,
   claimsFor,
   scopeTypeIds = NO_TYPE_IDS,
+  typed = NO_TYPED,
 }: {
   needs: Readonly<Record<number, number>>;
   required?: Readonly<Record<number, number>>;
   hub: TradeHub;
   ordering: OreOrdering;
   overrides: ReadonlyMap<number, boolean>;
-  plan: Pick<BuildPlanRecord, 'includeCorpAssets' | 'ownedStockScope'>;
+  plan: Pick<BuildPlanRecord, 'countOwnedOre' | 'includeCorpAssets' | 'ownedStockScope'>;
   corpOwnedStock: CorpOwnedStockState;
   priced?: boolean;
   haveFor?: OwnedQuantityFor;
   claimsFor?: (typeID: number) => GroupStockClaims | null;
   scopeTypeIds?: readonly number[];
+  typed?: ReadonlySet<number>;
 }) {
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
   const { setup } = useRefiningSetup();
@@ -185,8 +187,12 @@ export function useMineralSourcing({
     return { sellNow, listed, buyable, stacks };
   }, [data, prices, stationRate, detection]);
 
-  const split = splitHaveForOre(demand, needs, haveFor, (id) =>
-    offerableStock(id, claimsFor, detection.scopedQuantityFor)
+  const split = splitHaveForOre(
+    demand,
+    needs,
+    haveFor,
+    (id) => offerableStock(id, claimsFor, detection.scopedQuantityFor),
+    (id) => !plan.countOwnedOre || typed.has(id)
   );
   const splitKey = JSON.stringify(split);
   const accounting = data?.modifiers.skills[SKILL_IDS.accounting] ?? 0;
@@ -316,31 +322,10 @@ export function useMineralSourcing({
         where: placements[0] ? detection.locationLabelFor(placements[0]) : '',
         morePlaces: Math.max(0, placements.length - 1),
         sellsFor: price && use ? price * use.unitsUsed : null,
-        sellGain:
-          sold?.gain ??
-          (use
-            ? oreSoldGain({
-                use,
-                rawSellNow: price,
-                salesTaxPct: salesTaxPct(accounting),
-                mineralCost: market.listed,
-                mineralSellNow: market.sellNow,
-                reprocessingTaxRate: taxRate,
-              })
-            : 0),
+        sellGain: sold?.gain ?? choice.gains.get(stack.typeId) ?? 0,
       };
     });
-  }, [
-    market,
-    sourcing,
-    choice,
-    detectedStock,
-    plan.ownedStockScope,
-    overrides,
-    detection,
-    accounting,
-    taxRate,
-  ]);
+  }, [market, sourcing, choice, detectedStock, plan.ownedStockScope, overrides, detection]);
 
   const compareInput = useMemo(
     () =>
@@ -367,6 +352,7 @@ export function useMineralSourcing({
     ready: !!(data && sourcing && summary) && snapshot !== EMPTY_OWNED_STOCK_SNAPSHOT,
     sourcing,
     summary,
+    salesTaxPct: salesTaxPct(accounting),
     ownedOres,
     detectedStock,
     detection,

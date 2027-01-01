@@ -5389,10 +5389,11 @@
       "fromOreColumn": "De votre minerai",
       "toBuyColumn": "À acheter",
       "covered": "Couvert",
-      "sellInstead": "Vendre fait économiser {{amount}} ISK par rapport au retraitement",
+      "sellingSaves": "Vendre fait économiser {{amount}} ISK par rapport au retraitement",
       "betterSold_many": "{{count}} à vendre au marché central",
       "betterSold_one": "{{count}} à vendre au marché central",
       "betterSold_other": "{{count}} à vendre au marché central",
+      "oreToSellHint": "Ce que rapporte le minerai à vendre, après la taxe de vente. Il n'est pas déduit du reste à dépenser.",
       "oreToSell": "Minerai à vendre"
     },
     "errands": {

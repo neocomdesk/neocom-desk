@@ -355,6 +355,20 @@ describe('splitHaveForOre', () => {
   });
 });
 
+describe('splitHaveForOre for supply the pilot holds outright', () => {
+  it('takes it off the ore needs even with none in assets', () => {
+    expect(
+      splitHaveForOre(
+        { 34: 1000 },
+        { 34: 200 },
+        () => 800,
+        () => 0,
+        () => true
+      ).oreNeeds
+    ).toEqual({ 34: 200 });
+  });
+});
+
 describe('chooseOwnOre', () => {
   const rich: OreStack = { ...veld, typeId: 7, units: 1000, rawUnitPrice: 100 };
   const cheap: OreStack = { ...veld, typeId: 8, units: 1000, rawUnitPrice: 1 };
@@ -364,7 +378,7 @@ describe('chooseOwnOre', () => {
       owned,
       overrides,
       salesTaxPct: 0,
-      mineralPrices: { [TRIT]: 5 },
+      mineralPrices: { [TRIT]: 5, 7: 100, 8: 1 },
       directPrices: { [TRIT]: 6 },
     });
 

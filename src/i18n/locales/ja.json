@@ -4983,8 +4983,9 @@
       "fromOreColumn": "手持ち鉱石から",
       "toBuyColumn": "要購入",
       "covered": "充足",
-      "sellInstead": "再処理より売却のほうが{{amount}} ISK得です",
+      "sellingSaves": "再処理より売却のほうが{{amount}} ISK得です",
       "betterSold_other": "ハブで売った方が得：{{count}}件",
+      "oreToSellHint": "売却向きの鉱石の売上（販売税引き後）です。残りの支出からは差し引いていません。",
       "oreToSell": "売却する鉱石"
     },
     "errands": {

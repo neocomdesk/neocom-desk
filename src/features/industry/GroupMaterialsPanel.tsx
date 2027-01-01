@@ -613,7 +613,11 @@ export function GroupMaterialsPanel({
           hub={hub}
           needs={mineralNeeds}
           required={mineralRequired}
-          plan={{ ownedStockScope: group.ownedStockScope, includeCorpAssets: false }}
+          plan={{
+            countOwnedOre: group.countOwnedOre,
+            ownedStockScope: group.ownedStockScope,
+            includeCorpAssets: false,
+          }}
           corpOwnedStock={corpOwnedStock}
           haveFor={(typeID) => ownedStockMap.get(typeID)}
           onApplyHave={ownedBulk.fill}

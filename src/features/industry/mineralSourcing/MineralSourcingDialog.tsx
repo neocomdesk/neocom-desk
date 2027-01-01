@@ -121,7 +121,7 @@ export function MineralSourcingDialog({
   hub: TradeHub;
   needs: Readonly<Record<number, number>>;
   required: Readonly<Record<number, number>>;
-  plan: Pick<BuildPlanRecord, 'includeCorpAssets' | 'ownedStockScope'>;
+  plan: Pick<BuildPlanRecord, 'countOwnedOre' | 'includeCorpAssets' | 'ownedStockScope'>;
   corpOwnedStock: CorpOwnedStockState;
   haveFor: OwnedQuantityFor;
   claimsFor?: (typeID: number) => GroupStockClaims | null;
@@ -136,6 +136,7 @@ export function MineralSourcingDialog({
   const hub = hubId === planHub.id ? planHub : (getTradeHub(hubId) ?? planHub);
   const [ordering, setOrdering] = useState<OreOrdering>('cost');
   const [picked, setPicked] = useState<BuyAs | null>(null);
+  const [typed, setTyped] = useState<ReadonlySet<number>>(new Set<number>());
   const [overrides, setOverrides] = useState<ReadonlyMap<number, boolean>>(new Map());
   const [howOpen, setHowOpen] = useState(false);
   const [unusedOpen, setUnusedOpen] = useState(false);
@@ -154,6 +155,7 @@ export function MineralSourcingDialog({
     haveFor,
     claimsFor,
     scopeTypeIds,
+    typed,
   });
   const { sourcing, summary, name, pricing } = model;
   const comparison = useHubComparison(open);
@@ -164,9 +166,13 @@ export function MineralSourcingDialog({
   const unusedOres = model.ownedOres.filter((o) => !o.betterSold && o.unitsUsed === 0);
   const toggleOre = (typeId: number) => {
     const ore = model.ownedOres.find((o) => o.typeId === typeId);
-    if (ore) setOverrides(new Map(overrides).set(typeId, !ore.included));
+    if (!ore) return;
+    const next = new Map(overrides);
+    if (!next.delete(typeId)) next.set(typeId, !ore.included);
+    setOverrides(next);
   };
-  const proceeds = betterSoldOres.reduce((sum, o) => sum + (o.sellsFor ?? 0), 0);
+  const proceeds =
+    betterSoldOres.reduce((sum, o) => sum + (o.sellsFor ?? 0), 0) * (1 - model.salesTaxPct / 100);
 
   const purchases = sourcing?.route.purchases ?? [];
   const oreShort = purchases.some((p) => model.shortage(p.typeId));
@@ -300,6 +306,7 @@ export function MineralSourcingDialog({
                   <StatChip
                     label={t('industry.minerals.oreToSell')}
                     value={t('industry.minerals.isk', { amount: formatIsk(proceeds) })}
+                    tooltip={t('industry.minerals.oreToSellHint')}
                   />
                 )}
                 <StatChip label={t('industry.minerals.haul')} value={formatVolume(option.volume)} />
@@ -311,7 +318,10 @@ export function MineralSourcingDialog({
                 <SupplyTable
                   rows={supplyRows(required, option.coverage)}
                   name={name}
-                  onSetHave={onSetHave}
+                  onSetHave={(typeId, quantity) => {
+                    setTyped(new Set(typed).add(typeId));
+                    onSetHave(typeId, quantity);
+                  }}
                 />
               </Step>
 
