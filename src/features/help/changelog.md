@@ -1,3 +1,61 @@
+## Dec 30 – Jan 1, 2027
+
+<!-- through: 958bb0b4856cb57c9a363aa22575be585856c6c8 -->
+
+**New: Send Feedback**
+
+- Report a bug or share an idea from the menu, no login needed.
+
+**Search (Ctrl+K)**
+
+- Each ship or item is now one result, with actions to fit it, show info, open the market, find it in assets or start a build plan.
+- Results show how many you or your corporation own.
+- Choose in Settings what Enter opens for ships and for items.
+- Corporations and alliances are now searchable, and shorthand like "Jita 4-4" finds the station.
+
+**Show Info**
+
+- Items now lead with what to do with them, ship bonuses and key figures, with the rest folded away.
+- Add all the skills you're missing for an item to a skill plan with one button.
+- Pilots now lead with security status, age, and kills and losses over 30 days.
+- Corporation and alliance names open their own Show Info.
+
+**Industry**
+
+- Build Plan materials are easier to read, with a suggestion for what to do next on each item.
+- Build Groups now match the Build Plan page, with profit first and the same materials views.
+- Get from ore or ice is now Source minerals and ice, showing what you can supply, reprocess and buy.
+- Pick stock locations there, and ore worth more sold than reprocessed starts unticked.
+- Build Plans and Build Groups show which of your colonies make a planetary material.
+- Build Opportunities has an optional column for profit over all runs.
+- Pasted blueprint copies now add up their runs and use the lowest ME, so you don't come up short on materials.
+- Log production from a job now opens the right plan with the job's figures filled in.
+
+**Market and Contracts**
+
+- Market search is now one list with the best match first, and category chips to narrow it.
+- Search forgives a typo in each word, and ranks ships and modules above blueprints and SKINs.
+- With "Minus what I own at" on, Appraisal marks items the hub is short on, or that would cost well above the lowest sell price.
+- Your own contracts for a blueprint copy are compared with copies for sale now.
+- Contract price checks no longer treat blueprint copies as originals.
+
+**Calendar**
+
+- Moon chunks and shared moon pops are now one Moon pops filter, and the same pop is no longer listed under both.
+- Shared pops lead with a countdown, then times, ores and tax.
+- Events show the host, length and a countdown, in your time and EVE time.
+
+**Settings**
+
+- Sections are regrouped into Preferences, Pages, Corporation, and Account & data.
+- Refining settings are now under Industry, and the reprocessing tax can follow your NPC station and standings.
+- A new 3D ship setting offers Animated, Still or Off, which can help on slower devices.
+
+**Everything Else**
+
+- The character filter names your active character and lists starred ones, so you can switch from any page that has it.
+- Zooming in on a 3D ship no longer cuts into the hull.
+
 ## Dec 27 – Dec 30, 2026
 
 <!-- through: dea133cf88ee988b15d3ff4c8dad3d3773b45203 -->
