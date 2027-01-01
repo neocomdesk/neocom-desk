@@ -1,9 +1,7 @@
 import type { HubAggregate } from '@/market/fuzzwork';
 import { getStationPricesWithStatus, invalidateHubPrices } from '@/market/prices';
 import { getOrderBook } from './orderBook';
-import { getStructureMarketOrders, type StructureMarketOrder } from '@/esi/endpoints';
-import { conditionalPagedFetch, loadPaginatedWithCache } from '@/esi/cache';
-import { isCredentialFailure } from '@/esi/client';
+import { loadStructureBook } from './structureBooks';
 import type { CompetingOrder } from '@/engine/market/undercut';
 import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { stationPriceKey } from './stationPriceKey';
@@ -80,31 +78,13 @@ export interface StructureCompetition {
   truncated: boolean;
 }
 
-const STRUCTURE_MARKET_STALE_AFTER_MS = 300_000;
-
-function structureMarketCacheKey(structureId: number): string {
-  return `structure-market:${structureId}`;
-}
-
 export async function loadStructureCompetition(
   characterId: number,
   structureId: number
 ): Promise<StructureCompetition | null> {
-  const { fetchLive, conditional } = conditionalPagedFetch((options) =>
-    getStructureMarketOrders(characterId, structureId, options)
-  );
-  const result = await loadPaginatedWithCache<StructureMarketOrder>(
-    characterId,
-    structureMarketCacheKey(structureId),
-    fetchLive,
-    {
-      conditional,
-      staleAfterMs: STRUCTURE_MARKET_STALE_AFTER_MS,
-      detectAuthFailure: isCredentialFailure,
-    }
-  );
-  if (!result) return null;
-  const competitors: StructureCompetitor[] = result.data.map((o) => ({
+  const book = await loadStructureBook(characterId, structureId);
+  if (book.status !== 'ok') return null;
+  const competitors: StructureCompetitor[] = book.orders.map((o) => ({
     orderId: o.order_id,
     typeId: o.type_id,
     price: o.price,
@@ -113,5 +93,5 @@ export async function loadStructureCompetition(
     volumeRemain: o.volume_remain,
     isBuyOrder: o.is_buy_order,
   }));
-  return { competitors, truncated: result.truncated };
+  return { competitors, truncated: book.truncated };
 }

@@ -124,6 +124,25 @@ export async function fetchOrderBookAcross(
   };
 }
 
+export function withStructureOrders(
+  fetched: OrderBookFetch,
+  found: { orders: readonly RegionOrder[]; truncated: boolean; fetchedAt: number | null }
+): OrderBookFetch {
+  if (fetched.status === 'failed' || found.fetchedAt === null) return fetched;
+  const listed = new Set(fetched.result.orders.map((order) => order.order_id));
+  return {
+    ...fetched,
+    result: {
+      orders: [
+        ...fetched.result.orders,
+        ...found.orders.filter((order) => !listed.has(order.order_id)),
+      ],
+      truncated: fetched.result.truncated || found.truncated,
+      fetchedAt: Math.min(fetched.result.fetchedAt, found.fetchedAt),
+    },
+  };
+}
+
 export function buildOrderBookView(
   typeId: number,
   location: OrderBookLocation,
