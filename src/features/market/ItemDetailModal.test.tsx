@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { NARROW_QUERY } from '@/lib/useIsNarrow';
@@ -628,7 +628,7 @@ describe('ItemDetailModal', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Create Skill Plan and add' }));
 
-    expect(await screen.findByRole('button', { name: 'Added' })).toBeInTheDocument();
+    expect(await screen.findByText('Added')).toBeInTheDocument();
     const plans = await db.skillPlans.where('characterId').equals(CHARACTER_ID).toArray();
     expect(plans).toHaveLength(1);
     expect(plans[0].entries).toEqual([{ skillTypeID: 24241, targetLevel: 3 }]);
@@ -690,7 +690,7 @@ describe('ItemDetailModal', () => {
     );
 
     expect(await screen.findByText(/^Caldari Frigate [IV]+$/)).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Added' })).toBeInTheDocument();
+    expect(await screen.findByText('Added')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add to Skill Plan' })).not.toBeInTheDocument();
   });
 
@@ -1307,6 +1307,7 @@ describe('ItemDetailModal — an owned abyssal module', () => {
 
     const rolls = await screen.findByRole('table', { name: "This module's rolls" });
     expect(within(rolls).getByText('1,150')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: /^More attributes/ }));
     expect(await screen.findByText('300 m/sec')).toBeInTheDocument();
     expect(screen.queryByText('1,150 HP')).not.toBeInTheDocument();
     expect(screen.queryByText('Best sell:')).not.toBeInTheDocument();

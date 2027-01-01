@@ -223,6 +223,10 @@ Most past flake fixes were a test asserting before async work settled. Lint
 What to wait on instead:
 
 - The outcome itself: `findBy*`, or `waitFor` on the state you assert.
+- Each thing that loads separately: a `findBy*` for one element says nothing
+  about another that a later load gates (a dialog's list rendering while its
+  prices are still loading), so a `getBy*` after it for that other element
+  passes or fails on timing.
 - Timer-driven code (a debounce, a hover delay): fake timers and
   `vi.advanceTimersByTime(THE_DELAY_CONSTANT)`. Where Dexie (fake-indexeddb) is
   in play, fake only `setTimeout`/`clearTimeout` with `shouldAdvanceTime: true`,

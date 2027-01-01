@@ -5161,7 +5161,7 @@
       "howRoute": "Erz und Eis werden in ganzen Portionen gekauft. Die Liste ist die beste gefundene, nicht die nachweislich beste.",
       "howStock": "Ihr Erz und Eis werden von den Bestandsorten dieses Plans gelesen. Bestände im Frachtraum eines Schiffs werden nicht gezählt.",
       "copyBuy": "Kaufliste kopieren",
-      "addToHave": "Zu „Vorhanden“ addieren",
+      "addToHave": "Erz-Mineralien als Vorhanden zählen",
       "copyReprocess": "Wiederaufbereitungsliste kopieren",
       "copied": "Kopiert",
       "copyFailed": "Kopieren fehlgeschlagen",
@@ -5186,7 +5186,13 @@
       "fromOreColumn": "Aus Ihrem Erz",
       "toBuyColumn": "Zu kaufen",
       "covered": "Gedeckt",
-      "sellInstead": "Empfehlung: Am Handelsplatz verkaufen und stattdessen Mineralien kaufen"
+      "sellingSaves": "Verkaufen spart {{amount}} ISK gegenüber dem Wiederaufbereiten",
+      "betterSold_one": "{{count}} besser am Handelsplatz verkaufen",
+      "betterSold_other": "{{count}} besser am Handelsplatz verkaufen",
+      "inAssets": "{{amount}} im Bestand",
+      "inAssetsColumn": "Im Bestand",
+      "oreToSellHint": "Erlös des besser verkauften Erzes nach Verkaufssteuer. „Noch auszugeben“ zieht ihn nicht ab.",
+      "oreToSell": "Erz zum Verkaufen"
     },
     "errands": {
       "toBuy": "Zu kaufen",
@@ -16400,7 +16406,9 @@
         "lpNoMatch": "Keine Treffer",
         "lpCostNote": "Jede Belohnung kostet außerdem LP und ISK.",
         "lpOpenStore": "Diesen Shop öffnen"
-      }
+      },
+      "keyFigures": "Wichtigste Werte",
+      "moreAttributes": "Weitere Attribute"
     },
     "orders": {
       "slots": {
@@ -19073,10 +19081,7 @@
       "unknown": "Diese Fraktion wurde nicht gefunden",
       "unknownHint": "Neocom Desk hat keinen Eintrag zu dieser Fraktion."
     },
-    "tabsLabel": "Charakter, Corporation, Allianz und Werdegang",
-    "characterTab": "Charakter",
-    "corporationTab": "Corporation",
-    "allianceTab": "Allianz",
+    "tabsLabel": "Übersicht, Werdegang und Interaktionen",
     "employmentTab": "Werdegang",
     "employmentEmptyTitle": "Kein Werdegang",
     "characterUnknownTitle": "Dieser Charakter wurde nicht gefunden",
@@ -19182,7 +19187,8 @@
         "none": "Noch keine",
         "openStore": "LP-Shop öffnen"
       }
-    }
+    },
+    "overviewTab": "Übersicht"
   },
   "filters": {
     "title": "Filter",
@@ -20251,7 +20257,8 @@
         "chartBySpace": ", nach Raumart",
         "chartPeriod": "Letzte 6 Monate",
         "chartLabel": "Kills pro Monat nach Raumart: {{summary}}",
-        "basis": "Aus den letzten {{count}} Kills auf zKillboard."
+        "basis": "Aus den letzten {{count}} Kills auf zKillboard.",
+        "emptyPeriod": "Keine Kills in den letzten 6 Monaten."
       },
       "linesInvalid": "Eine der Zeilen sieht nicht nach einem Pilotennamen aus. Namen bestehen aus Buchstaben, Zahlen, Leerzeichen und ' . -",
       "resolving": "Wird gesucht…",
@@ -20453,7 +20460,6 @@
       "profileFailedHint": "Die Details dieses Piloten sind gerade nicht verfügbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "corporation": "Corporation",
       "alliance": "Allianz",
-      "noAlliance": "Keine",
       "unnamed": "#{{id}}",
       "securityStatus": "Sicherheitsstatus",
       "age": "Alter des Charakters",

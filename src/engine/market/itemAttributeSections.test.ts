@@ -3,6 +3,8 @@ import type { AttributeDictionary, RawDogmaAttribute } from './itemAttributes';
 import {
   itemAttributeSections,
   itemKindOf,
+  KEY_FIGURES,
+  splitKeyFigures,
   withSkilledValues,
   type AttributeSection,
   type ItemKind,
@@ -234,7 +236,7 @@ describe('itemAttributeSections', () => {
   it('leads anything else with its largest groups, defences after them, Miscellaneous last', () => {
     const sections = sectionsFor('other', {
       54: 2100,
-      114: 0,
+      114: 12,
       37: 3360,
       9: 240,
       113: 1,
@@ -243,7 +245,7 @@ describe('itemAttributeSections', () => {
       110: 1,
       633: 5,
     });
-    expect(order(sections)).toEqual(['Turrets', 'Speed and Travel', 'RESISTS', 'Miscellaneous']);
+    expect(order(sections)).toEqual(['Damage', 'Speed and Travel', 'RESISTS', 'Miscellaneous']);
   });
 
   it('leaves out omitted ids, from the grid as well as the rows', () => {
@@ -317,5 +319,68 @@ describe('slots set by subsystems', () => {
 
   it('leaves a real zero on any other hull', () => {
     expect(fitting({ 14: 0, 1154: 3 }).some((row) => row.fromSubsystems)).toBe(false);
+  });
+});
+
+describe('noise rows', () => {
+  const names = (kind: ItemKind, pairs: Record<number, number>) =>
+    sectionsFor(kind, pairs).flatMap((s) =>
+      s.kind === 'group' ? s.group.attributes.map((a) => a.attributeId) : []
+    );
+
+  it('drops zeros that say nothing, keeping real values', () => {
+    expect(names('other', { 114: 0, 4: 5, 633: 0 })).toEqual([4, 633]);
+    expect(names('other', { 114: 12 })).toEqual([114]);
+  });
+
+  it('drops a directional scan range that is only a ceiling', () => {
+    expect(names('hull', { 5796: 2_147_483_647_000, 4: 5 })).toEqual([4]);
+  });
+
+  it('files damage under Damage, not Turrets', () => {
+    expect(order(sectionsFor('other', { 114: 12, 54: 10 }))).toEqual(['Damage']);
+    expect(order(sectionsFor('module', { 54: 10 }))).toEqual(['Turrets']);
+  });
+
+  it('states two rows of the same name once', () => {
+    const dictionary: AttributeDictionary = {
+      604: { name: 'Used with', unit: 'groupID', category: 'Miscellaneous' },
+      605: { name: 'Used with', unit: 'groupID', category: 'Miscellaneous' },
+    };
+    const [section] = itemAttributeSections(
+      attrs({ 604: 85, 605: 377 }),
+      dictionary,
+      { groups: { 85: 'Hybrid Charge', 377: 'Advanced Blaster Charge' } },
+      { kind: 'module' }
+    );
+    expect(section?.kind === 'group' && section.group.attributes).toEqual([
+      expect.objectContaining({ displayValue: 'Hybrid Charge, Advanced Blaster Charge' }),
+    ]);
+  });
+});
+
+describe('splitKeyFigures', () => {
+  it('lifts a weapon’s figures out in reading order and leaves the rest', () => {
+    const { key, rest } = splitKeyFigures(
+      sectionsFor('module', { 54: 1500, 50: 12, 633: 5 }),
+      'module'
+    );
+    expect(
+      key.flatMap((s) => (s.kind === 'group' ? s.group.attributes.map((a) => a.attributeId) : []))
+    ).toEqual([54, 50]);
+    expect(order(rest)).toEqual(['Miscellaneous']);
+  });
+
+  it('keeps a hull’s resist grid with its figures', () => {
+    const { key } = splitKeyFigures(
+      sectionsFor('hull', { 14: 7, 48: 500, 271: 0.8, 272: 0.5, 273: 0.6, 274: 0.7, 263: 100 }),
+      'hull'
+    );
+    expect(order(key)).toEqual([KEY_FIGURES, 'RESISTS']);
+  });
+
+  it('splits nothing when there are too few figures to lead with', () => {
+    const sections = sectionsFor('module', { 54: 1500, 633: 5 });
+    expect(splitKeyFigures(sections, 'module')).toEqual({ key: [], rest: sections });
   });
 });

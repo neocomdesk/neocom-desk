@@ -493,7 +493,7 @@ export function GroupMaterialsPanel({
                 />
               ))
             )}
-            {Object.keys(mineralNeeds).length > 0 && (
+            {Object.keys(mineralRequired).length > 0 && (
               <span className="ml-auto">
                 <Tooltip content={hub ? null : t('industry.groupMineralsMixedHubs')}>
                   <Button
@@ -613,10 +613,19 @@ export function GroupMaterialsPanel({
           hub={hub}
           needs={mineralNeeds}
           required={mineralRequired}
-          plan={{ ownedStockScope: group.ownedStockScope, includeCorpAssets: false }}
+          plan={{
+            countOwnedOre: group.countOwnedOre,
+            ownedStockScope: group.ownedStockScope,
+            includeCorpAssets: false,
+          }}
           corpOwnedStock={corpOwnedStock}
           haveFor={(typeID) => ownedStockMap.get(typeID)}
           onApplyHave={ownedBulk.fill}
+          onSetHave={setOwnedQuantity}
+          onUseHave={ownedBulk.fillOffers}
+          onClearHave={ownedBulk.clearAll}
+          onScopeChange={onOwnedStockScopeChange}
+          scopeTypeIds={materialTypeIds}
         />
       )}
       <GroupUsedByModal

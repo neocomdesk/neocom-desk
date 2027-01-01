@@ -4957,7 +4957,7 @@
       "howRoute": "矿石和冰矿按整份购买。清单是找到的最佳组合，但不保证是最优解。",
       "howStock": "你的矿石和冰矿取自此方案的库存位置。舰船货舱中的不计入。",
       "copyBuy": "复制购买清单",
-      "addToHave": "添加到“已有”",
+      "addToHave": "将矿石产出的矿物计入已有",
       "copyReprocess": "复制再处理清单",
       "copied": "已复制",
       "copyFailed": "复制失败",
@@ -4982,7 +4982,12 @@
       "fromOreColumn": "来自你的矿石",
       "toBuyColumn": "需购买",
       "covered": "已满足",
-      "sellInstead": "建议：在贸易中心出售，改为购买矿物"
+      "sellingSaves": "出售比精炼节省 {{amount}} ISK",
+      "betterSold_other": "{{count}} 项在贸易中心出售更划算",
+      "inAssets": "资产中有 {{amount}}",
+      "inAssetsColumn": "资产中",
+      "oreToSellHint": "建议出售的矿石扣除销售税后的收入。尚需支出中未扣除该金额。",
+      "oreToSell": "待售矿石"
     },
     "errands": {
       "toBuy": "待购买",
@@ -15554,7 +15559,9 @@
         "lpNoMatch": "无匹配项",
         "lpCostNote": "每项奖励还需支付 LP 和 ISK。",
         "lpOpenStore": "打开此商店"
-      }
+      },
+      "keyFigures": "关键数值",
+      "moreAttributes": "更多属性"
     },
     "orders": {
       "slots": {
@@ -18137,10 +18144,7 @@
       "unknown": "找不到此势力",
       "unknownHint": "Neocom Desk 没有此势力的记录。"
     },
-    "tabsLabel": "角色、军团、联盟和任职",
-    "characterTab": "角色",
-    "corporationTab": "军团",
-    "allianceTab": "联盟",
+    "tabsLabel": "概览、任职经历和往来",
     "employmentTab": "任职",
     "employmentEmptyTitle": "没有任职历史",
     "characterUnknownTitle": "找不到此角色",
@@ -18243,7 +18247,8 @@
         "none": "暂无",
         "openStore": "打开 LP 商店"
       }
-    }
+    },
+    "overviewTab": "概览"
   },
   "filters": {
     "title": "筛选",
@@ -19246,7 +19251,8 @@
         "chartBySpace": "，按空间类型",
         "chartPeriod": "最近 6 个月",
         "chartLabel": "按空间类型的每月击杀：{{summary}}",
-        "basis": "基于 zKillboard 上他们最近的 {{count}} 次击杀。"
+        "basis": "基于 zKillboard 上他们最近的 {{count}} 次击杀。",
+        "emptyPeriod": "最近 6 个月没有击杀。"
       },
       "linesInvalid": "其中一行看起来不像飞行员名称。名称只能使用字母、数字、空格和 ' . -",
       "resolving": "正在查找…",
@@ -19438,7 +19444,6 @@
       "profileFailedHint": "目前无法获取此飞行员的详细信息。请检查网络后重试。",
       "corporation": "军团",
       "alliance": "联盟",
-      "noAlliance": "无",
       "unnamed": "#{{id}}",
       "securityStatus": "安全等级",
       "age": "角色年龄",

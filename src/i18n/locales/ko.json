@@ -4957,7 +4957,7 @@
       "howRoute": "광석과 얼음은 정제 묶음 단위로만 구매해요. 목록은 찾아낸 최선이며 최적임이 증명된 것은 아니에요.",
       "howStock": "내 광석과 얼음은 이 계획의 재고 위치에서 읽어요. 함선 화물창에 있는 것은 포함하지 않아요.",
       "copyBuy": "구매 목록 복사",
-      "addToHave": "'보유'에 추가",
+      "addToHave": "광석의 광물을 보유에 포함",
       "copyReprocess": "정제 목록 복사",
       "copied": "복사됨",
       "copyFailed": "복사 실패",
@@ -4982,7 +4982,12 @@
       "fromOreColumn": "보유 광석에서",
       "toBuyColumn": "구매 필요",
       "covered": "충족",
-      "sellInstead": "추천: 허브에 판매하고 대신 광물을 구매하세요"
+      "sellingSaves": "재처리보다 판매하면 {{amount}} ISK 절약",
+      "betterSold_other": "허브에 파는 편이 나은 항목 {{count}}개",
+      "inAssets": "자산에 {{amount}}",
+      "inAssetsColumn": "자산 보유",
+      "oreToSellHint": "팔기로 한 광석의 판매세 제외 수익입니다. 남은 지출에서 빼지 않습니다.",
+      "oreToSell": "판매할 광석"
     },
     "errands": {
       "toBuy": "구매 필요",
@@ -15554,7 +15559,9 @@
         "lpNoMatch": "일치 항목 없음",
         "lpCostNote": "각 보상에는 LP와 ISK도 필요합니다.",
         "lpOpenStore": "이 상점 열기"
-      }
+      },
+      "keyFigures": "주요 수치",
+      "moreAttributes": "추가 속성"
     },
     "orders": {
       "slots": {
@@ -18137,10 +18144,7 @@
       "unknown": "이 팩션을 찾을 수 없어요",
       "unknownHint": "Neocom Desk에 이 팩션의 기록이 없어요."
     },
-    "tabsLabel": "캐릭터, 코퍼레이션, 얼라이언스, 소속 이력",
-    "characterTab": "캐릭터",
-    "corporationTab": "코퍼레이션",
-    "allianceTab": "얼라이언스",
+    "tabsLabel": "개요, 소속 이력, 상호작용",
     "employmentTab": "소속 이력",
     "employmentEmptyTitle": "소속 이력이 없어요",
     "characterUnknownTitle": "이 캐릭터를 찾을 수 없어요",
@@ -18243,7 +18247,8 @@
         "none": "아직 없음",
         "openStore": "LP 상점 열기"
       }
-    }
+    },
+    "overviewTab": "개요"
   },
   "filters": {
     "title": "필터",
@@ -19246,7 +19251,8 @@
         "chartBySpace": ", 우주 종류별",
         "chartPeriod": "최근 6개월",
         "chartLabel": "우주별 월간 킬: {{summary}}",
-        "basis": "zKillboard의 최근 킬 {{count}}건 기준."
+        "basis": "zKillboard의 최근 킬 {{count}}건 기준.",
+        "emptyPeriod": "최근 6개월 동안 킬이 없어요."
       },
       "linesInvalid": "파일럿 이름처럼 보이지 않는 줄이 있어요. 이름에는 글자, 숫자, 공백, ' . -만 쓸 수 있어요",
       "resolving": "조회 중…",
@@ -19438,7 +19444,6 @@
       "profileFailedHint": "지금은 이 파일럿의 정보를 볼 수 없어요. 연결 상태를 확인하고 다시 시도하세요.",
       "corporation": "코퍼레이션",
       "alliance": "얼라이언스",
-      "noAlliance": "없음",
       "unnamed": "#{{id}}",
       "securityStatus": "보안 등급",
       "age": "캐릭터 나이",

@@ -5364,7 +5364,7 @@
       "howRoute": "La mena y el hielo se compran en porciones completas. La lista es la mejor encontrada, no demostrada como la mejor.",
       "howStock": "Tu mena y tu hielo se leen de las ubicaciones de stock de este plan. Lo que haya en la bodega de una nave no se cuenta.",
       "copyBuy": "Copiar lista de compra",
-      "addToHave": "Añadir a «Tienes»",
+      "addToHave": "Contar minerales de la mena en «Tienes»",
       "copyReprocess": "Copiar lista de reprocesado",
       "copied": "Copiado",
       "copyFailed": "Error al copiar",
@@ -5389,7 +5389,14 @@
       "fromOreColumn": "De tu mena",
       "toBuyColumn": "Por comprar",
       "covered": "Cubierto",
-      "sellInstead": "Recomendación: vende en el centro comercial y compra minerales en su lugar"
+      "sellingSaves": "Vender ahorra {{amount}} ISK frente a reprocesar",
+      "betterSold_many": "{{count}} mejor vendidos en el centro",
+      "betterSold_one": "{{count}} mejor vendido en el centro",
+      "betterSold_other": "{{count}} mejor vendidos en el centro",
+      "inAssets": "{{amount}} en activos",
+      "inAssetsColumn": "En activos",
+      "oreToSellHint": "Lo que da el mineral mejor vendido tras el impuesto de venta. Lo que queda por gastar no lo resta.",
+      "oreToSell": "Mineral para vender"
     },
     "errands": {
       "toBuy": "Por comprar",
@@ -17188,7 +17195,9 @@
         "lpNoMatch": "Sin resultados",
         "lpCostNote": "Cada recompensa cuesta además LP e ISK.",
         "lpOpenStore": "Abrir esta tienda"
-      }
+      },
+      "keyFigures": "Cifras clave",
+      "moreAttributes": "Más atributos"
     },
     "orders": {
       "slots": {
@@ -19951,10 +19960,7 @@
       "unknown": "No se encuentra esta facción",
       "unknownHint": "Neocom Desk no tiene registro de esta facción."
     },
-    "tabsLabel": "Personaje, corporación, alianza y empleo",
-    "characterTab": "Personaje",
-    "corporationTab": "Corporación",
-    "allianceTab": "Alianza",
+    "tabsLabel": "Resumen, empleo e interacciones",
     "employmentTab": "Empleo",
     "employmentEmptyTitle": "Sin historial de empleo",
     "characterUnknownTitle": "No se encontró este personaje",
@@ -20063,7 +20069,8 @@
         "none": "Ninguno aún",
         "openStore": "Abrir tienda de LP"
       }
-    }
+    },
+    "overviewTab": "Resumen"
   },
   "filters": {
     "title": "Filtros",
@@ -21198,7 +21205,8 @@
         "chartBySpace": ", por tipo de espacio",
         "chartPeriod": "Últimos 6 meses",
         "chartLabel": "Bajas por mes según el espacio: {{summary}}",
-        "basis": "De sus últimas {{count}} bajas en zKillboard."
+        "basis": "De sus últimas {{count}} bajas en zKillboard.",
+        "emptyPeriod": "Sin bajas en los últimos 6 meses."
       },
       "linesInvalid": "Una de las líneas no parece un nombre de piloto. Los nombres usan letras, números, espacios y ' . -",
       "resolving": "Buscando…",
@@ -21410,7 +21418,6 @@
       "profileFailedHint": "Los datos de este piloto no están disponibles ahora mismo. Revisa tu conexión e inténtalo de nuevo.",
       "corporation": "Corporación",
       "alliance": "Alianza",
-      "noAlliance": "Ninguna",
       "unnamed": "#{{id}}",
       "securityStatus": "Estatus de seguridad",
       "age": "Edad del personaje",

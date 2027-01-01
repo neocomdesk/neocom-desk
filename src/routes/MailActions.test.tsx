@@ -234,7 +234,7 @@ describe('Mail', () => {
     await user.click(recipientButton);
 
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('tab', { name: 'Character' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('tab', { name: 'Overview' })).toBeInTheDocument();
   });
 
   it('remembers the folder selection across a character switch and a reload', async () => {

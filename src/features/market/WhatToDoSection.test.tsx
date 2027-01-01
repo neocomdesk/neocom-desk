@@ -100,9 +100,18 @@ function renderSection(tradable = true) {
   );
 }
 
+const openSell = () => userEvent.click(screen.getByRole('button', { name: /^Sell/ }));
+
 describe('WhatToDoSection', () => {
-  it('lists the hubs paying for the item, best first, each linking to its market', () => {
+  it('starts with Sell closed, its best price already on the row', () => {
     renderSection();
+    const row = screen.getByRole('button', { name: /^Sell.*Sell now/ });
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('lists the hubs paying for the item, best first, each linking to its market', async () => {
+    renderSection();
+    await openSell();
     const links = screen
       .getAllByRole('link')
       .filter((link) => link.getAttribute('href')?.includes('hub='));
@@ -134,8 +143,9 @@ describe('WhatToDoSection', () => {
     expect(screen.getAllByRole('link', { name: /^Product / })).toHaveLength(11);
   });
 
-  it('links each hub jump count to Route Safety', () => {
+  it('links each hub jump count to Route Safety', async () => {
     renderSection();
+    await openSell();
     const links = screen.getAllByRole('link', { name: /jump/ });
     expect(links).toHaveLength(COMPARED_HUBS.length);
     expect(links.every((link) => link.getAttribute('href')?.startsWith('/travel'))).toBe(true);

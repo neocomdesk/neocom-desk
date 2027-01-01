@@ -1,14 +1,14 @@
+import type { ReactNode } from 'react';
 import { createNumberFormat } from '@/lib/numberLocale';
 import { formatCount } from '@/lib/formatCount';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AtWarFact } from '@/features/wars/AtWarFact';
-import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import { EveMarkupText } from '@/components/EveMarkupText';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { allianceLogoUrl, corporationLogoUrl } from '@/lib/eveImages';
-import { corporationZkillUrl, fetchCorporationStats } from '@/lib/zkillboard';
+import { fetchCorporationStats } from '@/lib/zkillboard';
 import { useGroupReport } from '@/features/travel/useGroupReport';
 import { InfoFold } from '@/features/entities/systemInfo/InfoFold';
 import { GroupOverview } from './GroupOverview';
@@ -31,21 +31,17 @@ const formatDecimal = createNumberFormat({ maximumFractionDigits: 3 });
 
 const NO_MEMBERS: readonly number[] = [];
 
-export interface PublicInfoCorporationTabProps {
-  data: PublicCorporationInfo;
-  allianceId: number | null;
-  allianceName?: string;
-  onOpenAlliance?: () => void;
-}
-
 export default function PublicInfoCorporationTab({
   data,
-  allianceId,
-  allianceName,
-  onOpenAlliance,
-}: PublicInfoCorporationTabProps) {
+  link,
+}: {
+  data: PublicCorporationInfo;
+  link?: ReactNode;
+}) {
   const { t } = useTranslation();
   const corporationId = data.corporation_id;
+  const allianceId = data.alliance_id ?? null;
+  const allianceName = useEntityName(data.alliance_id);
   const [now] = useState(() => new Date());
   const factionName = useEntityName(data.faction_id);
 
@@ -112,13 +108,7 @@ export default function PublicInfoCorporationTab({
                   height={16}
                   className="shrink-0 rounded-xs"
                 />
-                {onOpenAlliance ? (
-                  <button type="button" onClick={onOpenAlliance} className={inlineLinkClassName}>
-                    {allianceName ?? `#${allianceId}`}
-                  </button>
-                ) : (
-                  <span>{allianceName ?? `#${allianceId}`}</span>
-                )}
+                <AllianceLink id={allianceId}>{allianceName ?? `#${allianceId}`}</AllianceLink>
                 {allianceSince && (
                   <span className="text-xs text-text-dim">
                     {t('publicInfo.allianceSince', { date: monthYear(allianceSince) })}
@@ -133,11 +123,9 @@ export default function PublicInfoCorporationTab({
               <PersonLink id={data.ceo_id} name={data.ceoName} />
             </div>
           )}
+          {link}
         </div>
         <div className="flex w-full gap-2 sm:w-auto">
-          <ExternalLink href={corporationZkillUrl(corporationId)}>
-            {t('publicInfo.zkillboard')}
-          </ExternalLink>
           {website && <ExternalLink href={website}>{t('publicInfo.website')}</ExternalLink>}
         </div>
       </div>

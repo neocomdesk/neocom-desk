@@ -5179,7 +5179,7 @@
       "howRoute": "Ore and ice are bought in whole portions. The list is the best found, not proven best.",
       "howStock": "Your ore and ice are read from this plan's stock locations. Those in a ship's hold are not counted.",
       "copyBuy": "Copy buy list",
-      "addToHave": "Add to Have",
+      "addToHave": "Count ore minerals as Have",
       "copyReprocess": "Copy reprocess list",
       "copied": "Copied",
       "copyFailed": "Copy failed",
@@ -5204,7 +5204,13 @@
       "fromOreColumn": "From your ore",
       "toBuyColumn": "To buy",
       "covered": "Covered",
-      "sellInstead": "Recommend: Sell at hub, buy minerals instead"
+      "sellingSaves": "Selling saves {{amount}} ISK over reprocessing",
+      "betterSold_one": "{{count}} better sold at the hub",
+      "betterSold_other": "{{count}} better sold at the hub",
+      "inAssets": "{{amount}} in assets",
+      "inAssetsColumn": "In assets",
+      "oreToSellHint": "What the ore marked better sold fetches after sales tax. Still to spend does not subtract it.",
+      "oreToSell": "Ore to sell"
     },
     "errands": {
       "toBuy": "To buy",
@@ -16401,7 +16407,9 @@
         "lpNoMatch": "No match",
         "lpCostNote": "Each reward also costs LP and ISK.",
         "lpOpenStore": "Open this store"
-      }
+      },
+      "keyFigures": "Key figures",
+      "moreAttributes": "More attributes"
     },
     "orders": {
       "slots": {
@@ -19074,10 +19082,7 @@
       "unknown": "Can't find this faction",
       "unknownHint": "Neocom Desk has no record of this faction."
     },
-    "tabsLabel": "Character, corporation, alliance, and employment",
-    "characterTab": "Character",
-    "corporationTab": "Corporation",
-    "allianceTab": "Alliance",
+    "tabsLabel": "Overview, employment and interactions",
     "employmentTab": "Employment",
     "employmentEmptyTitle": "No employment history",
     "characterUnknownTitle": "This character couldn't be found",
@@ -19183,7 +19188,8 @@
         "none": "None yet",
         "openStore": "Open LP store"
       }
-    }
+    },
+    "overviewTab": "Overview"
   },
   "filters": {
     "title": "Filters",
@@ -20252,7 +20258,8 @@
         "chartBySpace": ", by kind of space",
         "chartPeriod": "Last 6 months",
         "chartLabel": "Kills per month by space: {{summary}}",
-        "basis": "From their latest {{count}} kills on zKillboard."
+        "basis": "From their latest {{count}} kills on zKillboard.",
+        "emptyPeriod": "No kills in the last 6 months."
       },
       "linesInvalid": "One of the lines doesn't look like a pilot name. Names use letters, numbers, spaces and ' . -",
       "resolving": "Looking up…",
@@ -20454,7 +20461,6 @@
       "profileFailedHint": "This pilot's details aren't available right now. Check your connection and try again.",
       "corporation": "Corporation",
       "alliance": "Alliance",
-      "noAlliance": "None",
       "unnamed": "#{{id}}",
       "securityStatus": "Security status",
       "age": "Character age",

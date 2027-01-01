@@ -5364,7 +5364,7 @@
       "howRoute": "Le minerai et la glace s'achètent par portions entières. La liste est la meilleure trouvée, sans preuve qu'elle soit optimale.",
       "howStock": "Votre minerai et votre glace sont lus depuis les lieux de stock de ce plan. Ce qui est dans la soute d'un vaisseau n'est pas compté.",
       "copyBuy": "Copier la liste d'achat",
-      "addToHave": "Ajouter à Possédé",
+      "addToHave": "Compter les minéraux du minerai dans « En stock »",
       "copyReprocess": "Copier la liste de retraitement",
       "copied": "Copié",
       "copyFailed": "Échec de la copie",
@@ -5389,7 +5389,14 @@
       "fromOreColumn": "De votre minerai",
       "toBuyColumn": "À acheter",
       "covered": "Couvert",
-      "sellInstead": "Conseil : vendez au centre commercial et achetez plutôt des minéraux"
+      "sellingSaves": "Vendre fait économiser {{amount}} ISK par rapport au retraitement",
+      "betterSold_many": "{{count}} à vendre au marché central",
+      "betterSold_one": "{{count}} à vendre au marché central",
+      "betterSold_other": "{{count}} à vendre au marché central",
+      "inAssets": "{{amount}} dans les actifs",
+      "inAssetsColumn": "Dans les actifs",
+      "oreToSellHint": "Ce que rapporte le minerai à vendre, après la taxe de vente. Il n'est pas déduit du reste à dépenser.",
+      "oreToSell": "Minerai à vendre"
     },
     "errands": {
       "toBuy": "À acheter",
@@ -17188,7 +17195,9 @@
         "lpNoMatch": "Aucun résultat",
         "lpCostNote": "Chaque récompense coûte aussi des LP et des ISK.",
         "lpOpenStore": "Ouvrir cette boutique"
-      }
+      },
+      "keyFigures": "Chiffres clés",
+      "moreAttributes": "Plus d’attributs"
     },
     "orders": {
       "slots": {
@@ -19951,10 +19960,7 @@
       "unknown": "Faction introuvable",
       "unknownHint": "Neocom Desk n’a aucune trace de cette faction."
     },
-    "tabsLabel": "Personnage, corporation, alliance et emploi",
-    "characterTab": "Personnage",
-    "corporationTab": "Corporation",
-    "allianceTab": "Alliance",
+    "tabsLabel": "Aperçu, emploi et interactions",
     "employmentTab": "Emploi",
     "employmentEmptyTitle": "Aucun historique d’emploi",
     "characterUnknownTitle": "Ce personnage est introuvable",
@@ -20063,7 +20069,8 @@
         "none": "Aucun pour l’instant",
         "openStore": "Ouvrir la boutique LP"
       }
-    }
+    },
+    "overviewTab": "Aperçu"
   },
   "filters": {
     "title": "Filtres",
@@ -21198,7 +21205,8 @@
         "chartBySpace": ", par type d'espace",
         "chartPeriod": "6 derniers mois",
         "chartLabel": "Destructions par mois et par espace : {{summary}}",
-        "basis": "D'après leurs {{count}} dernières destructions sur zKillboard."
+        "basis": "D'après leurs {{count}} dernières destructions sur zKillboard.",
+        "emptyPeriod": "Aucune destruction au cours des 6 derniers mois."
       },
       "linesInvalid": "L'une des lignes ne ressemble pas à un nom de pilote. Les noms utilisent des lettres, chiffres, espaces et ' . -",
       "resolving": "Recherche…",
@@ -21410,7 +21418,6 @@
       "profileFailedHint": "Les détails de ce pilote ne sont pas disponibles pour le moment. Vérifiez votre connexion et réessayez.",
       "corporation": "Corporation",
       "alliance": "Alliance",
-      "noAlliance": "Aucune",
       "unnamed": "#{{id}}",
       "securityStatus": "Statut de sécurité",
       "age": "Âge du personnage",

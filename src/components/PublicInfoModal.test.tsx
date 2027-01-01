@@ -29,6 +29,7 @@ vi.mock('@/features/interactions/InteractionsTab', () => ({
 import { ESI_BASE_URL } from '@/esi/client';
 import { db } from '@/db';
 import { PublicInfoModal } from './PublicInfoModal';
+import { fetchPilotKillmails } from '@/lib/zkillboard';
 import { EntityInfoRoute } from '@/features/entities';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { usePublicInfoModalStore } from '@/stores/publicInfoModal';
@@ -94,7 +95,7 @@ function mockNames(entries: { id: number; name: string }[]) {
 }
 
 describe('PublicInfoModal — Open in EVE', () => {
-  it('opens the window of the entity the active tab shows', async () => {
+  it('opens the window of the entity the dialog shows', async () => {
     await db.characters.put({ characterId: 5, name: 'Me', ownerHash: 'oh', addedAt: 1 });
     await db.tokens.put({
       characterId: 5,
@@ -130,14 +131,14 @@ describe('PublicInfoModal — Open in EVE', () => {
       creator_id: 99,
       date_founded: '2019-01-01T00:00:00Z',
     });
-    mockNames([{ id: 99, name: 'CEO Pilot' }]);
+    mockNames([
+      { id: 99, name: 'CEO Pilot' },
+      { id: 2, name: 'Some Corp' },
+    ]);
 
     renderModal();
     act(() => usePublicInfoModalStore.getState().open('character', 91));
     const dialog = await screen.findByRole('dialog');
-    await waitFor(() =>
-      expect(within(dialog).getByRole('tab', { name: 'Alliance' })).toBeInTheDocument()
-    );
 
     const pressOpen = async (name: string) => {
       openInfoMock.mockClear();
@@ -147,14 +148,10 @@ describe('PublicInfoModal — Open in EVE', () => {
     await pressOpen('Some Pilot');
     expect(openInfoMock).toHaveBeenCalledWith(5, 91);
 
-    within(dialog).getByRole('tab', { name: 'Corporation' }).click();
+    (await within(dialog).findByRole('link', { name: 'Some Corp' })).click();
     await screen.findByText('[SOME]');
     await pressOpen('Some Corp');
     expect(openInfoMock).toHaveBeenCalledWith(5, 2);
-
-    within(dialog).getByRole('tab', { name: 'Alliance' }).click();
-    await pressOpen('Some Alliance');
-    expect(openInfoMock).toHaveBeenCalledWith(5, 3);
   });
 });
 
@@ -164,26 +161,30 @@ describe('PublicInfoModal', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('opening by character id resolves character, corporation, and alliance tabs', async () => {
-    mockCharacter(91, {
-      name: 'Some Pilot',
-      corporation_id: 2,
-      alliance_id: 3,
-      birthday: '2020-01-01T00:00:00Z',
-      bloodline_id: 1,
-      gender: 'male',
-      race_id: 1,
-      security_status: 1.5,
-    });
-    mockCorporation(2, {
-      name: 'Some Corp',
-      ticker: 'SOME',
-      ceo_id: 99,
-      creator_id: 99,
-      member_count: 42,
-      tax_rates: { isk: 10 },
-      alliance_id: 3,
-    });
+  const pilotOf = (name: string, corporationId: number, extra: Record<string, unknown> = {}) => ({
+    name,
+    corporation_id: corporationId,
+    birthday: '2020-01-01T00:00:00Z',
+    bloodline_id: 1,
+    gender: 'male',
+    race_id: 1,
+    ...extra,
+  });
+  const corpOf = (name: string, ticker: string, extra: Record<string, unknown> = {}) => ({
+    name,
+    ticker,
+    ceo_id: 99,
+    creator_id: 99,
+    member_count: 42,
+    tax_rates: { isk: 10 },
+    ...extra,
+  });
+  const zkillLink = (dialog: HTMLElement) =>
+    within(dialog).queryByRole('link', { name: /^zKillboard\s*\(opens/ });
+
+  it('gives a pilot no Corporation or Alliance tab: their names open their own dialog, with Back', async () => {
+    mockCharacter(91, pilotOf('Some Pilot', 2, { alliance_id: 3 }));
+    mockCorporation(2, corpOf('Some Corp', 'SOME', { alliance_id: 3 }));
     mockAlliance(3, {
       name: 'Some Alliance',
       ticker: 'SOAL',
@@ -191,341 +192,60 @@ describe('PublicInfoModal', () => {
       creator_id: 99,
       date_founded: '2019-01-01T00:00:00Z',
     });
-    mockNames([{ id: 99, name: 'CEO Pilot' }]);
-
-    renderModal();
-    act(() => usePublicInfoModalStore.getState().open('character', 91));
-
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('tab', { name: 'Character' })).toBeInTheDocument();
-    await waitFor(() =>
-      expect(within(dialog).getByRole('tab', { name: 'Corporation' })).toBeInTheDocument()
-    );
-    await waitFor(() =>
-      expect(within(dialog).getByRole('tab', { name: 'Alliance' })).toBeInTheDocument()
-    );
-
-    within(dialog).getByRole('tab', { name: 'Corporation' }).click();
-    await screen.findByText('[SOME]');
-    await waitFor(() => expect(screen.getAllByText('CEO Pilot')).toHaveLength(2));
-  });
-
-  it('shows resolved corp/alliance names on the Character tab, not bare ids, once the chain resolves', async () => {
-    mockCharacter(95, {
-      name: 'Linked Pilot',
-      corporation_id: 7,
-      alliance_id: 8,
-      birthday: '2020-01-01T00:00:00Z',
-      bloodline_id: 1,
-      gender: 'male',
-      race_id: 1,
-    });
-    mockCorporation(7, {
-      name: 'Linked Corp',
-      ticker: 'LINK',
-      ceo_id: 102,
-      creator_id: 102,
-      member_count: 10,
-      tax_rates: { isk: 0 },
-      alliance_id: 8,
-    });
-    mockAlliance(8, {
-      name: 'Linked Alliance',
-      ticker: 'LKAL',
-      creator_corporation_id: 7,
-      creator_id: 102,
-      date_founded: '2019-01-01T00:00:00Z',
-    });
     mockNames([
-      { id: 102, name: 'Linked CEO' },
-      { id: 7, name: 'Linked Corp' },
-      { id: 8, name: 'Linked Alliance' },
-    ]);
-
-    renderModal();
-    act(() => usePublicInfoModalStore.getState().open('character', 95));
-
-    const dialog = await screen.findByRole('dialog');
-    await within(dialog).findByRole('button', { name: 'Linked Corp' });
-    await within(dialog).findByRole('button', { name: 'Linked Alliance' });
-
-    within(dialog).getByRole('button', { name: 'Linked Corp' }).click();
-    expect(within(dialog).getByRole('button', { name: 'Linked Alliance' })).toBeInTheDocument();
-  });
-
-  it('leaves focus on the Corporation tab after its button in the Character tab is pressed', async () => {
-    mockCharacter(91, {
-      name: 'Some Pilot',
-      corporation_id: 2,
-      birthday: '2020-01-01T00:00:00Z',
-      bloodline_id: 1,
-      gender: 'male',
-      race_id: 1,
-      security_status: 1.5,
-    });
-    mockCorporation(2, {
-      name: 'Some Corp',
-      ticker: 'SOME',
-      ceo_id: 99,
-      creator_id: 99,
-      member_count: 42,
-      tax_rates: { isk: 10 },
-    });
-    mockNames([
-      { id: 99, name: 'CEO Pilot' },
       { id: 2, name: 'Some Corp' },
+      { id: 3, name: 'Some Alliance' },
     ]);
 
     renderModal();
     act(() => usePublicInfoModalStore.getState().open('character', 91));
 
     const dialog = await screen.findByRole('dialog');
-    const button = await within(dialog).findByRole('button', { name: /some corp/i });
-    act(() => button.focus());
-    act(() => button.click());
+    await within(dialog).findByRole('link', { name: 'Some Alliance' });
+    expect(within(dialog).getByRole('tab', { name: 'Overview' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('tab', { name: 'Corporation' })).not.toBeInTheDocument();
+    expect(zkillLink(dialog)).toHaveAttribute('href', 'https://zkillboard.com/character/91/');
 
-    await waitFor(() =>
-      expect(within(dialog).getByRole('tab', { name: 'Corporation' })).toHaveFocus()
-    );
+    within(dialog).getByRole('link', { name: 'Some Corp' }).click();
+    const corporation = await screen.findByRole('dialog', { name: /Some Corp/ });
+    await within(corporation).findByText('[SOME]');
+    expect(within(corporation).queryByRole('tablist')).not.toBeInTheDocument();
+    expect(zkillLink(corporation)).toHaveAttribute('href', 'https://zkillboard.com/corporation/2/');
+    expect(within(corporation).getByRole('button', { name: 'Back' })).toBeInTheDocument();
   });
 
-  it('opening by corporation id skips straight to the Corporation tab, no Character tab', async () => {
-    mockCorporation(2, {
-      name: 'Some Corp',
-      ticker: 'SOME',
-      ceo_id: 99,
-      creator_id: 99,
-      member_count: 42,
-      tax_rates: { isk: 10 },
-    });
-    mockNames([{ id: 99, name: 'CEO Pilot' }]);
-
-    renderModal();
-    act(() => usePublicInfoModalStore.getState().open('corporation', 2));
-
-    const dialog = await screen.findByRole('dialog');
-    await screen.findByText('[SOME]');
-    expect(within(dialog).queryByRole('tab', { name: 'Character' })).not.toBeInTheDocument();
-  });
-
-  it('hides the Alliance tab for an alliance-less character instead of showing an error', async () => {
-    mockCharacter(92, {
-      name: 'No Alliance Pilot',
-      corporation_id: 4,
-      birthday: '2020-01-01T00:00:00Z',
-      bloodline_id: 1,
-      gender: 'male',
-      race_id: 1,
-    });
-    mockCorporation(4, {
-      name: 'Solo Corp',
-      ticker: 'SOLO',
-      ceo_id: 100,
-      creator_id: 100,
-      member_count: 1,
-      tax_rates: { isk: 0 },
-    });
-    mockNames([{ id: 100, name: 'Solo CEO' }]);
+  it('leaves out the alliance of a pilot who has none', async () => {
+    mockCharacter(92, pilotOf('No Alliance Pilot', 4));
+    mockNames([{ id: 4, name: 'Solo Corp' }]);
 
     renderModal();
     act(() => usePublicInfoModalStore.getState().open('character', 92));
 
     const dialog = await screen.findByRole('dialog');
-    await waitFor(() =>
-      expect(within(dialog).getByRole('tab', { name: 'Corporation' })).toBeInTheDocument()
-    );
-    expect(within(dialog).queryByRole('tab', { name: 'Alliance' })).not.toBeInTheDocument();
+    await within(dialog).findByRole('link', { name: 'Solo Corp' });
+    expect(within(dialog).queryByText('None')).not.toBeInTheDocument();
   });
 
-  it('shows an error only on the tab whose fetch failed', async () => {
-    mockCharacter(93, {
-      name: 'Pilot With Broken Corp',
-      corporation_id: 5,
-      birthday: '2020-01-01T00:00:00Z',
-      bloodline_id: 1,
-      gender: 'male',
-      race_id: 1,
-    });
+  it('offers Try again on a failed corporation, and shows it once it reads', async () => {
     server.use(http.get(`${ESI_BASE_URL}/corporations/5`, () => HttpResponse.error()));
 
     renderModal();
-    act(() => usePublicInfoModalStore.getState().open('character', 93));
+    act(() => usePublicInfoModalStore.getState().open('corporation', 5));
 
-    await screen.findByText('Pilot With Broken Corp');
-    const dialog = screen.getByRole('dialog');
-    within(dialog).getByRole('tab', { name: 'Corporation' }).click();
-    await screen.findByText('Could not load');
-  });
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByText('Could not load');
+    expect(zkillLink(dialog)).not.toBeInTheDocument();
 
-  it('offers Try again on a failed tab, and stays on that tab while it re-reads', async () => {
-    mockCharacter(93, {
-      name: 'Pilot With Broken Corp',
-      corporation_id: 5,
-      birthday: '2020-01-01T00:00:00Z',
-      bloodline_id: 1,
-      gender: 'male',
-      race_id: 1,
-    });
-    server.use(http.get(`${ESI_BASE_URL}/corporations/5`, () => HttpResponse.error()));
-
-    renderModal();
-    act(() => usePublicInfoModalStore.getState().open('character', 93));
-
-    await screen.findByText('Pilot With Broken Corp');
-    const dialog = screen.getByRole('dialog');
-    within(dialog).getByRole('tab', { name: 'Corporation' }).click();
-    await screen.findByText('Could not load');
-
-    server.use(
-      http.get(`${ESI_BASE_URL}/corporations/5`, () =>
-        HttpResponse.json({
-          name: 'Fixed Corp',
-          ticker: 'FIX',
-          member_count: 3,
-          ceo_id: 93,
-          creator_id: 93,
-          tax_rate: 0.1,
-          date_founded: '2020-01-01T00:00:00Z',
-        })
-      )
-    );
+    mockCorporation(5, corpOf('Fixed Corp', 'FIX'));
     within(dialog).getByRole('button', { name: 'Try again' }).click();
 
-    await waitFor(() =>
-      expect(within(dialog).getByRole('tab', { name: 'Corporation' })).toHaveAttribute(
-        'aria-selected',
-        'true'
-      )
-    );
-    expect(await within(dialog).findByText(/Fixed Corp/)).toBeInTheDocument();
+    expect(await within(dialog).findByText('[FIX]')).toBeInTheDocument();
     expect(screen.queryByText('Could not load')).not.toBeInTheDocument();
   });
 
-  it('switching tabs reuses already-fetched data instead of refetching', async () => {
-    let corpCalls = 0;
-    mockCharacter(94, {
-      name: 'Repeat Pilot',
-      corporation_id: 6,
-      birthday: '2020-01-01T00:00:00Z',
-      bloodline_id: 1,
-      gender: 'male',
-      race_id: 1,
-    });
-    server.use(
-      http.get(`${ESI_BASE_URL}/corporations/6`, () => {
-        corpCalls += 1;
-        return HttpResponse.json({
-          name: 'Once Corp',
-          ticker: 'ONCE',
-          ceo_id: 101,
-          creator_id: 101,
-          member_count: 1,
-          tax_rates: { isk: 0 },
-        });
-      })
-    );
-    mockNames([{ id: 101, name: 'Once CEO' }]);
-
-    renderModal();
-    act(() => usePublicInfoModalStore.getState().open('character', 94));
-
-    const dialog = await screen.findByRole('dialog');
-    await waitFor(() =>
-      expect(within(dialog).getByRole('tab', { name: 'Corporation' })).toBeInTheDocument()
-    );
-    await waitFor(() => expect(corpCalls).toBe(1));
-
-    within(dialog).getByRole('tab', { name: 'Corporation' }).click();
-    await screen.findByText('[ONCE]');
-    within(dialog).getByRole('tab', { name: 'Character' }).click();
-    await screen.findByText('Repeat Pilot');
-    within(dialog).getByRole('tab', { name: 'Corporation' }).click();
-    await screen.findByText('[ONCE]');
-
-    expect(corpCalls).toBe(1);
-  });
-  it("links each tab out to that entity's own zKillboard page", async () => {
-    mockCharacter(95, {
-      name: 'Killboard Pilot',
-      corporation_id: 7,
-      alliance_id: 700,
-      birthday: '2020-01-01T00:00:00Z',
-      bloodline_id: 1,
-      gender: 'male',
-      race_id: 1,
-    });
-    mockCorporation(7, {
-      name: 'Killboard Corp',
-      ticker: 'KBC',
-      alliance_id: 700,
-      ceo_id: 102,
-      creator_id: 102,
-      member_count: 3,
-      tax_rates: { isk: 0 },
-    });
-    mockAlliance(700, {
-      name: 'Killboard Alliance',
-      ticker: 'KBA',
-      creator_id: 102,
-      creator_corporation_id: 7,
-      executor_corporation_id: 7,
-      date_founded: '2020-01-01T00:00:00Z',
-    });
-    mockNames([{ id: 102, name: 'Killboard CEO' }]);
-
-    renderModal();
-    act(() => usePublicInfoModalStore.getState().open('character', 95));
-
-    const dialog = await screen.findByRole('dialog');
-    expect(
-      await within(dialog).findByRole('link', { name: /^zKillboard\s*\(opens/ })
-    ).toHaveAttribute('href', 'https://zkillboard.com/character/95/');
-
-    await waitFor(() =>
-      expect(within(dialog).getByRole('tab', { name: 'Corporation' })).toBeInTheDocument()
-    );
-    within(dialog).getByRole('tab', { name: 'Corporation' }).click();
-    await waitFor(() =>
-      expect(within(dialog).getByRole('link', { name: /^zKillboard\s*\(opens/ })).toHaveAttribute(
-        'href',
-        'https://zkillboard.com/corporation/7/'
-      )
-    );
-
-    await waitFor(() =>
-      expect(within(dialog).getByRole('tab', { name: 'Alliance' })).toBeInTheDocument()
-    );
-    within(dialog).getByRole('tab', { name: 'Alliance' }).click();
-    await waitFor(() =>
-      expect(within(dialog).getByRole('link', { name: /^zKillboard\s*\(opens/ })).toHaveAttribute(
-        'href',
-        'https://zkillboard.com/alliance/700/'
-      )
-    );
-  });
-
-  it("shows Pilot Lookup's view on the Character tab, its links switching tabs", async () => {
-    mockCharacter(96, {
-      name: 'Lookup Pilot',
-      corporation_id: 9,
-      birthday: '2020-01-01T00:00:00Z',
-      bloodline_id: 1,
-      gender: 'male',
-      race_id: 1,
-      security_status: -4.56,
-    });
-    mockCorporation(9, {
-      name: 'Lookup Corp',
-      ticker: 'LOOK',
-      ceo_id: 103,
-      creator_id: 103,
-      member_count: 5,
-      tax_rates: { isk: 0 },
-    });
-    mockNames([
-      { id: 9, name: 'Lookup Corp' },
-      { id: 103, name: 'Lookup CEO' },
-    ]);
+  it('leads a pilot with four figures', async () => {
+    mockCharacter(96, pilotOf('Lookup Pilot', 9, { security_status: -4.56 }));
+    mockNames([{ id: 9, name: 'Lookup Corp' }]);
 
     renderModal();
     act(() => usePublicInfoModalStore.getState().open('character', 96));
@@ -534,53 +254,49 @@ describe('PublicInfoModal', () => {
     expect(await within(dialog).findByText('No kills or losses on zKillboard')).toBeInTheDocument();
     expect(within(dialog).getByText('-4.6')).toBeInTheDocument();
     expect(within(dialog).getByText('Character age')).toBeInTheDocument();
+    expect(within(dialog).getByText('Kills, last 30 days')).toBeInTheDocument();
+    expect(within(dialog).getByText('Losses, last 30 days')).toBeInTheDocument();
     expect(within(dialog).getByText('Recent kills and losses')).toBeInTheDocument();
+  });
 
-    within(dialog).getByRole('button', { name: 'Lookup Corp' }).click();
-    expect(await within(dialog).findByText('[LOOK]')).toBeInTheDocument();
-    expect(within(dialog).getByRole('tab', { name: 'Corporation' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
+  it('counts every loss in 30 days, not only those among the newest killmails', async () => {
+    const recent = new Date(Date.now() - 86_400_000).toISOString();
+    const loss = (killmailId: number) => ({
+      killmailId,
+      hash: 'h',
+      side: 'loss' as const,
+      value: null,
+      detail: { time: recent } as never,
+    });
+    vi.mocked(fetchPilotKillmails).mockImplementation(async (_id, limit) => ({
+      ok: true,
+      entries:
+        limit === Number.POSITIVE_INFINITY ? Array.from({ length: 30 }, (_, i) => loss(i + 1)) : [],
+    }));
+    mockCharacter(99, pilotOf('Busy Pilot', 9));
+
+    renderModal();
+    act(() => usePublicInfoModalStore.getState().open('character', 99));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText('30')).toBeInTheDocument();
+    vi.mocked(fetchPilotKillmails).mockImplementation(async () => ({ ok: true, entries: [] }));
   });
 
   it("follows the live affiliation, not a stale public record's corporation", async () => {
-    mockCharacter(97, {
-      name: 'Moved Pilot',
-      corporation_id: 10,
-      birthday: '2020-01-01T00:00:00Z',
-      bloodline_id: 1,
-      gender: 'male',
-      race_id: 1,
-    });
+    mockCharacter(97, pilotOf('Moved Pilot', 10));
     server.use(
       http.post(`${ESI_BASE_URL}/characters/affiliation`, () =>
         HttpResponse.json([{ character_id: 97, corporation_id: 11 }])
       )
     );
-    mockCorporation(11, {
-      name: 'New Home',
-      ticker: 'NEW',
-      ceo_id: 104,
-      creator_id: 104,
-      member_count: 2,
-      tax_rates: { isk: 0 },
-      alliance_id: 13,
-    });
-    mockNames([
-      { id: 11, name: 'New Home' },
-      { id: 104, name: 'New CEO' },
-    ]);
+    mockNames([{ id: 11, name: 'New Home' }]);
 
     renderModal();
     act(() => usePublicInfoModalStore.getState().open('character', 97));
 
     const dialog = await screen.findByRole('dialog');
-    expect(await within(dialog).findByRole('button', { name: 'New Home' })).toBeInTheDocument();
-    (await within(dialog).findByRole('tab', { name: 'Corporation' })).click();
-    expect(await within(dialog).findByText('[NEW]')).toBeInTheDocument();
-    expect(within(dialog).queryByText('#13')).not.toBeInTheDocument();
-    expect(within(dialog).queryByRole('tab', { name: 'Alliance' })).not.toBeInTheDocument();
+    expect(await within(dialog).findByRole('link', { name: 'New Home' })).toBeInTheDocument();
   });
 
   it('says a character EVE has no record of was not found, apart from a load failure', async () => {
@@ -595,8 +311,8 @@ describe('PublicInfoModal', () => {
 
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByText("This character couldn't be found")).toBeInTheDocument();
-    expect(within(dialog).queryByRole('tab', { name: 'Corporation' })).not.toBeInTheDocument();
-    expect(within(dialog).queryByRole('tab', { name: 'Employment' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('tab')).not.toBeInTheDocument();
+    expect(zkillLink(dialog)).not.toBeInTheDocument();
   });
 
   it('closes when a link inside it changes page, but not for a query-only change', async () => {
@@ -716,7 +432,7 @@ describe('PublicInfoModal', () => {
 
       const dialog = await screen.findByRole('dialog');
       const tab = await within(dialog).findByRole('tab', { name: 'Employment' });
-      await within(dialog).findByRole('tab', { name: 'Corporation' });
+      await within(dialog).findByRole('link', { name: 'Some Corp' });
       expect(historyRequests).toBe(0);
 
       tab.click();
@@ -897,10 +613,7 @@ describe('PublicInfoModal', () => {
       const dialog = await screen.findByRole('dialog');
       expect(await within(dialog).findByText('Agent')).toBeInTheDocument();
       expect(within(dialog).queryByText('No kills or losses on zKillboard')).toBeNull();
-      await waitFor(() =>
-        expect(within(dialog).getByRole('tab', { name: 'Corporation' })).toBeInTheDocument()
-      );
-      expect(within(dialog).queryByRole('tab', { name: 'Employment' })).not.toBeInTheDocument();
+      expect(within(dialog).queryByRole('tab')).not.toBeInTheDocument();
     });
   });
 
