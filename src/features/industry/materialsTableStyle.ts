@@ -50,6 +50,8 @@ export function suggestionClassName(tone: LinkTone): string {
   return textActionClassName(cx('relative gap-1 whitespace-nowrap', SUGGESTION_TONE[tone]));
 }
 
+export const VOLUME_HIDDEN_QUERY = '(max-width: 95.999rem)';
+
 export const needColumnClassName = 'lg:@max-[51rem]:hidden';
 
 export const badgeClassName = cx(

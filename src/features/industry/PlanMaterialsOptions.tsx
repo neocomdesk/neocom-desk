@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, IconButton } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
@@ -46,6 +46,28 @@ export function PlanMaterialsOptions({
     }),
   ].join(' · ');
   return (
+    <MaterialsOptionsPopover summary={summary}>
+      {asRows && layout === 'sections' && (
+        <MaterialsPhoneSort value={phoneSort} onChange={onPhoneSort} />
+      )}
+      <BuildPlanAutoBuildControl {...autoBuild} />
+      <div className="space-y-3 border-t border-line pt-3">
+        <OwnedStockOptions {...owned} />
+      </div>
+    </MaterialsOptionsPopover>
+  );
+}
+
+export function MaterialsOptionsPopover({
+  summary,
+  children,
+}: {
+  summary: string;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const asRows = useIsBelowDesktop();
+  return (
     <span className="ml-auto flex min-w-0 items-center gap-3">
       <span className="min-w-0 truncate text-[0.6875rem] text-text-dim max-lg:hidden">
         {summary}
@@ -71,13 +93,7 @@ export function PlanMaterialsOptions({
           aria-label={t('industry.materialsOptions.title')}
           className="max-h-[var(--radix-popover-content-available-height)] w-80 space-y-3 overflow-y-auto p-3"
         >
-          {asRows && layout === 'sections' && (
-            <MaterialsPhoneSort value={phoneSort} onChange={onPhoneSort} />
-          )}
-          <BuildPlanAutoBuildControl {...autoBuild} />
-          <div className="space-y-3 border-t border-line pt-3">
-            <OwnedStockOptions {...owned} />
-          </div>
+          {children}
         </PopoverContent>
       </Popover>
     </span>

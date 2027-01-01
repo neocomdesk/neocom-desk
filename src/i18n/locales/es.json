@@ -5808,7 +5808,6 @@
     "groupCostDifference": "Diferencia",
     "groupCostTime": "Tiempo de trabajo",
     "groupCostVolume": "Volumen de materiales",
-    "groupSetup": "Configuración",
     "groupBuyAt": "Comprar en",
     "groupBuildAt": "Fabricar en",
     "groupMixed": "Varios",
@@ -5816,7 +5815,7 @@
     "groupPlanProduct": "Producto",
     "groupPlanRuns": "Ejecuciones",
     "groupPlanBlueprint": "Plano",
-    "groupPlanBuildIt": "Fabricarlo",
+    "groupPlanBuildIt": "Construir, sin existencias",
     "groupPlanBuyIt": "Comprarlo",
     "groupPlanChoice": "Fabricar o comprar {{name}}",
     "groupPlanBuild": "Fabricar",
@@ -5858,11 +5857,6 @@
     "groupCostBuild": "Fabricar <amount/>",
     "groupCostPicked": "Elegido <amount/>",
     "groupFilterEmpty": "Ningún material coincide",
-    "groupViews": {
-      "sections": "Compras",
-      "tree": "Por producto",
-      "run": "Orden"
-    },
     "groupBeforeOwned": "Sin descontar existencias",
     "groupStage": "Etapa {{stage}} · {{time}}",
     "groupForProducts_many": "para {{count}} productos",

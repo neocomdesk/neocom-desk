@@ -1,9 +1,10 @@
 import { VisitorSignInCard } from '@/app/VisitorSignInCard';
 import { useEffect, useRef } from 'react';
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db';
+import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import { DataGate } from '@/components/DataGate';
 import { Spinner, TabPanel } from '@/components/ui';
 import { useIndustryWorkspace } from '@/features/industry/useIndustryWorkspace';
@@ -113,6 +114,11 @@ export function IndustryPlanPage() {
         />
 
         <TabPanel tabsId={INDUSTRY_TABS_ID} tabId="plans" className="space-y-4">
+          {planGroup && (
+            <Link to={`/industry/groups/${planGroup.id}`} className={inlineLinkClassName}>
+              ‹ {planGroup.name}
+            </Link>
+          )}
           <DataGate
             status={catalogFailed ? 'failed' : !detailReady ? 'busy' : 'ok'}
             title={t('industry.catalogUnavailable')}

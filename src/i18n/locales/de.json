@@ -5574,7 +5574,6 @@
     "groupCostDifference": "Differenz",
     "groupCostTime": "Jobzeit",
     "groupCostVolume": "Materialvolumen",
-    "groupSetup": "Setup",
     "groupBuyAt": "Kaufen in",
     "groupBuildAt": "Bauen in",
     "groupMixed": "Gemischt",
@@ -5584,7 +5583,7 @@
     "groupPlanRunsCount_one": "{{count}} Durchlauf",
     "groupPlanRunsCount_other": "{{count}} Durchläufe",
     "groupPlanBlueprint": "Blaupause",
-    "groupPlanBuildIt": "Bauen",
+    "groupPlanBuildIt": "Bau, ohne Bestand",
     "groupPlanBuyIt": "Kaufen",
     "groupPlanChoice": "{{name}} bauen oder kaufen",
     "groupPlanBuild": "Bauen",
@@ -5622,11 +5621,6 @@
     "groupCostBuild": "Bau <amount/>",
     "groupCostPicked": "Gewählt <amount/>",
     "groupFilterEmpty": "Keine passenden Materialien",
-    "groupViews": {
-      "sections": "Einkauf",
-      "tree": "Nach Produkt",
-      "run": "Ablauf"
-    },
     "groupBeforeOwned": "Vor Abzug des Bestands",
     "groupStage": "Stufe {{stage}} · {{time}}",
     "groupForProducts_one": "für {{count}} Produkt",

@@ -74,7 +74,7 @@ import { MaterialsSectionHeading } from './MaterialsSectionHeading';
 import { MakeOrBuyMarker } from './MakeOrBuyMarker';
 import { SwapButton } from './SwapButton';
 import { ChangeTierButton } from './ChangeTierButton';
-import { ERRAND_LABEL_KEY, suggestionClassName } from './materialsTableStyle';
+import { ERRAND_LABEL_KEY, suggestionClassName, VOLUME_HIDDEN_QUERY } from './materialsTableStyle';
 import { formatCount } from '@/lib/formatCount';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -117,8 +117,6 @@ export interface MaterialsTableHandle {
   fillAll: () => void;
   clearAll: () => void;
 }
-
-const VOLUME_HIDDEN_QUERY = '(max-width: 95.999rem)';
 
 export function MaterialsTable({
   materials,

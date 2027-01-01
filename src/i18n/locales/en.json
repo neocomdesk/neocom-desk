@@ -5592,7 +5592,6 @@
     "groupCostDifference": "Difference",
     "groupCostTime": "Job time",
     "groupCostVolume": "Material volume",
-    "groupSetup": "Setup",
     "groupBuyAt": "Buy at",
     "groupBuildAt": "Build at",
     "groupMixed": "Mixed",
@@ -5601,7 +5600,7 @@
     "groupPlanRuns": "Runs",
     "groupPlanRunsCount_one": "{{count}} run",
     "groupPlanBlueprint": "Blueprint",
-    "groupPlanBuildIt": "Build it",
+    "groupPlanBuildIt": "Build, before stock",
     "groupPlanBuyIt": "Buy it",
     "groupPlanChoice": "Build or buy {{name}}",
     "groupPlanBuild": "Build",
@@ -5640,11 +5639,6 @@
     "groupCostBuild": "Build <amount/>",
     "groupCostPicked": "Picked <amount/>",
     "groupFilterEmpty": "No materials match",
-    "groupViews": {
-      "sections": "Shopping",
-      "tree": "By product",
-      "run": "Run order"
-    },
     "groupBeforeOwned": "Before owned stock",
     "groupStage": "Stage {{stage}} · {{time}}",
     "groupForProducts_one": "for {{count}} product",

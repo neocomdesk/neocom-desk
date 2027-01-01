@@ -145,10 +145,11 @@ test.describe('Build Group detail — buy-materials table on a phone', () => {
       'Material',
       'Used by',
       'Need',
-      'Volume',
       'Have',
       'Buy',
-      'Cost',
+      'Price',
+      'Total',
+      'Suggestion',
       '',
     ]);
   });

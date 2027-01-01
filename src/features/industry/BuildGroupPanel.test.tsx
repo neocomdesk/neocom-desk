@@ -25,6 +25,10 @@ async function toastStatus() {
   });
 }
 
+function openOptions() {
+  fireEvent.click(screen.getByRole('button', { name: 'Options' }));
+}
+
 vi.mock('./useComparedBuildResults', async () => {
   const actual = await vi.importActual<typeof import('./useComparedBuildResults')>(
     './useComparedBuildResults'
@@ -321,11 +325,10 @@ describe('BuildGroupPanel — mixed-hub multibuy', () => {
     );
   });
 
-  it('leaves the whole-group control disabled — no one list covers both hubs', () => {
+  it('offers no whole-group copy — no one list covers both hubs', () => {
     renderMixedGroup();
 
-    const groupCopy = screen.getByRole('button', { name: 'Copy shopping list for multibuy' });
-    expect((groupCopy as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
+    expect(screen.queryByRole('button', { name: 'Copy shopping list for multibuy' })).toBeNull();
   });
 
   it('says the clipboard refused rather than reporting a copy that never happened', async () => {
@@ -439,6 +442,7 @@ describe('BuildGroupPanel — Auto Build (issue #696)', () => {
       group: { ...GROUP, autoBuildDefault: { strategy: 'build' } },
     });
 
+    openOptions();
     expect(screen.getByRole('combobox', { name: 'Build Strategy' }).textContent).toBe('Build');
   });
 
@@ -448,8 +452,9 @@ describe('BuildGroupPanel — Auto Build (issue #696)', () => {
     const onAutoBuild = vi.fn().mockResolvedValue(undefined);
     renderPanel([plan('a', 'jita')], { catalog: CHAIN_CATALOG, onAutoBuild });
 
+    openOptions();
     await user.click(screen.getByRole('button', { name: 'Apply' }));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('dialog', { name: 'Auto Build' });
     expect(
       within(dialog).getByText(
         'This will replace every build/buy choice on 1 plan in this group, including any you made by hand. Continue?'
@@ -484,9 +489,10 @@ describe('BuildGroupPanel — Auto Build (issue #696)', () => {
       },
     });
     expect(screen.getByText('0 in assets, 80 in jobs')).toBeInTheDocument();
+    if (action === 'bulk') openOptions();
     await user.click(
       screen.getByRole('button', {
-        name: action === 'row' ? /Use 80 of Tritanium/ : 'Use all including jobs',
+        name: action === 'row' ? /^Use 80: Tritanium/ : 'Use all including jobs',
       })
     );
     expect(onOwnedStockChange).not.toHaveBeenCalled();
@@ -515,7 +521,8 @@ describe('BuildGroupPanel — Auto Build (issue #696)', () => {
       },
     });
     expect(screen.queryByText(/in jobs/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /of Tritanium/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Use .*: Tritanium/ })).not.toBeInTheDocument();
+    openOptions();
     expect(
       screen.queryByRole('button', { name: 'Use all including jobs' })
     ).not.toBeInTheDocument();
@@ -526,8 +533,9 @@ describe('BuildGroupPanel — Auto Build (issue #696)', () => {
     const onAutoBuild = vi.fn().mockResolvedValue(0);
     renderPanel([plan('a', 'jita')], { catalog: CHAIN_CATALOG, onAutoBuild });
 
+    openOptions();
     await user.click(screen.getByRole('button', { name: 'Apply' }));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('dialog', { name: 'Auto Build' });
     await user.click(within(dialog).getByRole('button', { name: 'Apply' }));
 
     expect((await screen.findAllByText(/Auto Build changed nothing/)).length).toBeGreaterThan(0);
@@ -551,8 +559,9 @@ describe('BuildGroupPanel — Auto Build (issue #696)', () => {
       catalog: CHAIN_CATALOG,
     });
 
+    openOptions();
     await user.click(screen.getByRole('button', { name: 'Apply' }));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('dialog', { name: 'Auto Build' });
     expect(
       within(dialog).getByText(
         'This will replace every build/buy choice on 1 plan in this group, including any you made by hand. Continue?'
@@ -601,6 +610,7 @@ describe('BuildGroupPanel — Group Owned Overlay (issue #697)', () => {
       onOwnedStockChange,
     });
 
+    openOptions();
     await user.click(screen.getByRole('button', { name: 'Use none' }));
     expect(onOwnedStockChange).toHaveBeenLastCalledWith({});
     expect((await toastStatus()).textContent).toContain('Cleared Have on 1 material');
@@ -616,6 +626,7 @@ describe('BuildGroupPanel — Group Owned Overlay (issue #697)', () => {
     const onOwnedStockChange = vi.fn();
     renderPanel([plan('a', 'jita')], { onOwnedStockChange });
 
+    openOptions();
     await user.click(screen.getByRole('button', { name: 'Use all' }));
     expect(onOwnedStockChange).not.toHaveBeenCalled();
     expect((await toastStatus()).textContent).toContain('Nothing to fill');
@@ -644,6 +655,7 @@ describe('BuildGroupPanel — built materials in the group needs list (issue #80
       onOwnedStockChange,
     });
 
+    openOptions();
     await user.click(screen.getByRole('button', { name: 'Use none' }));
 
     expect(onOwnedStockChange).toHaveBeenCalledWith({});
@@ -708,6 +720,7 @@ describe('BuildGroupPanel — bulk owned-stock actions', () => {
     mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
     renderPanel([plan('a', 'jita')]);
 
+    openOptions();
     expect(screen.getByRole('button', { name: 'Use all' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Use none' })).toBeTruthy();
   });
@@ -740,17 +753,17 @@ describe('BuildGroupPanel — while the group re-prices', () => {
 });
 
 describe('BuildGroupPanel — material views', () => {
-  it('switches between shopping, by product and run order', () => {
+  it('switches between sections, tree and run order', () => {
     mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
     renderPanel([plan('a', 'jita')]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'By product' }));
-    expect(screen.getByRole('table', { name: 'By product' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Tree' }));
+    expect(screen.getByRole('table', { name: 'Tree' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Run order' }));
     expect(screen.getByText(/^Stage 1/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Shopping' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sections' }));
     expect(screen.queryByText(/^Stage 1/)).toBeNull();
   });
 });
@@ -760,24 +773,24 @@ describe('BuildGroupPanel — Source minerals and ice', () => {
     mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
     renderPanel([plan('a', 'jita')]);
 
-    for (const view of ['Shopping', 'By product', 'Run order']) {
+    for (const view of ['Sections', 'Tree', 'Run order']) {
       fireEvent.click(screen.getByRole('button', { name: view }));
       expect(screen.getAllByRole('button', { name: 'Source minerals and ice' })).toHaveLength(1);
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Shopping' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sections' }));
   });
 
   it('stays unavailable in every view when the plans buy at different hubs', () => {
     renderMixedGroup();
 
-    for (const view of ['Shopping', 'By product', 'Run order']) {
+    for (const view of ['Sections', 'Tree', 'Run order']) {
       fireEvent.click(screen.getByRole('button', { name: view }));
       expect(screen.getByRole('button', { name: 'Source minerals and ice' })).toHaveAttribute(
         'aria-disabled',
         'true'
       );
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Shopping' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sections' }));
   });
 });
 
@@ -901,6 +914,6 @@ describe('BuildGroupPanel — material view switch', () => {
     await user.click(runOrder);
 
     expect(runOrder).toHaveFocus();
-    await user.click(screen.getByRole('button', { name: 'Shopping' }));
+    await user.click(screen.getByRole('button', { name: 'Sections' }));
   });
 });

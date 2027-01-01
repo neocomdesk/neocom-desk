@@ -52,7 +52,7 @@ export function PlanMaterialsControls({
   return (
     <div className="mb-3 flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2 md:gap-4">
-        <MaterialsLayoutSwitch hideLabel />
+        <MaterialsLayoutSwitch />
         <PlanMaterialsOptions
           autoBuild={{
             maxDepth: autoBuildMaxDepth,

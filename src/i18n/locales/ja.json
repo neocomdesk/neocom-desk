@@ -5340,7 +5340,6 @@
     "groupCostDifference": "差額",
     "groupCostTime": "ジョブ時間",
     "groupCostVolume": "材料の体積",
-    "groupSetup": "セットアップ",
     "groupBuyAt": "購入場所",
     "groupBuildAt": "製造場所",
     "groupMixed": "混在",
@@ -5348,7 +5347,7 @@
     "groupPlanProduct": "製品",
     "groupPlanRuns": "ラン",
     "groupPlanBlueprint": "ブループリント",
-    "groupPlanBuildIt": "製造する",
+    "groupPlanBuildIt": "製造（在庫控除前）",
     "groupPlanBuyIt": "購入する",
     "groupPlanChoice": "{{name}}を製造するか購入するか",
     "groupPlanBuild": "製造",
@@ -5386,11 +5385,6 @@
     "groupCostBuild": "製造 <amount/>",
     "groupCostPicked": "選択中 <amount/>",
     "groupFilterEmpty": "該当する材料がありません",
-    "groupViews": {
-      "sections": "買い物",
-      "tree": "製品別",
-      "run": "実行順"
-    },
     "groupBeforeOwned": "所有在庫を引く前",
     "groupStage": "ステージ{{stage}} · {{time}}",
     "groupForProducts_other": "{{count}}件の製品向け",
