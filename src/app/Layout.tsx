@@ -7,6 +7,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { pageKeyFor } from './pageTabs';
 import { useRouteFocus } from './routeFocus';
 import { useTranslation } from 'react-i18next';
+import { IconButton } from '@/components/ui';
 import { useFeedback } from '@/features/feedback/store';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db';
@@ -64,7 +65,7 @@ import { CommandPaletteHost } from '@/features/commandPalette/CommandPaletteHost
 import { NAV_LOCK_PATHS } from './navDestinations';
 import { FOOTER_PAGES, navPageFor, viewPathFor } from './navRail';
 import { recordRecentNav } from './navPreferences';
-import { MOBILE_NAV_ACTIVE, MOBILE_NAV_IDLE, MOBILE_NAV_ITEM, NavButton, NavItem } from './NavItem';
+import { MOBILE_NAV_ACTIVE, MOBILE_NAV_IDLE, MOBILE_NAV_ITEM, NavItem } from './NavItem';
 import { RailNav } from './RailNav';
 import { ROUTE_OUTLET_ID, SkipLink } from './SkipLink';
 import { MobileMoreSheet, MORE_SHEET_ID } from './MobileMoreSheet';
@@ -289,11 +290,6 @@ export const Layout = memo(function Layout() {
             </div>
             <RailNav />
             <div className="flex shrink-0 flex-col gap-0.5 border-t border-b border-line p-2">
-              <NavButton
-                icon={<Icon.Feedback aria-hidden="true" size={Icon.ICON_SIZE.sm} />}
-                label={t('feedback.title')}
-                onClick={() => useFeedback.getState().show()}
-              />
               {FOOTER_PAGES.map((page) =>
                 page.path === '/settings' ? (
                   <div key={page.path} className="flex items-center gap-1">
@@ -308,13 +304,23 @@ export const Layout = memo(function Layout() {
                     {isDesktop && <RailUpgradeButton />}
                   </div>
                 ) : (
-                  <NavItem
-                    key={page.path}
-                    to={page.path}
-                    label={t(page.labelKey)}
-                    locked={visitorLocked(visitor, page.path, false)}
-                    lockedTipKey={lockedTipKey(visitor)}
-                  />
+                  <div key={page.path} className="flex items-center gap-1">
+                    <NavItem
+                      to={page.path}
+                      label={t(page.labelKey)}
+                      locked={visitorLocked(visitor, page.path, false)}
+                      lockedTipKey={lockedTipKey(visitor)}
+                      className="flex-1"
+                    />
+                    <IconButton
+                      variant="plain"
+                      size="sm"
+                      icon={<Icon.Feedback />}
+                      label={t('feedback.title')}
+                      aria-haspopup="dialog"
+                      onClick={() => useFeedback.getState().show()}
+                    />
+                  </div>
                 )
               )}
             </div>
