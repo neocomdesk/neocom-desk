@@ -181,3 +181,11 @@ export function reprocessedShortfall(
   }
   return needs;
 }
+
+export function reprocessedDemand(
+  rows: readonly { typeID: number; quantity: number }[]
+): Record<number, number> {
+  return reprocessedShortfall(
+    rows.map(({ typeID, quantity }) => ({ typeID, remainingQuantity: quantity }))
+  );
+}
