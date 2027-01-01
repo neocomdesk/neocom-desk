@@ -5179,7 +5179,7 @@
       "howRoute": "Ore and ice are bought in whole portions. The list is the best found, not proven best.",
       "howStock": "Your ore and ice are read from this plan's stock locations. Those in a ship's hold are not counted.",
       "copyBuy": "Copy buy list",
-      "addToHave": "Add to Have",
+      "addToHave": "Count ore minerals as Have",
       "copyReprocess": "Copy reprocess list",
       "copied": "Copied",
       "copyFailed": "Copy failed",
@@ -5204,7 +5204,13 @@
       "fromOreColumn": "From your ore",
       "toBuyColumn": "To buy",
       "covered": "Covered",
-      "sellInstead": "Recommend: Sell at hub, buy minerals instead"
+      "sellingSaves": "Selling saves {{amount}} ISK over reprocessing",
+      "betterSold_one": "{{count}} better sold at the hub",
+      "betterSold_other": "{{count}} better sold at the hub",
+      "inAssets": "{{amount}} in assets",
+      "inAssetsColumn": "In assets",
+      "oreToSellHint": "What the ore marked better sold fetches after sales tax. Still to spend does not subtract it.",
+      "oreToSell": "Ore to sell"
     },
     "errands": {
       "toBuy": "To buy",

@@ -4957,7 +4957,7 @@
       "howRoute": "광석과 얼음은 정제 묶음 단위로만 구매해요. 목록은 찾아낸 최선이며 최적임이 증명된 것은 아니에요.",
       "howStock": "내 광석과 얼음은 이 계획의 재고 위치에서 읽어요. 함선 화물창에 있는 것은 포함하지 않아요.",
       "copyBuy": "구매 목록 복사",
-      "addToHave": "'보유'에 추가",
+      "addToHave": "광석의 광물을 보유에 포함",
       "copyReprocess": "정제 목록 복사",
       "copied": "복사됨",
       "copyFailed": "복사 실패",
@@ -4982,7 +4982,12 @@
       "fromOreColumn": "보유 광석에서",
       "toBuyColumn": "구매 필요",
       "covered": "충족",
-      "sellInstead": "추천: 허브에 판매하고 대신 광물을 구매하세요"
+      "sellingSaves": "재처리보다 판매하면 {{amount}} ISK 절약",
+      "betterSold_other": "허브에 파는 편이 나은 항목 {{count}}개",
+      "inAssets": "자산에 {{amount}}",
+      "inAssetsColumn": "자산 보유",
+      "oreToSellHint": "팔기로 한 광석의 판매세 제외 수익입니다. 남은 지출에서 빼지 않습니다.",
+      "oreToSell": "판매할 광석"
     },
     "errands": {
       "toBuy": "구매 필요",
