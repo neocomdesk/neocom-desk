@@ -83,6 +83,7 @@ export type FitImportUnreadableLine = Pick<AppraisalUnreadableLine, 'name' | 'li
 export interface FitImportPreview extends FitToBuildPlansResult {
   unreadable: FitImportUnreadableLine[];
   linesByName: ReadonlyMap<string, number[]>;
+  pastedCopies: ReadonlyMap<number, number>;
 }
 
 function linesByName(rows: readonly { name: string; lines: number[] }[]): Map<string, number[]> {
@@ -102,6 +103,7 @@ function listAsFit(
   fit: EftFit;
   unreadable: FitImportUnreadableLine[];
   lines: Map<string, number[]>;
+  copies: Map<number, number>;
 } {
   const blueprints = blueprintIndexFor(catalog);
   const held = heldCopies(ownedBlueprints);
@@ -110,24 +112,37 @@ function listAsFit(
     return runs * (resolutionOf(entry)?.unitsPerRun ?? 1);
   };
   const { entries, unreadable } = parseAppraisalPasteDetailed(text, { textQuantityAsOne: true });
+  const lookup = fitBlueprintLookup(catalog);
+  const copies = new Map<number, number>();
+  const asUnits = new Set<number>();
+  const items = entries.map((entry) => {
+    const blueprint = blueprints.get(entry.name.trim().toLowerCase());
+    if (blueprint) {
+      const id = blueprint.blueprintTypeID;
+      copies.set(id, (copies.get(id) ?? 0) + entry.quantity);
+    } else {
+      const product = lookup(entry.name);
+      if (product) asUnits.add(product.blueprintTypeID);
+    }
+    return {
+      name: entry.name,
+      quantity: blueprint ? unitsOf(blueprint, entry.quantity) : entry.quantity,
+      line: entry.lines[0],
+    };
+  });
+  for (const id of asUnits) copies.delete(id);
   return {
     fit: {
       shipName: '',
       fitName: '',
       headerLine: 0,
-      items: entries.map((entry) => {
-        const blueprint = blueprints.get(entry.name.trim().toLowerCase());
-        return {
-          name: entry.name,
-          quantity: blueprint ? unitsOf(blueprint, entry.quantity) : entry.quantity,
-          line: entry.lines[0],
-        };
-      }),
+      items,
       mutations: [],
       errors: [],
     },
     unreadable,
     lines: linesByName(entries),
+    copies,
   };
 }
 
@@ -146,13 +161,14 @@ export function previewFitImport(
       ...hull,
       ...fit.items.map(({ name, line }) => ({ name, lines: [line] })),
     ]);
-    return { ...result, unreadable, linesByName: lines };
+    return { ...result, unreadable, linesByName: lines, pastedCopies: new Map() };
   }
-  const { fit, unreadable, lines } = listAsFit(text, catalog, ownedBlueprints);
+  const { fit, unreadable, lines, copies } = listAsFit(text, catalog, ownedBlueprints);
   return {
     ...fitToBuildPlans(fit, listLookup(catalog), { ...options, asList: true }),
     unreadable,
     linesByName: lines,
+    pastedCopies: copies,
   };
 }
 

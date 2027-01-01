@@ -184,7 +184,7 @@ export function FitImportDialog({
                     <span className="min-w-0 break-words">
                       {t('industry.fitImportRow', {
                         name: row.productName,
-                        quantity: row.quantity,
+                        quantity: preview?.pastedCopies.get(row.blueprintTypeID) ?? row.quantity,
                       })}
                     </span>
                     <span className="shrink-0 tabular-nums text-text-dim">
