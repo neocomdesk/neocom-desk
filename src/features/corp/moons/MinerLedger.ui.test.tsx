@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -22,7 +22,6 @@ vi.mock('@/features/character/useEntityName', () => ({
 }));
 
 beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-18T14:00:00Z') }));
-afterEach(() => vi.useRealTimers());
 
 const CORP = 98000001;
 const ORE = 45490;
