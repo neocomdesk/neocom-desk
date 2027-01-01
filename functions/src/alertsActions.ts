@@ -11,9 +11,11 @@ import {
   type AlertGrantDeps,
 } from './alertGrant.js';
 import { defineActionGroup } from './callableRouter.js';
+import { submitFeedback, type FeedbackDeps } from './feedback.js';
 import { firestore } from './firestore.js';
 import { writeDeviceRegistration, type PushSender } from './projectionStore.js';
 import { buildDeviceRegistration, parseRegisterDeviceInput } from './registerDevice.js';
+import { callerKey, clientIp } from './shortStartLink.js';
 import { sendTestPush, TestPushError } from './testPush.js';
 import type { VerifyOptions } from './verifyEveToken.js';
 
@@ -21,6 +23,7 @@ export interface AlertsActionsDeps {
   alertGrantDeps: () => AlertGrantDeps;
   verifyOptions: VerifyOptions;
   pushSender: () => PushSender;
+  feedbackDeps: FeedbackDeps;
 }
 
 function alertGrantHttpsError(err: unknown): never {
@@ -29,10 +32,28 @@ function alertGrantHttpsError(err: unknown): never {
   throw new HttpsError('internal', 'Alerts Grant call failed');
 }
 
-export function alertsActions({ alertGrantDeps, verifyOptions, pushSender }: AlertsActionsDeps) {
+export function alertsActions({
+  alertGrantDeps,
+  verifyOptions,
+  pushSender,
+  feedbackDeps,
+}: AlertsActionsDeps) {
   return defineActionGroup('alerts', {
     versioned: true,
     actions: {
+      submitFeedback: {
+        auth: 'public',
+        run: ({ data, rawRequest }) =>
+          submitFeedback(
+            {
+              data,
+              caller: callerKey(clientIp(rawRequest?.headers['x-forwarded-for'], rawRequest?.ip)),
+              userAgent: rawRequest?.headers['user-agent'] ?? '',
+              now: Date.now(),
+            },
+            feedbackDeps
+          ),
+      },
       registerDevice: {
         auth: 'public',
         run: async ({ data }) => {

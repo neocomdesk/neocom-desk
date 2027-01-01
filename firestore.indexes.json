@@ -824,6 +824,12 @@
       "indexes": []
     },
     {
+      "collectionGroup": "feedbackLimits",
+      "fieldPath": "*",
+      "ttl": false,
+      "indexes": []
+    },
+    {
       "collectionGroup": "shortLinkLimits",
       "fieldPath": "*",
       "ttl": false,
@@ -831,6 +837,12 @@
     },
     {
       "collectionGroup": "detectedLosses",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "feedbackLimits",
       "fieldPath": "expiresAt",
       "ttl": true,
       "indexes": []

@@ -59,7 +59,10 @@ export function createActionGroup(group: CallableGroup): ActionGroup {
 export type ActionSpec =
   | { auth: 'signedIn'; run: (call: { caller: Caller; data: unknown }) => unknown }
   | { auth: 'optional'; run: (call: { caller: Caller | null; data: unknown }) => unknown }
-  | { auth: 'public'; run: (call: { data: unknown }) => unknown };
+  | {
+      auth: 'public';
+      run: (call: { data: unknown; rawRequest?: CallableRequest['rawRequest'] }) => unknown;
+    };
 
 export interface ActionGroupDefinition {
   versioned: boolean;
@@ -77,7 +80,7 @@ function handlerFor(spec: ActionSpec): CallableHandler {
           data: request.data,
         });
     case 'public':
-      return (request) => spec.run({ data: request.data });
+      return (request) => spec.run({ data: request.data, rawRequest: request.rawRequest });
   }
 }
 

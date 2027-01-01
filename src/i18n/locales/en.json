@@ -17492,11 +17492,11 @@
       "tabChangelog": "Change log",
       "tabSupport": "Support",
       "communityTitle": "Bugs, ideas and chat",
-      "communityBody": "It all goes through <discord>Discord</discord>.",
+      "communityBody": "Send a bug report or idea with the button below, or chat on <discord>Discord</discord>.",
       "communityHint": "For a bug, include the steps and what you expected to happen.",
       "sourceTitle": "Source code",
       "sourceBody": "Open source on <repo>GitHub</repo>. Pull requests welcome.",
-      "sourceHint": "Report bugs and ideas on Discord, not GitHub.",
+      "sourceHint": "Report bugs and ideas here or on Discord, not GitHub.",
       "thanksTitle": "Say thanks",
       "thanksBody": "In game: <pilot>Mero Otichoda</pilot>.",
       "thanksHint": "Donations welcome, never expected. The app stays free.",
@@ -27112,5 +27112,34 @@
   "places": {
     "searching": "Searching structures…",
     "noMatch": "No matching places"
+  },
+  "feedback": {
+    "title": "Send feedback",
+    "kindLabel": "Feedback type",
+    "kind": {
+      "bug": "Bug",
+      "idea": "Idea",
+      "other": "Other"
+    },
+    "prompt": {
+      "bug": "What happened?",
+      "idea": "What would help you?",
+      "other": "What’s on your mind?"
+    },
+    "contact": "Discord name, if you want a reply (optional)",
+    "page": "Page:",
+    "removePage": "Don’t send the page",
+    "disclosure": "Goes to a private Discord channel with the app version and your browser.",
+    "cancel": "Cancel",
+    "send": "Send",
+    "tryAgain": "Try again",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "failed": "Couldn’t send. Your message is still here.",
+    "limited": "Couldn’t send more just now. Try again later.",
+    "discordInstead": "Post it on Discord instead",
+    "sent": "Feedback sent. Thank you.",
+    "unavailable": "Couldn’t open the feedback form."
   }
 }

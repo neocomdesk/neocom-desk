@@ -16607,11 +16607,11 @@
       "tabChangelog": "更新履歴",
       "tabSupport": "サポート",
       "communityTitle": "バグ、アイデア、チャット",
-      "communityBody": "すべて<discord>Discord</discord>で受け付けています。",
+      "communityBody": "バグやアイデアは下のボタンから送るか、<discord>Discord</discord>でお話しください。",
       "communityHint": "バグの場合は、手順と期待した動作を添えてください。",
       "sourceTitle": "ソースコード",
       "sourceBody": "<repo>GitHub</repo>でオープンソースです。プルリクエストを歓迎します。",
-      "sourceHint": "バグやアイデアはGitHubではなくDiscordへお寄せください。",
+      "sourceHint": "バグやアイデアはGitHubではなく、こちらかDiscordへお寄せください。",
       "thanksTitle": "お礼を伝える",
       "thanksBody": "ゲーム内：<pilot>Mero Otichoda</pilot>。",
       "thanksHint": "寄付は歓迎しますが、求めてはいません。アプリは無料のままです。",
@@ -25878,5 +25878,34 @@
   "places": {
     "searching": "ストラクチャを検索中…",
     "noMatch": "一致する場所はありません"
+  },
+  "feedback": {
+    "title": "フィードバックを送る",
+    "kindLabel": "フィードバックの種類",
+    "kind": {
+      "bug": "バグ",
+      "idea": "アイデア",
+      "other": "その他"
+    },
+    "prompt": {
+      "bug": "何が起きましたか？",
+      "idea": "何があると便利ですか？",
+      "other": "ご意見をお聞かせください"
+    },
+    "contact": "返信をご希望の場合はDiscord名（任意）",
+    "page": "ページ：",
+    "removePage": "ページを送らない",
+    "disclosure": "アプリのバージョンとブラウザー情報とともに、非公開のDiscordチャンネルに送られます。",
+    "cancel": "キャンセル",
+    "send": "送信",
+    "tryAgain": "再試行",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "copyFailed": "コピー失敗",
+    "failed": "送信できませんでした。入力内容は残っています。",
+    "limited": "現在はこれ以上送信できません。しばらくしてからもう一度お試しください。",
+    "discordInstead": "代わりに Discord に投稿する",
+    "sent": "フィードバックを送信しました。ありがとうございます。",
+    "unavailable": "フィードバックフォームを開けませんでした。"
   }
 }

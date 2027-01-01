@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, type ReactElement } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, matchPath, useLocation } from 'react-router-dom';
 import { withSentryReactRouterV7Routing } from '@sentry/react';
 import { ErrorBoundary } from './ErrorBoundary';
+import { FeedbackHost } from '@/features/feedback/FeedbackHost';
+import { useFeedback } from '@/features/feedback/store';
 import { subscribeToEsiActivity } from '@/stores/activityLog';
 import { subscribeToUpgradeBlockedReports } from './upgradeBlockedReport';
 import { reloadOnDatabaseWipe } from './databaseWipe';
@@ -261,58 +263,70 @@ function AppEffects() {
   return null;
 }
 
+function FeedbackPageTracker() {
+  const { pathname } = useLocation();
+  useEffect(() => useFeedback.getState().notePage(pathname), [pathname]);
+  return null;
+}
+
 export function App() {
   const numberStyle = useNumberFormat((state) => state.value);
 
   return (
-    <ErrorBoundary>
-      <AppEffects />
-      <TooltipProvider>
-        <BrowserRouter basename={ROUTER_BASENAME}>
-          <AuthFailureRedirect />
-          <AnalyticsPageViewTracker />
-          <LandingShellOffLandingRelease />
-          <DocumentTitleTracker />
-          <StaleStoresReloader />
-          <Suspense key={numberStyle} fallback={<RouteFallback />}>
-            <SentryRoutes>
-              <Route path="/" element={<Root />} />
-              <Route path="/login" element={<Login />} />
-              {LANGUAGE_HOMES.map(({ route }) => (
-                <Route key={route} path={route} element={<Login />} />
-              ))}
-              <Route path="/callback" element={<Callback />} />
-              <Route element={<RequireCharacter isKnownPath={isFeaturePath} />}>
-                <Route element={<SignedInShell />}>
-                  {FEATURE_ROUTES.map(([path, element]) => (
-                    <Route
-                      key={path}
-                      path={routePatternFor(path)}
-                      element={featureRouteElement(path, element)}
-                    />
-                  ))}
-                  <Route path="*" element={<ShellNotFound />} />
+    <>
+      <ErrorBoundary>
+        <AppEffects />
+        <TooltipProvider>
+          <BrowserRouter basename={ROUTER_BASENAME}>
+            <AuthFailureRedirect />
+            <AnalyticsPageViewTracker />
+            <LandingShellOffLandingRelease />
+            <DocumentTitleTracker />
+            <FeedbackPageTracker />
+            <StaleStoresReloader />
+            <Suspense key={numberStyle} fallback={<RouteFallback />}>
+              <SentryRoutes>
+                <Route path="/" element={<Root />} />
+                <Route path="/login" element={<Login />} />
+                {LANGUAGE_HOMES.map(({ route }) => (
+                  <Route key={route} path={route} element={<Login />} />
+                ))}
+                <Route path="/callback" element={<Callback />} />
+                <Route element={<RequireCharacter isKnownPath={isFeaturePath} />}>
+                  <Route element={<SignedInShell />}>
+                    {FEATURE_ROUTES.map(([path, element]) => (
+                      <Route
+                        key={path}
+                        path={routePatternFor(path)}
+                        element={featureRouteElement(path, element)}
+                      />
+                    ))}
+                    <Route path="*" element={<ShellNotFound />} />
+                  </Route>
                 </Route>
-              </Route>
-              <Route path="/share/fitting" element={<FittingShared />} />
-              <Route path="/share/map" element={<SharedStarMap />} />
-              <Route path="/s/:shareId" element={<SharedLink />} />
-              <Route path="/survey" element={<SurveyStart />} />
-              <Route path="/apply/:corpId" element={<Apply />} />
-              <Route path="/communities/join/:code" element={<CommunityJoin />} />
-              <Route path="/share/fleet/:opId" element={<SharedFleetOp />} />
-              <Route path="/share/:shareId" element={<SharedLink />} />
-              <Route path="/corp-tax-book/verify/:token" element={<CorpTaxBookVerify />} />
-              <Route path="/corp-tax-book/remove-now/:code" element={<CorpTaxBookRemoveNow />} />
-              <Route path="/discord/link/:token" element={<DiscordLink />} />
-              <Route path="/error" element={<ErrorProbe />} />
-            </SentryRoutes>
-          </Suspense>
-          <ReloadPrompt />
-          <InfoModals />
-          <FleetCommandHost />
-        </BrowserRouter>
-      </TooltipProvider>
-    </ErrorBoundary>
+                <Route path="/share/fitting" element={<FittingShared />} />
+                <Route path="/share/map" element={<SharedStarMap />} />
+                <Route path="/s/:shareId" element={<SharedLink />} />
+                <Route path="/survey" element={<SurveyStart />} />
+                <Route path="/apply/:corpId" element={<Apply />} />
+                <Route path="/communities/join/:code" element={<CommunityJoin />} />
+                <Route path="/share/fleet/:opId" element={<SharedFleetOp />} />
+                <Route path="/share/:shareId" element={<SharedLink />} />
+                <Route path="/corp-tax-book/verify/:token" element={<CorpTaxBookVerify />} />
+                <Route path="/corp-tax-book/remove-now/:code" element={<CorpTaxBookRemoveNow />} />
+                <Route path="/discord/link/:token" element={<DiscordLink />} />
+                <Route path="/error" element={<ErrorProbe />} />
+              </SentryRoutes>
+            </Suspense>
+            <ReloadPrompt />
+            <InfoModals />
+            <FleetCommandHost />
+          </BrowserRouter>
+        </TooltipProvider>
+      </ErrorBoundary>
+      <ErrorBoundary fallback={null}>
+        <FeedbackHost />
+      </ErrorBoundary>
+    </>
   );
 }

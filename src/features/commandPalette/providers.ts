@@ -1,4 +1,5 @@
 import { rankedSearch } from '@/lib/rankedSearch';
+import { useFeedback } from '@/features/feedback/store';
 import type { NavDestination } from '@/app/navDestinations';
 import { GROUP_LIMIT, type PaletteProvider, type PaletteResult } from './types';
 
@@ -61,6 +62,11 @@ export const PALETTE_COMMANDS: readonly PaletteCommand[] = [
     id: 'keyboard-shortcuts',
     labelKey: 'commandPalette.commands.keyboardShortcuts',
     run: ({ navigate }) => navigate('/help/shortcuts'),
+  },
+  {
+    id: 'send-feedback',
+    labelKey: 'feedback.title',
+    run: () => useFeedback.getState().show(),
   },
   {
     id: 'add-character',

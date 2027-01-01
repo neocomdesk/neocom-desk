@@ -106,7 +106,7 @@ Query and highlight are component state; no recents, no history. The two Enter s
 - No palette entry for the Contacts All-characters view (controlTabs) or for Alerts filters/mute.
 - Characters, commands and contacts groups need >= 1 char; group results capped at 6 with no "show more".
 - Assets/contacts groups are only as fresh as the caches; a never-opened alt contributes nothing, with no hint that it is missing.
-- Only four commands; none for refresh, theme, log out or export.
+- No command for refresh, theme, log out or export. **Send feedback** opens the dialog ([help-faq](help-faq.md)).
 - Contact and asset sublabels are built with `toLocaleString` and English-only i18n strings.
 - No on-screen opener on phone outside the More sheet (decision accepted).
 

@@ -23,7 +23,6 @@ import {
   NEW_LINK_WINDOW_MS,
   SHORT_LINK_LIMITS,
   checkNewLink,
-  type CallerState,
   shareTypeOf,
   callerKey,
   PROXY_CLIENT_HEADER,
@@ -33,6 +32,8 @@ import {
   type ShortLinkStore,
 } from './shortStartLink.js';
 import { defineSecret } from 'firebase-functions/params';
+import { CALLER_LIMIT, checkFeedbackLimits, EVERYONE_LIMIT, FEEDBACK_LIMITS } from './feedback.js';
+import type { CallerState } from './windowLimit.js';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { DEFAULT_APP_URL, parseDiscordApps } from './discordApps.js';
@@ -475,6 +476,7 @@ export const mintFirebaseToken = onCall<{ accessToken?: unknown }>(
 
 const ALERTS_TOKEN_KEY = defineSecret('ALERTS_TOKEN_KEY');
 const DISCORD_APPS = defineSecret('DISCORD_APPS');
+const FEEDBACK_WEBHOOK = defineSecret('FEEDBACK_WEBHOOK');
 const discordBot = (): DiscordBot => ({
   apps: parseDiscordApps(DISCORD_APPS.value()),
   rest: discordRequest,
@@ -501,13 +503,40 @@ function alertGrantDeps(): AlertGrantDeps {
   };
 }
 
+async function claimFeedbackSlot(caller: string, now: number): Promise<boolean> {
+  const limits = firestore().collection(FEEDBACK_LIMITS);
+  const ownRef = limits.doc(caller);
+  const allRef = limits.doc('everyone');
+  return firestore().runTransaction(async (tx) => {
+    const [own, all] = await Promise.all([tx.get(ownRef), tx.get(allRef)]);
+    const next = checkFeedbackLimits(
+      (own.data() as CallerState | undefined) ?? null,
+      (all.data() as CallerState | undefined) ?? null,
+      now
+    );
+    if (!next) return false;
+    const expiring = (state: CallerState, windowMs: number) => ({
+      ...state,
+      expiresAt: Timestamp.fromMillis(state.windowStart + windowMs),
+    });
+    tx.set(ownRef, expiring(next.caller, CALLER_LIMIT.windowMs));
+    tx.set(allRef, expiring(next.everyone, EVERYONE_LIMIT.windowMs));
+    return true;
+  });
+}
+
 const alertsGroup = alertsActions({
   alertGrantDeps,
   verifyOptions,
   pushSender: () => getMessaging(),
+  feedbackDeps: {
+    claim: claimFeedbackSlot,
+    webhookUrl: () => FEEDBACK_WEBHOOK.value(),
+    fetch,
+  },
 });
 export const alertsCall = onCall<unknown>(
-  { maxInstances: 10, secrets: [ALERTS_TOKEN_KEY] },
+  { maxInstances: 10, secrets: [ALERTS_TOKEN_KEY, FEEDBACK_WEBHOOK] },
   routed(alertsGroup)
 );
 

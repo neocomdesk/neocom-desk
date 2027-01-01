@@ -98,6 +98,12 @@ function namesFor(pathname: string, t: Translate, hiddenTabPaths?: ReadonlySet<s
   return (match ? match[1] : ['notFound.title']).map(t);
 }
 
+export function pageLabelFor(pattern: string, t: Translate): string | null {
+  const names = namesFor(pattern, t);
+  if (names[0] === t('notFound.title')) return null;
+  return names.filter((name, index) => names.indexOf(name) === index).join(' › ');
+}
+
 export function pageTitleFor(path: AppRoutePath, t: Translate): string {
   return t(ROUTE_TITLE_KEYS[path][0]);
 }

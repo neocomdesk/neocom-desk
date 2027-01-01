@@ -18317,11 +18317,11 @@
       "tabChangelog": "Novedades",
       "tabSupport": "Soporte",
       "communityTitle": "Errores, ideas y chat",
-      "communityBody": "Todo pasa por <discord>Discord</discord>.",
+      "communityBody": "Envía un error o una idea con el botón de abajo, o habla con nosotros en <discord>Discord</discord>.",
       "communityHint": "Si es un error, incluye los pasos y lo que esperabas que pasara.",
       "sourceTitle": "Código fuente",
       "sourceBody": "Código abierto en <repo>GitHub</repo>. Los pull requests son bienvenidos.",
-      "sourceHint": "Informa de errores e ideas en Discord, no en GitHub.",
+      "sourceHint": "Informa de errores e ideas aquí o en Discord, no en GitHub.",
       "thanksTitle": "Da las gracias",
       "thanksBody": "En el juego: <pilot>Mero Otichoda</pilot>.",
       "thanksHint": "Las donaciones se agradecen, nunca se esperan. La app sigue siendo gratis.",
@@ -28284,5 +28284,34 @@
   "places": {
     "searching": "Buscando estructuras…",
     "noMatch": "Ningún lugar coincide"
+  },
+  "feedback": {
+    "title": "Enviar comentarios",
+    "kindLabel": "Tipo de comentario",
+    "kind": {
+      "bug": "Error",
+      "idea": "Idea",
+      "other": "Otro"
+    },
+    "prompt": {
+      "bug": "¿Qué ha pasado?",
+      "idea": "¿Qué te ayudaría?",
+      "other": "¿Qué quieres contarnos?"
+    },
+    "contact": "Nombre de Discord, si quieres respuesta (opcional)",
+    "page": "Página:",
+    "removePage": "No enviar la página",
+    "disclosure": "Se envía a un canal privado de Discord con la versión de la app y tu navegador.",
+    "cancel": "Cancelar",
+    "send": "Enviar",
+    "tryAgain": "Reintentar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "copyFailed": "Error al copiar",
+    "failed": "No se pudo enviar. Tu mensaje sigue aquí.",
+    "limited": "Ahora no se puede enviar más. Inténtalo más tarde.",
+    "discordInstead": "Publicarlo en Discord",
+    "sent": "Comentarios enviados. Gracias.",
+    "unavailable": "No se pudo abrir el formulario."
   }
 }

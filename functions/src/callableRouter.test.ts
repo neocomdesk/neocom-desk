@@ -115,6 +115,7 @@ function alertsGroup(versioned = false) {
         saveAlertGrant: { auth: 'optional', run },
         deleteAlertGrant: { auth: 'signedIn', run },
         sendTestPush: { auth: 'signedIn', run },
+        submitFeedback: { auth: 'public', run },
       },
     }),
   };
@@ -203,6 +204,7 @@ describe('defineActionGroup', () => {
         saveAlertGrant: open,
         deleteAlertGrant: open,
         sendTestPush: open,
+        submitFeedback: open,
         // @ts-expect-error neverDeclared is not in the manifest
         neverDeclared: open,
       },
@@ -214,6 +216,7 @@ describe('defineActionGroup', () => {
         saveAlertGrant: open,
         deleteAlertGrant: open,
         sendTestPush: open,
+        submitFeedback: open,
         // @ts-expect-error registerDevice is declared twice
         registerDevice: open,
       },

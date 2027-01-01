@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { IconButton, Tooltip } from '@/components/ui';
@@ -46,6 +46,28 @@ const BAR = `relative flex min-h-11 min-w-0 items-center gap-2 rounded-xs border
 
 function barClass({ isActive }: { isActive: boolean }): string {
   return `${BAR} ${isActive ? TILE_ACTIVE : TILE_IDLE}`;
+}
+
+export function NavButton({
+  icon,
+  label,
+  onClick,
+}: {
+  icon: ReactNode;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={onClick}
+      className={cx(NAV_LINK, NAV_IDLE, 'w-full text-left')}
+    >
+      {icon}
+      <span className="min-w-0 truncate">{label}</span>
+    </button>
+  );
 }
 
 export interface NavItemProps {

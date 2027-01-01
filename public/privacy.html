@@ -425,6 +425,16 @@
         later.
       </p>
 
+      <h2 id="feedback">Send feedback</h2>
+      <p>
+        When you press <strong>Send</strong> in the feedback dialog, the app passes your message,
+        the Discord name if you typed one, the page you were on (unless you removed it), the app
+        version and your browser's description to our server, which posts them to a private Discord
+        channel. No character or account ID is attached. The message stays in that channel until we
+        delete it. To limit abuse, the server keeps a hash of your IP address and a count for about
+        a day, removed automatically by Firebase up to a day later.
+      </p>
+
       <h2 id="crash-reports">Crash and error reporting</h2>
       <p>
         The app sends crash and error reports to Sentry to help fix bugs. A report includes the
@@ -489,7 +499,8 @@
           Books, Share Links, login for sync, our server functions and push delivery.
         </li>
         <li>
-          <strong>Discord</strong> — only if a corporation connects the bot: it receives the posts,
+          <strong>Discord</strong> — receives what you send with
+          <a href="#feedback">Send feedback</a> and, if a corporation connects the bot, the posts,
           nicknames, roles and direct messages described under <a href="#discord">Discord bot</a>.
         </li>
         <li><strong>Sentry</strong> — crash and error reporting.</li>
