@@ -410,7 +410,10 @@ async function fetchPilotSide(
   return body === null ? null : parsePilotKillmails(body, side);
 }
 
-export async function fetchPilotKillmails(characterId: number): Promise<PilotKillmailsResult> {
+export async function fetchPilotKillmails(
+  characterId: number,
+  limit = PILOT_KILLMAIL_LIMIT
+): Promise<PilotKillmailsResult> {
   try {
     const [kills, losses] = await Promise.all([
       fetchPilotSide(characterId, 'kill'),
@@ -420,7 +423,7 @@ export async function fetchPilotKillmails(characterId: number): Promise<PilotKil
     if (losses === null) return { ok: false, reason: pilotListFailure(characterId, 'losses') };
     const entries = [...kills, ...losses]
       .sort((a, b) => b.killmailId - a.killmailId)
-      .slice(0, PILOT_KILLMAIL_LIMIT);
+      .slice(0, limit);
     return { ok: true, entries };
   } catch {
     return { ok: false, reason: 'parse' };

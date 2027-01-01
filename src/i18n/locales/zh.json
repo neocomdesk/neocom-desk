@@ -15559,7 +15559,9 @@
         "lpNoMatch": "无匹配项",
         "lpCostNote": "每项奖励还需支付 LP 和 ISK。",
         "lpOpenStore": "打开此商店"
-      }
+      },
+      "keyFigures": "关键数值",
+      "moreAttributes": "更多属性"
     },
     "orders": {
       "slots": {
@@ -18144,10 +18146,7 @@
       "unknown": "找不到此势力",
       "unknownHint": "Neocom Desk 没有此势力的记录。"
     },
-    "tabsLabel": "角色、军团、联盟和任职",
-    "characterTab": "角色",
-    "corporationTab": "军团",
-    "allianceTab": "联盟",
+    "tabsLabel": "概览、任职经历和往来",
     "employmentTab": "任职",
     "employmentEmptyTitle": "没有任职历史",
     "characterUnknownTitle": "找不到此角色",
@@ -18250,7 +18249,8 @@
         "none": "暂无",
         "openStore": "打开 LP 商店"
       }
-    }
+    },
+    "overviewTab": "概览"
   },
   "filters": {
     "title": "筛选",
@@ -19253,7 +19253,8 @@
         "chartBySpace": "，按空间类型",
         "chartPeriod": "最近 6 个月",
         "chartLabel": "按空间类型的每月击杀：{{summary}}",
-        "basis": "基于 zKillboard 上他们最近的 {{count}} 次击杀。"
+        "basis": "基于 zKillboard 上他们最近的 {{count}} 次击杀。",
+        "emptyPeriod": "最近 6 个月没有击杀。"
       },
       "linesInvalid": "其中一行看起来不像飞行员名称。名称只能使用字母、数字、空格和 ' . -",
       "resolving": "正在查找…",
@@ -19445,7 +19446,6 @@
       "profileFailedHint": "目前无法获取此飞行员的详细信息。请检查网络后重试。",
       "corporation": "军团",
       "alliance": "联盟",
-      "noAlliance": "无",
       "unnamed": "#{{id}}",
       "securityStatus": "安全等级",
       "age": "角色年龄",

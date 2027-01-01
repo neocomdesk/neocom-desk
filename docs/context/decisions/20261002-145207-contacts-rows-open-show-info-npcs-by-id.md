@@ -34,7 +34,7 @@ _Recorded 2026-10-02._
 
 - **zKillboard's own named scales are quoted, ends and all.** The danger and
   gang ratios now show as two-ended meters labelled Snuggly↔Dangerous and
-  Solo↔Gang on both the Character and Corporation tabs, so a reader can tell
+  Solo↔Gang on both pilot and corporation Show Info, so a reader can tell
   whether a pilot or corp hunts and whether alone or in a gang. Those words are
   zKillboard's labels for its own figures, attributed to it, not the app's
   judgment, so they sit within "conditions, never verdicts"

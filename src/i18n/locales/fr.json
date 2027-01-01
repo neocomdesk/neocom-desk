@@ -17195,7 +17195,9 @@
         "lpNoMatch": "Aucun résultat",
         "lpCostNote": "Chaque récompense coûte aussi des LP et des ISK.",
         "lpOpenStore": "Ouvrir cette boutique"
-      }
+      },
+      "keyFigures": "Chiffres clés",
+      "moreAttributes": "Plus d’attributs"
     },
     "orders": {
       "slots": {
@@ -19958,10 +19960,7 @@
       "unknown": "Faction introuvable",
       "unknownHint": "Neocom Desk n’a aucune trace de cette faction."
     },
-    "tabsLabel": "Personnage, corporation, alliance et emploi",
-    "characterTab": "Personnage",
-    "corporationTab": "Corporation",
-    "allianceTab": "Alliance",
+    "tabsLabel": "Aperçu, emploi et interactions",
     "employmentTab": "Emploi",
     "employmentEmptyTitle": "Aucun historique d’emploi",
     "characterUnknownTitle": "Ce personnage est introuvable",
@@ -20070,7 +20069,8 @@
         "none": "Aucun pour l’instant",
         "openStore": "Ouvrir la boutique LP"
       }
-    }
+    },
+    "overviewTab": "Aperçu"
   },
   "filters": {
     "title": "Filtres",
@@ -21205,7 +21205,8 @@
         "chartBySpace": ", par type d'espace",
         "chartPeriod": "6 derniers mois",
         "chartLabel": "Destructions par mois et par espace : {{summary}}",
-        "basis": "D'après leurs {{count}} dernières destructions sur zKillboard."
+        "basis": "D'après leurs {{count}} dernières destructions sur zKillboard.",
+        "emptyPeriod": "Aucune destruction au cours des 6 derniers mois."
       },
       "linesInvalid": "L'une des lignes ne ressemble pas à un nom de pilote. Les noms utilisent des lettres, chiffres, espaces et ' . -",
       "resolving": "Recherche…",
@@ -21417,7 +21418,6 @@
       "profileFailedHint": "Les détails de ce pilote ne sont pas disponibles pour le moment. Vérifiez votre connexion et réessayez.",
       "corporation": "Corporation",
       "alliance": "Alliance",
-      "noAlliance": "Aucune",
       "unnamed": "#{{id}}",
       "securityStatus": "Statut de sécurité",
       "age": "Âge du personnage",

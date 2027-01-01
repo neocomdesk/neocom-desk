@@ -15559,7 +15559,9 @@
         "lpNoMatch": "該当なし",
         "lpCostNote": "各報酬にはLPとISKも必要です。",
         "lpOpenStore": "このストアを開く"
-      }
+      },
+      "keyFigures": "主な数値",
+      "moreAttributes": "その他の属性"
     },
     "orders": {
       "slots": {
@@ -18144,10 +18146,7 @@
       "unknown": "このファクションが見つかりません",
       "unknownHint": "Neocom Deskには、このファクションの記録がありません。"
     },
-    "tabsLabel": "キャラクター、コーポレーション、アライアンス、在籍履歴",
-    "characterTab": "キャラクター",
-    "corporationTab": "コーポレーション",
-    "allianceTab": "アライアンス",
+    "tabsLabel": "概要、在籍履歴、やり取り",
     "employmentTab": "在籍履歴",
     "employmentEmptyTitle": "在籍履歴はありません",
     "characterUnknownTitle": "このキャラクターが見つかりませんでした",
@@ -18250,7 +18249,8 @@
         "none": "まだありません",
         "openStore": "LPストアを開く"
       }
-    }
+    },
+    "overviewTab": "概要"
   },
   "filters": {
     "title": "フィルター",
@@ -19253,7 +19253,8 @@
         "chartBySpace": "、宙域の種類別",
         "chartPeriod": "過去6か月",
         "chartLabel": "宙域別の月間キル数: {{summary}}",
-        "basis": "zKillboard上の最新{{count}}件のキルに基づきます。"
+        "basis": "zKillboard上の最新{{count}}件のキルに基づきます。",
+        "emptyPeriod": "過去6か月のキルはありません。"
       },
       "linesInvalid": "パイロット名に見えない行があります。名前に使えるのは文字、数字、スペース、' . - です",
       "resolving": "検索中…",
@@ -19445,7 +19446,6 @@
       "profileFailedHint": "現在このパイロットの詳細を取得できません。接続を確認して、もう一度お試しください。",
       "corporation": "コーポレーション",
       "alliance": "アライアンス",
-      "noAlliance": "なし",
       "unnamed": "#{{id}}",
       "securityStatus": "セキュリティステータス",
       "age": "キャラクター年齢",

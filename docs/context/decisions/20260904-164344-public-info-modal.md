@@ -26,12 +26,4 @@ publicInfoData.ts` instead read-throughs `esi/cache.ts` under the global
   other public, rarely-changing lookups (station/structure names).
 - **CEO name resolves via `resolveNames` (`POST /universe/names`)**, not a
   second `getCharacterPublicInfo` call — `CorporationPublicInfo` only carries
-  `ceo_id`, and a name is all the Corporation tab needs.
-- **Opening by character id resolves the whole chain (character → its corp →
-  its alliance) in one pass; opening directly by corporation or alliance id
-  skips straight to that tab.** A tab only appears once its kind has actually
-  entered the chain, so an alliance-less character (or corporation) never
-  shows an Alliance tab at all — not a tab with an error state. Switching
-  tabs never re-fetches: each tab's data is kept in local component state for
-  the lifetime of one open `request`, cleared only when a new `open()` call
-  changes the kind/id.
+  `ceo_id`, and a name is all the corporation view needs.

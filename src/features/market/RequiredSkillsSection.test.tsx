@@ -59,4 +59,16 @@ describe('RequiredSkillsSection', () => {
     expect(screen.getByRole('combobox', { name: /Adding to/ })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Add to Skill Plan' })).toHaveLength(1);
   });
+
+  it('adds every missing skill to the plan with one button', () => {
+    renderSection({});
+    screen.getByRole('button', { name: 'Add all to Skill Plan' }).click();
+    expect(target.addEntries).toHaveBeenCalledWith(
+      [
+        { skillTypeID: GUNNERY, targetLevel: 2 },
+        { skillTypeID: SMALL_ENERGY, targetLevel: 1 },
+      ],
+      'Dual Light Beam Laser I'
+    );
+  });
 });

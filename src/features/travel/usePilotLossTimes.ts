@@ -11,7 +11,7 @@ export type PilotLossTimesState =
 
 export function usePilotLossTimes(characterId: number, enabled: boolean): PilotLossTimesState {
   const loader = useCallback(async (): Promise<PilotLossTimesState> => {
-    const result = await fetchPilotKillmails(characterId);
+    const result = await fetchPilotKillmails(characterId, Number.POSITIVE_INFINITY);
     return result.ok ? { kind: 'ready', timesMs: lossTimesMs(result.entries) } : { kind: 'failed' };
   }, [characterId]);
   const load = useKeyedLoad(enabled ? String(characterId) : null, loader);
