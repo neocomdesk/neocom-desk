@@ -59,7 +59,9 @@ export function SpExtractionMonitoring() {
           })}
           content={t('settings.spExtractionEnabledHint')}
         />
-        {!enabled && <WarningMark text={t('settings.spExtractionOffNote')} />}
+        {!enabled && (
+          <span className="text-xs text-warning">{t('settings.spExtractionOffNote')}</span>
+        )}
       </div>
       {enabled && spFarm.length === 0 && (
         <p className="flex items-center gap-2 text-xs">
