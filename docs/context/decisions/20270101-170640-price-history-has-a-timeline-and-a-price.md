@@ -7,3 +7,4 @@ _Recorded 2027-01-01._
 - **A plain wheel keeps scrolling the page.** Zoom is wheel over the price axis or Ctrl / ⌘ + wheel, because the chart sits above a long table and inside modals.
 - **The X axis is calendar days.** A day nothing traded keeps its slot.
 - **The day table opens newest first.**
+- **The moving-average window follows the days shown:** 3 days at a week or less, 7 above it.

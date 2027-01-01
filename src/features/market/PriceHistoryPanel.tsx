@@ -12,6 +12,8 @@ import { guarded } from '@/app/routeChunks';
 import { useTranslation } from 'react-i18next';
 import {
   calendarDates,
+  PRICE_HISTORY_RANGES,
+  type PriceHistoryRange,
   filterDateWindow,
   rangeWindow,
   RANGE_DAYS,
@@ -41,9 +43,7 @@ import {
   orderCountWindowDays,
   summarizePriceHistory,
   movingAverage,
-  PRICE_HISTORY_RANGES,
   type MarketHistoryPoint,
-  type PriceHistoryRange,
 } from '@/engine/market/priceHistory';
 import { priceHeadline } from '@/engine/market/priceTrend';
 import { formatSignedPercent, percentDirection } from '@/lib/formatSignedPercent';
@@ -67,7 +67,7 @@ import { usePriceHistorySeries } from './priceHistorySeriesPref';
 import { usePriceHistoryDaysOfStock } from './priceHistoryDaysOfStockPref';
 import { marketIskDecimals } from '@/lib/isk';
 import type { MarketRegionEntry } from '@/sde/marketTypes';
-import type { ComparedRegionSeries, DaysOfStockLine } from './PriceHistoryChart';
+import type { ComparedRegionSeries, DaysOfStockLine } from './priceHistoryLines';
 import { CompareRegionsPicker } from './CompareRegionsPicker';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 
@@ -324,28 +324,40 @@ function RangedHistory({
   const stockShown = usePriceHistoryDaysOfStock((state) => state.value);
   const setStockShown = usePriceHistoryDaysOfStock((state) => state.setValue);
   const [custom, setCustom] = useState<DateWindow | null>(null);
-  const calendar = useMemo(() => {
+  const [firstDay, lastDay] = useMemo(() => {
     const open = openSeries.get(primaryRegionId);
     const dates = [
-      ...points.map((p) => p.date),
-      ...(open ? openPricePoints(open.series).map((p) => p.date) : []),
-    ].sort();
-    return calendarDates(dates[0]!, dates.at(-1)!);
-  }, [points, openSeries, primaryRegionId]);
+      ...points,
+      ...(open ? openPricePoints(open.series) : []),
+      ...comparedHistories.flatMap((state) => (state.status === 'ready' ? state.points : [])),
+    ]
+      .map((p) => p.date)
+      .sort();
+    return [dates[0]!, dates.at(-1)!];
+  }, [points, openSeries, primaryRegionId, comparedHistories]);
+  const calendar = useMemo(() => calendarDates(firstDay, lastDay), [firstDay, lastDay]);
   const today = utcDay(now.getTime());
   const shownWindow = useMemo(
-    () => custom ?? rangeWindow(range, calendar[0]!, now),
-    [custom, range, calendar, now]
+    () => custom ?? rangeWindow(range, firstDay, now),
+    [custom, range, firstDay, now]
   );
   const selected = useMemo(() => windowIndices(calendar, shownWindow), [calendar, shownWindow]);
-  const timeline = useMemo<PriceHistoryTimelineProps>(() => {
+  const timelineRows = useMemo(() => {
     const averages = new Map(points.map((p) => [p.date, p.average]));
-    return {
-      rows: calendar.map((date) => ({ date, average: averages.get(date) })),
-      selected,
-      onChange: ({ from, to }) => setCustom({ from, to: to === calendar.at(-1) ? today : to }),
-    };
-  }, [points, calendar, selected, today]);
+    return calendar.map((date) => ({ date, average: averages.get(date) }));
+  }, [points, calendar]);
+  const timeline: PriceHistoryTimelineProps = {
+    rows: timelineRows,
+    selected,
+    onChange: ({ from, to }) => setCustom({ from, to: to === lastDay ? today : to }),
+  };
+  const shownDays = useMemo(
+    () => ({
+      from: shownWindow.from > firstDay ? shownWindow.from : firstDay,
+      to: shownWindow.to < lastDay ? shownWindow.to : lastDay,
+    }),
+    [shownWindow, firstDay, lastDay]
+  );
   const daysOfStockLine = useMemo<DaysOfStockLine | null>(() => {
     if (!stockHub) return null;
     const open = openSeries.get(primaryRegionId);
@@ -511,7 +523,7 @@ function RangedHistory({
           <SegmentedControl
             label={t('market.priceHistory.range')}
             options={rangeOptions}
-            value={custom ? ('' as PriceHistoryRange) : range}
+            value={custom ? null : range}
             onChange={(next) => {
               setCustom(null);
               onRangeChange(next);
@@ -565,6 +577,7 @@ function RangedHistory({
           destroyed={destroyed}
           daysOfStock={daysOfStockLine}
           timeline={timeline}
+          shownDays={shownDays}
         />
       </Suspense>
     </div>

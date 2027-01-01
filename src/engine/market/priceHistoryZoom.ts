@@ -1,3 +1,5 @@
+import { clamp } from '../math';
+
 export type PriceDomain = [number, number];
 
 const NARROWEST_SHARE = 0.01;
@@ -15,10 +17,7 @@ export function zoomDomain(
   fit: PriceDomain
 ): PriceDomain {
   const fitSpan = fit[1] - fit[0];
-  const span = Math.min(
-    fitSpan * WIDEST_MULTIPLE,
-    Math.max(fitSpan * NARROWEST_SHARE, (hi - lo) * factor)
-  );
+  const span = clamp((hi - lo) * factor, fitSpan * NARROWEST_SHARE, fitSpan * WIDEST_MULTIPLE);
   const held = lo + (hi - lo) * anchor;
   return atOrAboveZero(held - span * anchor, span);
 }

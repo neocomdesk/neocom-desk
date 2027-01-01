@@ -20,7 +20,7 @@ import {
   STOCK_STROKE,
   type OpenLine,
 } from './priceHistoryLines';
-import type { ComparedRegionSeries, DaysOfStockLine } from './PriceHistoryChart';
+import type { ComparedRegionSeries, DaysOfStockLine } from './priceHistoryLines';
 
 interface LegendItemProps {
   label: string;

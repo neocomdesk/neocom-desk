@@ -1,5 +1,8 @@
 import { shiftUtcDate, utcDay } from '../localDay';
-import type { PriceHistoryRange } from './priceHistory';
+
+export type PriceHistoryRange = '7d' | '30d' | '90d' | '1y' | 'all';
+
+export const PRICE_HISTORY_RANGES: readonly PriceHistoryRange[] = ['7d', '30d', '90d', '1y', 'all'];
 
 export interface DateWindow {
   from: string;

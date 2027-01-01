@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { useGesture } from '@use-gesture/react';
+import { clamp } from '@/engine/math';
 import { panDomain, zoomDomain, type PriceDomain } from '@/engine/market/priceHistoryZoom';
 
-const PLOT_MARGIN_TOP = 8;
+export const PRICE_PLOT_MARGIN_TOP = 8;
 const WHEEL_SENSITIVITY = 0.0015;
 const KEY_ZOOM_STEP = 1.25;
 const KEY_PAN_SHARE = 0.1;
@@ -21,13 +22,13 @@ export function usePriceZoom(fit: PriceDomain, axisWidth: number) {
     const rect = ref.current!.getBoundingClientRect();
     return {
       left: rect.left,
-      top: rect.top + PLOT_MARGIN_TOP,
-      height: rect.height - PLOT_MARGIN_TOP,
+      top: rect.top + PRICE_PLOT_MARGIN_TOP,
+      height: rect.height - PRICE_PLOT_MARGIN_TOP,
     };
   };
   const anchorAt = (clientY: number) => {
     const { top, height } = plot();
-    return height > 0 ? Math.min(1, Math.max(0, 1 - (clientY - top) / height)) : 0.5;
+    return height > 0 ? clamp(1 - (clientY - top) / height, 0, 1) : 0.5;
   };
   const panPixels = (dy: number) => {
     const { height } = plot();
@@ -41,7 +42,8 @@ export function usePriceZoom(fit: PriceDomain, axisWidth: number) {
         if ((event as PointerEvent).pointerType === 'touch') return;
         panPixels(dy);
       },
-      onWheel: ({ event }) => {
+      onWheel: ({ event, last }) => {
+        if (last) return;
         const wheel = event as WheelEvent;
         const overAxis = wheel.clientX - plot().left < axisWidth;
         if (!overAxis && !wheel.ctrlKey && !wheel.metaKey) return;
@@ -75,6 +77,7 @@ export function usePriceZoom(fit: PriceDomain, axisWidth: number) {
   }, []);
 
   const onKeyDown = (event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === '+' || event.key === '=') zoomBy(1 / KEY_ZOOM_STEP);
     else if (event.key === '-') zoomBy(KEY_ZOOM_STEP);
     else if (event.key === 'ArrowUp') panBy(KEY_PAN_SHARE);

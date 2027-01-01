@@ -36,14 +36,13 @@ import {
 import { chartOpenSideLabel } from './priceHistoryLabels';
 import type { MarketHistoryPoint, MovingAveragePoint } from '@/engine/market/priceHistory';
 import { joinRegionAverages } from '@/engine/market/priceHistoryCompare';
-import type { DaysOfStockPoint } from '@/engine/market/daysOfStock';
 import {
   joinOpenPrices,
   seriesShows,
   type PriceSeriesChoice,
   type RegionOpenSeries,
 } from '@/engine/market/priceHistoryOpen';
-import { calendarDates } from '@/engine/market/priceHistoryWindow';
+import { calendarDates, RANGE_DAYS, type DateWindow } from '@/engine/market/priceHistoryWindow';
 import type { DestroyedSeries } from './destroyedPerDay';
 import { chartPriceDomain, type ChartRow } from './priceHistoryDomain';
 import {
@@ -54,28 +53,14 @@ import {
   SIDES,
   STOCK_KEY,
   STOCK_STROKE,
+  type ComparedRegionSeries,
+  type DaysOfStockLine,
   type OpenLine,
 } from './priceHistoryLines';
 import { PriceHistoryLegend } from './PriceHistoryLegend';
 import { PriceHistoryTable } from './PriceHistoryTable';
 import { PriceHistoryTimeline, type PriceHistoryTimelineProps } from './PriceHistoryTimeline';
-import { usePriceZoom } from './usePriceZoom';
-
-export interface ComparedRegionSeries {
-  regionId: number;
-  name: string;
-  status: 'loading' | 'error' | 'ready';
-  points: readonly MovingAveragePoint[];
-}
-
-export interface DaysOfStockLine {
-  station: string;
-  region: string;
-  shown: boolean;
-  onShownChange: (shown: boolean) => void;
-  loading: boolean;
-  series: { from: string; points: readonly DaysOfStockPoint[] } | null;
-}
+import { PRICE_PLOT_MARGIN_TOP, usePriceZoom } from './usePriceZoom';
 
 interface PriceHistoryChartProps {
   points: MarketHistoryPoint[];
@@ -90,6 +75,7 @@ interface PriceHistoryChartProps {
   destroyed?: DestroyedSeries | null;
   daysOfStock?: DaysOfStockLine | null;
   timeline?: PriceHistoryTimelineProps;
+  shownDays?: DateWindow;
 }
 
 const NO_COMPARISONS: readonly ComparedRegionSeries[] = [];
@@ -101,8 +87,6 @@ const SYNC_ID = 'market-price-history';
 const CURVE_TYPE = 'linear';
 
 const PLOT_MARGIN_RIGHT = 8;
-
-const DAYS_PER_YEAR = 365;
 
 const AXIS_TICK = { fontSize: '0.6875rem', fill: 'var(--color-text-dim)' };
 
@@ -227,6 +211,7 @@ export default function PriceHistoryChart({
   destroyed = null,
   daysOfStock = null,
   timeline,
+  shownDays,
 }: PriceHistoryChartProps) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
@@ -304,12 +289,14 @@ export default function PriceHistoryChart({
   }, [points, drawnComparisons, openPrices, openLines]);
 
   const stockSeries = daysOfStock?.shown ? daysOfStock.series : null;
+  const dates = useMemo(() => {
+    const first = shownDays?.from ?? joined[0]?.date;
+    const last = shownDays?.to ?? joined.at(-1)?.date;
+    return first && last ? calendarDates(first, last) : [];
+  }, [shownDays, joined]);
+  const formatDate = dates.length > RANGE_DAYS['1y'] ? formatDateWithYear : formatDateTick;
   const chartData = useMemo<ChartRow[]>(() => {
     const byDate = new Map(joined.map((day) => [day.date, day]));
-    const first = joined[0]?.date;
-    const last = joined.at(-1)?.date;
-    const dates = first && last ? calendarDates(first, last) : [];
-    const formatDate = dates.length > DAYS_PER_YEAR ? formatDateWithYear : formatDateTick;
     const maByDate = new Map(movingAverage.map((p) => [p.date, p.average]));
     const stockByDate = new Map(stockSeries?.points.map((p) => [p.date, p]));
     return dates.map((date) => {
@@ -331,7 +318,7 @@ export default function PriceHistoryChart({
         daysOfStock: stockByDate.get(date),
       };
     });
-  }, [joined, movingAverage, destroyed, stockSeries]);
+  }, [joined, dates, formatDate, movingAverage, destroyed, stockSeries]);
   const drawsDestroyed = chartData.some((row) => row.destroyed !== undefined);
   const drawsStock = chartData.some((row) => row.daysOfStock !== undefined);
   const stockFilter = useMemo<LegendFilter | null>(
@@ -429,7 +416,7 @@ export default function PriceHistoryChart({
                 data={chartData}
                 syncId={SYNC_ID}
                 margin={{
-                  top: 8,
+                  top: PRICE_PLOT_MARGIN_TOP,
                   right: PLOT_MARGIN_RIGHT + (drawsStock ? 0 : ordersAxisWidth),
                   left: GROUPED_NUMBER_Y_AXIS_MARGIN_LEFT,
                   bottom: 0,
@@ -569,9 +556,7 @@ export default function PriceHistoryChart({
                 dataKey="date"
                 stroke="var(--color-text-dim)"
                 tick={AXIS_TICK}
-                tickFormatter={(date: string) =>
-                  chartData.length > DAYS_PER_YEAR ? formatDateWithYear(date) : formatDateTick(date)
-                }
+                tickFormatter={formatDate}
               />
               <Tooltip content={drawsPrice ? () => null : historyTooltip} />
               <YAxis

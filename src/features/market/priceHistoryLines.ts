@@ -1,3 +1,5 @@
+import type { DaysOfStockPoint } from '@/engine/market/daysOfStock';
+import type { MovingAveragePoint } from '@/engine/market/priceHistory';
 import type { OpenPriceSide } from '@/engine/market/priceHistoryOpen';
 
 export interface OpenLine {
@@ -26,4 +28,20 @@ export function averageLabel(
   return region
     ? t('market.priceHistory.regionAverage', { region })
     : t('market.priceHistory.average');
+}
+
+export interface ComparedRegionSeries {
+  regionId: number;
+  name: string;
+  status: 'loading' | 'error' | 'ready';
+  points: readonly MovingAveragePoint[];
+}
+
+export interface DaysOfStockLine {
+  station: string;
+  region: string;
+  shown: boolean;
+  onShownChange: (shown: boolean) => void;
+  loading: boolean;
+  series: { from: string; points: readonly DaysOfStockPoint[] } | null;
 }

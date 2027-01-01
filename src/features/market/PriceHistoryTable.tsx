@@ -25,7 +25,7 @@ import {
 import { priceHistoryCsvColumns, type PriceHistoryTableRow } from './priceHistoryCsv';
 import { openSideLabel } from './priceHistoryLabels';
 import { averageLabel, SIDES, type OpenLine } from './priceHistoryLines';
-import type { ComparedRegionSeries } from './PriceHistoryChart';
+import type { ComparedRegionSeries } from './priceHistoryLines';
 
 const DASH = '—';
 

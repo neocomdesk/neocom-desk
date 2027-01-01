@@ -3,7 +3,7 @@ import type { useTranslation } from 'react-i18next';
 import type { JumpsAwayResult } from '@/engine/clone/jumpsAway';
 import type { UndercutRival, UndercutScope } from '@/engine/market/undercut';
 import { sellThrough, type SellThrough } from '@/engine/market/orderHealth';
-import { filterPriceHistoryRange } from '@/engine/market/priceHistory';
+import { filterDateWindow, rangeWindow } from '@/engine/market/priceHistoryWindow';
 import type { OpenOrderRow } from './openOrdersModel';
 import type { RegionCompetition, StructureCompetition } from './orderCompetition';
 import type { PriceHistoryResult } from './priceHistory';
@@ -149,7 +149,7 @@ export function computeSellThrough(
   if (!history || history.points.length === 0) return { kind: 'unknown', reason: 'noHistory' };
 
   const recentDays = 30;
-  const recent = filterPriceHistoryRange(history.points, '30d', now);
+  const recent = filterDateWindow(history.points, rangeWindow('30d', '', now));
   const regionUnitsPerDay = recent.reduce((sum, p) => sum + p.volume, 0) / recentDays;
 
   let myShare = 1;
