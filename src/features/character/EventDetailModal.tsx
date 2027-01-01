@@ -11,6 +11,7 @@ import {
   type ButtonVariant,
 } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
+import { InlineError } from '@/components/ui/InlineError';
 import { KIND_TEXT } from '@/components/ui/kindTone';
 import {
   loadCalendarEvent,
@@ -20,11 +21,11 @@ import {
 import { CalendarEventFleetOp } from '@/features/fleets/CalendarEventFleetOp';
 import { AddToCalendarMenu } from './AddToCalendarMenu';
 import { CalendarEventFacts } from './CalendarEventFacts';
-import { RESPONSE_ICON } from './calendarResponseTone';
 import { GrantBanner, GrantNote } from '@/app/GrantNote';
 import { useCharacterLacksEndpoints } from '@/app/useGrantedScopes';
 
 import { formatCountdown } from '@/lib/duration';
+import { cx } from '@/lib/cx';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { useNow } from '@/lib/useNow';
 import type { CachedResult } from '@/esi/cache';
@@ -37,22 +38,36 @@ import type {
 
 const RSVP_ENDPOINTS = ['putCharacterCalendarResponse'] as const satisfies readonly EsiEndpointId[];
 
-const RSVP_OPTIONS: { response: CalendarRsvpResponse; labelKey: string }[] = [
-  { response: 'accepted', labelKey: 'calendar.rsvpAccept' },
-  { response: 'tentative', labelKey: 'calendar.rsvpTentative' },
-  { response: 'declined', labelKey: 'calendar.rsvpDecline' },
+const RSVP_OPTIONS: {
+  response: CalendarRsvpResponse;
+  labelKey: string;
+  icon: typeof Icon.Done;
+  pressedVariant: ButtonVariant;
+}[] = [
+  {
+    response: 'accepted',
+    labelKey: 'calendar.rsvpAccept',
+    icon: Icon.Done,
+    pressedVariant: 'success',
+  },
+  {
+    response: 'tentative',
+    labelKey: 'calendar.rsvpTentative',
+    icon: Icon.Tentative,
+    pressedVariant: 'warning',
+  },
+  {
+    response: 'declined',
+    labelKey: 'calendar.rsvpDecline',
+    icon: Icon.Blocked,
+    pressedVariant: 'danger',
+  },
 ];
 
 const RSVP_FAILURE_KEY: Record<Exclude<RsvpResult, 'saved'>, string> = {
   offline: 'calendar.rsvpOffline',
   unconfirmed: 'calendar.rsvpUnconfirmed',
   failed: 'calendar.rsvpFailed',
-};
-
-const RSVP_ACTIVE_VARIANT: Record<CalendarRsvpResponse, ButtonVariant> = {
-  accepted: 'success',
-  declined: 'danger',
-  tentative: 'warning',
 };
 
 type DetailState =
@@ -128,7 +143,7 @@ export function EventDetailModal({
       open
       onClose={onClose}
       title={
-        <span className="inline-flex items-center gap-1.5">
+        <span className="flex items-center gap-1.5">
           <Icon.CalendarEvent
             className={`size-4 shrink-0 ${KIND_TEXT.calendarEvent}`}
             aria-hidden="true"
@@ -149,23 +164,22 @@ export function EventDetailModal({
               aria-labelledby="rsvp-response-label"
               className="grid grid-cols-3 gap-2"
             >
-              {RSVP_OPTIONS.map(({ response, labelKey }) => {
-                const OptionIcon = RESPONSE_ICON[response];
+              {RSVP_OPTIONS.map(({ response, labelKey, icon: OptionIcon, pressedVariant }) => {
                 const active = detail.response === response;
                 return (
                   <NeedsConnection key={response}>
                     <Button
                       size="md"
                       wrap
-                      variant={active ? RSVP_ACTIVE_VARIANT[response] : 'ghost'}
+                      variant={active ? pressedVariant : 'ghost'}
                       aria-pressed={active}
                       aria-disabled={saving || cannotRespond}
-                      className="max-sm:px-1"
+                      className="max-sm:flex-wrap max-sm:px-1"
                       onClick={() => void respond(response)}
                     >
                       <OptionIcon
                         size={Icon.ICON_SIZE.sm}
-                        className="shrink-0 max-sm:hidden"
+                        className={cx('shrink-0', !active && 'max-sm:hidden')}
                         aria-hidden="true"
                       />
                       {t(labelKey)}
@@ -180,11 +194,7 @@ export function EventDetailModal({
               endpoints={RSVP_ENDPOINTS}
               title={ownerName === undefined ? t('calendar.rsvpGrantTitle') : undefined}
             />
-            {rsvpFailed !== null && (
-              <p role="alert" className="text-[0.6875rem] text-danger">
-                {t(RSVP_FAILURE_KEY[rsvpFailed])}
-              </p>
-            )}
+            {rsvpFailed !== null && <InlineError>{t(RSVP_FAILURE_KEY[rsvpFailed])}</InlineError>}
           </div>
         )
       }
@@ -216,19 +226,21 @@ export function EventDetailModal({
             className="py-8"
           />
         ) : (
-          <>
-            {state.detail.fromCache && <CachedNotice fetchedAt={state.detail.fetchedAt} />}
-            <CalendarEventFacts event={state.detail.data} />
-            <div className="flex flex-wrap gap-2">
-              <AddToCalendarMenu event={state.detail.data} />
-              <CalendarEventFleetOp
-                eventId={event.event_id}
-                title={state.detail.data.title}
-                startsAt={Date.parse(state.detail.data.date)}
-                onLeave={onClose}
-              />
-            </div>
-          </>
+          detail && (
+            <>
+              {state.detail.fromCache && <CachedNotice fetchedAt={state.detail.fetchedAt} />}
+              <CalendarEventFacts event={detail} />
+              <div className="flex flex-wrap gap-2">
+                <AddToCalendarMenu event={detail} />
+                <CalendarEventFleetOp
+                  eventId={event.event_id}
+                  title={detail.title}
+                  startsAt={Date.parse(detail.date)}
+                  onLeave={onClose}
+                />
+              </div>
+            </>
+          )
         )}
       </div>
     </Modal>

@@ -47,7 +47,7 @@ export function CalendarEventFacts({ event }: { event: CalendarEventDetail }) {
   const start = new Date(event.date);
   const end = new Date(start.getTime() + event.duration * MINUTE_MS);
   const eveTime = t('calendar.eveTime', { time: formatTimeSpan(start, end, 'UTC') });
-  const text = stripEveMarkup(event.text).trim();
+  const text = stripEveMarkup(event.text);
 
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">

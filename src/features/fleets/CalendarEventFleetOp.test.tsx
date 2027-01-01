@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -40,6 +40,10 @@ function show() {
   return onLeave;
 }
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 beforeEach(async () => {
   await db.fleetOps.clear();
 });
@@ -69,5 +73,18 @@ describe('CalendarEventFleetOp', () => {
       'href',
       `/fleets/${planned.id}`
     );
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Open Sunday fleet' })).toHaveFocus()
+    );
+  });
+
+  it('still makes a new op from the menu', async () => {
+    const run = vi.spyOn(useFleetCommand.getState(), 'run').mockImplementation(() => {});
+    await db.fleetOps.put(op('Sunday fleet', null));
+    show();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Fleet op' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Make fleet op' }));
+    await waitFor(() => expect(run).toHaveBeenCalledWith(expect.objectContaining({ kind: 'new' })));
   });
 });

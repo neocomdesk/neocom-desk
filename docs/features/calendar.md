@@ -16,8 +16,8 @@ Code: `src/routes/Calendar.tsx`; `src/features/character/{calendarBoardData,cale
 | Density toggle | Month / Fortnight, device-local, desktop only | `useCalendarDensity` |
 | Event types filter | Checkbox menu per kind with counts, legend swatches, "Select all" / "Select none" | `CalendarKindFilterMenu.tsx` |
 | Event detail modal | Opens for calendar events: countdown, time, host, text, RSVP, export | `EventDetailModal.tsx` |
-| RSVP | Accept / Decline / Tentative (ESI write) | `respondToCalendarEvent` |
-| Add to calendar | `.ics` download, Google Calendar URL | `EventDetailModal.tsx`, `calendarExport.ts` |
+| RSVP | Accept / Tentative / Decline (ESI write) | `respondToCalendarEvent` |
+| Add to calendar | Google Calendar URL, `.ics` download | `AddToCalendarMenu.tsx`, `calendarExport.ts` |
 | CSV export | Calendar events only: date, title, response | `calendarCsv.ts`, `TableActionsMenu` |
 | Contract row link | Contract expiry rows link to `/contracts/history?highlight=<id>` | `CharacterBoardRow.tsx` |
 | Week start | Monday or Sunday, Settings > Display | `calendarWeekStart.ts`, `Settings.tsx:1057` |
@@ -108,7 +108,7 @@ Overdue rows show a kind-specific past label ("overdue" / "Started" / "ready to 
 
 - `Modal` named "Calendar event"; the event's title heads the body with a countdown ("Started" once it has begun), shown while the rest loads. Loads `GET /characters/{id}/calendar/{event_id}`. States: spinner; needs-reauth (`GrantBanner` for `getCharacterCalendarEvent`); failed (retry button); ready.
 - Ready, as labelled facts (`CalendarEventFacts.tsx`): When (start to end in the pilot's time zone with the length, and the same span in EVE time below unless that is already the zone), Host (`owner_name`, a Show Info link, and its type; plain text for `eve_server`), Priority "High" when importance > 0, Details (body text, EVE markup stripped). A fact the event lacks is left out.
-- Your response: Accept (success tone), Tentative (warning) and Decline (danger) toggle buttons in the dialog's pinned footer, `aria-pressed`, disabled while saving; none pressed means not answered. Failure: inline `role="alert"` "rsvpFailed". 401/403 on write raises reauth (`putCharacterCalendarResponse`).
+- Your response: Accept (success tone), Tentative (warning) and Decline (danger) toggle buttons in the dialog's pinned footer, `aria-pressed`, disabled while saving; none pressed means not answered. On a phone only the pressed button shows its icon. Failure: inline `role="alert"` "rsvpFailed". 401/403 on write raises reauth (`putCharacterCalendarResponse`).
 - RSVP effect: ESI `PUT .../calendar/{event_id}/` (`esi-calendar.respond_calendar_events.v1`, base grant); patches cached events, seen-events and detail rows; page keeps a local override until a snapshot that started after the RSVP replaces it.
 - **Add to calendar** menu (`AddToCalendarMenu.tsx`): "Google Calendar" (opens prefilled URL in new tab, `noopener`) and "Download .ics" (file `<eventId>.ics`, UTC, description = stripped text, duration). No location (ESI has none).
 - Fleet op (`CalendarEventFleetOp.tsx`): a link to the op made from the event; else **Make fleet op**; where planned ops could be linked, a **Fleet op** menu holding both.
@@ -203,3 +203,12 @@ Your in-game events, plus skills, jobs, extractors, contracts and orders on the 
 - Login: needed
 - Also asked as: calendar, events, schedule
 - Answer id: `calendar`
+
+### Can I put an EVE event in my own calendar?
+
+Yes. Open the event on the Calendar page and press **Add to calendar**, then pick Google Calendar or download a file any calendar app reads. The event also shows who hosts it, how long it runs, and its start in your time and EVE time. **Make fleet op** turns it into a fleet op.
+
+- Page: `/calendar`
+- Login: needed
+- Also asked as: export event, google calendar, ics, event host
+- Answer id: `calendar-export`

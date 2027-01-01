@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
@@ -9,9 +10,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  useOpenAfterMenu,
 } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { opState } from '@/engine/fleets/ops';
+import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
 import { useFleetCommand } from './fleetCommandStore';
 import { changeOp, useFleetOps } from './fleetStore';
 
@@ -29,7 +32,12 @@ export function CalendarEventFleetOp({
   onLeave,
 }: CalendarEventFleetOpProps) {
   const { t } = useTranslation();
-  const ops = useFleetOps() ?? [];
+  const ops = useFleetOps();
+  const afterMenu = useOpenAfterMenu();
+  const focusAfterCommit = useFocusAfterCommit();
+  const openOpRef = useRef<HTMLAnchorElement>(null);
+  if (!ops) return null;
+
   const linked = ops.filter((op) => op.calendarEventId === eventId);
   const linkable = ops.filter((op) => op.calendarEventId === null && opState(op) === 'planned');
   const fleetIcon = (
@@ -44,10 +52,16 @@ export function CalendarEventFleetOp({
     });
   }
 
+  function linkOp(opId: string) {
+    void changeOp(opId, () => ({ calendarEventId: eventId }));
+    focusAfterCommit(openOpRef);
+  }
+
   if (linked.length > 0) {
-    return linked.map((op) => (
+    return linked.map((op, index) => (
       <Link
         key={op.id}
+        ref={index === 0 ? openOpRef : undefined}
         to={`/fleets/${op.id}`}
         onClick={onLeave}
         className={buttonClassName({ size: 'sm', className: 'max-w-full min-w-0' })}
@@ -76,8 +90,12 @@ export function CalendarEventFleetOp({
           <Icon.Expanded size={Icon.ICON_SIZE.sm} aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        <DropdownMenuItem onSelect={makeOp}>
+      <DropdownMenuContent
+        align="start"
+        className="max-w-80"
+        onCloseAutoFocus={afterMenu.onCloseAutoFocus}
+      >
+        <DropdownMenuItem onSelect={() => afterMenu.run(makeOp)}>
           {t('fleets.integrations.makeFromEvent')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -85,7 +103,7 @@ export function CalendarEventFleetOp({
         {linkable.map((op) => (
           <DropdownMenuItem
             key={op.id}
-            onSelect={() => void changeOp(op.id, () => ({ calendarEventId: eventId }))}
+            onSelect={() => afterMenu.run(() => linkOp(op.id), { keepFocus: true })}
           >
             {op.name}
           </DropdownMenuItem>

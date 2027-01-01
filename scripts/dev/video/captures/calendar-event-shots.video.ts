@@ -142,9 +142,11 @@ for (const [width, height] of WIDTHS) {
       await openEvent(page, SPARSE);
       await snap(page, `unanswered-${width}`);
       const menu = page.getByRole('button', { name: 'Add to calendar' });
-      if (!(await menu.isVisible())) return;
       await menu.click();
       await snap(page, `calendar-menu-${width}`);
+      await page.keyboard.press('Escape');
+      await page.getByRole('link', { name: SPARSE.owner_name }).click();
+      await snap(page, `host-info-${width}`);
     });
 
     test('accepted, with its fleet op', async ({ page }) => {
@@ -155,13 +157,14 @@ for (const [width, height] of WIDTHS) {
     test('ops to link', async ({ page }) => {
       await openEvent(page, { ...SPARSE, text: '', duration: 0 }, [
         () => opRow('a', 'Nourvukaiken armor timer defence', null),
-        () => opRow('b', 'Sunday mining fleet', null),
+        () => opRow('b', 'Sunday mining fleet in the Nourvukaiken ice belt with boosts', null),
       ]);
       await snap(page, `no-details-${width}`);
       const menu = page.getByRole('dialog').getByRole('button', { name: 'Fleet op', exact: true });
-      if (!(await menu.isVisible())) return;
       await menu.click();
       await snap(page, `fleet-menu-${width}`);
+      await page.getByRole('menuitem', { name: 'Make fleet op' }).click();
+      await snap(page, `new-op-${width}`);
     });
   });
 }
