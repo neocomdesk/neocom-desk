@@ -31,6 +31,7 @@ import { MobileTabsPanel } from '@/features/settings/MobileTabsPanel';
 import { IndustryDefaultsPanel } from '@/features/settings/IndustryDefaultsPanel';
 import { BpcSourcingDefaultsPanel } from '@/features/settings/BpcSourcingDefaultsPanel';
 import { PiDefaultsPanel } from '@/features/settings/PiDefaultsPanel';
+import { RefiningDefaultsPanel } from '@/features/settings/RefiningDefaultsPanel';
 import { MarketDefaultsPanel } from '@/features/settings/MarketDefaultsPanel';
 import { MiningTaxDefaultsPanel } from '@/features/settings/MiningTaxDefaultsPanel';
 import { FleetDefaultsPanel } from '@/features/settings/FleetDefaultsPanel';
@@ -222,6 +223,7 @@ export function Settings() {
           {section === 'industry' && (
             <>
               <IndustryDefaultsPanel />
+              <RefiningDefaultsPanel />
               <BpcSourcingDefaultsPanel />
             </>
           )}

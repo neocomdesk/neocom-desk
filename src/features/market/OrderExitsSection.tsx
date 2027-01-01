@@ -47,13 +47,14 @@ export function OrderExitsSection({
   onToggle: () => void;
 }) {
   const { t } = useTranslation();
-  const { setup: refiningSetup } = useRefiningSetup();
+  const { setup: refiningSetup, hydrated: refiningHydrated } = useRefiningSetup();
   const buyJumps = useBuyJumps(deep ? stationSystemId(row, deep.competitors) : 0);
   const exits = orderExits({
     row,
     competitors: deep?.competitors,
     buyJumps,
-    reprocessing: reprocessing && { ...reprocessing, refining: refiningSetup },
+    reprocessing:
+      reprocessing && refiningHydrated ? { ...reprocessing, refining: refiningSetup } : undefined,
   });
   const refineImplantPct = reprocessing
     ? appliedRefiningImplantPct(reprocessing.modifiers, reprocessing.entry.specialisationSkillID)

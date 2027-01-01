@@ -7,7 +7,7 @@ import { ESI_REGISTRY } from '@/esi/registry';
 import { MIN_STRUCTURE_SEARCH_LENGTH, searchStructures } from '@/features/survey/surveyPlaces';
 import { isEnterCommit } from '@/lib/isEnterCommit';
 import { rankedSearch } from '@/lib/rankedSearch';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { useAsyncLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useCombobox } from '@/lib/useCombobox';
 import { LOOKUP_DEBOUNCE_MS, useDebouncedValue } from '@/lib/useDebouncedValue';
 import { cx } from '@/lib/cx';
@@ -23,12 +23,20 @@ const SEARCH_SCOPE = ESI_REGISTRY.getCharacterSearch.scope;
 
 export function StationPicker({
   id,
-  characterId,
+  structureCharacterId,
+  loadStations = loadNpcStations,
+  label,
+  placeholder,
+  optionsLabel,
   picked,
   onPick,
 }: {
   id: string;
-  characterId: number;
+  structureCharacterId?: number;
+  loadStations?: () => Promise<readonly PickedPlace[]>;
+  label: string;
+  placeholder: string;
+  optionsLabel: string;
   picked: PickedPlace | null;
   onPick: (place: PickedPlace) => void;
 }) {
@@ -36,14 +44,20 @@ export function StationPicker({
   const [query, setQuery] = useState<string | null>(null);
   const typed = query?.trim() ?? '';
   const [settled] = useDebouncedValue(typed, LOOKUP_DEBOUNCE_MS);
-  const canSearch = useGrantedScopesByCharacter()?.get(characterId)?.has(SEARCH_SCOPE) === true;
-  const stations = useKeyedLoad('npcStations', loadNpcStations).data ?? [];
+  const grants = useGrantedScopesByCharacter();
+  const canSearch =
+    structureCharacterId !== undefined &&
+    grants?.get(structureCharacterId)?.has(SEARCH_SCOPE) === true;
+  const stations = useAsyncLoad(loadStations).data ?? [];
   const searchKey =
-    canSearch && typed.length >= MIN_STRUCTURE_SEARCH_LENGTH ? `${characterId}|${typed}` : null;
+    canSearch && typed.length >= MIN_STRUCTURE_SEARCH_LENGTH
+      ? `${structureCharacterId}|${typed}`
+      : null;
   const search = useCallback(async () => {
-    const found = await searchStructures(characterId, settled).catch(() => []);
+    if (structureCharacterId === undefined) return [];
+    const found = await searchStructures(structureCharacterId, settled).catch(() => []);
     return found.flatMap((p) => (p.id === null ? [] : [{ id: p.id, name: p.name }]));
-  }, [characterId, settled]);
+  }, [structureCharacterId, settled]);
   const structures = useKeyedLoad(searchKey && settled === typed ? searchKey : null, search);
   const searching = searchKey !== null && (settled !== typed || structures.status === 'loading');
 
@@ -78,15 +92,15 @@ export function StationPicker({
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="block text-xs text-text-dim">
-        {t('fleets.readiness.station')}
+        {label}
       </label>
       <TextInput
         id={id}
         {...combo.inputProps}
         autoComplete="off"
         spellCheck={false}
-        className="w-full"
-        placeholder={t('fleets.readiness.stationPlaceholder')}
+        className="w-full truncate"
+        placeholder={placeholder}
         value={query ?? picked?.name ?? ''}
         onChange={(event) => {
           setQuery(event.target.value);
@@ -98,7 +112,7 @@ export function StationPicker({
       {options.length > 0 && (
         <ul
           {...combo.listboxProps}
-          aria-label={t('fleets.readiness.stationOptions')}
+          aria-label={optionsLabel}
           className={cx(suggestionListClassName, 'max-h-56 overflow-y-auto')}
         >
           {options.map((place, index) => (
@@ -114,9 +128,9 @@ export function StationPicker({
           ))}
         </ul>
       )}
-      {searching && <Spinner size="sm" label={t('fleets.readiness.searching')} showLabel />}
+      {searching && <Spinner size="sm" label={t('places.searching')} showLabel />}
       {!searching && typed !== '' && options.length === 0 && (
-        <p className="text-xs text-text-dim">{t('fleets.readiness.noPlaces')}</p>
+        <p className="text-xs text-text-dim">{t('places.noMatch')}</p>
       )}
     </div>
   );
