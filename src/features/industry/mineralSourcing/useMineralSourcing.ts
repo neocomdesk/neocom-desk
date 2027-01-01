@@ -124,7 +124,7 @@ export function useMineralSourcing({
   claimsFor?: (typeID: number) => GroupStockClaims | null;
 }) {
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
-  const { setup } = useRefiningSetup();
+  const { setup, hydrated: refiningHydrated } = useRefiningSetup();
   const { stationRate, taxRate } = setup;
   const needsKey = JSON.stringify(Object.entries(needs).sort());
   const mineralKey = idSetKey(Object.keys(needs).map(Number));
@@ -349,7 +349,10 @@ export function useMineralSourcing({
       ore.retry();
       priceLoad.retry();
     },
-    ready: !!(data && sourcing && summary) && snapshot !== EMPTY_OWNED_STOCK_SNAPSHOT,
+    ready:
+      refiningHydrated &&
+      !!(data && sourcing && summary) &&
+      snapshot !== EMPTY_OWNED_STOCK_SNAPSHOT,
     sourcing,
     summary,
     ownedOres,

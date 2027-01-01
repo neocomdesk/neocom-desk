@@ -18007,6 +18007,8 @@
     "refiningStationOptions": "Stations",
     "refiningNoStation": "You are not docked at an NPC station that reprocesses. Using your manual {{tax}}. Pick a station to use its rate.",
     "refiningCurrentStation": "Your current station.",
+    "refiningNoLocation": "Your location is not shared, so the station you are docked at is unknown. Using your manual {{tax}}. Pick a station to use its rate.",
+    "refiningStationFailed": "The station could not be read. Using your manual {{tax}}.",
     "refiningNoStanding": "Your standings are not available, so this is the station’s base rate.",
     "refiningUseCurrent": "Use my current station",
     "assumedMeLabel": "Assumed ME for blueprints you don’t own",
@@ -27006,9 +27008,7 @@
       },
       "copied": "Copied",
       "copyFailed": "Copy failed",
-      "grant": "Grant access",
-      "searching": "Searching structures…",
-      "noPlaces": "No matching places"
+      "grant": "Grant access"
     }
   },
   "discord": {
@@ -27109,5 +27109,9 @@
       "isk": "ISK",
       "solo": "Solo kills"
     }
+  },
+  "places": {
+    "searching": "Searching structures…",
+    "noMatch": "No matching places"
   }
 }

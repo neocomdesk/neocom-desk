@@ -17100,6 +17100,8 @@
     "refiningStationOptions": "空间站",
     "refiningNoStation": "你没有停靠在可再处理的 NPC 空间站。使用你手动设置的 {{tax}}。选择一个空间站即可使用其税率。",
     "refiningCurrentStation": "你当前所在的空间站。",
+    "refiningNoLocation": "你的位置未共享，因此无法得知你停靠的空间站。使用你手动设置的 {{tax}}。选择一个空间站即可使用其税率。",
+    "refiningStationFailed": "无法读取该空间站。使用你手动设置的 {{tax}}。",
     "refiningNoStanding": "无法获取你的声望，这是该空间站的基础税率。",
     "refiningUseCurrent": "使用我当前的空间站",
     "assumedMeLabel": "你未拥有的蓝图所假设的 ME",
@@ -25772,9 +25774,7 @@
       },
       "copied": "已复制",
       "copyFailed": "复制失败",
-      "grant": "授予访问权限",
-      "searching": "正在搜索建筑…",
-      "noPlaces": "没有匹配的地点"
+      "grant": "授予访问权限"
     }
   },
   "discord": {
@@ -25875,5 +25875,9 @@
       "isk": "ISK",
       "solo": "单人击杀"
     }
+  },
+  "places": {
+    "searching": "正在搜索建筑…",
+    "noMatch": "没有匹配的地点"
   }
 }

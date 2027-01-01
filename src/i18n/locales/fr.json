@@ -18854,6 +18854,8 @@
     "refiningStationOptions": "Stations",
     "refiningNoStation": "Vous n’êtes pas amarré à une station PNJ de retraitement. Votre valeur manuelle {{tax}} est utilisée. Choisissez une station pour utiliser son taux.",
     "refiningCurrentStation": "Votre station actuelle.",
+    "refiningNoLocation": "Votre position n’est pas partagée, votre station est donc inconnue. Votre valeur manuelle {{tax}} est utilisée. Choisissez une station pour utiliser son taux.",
+    "refiningStationFailed": "Impossible de lire la station. Votre valeur manuelle {{tax}} est utilisée.",
     "refiningNoStanding": "Vos relations sont indisponibles : voici le taux de base de la station.",
     "refiningUseCurrent": "Utiliser ma station actuelle",
     "assumedMeLabel": "ME supposé pour les blueprints que vous ne possédez pas",
@@ -28178,9 +28180,7 @@
       "aboard_many": "{{count}} à bord, non équipé",
       "copied": "Copié",
       "copyFailed": "Échec de la copie",
-      "grant": "Autoriser l’accès",
-      "searching": "Recherche de structures…",
-      "noPlaces": "Aucun lieu correspondant"
+      "grant": "Autoriser l’accès"
     }
   },
   "discord": {
@@ -28281,5 +28281,9 @@
       "isk": "ISK",
       "solo": "Destructions en solo"
     }
+  },
+  "places": {
+    "searching": "Recherche de structures…",
+    "noMatch": "Aucun lieu correspondant"
   }
 }

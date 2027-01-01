@@ -18854,6 +18854,8 @@
     "refiningStationOptions": "Estaciones",
     "refiningNoStation": "No estás atracado en una estación NPC con reprocesado. Se usa tu valor manual, {{tax}}. Elige una estación para usar su tasa.",
     "refiningCurrentStation": "Tu estación actual.",
+    "refiningNoLocation": "Tu ubicación no está compartida, así que no se sabe en qué estación estás. Se usa tu valor manual, {{tax}}. Elige una estación para usar su tasa.",
+    "refiningStationFailed": "No se pudo leer la estación. Se usa tu valor manual, {{tax}}.",
     "refiningNoStanding": "Tus relaciones no están disponibles, así que esta es la tasa base de la estación.",
     "refiningUseCurrent": "Usar mi estación actual",
     "assumedMeLabel": "ME supuesto para planos que no posees",
@@ -28178,9 +28180,7 @@
       "aboard_many": "{{count}} a bordo, sin equipar",
       "copied": "Copiado",
       "copyFailed": "Error al copiar",
-      "grant": "Conceder acceso",
-      "searching": "Buscando estructuras…",
-      "noPlaces": "Ningún lugar coincide"
+      "grant": "Conceder acceso"
     }
   },
   "discord": {
@@ -28281,5 +28281,9 @@
       "isk": "ISK",
       "solo": "Bajas en solitario"
     }
+  },
+  "places": {
+    "searching": "Buscando estructuras…",
+    "noMatch": "Ningún lugar coincide"
   }
 }

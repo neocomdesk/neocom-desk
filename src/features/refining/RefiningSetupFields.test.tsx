@@ -14,6 +14,7 @@ vi.mock('./useReferenceSkillsMultiplier', () => ({
 function setup(stationRate = 0.51) {
   const refining: ReturnType<typeof useRefiningSetup> = {
     setup: { stationRate, taxRate: 0 },
+    loaded: true,
     hydrated: true,
     setYieldRate: vi.fn(() => Promise.resolve()),
     setTaxRate: vi.fn(() => Promise.resolve()),
@@ -22,7 +23,7 @@ function setup(stationRate = 0.51) {
     setTaxSource: vi.fn(() => Promise.resolve()),
     pinnedStationId: 0,
     setPinnedStationId: vi.fn(() => Promise.resolve()),
-    stationTax: undefined,
+    stationTax: null,
   };
   render(
     <Fields variant="form">

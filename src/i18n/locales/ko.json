@@ -17100,6 +17100,8 @@
     "refiningStationOptions": "정거장",
     "refiningNoStation": "재처리가 가능한 NPC 정거장에 정박해 있지 않아요. 직접 입력한 {{tax}}를 써요. 정거장을 고르면 그 세율을 써요.",
     "refiningCurrentStation": "현재 정거장이에요.",
+    "refiningNoLocation": "위치가 공유되지 않아 정박한 정거장을 알 수 없어요. 직접 입력한 {{tax}}를 써요. 정거장을 고르면 그 세율을 써요.",
+    "refiningStationFailed": "정거장을 읽지 못했어요. 직접 입력한 {{tax}}를 써요.",
     "refiningNoStanding": "평판을 알 수 없어서 정거장의 기본 세율이에요.",
     "refiningUseCurrent": "현재 정거장 사용",
     "assumedMeLabel": "보유하지 않은 블루프린트의 가정 ME",
@@ -25772,9 +25774,7 @@
       },
       "copied": "복사됨",
       "copyFailed": "복사 실패",
-      "grant": "접근 허용",
-      "searching": "구조물 검색 중…",
-      "noPlaces": "일치하는 장소가 없어요"
+      "grant": "접근 허용"
     }
   },
   "discord": {
@@ -25875,5 +25875,9 @@
       "isk": "ISK",
       "solo": "솔로 킬"
     }
+  },
+  "places": {
+    "searching": "구조물 검색 중…",
+    "noMatch": "일치하는 장소가 없어요"
   }
 }

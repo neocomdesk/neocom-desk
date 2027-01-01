@@ -41,6 +41,7 @@ describe('loadStationTax', () => {
 
   it('takes the docked station at the pilot standing when none is picked', async () => {
     expect(await loadStationTax(1, 0)).toEqual({
+      status: 'station',
       id: 10,
       name: 'Home',
       taxRate: 0.0275,
@@ -58,14 +59,14 @@ describe('loadStationTax', () => {
     expect(await loadStationTax(1, 20)).toMatchObject({ taxRate: 0.05, atStanding: false });
   });
 
-  it('has no station when not docked, not sharing location or docked without a plant', async () => {
+  it('says why there is no station', async () => {
     world.docked = null;
-    expect(await loadStationTax(1, 0)).toBeNull();
+    expect(await loadStationTax(1, 0)).toEqual({ status: 'noStation' });
     world.docked = 10;
     world.located = false;
-    expect(await loadStationTax(1, 0)).toBeNull();
+    expect(await loadStationTax(1, 0)).toEqual({ status: 'noLocation' });
     world.located = true;
     world.docked = 30;
-    expect(await loadStationTax(1, 0)).toBeNull();
+    expect(await loadStationTax(1, 0)).toEqual({ status: 'noStation' });
   });
 });

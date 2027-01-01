@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { createSyncedSetting } from '@/lib/useSyncedSetting';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { MINUTE_MS } from '@/lib/age';
+import { useTicker } from '@/lib/ticker';
 import { useActiveCharacter } from '@/stores/activeCharacter';
-import { loadStationTax, type StationTax } from './stationTax';
+import type { StationTaxRead } from './stationTax';
+import { stationTaxKey, useStationTaxStore } from './stationTaxStore';
 import { useOreRefiningStructureRate } from '@/features/assets/oreDecision/refiningFacility';
 import { resolveRefiningSetup, type RefiningSetup } from '@/engine/industry/refiningSetup';
 
@@ -34,6 +36,7 @@ export const useReprocessingTaxStation = createSyncedSetting<number>({
 
 export interface RefiningSetupControls {
   setup: RefiningSetup;
+  loaded: boolean;
   hydrated: boolean;
   setYieldRate: (fraction: number) => Promise<void>;
   setTaxRate: (fraction: number) => Promise<void>;
@@ -42,7 +45,7 @@ export interface RefiningSetupControls {
   setTaxSource: (source: ReprocessingTaxSource) => Promise<void>;
   pinnedStationId: number;
   setPinnedStationId: (stationId: number) => Promise<void>;
-  stationTax: StationTax | null | undefined;
+  stationTax: StationTaxRead | null;
 }
 
 export function useRefiningSetup(): RefiningSetupControls {
@@ -59,6 +62,7 @@ export function useRefiningSetup(): RefiningSetupControls {
   const stationHydrated = useReprocessingTaxStation((s) => s.hydrated);
   const setPinnedStationId = useReprocessingTaxStation((s) => s.setValue);
   const characterId = useActiveCharacter((s) => s.activeCharacterId);
+  const characterHydrated = useActiveCharacter((s) => s.hydrated);
 
   useEffect(() => {
     void useOreRefiningStructureRate.getState().hydrate();
@@ -67,36 +71,34 @@ export function useRefiningSetup(): RefiningSetupControls {
     void useReprocessingTaxStation.getState().hydrate();
   }, []);
 
-  const stored = yieldHydrated && taxHydrated && sourceHydrated && stationHydrated;
-  const load = useCallback(
-    () => loadStationTax(characterId, pinnedStationId),
-    [characterId, pinnedStationId]
-  );
-  const read = useKeyedLoad(
-    stored && taxSource === 'station' ? `${characterId}:${pinnedStationId}` : null,
-    load
-  );
-  const stationTax = read.status === 'failed' ? null : read.data;
-  const ready = stored && (taxSource === 'manual' || stationTax !== undefined);
-  const [wasReady, setWasReady] = useState(false);
-  if (ready && !wasReady) setWasReady(true);
+  const loaded = yieldHydrated && taxHydrated && sourceHydrated && stationHydrated;
+  const followsStation = loaded && taxSource === 'station';
+  const tick = useTicker(MINUTE_MS);
+  const refresh = useStationTaxStore((s) => s.refresh);
+  const readKey = useStationTaxStore((s) => s.key);
+  const lastRead = useStationTaxStore((s) => s.read);
+  useEffect(() => {
+    if (followsStation && characterHydrated) void refresh(characterId, pinnedStationId);
+  }, [followsStation, characterHydrated, characterId, pinnedStationId, tick, refresh]);
+  const stationTax =
+    followsStation && readKey === stationTaxKey(characterId, pinnedStationId) ? lastRead : null;
 
   const setTaxRate = useCallback(
     async (fraction: number) => {
-      await setManualTaxRate(fraction);
-      await setTaxSource('manual');
+      await Promise.all([setManualTaxRate(fraction), setTaxSource('manual')]);
     },
     [setManualTaxRate, setTaxSource]
   );
 
-  const effectiveTaxRate = taxSource === 'station' && stationTax ? stationTax.taxRate : taxRate;
+  const effectiveTaxRate = stationTax?.status === 'station' ? stationTax.taxRate : taxRate;
   const setup = useMemo(
     () => resolveRefiningSetup({ yieldRate, taxRate: effectiveTaxRate }),
     [yieldRate, effectiveTaxRate]
   );
   return {
     setup,
-    hydrated: ready || wasReady,
+    loaded,
+    hydrated: loaded && (taxSource === 'manual' || stationTax !== null),
     setYieldRate,
     setTaxRate,
     manualTaxRate: taxRate,

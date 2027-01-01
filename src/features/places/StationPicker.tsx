@@ -128,9 +128,9 @@ export function StationPicker({
           ))}
         </ul>
       )}
-      {searching && <Spinner size="sm" label={t('fleets.readiness.searching')} showLabel />}
+      {searching && <Spinner size="sm" label={t('places.searching')} showLabel />}
       {!searching && typed !== '' && options.length === 0 && (
-        <p className="text-xs text-text-dim">{t('fleets.readiness.noPlaces')}</p>
+        <p className="text-xs text-text-dim">{t('places.noMatch')}</p>
       )}
     </div>
   );

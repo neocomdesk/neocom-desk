@@ -14,7 +14,7 @@ export function AppraisalSettingsForm({ characterId }: { characterId: number | n
   const cargo = useHaulingCargo((state) => state.value);
   const setCargo = useHaulingCargo((state) => state.setValue);
   const cargoHydrated = useHydratedStore(useHaulingCargo);
-  if (!refining.hydrated || !cargoHydrated) return <SettingsPanelLoading />;
+  if (!refining.loaded || !cargoHydrated) return <SettingsPanelLoading />;
   return (
     <div className="space-y-4">
       <Fields variant="form">

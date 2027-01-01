@@ -9,7 +9,7 @@ export function RefiningDefaultsPanel() {
   const refining = useRefiningSetup();
   return (
     <Panel title={t('settings.refiningTitle')}>
-      {refining.hydrated ? (
+      {refining.loaded ? (
         <Fields variant="form">
           <RefiningSetupFields refining={refining} />
         </Fields>

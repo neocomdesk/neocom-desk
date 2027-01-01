@@ -11,6 +11,12 @@ import type { useRefiningSetup } from './useRefiningSetup';
 
 const ON_COLUMN_EDGE = 'md:-ml-[5px]';
 
+const PROBLEM_KEY = {
+  noStation: 'settings.refiningNoStation',
+  noLocation: 'settings.refiningNoLocation',
+  failed: 'settings.refiningStationFailed',
+} as const;
+
 export function HintedLabel({ label, hint }: { label: string; hint: string }) {
   return (
     <span className="inline-flex items-center gap-1">
@@ -80,6 +86,8 @@ function ReprocessingTax({ refining }: { refining: ReturnType<typeof useRefining
   const { t } = useTranslation();
   const pickerId = useId();
   const { taxSource, stationTax, pinnedStationId, setup } = refining;
+  const station = stationTax?.status === 'station' ? stationTax : null;
+  const problem = stationTax && stationTax.status !== 'station' ? stationTax.status : null;
   return (
     <div className="w-full space-y-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -102,7 +110,7 @@ function ReprocessingTax({ refining }: { refining: ReturnType<typeof useRefining
             max={100}
             onCommit={(fraction) => void refining.setTaxRate(fraction)}
           />
-        ) : stationTax === undefined ? (
+        ) : stationTax === null ? (
           <Spinner size="sm" label={t('settings.refiningTaxLoading')} showLabel />
         ) : (
           <span className="tabular-nums">{formatPercent(setup.taxRate)}</span>
@@ -116,18 +124,18 @@ function ReprocessingTax({ refining }: { refining: ReturnType<typeof useRefining
             label={t('settings.refiningStationLabel')}
             placeholder={t('settings.refiningStationPlaceholder')}
             optionsLabel={t('settings.refiningStationOptions')}
-            picked={stationTax ?? null}
+            picked={station}
             onPick={(station) => void refining.setPinnedStationId(station.id)}
           />
-          {stationTax === null && (
+          {problem && (
             <p className="text-text-dim">
-              {t('settings.refiningNoStation', { tax: formatPercent(refining.manualTaxRate) })}
+              {t(PROBLEM_KEY[problem], { tax: formatPercent(refining.manualTaxRate) })}
             </p>
           )}
-          {stationTax?.current && (
+          {station?.current && (
             <p className="text-text-dim">{t('settings.refiningCurrentStation')}</p>
           )}
-          {stationTax && !stationTax.atStanding && (
+          {station && !station.atStanding && (
             <p className="text-text-dim">{t('settings.refiningNoStanding')}</p>
           )}
           {pinnedStationId !== 0 && (

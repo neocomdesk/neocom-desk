@@ -17100,6 +17100,8 @@
     "refiningStationOptions": "ステーション",
     "refiningNoStation": "再処理できるNPCステーションにドッキングしていません。手動の{{tax}}を使います。ステーションを選ぶとその税率を使います。",
     "refiningCurrentStation": "現在のステーションです。",
+    "refiningNoLocation": "現在地が共有されていないため、ドッキング中のステーションは不明です。手動の{{tax}}を使います。ステーションを選ぶとその税率を使います。",
+    "refiningStationFailed": "ステーションを読み込めませんでした。手動の{{tax}}を使います。",
     "refiningNoStanding": "スタンディングを取得できないため、ステーションの基本税率です。",
     "refiningUseCurrent": "現在のステーションを使う",
     "assumedMeLabel": "所有していないブループリントの想定ME",
@@ -25772,9 +25774,7 @@
       },
       "copied": "コピーしました",
       "copyFailed": "コピーに失敗",
-      "grant": "アクセスを許可",
-      "searching": "ストラクチャを検索中…",
-      "noPlaces": "一致する場所はありません"
+      "grant": "アクセスを許可"
     }
   },
   "discord": {
@@ -25875,5 +25875,9 @@
       "isk": "ISK",
       "solo": "ソロキル"
     }
+  },
+  "places": {
+    "searching": "ストラクチャを検索中…",
+    "noMatch": "一致する場所はありません"
   }
 }

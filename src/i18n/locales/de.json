@@ -18006,6 +18006,8 @@
     "refiningStationOptions": "Stationen",
     "refiningNoStation": "Sie sind an keiner NPC-Station mit Aufbereitung angedockt. Es gilt Ihr manueller Wert {{tax}}. Wählen Sie eine Station, um deren Satz zu verwenden.",
     "refiningCurrentStation": "Ihre aktuelle Station.",
+    "refiningNoLocation": "Ihr Standort ist nicht freigegeben, daher ist Ihre Station unbekannt. Es gilt Ihr manueller Wert {{tax}}. Wählen Sie eine Station, um deren Satz zu verwenden.",
+    "refiningStationFailed": "Die Station konnte nicht gelesen werden. Es gilt Ihr manueller Wert {{tax}}.",
     "refiningNoStanding": "Ihr Ansehen ist nicht verfügbar, daher ist dies der Grundsatz der Station.",
     "refiningUseCurrent": "Meine aktuelle Station verwenden",
     "assumedMeLabel": "Angenommene ME für Blaupausen, die Sie nicht besitzen",
@@ -27003,9 +27005,7 @@
       },
       "copied": "Kopiert",
       "copyFailed": "Kopieren fehlgeschlagen",
-      "grant": "Zugriff erteilen",
-      "searching": "Strukturen werden gesucht…",
-      "noPlaces": "Keine passenden Orte"
+      "grant": "Zugriff erteilen"
     }
   },
   "discord": {
@@ -27106,5 +27106,9 @@
       "isk": "ISK",
       "solo": "Solo-Kills"
     }
+  },
+  "places": {
+    "searching": "Strukturen werden gesucht…",
+    "noMatch": "Keine passenden Orte"
   }
 }
