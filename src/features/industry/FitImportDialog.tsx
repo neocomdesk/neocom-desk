@@ -6,6 +6,7 @@ import { Button, Checkbox, LineNumberTextArea, LiveStatus, Modal, Tooltip } from
 import { loadAppraisalCatalogue } from '@/features/market/appraisalData';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { useIsPhone } from '@/lib/useIsPhone';
+import type { CharacterBlueprint } from '@/esi/endpoints';
 import type { BlueprintCatalog } from './blueprintCatalog';
 import {
   fitImportGroupName,
@@ -16,6 +17,7 @@ import {
 
 interface FitImportDialogProps {
   catalog: BlueprintCatalog;
+  ownedBlueprints: readonly CharacterBlueprint[];
   onApply: (preview: FitImportPreview, groupName: string) => void;
   onClose: () => void;
   initialText?: string;
@@ -42,7 +44,13 @@ function NamedList({ label, rows }: { label?: string; rows: string[] }) {
   );
 }
 
-export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitImportDialogProps) {
+export function FitImportDialog({
+  catalog,
+  ownedBlueprints,
+  onApply,
+  onClose,
+  initialText,
+}: FitImportDialogProps) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
   const [text, setText] = useState(() => initialText ?? '');
@@ -50,8 +58,11 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
   const { data: marketTypes } = useAsyncLoad(loadAppraisalCatalogue);
 
   const preview = useMemo(
-    () => (text.trim() === '' ? null : previewFitImport(text, catalog, { includeCharges })),
-    [text, catalog, includeCharges]
+    () =>
+      text.trim() === ''
+        ? null
+        : previewFitImport(text, catalog, ownedBlueprints, { includeCharges }),
+    [text, catalog, includeCharges, ownedBlueprints]
   );
 
   const rows = preview ? [...(preview.hull ? [preview.hull] : []), ...preview.items] : [];

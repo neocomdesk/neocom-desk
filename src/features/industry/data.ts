@@ -1,3 +1,4 @@
+import type { BlueprintCopy } from '@/engine/market/appraisalBlueprints';
 import { getCharacterBlueprints, type CharacterBlueprint } from '@/esi/endpoints';
 import {
   conditionalPagedFetch,
@@ -14,6 +15,18 @@ export function loadCharacterBlueprints(
     getCharacterBlueprints(characterId, options)
   );
   return loadPaginatedWithCacheStatus(characterId, KEY, fetchLive, { conditional });
+}
+
+export function heldCopies(
+  blueprints: readonly CharacterBlueprint[]
+): Map<number, BlueprintCopy[]> {
+  const copies = new Map<number, BlueprintCopy[]>();
+  for (const { type_id, runs, material_efficiency } of blueprints) {
+    if (runs <= 0) continue;
+    const copy = { runs, me: material_efficiency };
+    copies.set(type_id, [...(copies.get(type_id) ?? []), copy]);
+  }
+  return copies;
 }
 
 export function findOwnedBlueprint(

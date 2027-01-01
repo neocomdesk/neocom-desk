@@ -39,7 +39,6 @@ const NOT_SHOWN_AS_LABELLED_ON_A_PHONE: Record<string, number> = {
   'src/features/industry/ProductionProfitChart.tsx': 1,
   'src/features/industry/corpProjects/CorpProjectsPanel.tsx': 1,
   'src/features/industry/mineralSourcing/BuyTable.tsx': 1,
-  'src/features/industry/mineralSourcing/CoverageTable.tsx': 1,
   'src/features/industry/mineralSourcing/OwnOreTable.tsx': 1,
   'src/features/market/OpenOrdersPanel.tsx': 1,
   'src/features/travel/GroupAllTime.tsx': 2,

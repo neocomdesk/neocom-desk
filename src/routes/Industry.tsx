@@ -868,6 +868,7 @@ export function Industry() {
           <Suspense fallback={null}>
             <FitImportDialog
               catalog={catalog}
+              ownedBlueprints={ownedBlueprints}
               onApply={(preview, groupName) => void handleFitImport(preview, groupName)}
               onClose={closeFitImport}
               initialText={fitImportSeedText}

@@ -35,7 +35,7 @@ function renderActions(
   );
 }
 
-describe('PlanMaterialsActions: Get from ore or ice', () => {
+describe('PlanMaterialsActions: Source minerals and ice', () => {
   afterEach(() => {
     narrow.value = false;
   });
@@ -43,7 +43,7 @@ describe('PlanMaterialsActions: Get from ore or ice', () => {
   it('is a button in the header at desktop width', async () => {
     const onGetMinerals = vi.fn();
     renderActions(onGetMinerals);
-    await userEvent.click(screen.getByRole('button', { name: 'Get from ore or ice' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Source minerals and ice' }));
     expect(onGetMinerals).toHaveBeenCalledOnce();
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Materials actions' }));
@@ -57,13 +57,13 @@ describe('PlanMaterialsActions: Get from ore or ice', () => {
     narrow.value = true;
     const onGetMinerals = vi.fn();
     renderActions(onGetMinerals);
-    expect(screen.queryByRole('button', { name: 'Get from ore or ice' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Source minerals and ice' })).toBeNull();
     const more = screen.getByRole('button', { name: 'Materials actions' });
     expect(screen.getAllByRole('button').at(-1)).toBe(more);
     await userEvent.click(more);
     const items = screen.getAllByRole('menuitem');
     expect(items).toHaveLength(3);
-    expect(items[0]).toHaveTextContent('Get from ore or ice');
+    expect(items[0]).toHaveTextContent('Source minerals and ice');
     expect(items[1]).toHaveTextContent('Refresh');
     expect(items[2]).toHaveTextContent('Export table');
     await userEvent.click(items[0]!);
@@ -72,7 +72,7 @@ describe('PlanMaterialsActions: Get from ore or ice', () => {
 
   it('sits in the menu at desktop width too when the gas checkbox takes its room', () => {
     renderActions(() => {}, { checked: false, onChange: () => {} });
-    expect(screen.queryByRole('button', { name: 'Get from ore or ice' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Source minerals and ice' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Materials actions' })).toBeInTheDocument();
   });
 

@@ -497,9 +497,10 @@ here — they go one per file in `docs/context/decisions/`.
   wholly consumes is absent rather than zero.
 - **Extraction**: One moon drill cycle at a corporation's refinery, in its in-game sense: Extracting until the chunk arrives (Ready), Fractured when the laser is fired or the chunk breaks on its own, and Expired once the asteroid field is assumed gone. Carries the chunk's estimated ore and ISK when its make-up is known.
 - **Facility Preset**: Industry location model: NPC station or player structure type + rig level. Manufacturing structures and reaction structures (no NPC-station equivalent) each use their own **Industry Activity**'s rig bonuses and security multipliers; the two never mix on one facility. Drives ME/time/cost bonuses in a Build Plan.
-- **Fit Import**: Pasting EFT fit text into Industry to get a **Build Group**
-  holding one **Build Plan** per buildable item in the fit. Quantities count
-  the way a fit expresses them, and items that cannot be built (faction, named
+- **Fit Import**: Pasting an EFT fit, or a list of items or blueprints, into
+  Industry to get a **Build Group** holding one **Build Plan** per buildable
+  item. Quantities count the way the text expresses them, a blueprint counts
+  the runs on its pasted copies, and items that cannot be built (faction, named
   and meta modules have no blueprint) are reported rather than dropped
   silently. New plans take ME and TE from the assumed-ME and assumed-TE
   preferences rather than 0. Distinct from the Skill Planner's clipboard
