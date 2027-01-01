@@ -8,7 +8,7 @@ if (!prArg) {
   process.exit(2);
 }
 
-const REQUIRED_CONTEXT_POLL_ATTEMPTS = 4;
+const REQUIRED_CONTEXT_POLL_ATTEMPTS = 16;
 const REQUIRED_CONTEXT_POLL_INTERVAL_MS = 15_000;
 
 const FALLBACK_REQUIRED_CONTEXTS = ['ci'];
@@ -73,23 +73,32 @@ if (isConflicting(state)) {
   process.exit(0);
 }
 
-tryRun('gh', ['pr', 'checks', prArg, '--watch', '--interval', '30']);
+function watchChecks(prArg) {
+  tryRun('gh', ['pr', 'checks', prArg, '--watch', '--interval', '30']);
+  return evaluateRequiredContexts(prArg, requiredContexts);
+}
 
-let { failed, missing, unfinished } = evaluateRequiredContexts(prArg, requiredContexts);
+let { failed, missing, unfinished } = watchChecks(prArg);
 
 for (
   let attempt = 1;
   failed.length === 0 &&
-  (missing.length > 0 || unfinished.length > 0) &&
+  (missing.length > 0 || unfinished.some((c) => c.bucket === 'pending')) &&
+  !isConflicting(mergeState(prArg)) &&
   attempt < REQUIRED_CONTEXT_POLL_ATTEMPTS;
   attempt++
 ) {
   sleepSync(REQUIRED_CONTEXT_POLL_INTERVAL_MS);
-  ({ failed, missing, unfinished } = evaluateRequiredContexts(prArg, requiredContexts));
+  ({ failed, missing, unfinished } = watchChecks(prArg));
 }
 
 if (failed.length > 0) {
   printResult({ status: 'checks-failed', failedRunIds: failedRunIdsFrom(failed) });
+  process.exit(0);
+}
+
+if (isConflicting(mergeState(prArg))) {
+  printResult({ status: 'conflict' });
   process.exit(0);
 }
 
@@ -104,11 +113,6 @@ if (unfinished.length > 0) {
 }
 
 const final = mergeState(prArg);
-if (isConflicting(final)) {
-  printResult({ status: 'conflict' });
-  process.exit(0);
-}
-
 printResult({
   status: 'green',
   mergeable: final.mergeable === 'MERGEABLE' || final.mergeable === true,

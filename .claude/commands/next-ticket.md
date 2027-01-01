@@ -513,8 +513,8 @@ it is not 5 conflict rounds plus 5 CI rounds):
   - `{"status":"green","mergeable":true}` — proceed to step 9.
   - `{"status":"missing-checks","missing":[<context>, ...]}` — one or more
     contexts the branch ruleset requires (typically `ci`) never reported a check run at all. `drive-ci.mjs` already waits
-    out a short internal grace period (~45s) for ordinary registration lag
-    before returning this, so seeing it means that grace period already
+    through about four minutes of registration lag (`ci` registers only
+    after the jobs it needs) before returning this, so seeing it means that wait already
     elapsed — there's nothing failing to diagnose and nothing to fix on
     the branch. Do not spend a sub-agent diagnosing this — there are no CI
     logs to fetch. Just wait a bit longer and restart this round. If this
