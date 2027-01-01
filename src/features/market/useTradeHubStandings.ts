@@ -12,7 +12,7 @@ export type TradeHubStandingsMap = ReadonlyMap<TradeHub['id'], ResolvedStandings
 
 const NO_STANDINGS: TradeHubStandingsMap = new Map();
 
-async function resolveHubStandings(
+export async function resolveHubStandings(
   hub: TradeHub,
   entries: Parameters<typeof resolveLocationStandings>[1]
 ): Promise<ResolvedStandings> {

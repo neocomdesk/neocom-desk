@@ -6209,7 +6209,8 @@
     "markSpFarmMenuLabel": "Marquer comme ferme à SP",
     "unmarkSpFarmMenuLabel": "Retirer des fermes à SP",
     "spFarmHint": "Marquez des personnages comme fermes à SP pour voir quand ils sont prêts à extraire. Seuls les personnages marqués peuvent être prêts.",
-    "extractionTotal": "Les extractions prêtes rapportent {{isk}} ISK net au total, {{each}} chacune. Le net est le prix de vente de l'injecteur à {{hub}} moins le prix d'achat de l'extracteur, avant frais.",
+    "extractionTotal": "Les extractions prêtes rapportent {{isk}} ISK net au total, {{each}} chacune. Le net est le prix de vente de l'injecteur à {{hub}}, après la taxe de vente et les frais de courtage de chaque pilote, moins le prix de l'extracteur.",
+    "extractionRange": "de {{low}} à {{high}}",
     "extractionUnpriced": "Impossible de calculer le profit d'extraction : aucun ordre de vente à {{hub}}",
     "achievement": {
       "points_one": "{{points}} point",

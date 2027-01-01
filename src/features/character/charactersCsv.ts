@@ -45,7 +45,7 @@ export function charactersCsvColumns(
     groupNameById,
     spExtractionEnabled,
     spExtractionThresholdSp,
-    extractionNet,
+    extractionNetById,
     achievements,
     lastSynced,
     corpColumns = false,
@@ -55,7 +55,7 @@ export function charactersCsvColumns(
     groupNameById: ReadonlyMap<string, string>;
     spExtractionEnabled: boolean;
     spExtractionThresholdSp: number;
-    extractionNet: number | null;
+    extractionNetById: ReadonlyMap<number, number | null>;
     achievements: AchievementLookup;
     lastSynced: (row: CharacterCsvRow) => Date | undefined;
     corpColumns?: boolean;
@@ -150,7 +150,10 @@ export function charactersCsvColumns(
               row.spFarm &&
               row.totalSp !== undefined &&
               isSpExtractionReady(row.totalSp, spExtractionThresholdSp)
-                ? extractionTotalIsk(row.totalSp, extractionNet)
+                ? extractionTotalIsk(
+                    row.totalSp,
+                    extractionNetById.get(row.character.characterId) ?? null
+                  )
                 : undefined,
           } satisfies CsvColumn<CharacterCsvRow>,
         ]
