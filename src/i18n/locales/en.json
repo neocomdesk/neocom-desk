@@ -11832,7 +11832,6 @@
       "surveyLeft": "{{percent}}% left"
     },
     "downloadIcs": "Download .ics",
-    "addToGoogleCalendar": "Add to Google Calendar",
     "rsvpGrantTitle": "Permission to respond to events",
     "rsvpAccept": "Accept",
     "rsvpDecline": "Decline",
@@ -11841,7 +11840,6 @@
     "rsvpUnconfirmed": "The connection timed out, so your response may not have been saved. Check the event, then try again.",
     "rsvpOffline": "You're offline — your response wasn't saved. Reconnect and try again.",
     "yourResponse": "Your response",
-    "export": "Export",
     "important": "High",
     "overdue": "Overdue",
     "fullyMined": "Fully mined",
@@ -11983,7 +11981,21 @@
     },
     "sourcesNeedLogin": "Some sources need a new login: {{sources}}.",
     "detailLoadFailedHint": "You may be offline or EVE may be busy. If it keeps failing, the event may be deleted or your invitation withdrawn.",
-    "reauthNoticeAction": "Log in again"
+    "reauthNoticeAction": "Log in again",
+    "eventTitle": "Calendar event",
+    "when": "When",
+    "host": "Host",
+    "priority": "Priority",
+    "details": "Details",
+    "eveTime": "{{time}} EVE",
+    "addToCalendar": "Add to calendar",
+    "googleCalendar": "Google Calendar",
+    "hostType": {
+      "character": "Character",
+      "corporation": "Corporation",
+      "alliance": "Alliance",
+      "faction": "Faction"
+    }
   },
   "clones": {
     "verdict": {
@@ -26902,10 +26914,8 @@
       "liveNow": "Live now",
       "inGameEvent": "In-game event",
       "eventHeading": "Fleet op",
-      "makeFromEvent": "Make a fleet op from this event",
+      "makeFromEvent": "Make fleet op",
       "linkToOp": "Link to a fleet op",
-      "linkPick": "Fleet op to link",
-      "link": "Link",
       "openOp": "Open {{name}}",
       "community": {
         "columns": {

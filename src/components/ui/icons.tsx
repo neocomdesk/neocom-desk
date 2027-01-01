@@ -313,6 +313,7 @@ export const Discord = withWeight(DiscordLogo);
 export const Github = withWeight(GithubLogo);
 export const Watched = withWeight(Eye);
 export const Blocked = withWeight(Prohibit);
+export const Tentative = withWeight(Question);
 export const CardsView = withWeight(SquaresFour);
 export const TableView = withWeight(TableGlyph);
 export const ColumnsPicker = withWeight(ColumnsGlyph);
