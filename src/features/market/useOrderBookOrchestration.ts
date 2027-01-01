@@ -105,6 +105,7 @@ export interface OrderBookOrchestration {
   regionsUnavailable: boolean;
   orderBookView: OrderBookView | null;
   loadedView: LoadedOrderBookView | null;
+  placeSellOrders: readonly RegionOrder[] | null;
   sortedSell: readonly RegionOrder[];
   sortedBuy: readonly RegionOrder[];
   shownSell: readonly RegionOrder[];
@@ -276,6 +277,11 @@ export function useOrderBookOrchestration({
     ]
   );
   const loadedView = orderBookView?.status === 'failed' ? null : orderBookView;
+  const placeSellOrders = useMemo(() => {
+    if (fetchesAcross || settledFetch === null || selectedTypeId === null) return null;
+    const view = buildOrderBookView(selectedTypeId, bookLocation, settledFetch);
+    return view.status === 'failed' ? null : view.sell;
+  }, [fetchesAcross, settledFetch, selectedTypeId, bookLocation]);
   const orderBookFailed = orderBookView?.status === 'failed';
   const distanceOf = useMemo(() => {
     const jumps = jumpRangeFilter.jumpsStatus === 'ready' ? jumpRangeFilter.jumps : null;
@@ -380,6 +386,7 @@ export function useOrderBookOrchestration({
       regionsUnavailable,
       orderBookView,
       loadedView,
+      placeSellOrders,
       sortedSell,
       sortedBuy,
       shownSell,
@@ -423,6 +430,7 @@ export function useOrderBookOrchestration({
       regionsUnavailable,
       orderBookView,
       loadedView,
+      placeSellOrders,
       sortedSell,
       sortedBuy,
       shownSell,

@@ -15235,6 +15235,14 @@
         "add": "添加 {{name}}"
       }
     },
+    "verdicts": {
+      "above": "比{{window}}天中位价高{{pct}}%",
+      "below": "比{{window}}天中位价低{{pct}}%",
+      "usual": "价格正常：相对{{window}}天中位价{{signed}}",
+      "priceWar": "价格战：最低价的{{total}}个卖单中有{{recent}}个在{{hours}}小时内变动",
+      "daysOfStock": "库存可售天数：{{days}}",
+      "thin": "交易清淡：近{{window}}天中有成交的天数：{{days}}"
+    },
     "priceHistory": {
       "chartLabel": "{{item}} 的每日价格区间、均价、成交量和订单数",
       "date": "日期",

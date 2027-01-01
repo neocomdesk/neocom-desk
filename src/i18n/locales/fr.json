@@ -16851,6 +16851,14 @@
         "add": "Ajouter {{name}}"
       }
     },
+    "verdicts": {
+      "above": "{{pct}} % au-dessus de la médiane sur {{window}} jours",
+      "below": "{{pct}} % sous la médiane sur {{window}} jours",
+      "usual": "Prix habituel : {{signed}} par rapport à la médiane sur {{window}} jours",
+      "priceWar": "Guerre des prix : {{recent}} des {{total}} ventes les moins chères modifiées en {{hours}} h",
+      "daysOfStock": "Jours de stock : {{days}}",
+      "thin": "Peu d’échanges : jours échangés sur les {{window}} derniers : {{days}}"
+    },
     "priceHistory": {
       "chartLabel": "Fourchette de prix quotidienne, moyenne, volume échangé et nombre d'ordres pour {{item}}",
       "date": "Date",

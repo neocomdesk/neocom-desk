@@ -16073,6 +16073,14 @@
         "add": "Add {{name}}"
       }
     },
+    "verdicts": {
+      "above": "{{pct}}% above {{window}}-day median",
+      "below": "{{pct}}% below {{window}}-day median",
+      "usual": "Usual price: {{signed}} vs {{window}}-day median",
+      "priceWar": "Price war: {{recent}} of the {{total}} cheapest sells changed in {{hours}} h",
+      "daysOfStock": "Days of stock: {{days}}",
+      "thin": "Thin trading: days traded in the last {{window}}: {{days}}"
+    },
     "priceHistory": {
       "chartLabel": "Daily price range, average, traded volume and order count for {{item}}",
       "date": "Date",

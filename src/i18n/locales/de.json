@@ -16072,6 +16072,14 @@
         "add": "{{name}} hinzufügen"
       }
     },
+    "verdicts": {
+      "above": "{{pct}} % über dem {{window}}-Tage-Median",
+      "below": "{{pct}} % unter dem {{window}}-Tage-Median",
+      "usual": "Üblicher Preis: {{signed}} zum {{window}}-Tage-Median",
+      "priceWar": "Preiskampf: {{recent}} der {{total}} günstigsten Verkaufsaufträge in {{hours}} h geändert",
+      "daysOfStock": "Lagerreichweite in Tagen: {{days}}",
+      "thin": "Wenig Handel: Handelstage in den letzten {{window}}: {{days}}"
+    },
     "priceHistory": {
       "chartLabel": "Tägliche Preisspanne, Durchschnitt, gehandeltes Volumen und Auftragsanzahl für {{item}}",
       "date": "Datum",

@@ -59,6 +59,7 @@ import { useMarketQuickbar } from '@/features/market/useMarketQuickbar';
 import { useMarketOrderTables } from '@/features/market/useMarketOrderTables';
 import { useMarketOrderBookView } from '@/features/market/useMarketOrderBookView';
 import { PriceHistoryPanel } from '@/features/market/PriceHistoryPanel';
+import { ItemVerdicts } from '@/features/market/ItemVerdicts';
 import { VariationsTable } from '@/features/market/VariationsTable';
 import { quickbarToPasteText } from '@/features/market/quickbar';
 import { usePageItemActions } from '@/features/market/usePageItemActions';
@@ -354,6 +355,7 @@ export function Market() {
     regionsUnavailable,
     orderBookView,
     loadedView,
+    placeSellOrders,
     sortedSell,
     sortedBuy,
     shownSell,
@@ -912,6 +914,14 @@ export function Market() {
                         currentSystem={currentSystem}
                         note={scopeNote}
                       />
+                      {!allRegions && resolvedRegion && (
+                        <ItemVerdicts
+                          regionId={resolvedRegion.regionId}
+                          typeId={selectedTypeId}
+                          sellOrders={placeSellOrders}
+                          atStation={effectiveLocation.mode === 'hub'}
+                        />
+                      )}
                     </div>
                     {itemTabs}
                     <TabPanel tabsId={itemTabsId} tabId={itemTab}>
