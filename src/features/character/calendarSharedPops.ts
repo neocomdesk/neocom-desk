@@ -11,7 +11,7 @@ export interface SharedPopEntry {
   pop: SharedPopView;
   moonName: string | null;
   corporation: BoardCorporation;
-  ore: { name: string; quantity: number }[] | null;
+  ore: { typeId: number; name: string; quantity: number }[] | null;
   survey?: SharedPopSurvey;
 }
 
@@ -51,14 +51,14 @@ function popTimes(pop: SharedPopView): { ready: number; autoFracture: number } {
   };
 }
 
-function shownKey(pop: SharedPopView, pref: SharedPopTimePref): PopTimeKey {
+export function sharedPopShownKey(pop: SharedPopView, pref: SharedPopTimePref): PopTimeKey {
   const officer: PopTimeKey = pop.popTime === 'ready' ? 'ready' : 'autoFracture';
   if (pref === 'asShared' || pop.fractured) return officer;
   return Number.isNaN(popTimes(pop)[pref]) ? officer : pref;
 }
 
 export function sharedPopShownAtMs(pop: SharedPopView, pref: SharedPopTimePref): number {
-  const at = popTimes(pop)[shownKey(pop, pref)];
+  const at = popTimes(pop)[sharedPopShownKey(pop, pref)];
   return Number.isNaN(at) ? Date.parse(pop.popAt) : at;
 }
 
@@ -92,7 +92,7 @@ export function toSharedPopSources(
     const mining = sharedPopMiningState(entry);
     const fullyMined = mining === 'fullyMined';
     const likelyMinedOut = mining === 'likelyMinedOut' && popped;
-    const key = shownKey(pop, pref);
+    const key = sharedPopShownKey(pop, pref);
     const otherKey: PopTimeKey = key === 'ready' ? 'autoFracture' : 'ready';
     const otherAtMs = popTimes(pop)[otherKey];
     const base = { subject: sharedPopTitle(entry), sharedBy: entry.corporation };

@@ -118,17 +118,19 @@ export function formatWeekdayDate(date: Date, timeZone?: string): string {
   return format(date, WEEKDAY_DATE_OPTIONS, timeZone);
 }
 
-const TIME_SPAN_OPTIONS: Intl.DateTimeFormatOptions = {
-  weekday: 'short',
-  month: 'short',
-  day: 'numeric',
+const WEEKDAY_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  ...WEEKDAY_DATE_OPTIONS,
   hour: 'numeric',
   minute: '2-digit',
 };
 
+export function formatWeekdayTimestamp(date: Date, timeZone?: string): string {
+  return format(date, WEEKDAY_TIME_OPTIONS, timeZone);
+}
+
 export function formatTimeSpan(start: Date, end: Date, timeZone?: string): string {
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 'Invalid Date';
-  return formatterFor(TIME_SPAN_OPTIONS, timeZone).formatRange(start, end);
+  return formatterFor(WEEKDAY_TIME_OPTIONS, timeZone).formatRange(start, end);
 }
 
 const MONTH_YEAR_OPTIONS: Intl.DateTimeFormatOptions = { month: 'long', year: 'numeric' };
