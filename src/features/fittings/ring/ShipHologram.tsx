@@ -9,6 +9,8 @@ import { OutcomeNote } from '@/components/OutcomeNote';
 import { useMediaQuery, usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useIsPhone } from '@/lib/useIsPhone';
+import { useHydratedStore } from '@/lib/useHydratedStore';
+import { useShipModel } from '@/lib/shipModel';
 import type { ShipView } from '@neocomdesk/eve-ship-hologram';
 import { loadHologram, loadShipLookScale } from './hologramRuntime';
 import {
@@ -132,6 +134,10 @@ export function ShipHologram({
   );
   const unavailable = status === 'failed';
   const open = expanded && !unavailable;
+  const shipModel = useShipModel((state) => state.value);
+  const shipModelRead = useHydratedStore(useShipModel);
+  const drawing = shipModelRead && !unavailable && (shipModel !== 'off' || open);
+  const still = shipModel === 'still';
   const inSiege = open ? previewSiege : siege;
   const pose: Pose = warp ? 'warp' : inSiege ? 'siege' : 'rest';
   const [panel, setPanel] = useState<AppearanceSection | null>(null);
@@ -174,7 +180,7 @@ export function ShipHologram({
       ),
     [typeId]
   );
-  const choices = useKeyedLoad(unavailable ? null : String(typeId), loadChoices);
+  const choices = useKeyedLoad(drawing ? String(typeId) : null, loadChoices);
   const { canWarp, skins, canSiege, hasDirt, shows, lookScale } = choices.data ?? NO_CHOICES;
   const skinPanelWanted =
     choices.status === 'ready' &&
@@ -258,7 +264,7 @@ export function ShipHologram({
 
   useEffect(() => {
     const host = holder.current;
-    if (!host || unavailable || !backgroundReady) return;
+    if (!host || !drawing || !backgroundReady) return;
     const drawn = document.createElement('canvas');
     drawn.className = 'block h-full w-full cursor-grab active:cursor-grabbing';
     host.append(drawn);
@@ -286,6 +292,7 @@ export function ShipHologram({
           animate: animate.current,
           glide: false,
           compact,
+          still,
           padding,
           background: sentBackground,
           onLost: () => setStatus('failed'),
@@ -309,7 +316,10 @@ export function ShipHologram({
         }
         if (backgroundNow.current !== sentBackground) shown.setBackground(backgroundNow.current);
         catchUp(shown, sentPaint);
-        if (expandedNow.current) shown.setExpanded(true);
+        if (expandedNow.current) {
+          shown.setExpanded(true);
+          shown.setPadding(0);
+        }
       })
       .catch(() => {
         if (!signal.aborted) setStatus((now) => (now === 'shown' ? now : 'failed'));
@@ -321,14 +331,14 @@ export function ShipHologram({
       setCanvas(null);
       setStatus((now) => (now === 'shown' ? 'loading' : now));
     };
-  }, [typeId, unavailable, compact, backgroundReady, padding, paintNow, catchUp]);
+  }, [typeId, drawing, still, compact, backgroundReady, padding, paintNow, catchUp]);
 
   useEffect(() => {
     expandedNow.current = open;
     shownShip.current?.setExpanded(open);
     shownShip.current?.setPadding(open ? 0 : padding);
     const home = holder.current;
-    if (!canvas || !home) return;
+    if (!canvas?.parentNode || !home) return;
     if (open && fullHost) fullHost.append(canvas);
     else home.append(canvas);
   }, [canvas, open, fullHost, padding]);
@@ -477,7 +487,7 @@ export function ShipHologram({
       >
         <ShipRender typeId={typeId} size={phone ? 256 : 512} eager />
       </div>
-      {shown && (
+      {(shown || (shipModelRead && !unavailable && shipModel === 'off')) && (
         <div
           className={cx(
             'absolute left-1/2 -translate-x-1/2 [&_button]:max-h-[10cqw] [&_button]:max-w-[10cqw] [&_svg]:size-[min(1.25rem,3.5cqw)]',
@@ -485,16 +495,18 @@ export function ShipHologram({
           )}
           style={{ bottom: controlsBottom }}
         >
-          <IconButton
-            icon={<ShipSkin />}
-            label={t('fittings.ring.appearance')}
-            size="sm"
-            aria-haspopup="dialog"
-            aria-expanded={panel === 'all'}
-            className="bg-bg/70"
-            onClick={() => setPanel('all')}
-          />
-          {canWarp && (
+          {shown && (
+            <IconButton
+              icon={<ShipSkin />}
+              label={t('fittings.ring.appearance')}
+              size="sm"
+              aria-haspopup="dialog"
+              aria-expanded={panel === 'all'}
+              className="bg-bg/70"
+              onClick={() => setPanel('all')}
+            />
+          )}
+          {shown && canWarp && (
             <IconButton
               icon={<Warp />}
               label={t('fittings.ring.warpShip')}
@@ -536,6 +548,11 @@ export function ShipHologram({
           <div className="absolute inset-0 flex flex-col" style={clearOfPanel}>
             <div className="relative min-h-0 flex-1">
               <div ref={setFullHost} aria-hidden="true" className="absolute inset-0 bg-bg" />
+              {!shown && (
+                <div className="pointer-events-none absolute inset-0 m-auto aspect-square w-[min(100%,32rem)]">
+                  <ShipRender typeId={typeId} size={512} eager />
+                </div>
+              )}
               {pngFailed && (
                 <OutcomeNote
                   outcome={{ tone: 'alert', text: t('fittings.ring.savePngFailed') }}

@@ -368,6 +368,15 @@ The hull reflects the sky around it, as in the game. Expand the ship, open **Sce
 - Also asked as: reflection, reflections, shiny hull, shine, lighting, nebula reflection, transparent background
 - Answer id: `fit-ship-reflections`
 
+### The 3D ship makes the page slow. Can I turn it down?
+
+Yes. In **Settings**, under **Display**, set **3D ship** to **Still** to stop its idle movement, or to **Off** for a flat picture. It stays on that device. You can still expand the ship to see it in 3D. The app also lowers the picture quality by itself when frames run slow.
+
+- Page: `/settings/display`
+- Login: not needed
+- Also asked as: lag, frame rate, fps, slow, stutter, turn off 3d, disable ship model, performance
+- Answer id: `fit-ship-slow`
+
 ### How do I preview a SKIN or background on my ship?
 
 Expand the ship in the fitting's ring, then press **SKIN** or **Scene** and pick a tile. You can search the SKINs by name. **Scene** also moves the sun and makes the hull cleaner or dirtier; **Reset** puts both back. It only changes how the ship looks here, not your fit or anything in game.

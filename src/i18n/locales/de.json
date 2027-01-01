@@ -17513,6 +17513,13 @@
     },
     "fontScaleLabel": "Textgröße",
     "fontScaleAlias": "Schriftgröße",
+    "shipModelLabel": "3D-Schiff",
+    "shipModelHint": "„Standbild“ oder „Aus“ hilft, wenn Seiten träge wirken. Im Vollbild wird das 3D-Schiff weiterhin angezeigt.",
+    "shipModel": {
+      "animated": "Animiert",
+      "still": "Standbild",
+      "off": "Aus"
+    },
     "singleKeyShortcutsLabel": "Einzeltasten-Kürzel",
     "singleKeyShortcutsHint": "G, dann ein Buchstabe springt zu einer Seite; ? listet sie auf. Schalten Sie sie aus, wenn Spracheingabe sie auslöst.",
     "singleKeyShortcutsOffNote": "Einzeltasten-Kürzel sind aus. Esc schließt weiterhin einen offenen Dialog, und die Befehlspalette öffnet sich weiterhin über ihre Taste.",

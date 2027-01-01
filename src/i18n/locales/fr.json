@@ -18339,6 +18339,13 @@
     },
     "fontScaleLabel": "Taille du texte",
     "fontScaleAlias": "Taille de police",
+    "shipModelLabel": "Vaisseau 3D",
+    "shipModelHint": "« Fixe » ou « Désactivé » peut aider si les pages sont lentes. Le plein écran affiche toujours le vaisseau en 3D.",
+    "shipModel": {
+      "animated": "Animé",
+      "still": "Fixe",
+      "off": "Désactivé"
+    },
     "singleKeyShortcutsLabel": "Raccourcis à une touche",
     "singleKeyShortcutsHint": "G puis une lettre mène à une page ; ? les liste. Désactivez si la saisie vocale les déclenche.",
     "singleKeyShortcutsOffNote": "Les raccourcis à une touche sont désactivés. Échap ferme toujours une boîte de dialogue ouverte, et la palette de commandes s’ouvre toujours avec sa touche.",

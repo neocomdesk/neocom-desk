@@ -16629,6 +16629,13 @@
     },
     "fontScaleLabel": "글자 크기",
     "fontScaleAlias": "폰트 크기",
+    "shipModelLabel": "3D 함선",
+    "shipModelHint": "페이지가 느리면 정지 또는 끄기를 사용해 보세요. 전체 화면에서는 계속 3D 함선이 표시됩니다.",
+    "shipModel": {
+      "animated": "애니메이션",
+      "still": "정지",
+      "off": "끄기"
+    },
     "singleKeyShortcutsLabel": "한 키 단축키",
     "singleKeyShortcutsHint": "G를 누른 뒤 글자를 누르면 해당 페이지로 이동하고, ?는 목록을 보여줘요. 음성 입력이 단축키를 작동시키면 끄세요.",
     "singleKeyShortcutsOffNote": "한 키 단축키가 꺼져 있어요. Esc는 여전히 열린 대화상자를 닫고, 명령 팔레트도 해당 키로 열려요.",

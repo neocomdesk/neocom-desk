@@ -18339,6 +18339,13 @@
     },
     "fontScaleLabel": "Tamaño del texto",
     "fontScaleAlias": "Tamaño de fuente",
+    "shipModelLabel": "Nave en 3D",
+    "shipModelHint": "«Fija» o «Desactivada» ayudan si las páginas van lentas. La pantalla completa sigue mostrando la nave en 3D.",
+    "shipModel": {
+      "animated": "Animada",
+      "still": "Fija",
+      "off": "Desactivada"
+    },
     "singleKeyShortcutsLabel": "Atajos de una tecla",
     "singleKeyShortcutsHint": "G y luego una letra salta a una página; ? los lista. Desactívalo si la entrada por voz los activa.",
     "singleKeyShortcutsOffNote": "Los atajos de una tecla están desactivados. Esc sigue cerrando un diálogo abierto, y la paleta de comandos sigue abriéndose con su tecla.",

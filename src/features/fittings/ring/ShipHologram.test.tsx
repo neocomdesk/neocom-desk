@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ModuleGroup, SkinChoice } from '@neocomdesk/eve-ship-hologram';
 import { ShipHologram } from './ShipHologram';
+import { useShipModel } from '@/lib/shipModel';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
 import { fakeMediaQueryList, stubViewport } from '@/test/viewport';
@@ -101,6 +102,7 @@ afterEach(() => {
   loadShipTree.mockResolvedValue(SHIP_TREE);
   vi.restoreAllMocks();
   localStorage.clear();
+  useShipModel.setState({ value: 'animated' });
 });
 
 function shows() {
@@ -141,6 +143,36 @@ describe('ShipHologram', () => {
   });
 
   describe('with WebGL 2', () => {
+    it('asks for a still ship when the setting says so', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      await useShipModel.getState().setValue('still');
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      await waitFor(() => expect(show).toHaveBeenCalledTimes(1));
+      expect((show.mock.calls[0] as ShowCall)[2].still).toBe(true);
+    });
+
+    it('draws no 3D until the ship is expanded when the setting is off', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      await useShipModel.getState().setValue('off');
+      const { container } = render(<ShipHologram typeId={587} name="Rifter" padding={0.2} />);
+      const expand = await screen.findByRole('button', { name: 'fittings.ring.expandShip' });
+      expect(screen.queryByRole('button', { name: 'fittings.ring.appearance' })).toBeNull();
+      expect(posterOf(container)).toContain('/types/587/render');
+      expect(show).not.toHaveBeenCalled();
+      fireEvent.click(expand);
+      await waitFor(() => expect(setExpanded).toHaveBeenCalledWith(true));
+      expect(setPadding).toHaveBeenLastCalledWith(0);
+      const [canvas, , options] = show.mock.calls[0] as ShowCall;
+      expect(options.still).toBe(false);
+      expect(canvas.isConnected).toBe(true);
+      fireEvent.click(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'common.close' })
+      );
+      await waitFor(() => expect(canvas.isConnected).toBe(false));
+      expect(document.querySelector('canvas')).toBeNull();
+    });
     it('shows the type on a canvas of its own and stops when it unmounts', async () => {
       vi.stubGlobal('WebGL2RenderingContext', class {});
       shows();
