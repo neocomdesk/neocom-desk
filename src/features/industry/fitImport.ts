@@ -13,8 +13,9 @@ import {
   parseAppraisalPasteDetailed,
   type AppraisalUnreadableLine,
 } from '@/engine/market/appraisalPaste';
+import { pastedCopyRuns } from '@/engine/market/appraisalBlueprints';
 import type { ActivityFacilityDefaults } from './facilityDefaults';
-import { findOwnedBlueprint } from './data';
+import { findOwnedBlueprint, heldCopies } from './data';
 import type { BlueprintCatalog, BlueprintCatalogEntry } from './blueprintCatalog';
 import { newBuildPlan } from './newBuildPlan';
 import { addBuildGroup, type BuildGroupsValue } from './buildGroups';
@@ -95,20 +96,33 @@ function linesByName(rows: readonly { name: string; lines: number[] }[]): Map<st
 
 function listAsFit(
   text: string,
-  catalog: BlueprintCatalog
-): { fit: EftFit; unreadable: FitImportUnreadableLine[]; lines: Map<string, number[]> } {
+  catalog: BlueprintCatalog,
+  ownedBlueprints: readonly CharacterBlueprint[]
+): {
+  fit: EftFit;
+  unreadable: FitImportUnreadableLine[];
+  lines: Map<string, number[]>;
+} {
   const blueprints = blueprintIndexFor(catalog);
+  const held = heldCopies(ownedBlueprints);
+  const unitsOf = (entry: BlueprintCatalogEntry, copies: number): number => {
+    const { runs } = pastedCopyRuns(held.get(entry.blueprintTypeID) ?? [], copies);
+    return runs * (resolutionOf(entry)?.unitsPerRun ?? 1);
+  };
   const { entries, unreadable } = parseAppraisalPasteDetailed(text, { textQuantityAsOne: true });
   return {
     fit: {
       shipName: '',
       fitName: '',
       headerLine: 0,
-      items: entries.map((entry) => ({
-        name: entry.name,
-        quantity: blueprints.has(entry.name.trim().toLowerCase()) ? 1 : entry.quantity,
-        line: entry.lines[0],
-      })),
+      items: entries.map((entry) => {
+        const blueprint = blueprints.get(entry.name.trim().toLowerCase());
+        return {
+          name: entry.name,
+          quantity: blueprint ? unitsOf(blueprint, entry.quantity) : entry.quantity,
+          line: entry.lines[0],
+        };
+      }),
       mutations: [],
       errors: [],
     },
@@ -120,6 +134,7 @@ function listAsFit(
 export function previewFitImport(
   text: string,
   catalog: BlueprintCatalog,
+  ownedBlueprints: readonly CharacterBlueprint[],
   options: { includeCharges?: boolean } = {}
 ): FitImportPreview {
   if (looksLikeEftFit(text)) {
@@ -133,7 +148,7 @@ export function previewFitImport(
     ]);
     return { ...result, unreadable, linesByName: lines };
   }
-  const { fit, unreadable, lines } = listAsFit(text, catalog);
+  const { fit, unreadable, lines } = listAsFit(text, catalog, ownedBlueprints);
   return {
     ...fitToBuildPlans(fit, listLookup(catalog), { ...options, asList: true }),
     unreadable,

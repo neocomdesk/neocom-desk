@@ -13,7 +13,10 @@ vi.mock('@/features/character/allCharactersFanOut', () => ({
     skipped: [],
   }),
 }));
-vi.mock('@/features/industry/data', () => ({ loadCharacterBlueprints: vi.fn() }));
+vi.mock('@/features/industry/data', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  loadCharacterBlueprints: vi.fn(),
+}));
 
 describe('loadOwnedBlueprintCopies', () => {
   it('groups every character’s copies by blueprint, leaving originals out', async () => {

@@ -16,7 +16,7 @@ import {
   type CharacterBoardItem,
 } from '@/engine/character/board';
 import { filterByKinds, splitOverdueBeforeToday } from '@/engine/character/deadlines';
-import { boardSourcesWithSharedPops } from '@/features/character/calendarSharedPops';
+import { boardSourcesWithSharedPops, sharedPopIdOf } from '@/features/character/calendarSharedPops';
 import { DEFAULT_SHARED_POP_TIME } from '@/features/character/calendarSharedPopTime';
 import { shownKinds } from '@/features/character/calendarKindFilter';
 import { KIND_LABEL } from '@/features/character/calendarKindLabels';
@@ -249,7 +249,8 @@ export const sp: Builder = (feeds, { t }) => {
 
 function boardItemHref(item: CharacterBoardItem): string {
   if (item.kind === 'calendarEvent') return openHref('/calendar', item.sourceId);
-  if (item.kind === 'sharedMoonPop') return sharedPopCalendarHref(item.detailId ?? item.sourceId);
+  const popId = sharedPopIdOf(item);
+  if (popId) return sharedPopCalendarHref(popId);
   if (item.kind === 'contractExpiry') return highlightHref('/contracts/history', item.sourceId);
   return '/calendar';
 }

@@ -2,6 +2,7 @@ import type {
   BoardCalendarEventSource,
   BoardClockSource,
   BoardCorporation,
+  CharacterBoardItem,
 } from '@/engine/character/board';
 import { MINUTE_MS } from '@/lib/age';
 import type { SharedPopView } from '@/sync/sharedPops';
@@ -176,8 +177,32 @@ export function dropEventsOfSharedPops<T extends BoardCalendarEventSource>(
   return events.filter((event) => !isPop(event.subject, event.deadlineMs));
 }
 
+function chunksWithSharedPops(
+  chunks: readonly BoardClockSource[],
+  entries: readonly SharedPopEntry[],
+  nowMs: number
+): BoardClockSource[] {
+  return chunks.map((chunk) => {
+    const structureId = Number(chunk.id.split(':').at(-1));
+    const match = entries.find(
+      ({ pop }) =>
+        pop.structureId === structureId &&
+        sharedPopIsShown(pop, nowMs) &&
+        chunk.deadlineMs > Date.parse(pop.startedAt) &&
+        chunk.deadlineMs <= Date.parse(pop.expiresAt)
+    );
+    return match ? { ...chunk, detailId: match.pop.id } : chunk;
+  });
+}
+
+export function sharedPopIdOf(item: CharacterBoardItem): string | undefined {
+  if (item.kind === 'sharedMoonPop') return item.detailId ?? item.sourceId;
+  return item.kind === 'moonChunk' ? item.detailId : undefined;
+}
+
 export interface SharedPopBoardInput {
   calendarEvents?: BoardCalendarEventSource[];
+  moonChunks?: BoardClockSource[];
   sharedMoonPops?: BoardClockSource[];
   sharedPops: SharedPopEntry[];
   readableRefineries: number[];
@@ -195,6 +220,8 @@ export function boardSourcesWithSharedPops<D extends SharedPopBoardInput>(
     calendarEvents:
       calendarEvents &&
       dropEventsOfSharedPops(calendarEvents, data.sharedPops, readable, data.loadedAtMs, pref),
+    moonChunks:
+      data.moonChunks && chunksWithSharedPops(data.moonChunks, data.sharedPops, data.loadedAtMs),
     sharedMoonPops:
       data.sharedMoonPops && toSharedPopSources(data.sharedPops, readable, data.loadedAtMs, pref),
   };

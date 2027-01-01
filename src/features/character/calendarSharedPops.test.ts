@@ -1,12 +1,15 @@
 import { DAY_MS, HOUR_MS, MINUTE_MS } from '@/lib/age';
 import { describe, expect, it, vi } from 'vitest';
 import { buildCharacterBoard } from '@/engine/character/board';
+import { toCorpCalendarSources } from '@/engine/character/corpCalendar';
+import { buildCorpBoard, mergeCorpBoards } from '@/engine/corp/board';
 import { filterByCorporation, filterBySharingCorporation } from '@/engine/character/deadlines';
 import { parseStartLink, popOfStartLink } from '@/features/survey/startLink';
 import type { SharedPopView } from '@/sync/sharedPops';
 import type { BoardCalendarEventSource, BoardClockSource } from '@/engine/character/board';
 import {
   boardSourcesWithSharedPops,
+  sharedPopIdOf,
   dropEventsOfSharedPops,
   sharedPopIsShown,
   sharedPopMiningState,
@@ -416,6 +419,46 @@ describe('the board sources with Shared Pops resolved', () => {
   it('takes the events it is given (the RSVP overrides) in place of the read ones', () => {
     const out = boardSourcesWithSharedPops(data, 'asShared', [{ ...other, response: 'declined' }]);
     expect(out.calendarEvents).toEqual([{ ...other, response: 'declined' }]);
+  });
+
+  it('points a corp moon chunk at the Shared Pop of the same Extraction', () => {
+    const chunks = (structureId: number, chunkArrivalMs: number): BoardClockSource[] =>
+      toCorpCalendarSources(
+        mergeCorpBoards([
+          {
+            corporationId: CORP.id,
+            items: buildCorpBoard({
+              nowMs: NOW,
+              staleWindowMs: DAY_MS,
+              extractions: [
+                {
+                  structureId,
+                  subject: 'Ainsan - Foil Finish Foundry',
+                  chunkArrivalMs,
+                  naturalDecayMs: chunkArrivalMs + 3 * HOUR_MS,
+                },
+              ],
+            }),
+          },
+        ]),
+        new Map()
+      ).moonChunks;
+    const { structureId } = named.pop;
+    const out = boardSourcesWithSharedPops(
+      {
+        ...data,
+        moonChunks: [
+          ...chunks(structureId, popAt),
+          ...chunks(structureId + 1, popAt),
+          ...chunks(structureId, popAt + 30 * DAY_MS),
+        ],
+        readableRefineries: [structureId, structureId + 1],
+      },
+      'asShared'
+    );
+    expect(out.moonChunks?.map((c) => c.detailId)).toEqual([named.pop.id, undefined, undefined]);
+    const board = buildCharacterBoard({ nowMs: NOW, moonChunks: out.moonChunks });
+    expect(board.map(sharedPopIdOf).filter(Boolean)).toEqual([named.pop.id]);
   });
 
   it('leaves a source that could not be read unread', () => {

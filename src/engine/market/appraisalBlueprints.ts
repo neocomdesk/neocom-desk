@@ -36,14 +36,22 @@ export interface BlueprintBuild {
 
 export type BlueprintLookup = (typeId: number, copies: number) => BlueprintBuild | null;
 
+export function pastedCopyRuns(
+  held: readonly BlueprintCopy[],
+  quantity: number
+): { used: BlueprintCopy[]; spare: number; runs: number } {
+  const used = [...held].sort((a, b) => a.me - b.me || a.runs - b.runs).slice(0, quantity);
+  const spare = quantity - used.length;
+  return { used, spare, runs: sum(used.map((copy) => copy.runs)) + spare };
+}
+
 export function stackBuild(
   blueprint: IndustryBlueprint,
   held: readonly BlueprintCopy[],
   quantity: number,
   ctx: FacilityContext
 ): { runs: number; materials: { typeID: number; quantity: number }[]; copy?: HeldCopies } {
-  const used = [...held].sort((a, b) => a.me - b.me || a.runs - b.runs).slice(0, quantity);
-  const spare = quantity - used.length;
+  const { used, spare, runs: totalRuns } = pastedCopyRuns(held, quantity);
   const jobs = used.map((copy) => ({ ...copy, times: 1 }));
   if (spare > 0) jobs.push({ runs: 1, me: 0, times: spare });
   const materials = new Map<number, number>();
@@ -54,7 +62,7 @@ export function stackBuild(
     }
   }
   return {
-    runs: sum(jobs.map((job) => job.runs * job.times)),
+    runs: totalRuns,
     materials: [...materials].map(([typeID, total]) => ({ typeID, quantity: total })),
     copy:
       used.length === 0

@@ -165,11 +165,12 @@ Not a route: replaces the list in `Industry.tsx:626` while `comparing`. Panel "C
 
 ## 4. Fit Import (`FitImportDialog.tsx`, `fitImport.ts`, `engine/import/fitToBuildPlans.ts`)
 
-Modal "Import a list of items" (`industry.fitImportTitle`; an EFT fit, or any item, inventory or blueprint list: no header needed, a blueprint line is one run) opened from toolbar icon or router state `fitImportText`.
+Modal "Import a list of items" (`industry.fitImportTitle`; an EFT fit, or any item, inventory or blueprint list: no header needed, a blueprint counts the runs on the copies pasted) opened from toolbar icon or router state `fitImportText`.
 
 - Layout: two columns from `md` (paste box left, result right), stacked on a phone; `Modal` `medium`, so a bottom sheet on a phone. The preview follows the text as it changes; there is no parse step.
 - Controls: line-numbered textarea (`LineNumberTextArea`, no wrapping; unreadable and unrecognised lines have a red number), "Include loaded ammo, one run each" checkbox (under the loaded ammo, only when the fit has some), footer Apply "Create N plans" / "Create 1 plan" (hidden until something is pasted, disabled at 0).
 - Result: "Can't import" first, then the new group's name and its plans (hull first, "Product xQty", "N runs", optional "spare M"). "Can't import" lists unreadable lines with their line numbers, names that are not a recognised item, and items with no blueprint; while market names are unavailable, unbuildable names are listed without a reason. "Loaded ammo - not imported" when charges are excluded; header-failed alert when no `[Ship, Fit]` header.
+- Blueprint lines: repeated lines add up, and N pasted copies count the runs on N copies the character holds (lowest ME first when more are held), then one run for each other copy or original (`pastedCopyRuns`, the Appraisal's counting rule; the Appraisal counts every character's copies, the import only the active character's). One plan holds them all, so its materials use one blueprint tier even when the copies' ME differs.
 - Aggregation: one pass keyed by resolved blueprint (one-line-per-copy and `xN` suffix both count); runs = ceil(quantity / unitsPerRun), clamped to `MAX_JOB_RUNS`; hull gets its own plan.
 - Apply (`Industry.tsx:482`, `applyFitImport`): group name "<fit> — <ship>" (`industry.fitImportGroupName`) / header / hull / "New group"; group record written first, then all plans in one `createBuildPlans`; plans take ME/TE from owned copy else assumed ME/TE, hub/price basis from the most recent plan, location from Remembered Location; `updatedAt` stepped newest-first so the hull defines the batch's "most recent" hub. Group expanded and the page navigates to the group page.
 - Ammo is excluded by default; Remembered Location is never written by an import (GLOSSARY.md **Remembered Location**).
@@ -617,6 +618,15 @@ Yes, no original needed. Open your Tech two Build Plan and press **Change tier**
 - Login: needed
 - Also asked as: invention, invent, T1 copies, blueprint copy, no original, T2 blueprint, BPC invention
 - Answer id: `invent-from-copies`
+
+### How do I plan everything my blueprint copies can build?
+
+Copy the blueprints from your in-game inventory. In Industry, press **Paste a list of items** above your Build Plans and paste them in. You get one group with a plan for each blueprint. Repeated copies add up, using the runs left on the ones you hold. The group page lists all the materials.
+
+- Page: `/industry/plans`
+- Login: needed
+- Also asked as: paste blueprints, blueprint copies, BPC list, import blueprints, total materials, runs, build group
+- Answer id: `paste-blueprint-copies`
 
 ### Should I buy compressed ore or ice instead of the materials?
 
