@@ -7,7 +7,7 @@ import { useStorageAtRisk } from './storageAtRisk';
 import type { SettingsGroup } from './sections';
 
 const GROUPS: readonly SettingsGroup[] = [
-  { id: 'data', labelKey: 'settings.groups.data', sections: ['offline'] },
+  { id: 'account', labelKey: 'settings.groups.account', sections: ['app'] },
 ];
 
 beforeEach(() => {
@@ -19,7 +19,7 @@ describe('Offline data attention dot', () => {
     useStorageAtRisk.setState({ atRisk: true });
     render(
       <MemoryRouter>
-        <SettingsNav groups={GROUPS} value="offline" />
+        <SettingsNav groups={GROUPS} value="app" />
       </MemoryRouter>
     );
     expect(screen.getByRole('img', { name: 'Data not protected' })).toBeInTheDocument();
@@ -40,7 +40,7 @@ describe('Offline data attention dot', () => {
   it('shows nothing when storage is not at risk', () => {
     render(
       <MemoryRouter>
-        <SettingsNav groups={GROUPS} value="offline" />
+        <SettingsNav groups={GROUPS} value="app" />
       </MemoryRouter>
     );
     expect(screen.queryByRole('img', { name: 'Data not protected' })).not.toBeInTheDocument();

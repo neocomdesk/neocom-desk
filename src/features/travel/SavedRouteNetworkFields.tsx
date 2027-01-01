@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Spinner } from '@/components/ui';
 import { useSolarSystemIndex } from '@/features/route/useSolarSystems';
@@ -12,6 +13,7 @@ import { useAnsiblexGates } from '@/features/route/ansiblexGates';
 import { RouteHoleFields } from './RouteRulesPanel';
 
 export function SavedRouteNetworkFields() {
+  const { t } = useTranslation();
   const holeQuery = useRouteHoleQuery(NO_HOLE_OVERRIDES);
   const bridgeQuery = useRouteBridgeQuery(null);
   const gateRecords = useAnsiblexGates();
@@ -30,6 +32,7 @@ export function SavedRouteNetworkFields() {
           onBridgesChange: (enabled) => void useRouteBridgesEnabled.getState().setValue(enabled),
           bridgeCount: gateRecords?.length ?? 0,
           onManageBridges: () => setDialog('search'),
+          note: t('settings.scope.device'),
         }}
       />
       {dialog !== null && (

@@ -1,6 +1,6 @@
 # Sync, backup, delete data
 
-Cross-device sync of Editable Data (Firebase), encrypted device backup, log out, delete all data, and the shell indicators that report sync state. No page of its own: the user surfaces are Settings › App & backup / Log out & delete / Cached data (`/settings/app`, `/settings/device`, `/settings/dataAge`), the rail's status dot, an error note, the Characters page's Remove, and Help › FAQ. Terms per `GLOSSARY.md`: Editable Data, Synced Collection, Character, Tab Leader, Notification Feed, Scheduled Push, Projection.
+Cross-device sync of Editable Data (Firebase), encrypted device backup, log out, delete all data, and the shell indicators that report sync state. No page of its own: the user surfaces are Settings › Backup & removal / App & storage (`/settings/backup`, `/settings/app`), the rail's status dot, an error note, the Characters page's Remove, and Help › FAQ. Terms per `GLOSSARY.md`: Editable Data, Synced Collection, Character, Tab Leader, Notification Feed, Scheduled Push, Projection.
 
 ## Feature table
 
@@ -17,7 +17,7 @@ Cross-device sync of Editable Data (Firebase), encrypted device backup, log out,
 | Log out of all characters | `src/features/settings/DevicePanel.tsx`, `src/features/character/logoutAll.ts:23` | Dexie, Firebase session | - |
 | Delete all data (remote purge, then local wipe) | `DevicePanel.tsx:57`, `src/features/character/deleteAllCharacterData.ts` | Firestore + all device storage | - |
 | Remove one Character (last push, local delete) | Characters page; `src/features/character/removeCharacter.ts:52` | Dexie | - |
-| Data Age table / Activity Log (Cached data, Activity Log) | `src/routes/Settings.tsx:289,156` | in-memory `src/stores/activityLog.ts` | - |
+| Data Age table / Activity Log (App & storage, Activity log) | `src/routes/Settings.tsx:289,156` | in-memory `src/stores/activityLog.ts` | - |
 | Scheduled Push device registration | `src/sync/deviceRegistration.ts` | FCM + callable `registerDevice` | pointer: Notifications panel owns the enable flow |
 | Remote inactivity purge (90 d) and feed purge | `functions/src/purgeStaleAccounts.ts`, `purgeFeed.ts` | Firestore | - |
 
@@ -29,7 +29,7 @@ Sync is **configured** only when `VITE_FIREBASE_API_KEY` is set and `MODE !== 't
 
 - **Top jobs (ranked):** 1. "Is my work synced?" (rail dot, error note). 2. "Set up a new device with all my Characters" (export and import backup). 3. "Log out, or delete everything" (`20260926-223948`).
 - **Device and cadence:** desktop primary (owner, 2026-10-11); rare. Backup and delete are one-off moments (inferred). Phone parity: the phone shows no sync dot (see gaps).
-- **Above the fold:** n/a. Moment of use: a glance at the dot; in Settings › App & backup and Log out & delete, the action cards.
+- **Above the fold:** n/a. Moment of use: a glance at the dot; in Settings › Backup & removal, the action cards.
 - **Not for:** how fresh EVE data is (Data Age, and the Characters page's "Last synced", which is ESI age).
 - **Sources:** owner, 2026-10-11 (desktop primary, phone for one-off lookups); ADR 0001, ADR 0014; decisions `20260829-094708-sync-backend`, `20260926-223948`, `20260926-214853`, `20260910-164633`; `settings.md` (backup solves 20+ alt re-login).
 - **Unconfirmed:** that pilots check sync state at all; how often backup is used.
@@ -116,12 +116,12 @@ Refresh tokens: Dexie `tokens` only. Firebase gets one short-lived access token 
 
 Status is per Character in memory (`src/sync/status.ts:22`); the UI subscribes to the **active** Character's stream (plus statuses without a `characterId`) (`src/app/useSyncStatus.ts:20`). Nothing about sync is persisted except bookkeeping keys (ownerHash, tombstones, cursors, heartbeat, settingsMeta) in Dexie `settings`.
 
-## Settings › App & backup / Log out & delete / Cached data (`/settings/app`, `/settings/device`, `/settings/dataAge`, `src/routes/Settings.tsx:1100`)
+## Settings › Backup & removal / App & storage (`/settings/backup`, `/settings/app`, `src/routes/Settings.tsx:1100`)
 
-Rendered order: a 2-up grid (from `xl`) of Data, Install, Export, Import; then the Log out and delete panel (full width); then Data Age. Phone: single column, section reached from the Settings list.
+Rendered order: Backup & removal is Export, Import, then the Log out and delete panel; App & storage is App updates, Install, Offline data, Cached data, Data Age. Single column.
 
 1. **Data** (`:517`): hint "Clear locally cached EVE data if a view looks stale or you're troubleshooting — the app refetches from ESI as needed." Button **Clear cached ESI data** = `db.esiCache.clear()` for every Character (blunt on purpose: all cache rows, shared reference data included); shows "Cache cleared." 2 s. Does not touch Editable Data. Below a rule, **Reset saved view preferences** (`:555`): `db.settings.bulkDelete(VIEW_PREFERENCE_KEYS)` (`src/lib/viewPreferenceKeys.ts`) then reloads the page; leaves Character groups, plans, saved comparisons, starred Characters, ore tags untouched.
-2. **Update now** (App & backup section `UpdatePanel.tsx`, phone index row, rail dot; one check per Settings mount via `app/updateAvailable.ts`, state `checking/current/available/offline`; the check first reads the build's `version.json` (`src/app/latestRelease.ts`, `no-store`, not precached) and compares it with `__APP_RELEASE__`: same = current, different = available at once with the worker's download started in the background, unreadable = ask the worker and wait on its install as before; the 5-minute timer and the tab-resume check in `ReloadPrompt` read the same file first: same = no worker request at all, different = marks `available` and starts the download, unreadable = `registration.update()` as before). The install precaches only the boot graph (~273 assets, ~0.73 MB gzip, `src/app/lazyChunks.ts`); the other route chunks are named in `lazy-chunks.json` and warmed at idle (below Settings → Offline data → "App pages"): **Update now** -> `forceUpdate()` (`src/app/forceUpdate.ts`): covers the page with the boot screen (`bootCover.ts`), `registration.update()`, wait up to 20 s for install, post `SKIP_WAITING`, wait up to 4 s for `controllerchange` (`src/app/swUpdate.ts`), reload; the whole check gives up after 30 s; reloads even when already current or no service worker (dev); returns `failed` (cover removed, no reload) on error -> alert "Could not check for a new version. Check your connection and try again." Button shows its loading spinner while working.
+2. **Update now** (App & storage section `UpdatePanel.tsx`, phone index row, rail dot; one check per Settings mount via `app/updateAvailable.ts`, state `checking/current/available/offline`; the check first reads the build's `version.json` (`src/app/latestRelease.ts`, `no-store`, not precached) and compares it with `__APP_RELEASE__`: same = current, different = available at once with the worker's download started in the background, unreadable = ask the worker and wait on its install as before; the 5-minute timer and the tab-resume check in `ReloadPrompt` read the same file first: same = no worker request at all, different = marks `available` and starts the download, unreadable = `registration.update()` as before). The install precaches only the boot graph (~273 assets, ~0.73 MB gzip, `src/app/lazyChunks.ts`); the other route chunks are named in `lazy-chunks.json` and warmed at idle (below Settings → Offline data → "App pages"): **Update now** -> `forceUpdate()` (`src/app/forceUpdate.ts`): covers the page with the boot screen (`bootCover.ts`), `registration.update()`, wait up to 20 s for install, post `SKIP_WAITING`, wait up to 4 s for `controllerchange` (`src/app/swUpdate.ts`), reload; the whole check gives up after 30 s; reloads even when already current or no service worker (dev); returns `failed` (cover removed, no reload) on error -> alert "Could not check for a new version. Check your connection and try again." Button shows its loading spinner while working.
 3. **Export backup** (`:369`): password field (`type=password`, `autoComplete=new-password`), button **Download backup** disabled until a non-empty password and while exporting; warning (amber) "The password is the only protection on this file ... there is no recovery if you lose it." Success "Backup downloaded." (clears password; 2 s); failure alert "Couldn't create the backup. Try again." No Character picker: always every Character on the device. File name `neocom-desk-backup-YYYY-MM-DD.json` (`src/backup/io.ts:49`).
 4. **Import backup** (`:427`): hidden file input (accept `application/json`) behind **Choose file**, file name or "No file chosen", password field, **Import backup** (disabled until file and password). Success line (polite status): "Added N character(s); skipped M already on this device." plus "Reloading to pick up the imported data…"; when anything new was added (characters or settings) the page reloads after 2 s (`:452`) so tokens and `sync.` settings reach the stores. Failure: single alert "Unable to decrypt file. Check the password and try again." for every error (wrong password, corrupt file, not a backup, bad JSON).
 5. **Log out and delete** (`DevicePanel.tsx`): shows "N character(s) are logged in on this device." Two danger buttons (disabled with 0 Characters): **Log out** and **Delete all**, each with a confirm dialog.
@@ -195,7 +195,7 @@ None of these features need an ESI scope. Sign-in to Firebase requires a refresh
 - Distinct import errors (not a backup file / wrong password / unsupported version) and a skipped-settings count.
 - Server-assigned timestamps (or hybrid logical clocks) for LWW.
 - Optional device-preference section in the backup.
-- Link "Delete your data" (`delete-data.html`) from Settings › Log out & delete and add Share Links/analytics lines to the FAQ.
+- Link "Delete your data" (`delete-data.html`) from Settings › Backup & removal and add Share Links/analytics lines to the FAQ.
 
 ## What viewers ask
 

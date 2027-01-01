@@ -3,7 +3,7 @@ import { SETTINGS_TABS } from '@/app/pageTabs';
 export type SettingsSectionId = (typeof SETTINGS_TABS)['tabs'][number]['id'];
 
 export interface SettingsGroup {
-  readonly id: 'preferences' | 'defaults' | 'account' | 'data';
+  readonly id: 'preferences' | 'pages' | 'corporation' | 'account';
   readonly labelKey: string;
   readonly sections: readonly SettingsSectionId[];
 }
@@ -15,39 +15,27 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
     sections: ['display', 'notifications'],
   },
   {
-    id: 'defaults',
-    labelKey: 'settings.groups.defaults',
-    sections: [
-      'industry',
-      'pi',
-      'market',
-      'miningTax',
-      'fleets',
-      'characters',
-      'corporation',
-      'discord',
-      'travel',
-    ],
+    id: 'pages',
+    labelKey: 'settings.groups.pages',
+    sections: ['industry', 'pi', 'market', 'miningTax', 'fleets', 'travel'],
+  },
+  {
+    id: 'corporation',
+    labelKey: 'settings.groups.corporation',
+    sections: ['corporation', 'discord'],
   },
   {
     id: 'account',
     labelKey: 'settings.groups.account',
-    sections: ['permissions', 'sync', 'app', 'device'],
-  },
-  {
-    id: 'data',
-    labelKey: 'settings.groups.data',
-    sections: ['dataAge', 'offline', 'activity'],
+    sections: ['permissions', 'sync', 'backup', 'app', 'activity'],
   },
 ];
 
 const CHARACTER_BOUND_SECTIONS: readonly SettingsSectionId[] = [
   'notifications',
-  'characters',
   'corporation',
   'discord',
   'permissions',
-  'sync',
 ];
 
 export function isHiddenFromVisitor(id: SettingsSectionId): boolean {
@@ -63,7 +51,10 @@ export function visibleSettingsGroups(access: {
     (id !== 'corporation' || access.corp) &&
     (id !== 'discord' || access.discord) &&
     !(access.visitor && isHiddenFromVisitor(id));
-  return SETTINGS_GROUPS.map((group) => ({ ...group, sections: group.sections.filter(allowed) }));
+  return SETTINGS_GROUPS.map((group) => ({
+    ...group,
+    sections: group.sections.filter(allowed),
+  })).filter((group) => group.sections.length > 0);
 }
 
 const LABEL_KEYS = new Map<string, string>(SETTINGS_TABS.tabs.map((tab) => [tab.id, tab.labelKey]));

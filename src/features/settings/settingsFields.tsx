@@ -73,7 +73,7 @@ export function CheckboxField({
       note={
         scope ? (
           <>
-            {hint} {t(`settings.scope.${scope}Field`)}
+            {hint} {t(`settings.scope.${scope}`)}
           </>
         ) : (
           hint

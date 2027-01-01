@@ -95,7 +95,7 @@ export function DevicePanel() {
   const administered = (communities ?? []).filter((entry) => entry.administered);
 
   return (
-    <Panel>
+    <Panel title={t('settings.deviceTitle')}>
       <div className="space-y-4">
         <SettingsHint>
           {loggedIn > 0

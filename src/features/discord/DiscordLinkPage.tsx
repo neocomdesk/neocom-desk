@@ -239,7 +239,7 @@ export function LinkedPanel({ discordName, name, result }: LinkedPanelProps) {
         )}
         <p className="text-xs text-text-dim">
           {t('discord.linked.unlinkHint')}{' '}
-          <Link to="/settings/characters" className={inlineLinkClassName}>
+          <Link to="/settings/discord" className={inlineLinkClassName}>
             {t('discord.linked.settings')}
           </Link>
         </p>

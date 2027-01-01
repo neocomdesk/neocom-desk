@@ -67,6 +67,7 @@ export interface RouteBridgeFieldsProps {
   onBridgesChange: (enabled: boolean) => void;
   bridgeCount: number;
   onManageBridges: () => void;
+  note?: string;
 }
 
 export function RouteBridgeFields({
@@ -74,6 +75,7 @@ export function RouteBridgeFields({
   onBridgesChange,
   bridgeCount,
   onManageBridges,
+  note,
 }: RouteBridgeFieldsProps) {
   const { t } = useTranslation();
   return (
@@ -88,6 +90,7 @@ export function RouteBridgeFields({
       <Button size="sm" variant="ghost" onClick={onManageBridges}>
         {t('travel.bridges.manage', { count: bridgeCount })}
       </Button>
+      {note && <p className="text-text-dim">{note}</p>}
     </div>
   );
 }
@@ -218,7 +221,7 @@ export function RouteHoleFields({
   const routeShip = useRouteShipMass().ship;
   const [sizeHull, setSizeHull] = useState<string | null>(null);
   const holesOff = !enabled;
-  const holesDim = holesOff ? ' opacity-50' : '';
+  const holesDim = holesOff ? ' opacity-50 [&_:is(button,input)]:disabled:opacity-100' : '';
   return (
     <section
       className={

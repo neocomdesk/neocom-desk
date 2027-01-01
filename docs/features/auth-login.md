@@ -22,7 +22,7 @@ Sign in with EVE SSO (first Character, or add an alt), choose how much to grant,
 - **Top jobs (ranked):** 1. "What will this do for me, and is it safe to give it my EVE login?" (the page is now the search hero and a footer, `20261218-114731`; the permissions and writes are listed in the custom-permissions dialog, `20261218-125901`; the fifth, Autopilot waypoints, is `20261003-175151`, the sixth, Open in EVE, `20261014-130951`, the seventh, Fleet invites, `20261223-161940`). 2. "Log in, or add an alt." 3. "Grant only what I am comfortable with" (Customize permissions, `20260924-143410`).
 - **Device and cadence:** desktop primary, since the app is used mainly at the desk beside the EVE client (owner, 2026-10-11); once per Character. Phone parity: the Play Store variant is a bare phone screen (`isPlayStoreApp`). New visitors land here from `/`.
 - **Above the fold:** heading, tagline, Log in with EVE Online, the custom-permissions link, then the preview board.
-- **Not for:** changing grants later (Settings › Permissions); logging out (Settings › Log out & delete).
+- **Not for:** changing grants later (Settings › Permissions); logging out (Settings › Backup & removal).
 - **Sources:** owner, 2026-10-11 (desktop primary, phone for one-off lookups); decisions `20260907-010343`, `20260924-165646`, `20260924-143410`, `20260925-182747`, `20260909-101500`, `20261003-175151`; ADR 0001; #295, #649, #1522, #1771.
 - **Unconfirmed:** none.
 
@@ -104,7 +104,7 @@ Dexie `characters`, `tokens` (refresh token never leaves device). `sessionStorag
 ## Observed gaps
 
 - Dead-grant redirect to `/login` is bounced by `Login` to `/characters` (`Login.tsx:Login()`) with no message; `state.from` unused. `useAuthFailure` is read only by `AuthFailureNotice`, `tokenProvider`, `PlanetaryIndustry`.
-- No logout control here (Settings > Log out & delete).
+- No logout control here (Settings > Backup & removal).
 
 ## Improvement ideas
 

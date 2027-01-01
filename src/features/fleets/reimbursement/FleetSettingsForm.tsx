@@ -1,15 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import {
-  Button,
-  Field,
-  Fields,
-  NativeSelect,
-  SegmentedControl,
-  Spinner,
-  TextInput,
-} from '@/components/ui';
+import { Button, Field, Fields, NativeSelect, Spinner, TextInput } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import { clampHoldBack } from '@/engine/communities/fleetPayouts';
@@ -19,6 +11,7 @@ import {
   type PayoutDefaults,
   type ReimbursementRuleSet,
 } from '@/engine/fleets/settings';
+import { SegmentedRow } from '@/features/settings/settingsFields';
 import { useCorpAccess } from '@/features/corp/useCorpAccess';
 import { formatIsk } from '@/lib/isk';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -26,6 +19,9 @@ import { TRADE_HUBS } from '@/market/hubs';
 import { usePayoutDefaults, useReimbursementSettings } from '../fleetSettings';
 import { RuleSetDialog } from './RuleSetDialog';
 import { basePays } from './basePays';
+
+const RULES: readonly PayoutDefaults['rule'][] = ['weighted', 'equal'];
+const BASES: readonly PayoutDefaults['basis'][] = ['buy', 'sell'];
 
 function PayoutDefaultsFields() {
   const { t } = useTranslation();
@@ -41,23 +37,23 @@ function PayoutDefaultsFields() {
     setHoldText(null);
   };
   return (
-    <Fields variant="stacked">
-      <Field label={t('fleets.settings.rule')}>
-        <SegmentedControl
-          size="sm"
-          label={t('fleets.settings.rule')}
-          value={defaults.rule}
-          onChange={(rule) => change({ rule })}
-          options={[
-            { value: 'weighted', label: t('fleets.payouts.split.byMinutes') },
-            { value: 'equal', label: t('communities.payouts.compose.ruleEqual') },
-          ]}
-        />
-      </Field>
+    <Fields variant="form">
+      <SegmentedRow
+        label={t('fleets.settings.rule')}
+        options={RULES}
+        selected={defaults.rule}
+        onSelect={(rule) => change({ rule })}
+        labelFor={(rule) =>
+          t(
+            rule === 'weighted'
+              ? 'fleets.payouts.split.byMinutes'
+              : 'communities.payouts.compose.ruleEqual'
+          )
+        }
+      />
       <Field label={t('communities.payouts.compose.holdBack')} htmlFor="fleet-hold-back">
         <TextInput
           id="fleet-hold-back"
-          size="sm"
           inputMode="numeric"
           className="w-20 text-right"
           value={holdText ?? String(defaults.holdBackPct)}
@@ -68,7 +64,6 @@ function PayoutDefaultsFields() {
       <Field label={t('fleets.settings.hub')} htmlFor="fleet-loot-hub">
         <NativeSelect
           id="fleet-loot-hub"
-          size="sm"
           value={defaults.hubId ?? ''}
           onChange={(event) => change({ hubId: event.target.value || null })}
         >
@@ -80,18 +75,19 @@ function PayoutDefaultsFields() {
           ))}
         </NativeSelect>
       </Field>
-      <Field label={t('communities.payouts.compose.basis')}>
-        <SegmentedControl
-          size="sm"
-          label={t('communities.payouts.compose.basis')}
-          value={defaults.basis}
-          onChange={(basis) => change({ basis })}
-          options={[
-            { value: 'buy', label: t('communities.payouts.compose.basisBuy') },
-            { value: 'sell', label: t('communities.payouts.compose.basisSell') },
-          ]}
-        />
-      </Field>
+      <SegmentedRow
+        label={t('communities.payouts.compose.basis')}
+        options={BASES}
+        selected={defaults.basis}
+        onSelect={(basis) => change({ basis })}
+        labelFor={(basis) =>
+          t(
+            basis === 'buy'
+              ? 'communities.payouts.compose.basisBuy'
+              : 'communities.payouts.compose.basisSell'
+          )
+        }
+      />
     </Fields>
   );
 }

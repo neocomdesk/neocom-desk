@@ -43,7 +43,7 @@ export function SettingsNav({ groups, value }: SettingsNavProps) {
                   {id === 'app' && updateAvailable && (
                     <AttentionDot label={t('settings.update.available')} />
                   )}
-                  {id === 'offline' && storageAtRisk && (
+                  {id === 'app' && storageAtRisk && (
                     <AttentionDot label={t('settings.offline.atRisk')} />
                   )}
                 </SectionRailLink>
@@ -97,7 +97,7 @@ export function SettingsIndex({ groups, summaries }: SettingsIndexProps) {
                       <span className="min-w-0">
                         <span className="block text-text">
                           {t(settingsSectionLabelKey(id))}
-                          {id === 'offline' && storageAtRisk && (
+                          {id === 'app' && storageAtRisk && (
                             <AttentionDot label={t('settings.offline.atRisk')} />
                           )}
                         </span>

@@ -38,17 +38,15 @@ afterEach(() => {
 });
 
 describe('DiscordSettingsPanel', () => {
-  it('tells a character without Director that only Directors connect Discord', () => {
+  it('renders nothing for a character without Director', () => {
     access.director = false;
-    render(<DiscordSettingsPanel />);
-    expect(screen.getByText('Only Directors connect Discord')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /start connecting/i })).toBeNull();
+    const { container } = render(<DiscordSettingsPanel />);
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('offers a Director the connection', async () => {
     access.director = true;
     render(<DiscordSettingsPanel />);
     expect(await screen.findByRole('button', { name: /start connecting/i })).toBeInTheDocument();
-    expect(screen.queryByText('Only Directors connect Discord')).toBeNull();
   });
 });

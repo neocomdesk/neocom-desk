@@ -17,6 +17,12 @@ describe('settings sections', () => {
       ),
       ...Object.values(en.settings.groups),
       en.settings.industryBlueprintTitle,
+      en.settings.generalTitle,
+      en.settings.charactersShownTitle,
+      en.settings.corpActivityTitle,
+      en.settings.deviceTitle,
+      en.settings.sync.syncTitle,
+      en.settings.offline.title,
       en.settings.installTitle,
       en.settings.analyticsTitle,
       en.settings.dataTitle,
@@ -30,7 +36,7 @@ describe('settings sections', () => {
       en.dataAge.title,
     ];
     for (const label of labels) {
-      if (label !== en.settings.groups.defaults) expect(label, label).not.toMatch(/defaults/i);
+      expect(label, label).not.toMatch(/defaults/i);
       const stripped = keep.reduce((text, term) => text.replaceAll(term, ''), label);
       expect(stripped.split(/\s+/).slice(1), label).not.toContainEqual(
         expect.stringMatching(/^[A-Z][a-z]/)
@@ -60,8 +66,16 @@ describe('settings sections', () => {
     const ids = visibleSettingsGroups({ corp: true, discord: true, visitor: true }).flatMap(
       (group) => group.sections
     );
-    for (const hidden of ['notifications', 'characters', 'corporation', 'discord', 'permissions'])
+    for (const hidden of ['notifications', 'corporation', 'discord', 'permissions'])
       expect(ids).not.toContain(hidden);
-    for (const shown of ['display', 'app', 'device', 'travel']) expect(ids).toContain(shown);
+    for (const shown of ['display', 'sync', 'backup', 'app', 'travel'])
+      expect(ids).toContain(shown);
+  });
+
+  it('drops a group with no section left to show', () => {
+    const ids = visibleSettingsGroups({ corp: false, discord: false, visitor: false }).map(
+      (group) => group.id
+    );
+    expect(ids).toEqual(['preferences', 'pages', 'account']);
   });
 });

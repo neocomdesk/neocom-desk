@@ -1,4 +1,8 @@
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { SETTINGS_TABS } from '@/app/pageTabs';
+import { tabPath } from '@/lib/pageTabs';
+import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import { Field, Fields } from '@/components/ui';
 import {
   useBpcHideAuctionsDefault,
@@ -25,7 +29,19 @@ export function BpcSourcingSettingsForm() {
   return (
     <div className="space-y-4">
       <Fields variant="form">
-        <Field label={t('settings.bpcMarketHubLabel')} note={t('settings.bpcMarketHubHint')}>
+        <Field
+          label={t('settings.bpcMarketHubLabel')}
+          note={
+            <Trans
+              i18nKey="settings.bpcMarketHubHint"
+              components={{
+                market: (
+                  <Link to={tabPath(SETTINGS_TABS, 'market')} className={inlineLinkClassName} />
+                ),
+              }}
+            />
+          }
+        >
           <HubField area="industry" side="buy" label={t('settings.bpcMarketHubLabel')} />
         </Field>
         <CheckboxField

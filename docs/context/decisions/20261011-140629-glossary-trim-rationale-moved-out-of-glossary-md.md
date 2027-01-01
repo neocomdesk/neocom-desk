@@ -81,7 +81,7 @@ GLOSSARY.md entries were cut to plain definitions. The scope decisions and ratio
 
 ## Install Prompt
 
-- Layered on the browser's passive PWA affordance; no snooze or re-ask. Later path: Settings > Data & storage > Install this app (ignores the "seen" flag).
+- Layered on the browser's passive PWA affordance; no snooze or re-ask. Later path: Settings > App & storage > Install this app (ignores the "seen" flag).
 
 ## Item Actions
 

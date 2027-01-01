@@ -150,7 +150,7 @@ Phones and tablets only, once per device (key `installPrompt.seen`, `:8`; accept
 
 ### Install later (gap)
 
-Banner is one-shot; the later path is Settings › App & backup › Install this app (`InstallAppPanel`, `selectInstallAppVariant`, event held by `installApp.ts`), a FAQ entry and a link in the iOS push notice (#2860).
+Banner is one-shot; the later path is Settings › App & storage › Install this app (`InstallAppPanel`, `selectInstallAppVariant`, event held by `installApp.ts`), a FAQ entry and a link in the iOS push notice (#2860).
 
 ## ESI outage, rate limit, offline (what the player sees)
 
@@ -196,7 +196,7 @@ Footer page (not a setting: FAQ and Support left Settings, decision `20261002-14
 
 ## Settings (pointer only)
 
-`/settings`, desktop rail layout / phone grouped list (`src/app/pageTabs.ts:42`, `src/features/settings/sections.ts:18`). Groups and sections: Preferences (Display, Notifications), Defaults (Industry, Planetary Industry, Market, Moon Mining Tax, Characters, Corporation [hidden unless Corp Access `ready`], Travel), Account & device (Permissions, App & backup, Log out & delete), Data (Cached data, Offline data, Activity Log). Details: `docs/features/settings.md`; the App & backup / Log out & delete sections are documented in `docs/features/sync-backup.md`. Settings section ids are paths (`/settings/dataAge` etc.) so deep links and Back work; old `#shortcuts`-style hashes are carried to `/help/...` (`src/routes/Settings.tsx`, `LEGACY_HASH_TARGETS`).
+`/settings`, desktop rail layout / phone grouped list (`src/app/pageTabs.ts:42`, `src/features/settings/sections.ts:18`). Groups and sections: Preferences (Display, Notifications), Pages (Industry, Planetary Industry, Market, Moon mining tax, Fleets, Travel), Corporation (Corporation [hidden unless Corp Access `ready`], Discord), Account & data (Permissions, Sync & privacy, Backup & removal, App & storage, Activity log). Details: `docs/features/settings.md`; the Backup & removal / App & storage sections are documented in `docs/features/sync-backup.md`. Settings section ids are paths (`/settings/app` etc.) so deep links and Back work; old `#shortcuts`-style hashes are carried to `/help/...` (`src/routes/Settings.tsx`, `LEGACY_HASH_TARGETS`).
 
 ## Mobile vs desktop summary
 
@@ -248,7 +248,7 @@ Footer page (not a setting: FAQ and Support left Settings, decision `20261002-14
 - Help › Shortcuts "On a page" rows are hard-coded (`src/features/help/ShortcutsPanel.tsx`), not derived from a registry, so they can drift from the real handlers.
 - No `G` sequence for Skills, Assets, Mail, Calendar, Contacts, Travel, Corporation (`src/lib/shortcuts.ts:152`); only ten keys, two of which (`G` `S`, `?`) are for settings/help.
 - The phone has no indicator for "syncing"/"offline" (see `sync-backup.md`).
-- The Install Prompt banner never shows on Android Chromium unless `beforeinstallprompt` fires; Settings › App & backup › Install this app gives a generic menu pointer instead.
+- The Install Prompt banner never shows on Android Chromium unless `beforeinstallprompt` fires; Settings › App & storage › Install this app gives a generic menu pointer instead.
 - Updates apply silently with no "update available" indicator; a tab left open can run an old build until it is reopened or reloaded (`src/app/bootUpdate.ts`).
 - Analytics `page_location` carries the full query string (e.g. `?info=`, `?f=`, filters) (`src/app/analytics.ts:71`); the in-app FAQ does not mention analytics (the privacy page does).
 - FAQ "Support" is Discord only; there is no in-app diagnostics or log-copy for bug reports (the Activity Log exists in Settings but is not linked from Support).
@@ -297,7 +297,7 @@ EVE does not send live data to apps. Some of it is minutes old, and corporation 
 
 Partly. Character data and skill plans you have already loaded still open. Market prices need a connection.
 
-- Page: `/settings/offline`
+- Page: `/settings/app`
 - Login: not needed
 - Also asked as: offline, no internet, connection
 - Answer id: `offline`

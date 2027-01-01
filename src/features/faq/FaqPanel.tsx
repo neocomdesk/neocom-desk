@@ -274,7 +274,7 @@ export function FaqPanel() {
           <Trans
             i18nKey="settings.faq.a.dataLag"
             components={{
-              data: <Link to={tabPath(SETTINGS_TABS, 'dataAge')} className={LINK} />,
+              data: <Link to={tabPath(SETTINGS_TABS, 'app')} className={LINK} />,
             }}
           />
         </p>
@@ -351,7 +351,7 @@ export function FaqPanel() {
                   i18nKey={bodyKey}
                   components={{
                     b: <strong />,
-                    link: <Link to={tabPath(SETTINGS_TABS, 'characters')} className={LINK} />,
+                    link: <Link to={tabPath(SETTINGS_TABS, 'discord')} className={LINK} />,
                   }}
                 />
               </p>

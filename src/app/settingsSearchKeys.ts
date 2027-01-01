@@ -15,8 +15,11 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.palette.title',
     'settings.palette.shipLabel',
     'settings.palette.itemLabel',
+    'settings.defaultCharacterFilterLabel',
   ],
   notifications: [
+    'settings.spExtractionEnabledLabel',
+    'settings.spExtractionThresholdLabel',
     `${NOTIFICATIONS}.reach.openTitle`,
     `${NOTIFICATIONS}.reach.timedTitle`,
     `${NOTIFICATIONS}.quietTime.label`,
@@ -58,6 +61,8 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.reprocessingYieldLabel',
     'settings.refiningYieldLabel',
     'settings.refiningTaxLabel',
+    'settings.refiningTaxSourceLabel',
+    'settings.refiningStationLabel',
     'settings.bpcMarketHubLabel',
     'settings.bpcHideAuctionsLabel',
     'settings.bpcHidePlexLabel',
@@ -83,11 +88,6 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.miningTaxOreValueModeLabel',
     'settings.miningTaxAutoContinueLabel',
   ],
-  characters: [
-    'settings.defaultCharacterFilterLabel',
-    'settings.spExtractionEnabledLabel',
-    'settings.spExtractionThresholdLabel',
-  ],
   corporation: ['settings.darkThresholdLabel'],
   discord: [],
   travel: [
@@ -97,11 +97,18 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.avoidedSystems.addLabel',
   ],
   permissions: ['settings.permissions.character.label'],
-  sync: ['settings.sync.allLabel', ...Object.values(SYNC_GROUP_LABEL_KEYS)],
-  app: ['settings.analyticsLabel', 'settings.backup.passwordLabel', 'settings.backup.fileLabel'],
-  device: ['settings.deviceLogoutLabel', 'settings.deviceDeleteLabel'],
-  dataAge: [],
-  offline: [
+  sync: [
+    'settings.sync.allLabel',
+    ...Object.values(SYNC_GROUP_LABEL_KEYS),
+    'settings.analyticsLabel',
+  ],
+  backup: [
+    'settings.backup.passwordLabel',
+    'settings.backup.fileLabel',
+    'settings.deviceLogoutLabel',
+    'settings.deviceDeleteLabel',
+  ],
+  app: [
     'settings.offline.packsLabel',
     'settings.offline.storageLabel',
     'settings.offline.persistLabel',

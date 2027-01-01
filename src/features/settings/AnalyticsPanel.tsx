@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Fields, Panel } from '@/components/ui';
 import { useAnalyticsEnabled } from '@/app/analyticsPref';
 import { useHydratedStore } from '@/lib/useHydratedStore';
-import { CheckboxField, SettingsPanelLoading } from './settingsFields';
+import { CheckboxField, SettingsPanelLoading, SettingsScopeHint } from './settingsFields';
 
 export function AnalyticsPanel() {
   const { t } = useTranslation();
@@ -14,6 +14,7 @@ export function AnalyticsPanel() {
 
   return (
     <Panel title={t('settings.analyticsTitle')}>
+      <SettingsScopeHint scope="device" />
       <Fields variant="form">
         <CheckboxField
           id="analytics-enabled"

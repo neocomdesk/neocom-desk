@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, FilterChip, Panel } from '@/components/ui';
+import { Button, FilterChip, CollapsiblePanel } from '@/components/ui';
 import { SettingsHint, SettingsScopeHint } from '@/features/settings/settingsFields';
+import { usePhoneFold } from '@/features/settings/usePhoneFold';
 import {
   DEFAULT_MOBILE_TABS,
   MOBILE_TAB_CHOICES,
@@ -14,6 +15,7 @@ import {
 
 export function MobileTabsPanel() {
   const { t } = useTranslation();
+  const fold = usePhoneFold();
   const tabs = useMobileTabs((state) => state.value);
   const setTabs = useMobileTabs((state) => state.setValue);
 
@@ -39,7 +41,12 @@ export function MobileTabsPanel() {
   }
 
   return (
-    <Panel title={t('settings.mobileTabs.title')}>
+    <CollapsiblePanel
+      title={t('settings.mobileTabs.title')}
+      collapsible={fold.phone}
+      expanded={fold.expanded}
+      onToggle={fold.toggle}
+    >
       <div className="space-y-2">
         <SettingsScopeHint scope="device" />
         <SettingsHint>{t('settings.mobileTabs.hint')}</SettingsHint>
@@ -71,6 +78,6 @@ export function MobileTabsPanel() {
           </Button>
         </div>
       </div>
-    </Panel>
+    </CollapsiblePanel>
   );
 }

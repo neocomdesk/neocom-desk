@@ -31,6 +31,7 @@ const RAW_TYPE_LIMITS = [1, 2] as const;
 
 export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean }) {
   const { t } = useTranslation();
+  const deviceNote = (hint: string) => `${hint} ${t('settings.scope.device')}`;
   const expiringHours = useExpiringWindowHours((state) => state.value);
   const setExpiringHours = useExpiringWindowHours((state) => state.setValue);
   const settings = usePiSettings((state) => state.value);
@@ -64,7 +65,7 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
         <Field
           label={t('piPlan.strip.sellAt')}
           htmlFor="settings-pi-sell-at"
-          note={t('settings.piSellAtHint')}
+          note={deviceNote(t('settings.piSellAtHint'))}
         >
           <HubField
             id="settings-pi-sell-at"
@@ -79,7 +80,7 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
         </Field>
       )}
 
-      <Field label={t('settings.piBuyTiersLabel')} note={t('settings.piBuyTiersHint')}>
+      <Field label={t('settings.piBuyTiersLabel')} note={deviceNote(t('settings.piBuyTiersHint'))}>
         <div role="group" aria-label={t('settings.piBuyTiersLabel')} className="flex gap-2">
           {PI_BUY_TIERS.map((tier) => (
             <FilterChip
@@ -95,7 +96,7 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
       <Field
         label={t('settings.piRestartLabel')}
         htmlFor="settings-pi-restart"
-        note={t('settings.piRestartHint')}
+        note={deviceNote(t('settings.piRestartHint'))}
       >
         <CadenceSelect
           id="settings-pi-restart"
@@ -107,7 +108,7 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
       <Field
         label={t('settings.piHaulLabel')}
         htmlFor="settings-pi-haul"
-        note={t('settings.piHaulHint')}
+        note={deviceNote(t('settings.piHaulHint'))}
       >
         <CadenceSelect
           id="settings-pi-haul"
@@ -117,7 +118,7 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
         />
       </Field>
 
-      <Field label={t('piPlan.chains.title')} note={t('piPlan.chains.optInHint')}>
+      <Field label={t('piPlan.chains.title')} note={deviceNote(t('piPlan.chains.optInHint'))}>
         <label
           className={cx(
             'flex w-fit cursor-pointer items-center gap-2 text-sm text-text',
@@ -143,13 +144,13 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
 
       <SegmentedRow
         label={t('piPlan.maxP0Types')}
-        hint={t('piPlan.maxP0TypesHint')}
+        hint={deviceNote(t('piPlan.maxP0TypesHint'))}
         options={RAW_TYPE_LIMITS}
         selected={planner.maxP0Types}
         onSelect={(maxP0Types) => void setPlanner({ ...planner, maxP0Types })}
         labelFor={(limit) => t(limit === 1 ? 'piPlan.maxP0TypesOne' : 'piPlan.maxP0TypesTwo')}
       />
-      <Field label={t('settings.piAssumedRateLabel')} note={t('piPlan.fallbackRate')}>
+      <Field label={t('settings.piAssumedRateLabel')} note={deviceNote(t('piPlan.fallbackRate'))}>
         <UnitsInput
           label={t('settings.piAssumedRateLabel')}
           value={planner.fallbackRatePerHour}

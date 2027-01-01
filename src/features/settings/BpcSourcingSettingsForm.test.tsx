@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import { db } from '@/db';
 import {
@@ -22,7 +23,7 @@ beforeEach(async () => {
 describe('BpcSourcingSettingsForm', () => {
   it('sets where BPC Sourcing starts', async () => {
     const user = userEvent.setup();
-    render(<BpcSourcingSettingsForm />);
+    render(<BpcSourcingSettingsForm />, { wrapper: MemoryRouter });
 
     await user.click(await screen.findByRole('checkbox', { name: 'Hide auctions' }));
     await user.click(screen.getByRole('checkbox', { name: 'Hide PLEX contracts' }));
@@ -33,7 +34,7 @@ describe('BpcSourcingSettingsForm', () => {
 
   it('sets the market hub BPC Sourcing checks: the Industry page hub, here on Global', async () => {
     const user = userEvent.setup();
-    render(<BpcSourcingSettingsForm />);
+    render(<BpcSourcingSettingsForm />, { wrapper: MemoryRouter });
 
     await user.click(await screen.findByRole('button', { name: /Market hub/ }));
     expect(screen.getByRole('spinbutton', { name: 'Buy percent' })).toBeInTheDocument();

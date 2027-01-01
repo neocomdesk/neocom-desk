@@ -21,19 +21,21 @@ export function CorpDefaultsPanel() {
   const setDarkAfterDays = useDarkThreshold((state) => state.setValue);
   const hydrated = useHydratedStore(useDarkThreshold);
 
+  const title = t('settings.corpActivityTitle');
+
   if (access.state !== 'ready') {
     return (
-      <Panel>
+      <Panel title={title}>
         <SettingsHint>
           {npc == null ? t('settings.corpUnavailable') : npcCorporationText(t, npc)}
         </SettingsHint>
       </Panel>
     );
   }
-  if (!hydrated) return <SettingsPanelLoading />;
+  if (!hydrated) return <SettingsPanelLoading title={title} />;
 
   return (
-    <Panel>
+    <Panel title={title}>
       <div className="space-y-4">
         <Fields variant="form">
           <SegmentedRow
