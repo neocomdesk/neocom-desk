@@ -1,3 +1,5 @@
+import { cx } from '@/lib/cx';
+import { needColumnClassName } from './materialsTableStyle';
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import type { DataTableColumn } from '@/components/ui';
@@ -15,11 +17,12 @@ interface MaterialsColumnsInput {
   volumeFor: (typeID: number) => number | null;
   sourcing: MaterialSourcingMap | undefined;
   pricesReady: boolean;
-  anyDepth: boolean;
-  renderName: (material: MaterialTableRow, inline: boolean) => ReactNode;
+  actionsHeader: boolean;
+  renderName: (material: MaterialTableRow) => ReactNode;
   renderHave: (material: MaterialTableRow) => ReactNode;
   renderPrice: (material: MaterialTableRow) => ReactNode;
   renderTotal: (material: MaterialTableRow) => ReactNode;
+  renderSuggestion: (material: MaterialTableRow) => ReactNode;
 }
 
 export function buildMaterialsColumns({
@@ -28,26 +31,26 @@ export function buildMaterialsColumns({
   volumeFor,
   sourcing,
   pricesReady,
-  anyDepth,
+  actionsHeader,
   renderName,
   renderHave,
   renderPrice,
   renderTotal,
+  renderSuggestion,
 }: MaterialsColumnsInput): DataTableColumn<MaterialTableRow>[] {
   return [
     {
       id: 'material',
       header: t('industry.material'),
-      headerCellClassName: 'max-xl:w-40',
       sortValue: (material) => nameFor(material.typeID),
-      render: (material) => renderName(material, true),
+      render: renderName,
     },
     {
       id: 'quantity',
       header: t('industry.errands.need'),
       align: 'right',
-      className: 'tabular-nums',
-      headerCellClassName: 'w-20',
+      className: cx('tabular-nums', needColumnClassName),
+      headerCellClassName: cx('w-24', needColumnClassName),
       sortValue: (material) => material.quantity,
       render: (material) => <span>{formatCount(material.quantity)}</span>,
     },
@@ -55,7 +58,7 @@ export function buildMaterialsColumns({
       id: 'owned',
       header: t('industry.errands.haveColumn'),
       align: 'right',
-      headerCellClassName: 'w-32',
+      headerCellClassName: 'w-28 @max-[46rem]:w-24',
       sortValue: (material) =>
         material.acquisitionTier ? undefined : (sourcing?.[material.typeID]?.ownedQuantity ?? 0),
       render: renderHave,
@@ -65,7 +68,7 @@ export function buildMaterialsColumns({
       header: t('industry.errands.buyColumn'),
       align: 'right',
       className: 'tabular-nums',
-      headerCellClassName: 'w-20',
+      headerCellClassName: 'w-24',
       sortValue: (material) =>
         material.subBuilds.length > 0 ? undefined : material.remainingQuantity,
       render: (material) =>
@@ -79,7 +82,7 @@ export function buildMaterialsColumns({
       id: 'price',
       header: t('industry.price'),
       align: 'right',
-      headerCellClassName: anyDepth ? 'w-44' : 'w-28',
+      headerCellClassName: 'w-28',
       sortValue: (material) =>
         material.subBuilds.length > 0
           ? undefined
@@ -111,6 +114,14 @@ export function buildMaterialsColumns({
           ? undefined
           : (materialRowState(material, sourcing, pricesReady).lineCost ?? undefined),
       render: renderTotal,
+    },
+    {
+      id: 'suggestion',
+      header: t(
+        actionsHeader ? 'industry.errands.actionsColumn' : 'industry.errands.suggestionColumn'
+      ),
+      headerCellClassName: 'w-36 @max-[46rem]:w-32',
+      render: renderSuggestion,
     },
   ];
 }

@@ -69,6 +69,7 @@ export function PlanMaterialModals({
           onClose={() => modals.setMineralsOpen(false)}
           hub={hub}
           needs={modals.shortfall}
+          required={modals.required}
           plan={plan}
           corpOwnedStock={corpOwnedStock}
           haveFor={haveFor}

@@ -27,10 +27,15 @@ import { corpLabelText } from '@/features/corp/corpTicker';
 import { KIND_LABEL } from './calendarKindLabels';
 import { KIND_TEXT } from '@/components/ui/kindTone';
 import { KIND_ICON } from './calendarKindIcons';
-import { kindHasFilterRow } from './calendarKindFilter';
+import { checkedState, kindHasFilterRow } from './calendarKindFilter';
+import {
+  hiddenKindCount,
+  kindVisibility,
+  type HiddenKindKey,
+} from '@/engine/character/kindVisibility';
 
 export interface CalendarKindFilterMenuProps {
-  hidden: readonly CharacterBoardItemKind[];
+  hidden: readonly HiddenKindKey[];
   onToggle: (kind: CharacterBoardItemKind) => void;
   onShowAll: () => void;
   onHideAll: (kinds: readonly CharacterBoardItemKind[]) => void;
@@ -117,7 +122,8 @@ export function CalendarKindFilterMenu({
   onSharingCorpFilter,
 }: CalendarKindFilterMenuProps) {
   const { t } = useTranslation();
-  const hiddenSet = new Set(hidden);
+  const hiddenCount = hiddenKindCount(hidden);
+  const visibility = (kind: CharacterBoardItemKind) => kindVisibility(hidden, kind);
   const readable = new Set(readableKinds);
   const needsReauth = new Set(reauthKinds);
 
@@ -128,8 +134,8 @@ export function CalendarKindFilterMenu({
   }
 
   function hasRow(kind: CharacterBoardItemKind) {
-    if (!kindHasFilterRow(kind, { hidden: hiddenSet, readable, reauth: needsReauth })) return false;
-    if (!readable.has(kind) || hiddenSet.has(kind) || needsReauth.has(kind)) return true;
+    if (!kindHasFilterRow(kind, { hidden, readable, reauth: needsReauth })) return false;
+    if (!readable.has(kind) || visibility(kind) !== 'none' || needsReauth.has(kind)) return true;
     return (counts.get(kind) ?? 0) > 0;
   }
 
@@ -141,12 +147,12 @@ export function CalendarKindFilterMenu({
         <IconButton
           icon={<Icon.Filter />}
           label={
-            hidden.length === 0
+            hiddenCount === 0
               ? t('calendar.filter.open')
-              : t('calendar.filter.openWithCount', { count: hidden.length })
+              : t('calendar.filter.openWithCount', { count: hiddenCount })
           }
           pressed={
-            hidden.length > 0 ||
+            hiddenCount > 0 ||
             (corporations.length > 0 && corpFilter !== 'all') ||
             (sharingCorporations.length > 1 && sharingCorpFilter !== 'all')
           }
@@ -154,10 +160,10 @@ export function CalendarKindFilterMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
         <p className={cx(eyebrowClassName, 'px-2 py-1.5')}>{t('calendar.filter.title')}</p>
-        {CHARACTER_BOARD_ITEM_KINDS.filter(hasRow).map((kind) => (
+        {listedKinds.map((kind) => (
           <DropdownMenuCheckboxItem
             key={kind}
-            checked={!hiddenSet.has(kind)}
+            checked={checkedState(visibility(kind))}
             onSelect={(event) => event.preventDefault()}
             onCheckedChange={() => onToggle(kind)}
           >
@@ -183,7 +189,7 @@ export function CalendarKindFilterMenu({
           <CorporationFilterSub
             trigger={
               <>
-                <KindGlyph kind="sharedMoonPop" />
+                <KindGlyph kind="moonPop" />
                 <span className="flex-1">{t('calendar.sharingCorpFilter.title')}</span>
               </>
             }
@@ -205,10 +211,10 @@ export function CalendarKindFilterMenu({
             {t('calendar.filter.showAll')}
           </DropdownMenuItem>
           <DropdownMenuItem
-            aria-disabled={listedKinds.every((k) => hiddenSet.has(k)) || undefined}
+            aria-disabled={listedKinds.every((k) => visibility(k) === 'all') || undefined}
             onSelect={(event) => {
               event.preventDefault();
-              if (!listedKinds.every((k) => hiddenSet.has(k))) onHideAll(listedKinds);
+              if (!listedKinds.every((k) => visibility(k) === 'all')) onHideAll(listedKinds);
             }}
             className="flex-1 justify-center rounded-none border-l border-line touch:min-h-9"
           >

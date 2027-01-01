@@ -21,7 +21,15 @@ const mocks = vi.hoisted(() => ({
   hubPrices: vi.fn(),
   averages: vi.fn(),
   abyssal: vi.fn(),
+  contracts: vi.fn(),
+  contractItems: vi.fn(),
+  copyable: vi.fn(),
 }));
+vi.mock('@/features/character/contracts', () => ({ loadContracts: mocks.contracts }));
+vi.mock('@/features/character/contractItems', () => ({
+  loadContractItemsDetailed: mocks.contractItems,
+}));
+vi.mock('@/sde/copyableBlueprints', () => ({ loadCopyableBlueprintTypeIds: mocks.copyable }));
 vi.mock('@/features/abyssal/abyssalEstimates', () => ({ lastKnownAbyssalValues: mocks.abyssal }));
 vi.mock('@/features/character/wallet', () => ({ loadWalletBalanceWithStatus: mocks.wallet }));
 vi.mock('@/features/assets/assets', () => ({ loadCharacterAssets: mocks.assets }));
@@ -277,6 +285,47 @@ describe('liveSources.fetch', () => {
     useActiveCharacter.setState({ activeCharacterId: 2, hydrated: true });
     await liveSources.fetch(1);
     expect(mocks.hubPrices.mock.calls[0][0]).toMatchObject({ id: 'hek' });
+  });
+
+  describe('own contracts', () => {
+    const OPEN = {
+      contract_id: 7,
+      issuer_id: 1,
+      acceptor_id: 0,
+      type: 'item_exchange',
+      status: 'outstanding',
+      for_corporation: false,
+      date_expired: '2026-10-20T00:00:00Z',
+    };
+
+    beforeEach(async () => {
+      const { REQUIRED_SCOPES } = await import('./recordSnapshots');
+      const scopes = [...REQUIRED_SCOPES, 'esi-contracts.read_character_contracts.v1'];
+      await db.tokens.put({ characterId: 1, scopes } as never);
+      mocks.copyable.mockReset().mockResolvedValue(new Set([638]));
+      mocks.contractItems.mockResolvedValue({
+        result: { data: [{ record_id: 1, type_id: 638, quantity: 1, is_included: true }] },
+        networkRead: true,
+      });
+    });
+
+    it('hands over which types can be copies, so an unstated blueprint is not valued', async () => {
+      mocks.contracts.mockResolvedValue(fresh([OPEN]));
+      const fetched = await liveSources.fetch(1);
+      expect(fetched?.contractStock?.copyableBlueprintIds).toEqual(new Set([638]));
+    });
+
+    it('does not read the blueprint data with no open item contract', async () => {
+      mocks.contracts.mockResolvedValue(fresh([]));
+      expect((await liveSources.fetch(1))?.contractStock?.contracts).toEqual([]);
+      expect(mocks.copyable).not.toHaveBeenCalled();
+    });
+
+    it('leaves the layer out when the blueprint data cannot be read', async () => {
+      mocks.contracts.mockResolvedValue(fresh([OPEN]));
+      mocks.copyable.mockRejectedValue(new Error('offline'));
+      expect((await liveSources.fetch(1))?.contractStock).toBeNull();
+    });
   });
 
   it('returns the figures when every source answered live', async () => {

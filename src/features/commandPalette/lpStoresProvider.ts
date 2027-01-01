@@ -41,6 +41,7 @@ export function createLpStoresProvider({
     id: 'lp-stores',
     labelKey: 'commandPalette.groups.lpStores',
     order: 5,
+    late: true,
     minQueryLength: 2,
     search: (query) => {
       if (loaded) return match(query);

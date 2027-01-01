@@ -1,3 +1,4 @@
+import type { HiddenKindKey } from '@/engine/character/kindVisibility';
 import { createContext, useContext } from 'react';
 import type {
   CalendarEventsChoice,
@@ -13,7 +14,6 @@ import type {
   WidgetView,
 } from './layout';
 import type { LayerId } from '@/engine/netWorth/series';
-import type { CharacterBoardItemKind } from '@/engine/character/board';
 import type { RowsPerPage } from './tableSortPage';
 
 export interface OverviewEditActions {
@@ -33,7 +33,7 @@ export interface OverviewEditActions {
   setRowsPerPage: (id: string, rows: RowsPerPage) => void;
   setPlexPer30Days: (id: string, plex: number) => void;
   setCalendarEvents: (id: string, choice: CalendarEventsChoice) => void;
-  setHiddenKinds: (id: string, kinds: CharacterBoardItemKind[]) => void;
+  setHiddenKinds: (id: string, kinds: HiddenKindKey[]) => void;
   setColumns: (id: string, keys: string[]) => void;
   setRaidsWhere: (id: string, where: RaidsWhere) => void;
   setRaidsRadius: (id: string, radius: number) => void;

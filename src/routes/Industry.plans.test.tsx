@@ -270,7 +270,7 @@ describe('Industry: Opportunities "Add to Compare" for an alt-owned row (issue #
     const pageHeader = screen
       .getByRole('heading', { level: 1, name: 'Industry' })
       .closest('header')!;
-    await user.click(await within(pageHeader).findByRole('button', { name: 'This character' }));
+    await user.click(await within(pageHeader).findByRole('button', { name: 'Pilot One' }));
     await user.click(await screen.findByRole('menuitemradio', { name: /^All characters/ }));
     expect(new URLSearchParams(window.location.search).get('industry.chars')).toBe('all');
 

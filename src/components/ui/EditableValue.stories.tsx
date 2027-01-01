@@ -56,3 +56,19 @@ export const SwapsToAField: Story = {
     );
   },
 };
+
+/** @summary In a dense table: the pencil comes before the value and shows on the hovered or focused row, always on touch. */
+export const QuietPencilInATable: Story = {
+  args: { quietPencil: true },
+  render: (args) => (
+    <table>
+      <tbody>
+        <tr>
+          <td>
+            <EditableValue {...args} />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  ),
+};

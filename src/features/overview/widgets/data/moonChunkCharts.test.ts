@@ -40,7 +40,7 @@ describe('Moon extractions at Small', () => {
     expect(ring.kind).toBe('ring');
     expect(ring.fraction).toBeCloseTo(0.75);
     expect(ring.centre).toBe('1d');
-    expect(ring.color).toBe('moonChunk');
+    expect(ring.color).toBe('moonPop');
     expect(ring.lines).toEqual(['Tatara', 'widgetCharts.moonChunks.ring.elapsed']);
     expect(ring.time).toEqual({
       subject: 'Tatara',
@@ -93,7 +93,7 @@ describe('Moon extractions at Medium', () => {
       ],
       ['widgetCharts.common.timeline.tomorrow', ['Tatara']],
     ]);
-    expect(agenda.days[0]!.rows[0]!.clock).toBe('moonChunk');
+    expect(agenda.days[0]!.rows[0]!.clock).toBe('moonPop');
     expect(agenda.days[0]!.rows[0]!.when).toBe('7h 0m');
     expect(agenda.days[1]!.rows[0]!.when).toBe('1d 6h');
   });
@@ -120,7 +120,7 @@ describe('Moon extractions at Large and Full', () => {
     ]);
     expect(chart.kind).toBe('timeline');
     expect(chart.lanes.map((lane) => lane.label)).toEqual(['Tatara', 'Athanor']);
-    expect(chart.lanes[0]!.color).toBe('moonChunk');
+    expect(chart.lanes[0]!.color).toBe('moonPop');
     expect(marksOf(chart)).toEqual([
       [
         [EXTRACTING, NOW - 5 * DAY_MS, NOW + 40 * HOUR_MS, undefined],

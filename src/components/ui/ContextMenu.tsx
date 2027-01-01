@@ -80,7 +80,9 @@ export function ContextMenuCheckboxItem({
   return (
     <ContextMenuPrimitive.CheckboxItem className={cx(menuItemClassName, className)} {...props}>
       <span aria-hidden="true" className="inline-block w-3 text-center">
-        <ContextMenuPrimitive.ItemIndicator>✓</ContextMenuPrimitive.ItemIndicator>
+        <ContextMenuPrimitive.ItemIndicator>
+          {props.checked === 'indeterminate' ? '–' : '✓'}
+        </ContextMenuPrimitive.ItemIndicator>
       </span>
       {children}
     </ContextMenuPrimitive.CheckboxItem>

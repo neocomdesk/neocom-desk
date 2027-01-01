@@ -64,6 +64,7 @@ export interface LiveBookPrices {
   buy: number | null;
   sellIsOwn: boolean;
   buyWalk?: AppraisalBuyWalk;
+  sellOrders?: readonly HubOrder[];
 }
 
 export type LiveBookLookup = LiveBookPrices | 'failed' | undefined;
@@ -78,6 +79,7 @@ export function liveStationBook(
   let buy: number | null = null;
   let ownSell: number | null = null;
   const reaching: ReachableBuyOrder[] = [];
+  const sellOrders: HubOrder[] = [];
   const station = { locationId: stationId, systemId: reach?.systemId ?? 0 };
   for (const order of orders) {
     if (!Number.isFinite(order.price) || order.price <= 0) continue;
@@ -102,15 +104,23 @@ export function liveStationBook(
     sell = sell === null ? order.price : Math.min(sell, order.price);
     if (ownOrderIds.has(order.order_id)) {
       ownSell = ownSell === null ? order.price : Math.min(ownSell, order.price);
+    } else {
+      sellOrders.push({
+        price: order.price,
+        volume_remain: order.volume_remain ?? 0,
+        is_buy_order: false,
+        location_id: order.location_id,
+      });
     }
   }
   const sellIsOwn = sell !== null && ownSell !== null && ownSell <= sell;
-  if (reach === undefined) return { sell, buy, sellIsOwn };
+  if (reach === undefined) return { sell, buy, sellIsOwn, sellOrders };
   const walk = walkSellIntoBuys(reaching, reach.units);
   return {
     sell,
     buy: walk.average,
     sellIsOwn,
+    sellOrders,
     ...(walk.topBid !== null && (walk.movedPrice || walk.unsold > 0)
       ? {
           buyWalk: {
@@ -139,6 +149,7 @@ export function applyLiveBooks(
       sell: book.sell,
       sellIsOwn: book.sellIsOwn,
       buyWalk: book.buyWalk,
+      sellOrders: book.sellOrders,
       priceState: 'live',
     };
   });

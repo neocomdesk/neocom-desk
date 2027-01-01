@@ -4,6 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import '@/i18n';
 import { db } from '@/db';
+import {
+  STARRED_CHARACTERS_SETTING_KEY,
+  useStarredCharacters,
+} from '@/features/character/starredCharacters';
 import { REQUIRED_SCOPES } from '@/features/netWorth/recordSnapshots';
 import { installWalletHarness, renderWalletRoute, CHAR_ID, server } from '@/test/walletPage';
 
@@ -61,11 +65,26 @@ describe('Wallet', () => {
       }
     }
 
+    it('leaves a viewed Character when a starred one is picked in the header', async () => {
+      await seedSecondCharacter();
+      await db.settings.put({ key: STARRED_CHARACTERS_SETTING_KEY, value: [CHAR_ID] });
+      await useStarredCharacters.getState().setValue([CHAR_ID]);
+      window.history.pushState({}, '', `/wallet?char=${CHAR_B}`);
+      renderWalletRoute();
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: 'Pilot Two' }));
+      await user.click(await screen.findByRole('menuitemradio', { name: 'Pilot One' }));
+
+      expect(await screen.findByRole('button', { name: 'Pilot One' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Pilot Two' })).not.toBeInTheDocument();
+    });
+
     it('renders no character filter for an account with one Character — nothing for it to change', async () => {
       renderWalletRoute();
 
       expect(await screen.findByText('EverMarks')).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'This character' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Pilot One' })).toBeNull();
     });
 
     it('puts the character filter in the page header, and keeps it there across the panel swap', async () => {
@@ -76,8 +95,8 @@ describe('Wallet', () => {
       await screen.findByText('EverMarks');
       const pageHeader = () => screen.getByRole('heading', { level: 1 }).closest('header')!;
       const panelHeader = screen.getByRole('heading', { name: 'Worth' }).closest('header')!;
-      expect(within(panelHeader).queryByRole('button', { name: 'This character' })).toBeNull();
-      await user.click(within(pageHeader()).getByRole('button', { name: 'This character' }));
+      expect(within(panelHeader).queryByRole('button', { name: 'Pilot One' })).toBeNull();
+      await user.click(within(pageHeader()).getByRole('button', { name: 'Pilot One' }));
       await user.click(await screen.findByRole('menuitemradio', { name: /^All characters/ }));
 
       await screen.findByRole('table', { name: 'Balance by character' });
@@ -91,7 +110,7 @@ describe('Wallet', () => {
       renderWalletRoute();
 
       expect(await screen.findByText('EverMarks')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'This character' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Pilot One' })).toBeInTheDocument();
       expect(screen.queryByText(/1,500\.00/)).not.toBeInTheDocument();
     });
 
@@ -102,7 +121,7 @@ describe('Wallet', () => {
       renderWalletRoute();
 
       await screen.findByText('EverMarks');
-      await user.click(screen.getByRole('button', { name: 'This character' }));
+      await user.click(screen.getByRole('button', { name: 'Pilot One' }));
       await user.click(await screen.findByRole('menuitemradio', { name: /^All characters/ }));
 
       const table = await screen.findByRole('table', { name: 'Balance by character' });
@@ -144,13 +163,11 @@ describe('Wallet', () => {
 
       const pageHeader = screen.getByRole('heading', { level: 1 }).closest('header')!;
       await user.click(within(pageHeader).getByRole('button', { name: /^All characters/ }));
-      await user.click(await screen.findByRole('menuitemradio', { name: 'This character' }));
+      await user.click(await screen.findByRole('menuitemradio', { name: 'Pilot One' }));
 
       await waitFor(() => expect(window.location.search).not.toContain('drill='));
       expect(window.location.search).not.toContain('char=all');
-      expect(
-        within(pageHeader).getByRole('button', { name: 'This character' })
-      ).toBeInTheDocument();
+      expect(within(pageHeader).getByRole('button', { name: 'Pilot One' })).toBeInTheDocument();
       expect(screen.queryByText('Pilot Two only')).not.toBeInTheDocument();
     });
 
@@ -212,13 +229,11 @@ describe('Wallet', () => {
       );
       renderWalletRoute();
 
-      const picker = await screen.findByRole('button', { name: 'This character' });
+      const picker = await screen.findByRole('button', { name: 'Pilot One' });
       expect(picker).toHaveAttribute('aria-busy', 'true');
       release();
       await waitFor(() =>
-        expect(screen.getByRole('button', { name: 'This character' })).not.toHaveAttribute(
-          'aria-busy'
-        )
+        expect(screen.getByRole('button', { name: 'Pilot One' })).not.toHaveAttribute('aria-busy')
       );
     });
 
@@ -236,7 +251,7 @@ describe('Wallet', () => {
       renderWalletRoute();
 
       await screen.findByText('EverMarks');
-      await user.click(screen.getByRole('button', { name: 'This character' }));
+      await user.click(screen.getByRole('button', { name: 'Pilot One' }));
       await user.click(await screen.findByRole('menuitemradio', { name: /^All characters/ }));
 
       expect(
@@ -247,7 +262,7 @@ describe('Wallet', () => {
       ).toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: /^All characters/ }));
-      await user.click(screen.getByRole('menuitemradio', { name: 'This character' }));
+      await user.click(screen.getByRole('menuitemradio', { name: 'Pilot One' }));
 
       expect(
         screen.queryByRole('link', { name: 'Grant missing Permissions' })

@@ -154,10 +154,10 @@ describe('TransactionsPanel — page header controls', () => {
       renderPanel();
 
       const header = screen.getByRole('banner');
-      const picker = await within(header).findByRole('button', { name: 'This character' });
+      const picker = await within(header).findByRole('button', { name: 'Pilot One' });
       expect(picker).toHaveClass('h-9');
       expect(picker).not.toHaveClass('md:h-7');
-      expect(screen.getAllByRole('button', { name: 'This character' })).toHaveLength(1);
+      expect(screen.getAllByRole('button', { name: 'Pilot One' })).toHaveLength(1);
     });
 
     it('names a Character "All" leaves out (no wallet grant) in the picker', async () => {
@@ -212,7 +212,7 @@ describe('TransactionsPanel — page header controls', () => {
 
       expect(await screen.findByText('Could not load')).toBeInTheDocument();
       expect(
-        within(screen.getByRole('banner')).getByRole('button', { name: 'This character' })
+        await within(screen.getByRole('banner')).findByRole('button', { name: 'Pilot One' })
       ).toBeInTheDocument();
     });
   });

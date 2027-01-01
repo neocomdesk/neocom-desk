@@ -8,6 +8,8 @@ import { plainTextActionClassName } from '@/components/ui/plainTextActionClassNa
 import { Pill } from '@/components/ui/Pill';
 import { BuildStrategySelect } from '@/features/industry/autoBuildShared';
 import { SkillGateMarker } from '@/features/industry/SkillGateMarker';
+import { DepthPriceMark } from '@/features/industry/DepthPriceLine';
+import { SwapButton } from '@/features/industry/SwapButton';
 import { TraceBadge } from '@/features/industry/TraceBadge';
 import { AddPreviewBody } from '@/features/fittings/AddPreviewReadout';
 import { NeedsLoginAction } from '@/features/character/NeedsLoginAction';
@@ -53,6 +55,7 @@ import {
   useOpenAfterMenu,
   useTabsId,
 } from '@/components/ui';
+import { EditableValue } from '@/components/ui/EditableValue';
 import { Well } from '@/components/ui/Well';
 import { ExternalLink, ExternalMark } from '@/components/ui/ExternalLink';
 import { HintText } from '@/components/ui/HintText';
@@ -534,6 +537,65 @@ export function InteractionGrammar() {
             <Icon.Rename size={Icon.ICON_SIZE.sm} className="text-text-faint" aria-hidden="true" />
           </span>
         </Cue>
+        <Cue rule={k('rules.quietPencil')}>
+          <table>
+            <tbody>
+              <tr>
+                <td>
+                  <EditableValue label={k('samples.editableValue')} quietPencil onEdit={() => {}}>
+                    3,000
+                  </EditableValue>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </Cue>
+        <Cue rule={k('rules.suggestionAction')}>
+          <SwapButton
+            compact
+            material={{ typeID: 34, remainingQuantity: 1 }}
+            name="Tritanium"
+            kind="build"
+            advice={{
+              method: 'manufacturing',
+              verdict: 'build',
+              makeUnitPrice: 1,
+              buyUnitPrice: 2,
+              savings: 604_000,
+              me: 10,
+              blueprintCost: 0,
+            }}
+            onClick={() => {}}
+          />
+        </Cue>
+        <Cue rule={k('rules.priceMark')}>
+          <span className="inline-flex items-center tabular-nums">
+            <DepthPriceMark
+              depth={{
+                best: 4,
+                avg: 5,
+                need: 3000,
+                filled: 1000,
+                listed: 1000,
+                covered: false,
+                levels: [],
+              }}
+            />
+            4.00
+          </span>
+        </Cue>
+        <Cue rule={k('rules.stockPin')}>
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <button
+              type="button"
+              aria-label={k('rules.stockPin')}
+              className={`inline-flex rounded-xs p-0.5 text-text-dim hover:text-accent ${interactiveClassName} ${focusRingClassName}`}
+            >
+              <Icon.Location size={Icon.ICON_SIZE.sm} aria-hidden="true" />
+            </button>
+            3,000
+          </span>
+        </Cue>
         <Cue rule={k('rules.editGenerated')}>
           <span className="flex flex-wrap items-center gap-2">
             <Pill tone="accent">{k('samples.edited')}</Pill>
@@ -767,12 +829,16 @@ export function InteractionGrammar() {
           </div>
         </Cue>
         <Cue rule={k('rules.altAction')} note={k('notes.altAction')}>
-          <div className="flex min-h-9 w-72 items-center gap-2 rounded-xs bg-panel-2 px-2 py-1.5 text-sm text-text">
-            <span className="min-w-0 flex-1 truncate">{k('samples.altActionRow')}</span>
-            <Button size="sm">
-              {k('samples.altActionButton')}
-              <kbd className="ml-1.5 hidden text-text-dim md:inline">⇧↵</kbd>
-            </Button>
+          <div className="w-72 text-sm text-text">
+            <div className="truncate rounded-xs bg-panel-2 px-2 py-1.5">
+              {k('samples.altActionRow')}
+            </div>
+            <div className="flex gap-1.5 px-2 py-1">
+              <Button size="sm">
+                {k('samples.altActionButton')}
+                <kbd className="ml-1.5 hidden text-text-dim md:inline">⇧↵</kbd>
+              </Button>
+            </div>
           </div>
         </Cue>
         <Cue rule={k('rules.rowMenu')} note={k('notes.rowMenu')}>

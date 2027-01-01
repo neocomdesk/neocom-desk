@@ -5,6 +5,8 @@ import { http, HttpResponse } from 'msw';
 import { mswServer, sdeRecords, SDE_TEST_RELEASE } from '@/test/msw';
 import { sdeStationHandlers } from '@/test/sdeStation';
 import { SDE_API_BASE } from '@/sde/sdeApi';
+import { loadBlueprints } from '@/sde/loadSde';
+import type { BpcContractRow } from '@/engine/contracts/bpcSearch';
 import '@/i18n';
 import { configureEsi, ESI_BASE_URL } from '@/esi/client';
 import { db } from '@/db';
@@ -67,6 +69,9 @@ vi.mock('@/features/contracts/contractFittingLink', () => fittingLink);
 
 const snapshotMock = vi.hoisted(() => ({ loadHubSnapshotRange: vi.fn() }));
 vi.mock('@/features/market/hubSnapshot', () => snapshotMock);
+
+const listingsMock = vi.hoisted(() => ({ loadPublicBpcContracts: vi.fn() }));
+vi.mock('@/features/bpcContracts/syncedContracts', () => listingsMock);
 
 function openPricesOn(
   date: string,
@@ -153,6 +158,9 @@ beforeEach(async () => {
   await db.contractItemArchive.clear();
   usePublicInfoModalStore.setState({ request: null });
   pricesMock.getHubPrices.mockReset().mockResolvedValue(new Map());
+  listingsMock.loadPublicBpcContracts
+    .mockReset()
+    .mockResolvedValue({ data: { rows: [], originals: [] } });
   snapshotMock.loadHubSnapshotRange
     .mockReset()
     .mockResolvedValue({ saved: new Map(), historical: new Map() });
@@ -572,6 +580,16 @@ describe('ContractDetailModal', () => {
     expect(screen.queryByText('Received By')).not.toBeInTheDocument();
   });
 
+  it('says You under Received By when the reader accepted the contract', () => {
+    renderModal({
+      characterId: CHAR_ID,
+      contract: { ...ITEM_EXCHANGE, acceptor_id: CHAR_ID },
+      issuerName: 'Mero Otichoda',
+      onClose: () => {},
+    });
+    expect(screen.getByText('Received By').parentElement).toHaveTextContent('Received ByYou');
+  });
+
   it('shows a standing tag beside the issuer when one is passed', () => {
     renderModal({
       characterId: CHAR_ID,
@@ -729,6 +747,169 @@ describe('ContractDetailModal', () => {
       expect(await within(check).findByText('3,720 ISK')).toBeInTheDocument();
       expect(within(check).getByText(/\(1 item unpriced\)/)).toBeInTheDocument();
       expect(within(check).queryByText(/900,000,000/)).not.toBeInTheDocument();
+    });
+
+    const BLUEPRINT_LINE = {
+      record_id: 1,
+      type_id: 638,
+      quantity: 1,
+      is_included: true,
+      is_singleton: false,
+    };
+
+    it.each([
+      ['a copy', { raw_quantity: -2 }, /Too few copies of this blueprint/],
+      ['a blueprint ESI says nothing about', {}, /original or a copy/],
+    ])('shows a sentence and no figures for %s on its own', async (_name, over, sentence) => {
+      openPricesOn('2026-08-25', { 638: { buy: 900_000_000, sell: 1_000_000_000 } });
+      serve([{ ...BLUEPRINT_LINE, ...over }]);
+      open(ITEM_EXCHANGE);
+
+      const check = await screen.findByRole('region', { name: 'Price check' });
+      expect(await within(check).findByText(sentence)).toBeInTheDocument();
+      expect(within(check).queryByRole('button')).not.toBeInTheDocument();
+      expect(screen.queryByText(/900,000,000/)).not.toBeInTheDocument();
+      expect(snapshotMock.loadHubSnapshotRange).not.toHaveBeenCalled();
+    });
+
+    describe('against copies for sale', () => {
+      const listing = (over: Partial<BpcContractRow>): BpcContractRow => ({
+        contractId: 1,
+        regionId: 10000002,
+        locationId: 60003760,
+        typeId: 638,
+        price: 1_000_000,
+        isAuction: false,
+        me: 0,
+        te: 0,
+        runs: 1,
+        quantity: 1,
+        dateExpired: Date.now() + 86_400_000,
+        isMultiType: false,
+        ...over,
+      });
+      const others = [2_000_000, 3_000_000, 4_000_000].map((price, i) =>
+        listing({ contractId: i + 1, price })
+      );
+      const forSale = (rows: BpcContractRow[], originals: BpcContractRow[] = []) =>
+        listingsMock.loadPublicBpcContracts.mockResolvedValue({ data: { rows, originals } });
+
+      it('shows what copies ask today, with no percent, for a finished contract', async () => {
+        forSale(others);
+        serve([{ ...BLUEPRINT_LINE, raw_quantity: -2 }]);
+        open(FINISHED_FOR_4000);
+
+        const check = await screen.findByRole('region', {
+          name: 'Price check · 3 copies for sale now',
+        });
+        expect(within(check).getByText('4,000 ISK')).toBeInTheDocument();
+        expect(within(check).getByText('3,000,000 ISK')).toBeInTheDocument();
+        expect(within(check).getByText('2,000,000 ISK')).toBeInTheDocument();
+        expect(within(check).getByText(/A rough guide/)).toBeInTheDocument();
+        expect(within(check).queryByText(/%/)).not.toBeInTheDocument();
+      });
+
+      it('keeps saying a blueprint may be an original beside the copies', async () => {
+        forSale(others);
+        serve([BLUEPRINT_LINE]);
+        open(FINISHED_FOR_4000);
+
+        const check = await screen.findByRole('region', { name: /copies for sale now/ });
+        expect(within(check).getByText(/an original or a copy.*rough guide/)).toBeInTheDocument();
+      });
+
+      it('holds an open listed contract against similar copies, in neutral colour', async () => {
+        forSale([listing({ contractId: 12345, price: 6_000_000 }), ...others]);
+        serve([BLUEPRINT_LINE]);
+        open(OUTSTANDING_FOR_4000);
+
+        const check = await screen.findByRole('region', {
+          name: 'Is it fair? · 3 similar copies for sale now',
+        });
+        const difference = within(check).getByText('+100.0%');
+        expect(difference).not.toHaveClass('text-isk-neg');
+        expect(within(check).getByText('6,000,000 ISK')).toBeInTheDocument();
+      });
+
+      it('never holds a contract listed as an original against copies', async () => {
+        forSale(others, [listing({ contractId: 12345, runs: -1 })]);
+        serve([BLUEPRINT_LINE]);
+        open(OUTSTANDING_FOR_4000);
+
+        const check = await screen.findByRole('region', { name: 'Is it fair?' });
+        expect(await within(check).findByText(/we can't price it/)).toBeInTheDocument();
+      });
+
+      it.each([
+        ['a copy', { raw_quantity: -2 }],
+        ['an unstated blueprint', {}],
+      ])('says the copies could not be loaded for %s', async (_name, over) => {
+        listingsMock.loadPublicBpcContracts.mockResolvedValue(null);
+        serve([{ ...BLUEPRINT_LINE, ...over }]);
+        open(FINISHED_FOR_4000);
+        expect(await screen.findByText(/Couldn't load the copies/)).toBeInTheDocument();
+      });
+
+      it('compares nothing for two different blueprints', async () => {
+        forSale(others);
+        serve([
+          { ...BLUEPRINT_LINE, raw_quantity: -2 },
+          { ...BLUEPRINT_LINE, record_id: 2, type_id: 34, raw_quantity: -2 },
+        ]);
+        open(FINISHED_FOR_4000);
+        expect(await screen.findByText(/can't price this contract/)).toBeInTheDocument();
+      });
+    });
+
+    it('says so for several blueprints, under the live heading while the contract is open', async () => {
+      serve([BLUEPRINT_LINE, { ...BLUEPRINT_LINE, record_id: 2 }]);
+      open(OUTSTANDING_FOR_4000);
+
+      const check = await screen.findByRole('region', { name: 'Is it fair?' });
+      expect(await within(check).findByText(/for every blueprint here/)).toBeInTheDocument();
+    });
+
+    it('gives a swap no figures when one side is only a copy', async () => {
+      serve([
+        ...ONE_LINE,
+        { ...BLUEPRINT_LINE, record_id: 9, raw_quantity: -2, is_included: false },
+      ]);
+      open(ITEM_EXCHANGE);
+
+      const check = await screen.findByRole('region', { name: 'Price check' });
+      expect(within(check).getByText(/Blueprint copies don't sell/)).toBeInTheDocument();
+    });
+
+    it('still lists the items, unpriced, when the blueprint data cannot be read', async () => {
+      vi.mocked(loadBlueprints).mockRejectedValueOnce(new Error('offline'));
+      serve([BLUEPRINT_LINE]);
+      open(ITEM_EXCHANGE);
+
+      const check = await screen.findByRole('region', { name: 'Price check' });
+      expect(await within(check).findByText(/original or a copy/)).toBeInTheDocument();
+      expect(screen.getByText('Rifter Blueprint')).toBeInTheDocument();
+    });
+
+    it('still prices a blueprint ESI calls an original', async () => {
+      openPricesOn('2026-08-25', { 638: { buy: 900_000_000, sell: 1_000_000_000 } });
+      serve([{ ...BLUEPRINT_LINE, raw_quantity: -1 }]);
+      open(ITEM_EXCHANGE);
+
+      const check = await screen.findByRole('region', { name: /^Price check/ });
+      expect(await within(check).findByText('900,000,000 ISK')).toBeInTheDocument();
+      expect(screen.getByText('Blueprint original')).toBeInTheDocument();
+    });
+
+    it('labels a copy, and leaves a blueprint ESI says nothing about unlabelled', async () => {
+      serve([
+        { ...BLUEPRINT_LINE, raw_quantity: -2 },
+        { ...BLUEPRINT_LINE, record_id: 2 },
+      ]);
+      open(ITEM_EXCHANGE);
+
+      expect(await screen.findAllByText('Rifter Blueprint')).toHaveLength(2);
+      expect(screen.getAllByText('Blueprint copy')).toHaveLength(1);
+      expect(screen.queryByText('Blueprint original')).not.toBeInTheDocument();
     });
 
     it('counts lines it could not price instead of treating them as free', async () => {
@@ -932,7 +1113,7 @@ describe('ContractDetailModal', () => {
       expect(screen.getByText('4,400 m³')).toBeInTheDocument();
     });
 
-    it('counts down to the expiry of a contract that can still be taken, and dates a finished one', () => {
+    it('counts down to the expiry of a contract that can still be taken, and leaves a finished one to the timeline', () => {
       const { unmount } = renderModal({
         characterId: CHAR_ID,
         contract: { ...COURIER, date_expired: '2099-01-01T00:00:00Z' },
@@ -950,7 +1131,7 @@ describe('ContractDetailModal', () => {
         onClose: () => {},
       });
       expect(screen.queryByText('Expires in')).not.toBeInTheDocument();
-      expect(screen.getAllByText('Completed').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Completed')).toHaveLength(1);
     });
 
     it('ends a deleted or cancelled contract on its outcome, with no acceptance to wait for', () => {

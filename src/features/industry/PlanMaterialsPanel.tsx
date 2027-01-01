@@ -1,4 +1,4 @@
-import { useMemo, type RefObject } from 'react';
+import { useMemo, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Panel } from '@/components/ui';
 import { Well } from '@/components/ui/Well';
@@ -17,6 +17,7 @@ import type { TradeHub } from '@/market/hubs';
 import { nameForType, volumeForType, type BlueprintCatalog } from './blueprintCatalog';
 import type { buildItemMenuProps } from './buildItemMenuProps';
 import type { CorpOwnedStockState } from './corpOwnedStock';
+import type { PhoneSort } from './phoneSort';
 import { MaterialsTable, type MaterialsTableHandle } from './MaterialsTable';
 import { PlanMaterialModals } from './PlanMaterialModals';
 import { PlanMaterialsActions } from './PlanMaterialsActions';
@@ -107,6 +108,7 @@ export function PlanMaterialsPanel({
   onSearchBpcSourcing,
 }: PlanMaterialsPanelProps) {
   const { t } = useTranslation();
+  const [phoneSort, setPhoneSort] = useState<PhoneSort>('plan');
   const { visibleMaterials, graph, boughtDepth, anySubBuilds, materialAdvice } = materials;
   const layoutData = useMemo<MaterialsLayoutData | undefined>(() => {
     if (!graph || !result) return undefined;
@@ -140,6 +142,9 @@ export function PlanMaterialsPanel({
           }
           showExport={!error && !!result && visibleMaterials.length > 0}
           materialsExport={materialsExport}
+          onGetMinerals={
+            !error && result && modals.hasShortfall ? () => modals.setMineralsOpen(true) : undefined
+          }
           onRefresh={onRefresh}
         />
       }
@@ -165,6 +170,8 @@ export function PlanMaterialsPanel({
             materialsTable={materialsTable}
             group={group}
             update={update}
+            phoneSort={phoneSort}
+            onPhoneSort={setPhoneSort}
           />
           {shopping.compressedGas && (
             <Well className="mb-2 text-xs text-text-dim" data-testid="compressed-gas-comparison">
@@ -208,7 +215,6 @@ export function PlanMaterialsPanel({
             canBuildHere={canBuildHere}
             onToggleBuildHere={toggleBuildHere}
             onBuildAll={buildHereAll}
-            onGetMinerals={modals.hasShortfall ? () => modals.setMineralsOpen(true) : undefined}
             ownedSellNet={ownedForSale?.net ?? null}
             sellValueFor={(typeID) =>
               ownedForSale?.lines.find((line) => line.typeID === typeID)?.net
@@ -217,6 +223,7 @@ export function PlanMaterialsPanel({
             onShowUsedBy={anySubBuilds ? modals.setUsedByTypeId : undefined}
             onOpenAcquisitionPicker={modals.setAcquisitionPickerTypeId}
             layoutData={layoutData}
+            phoneSort={phoneSort}
             skillGates={ownedStock.skillGates}
             characterNameFor={ownedStock.detection.characterNameFor}
             depthFor={(typeID) => boughtDepth.get(typeID)}

@@ -1,6 +1,7 @@
+import type { ItemActionsFor } from '@/features/market/ItemContextMenu';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { usePricesUnavailableLabel } from '@/features/market/usePricesUnavailableLabel';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVisitorMode } from '@/app/visitorMode';
 import { Button, InfoTooltip, IskAmount, Panel, Spinner, Tooltip } from '@/components/ui';
@@ -95,7 +96,7 @@ interface PlanVerdictHeroProps {
   vs90dPct?: number | null;
   costMoveNote?: ReactNode;
   itemMenuFor?: ItemMenuFor;
-  itemActionsFor?: (typeId: number, bordered?: boolean) => ReactElement;
+  itemActionsFor?: ItemActionsFor;
   runsControl?: ReactNode;
   bpcCoverage?: { coveredRuns: number; neededRuns: number } | null;
   blueprintName?: string;
@@ -216,7 +217,7 @@ export function PlanVerdictHero({
                 </Button>
               </Tooltip>
             )}
-            {hasItemActions && itemActionsFor(productTypeID, true)}
+            {hasItemActions && itemActionsFor(productTypeID, { bordered: true })}
           </div>
         </div>
 

@@ -706,7 +706,7 @@ function buildSamples(t: TFunction): Record<string, Sample> {
         const hour = 3_600_000;
         const lane = (
           key: 'moonExtraction' | 'structureFuel',
-          color: 'moonChunk' | 'structureFuel',
+          color: 'moonPop' | 'structureFuel',
           marks: [label: string, hours: number][]
         ) => ({
           key,
@@ -733,7 +733,7 @@ function buildSamples(t: TFunction): Record<string, Sample> {
           bands: [],
           bandLabel: t('widgetCharts.common.timeline.downtime'),
           lanes: [
-            lane('moonExtraction', 'moonChunk', [['Efa VI - Moon 4', 11]]),
+            lane('moonExtraction', 'moonPop', [['Efa VI - Moon 4', 11]]),
             lane('structureFuel', 'structureFuel', [['Efa Athanor', 76]]),
           ],
           note: t('widgetCharts.corpDeadlines.timeline.note', { date: 'Nov 7' }),

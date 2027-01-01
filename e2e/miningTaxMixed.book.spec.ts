@@ -159,7 +159,7 @@ test("the officer's Miner ledger marks where history locks, once, above the old 
   await openMiner(page, s.minerId, PILOT.name);
   const ledger = page.getByRole('table', { name: 'Ledger', exact: true });
   await expect(
-    ledger.getByText(/^Locked before \d+ \w+ · fix with a correction dated/)
+    ledger.getByText(/^Locked before \d+ \w+( \d{4})? · fix with a correction dated/)
   ).toHaveCount(1);
   await expect(minerFact(page, 'Oldest unpaid')).toContainText(/\w+/);
   const rows = ledger.getByRole('row');
@@ -381,7 +381,7 @@ test('This character and All characters each show the rows of the books they cov
     .getByRole('button', { name: /^All characters/ })
     .first()
     .click();
-  await page.getByRole('menuitemradio', { name: 'This character' }).click();
+  await page.getByRole('menuitemradio', { name: PILOT.name }).click();
   await expect(page).toHaveURL(/tax\.character=current/);
   await expect(openRows(page)).toHaveCount(3);
   await expect(openRows(page).filter({ hasText: 'Other Corp' })).toHaveCount(0);
@@ -389,10 +389,7 @@ test('This character and All characters each show the rows of the books they cov
   await expect(cardOf(page, 'Other Corp')).toHaveCount(0);
   await expect(page.getByText(/across \d+ payees/)).toHaveCount(0);
 
-  await page
-    .getByRole('button', { name: /^This character/ })
-    .first()
-    .click();
+  await page.getByRole('button', { name: PILOT.name }).first().click();
   await page.getByRole('menuitemradio', { name: 'All characters' }).click();
   await expect(openRows(page)).toHaveCount(5);
 });

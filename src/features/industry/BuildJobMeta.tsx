@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { IskAmount } from '@/components/ui';
 import { HintText } from '@/components/ui/HintText';
@@ -13,11 +12,9 @@ const META = 'text-[0.6875rem] tabular-nums';
 export function BuildJobMeta({
   recipe,
   buyingSaves,
-  action,
 }: {
   recipe: BuildRecipe;
   buyingSaves: number | null;
-  action?: ReactNode;
 }) {
   const { t } = useTranslation();
   const leftOverValue = recipe.unitCost === null ? null : recipe.spare * recipe.unitCost;
@@ -60,7 +57,6 @@ export function BuildJobMeta({
           />
         </span>
       )}
-      {action}
     </span>
   );
 }

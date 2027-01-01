@@ -26,6 +26,10 @@ vi.mock('@/sde/loadSde', async () => (await import('@/test/skillPlansMocks')).lo
 
 installSkillPlansHarness();
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-08-10T12:00:00Z') });
+});
+
 describe('SkillPlans editor: add-skill picker', () => {
   it('inserts prerequisites into the computed queue, dimmed, ahead of the user entry', async () => {
     const user = userEvent.setup({ delay: null });

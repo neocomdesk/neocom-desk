@@ -1,4 +1,5 @@
 import * as Icon from '@/components/ui/icons';
+import { textActionClassName } from '@/components/ui/textActionClassName';
 import { focusRingClassName, interactiveClassName } from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
 import type { MaterialErrand } from './materialErrands';
@@ -37,6 +38,19 @@ export function linkClassName(tone: LinkTone): string {
     tone === 'quiet' && 'text-text-dim decoration-line-bright hover:text-text'
   );
 }
+
+const SUGGESTION_TONE: Record<LinkTone, string> = {
+  accent: '',
+  build: 'text-success!',
+  blueprint: 'text-blueprint-copy!',
+  quiet: 'text-text-dim! hover:text-text!',
+};
+
+export function suggestionClassName(tone: LinkTone): string {
+  return textActionClassName(cx('relative gap-1 whitespace-nowrap', SUGGESTION_TONE[tone]));
+}
+
+export const needColumnClassName = 'lg:@max-[51rem]:hidden';
 
 export const badgeClassName = cx(
   'inline-flex h-[1.125rem] items-center rounded-xs border px-1.5 text-[0.6875rem] font-semibold whitespace-nowrap touch:h-6',

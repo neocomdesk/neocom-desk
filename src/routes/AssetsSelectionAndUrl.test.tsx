@@ -490,7 +490,7 @@ describe('view state in the URL (issue #1306)', () => {
       'false'
     );
     await userEvent.keyboard('{Escape}');
-    expect(screen.getByRole('button', { name: 'This character' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pilot One' })).toBeInTheDocument();
   });
 
   it('keeps the query string while drilling down, and the path still resolves', async () => {
@@ -557,7 +557,7 @@ describe('view state in the URL (issue #1306)', () => {
     window.history.replaceState({}, '', '/assets?chars=current');
     renderAssetsRoute();
 
-    expect(await screen.findByRole('button', { name: 'This character' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Pilot One' })).toBeInTheDocument();
     expect((await db.settings.get('sync.defaultCharacterFilter'))?.value).toBe('all');
   });
 
@@ -593,7 +593,7 @@ describe('view state in the URL (issue #1306)', () => {
     renderAssetsRoute();
     await screen.findByText(JITA);
 
-    await user.click(screen.getByRole('button', { name: 'This character' }));
+    await user.click(screen.getByRole('button', { name: 'Pilot One' }));
     await user.click(await screen.findByRole('menuitemradio', { name: /^All characters/ }));
 
     await waitFor(() => expect(window.location.search).toBe('?chars=all'));

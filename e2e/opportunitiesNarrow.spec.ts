@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect, PHONE, DESKTOP } from './support/testBase';
 import { signInAndGoto } from './support/authSeed';
-import { CHARACTER_ID } from './support/fixtureData';
+import { CHARACTER_ID, CHARACTER_NAME } from './support/fixtureData';
 
 const BLUEPRINT_TYPE_ID = 691;
 
@@ -245,7 +245,7 @@ test.describe('Opportunities — ranked phone list', () => {
 
       await expect(page.getByRole('button', { name: /Sort by/ })).toBeVisible();
 
-      await page.getByRole('button', { name: 'This character' }).last().click();
+      await page.getByRole('button', { name: CHARACTER_NAME }).last().click();
       await page.getByRole('menuitemradio', { name: 'All characters' }).click();
 
       const altRow = page.locator('li', { hasText: SECOND_CHARACTER_NAME });

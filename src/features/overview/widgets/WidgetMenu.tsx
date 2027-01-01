@@ -27,7 +27,12 @@ import { getKind, rangeAppliesTo, showOf, widgetKeys } from './kinds';
 import { LAYER_IDS, toggleHidden } from '@/engine/netWorth/series';
 import { LAYER_LABEL_KEYS } from '@/features/netWorth/layerMeta';
 import { CHARACTER_BOARD_ITEM_KINDS } from '@/engine/character/board';
-import { kindHasFilterRow, toggleHiddenKind } from '@/features/character/calendarKindFilter';
+import { checkedState, kindHasFilterRow } from '@/features/character/calendarKindFilter';
+import {
+  hiddenKindCount,
+  kindVisibility,
+  toggleHiddenKind,
+} from '@/engine/character/kindVisibility';
 import { KindGlyph } from '@/features/character/CalendarKindFilterMenu';
 import { KIND_LABEL } from '@/features/character/calendarKindLabels';
 import { useFeedStore } from './data/feedStoreContext';
@@ -312,7 +317,7 @@ function CalendarTypesSub({ widget }: { widget: Widget }) {
   const data = useSyncExternalStore(store.subscribe, () => store.get().calendar)?.data;
   const hidden = widget.hiddenKinds ?? [];
   const state = {
-    hidden: new Set(hidden),
+    hidden,
     readable: new Set(data?.readableKinds ?? []),
     reauth: new Set(data?.reauthKinds ?? []),
   };
@@ -321,13 +326,13 @@ function CalendarTypesSub({ widget }: { widget: Widget }) {
       <MenuSubTrigger>
         {hidden.length === 0
           ? t('overview.menu.types')
-          : t('overview.menu.typesHidden', { count: hidden.length })}
+          : t('overview.menu.typesHidden', { count: hiddenKindCount(hidden) })}
       </MenuSubTrigger>
       <MenuSubContent className="min-w-56">
         {CHARACTER_BOARD_ITEM_KINDS.filter((kind) => kindHasFilterRow(kind, state)).map((kind) => (
           <MenuCheckboxItem
             key={kind}
-            checked={!state.hidden.has(kind)}
+            checked={checkedState(kindVisibility(hidden, kind))}
             onSelect={(event) => event.preventDefault()}
             onCheckedChange={() => edit.setHiddenKinds(widget.id, toggleHiddenKind(hidden, kind))}
           >

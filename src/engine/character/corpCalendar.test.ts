@@ -170,7 +170,7 @@ describe('toCorpCalendarSources', () => {
 
 describe('corp events on the Calendar board', () => {
   const sources = toCorpCalendarSources(twoCorporations(), LABELS);
-  const board = buildCharacterBoard({ nowMs: NOW, ...sources });
+  const board = buildCharacterBoard({ nowMs: NOW, ...sources, moonPops: sources.moonChunks });
 
   it('carries the corporation onto every corp item, in deadline order', () => {
     expect(board.map((item) => [item.kind, item.subject, item.corporation?.ticker])).toEqual([
@@ -179,7 +179,7 @@ describe('corp events on the Calendar board', () => {
       ['structureTimer', 'Jita - Main Fort', 'MAIN'],
       ['corpJob', 'Rifter', 'MAIN'],
       ['structureFuel', 'Perimeter - Holding Raitaru', 'HOLD2'],
-      ['moonChunk', 'Holding Athanor', 'HOLD2'],
+      ['moonPop', 'Holding Athanor', 'HOLD2'],
     ]);
   });
 
@@ -187,7 +187,7 @@ describe('corp events on the Calendar board', () => {
     ['structureFuel', NOW + 2 * DAY_MS],
     ['structureTimer', NOW + 3 * DAY_MS],
     ['corpJob', NOW + 4 * DAY_MS],
-    ['moonChunk', NOW + 6 * DAY_MS],
+    ['moonPop', NOW + 6 * DAY_MS],
   ] as const)('puts %s on its day in EVE time and in local time', (kind, deadlineMs) => {
     const at = new Date(deadlineMs);
     const eveDay = Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate());
@@ -200,10 +200,12 @@ describe('corp events on the Calendar board', () => {
 
 describe('filterByCorporation', () => {
   const personal = { id: '1', subject: 'Skill', detail: '', deadlineMs: NOW + DAY_MS };
+  const corp = toCorpCalendarSources(twoCorporations(), LABELS);
   const board = buildCharacterBoard({
     nowMs: NOW,
     skillTraining: [personal],
-    ...toCorpCalendarSources(twoCorporations(), LABELS),
+    ...corp,
+    moonPops: corp.moonChunks,
   });
 
   it('keeps everything on All', () => {

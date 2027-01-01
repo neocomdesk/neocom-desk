@@ -22,7 +22,7 @@ import {
 } from '@/components/ui';
 import { disabledClassName } from '@/components/ui/controlStyles';
 import { MATERIAL_SECTIONS, type MaterialSection } from '@/engine/industry/groupSummary';
-import { reprocessedShortfall } from '@/engine/industry/oreBuyPlan';
+import { reprocessedDemand, reprocessedShortfall } from '@/engine/industry/oreBuyPlan';
 import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
 import { formatIsk, formatIskCompact } from '@/lib/isk';
 import type { CorpOwnedStockState } from './corpOwnedStock';
@@ -36,6 +36,8 @@ import { materialKindOf } from './materialKind';
 import { useOwnOreMinerals } from './useOwnOreMinerals';
 import { MineralSourcingDialog } from './mineralSourcing/MineralSourcingDialog';
 import { SwapButton } from './SwapButton';
+import { ColonyMadeMark } from './ColonyMadeMark';
+import { useColonyMadeText } from './useColonyMadeText';
 import type { DataTableColumn } from '@/components/ui';
 import { TableActionsMenu } from '@/components/ui/TableExport';
 import { useTableExport } from '@/components/ui/useTableExport';
@@ -154,6 +156,7 @@ export function GroupMaterialsPanel({
       ),
     [buyRows]
   );
+  const mineralRequired = useMemo(() => reprocessedDemand(buyRows), [buyRows]);
   const hub = rollup.singleHub ? getTradeHub(rollup.hubIds[0]!) : undefined;
   const menuProps = useMemo(
     () => buildItemMenuProps(catalog, (typeId) => navigate(bpcSourcingHref(typeId))),
@@ -267,6 +270,8 @@ export function GroupMaterialsPanel({
   );
   const useAllPending = pendingUnits(useAllChanges, offerQuantityFor, jobs.units);
 
+  const colonyMadeText = useColonyMadeText();
+
   const buyMaterialColumns = useMemo<DataTableColumn<ShoppingRow>[]>(
     () => [
       {
@@ -278,7 +283,10 @@ export function GroupMaterialsPanel({
         sortValue: (material) => nameForType(catalog, material.typeID),
         render: (material) => (
           <span className="flex flex-wrap items-center gap-x-2">
-            <span className="truncate">{nameForType(catalog, material.typeID)}</span>
+            <span className="inline-flex min-w-0 items-center gap-x-1.5">
+              <span className="truncate">{nameForType(catalog, material.typeID)}</span>
+              <ColonyMadeMark text={colonyMadeText(material.typeID)} />
+            </span>
             {canBuild(material.typeID) && (
               <SwapButton
                 material={material}
@@ -433,6 +441,7 @@ export function GroupMaterialsPanel({
       jobs,
       request,
       fromOreFor,
+      colonyMadeText,
     ]
   );
 
@@ -470,20 +479,38 @@ export function GroupMaterialsPanel({
             </>
           }
         >
+          <div className="flex flex-wrap items-center gap-2 py-2.5 pr-3 pl-2.5">
+            {otherView ? (
+              <p className="text-xs text-text-dim">{t('industry.groupBeforeOwned')}</p>
+            ) : (
+              MATERIAL_FILTERS.map(([value, label]) => (
+                <FilterChip
+                  key={value}
+                  label={t(label)}
+                  count={sectioned.filter((row) => matchesMaterialFilter(row, value)).length}
+                  selected={filter === value}
+                  onToggle={() => setFilter(filter === value ? 'all' : value)}
+                />
+              ))
+            )}
+            {Object.keys(mineralNeeds).length > 0 && (
+              <span className="ml-auto">
+                <Tooltip content={hub ? null : t('industry.groupMineralsMixedHubs')}>
+                  <Button
+                    size="sm"
+                    aria-disabled={!hub || refreshing}
+                    className={hub && !refreshing ? undefined : disabledClassName}
+                    onClick={() => hub && !refreshing && setMineralsOpen(true)}
+                  >
+                    {t('industry.minerals.action')}
+                  </Button>
+                </Tooltip>
+              </span>
+            )}
+          </div>
           {otherView ?? (
             <>
-              <div className="space-y-3 p-2.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  {MATERIAL_FILTERS.map(([value, label]) => (
-                    <FilterChip
-                      key={value}
-                      label={t(label)}
-                      count={sectioned.filter((row) => matchesMaterialFilter(row, value)).length}
-                      selected={filter === value}
-                      onToggle={() => setFilter(filter === value ? 'all' : value)}
-                    />
-                  ))}
-                </div>
+              <div className="px-2.5 pb-2.5">
                 <OwnedStockScopeControl
                   scope={group.ownedStockScope}
                   detectedStock={detected.stock}
@@ -491,18 +518,6 @@ export function GroupMaterialsPanel({
                   onChange={onOwnedStockScopeChange}
                   action={
                     <div className="flex flex-wrap gap-2">
-                      {Object.keys(mineralNeeds).length > 0 && (
-                        <Tooltip content={hub ? null : t('industry.groupMineralsMixedHubs')}>
-                          <Button
-                            size="sm"
-                            aria-disabled={!hub || refreshing}
-                            className={hub && !refreshing ? undefined : disabledClassName}
-                            onClick={() => hub && !refreshing && setMineralsOpen(true)}
-                          >
-                            {t('industry.groupGetMinerals')}
-                          </Button>
-                        </Tooltip>
-                      )}
                       <Button
                         size="sm"
                         onClick={() =>
@@ -597,6 +612,7 @@ export function GroupMaterialsPanel({
           onClose={() => setMineralsOpen(false)}
           hub={hub}
           needs={mineralNeeds}
+          required={mineralRequired}
           plan={{ ownedStockScope: group.ownedStockScope, includeCorpAssets: false }}
           corpOwnedStock={corpOwnedStock}
           haveFor={(typeID) => ownedStockMap.get(typeID)}

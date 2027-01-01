@@ -9,6 +9,7 @@ import type { BuildPlanRecord } from '@/db';
 import type { BuildStrategy } from '@/engine/industry/autoMakeOrBuy';
 import type { BuildResult, MaterialCostLine } from '@/engine/industry/types';
 import { configureClipboard } from '@/lib/clipboard';
+import { useActiveCharacter } from '@/stores/activeCharacter';
 import { BuildGroupPanel } from './BuildGroupPanel';
 import { PRICING_INPUTS_FIXTURE } from './pricingInputsFixtures.testutil';
 import type { BlueprintCatalog, BlueprintCatalogEntry } from './blueprintCatalog';
@@ -57,6 +58,8 @@ const loadPlanSnapshots = vi.hoisted(() =>
   vi.fn(() => [{ snapshot: Promise.resolve(null), inventionMarket: Promise.resolve(null) }])
 );
 vi.mock('./planSnapshots', () => ({ loadPlanSnapshots }));
+const loadColonyMakers = vi.hoisted(() => vi.fn(async () => new Map()));
+vi.mock('@/features/pi/colonyMakers', () => ({ loadColonyMakers }));
 
 const CATALOG: BlueprintCatalog = {
   entries: [],
@@ -256,6 +259,28 @@ const ITEM_ACTIONS: ItemActions = {
   blueprintFor: () => null,
   requestBlueprints: vi.fn(),
 };
+
+describe('BuildGroupPanel — materials your colonies make', () => {
+  afterEach(() => {
+    loadColonyMakers.mockReset();
+    loadColonyMakers.mockResolvedValue(new Map());
+    useActiveCharacter.setState({ activeCharacterId: null });
+  });
+
+  it('marks only the material a colony makes, naming the planet', async () => {
+    useActiveCharacter.setState({ activeCharacterId: 1, hydrated: true });
+    loadColonyMakers.mockResolvedValue(
+      new Map([[34, [{ planetId: 1, planetName: 'Efa III', owner: null }]]])
+    );
+    renderMixedGroup();
+
+    const marks = await screen.findAllByRole('img', {
+      name: 'Your colonies make this: Efa III',
+    });
+    expect(marks).toHaveLength(1);
+    expect(marks[0]!.closest('tr')!.textContent).toContain('Tritanium');
+  });
+});
 
 describe('BuildGroupPanel — mixed-hub multibuy', () => {
   afterEach(() => configureClipboard(null));
@@ -727,6 +752,32 @@ describe('BuildGroupPanel — material views', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Shopping' }));
     expect(screen.queryByText(/^Stage 1/)).toBeNull();
+  });
+});
+
+describe('BuildGroupPanel — Source minerals and ice', () => {
+  it('is offered in every material view', () => {
+    mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
+    renderPanel([plan('a', 'jita')]);
+
+    for (const view of ['Shopping', 'By product', 'Run order']) {
+      fireEvent.click(screen.getByRole('button', { name: view }));
+      expect(screen.getAllByRole('button', { name: 'Source minerals and ice' })).toHaveLength(1);
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Shopping' }));
+  });
+
+  it('stays unavailable in every view when the plans buy at different hubs', () => {
+    renderMixedGroup();
+
+    for (const view of ['Shopping', 'By product', 'Run order']) {
+      fireEvent.click(screen.getByRole('button', { name: view }));
+      expect(screen.getByRole('button', { name: 'Source minerals and ice' })).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Shopping' }));
   });
 });
 

@@ -4,11 +4,13 @@ import type { OreStack } from '@/engine/industry/oreDecision';
 import type { BuyableOre, OreOrdering, OrePurchase } from '@/engine/industry/oreBuyPlan';
 import {
   oreHaveChanges,
+  oreSoldGain,
   sideToBuyDirect,
   sourceMinerals,
   splitHaveForOre,
   summarizeSourcing,
 } from '@/engine/industry/mineralSourcing';
+import { salesTaxPct } from '@/engine/industry/fees';
 import { isIce } from '@/engine/industry/reprocessingPlan';
 import { filterStockByScope } from '@/engine/industry/ownedStock';
 import { offerableStock, type OwnedQuantityFor } from '@/engine/industry/ownedStockOffer';
@@ -19,6 +21,7 @@ import { getHubPrices } from '@/market/prices';
 import type { TradeHub } from '@/market/hubs';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { idSetKey } from '@/lib/idSetKey';
+import { SKILL_IDS } from '@/engine/industry/types';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { loadCharacterModifiers } from '@/features/character/characterModifiers';
 import { loadTypeNames } from '@/features/character/typeNames';
@@ -48,11 +51,16 @@ export interface OwnedOre {
   where: string;
   morePlaces: number;
   sellsFor: number | null;
+  sellInstead: boolean;
 }
 
 const nothingHeld = () => undefined;
 
-async function loadOreData(wanted: ReadonlySet<number>, characterId: number | null) {
+async function loadOreData(
+  wanted: ReadonlySet<number>,
+  characterId: number | null,
+  namedOnly: readonly number[]
+) {
   const [reprocessing, compressedByRaw, types, modifiers] = await Promise.all([
     loadReprocessing(),
     loadCompressedOreTypeIds(),
@@ -83,11 +91,18 @@ async function loadOreData(wanted: ReadonlySet<number>, characterId: number | nu
   ];
   const mineralVolume: Record<number, number> = {};
   for (const id of wanted) mineralVolume[id] = types[String(id)]?.volume ?? 0;
-  return { recipes, ids, mineralVolume, modifiers, names: await loadTypeNames(ids) };
+  return {
+    recipes,
+    ids,
+    mineralVolume,
+    modifiers,
+    names: await loadTypeNames([...new Set([...ids, ...namedOnly])]),
+  };
 }
 
 export function useMineralSourcing({
   needs,
+  required,
   hub,
   ordering,
   excluded,
@@ -98,6 +113,7 @@ export function useMineralSourcing({
   claimsFor,
 }: {
   needs: Readonly<Record<number, number>>;
+  required?: Readonly<Record<number, number>>;
   hub: TradeHub;
   ordering: OreOrdering;
   excluded: ReadonlySet<number>;
@@ -112,13 +128,22 @@ export function useMineralSourcing({
   const { stationRate, taxRate } = setup;
   const needsKey = JSON.stringify(Object.entries(needs).sort());
   const mineralKey = idSetKey(Object.keys(needs).map(Number));
+  const namedKey = idSetKey(Object.keys(required ?? {}).map(Number));
 
   const oreLoader = useCallback(
-    () => loadOreData(new Set(Object.keys(needs).map(Number)), characterId),
+    () =>
+      loadOreData(
+        new Set(Object.keys(needs).map(Number)),
+        characterId,
+        Object.keys(required ?? {}).map(Number)
+      ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mineralKey, characterId]
+    [mineralKey, namedKey, characterId]
   );
-  const ore = useKeyedLoad(mineralKey === '' ? null : `${mineralKey}|${characterId}`, oreLoader);
+  const ore = useKeyedLoad(
+    mineralKey === '' ? null : `${mineralKey}|${namedKey}|${characterId}`,
+    oreLoader
+  );
   const data = ore.data;
 
   const priceLoader = useCallback(() => getHubPrices(hub, data?.ids ?? []), [hub, data?.ids]);
@@ -278,9 +303,29 @@ export function useMineralSourcing({
         where: placements[0] ? detection.locationLabelFor(placements[0]) : '',
         morePlaces: Math.max(0, placements.length - 1),
         sellsFor: price && use ? price * use.unitsUsed : null,
+        sellInstead:
+          !!use &&
+          oreSoldGain({
+            use,
+            rawSellNow: price,
+            salesTaxPct: salesTaxPct(data?.modifiers.skills[SKILL_IDS.accounting] ?? 0),
+            mineralCost,
+            mineralSellNow: market.sellNow,
+            reprocessingTaxRate: taxRate,
+          }) > 0,
       };
     });
-  }, [market, sourcing, detectedStock, plan.ownedStockScope, excluded, detection]);
+  }, [
+    market,
+    sourcing,
+    detectedStock,
+    plan.ownedStockScope,
+    excluded,
+    detection,
+    data,
+    mineralCost,
+    taxRate,
+  ]);
 
   const compareInput = useMemo(
     () =>

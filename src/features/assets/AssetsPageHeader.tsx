@@ -1,3 +1,4 @@
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   DataAgeBadge,
   DisabledMenuItem,
@@ -47,12 +48,22 @@ export function AssetsPageHeader({
   const { selectMode, toggleSelectMode } = assetsRows;
   const { t } = useTranslation();
   const isNarrow = useIsNarrow();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const showSwitchedCharacter = () => {
+    setView({ chars: 'current' });
+    if (!location.pathname.startsWith('/assets/items/')) return;
+    const params = new URLSearchParams(location.search);
+    params.delete('chars');
+    navigate({ pathname: '/assets/items', search: params.toString() }, { replace: true });
+  };
   const scope =
     viewedCharacterId === undefined && crossCharacterCandidates.length > 1 ? (
       <CharacterFilterControl
         activeCharacterId={activeCharacterId}
         value={crossCharacterFilter}
         onChange={(chars: CharacterFilterValue) => setView({ chars })}
+        onSwitch={showSwitchedCharacter}
         characterCount={crossCharacterCandidates.length}
         missingNames={
           tab === 'items'

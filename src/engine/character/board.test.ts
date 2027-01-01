@@ -36,10 +36,10 @@ describe('buildCharacterBoard', () => {
   it('carries a muted row and the id its detail opens through to the item', () => {
     const [item] = buildCharacterBoard({
       nowMs: NOW,
-      sharedMoonPops: [clock({ id: 'p:expires', muted: true, detailId: 'p' })],
+      moonPops: [clock({ id: 'p:expires', muted: true, detailId: 'p' })],
     });
     expect(item).toMatchObject({ sourceId: 'p:expires', muted: true, detailId: 'p' });
-    const [plain] = buildCharacterBoard({ nowMs: NOW, sharedMoonPops: [clock()] });
+    const [plain] = buildCharacterBoard({ nowMs: NOW, moonPops: [clock()] });
     expect(plain).not.toHaveProperty('muted');
     expect(plain).not.toHaveProperty('detailId');
   });
@@ -47,7 +47,7 @@ describe('buildCharacterBoard', () => {
   it('carries the range a clock covers, and still orders by the deadline it counts to', () => {
     const range = { startMs: at(HOUR_MS), endMs: at(50 * HOUR_MS) };
     const board = build({
-      sharedMoonPops: [clock({ id: 'p', deadlineMs: at(HOUR_MS), range })],
+      moonPops: [clock({ id: 'p', deadlineMs: at(HOUR_MS), range })],
       industryJobs: [clock({ id: 'j', deadlineMs: at(2 * HOUR_MS) })],
     });
     expect(board.map((item) => item.sourceId)).toEqual(['p', 'j']);
@@ -127,9 +127,9 @@ describe('buildCharacterBoard', () => {
   it('carries skyhook raid windows as their own kind, after moon chunks on a tie', () => {
     const items = build({
       skyhookRaids: [clock({ id: '5', subject: 'X-7OMU IV', detail: 'upcoming' })],
-      moonChunks: [clock({ id: '7' })],
+      moonPops: [clock({ id: '7' })],
     });
-    expect(items.map((item) => item.kind)).toEqual(['moonChunk', 'skyhookRaid']);
+    expect(items.map((item) => item.kind)).toEqual(['moonPop', 'skyhookRaid']);
     expect(items[1]).toMatchObject({
       id: 'skyhookRaid:5',
       sourceId: '5',

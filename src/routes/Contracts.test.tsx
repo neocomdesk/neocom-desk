@@ -775,7 +775,7 @@ describe('Contracts corp source', () => {
     const user = userEvent.setup();
     renderContracts();
     await screen.findByText('Rifter fit');
-    await user.click(screen.getByRole('button', { name: 'This character' }));
+    await user.click(screen.getByRole('button', { name: 'Pilot One' }));
     await user.click(screen.getByRole('menuitemradio', { name: 'Corporation' }));
     expect(await screen.findByText('Corp haul')).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Contracts' })).toBeInTheDocument();
@@ -783,7 +783,7 @@ describe('Contracts corp source', () => {
     expect(screen.queryByRole('columnheader', { name: 'Character' })).not.toBeInTheDocument();
     expect(window.location.search).toBe('?scope=corp');
     await user.click(screen.getByRole('button', { name: 'Corporation' }));
-    await user.click(screen.getByRole('menuitemradio', { name: 'This character' }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'Pilot One' }));
     expect(await screen.findByText('Rifter fit')).toBeInTheDocument();
     expect(window.location.search).toBe('');
   });
@@ -851,10 +851,10 @@ describe('Contracts All characters source', () => {
     const user = userEvent.setup();
     renderContracts();
     await screen.findByText('Rifter fit');
-    await user.click(screen.getByRole('button', { name: 'This character' }));
+    await user.click(screen.getByRole('button', { name: 'Pilot One' }));
     expect(
       screen.getAllByRole('menuitemradio').map((el) => el.textContent?.replace(/^✓/, ''))
-    ).toEqual(['This character', 'All characters · 2']);
+    ).toEqual(['Pilot One', 'All characters · 2']);
   });
 });
 

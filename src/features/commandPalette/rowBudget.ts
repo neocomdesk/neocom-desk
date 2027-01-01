@@ -4,8 +4,6 @@ import type { PaletteGroup } from './usePaletteSearch';
 
 export const COLLAPSED_ROWS = 3;
 
-const LAST_GROUP_ID = 'pilots';
-
 const WORD_BOUNDARY = /[^\p{L}\p{N}]/u;
 
 export function matchTier(label: string, query: string): number {
@@ -23,6 +21,7 @@ export function matchTier(label: string, query: string): number {
 }
 
 function bestTier(group: PaletteGroup, query: string): number {
+  if (group.provider.claims?.(query.trim())) return 0;
   return Math.min(...group.results.map((result) => matchTier(result.label, query)));
 }
 
@@ -32,8 +31,7 @@ export function rankGroups(groups: readonly PaletteGroup[], query: string): Pale
     .map((group) => ({ group, tier: bestTier(group, query) }))
     .sort(
       (a, b) =>
-        Number(a.group.provider.id === LAST_GROUP_ID) -
-          Number(b.group.provider.id === LAST_GROUP_ID) ||
+        Number(a.group.provider.late ?? false) - Number(b.group.provider.late ?? false) ||
         a.tier - b.tier ||
         a.group.provider.order - b.group.provider.order
     )

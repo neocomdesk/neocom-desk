@@ -25,7 +25,8 @@ import { resolveMaterial } from '@/engine/industry/materialResolution';
 import { applySourcingPatch } from '@/engine/industry/sourcingEdits';
 import { MaterialsTable, type MaterialsTableHandle } from './MaterialsTable';
 import type { GroupStockClaims } from '@/engine/industry/groupStockClaims';
-import { PHONE_QUERY } from '@/lib/useIsPhone';
+import { BELOW_DESKTOP_QUERY } from '@/lib/useIsBelowDesktop';
+import type { PhoneSort } from './phoneSort';
 import type { MaterialTableRow } from './subBuildPlan';
 import type { OwnedStockDetection } from './ownedStockDetection';
 import type { DepthPrice } from '@/engine/industry/depthPrice';
@@ -76,6 +77,7 @@ interface HarnessProps {
   detection?: OwnedStockDetection;
   groupClaimsFor?: (typeID: number) => GroupStockClaims | null;
   depthFor?: (typeID: number) => DepthPrice | undefined;
+  phoneSort?: PhoneSort;
 }
 
 function Harness({
@@ -86,6 +88,7 @@ function Harness({
   detection,
   groupClaimsFor,
   depthFor,
+  phoneSort,
 }: HarnessProps) {
   const [sourcing, setSourcing] = useState<MaterialSourcingMap | undefined>(initial);
   const table = useRef<MaterialsTableHandle>(null);
@@ -104,6 +107,7 @@ function Harness({
         pricesReady={pricesReady}
         detection={detection}
         depthFor={depthFor}
+        phoneSort={phoneSort}
         onSourcingChange={(typeID, patch) => {
           onChange?.(typeID, patch);
           setSourcing((current) => applySourcingPatch(current, typeID, patch));
@@ -151,9 +155,9 @@ function expandHave() {
 }
 
 const useOffer = (material: string) =>
-  within(row(material)).getByRole('button', { name: new RegExp(`of the ${material} you own`) });
+  within(row(material)).getByRole('button', { name: new RegExp(`^Use .+: ${material}$`) });
 const queryUseOffer = (material: string) =>
-  within(row(material)).queryByRole('button', { name: new RegExp(`of the ${material} you own`) });
+  within(row(material)).queryByRole('button', { name: new RegExp(`^Use .+: ${material}$`) });
 
 async function tooltipOf(trigger: HTMLElement): Promise<HTMLElement> {
   fireEvent.pointerMove(trigger);
@@ -327,7 +331,7 @@ describe('MaterialsTable stacked card', () => {
     render(<Harness />);
 
     expect(valueButton('Have: Tritanium').parentElement).toHaveClass('items-start', 'sm:items-end');
-    expect(valueButton('Price for Tritanium').parentElement).toHaveClass(
+    expect(valueButton('Price for Tritanium').parentElement?.parentElement).toHaveClass(
       'items-start',
       'sm:items-end'
     );
@@ -428,7 +432,7 @@ describe('MaterialsTable errand sections', () => {
 
 describe('MaterialsTable on a phone', () => {
   beforeEach(() => {
-    stubViewport(PHONE_QUERY);
+    stubViewport(BELOW_DESKTOP_QUERY);
   });
 
   it('shows a zero Have in the dim tone, not the faint decoration token (#3348)', () => {
@@ -446,7 +450,6 @@ describe('MaterialsTable on a phone', () => {
     expect(screen.queryByRole('table')).toBeNull();
     const row = screen.getByText('Tritanium').closest('li')!;
     expect(row).toHaveTextContent('Buy 600');
-    expect(row).toHaveTextContent('Need 1,000');
     expect(within(row).queryByRole('textbox', { name: 'Have: Tritanium' })).toBeNull();
     const have = within(row).getByRole('button', { name: /^Edit Have for Tritanium,/ });
     expect(have).toHaveTextContent('400');
@@ -473,7 +476,7 @@ describe('MaterialsTable on a phone', () => {
     expect(screen.getByRole('heading', { name: /^To buy · 2/ })).toBeTruthy();
   });
 
-  it('puts the price with what to buy, and Use assets on the line under it', () => {
+  it('puts the price with what to buy, and Use at the end of the same line', () => {
     const detection: OwnedStockDetection = {
       scopedQuantityFor: (typeID) => (typeID === 34 ? 9000 : 0),
       scopedPlacementsFor: () => [],
@@ -486,13 +489,11 @@ describe('MaterialsTable on a phone', () => {
     render(<Harness detection={detection} />);
 
     const row = screen.getByText('Tritanium').closest('li')!;
-    const offer = within(row).getByRole('button', { name: /^Use assets/ });
+    const offer = within(row).getByRole('button', { name: /^Use 1K/ });
     const price = within(row).getByRole('button', { name: /^Edit price for Tritanium,/ });
-    const have = within(row).getByRole('button', { name: /^Edit Have for Tritanium,/ });
-    const buyLine = price.closest('li > div')!;
-    expect(buyLine).toHaveTextContent('Buy');
-    expect(buyLine).not.toContainElement(offer);
-    expect(offer.closest('li > div:last-child')).not.toContainElement(have);
+    const line = price.closest('li > div')!;
+    expect(line).toHaveTextContent('Buy');
+    expect(line).toContainElement(offer);
   });
 
   it('says Owned on a blueprint the pilot already has, with no strip and no price of 0', () => {
@@ -532,15 +533,13 @@ describe('MaterialsTable on a phone', () => {
     expect(within(card).getByText('ME 10% / TE 20%')).toBeTruthy();
   });
 
-  it('sorts within each section from its own picker, since a phone has no table header', () => {
-    render(<Harness />);
+  it('sorts within each section by the choice the Options panel holds', () => {
+    const { rerender } = render(<Harness />);
     const names = () =>
       Array.from(document.querySelectorAll('li')).map((li) => li.querySelector('a')?.textContent);
     expect(names()).toEqual(['Tritanium', 'Pyerite']);
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Sort materials' }), {
-      target: { value: 'name' },
-    });
+    rerender(<Harness phoneSort="name" />);
     expect(names()).toEqual(['Pyerite', 'Tritanium']);
   });
 });
@@ -604,15 +603,15 @@ describe('MaterialsTable number mask', () => {
   it('puts the field on the cell edge the PRICE header is aligned to', async () => {
     render(<Harness hubPrices={BIG_PRICES} onChange={vi.fn()} />);
 
-    const cell = valueButton('Price for Tritanium').parentElement;
+    const cell = valueButton('Price for Tritanium').parentElement?.parentElement;
     expect(cell).toHaveClass('flex-col', 'sm:items-end');
-    expect(cell?.firstElementChild).toBe(valueButton('Price for Tritanium'));
+    expect(cell?.firstElementChild).toContainElement(valueButton('Price for Tritanium'));
 
     await setField(priceInput('Tritanium'), '7');
     expect(revertButton('Tritanium')).toBeInTheDocument();
-    expect(valueButton('Price for Tritanium').parentElement?.firstElementChild).toBe(
-      valueButton('Price for Tritanium')
-    );
+    expect(
+      valueButton('Price for Tritanium').parentElement?.parentElement?.firstElementChild
+    ).toContainElement(valueButton('Price for Tritanium'));
   });
 
   it('accepts a separator the player types or pastes', async () => {
@@ -779,16 +778,45 @@ describe('MaterialsTable detected owned stock (issue #181)', () => {
     },
   };
 
-  it('offers the detected stock under the Owned input, and nothing for a material without any', async () => {
+  it('offers the detected stock in the Suggestion column, and nothing for a material without any', async () => {
     render(<Harness detection={detectionOf(TRIT_STOCK)} />);
 
     const offer = useOffer('Tritanium');
-    expect(offer).toHaveTextContent(/^Use assets$/);
-    expect(offer).toHaveAccessibleName(/^Use assets: 1,000 of the Tritanium you own/);
-    expect(await tooltipOf(offer)).toHaveTextContent('You own 9,000');
-    expect(
-      within(row('Pyerite')).queryByRole('button', { name: /you own/ })
-    ).not.toBeInTheDocument();
+    expect(offer).toHaveTextContent(/^Use 1K$/);
+    expect(offer.closest('td')).toHaveAttribute('data-label', 'Suggestion');
+    expect(offer).toHaveAccessibleName('Use 1K: Tritanium');
+    expect(await tooltipOf(offer)).toHaveTextContent('Use 1,000 · You own 9,000');
+    expect(within(row('Pyerite')).queryByRole('button', { name: /^Use / })).not.toBeInTheDocument();
+  });
+
+  it('offers every row its stock at once from the To buy heading, only when there are two or more', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { unmount } = render(<Harness detection={detectionOf(TRIT_STOCK)} />);
+    expect(screen.queryByRole('button', { name: /^Use assets for all/ })).toBeNull();
+    unmount();
+
+    render(
+      <Harness
+        detection={detectionOf({ ...TRIT_STOCK, 35: { quantity: 50 } })}
+        onChange={onChange}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Use assets for all 2' }));
+
+    expect(onChange).toHaveBeenCalledWith(34, { ownedQuantity: 1000 });
+    expect(onChange).toHaveBeenCalledWith(35, { ownedQuantity: 50 });
+  });
+
+  it('opens where the stock sits from the pin beside Have', async () => {
+    const user = userEvent.setup();
+    render(<Harness detection={detectionOf(TRIT_STOCK)} />);
+    const pin = within(row('Tritanium')).getByRole('button', { name: /^Where Tritanium/ });
+    expect(pin.closest('td')).toHaveAttribute('data-label', 'Have');
+
+    await user.click(pin);
+
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Jita IV - Moon 4');
   });
 
   it.each(['row', 'bulk'])(
@@ -810,7 +838,7 @@ describe('MaterialsTable detected owned stock (issue #181)', () => {
       expect(screen.getByText('2 jobs deliver elsewhere and are not counted')).toBeInTheDocument();
       const trigger = () =>
         action === 'row'
-          ? screen.getByRole('button', { name: /Use 1,000 of Tritanium/ })
+          ? screen.getByRole('button', { name: 'Use 1K: Tritanium' })
           : screen.getByRole('button', { name: 'Harness use all' });
       await user.click(trigger());
       expect(screen.getByText(/600 units are still in jobs/)).toBeInTheDocument();
@@ -882,7 +910,7 @@ describe('MaterialsTable detected owned stock (issue #181)', () => {
     );
 
     expect(await tooltipOf(useOffer('Tritanium'))).toHaveTextContent('You own 6,000');
-    expect(useOffer('Tritanium')).toHaveAccessibleName(/^Use assets: 1,000 of the Tritanium/);
+    expect(useOffer('Tritanium')).toHaveAccessibleName('Use 1K: Tritanium');
   });
 
   it('offers nothing when a material’s stock all sits outside the selected scope (#454)', () => {
@@ -918,7 +946,7 @@ describe('MaterialsTable detected owned stock (issue #181)', () => {
       const offer = useOffer('Tritanium');
       expect(within(row('Tritanium')).getByText('8,600 in Plan A')).toBeInTheDocument();
       expect(offer).toHaveTextContent(/^Use 400$/);
-      expect(offer).toHaveAccessibleName(/^Use assets: 400 of the Tritanium you own/);
+      expect(offer).toHaveAccessibleName('Use 400: Tritanium');
       expect(await tooltipOf(offer)).toHaveTextContent('You own 9,000 · 8,600 in Plan A');
 
       await user.click(offer);
@@ -1141,7 +1169,7 @@ describe('MaterialsTable build-here control', () => {
 
     expect(
       within(row('Mechanical Parts')).getByRole('button', {
-        name: 'Build instead: Mechanical Parts',
+        name: 'Build: Mechanical Parts',
       })
     ).toBeInTheDocument();
     expect(within(row('Tritanium')).queryByRole('button', { name: /Build/ })).toBeNull();
@@ -1151,11 +1179,11 @@ describe('MaterialsTable build-here control', () => {
     const user = userEvent.setup();
     renderTable({ canBuildHere: buildable, onToggleBuildHere: vi.fn() });
     const control = within(row('Mechanical Parts')).getByRole('button', {
-      name: 'Build instead: Mechanical Parts',
+      name: 'Build: Mechanical Parts',
     });
 
     let reached = false;
-    for (let i = 0; i < 14 && !reached; i++) {
+    for (let i = 0; i < 20 && !reached; i++) {
       await user.tab();
       reached = document.activeElement === control;
     }
@@ -1165,7 +1193,7 @@ describe('MaterialsTable build-here control', () => {
   it('shows no control at all when the caller cannot look recipes up', () => {
     renderTable();
 
-    expect(screen.queryByRole('button', { name: /^Build instead/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Build:/ })).toBeNull();
   });
 
   it('reports which material was switched', async () => {
@@ -1173,7 +1201,7 @@ describe('MaterialsTable build-here control', () => {
     const onToggle = vi.fn();
     renderTable({ canBuildHere: buildable, onToggleBuildHere: onToggle });
 
-    await user.click(screen.getByRole('button', { name: 'Build instead: Mechanical Parts' }));
+    await user.click(screen.getByRole('button', { name: 'Build: Mechanical Parts' }));
 
     expect(onToggle).toHaveBeenCalledWith(9840);
   });
@@ -1181,9 +1209,7 @@ describe('MaterialsTable build-here control', () => {
   it('offers the way back once a material is being built', () => {
     renderTable({ materials: building(), canBuildHere: buildable, onToggleBuildHere: vi.fn() });
 
-    expect(
-      screen.getByRole('button', { name: 'Buy instead: Mechanical Parts' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Buy: Mechanical Parts' })).toBeInTheDocument();
   });
 
   it('says in green what a build saves, on the row and in the Building heading', () => {
@@ -1253,7 +1279,7 @@ describe('MaterialsTable build-here control', () => {
         [9840, cheaper(2_500_000)],
       ]),
     });
-    await user.click(screen.getByRole('button', { name: 'Build instead: Mechanical Parts' }));
+    await user.click(screen.getByRole('button', { name: 'Build: Mechanical Parts' }));
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Build 2 cheaper parts · save 4.5M' }));
@@ -1321,18 +1347,18 @@ describe('MaterialsTable build-here control', () => {
       makeOrBuy: new Map([[9840, cheaper]]),
     });
     const green = within(row('Mechanical Parts')).getByRole('button', {
-      name: 'Build instead: Mechanical Parts',
+      name: 'Build: Mechanical Parts',
     });
-    expect(green).toHaveClass('text-success');
-    expect(within(row('Mechanical Parts')).getByText('saves 100 ISK')).toBeInTheDocument();
+    expect(green).toHaveClass('text-success!');
+    expect(within(row('Mechanical Parts')).getByText('+100')).toBeInTheDocument();
   });
 
   it('keeps Build instead quiet without a build verdict, and Buy instead quiet always', () => {
     renderTable({ canBuildHere: buildable, onToggleBuildHere: vi.fn() });
     const quiet = within(row('Mechanical Parts')).getByRole('button', {
-      name: 'Build instead: Mechanical Parts',
+      name: 'Build: Mechanical Parts',
     });
-    expect(quiet).toHaveClass('text-text-dim');
+    expect(quiet).toHaveClass('text-text-dim!');
     expect(within(row('Mechanical Parts')).queryByText(/^saves/)).toBeNull();
 
     const buildingRow = renderTable({
@@ -1342,8 +1368,8 @@ describe('MaterialsTable build-here control', () => {
     });
     const cartControl = within(
       within(buildingRow.container).getByText('Mechanical Parts').closest('tr')!
-    ).getByRole('button', { name: 'Buy instead: Mechanical Parts' });
-    expect(cartControl).toHaveClass('text-text-dim');
+    ).getByRole('button', { name: 'Buy: Mechanical Parts' });
+    expect(cartControl).toHaveClass('text-text-dim!');
   });
 
   it('files a material being built under Building, and confirms the switch with an Undo', async () => {
@@ -1357,7 +1383,7 @@ describe('MaterialsTable build-here control', () => {
       )
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Buy instead: Mechanical Parts' }));
+    await user.click(screen.getByRole('button', { name: 'Buy: Mechanical Parts' }));
     expect(onToggle).toHaveBeenCalledWith(9840);
     expect(screen.getByRole('status')).toHaveTextContent('Mechanical Parts moved to To buy');
 
@@ -1383,7 +1409,7 @@ describe('MaterialsTable build-here control', () => {
     });
 
     const control = within(row('Mechanical Parts')).getByRole('button', {
-      name: 'Build instead: Mechanical Parts',
+      name: 'Build: Mechanical Parts',
     });
 
     fireEvent.pointerMove(control);
@@ -1408,7 +1434,7 @@ describe('MaterialsTable build-here control', () => {
       makeOrBuy: new Map([[9840, advice]]),
     });
     const control = within(row('Mechanical Parts')).getByRole('button', {
-      name: 'Build instead: Mechanical Parts',
+      name: 'Build: Mechanical Parts',
     });
     fireEvent.pointerMove(control);
     const tooltip = await screen.findByRole('tooltip');
@@ -1448,9 +1474,9 @@ describe('MaterialsTable build-here control', () => {
     ];
     renderTable({ materials: rows, canBuildHere: () => true, onToggleBuildHere: vi.fn() });
 
-    expect(screen.getAllByRole('button', { name: /^Build instead: / })).toHaveLength(3);
+    expect(screen.getAllByRole('button', { name: /^Build: / })).toHaveLength(3);
     const pyeriteControl = within(row('Pyerite')).getByRole('button', {
-      name: 'Build instead: Pyerite',
+      name: 'Build: Pyerite',
     });
     expect(pyeriteControl.closest('span')?.style.paddingLeft).toBe('');
     expect(screen.queryByText(/input to a material being built here/)).toBeNull();
@@ -1552,12 +1578,12 @@ describe('MaterialsTable Blueprint Acquisition picker trigger (issue #839)', () 
     materialCostLines(MATERIALS, HUB_PRICES)
   ).map((row, i) => (i === 0 ? { ...row, acquisitionTier: { me: 8, te: 16 } } : row));
 
-  it('puts the picker trigger — Change tier — in the name cell when the caller supplied a handler', () => {
+  it('puts the picker trigger — Change tier — in the Actions column when the caller supplied a handler', () => {
     renderTable({ materials: acquisitionRow, onOpenAcquisitionPicker: vi.fn() });
 
     expect(screen.getByText('ME 8% / TE 16%')).toBeInTheDocument();
-    const nameSlot = within(row('Tritanium')).getAllByRole('cell')[0];
-    expect(within(nameSlot).getByRole('button', { name: 'Change tier: Tritanium' })).toBeTruthy();
+    const trigger = screen.getByRole('button', { name: 'Change tier: Tritanium' });
+    expect(trigger.closest('td')).toHaveAttribute('data-label', 'Actions');
     expect(screen.getAllByRole('button', { name: /^Change tier/ })).toHaveLength(1);
   });
 
@@ -1665,7 +1691,7 @@ describe('MaterialsTable skill-gate marker (issue #1015)', () => {
     expect(parts.queryByText('Industry V')).toBeNull();
     const lock = parts.getByRole('button', { name: /Industry V/ });
     expect(lock).toHaveTextContent('');
-    expect(lock.compareDocumentPosition(parts.getByText('Build instead'))).toBe(
+    expect(lock.compareDocumentPosition(parts.getByText('Build'))).toBe(
       Node.DOCUMENT_POSITION_PRECEDING
     );
   });
@@ -1714,21 +1740,28 @@ describe('MaterialsTable Depth Prices (issue #3993)', () => {
 
   it("shows a walked row's lowest sell beside the average it is costed at", () => {
     render(<Harness depthFor={(typeID) => (typeID === 34 ? walk : undefined)} />);
-    expect(within(row('Tritanium')).getByText('4.12 best · 4.31 avg for 2M')).toBeTruthy();
-    expect(within(row('Pyerite')).queryByText(/avg for/)).toBeNull();
+    expect(
+      within(row('Tritanium')).getByRole('img', { name: '4.12 best · 4.31 avg for 2M' })
+    ).toBeTruthy();
+    expect(within(row('Pyerite')).queryByRole('img', { name: /avg for/ })).toBeNull();
   });
 
   it('flags a row the hub lists too few units for', () => {
     const short = { ...walk, filled: 1_200_000, listed: 1_200_000, covered: false };
     render(<Harness depthFor={(typeID) => (typeID === 34 ? short : undefined)} />);
-    expect(within(row('Tritanium')).getByText('only 1.2M listed').className).toContain(
-      'text-warning'
-    );
+    expect(
+      within(row('Tritanium')).getByRole('img', { name: 'only 1.2M listed' }).className
+    ).toContain('text-warning');
+  });
+
+  it('marks nothing when the whole order fills at the lowest sell', () => {
+    render(<Harness depthFor={() => ({ ...walk, avg: walk.best })} />);
+    expect(within(row('Tritanium')).queryByRole('img')).toBeNull();
   });
 
   it('drops the line from a row the pilot priced', () => {
     render(<Harness initial={{ 34: { overridePrice: 3 } }} depthFor={() => walk} />);
-    expect(within(row('Tritanium')).queryByText(/avg for/)).toBeNull();
+    expect(within(row('Tritanium')).queryByRole('img', { name: /avg for/ })).toBeNull();
   });
 });
 
@@ -1802,6 +1835,78 @@ describe('MaterialsTable item menu (issue #5381)', () => {
     expect(labels).toContain('Show info');
     expect(labels).toContain('View in Market');
     expect(labels.some((label) => /export/i.test(label ?? ''))).toBe(false);
+  });
+
+  it('offers the owned stock before the cheaper build, which stays in the menu', async () => {
+    const user = userEvent.setup();
+    const advice = new Map([
+      [
+        9840,
+        {
+          method: 'manufacturing',
+          verdict: 'build',
+          makeUnitPrice: 1,
+          buyUnitPrice: 2,
+          savings: 100,
+          me: 0,
+          blueprintCost: 0,
+        } as MakeOrBuy,
+      ],
+    ]);
+    const onToggle = vi.fn();
+    const { itemMenuFor, itemActionsFor } = buildItemMenuProps(CATALOG, vi.fn());
+    const table = (quantity: number) => (
+      <ItemActionsContext.Provider value={actions}>
+        <MemoryRouter>
+          <MaterialsTable
+            materials={MENU_LINES}
+            nameFor={nameFor}
+            volumeFor={volumeFor}
+            sourcing={undefined}
+            pricesReady
+            onSourcingChange={vi.fn()}
+            canBuildHere={(typeID) => typeID === 9840}
+            onToggleBuildHere={onToggle}
+            makeOrBuy={advice}
+            detection={{
+              scopedQuantityFor: (typeID) => (typeID === 9840 ? quantity : 0),
+              scopedPlacementsFor: () => [],
+              lowerBound: false,
+              incompleteCharacters: [],
+              characterNameFor: () => '',
+              corporationNameFor: () => '',
+              locationLabelFor: () => '',
+            }}
+            itemMenuFor={itemMenuFor}
+            itemActionsFor={itemActionsFor}
+          />
+        </MemoryRouter>
+      </ItemActionsContext.Provider>
+    );
+    const { rerender } = render(table(5));
+    const parts = () => within(screen.getByText('Mechanical Parts').closest('tr')!);
+    expect(parts().getByRole('button', { name: /^Use 5/ })).toBeInTheDocument();
+    expect(parts().queryByRole('button', { name: /^Build:/ })).toBeNull();
+
+    await user.click(parts().getByRole('button', { name: /More actions/ }));
+    await user.click(await screen.findByRole('menuitem', { name: /^Build instead.*Buy 2.00\/u$/ }));
+    expect(onToggle).toHaveBeenCalledWith(9840);
+
+    rerender(table(0));
+    expect(parts().getByRole('button', { name: /^Build:/ })).toBeInTheDocument();
+  });
+
+  it('edits Have from the menu on a phone, and leaves the field focused', async () => {
+    stubViewport(BELOW_DESKTOP_QUERY);
+    const user = userEvent.setup();
+    renderMenu();
+    const card = screen.getByText('Tritanium').closest('li')!;
+    expect(within(card).queryByRole('button', { name: /^Edit Have for/ })).toBeNull();
+
+    await user.click(within(card).getByRole('button', { name: /More actions/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit what I have' }));
+
+    expect(await within(card).findByRole('textbox', { name: 'Have: Tritanium' })).toHaveFocus();
   });
 
   it('opens Show info for the row’s material', async () => {

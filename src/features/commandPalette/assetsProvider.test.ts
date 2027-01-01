@@ -2,13 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { db } from '@/db';
 import { writeCached } from '@/esi/cache';
 import type { CharacterAsset } from '@/esi/endpoints';
-import {
-  buildPaletteAssets,
-  createAssetsProvider,
-  loadPaletteAssets,
-  type PaletteAsset,
-} from './assetsProvider';
-import type { PaletteProvider, PaletteResult } from './types';
+import { buildPaletteAssets, loadPaletteAssets, type PaletteAsset } from './assetsProvider';
 
 vi.mock('@/features/character/typeNames', () => ({
   readCachedTypeNames: vi.fn(
@@ -23,16 +17,9 @@ vi.mock('@/features/character/typeNames', () => ({
 
 const TYPE_NAMES: Record<number, string> = { 34: 'Tritanium', 587: 'Rifter' };
 const ASSETS_SCOPE = 'esi-assets.read_assets.v1';
-const signal = new AbortController().signal;
 
 function asset(item_id: number, type_id: number, quantity: number): CharacterAsset {
   return { item_id, type_id, quantity, location_id: 60003760 } as CharacterAsset;
-}
-
-function answer(provider: PaletteProvider, query: string): readonly PaletteResult[] {
-  const result = provider.search(query, signal);
-  if (!Array.isArray(result)) throw new Error('assets answered asynchronously');
-  return result as readonly PaletteResult[];
 }
 
 describe('buildPaletteAssets', () => {
@@ -66,78 +53,12 @@ describe('buildPaletteAssets', () => {
     ]);
   });
 
-  it('drops types whose name is not cached', () => {
+  it('keeps a type whose name is not cached, so the item catalogue can name it', () => {
     const rows = buildPaletteAssets(
       [{ characterId: 1, name: 'Main', assets: [asset(1, 99999, 1)] }],
       new Map()
     );
-    expect(rows).toEqual([]);
-  });
-});
-
-describe('createAssetsProvider', () => {
-  const ASSETS: PaletteAsset[] = [
-    {
-      typeId: 34,
-      name: 'Tritanium',
-      quantity: 157,
-      holders: [
-        { characterId: 1, characterName: 'Main', quantity: 150 },
-        { characterId: 2, characterName: 'Alt', quantity: 7 },
-      ],
-    },
-    {
-      typeId: 587,
-      name: 'Rifter',
-      quantity: 1,
-      holders: [{ characterId: 1, characterName: 'Main', quantity: 1 }],
-    },
-  ];
-
-  function provider(overrides: Partial<Parameters<typeof createAssetsProvider>[0]> = {}) {
-    return createAssetsProvider({
-      assets: ASSETS,
-      activeCharacterId: 1,
-      navigate: vi.fn(),
-      describe: (a) => a.holders.map((h) => `${h.characterName} ${h.quantity}`).join(', '),
-      quantityHint: (quantity) => `×${quantity}`,
-      ...overrides,
-    });
-  }
-
-  it('finds an owned item by part of its name, with its holders and total', () => {
-    const [result, ...rest] = answer(provider(), 'trit');
-    expect(rest).toEqual([]);
-    expect(result.label).toBe('Tritanium');
-    expect(result.sublabel).toBe('Main 150, Alt 7');
-    expect(result.hint).toBe('×157');
-  });
-
-  it('opens the Assets page searching for it', () => {
-    const navigate = vi.fn();
-    answer(provider({ navigate }), 'trit')[0].run();
-    expect(navigate).toHaveBeenCalledWith('/assets/items?q=Tritanium&cat=all&bp=any&chars=all');
-    answer(provider({ navigate }), 'rift')[0].run();
-    expect(navigate).toHaveBeenCalledWith('/assets/items?q=Rifter&cat=all&bp=any');
-  });
-
-  it('sits just before Market Items, searched from two characters', () => {
-    const p = provider();
-    expect(p.order).toBe(3);
-    expect(p.minQueryLength).toBe(2);
-  });
-
-  it('reads out the Characters it covers, naming who is missing', () => {
-    expect(provider().scope).toBeUndefined();
-    expect(provider({ scope: { total: 3, missing: ['Alt'] } }).scope).toEqual({
-      scope: 'all',
-      total: 3,
-      missing: ['Alt'],
-    });
-  });
-
-  it('answers nothing, so the group hides, before the list has loaded', () => {
-    expect(answer(provider({ assets: [] }), 'trit')).toEqual([]);
+    expect(rows).toMatchObject([{ typeId: 99999, name: '', quantity: 1 }]);
   });
 });
 

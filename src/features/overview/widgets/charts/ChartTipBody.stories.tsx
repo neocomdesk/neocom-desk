@@ -46,7 +46,7 @@ function Gallery() {
       {
         kind: 'ring',
         fraction: 0.62,
-        color: 'moonChunk',
+        color: 'moonPop',
         centre: '2d',
         lines: [],
         summary: '',

@@ -2,7 +2,7 @@
 
 _Recorded 2026-10-24. Amends 20260906-091110 (Industry page reads verdict first),
 20261003-144713 (its "Need, Have, To buy read left to right" bullet: the column
-is now **Buy**, and a phone row reads "Buy N @ price" before "Need · Have"),
+is now **Buy**),
 and 20260906-072659 (owned units cost 0 ISK, which is now the `free` basis rather
 than the default), and supersedes ADR 0006's gross/net toggle and its hero-level
 Acquisition Verdict._
@@ -40,13 +40,12 @@ Acquisition Verdict._
   row (with Break Even); the rest reads as one line with Edit setup, which
   opens the unchanged form below the hero.
 - **The materials controls are one row.** Build Strategy applies on change
-  with an Undo toast (no dialog, so no "…"). Which owned stock counts — scope,
-  Corp Assets (its unavailable reason inline) and Use all / Use none — sits
-  behind one Owned materials button. The Reactions hint is plain text: it was a
+  with an Undo toast (no dialog, so no "…"). It and which owned stock counts sit behind
+  one Options button (20261230-231811). The Reactions hint is plain text: it was a
   chip that looked like a toggle and did nothing.
 - **Cheaper parts are a line, not a banner.** Two or more bought rows that are
   cheaper to build get one "Build N cheaper parts · save X" link on the To buy
-  heading; one row keeps only its own Build instead.
+  heading; one row keeps only its own Suggestion.
 - **What was removed, not folded.** 20260906-091110 promised nothing would be
   removed; this redesign removes two things on purpose. The Gross/Net toggle
   (above). The Use-or-Sell per-material table and its CSV export: each fully
@@ -58,9 +57,8 @@ Acquisition Verdict._
 - **Have and Price are edited in place on every width.** The value with a faint
   pencil (§6c), the field only while it is being edited; typing a digit on a
   focused value opens the field with it, so Tab-and-type down a column still
-  works. Two boxes on every row made the table read as a form. Phone cards read
-  as the errand — "Buy 317,000 @ 4 ISK", then "Need · Have" — so no section
-  needs a column header, and sorting is one control above the list.
+  works. Two boxes on every row made the table read as a form. Phone rows read
+  as the errand, "Buy 317,000 @ 4", so no section needs a column header.
 - **Known gap.** The sell-value basis counts owned units the top-level job
   consumes; owned stock eaten inside a sub-build is not yet charged, as the
   Use-or-Sell Check never charged it either.

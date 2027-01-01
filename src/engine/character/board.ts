@@ -7,8 +7,7 @@ export const CHARACTER_BOARD_ITEM_KINDS = [
   'mercenaryDen',
   'structureTimer',
   'structureFuel',
-  'moonChunk',
-  'sharedMoonPop',
+  'moonPop',
   'corpJob',
   'skyhookRaid',
   'contractExpiry',
@@ -31,6 +30,10 @@ export interface BoardClockRange {
   endMs: number;
 }
 
+export const MOON_HIDE_KEYS = ['moonChunk', 'sharedMoonPop'] as const;
+
+export type MoonHideKey = (typeof MOON_HIDE_KEYS)[number];
+
 export interface BoardClockSource {
   id: string;
   subject: string;
@@ -47,6 +50,7 @@ export interface BoardClockSource {
   pastLabelKey?: string;
   muted?: boolean;
   detailId?: string;
+  hideAs?: MoonHideKey;
 }
 
 export interface BoardCalendarEventSource extends BoardClockSource {
@@ -70,8 +74,7 @@ export interface CharacterBoardSources {
   industryJobs?: readonly BoardClockSource[];
   planetExtractions?: readonly BoardClockSource[];
   mercenaryDens?: readonly BoardClockSource[];
-  moonChunks?: readonly BoardClockSource[];
-  sharedMoonPops?: readonly BoardClockSource[];
+  moonPops?: readonly BoardClockSource[];
   structureFuel?: readonly BoardClockSource[];
   structureTimers?: readonly BoardClockSource[];
   corpJobs?: readonly BoardClockSource[];
@@ -91,8 +94,7 @@ const SOURCE_KEY = {
   mercenaryDen: 'mercenaryDens',
   structureTimer: 'structureTimers',
   structureFuel: 'structureFuel',
-  moonChunk: 'moonChunks',
-  sharedMoonPop: 'sharedMoonPops',
+  moonPop: 'moonPops',
   corpJob: 'corpJobs',
   skyhookRaid: 'skyhookRaids',
   contractExpiry: 'contractExpiries',
@@ -142,6 +144,7 @@ function toItem(
     ...(source.pastLabelKey ? { pastLabelKey: source.pastLabelKey } : {}),
     ...(source.muted ? { muted: true } : {}),
     ...(source.detailId ? { detailId: source.detailId } : {}),
+    ...(source.hideAs ? { hideAs: source.hideAs } : {}),
   };
 }
 

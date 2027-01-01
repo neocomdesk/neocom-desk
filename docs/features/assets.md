@@ -24,11 +24,11 @@ Corp assets (`/corp/assets`, `routes/CorpAssets.tsx`) are a separate inventory l
 | Item context menu | `features/market/ItemContextMenu.tsx` | right-click / long-press / More actions |
 | Item name link | `assetBrowserRows.tsx` `ItemRow` | name → Show info (Item Detail) |
 | Value estimates + totals | `engine/assetTree.ts` | average price; BPC from contract listings |
-| BPO/BPC badge | `assetBrowserRows.tsx:134-148` | blueprint stacks |
+| BPO/BPC badge | `BlueprintBadge.tsx` | blueprint stacks |
 | Open in Fittings | `Assets.tsx:1841-1855` | shown on a ship level |
 | CSV/XLSX/copy export | `assetsCsv.ts` | every picked Character, search-matched only |
 | Re-login, offline, truncated, stale-link states | `Assets.tsx:1691-1722,1939` |  |
-| Command Palette "Assets" group | `features/commandPalette/assetsProvider.ts` | item → `/assets/items?q=` |
+| Command Palette "Assets" action | `features/commandPalette/itemsProvider.ts` | owned item → `/assets/items?q=` |
 
 ## Purpose and user goal
 
@@ -36,7 +36,7 @@ Corp assets (`/corp/assets`, `routes/CorpAssets.tsx`) are a separate inventory l
 
 - **Top jobs (ranked):** 1. "Where is item X, and on which Character?" (search, cross-Character `?chars=`, palette "Assets" group) 2. "What do I have at this station, and how far is it?" (location list with pins, jumps away, value) 3. "How do I get it all to one place?" (Move). Ranking is inferred, see Unconfirmed.
 - **Device and cadence:** desktop primary, with the EVE client open beside it (owner, 2026-10-11); select mode copies items out for the client. Phone parity: not a default phone tab (`DEFAULT_MOBILE_TABS`, `src/lib/mobileTabs.ts:46`); drill-down lives in the URL so phone Back steps up a level (`src/engine/assetPath.ts:1-14`); phone layout fixes (#2989, #3240). On demand: no alert links here.
-- **Above the fold:** search box and Character filter, opening on This character (the Character being played; owner, 2026-10-11), with All characters one switch away; total value; pinned locations first with item count, value, jumps and security.
+- **Above the fold:** search box and Character filter, opening on the active Character (the Character being played; owner, 2026-10-11), with All characters one switch away; total value; pinned locations first with item count, value, jumps and security.
 - **Not for:** keeping a market stocked (Market › Stock, `20261010-182330`); fitting a ship (Fittings, via Open in Fittings); market pricing (values are a rough average price).
 - **Sources:** owner, 2026-10-11 (active Character by default, toggle to swap, remember the last pick; desktop use); `20261009-110609`, `20261007-175555`, `20261229-180315`, `20261008-010431`, `20261010-182330`; #2846, #2936, #2947, #2989, #3240.
 - **Unconfirmed:** the job ranking; that "where is it" outranks "what is it worth"; how often Move is used.
@@ -189,7 +189,7 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 
 ## Related
 
-- Command Palette: "Assets" group lists every owned type once (summed across Characters, cache-only, no request) → `/assets/items?q=<name>` (adds `chars=all` if an alt holds it, `assetsProvider.ts:78`).
+- Command Palette: an owned item or ship shows "You own N" (summed across Characters, cache-only) and an Assets action → `/assets/items?q=<name>&chars=all`.
 - Industry Build Plans read all Characters' assets for owned stock (`loadAllCharactersAssets`, `assets.ts`); Fittings reads asset ships.
 - Corp assets `/corp/assets` (`routes/CorpAssets.tsx`): an inventory ledger since #4671, no longer a division tree; see `docs/features/corp.md` section 4 and `20261021-163150-corp-assets-is-an-inventory-ledger-not-a.md`. Pointer only.
 

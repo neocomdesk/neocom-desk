@@ -1,10 +1,13 @@
 import { DAY_MS, HOUR_MS, MINUTE_MS } from '@/lib/age';
 import { describe, expect, it, vi } from 'vitest';
 import { buildCharacterBoard } from '@/engine/character/board';
+import { toCorpCalendarSources } from '@/engine/character/corpCalendar';
+import { buildCorpBoard, mergeCorpBoards } from '@/engine/corp/board';
 import { filterByCorporation, filterBySharingCorporation } from '@/engine/character/deadlines';
 import { parseStartLink, popOfStartLink } from '@/features/survey/startLink';
 import type { SharedPopView } from '@/sync/sharedPops';
 import type { BoardCalendarEventSource, BoardClockSource } from '@/engine/character/board';
+import type { HiddenKindKey } from '@/engine/character/kindVisibility';
 import {
   boardSourcesWithSharedPops,
   dropEventsOfSharedPops,
@@ -49,7 +52,7 @@ function entry(overrides: Partial<SharedPopView> = {}): SharedPopEntry {
     pop: pop(overrides),
     moonName: 'Efa I - Moon 1',
     corporation: CORP,
-    ore: [{ name: 'Zeolites', quantity: 1_200_000 }],
+    ore: [{ typeId: 45_490, name: 'Zeolites', quantity: 1_200_000 }],
   };
 }
 
@@ -63,6 +66,7 @@ describe('Shared Pops as Calendar clocks', () => {
       deadlineMs: NOW + 10 * HOUR_MS,
       range: { startMs: NOW + 10 * HOUR_MS, endMs: NOW + 61 * HOUR_MS },
       sharedBy: CORP,
+      hideAs: 'sharedMoonPop',
       pastLabelKey: 'calendar.popped',
     });
     expect(
@@ -294,9 +298,10 @@ describe('Shared Pops as Calendar clocks', () => {
     });
   });
 
-  it('is hidden when the pilot already reads that refinery as a corp moon chunk', () => {
+  it('keeps the rows of a moon the pilot reads by corp, hidden by the key it had before', () => {
     const readable = new Set([1_000_000_000_001]);
-    expect(toSharedPopSources([entry()], readable, NOW)).toEqual([]);
+    expect(toSharedPopSources([entry()], readable, NOW)[0]!.hideAs).toBe('moonChunk');
+    expect(toSharedPopSources([entry()], new Set(), NOW)[0]!.hideAs).toBe('sharedMoonPop');
   });
 
   it('falls back to the moon name, then the structure id, when the refinery is unnamed', () => {
@@ -309,13 +314,13 @@ describe('Shared Pops as Calendar clocks', () => {
     );
   });
 
-  it('rides the board as its own kind, filtered by sharing corporation and never by Corporation events', () => {
+  it('rides the board as a Moon pop, filtered by sharing corporation and never by Corporation events', () => {
     const other = { ...entry({ id: '98000002_x2' }), corporation: { ...CORP, id: 98_000_002 } };
     const board = buildCharacterBoard({
       nowMs: NOW + 10 * HOUR_MS,
-      sharedMoonPops: toSharedPopSources([entry(), other], new Set(), NOW + 10 * HOUR_MS),
+      moonPops: toSharedPopSources([entry(), other], new Set(), NOW + 10 * HOUR_MS),
     });
-    expect(board.map((item) => item.kind)).toEqual(Array(4).fill('sharedMoonPop'));
+    expect(board.map((item) => item.kind)).toEqual(Array(4).fill('moonPop'));
     expect(board[0]!.sharedBy).toEqual(CORP);
     expect(filterByCorporation(board, 'none')).toHaveLength(4);
     expect(filterBySharingCorporation(board, 98_000_002).map((i) => i.sourceId)).toEqual([
@@ -337,11 +342,8 @@ describe('Calendar events a Shared Pop already shows', () => {
   });
   const popAt = NOW + 10 * HOUR_MS;
   const named = entry({ refineryName: 'Ainsan - Foil Finish Foundry', popAt: iso(popAt) });
-  const drop = (
-    events: BoardCalendarEventSource[],
-    entries = [named],
-    readable = new Set<number>()
-  ) => dropEventsOfSharedPops(events, entries, readable, NOW, 'asShared').map((e) => e.id);
+  const drop = (events: BoardCalendarEventSource[], entries = [named]) =>
+    dropEventsOfSharedPops(events, entries, NOW, 'asShared').map((e) => e.id);
 
   it('drops an event a minute before the pop whose title words are all in its name', () => {
     expect(drop([event('Ainsan Foil Finish', popAt - MINUTE_MS)])).toEqual([]);
@@ -375,9 +377,8 @@ describe('Calendar events a Shared Pop already shows', () => {
     );
   });
 
-  it('keeps the event when its pop is not on the board (hidden by a corp read, or gone)', () => {
+  it('keeps the event when its pop is no longer on the board', () => {
     const e = event('Ainsan Foil Finish', popAt);
-    expect(drop([e], [named], new Set([named.pop.structureId]))).toEqual(['1']);
     const gone = entry({
       refineryName: 'Ainsan - Foil Finish Foundry',
       popAt: iso(popAt),
@@ -408,23 +409,93 @@ describe('the board sources with Shared Pops resolved', () => {
   };
 
   it('drops the event that is the pop and rebuilds the pop rows at the chosen Pop Time', () => {
-    const out = boardSourcesWithSharedPops(data, 'asShared');
+    const out = boardSourcesWithSharedPops(data, 'asShared', []);
     expect(out.calendarEvents?.map((e) => e.id)).toEqual(['2']);
-    expect(out.sharedMoonPops?.map((p) => p.id)).toEqual(['98000001_x1']);
+    expect(out.moonPops?.map((p) => p.id)).toEqual(['98000001_x1']);
+  });
+
+  it('keeps the event of a moon the pilot hid as a corp chunk, so the moon stays on the Calendar', () => {
+    const readable = { ...data, readableRefineries: [named.pop.structureId] };
+    const ids = (hidden: HiddenKindKey[]) =>
+      boardSourcesWithSharedPops(readable, 'asShared', hidden).calendarEvents?.map((e) => e.id);
+    expect(ids(['moonChunk'])).toEqual(['1', '2']);
+    expect(ids([])).toEqual(['2']);
+  });
+
+  it('never hides a moon the pilot reads by corp through the sharing-corporation filter', () => {
+    const rows = (readable: Set<number>) =>
+      filterBySharingCorporation(
+        buildCharacterBoard({
+          nowMs: NOW,
+          moonPops: toSharedPopSources([entry()], readable, NOW),
+        }),
+        98_000_002
+      );
+    expect(rows(new Set([1_000_000_000_001]))).toHaveLength(1);
+    expect(rows(new Set())).toEqual([]);
   });
 
   it('takes the events it is given (the RSVP overrides) in place of the read ones', () => {
-    const out = boardSourcesWithSharedPops(data, 'asShared', [{ ...other, response: 'declined' }]);
+    const out = boardSourcesWithSharedPops(
+      data,
+      'asShared',
+      [],
+      [{ ...other, response: 'declined' }]
+    );
     expect(out.calendarEvents).toEqual([{ ...other, response: 'declined' }]);
+  });
+
+  it('gives one Extraction one Moon pop: the Shared Pop replaces its corp moon chunk', () => {
+    const chunks = (structureId: number, chunkArrivalMs: number): BoardClockSource[] =>
+      toCorpCalendarSources(
+        mergeCorpBoards([
+          {
+            corporationId: CORP.id,
+            items: buildCorpBoard({
+              nowMs: NOW,
+              staleWindowMs: DAY_MS,
+              extractions: [
+                {
+                  structureId,
+                  subject: 'Ainsan - Foil Finish Foundry',
+                  chunkArrivalMs,
+                  naturalDecayMs: chunkArrivalMs + 3 * HOUR_MS,
+                },
+              ],
+            }),
+          },
+        ]),
+        new Map()
+      ).moonChunks;
+    const { structureId } = named.pop;
+    const out = boardSourcesWithSharedPops(
+      {
+        ...data,
+        moonChunks: [
+          ...chunks(structureId, popAt),
+          ...chunks(structureId + 1, popAt),
+          ...chunks(structureId, popAt + 30 * DAY_MS),
+        ],
+        readableRefineries: [structureId, structureId + 1],
+      },
+      'asShared',
+      []
+    );
+    expect(out.moonPops?.map((c) => [c.id, c.hideAs])).toEqual([
+      [`${CORP.id}:moon:${structureId + 1}`, 'moonChunk'],
+      [`${CORP.id}:moon:${structureId}`, 'moonChunk'],
+      [named.pop.id, 'moonChunk'],
+    ]);
   });
 
   it('leaves a source that could not be read unread', () => {
     const out = boardSourcesWithSharedPops(
       { ...data, calendarEvents: undefined, sharedMoonPops: undefined },
-      'asShared'
+      'asShared',
+      []
     );
     expect(out.calendarEvents).toBeUndefined();
-    expect(out.sharedMoonPops).toBeUndefined();
+    expect(out.moonPops).toBeUndefined();
   });
 });
 
@@ -443,12 +514,22 @@ describe('Shared Pop start link and detail', () => {
   it('shows the moon, Pop Time, rate, notes and ore make-up as shared, never ISK', () => {
     const detail = sharedPopDetail(entry(), NOW, t, 'UTC');
     expect(detail.title).toBe('Efa - Tatara');
-    expect(detail.facts[0]).toEqual({ label: 'calendar.sharedPop.moon', value: 'Efa I - Moon 1' });
+    expect(detail.subtitle).toBe('Efa I - Moon 1');
+    expect(detail.status?.text).toMatch(/^calendar\.sharedPop\.readyIn/);
+    expect(detail.footnotes?.[0]?.text).toBe(
+      'calendar.sharedPop.taxLine{"rate":10,"name":"Tax Corp"}'
+    );
     expect(detail.facts.map((f) => f.label)).toContain('calendar.sharedPop.popTime.ready');
     expect(detail.status?.badge).toBeUndefined();
-    expect(detail.status?.note).toBe('Fleet forms in local.');
+    expect(detail.notes).toBe('Fleet forms in local.');
     expect(detail.list?.items).toEqual([
-      { key: 'Zeolites', text: 'Zeolites', value: 'calendar.sharedPop.units{"count":1200000}' },
+      {
+        key: 'Zeolites',
+        text: 'Zeolites',
+        typeId: 45_490,
+        value: 'calendar.sharedPop.units{"count":1200000}',
+        share: { value: 100, label: 'calendar.sharedPop.orePercent{"percent":100}' },
+      },
     ]);
     expect(detail.place).toEqual({
       systemId: 30_000_001,
@@ -536,6 +617,27 @@ describe('Shared Pop start link and detail', () => {
     );
   });
 
+  it("words the status and the single time by the pilot's Pop Time, not the officer's", () => {
+    const between = entry({
+      popTime: 'auto-fracture',
+      popAt: iso(NOW + HOUR_MS),
+      readyAt: iso(NOW - 2 * HOUR_MS),
+      autoFractureAt: iso(NOW + HOUR_MS),
+    });
+    expect(sharedPopDetail(between, NOW, t, 'UTC', 'ready').status?.text).toBe(
+      'calendar.sharedPop.arrived'
+    );
+    const past = entry({
+      popTime: 'auto-fracture',
+      popAt: iso(NOW - HOUR_MS),
+      readyAt: iso(NOW - 4 * HOUR_MS),
+      autoFractureAt: iso(NOW - HOUR_MS),
+    });
+    expect(sharedPopDetail(past, NOW, t, 'UTC', 'ready').facts[0]?.label).toBe(
+      'calendar.sharedPop.popTime.ready'
+    );
+  });
+
   it('says fully mined and offers no new Survey for a moon an officer marked', () => {
     const marked = entry({
       popAt: iso(NOW - 3 * HOUR_MS),
@@ -570,7 +672,7 @@ describe('Shared Pop start link and detail', () => {
     expect(detail.list?.items).toEqual([
       expect.objectContaining({
         text: 'Bright Spodumain',
-        value: 'calendar.sharedPop.orePercent{"percent":60}',
+        share: { value: 60, label: 'calendar.sharedPop.orePercent{"percent":60}' },
       }),
     ]);
     expect(detail.facts.map((f) => f.value)).not.toContain('calendar.sharedPop.oreUnknown');
@@ -598,7 +700,7 @@ describe('Shared Pop start link and detail', () => {
   it('leaves out the ore list and the notes when the book shares none', () => {
     const detail = sharedPopDetail({ ...entry({ notes: '' }), ore: null }, NOW, t, 'UTC');
     expect(detail.list).toBeUndefined();
-    expect(detail.status?.note).toBeUndefined();
+    expect(detail.notes).toBeUndefined();
     expect(detail.facts.map((f) => f.label)).not.toContain('calendar.sharedPop.ore');
   });
 
@@ -619,18 +721,17 @@ describe('Shared Pop start link and detail', () => {
   });
 
   it("shows the data's age, flagged once the book has not synced for 12 hours", () => {
-    const fresh = sharedPopDetail(entry({ syncedAt: NOW - 3 * HOUR_MS }), NOW, t, 'UTC');
-    expect(fresh.facts).toContainEqual({
-      label: 'calendar.sharedPop.synced',
-      value: 'common.age.hours{"count":3}',
-    });
-    const stale = sharedPopDetail(entry({ syncedAt: NOW - 13 * HOUR_MS }), NOW, t, 'UTC');
-    expect(stale.facts).toContainEqual({
-      label: 'calendar.sharedPop.synced',
-      value: 'calendar.sharedPop.syncedStale{"age":"common.age.hours{\\"count\\":13}"}',
-      tone: 'warning',
-    });
-    const unknown = sharedPopDetail(entry({ syncedAt: null }), NOW, t, 'UTC');
-    expect(unknown.facts.map((f) => f.label)).not.toContain('calendar.sharedPop.synced');
+    const synced = (syncedAt: number | null) =>
+      sharedPopDetail(entry({ syncedAt }), NOW, t, 'UTC').footnotes?.slice(1);
+    expect(synced(NOW - 3 * HOUR_MS)).toEqual([
+      { text: 'calendar.sharedPop.synced{"age":"common.age.hours{\\"count\\":3}"}' },
+    ]);
+    expect(synced(NOW - 13 * HOUR_MS)).toEqual([
+      {
+        text: 'calendar.sharedPop.syncedStale{"age":"common.age.hours{\\"count\\":13}"}',
+        tone: 'warning',
+      },
+    ]);
+    expect(synced(null)).toEqual([]);
   });
 });

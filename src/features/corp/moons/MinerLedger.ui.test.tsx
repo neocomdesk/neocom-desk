@@ -21,6 +21,8 @@ vi.mock('@/features/character/useEntityName', () => ({
   useEntityName: () => 'Ore & Glory',
 }));
 
+beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-18T14:00:00Z') }));
+
 const CORP = 98000001;
 const ORE = 45490;
 

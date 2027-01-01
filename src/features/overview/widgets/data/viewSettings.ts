@@ -1,3 +1,4 @@
+import type { HiddenKindKey } from '@/engine/character/kindVisibility';
 import { DEFAULT_PLEX_PER_30_DAYS } from '@/engine/omegaCoverage';
 import { getKind, showOf, type WidgetKindDef, type WidgetShow } from '../kinds';
 import { DEFAULT_RANGE } from '../kinds';
@@ -9,14 +10,13 @@ import {
 } from '../layout';
 import type { CalendarEventsChoice, CampaignFaction, ProfitSource, WidgetRange } from '../layout';
 import type { LayerId } from '@/engine/netWorth/series';
-import type { CharacterBoardItemKind } from '@/engine/character/board';
 import type { BuildContext } from './types';
 
 export interface ViewSettings {
   range?: WidgetRange;
   plexPer30Days?: number;
   calendarEvents?: CalendarEventsChoice;
-  hiddenKinds?: CharacterBoardItemKind[];
+  hiddenKinds?: HiddenKindKey[];
   raidsWhere?: 'near';
   raidsRadius?: number;
   profitSource?: ProfitSource;

@@ -36,11 +36,13 @@ import { CalendarReauthNotice } from '@/features/character/CalendarReauthNotice'
 import { CalendarKindFilterMenu } from '@/features/character/CalendarKindFilterMenu';
 import { useCalendarDensity } from '@/features/character/calendarViewPref';
 import { useCalendarWeekStart } from '@/features/character/calendarWeekStart';
+import { useCalendarHiddenKinds } from '@/features/character/calendarKindFilter';
 import {
-  useCalendarHiddenKinds,
+  filterByKinds,
+  hideKinds,
   shownKinds,
   toggleHiddenKind,
-} from '@/features/character/calendarKindFilter';
+} from '@/engine/character/kindVisibility';
 import {
   activeCorpFilter,
   useCalendarCorpFilter,
@@ -51,7 +53,6 @@ import {
   countsByDay,
   countsByKind,
   filterByCorporation,
-  filterByKinds,
   filterBySharingCorporation,
 } from '@/engine/character/deadlines';
 import {
@@ -231,6 +232,7 @@ function CalendarView({ scope, characterCount, onScope }: CalendarViewProps) {
       boardSourcesWithSharedPops(
         data,
         sharedPopTime,
+        hiddenKinds,
         data.calendarEvents &&
           applyResponseOverrides(
             data.calendarEvents,
@@ -239,7 +241,7 @@ function CalendarView({ scope, characterCount, onScope }: CalendarViewProps) {
             (source, response) => ({ ...source, response })
           )
       ),
-    [data, activeOverrides, sharedPopTime]
+    [data, activeOverrides, sharedPopTime, hiddenKinds]
   );
 
   const fleetOps = useFleetOps();
@@ -264,9 +266,9 @@ function CalendarView({ scope, characterCount, onScope }: CalendarViewProps) {
     () =>
       filterByKinds(
         filterBySharingCorporation(filterByCorporation(board, corpFilter), sharingCorpFilter),
-        selected
+        hiddenKinds
       ),
-    [board, corpFilter, sharingCorpFilter, selected]
+    [board, corpFilter, sharingCorpFilter, hiddenKinds]
   );
   const loads = useMemo(() => countsByDay(visible, zone), [visible, zone]);
   const counts = useMemo(() => countsByKind(board), [board]);
@@ -407,7 +409,7 @@ function CalendarView({ scope, characterCount, onScope }: CalendarViewProps) {
                 void setHiddenKinds(toggleHiddenKind(hiddenKinds, kind))
               }
               onShowAll={() => void setHiddenKinds([])}
-              onHideAll={(kinds) => void setHiddenKinds(kinds)}
+              onHideAll={(kinds) => void setHiddenKinds(hideKinds(kinds))}
               counts={counts}
               readableKinds={[...(data?.readableKinds ?? []), 'fleetOp']}
               reauthKinds={data?.reauthKinds ?? []}

@@ -82,7 +82,7 @@ Modal copy states local deletion and that the synced copy stays. `removeCharacte
 
 ## Shared pieces
 
-`CharacterHeader`: `<h1>` name, corp/alliance entity links, total + unallocated SP chips only when SP is passed (Clones; the Overview and Employment omit them), plus optional `aside` beside the name and `actions` ahead of the bell (Overview, Employment). `CharacterFilterControl`: This / All Characters toggle emitting `'current'`/`'all'` (URL codec `characterFilterUrlParam.ts`, comma ids still parse; synced default `defaultCharacterFilter.ts`); used by Wallet, Assets, Contacts, Industry Active Jobs/Opportunities, Open Orders, Mining Tax tabs, Settings; hidden for one Character; one per page in `PageHeader`'s `scope` slot; its trigger is an avatar stack with no words at every width (active portrait; up to 3 faces, 2 below md, + "+N" for All, from `allCharacterIds` when the page passes its own set; corp logo), the words in its accessible name and tooltip; decisions `20260908-192806`, `20260927-072408`, `20261022-123837`.
+`CharacterHeader`: `<h1>` name, corp/alliance entity links, total + unallocated SP chips only when SP is passed (Clones; the Overview and Employment omit them), plus optional `aside` beside the name and `actions` ahead of the bell (Overview, Employment). `CharacterFilterControl`: the active Character by name, each other starred Character, then All Characters, emitting `'current'`/`'all'`. Picking a starred name makes that Character active everywhere and reads it (the Settings default field says "This character" and lists no names) (URL codec `characterFilterUrlParam.ts`, comma ids still parse; synced default `defaultCharacterFilter.ts`); used by Wallet, Assets, Contacts, Industry Active Jobs/Opportunities, Open Orders, Mining Tax tabs, Settings; hidden when the page has one Character's data (decision `20261231-002802-character-picker-names-the-active-character-and-lists.md`); one per page in `PageHeader`'s `scope` slot; its trigger is an avatar stack with no words at every width (active portrait; up to 3 faces, 2 below md, + "+N" for All, from `allCharacterIds` when the page passes its own set; corp logo), the words in its accessible name and tooltip; decisions `20260908-192806`, `20260927-072408`, `20261022-123837`.
 
 ## Tests (what they assert)
 
@@ -128,7 +128,7 @@ Modal copy states local deletion and that the synced copy stays. `removeCharacte
 
 ### Can I use several characters?
 
-Yes. Go to Characters and press **Add character** for each one. Switch between them from the character switcher. You can star and group them, and several pages can show all of them together.
+Yes. Go to Characters and press **Add character** for each one. Switch between them from the character switcher, or star the ones you use most and pick them by name from the character filter at the top of a page. You can star and group them, and several pages can show all of them together.
 
 - Page: `/characters`
 - Login: needed

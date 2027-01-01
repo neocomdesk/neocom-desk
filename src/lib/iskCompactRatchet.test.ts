@@ -34,6 +34,7 @@ const ALLOWED = new Set<string>([
   'src/features/industry/GroupByProduct.tsx',
   'src/features/industry/GroupMaterialsPanel.tsx',
   'src/features/industry/MaterialsPhoneRow.tsx',
+  'src/features/industry/MaterialsSectionHeading.tsx',
   'src/features/industry/MaterialsTable.tsx',
   'src/features/industry/SwapButton.tsx',
   'src/features/interactions/InteractionsList.tsx',

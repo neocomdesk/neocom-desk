@@ -27,6 +27,46 @@ describe('ComingUpRail status', () => {
   });
 });
 
+describe('ComingUpRail moon chunks', () => {
+  const chunk: CharacterBoardItem = {
+    id: 'moonChunk:1:moon:5',
+    sourceId: '1:moon:5',
+    kind: 'moonPop',
+    subject: 'Ainsan - Foil Finish Foundry',
+    detail: 'arrival',
+    deadlineMs: base.nowMs + 3_600_000,
+    remainingMs: 3_600_000,
+    response: null,
+    important: false,
+  };
+
+  it('opens the Shared Pop of a shared moon', async () => {
+    const onSelectSharedPop = vi.fn();
+    render(
+      <MemoryRouter>
+        <ComingUpRail
+          {...base}
+          selectedDayMs={null}
+          onSelectSharedPop={onSelectSharedPop}
+          items={[{ ...chunk, detailId: 'pop-1', sharedBy: { id: 1, name: 'Tax', ticker: 'TAX' } }]}
+        />
+      </MemoryRouter>
+    );
+    await userEvent.click(await screen.findByRole('button', { name: /Foil Finish/ }));
+    expect(onSelectSharedPop).toHaveBeenCalledWith('pop-1');
+  });
+
+  it('is not a button when the moon is not shared', async () => {
+    render(
+      <MemoryRouter>
+        <ComingUpRail {...base} selectedDayMs={null} onSelectSharedPop={noop} items={[chunk]} />
+      </MemoryRouter>
+    );
+    expect(await screen.findByText(/Foil Finish/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Foil Finish/ })).not.toBeInTheDocument();
+  });
+});
+
 describe('ComingUpRail skyhook raids', () => {
   it('opens a skyhook raid row by its skyhook id, named by kind', async () => {
     const onSelectSkyhook = vi.fn();
@@ -217,5 +257,36 @@ describe('ComingUpRail owner naming', () => {
     );
     await userEvent.setup().click(screen.getByRole('link'));
     await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(7));
+  });
+});
+
+describe('ComingUpRail sharing header', () => {
+  it('names the sharer on its own rows when another moon pop is not theirs', () => {
+    const chunk: CharacterBoardItem = {
+      id: 'moonPop:7',
+      sourceId: '7',
+      kind: 'moonPop',
+      subject: 'Own Athanor',
+      detail: 'arrival',
+      deadlineMs: base.nowMs + 3_600_000,
+      remainingMs: 3_600_000,
+      response: null,
+      important: false,
+    };
+    const shared = {
+      ...chunk,
+      id: 'moonPop:pop-1',
+      subject: 'Shared Tatara',
+      sharedBy: { id: 1, name: 'Tax', ticker: 'TAX' },
+    };
+    const rail = (items: CharacterBoardItem[]) => (
+      <MemoryRouter>
+        <ComingUpRail {...base} selectedDayMs={null} items={items} />
+      </MemoryRouter>
+    );
+    const { rerender } = render(rail([shared]));
+    expect(screen.getByText('Shared by Tax')).toBeInTheDocument();
+    rerender(rail([shared, chunk]));
+    expect(screen.queryByText('Shared by Tax')).toBeNull();
   });
 });

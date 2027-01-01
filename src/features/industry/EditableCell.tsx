@@ -14,11 +14,20 @@ interface EditableCellProps {
   cell: EditedCell;
   label: string;
   className?: string;
+  quietPencil?: boolean;
   children: ReactNode;
   field: (seed: string | undefined, onSettle: () => void) => ReactNode;
 }
 
-export function EditableCell({ id, cell, label, className, children, field }: EditableCellProps) {
+export function EditableCell({
+  id,
+  cell,
+  label,
+  className,
+  quietPencil,
+  children,
+  field,
+}: EditableCellProps) {
   if (cell.editing === id) {
     return (
       <span onBlur={whenFocusLeaves(() => cell.edit(null))}>
@@ -33,6 +42,7 @@ export function EditableCell({ id, cell, label, className, children, field }: Ed
       label={label}
       onEdit={(seed) => cell.edit(id, seed)}
       className={className}
+      quietPencil={quietPencil}
     >
       {children}
     </EditableValue>
@@ -82,10 +92,11 @@ interface HaveCellProps {
   owned: number | undefined;
   cell: EditedCell;
   hint: ReactNode;
+  quietPencil?: boolean;
   onCommit: (ownedQuantity: number | undefined) => void;
 }
 
-export function HaveCell({ id, name, owned, cell, hint, onCommit }: HaveCellProps) {
+export function HaveCell({ id, name, owned, cell, hint, quietPencil, onCommit }: HaveCellProps) {
   const { t } = useTranslation();
   return (
     <span className="inline-flex flex-col items-start gap-0.5 sm:flex sm:items-end">
@@ -94,6 +105,7 @@ export function HaveCell({ id, name, owned, cell, hint, onCommit }: HaveCellProp
         cell={cell}
         label={t('industry.errands.editHaveFor', { material: name })}
         className={owned !== undefined && owned > 0 ? 'text-accent' : 'text-text-dim'}
+        quietPencil={quietPencil}
         field={(seed, onSettle) => (
           <HaveInput
             name={name}
@@ -121,6 +133,7 @@ interface PriceCellProps {
   overridden: boolean;
   className: string;
   autoFocus?: boolean;
+  quietPencil?: boolean;
   onCommit: (overridePrice: number | undefined) => void;
 }
 
@@ -133,6 +146,7 @@ export function PriceCell({
   overridden,
   className,
   autoFocus = false,
+  quietPencil,
   onCommit,
 }: PriceCellProps) {
   const { t } = useTranslation();
@@ -157,6 +171,7 @@ export function PriceCell({
         cell={cell}
         label={t('industry.editPriceFor', { material: name })}
         className={className}
+        quietPencil={quietPencil}
         field={(seed, onSettle) => input(true, seed, onSettle)}
       >
         {maskIsk(shown)}

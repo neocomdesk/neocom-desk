@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { stubViewport } from '@/test/viewport';
 import { db } from '@/db';
+import { useStarredCharacters } from '@/features/character/starredCharacters';
 import { useCharacterFilterPicks } from '@/features/character/characterFilterPicks';
 import { useDefaultCharacterFilter } from '@/features/character/defaultCharacterFilter';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -461,6 +462,41 @@ describe('OpenOrdersPanel', () => {
     expect(await screen.findByText('Tritanium')).toBeInTheDocument();
     expect(screen.queryByText('Mexallon')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'This character' })).toBeInTheDocument();
+  });
+
+  describe('a starred Character in the picker', () => {
+    afterEach(async () => {
+      await useStarredCharacters.getState().setValue([]);
+      await db.characters.clear();
+      await db.settings.clear();
+    });
+
+    it('follows a starred Character picked from All characters', async () => {
+      await db.settings.clear();
+      await db.characters.bulkPut([
+        { characterId: 1, name: 'Alpha', ownerHash: 'a', addedAt: 1 },
+        { characterId: 2, name: 'Bravo', ownerHash: 'b', addedAt: 2 },
+      ]);
+      await useStarredCharacters.getState().setValue([2]);
+      mockedLoadAll.mockResolvedValue(
+        snapshot([
+          entry([BELOW_FLOOR_ORDER]),
+          entry([EXPIRING_ORDER], { characterId: 2, characterName: 'Bravo' }),
+        ])
+      );
+      const user = userEvent.setup();
+      renderPanel();
+
+      await screen.findByRole('table', NEEDS_YOU_TABLE);
+      await user.click(
+        within(screen.getByRole('banner')).getByRole('button', { name: 'All characters · 2' })
+      );
+      await user.click(screen.getByRole('menuitemradio', { name: 'Bravo' }));
+
+      expect(await screen.findByRole('button', { name: 'Bravo' })).toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByText('Tritanium')).not.toBeInTheDocument());
+      expect(screen.getByText('Mexallon')).toBeInTheDocument();
+    });
   });
 
   it('sorts by a Character column, which goes once the filter picks one Character', async () => {
@@ -1127,6 +1163,34 @@ describe('OpenOrdersPanel — Corporation source', () => {
     );
   }
 
+  describe('a starred Character in the picker', () => {
+    afterEach(async () => {
+      await useStarredCharacters.getState().setValue([]);
+      await db.characters.clear();
+      await db.settings.clear();
+    });
+
+    it('leaves the corporation source when a starred Character is picked', async () => {
+      await db.characters.bulkPut([
+        { characterId: 1, name: 'Alpha', ownerHash: 'a', addedAt: 1 },
+        { characterId: 2, name: 'Bravo', ownerHash: 'b', addedAt: 2 },
+      ]);
+      await useStarredCharacters.getState().setValue([2]);
+      vi.mocked(CORP_FEED_SOURCES.corpOrders.load).mockResolvedValue(
+        corpFeed([BELOW_FLOOR_ORDER], [[1, 'Alpha']])
+      );
+      const onLeaveCorporation = vi.fn();
+      const user = userEvent.setup();
+      renderCorp({ onLeaveCorporation });
+
+      await user.click(await screen.findByRole('button', { name: 'Corporation' }));
+      await user.click(await screen.findByRole('menuitemradio', { name: 'Bravo' }));
+
+      expect(onLeaveCorporation).toHaveBeenCalledOnce();
+      await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(2));
+    });
+  });
+
   function headers(table: HTMLElement) {
     return within(table)
       .getAllByRole('columnheader')
@@ -1196,7 +1260,7 @@ describe('OpenOrdersPanel — Corporation source', () => {
       within(screen.getByRole('banner')).getByRole('button', { name: 'Corporation' })
     );
     expect(screen.getByRole('menuitemradio', { name: 'Corporation' })).toBeChecked();
-    await user.click(screen.getByRole('menuitemradio', { name: 'This character' }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'Alpha' }));
     expect(onLeaveCorporation).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('location-search')).toHaveTextContent('orders.characters=1');
     await db.characters.clear();

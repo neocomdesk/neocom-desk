@@ -72,9 +72,9 @@ Default tab (`/market` and unknown segments redirect here; `src/app/pageTabs.ts:
 
 | Feature | Notes |
 | --- | --- |
-| Search box | Filters EVE Market Group tree by item name, min 3 chars (`MARKET_TREE_MIN_QUERY_LENGTH`), debounced write to URL `browser.q` (reload/share restores). Hints: "too short", "closest spellings" (fuzzy, only when no substring match: `lib/fuzzySearch`), capped at 50 matches with total shown (`features/market/marketTree.ts:11-14`). Exact-name match pinned as "Best match" above tree |
+| Search box | Lists matching items best first (`MarketSearchResults`, `features/market/marketSearch.ts`), min 3 chars (`MARKET_SEARCH_MIN_QUERY_LENGTH`), debounced write to URL `browser.q` (reload/share restores). Words match in any order, by their start. Order: exact name, then names with words starting as typed, then names only containing the text; within each, blueprints and then SKINs, apparel, personalization and special edition items come last. Each row names its category path and, when nobody sells it there, "No orders in {region}". A chip per top-level category, with its count, narrows the list to it; a second press or a new search clears it. Hints: "too short", "similar names" (`lib/fuzzySearch`: each word may hold a typo, only when nothing matches as typed), "Showing 50 of N" (`MARKET_SEARCH_ROW_LIMIT`, per category when one is picked) |
 | Filter funnel (`BrowserFilterBar`) | Same `BrowserFilterValue` as the scope bar: Distance (Jump Range select + Current System picker), Min quantity, Security chips (high/low/null/etc via `SPACE_KINDS`), NPC stations only. Security + NPC only appear when the book spans stations (Region mode or Jump Range set). Active-count badge. Phone: sheet with draft + Apply. `OrderBookScopeBar.tsx:59-125` |
-| Market Group tree | Expand/collapse, items with type icon, `aria-current` on selected. Search forces matched branches open but user can still collapse (separate `searchCollapsedIds`). `?group=` cross-link pre-expands a category once. Max height 32rem / viewport on desktop. 44px rows on touch. `Market.tsx:156-258` |
+| Market Group tree | Expand/collapse, items with type icon, `aria-current` on selected. Shown while the search box holds fewer than 3 characters. `?group=` cross-link pre-expands a category once. Max height 32rem / viewport on desktop. 44px rows on touch. `Market.tsx:156-258` |
 | Empty/loading/error | Spinner while loading; `market.loadFailedTitle` + Refresh retries; "no results" EmptyState |
 | Quickbar list | Below tree. See section 4.6 |
 
@@ -268,7 +268,7 @@ Summary table
 | Copy menu | Appraisal header IconButton | Copy sell list (`name<TAB>price`, one tick under hub, for Import Prices) and Copy multibuy (`name<TAB>qty`, net of owned when Minus owned is on) |
 | Recent | Appraisal paste card select; `appraisalRecent.ts` | Last 5 pastes by raw text, re-priced on load; local only; Clear recent |
 | Recently viewed | Market tab: empty item panel (desktop), finder above the tree (phone); `recentItems.ts` | Last 8 items opened, this device only; phone shows 3 with Show all; Clear recent items |
-| Minus owned | Appraisal paste card checkbox + station select; `appraisalOwned.ts` | Subtracts every Character's hangar stock at a Trade Hub station (default header hub); needs assets scope; Need/owned column, covered rows dim and sink |
+| Minus owned | Appraisal paste card checkbox + station select; `appraisalOwned.ts` | Subtracts every Character's hangar stock at a Trade Hub station (default header hub); needs assets scope; Need/owned column, covered rows dim and sink. A `!` on Sell total marks a line the hub's live sell orders cannot supply at that price (see Sell shortfall) |
 | Hold bar | Appraisal result, `AppraisalHoldBar.tsx` | Packaged volume vs Hauling Cargo Space; only when one is set |
 | Header summary | `AppraisalHeaderStats.tsx` | Buy / Split / Sell and what each nets to, in full digits; above a card's divider copies its total, below the second figure; then volume, items, refine |
 | Hauling tab | `/market/hauling`, `HaulingPanel.tsx` | Hub-to-hub price-gap scan, Trip Plan, Copy multibuy list |
@@ -318,6 +318,7 @@ Result panel
 - Table (`DataTable`, rowKey typeId, `responsive="table"`, `rowMoreActions`, `rowContextMenu` = `ItemContextMenu`):
   - Always: Quantity, Item (MarketItemLink -> Browser).
   - Optional (picker): Buy each, Sell each, Buy total, Sell total, Refine total, LP total, Volume (m3, packaged), ISK/m³, Sold/day (hub region's `hauling-demand` R2 object: window volume / folded days, `0` for no trades, dash when the object is unavailable; one fetch per region, loaded with any result so the CSV carries it). All sortable (`sortValue`); null sorts last.
+  - Sell shortfall (`engine/market/sellShortfall.ts`, #7987): only with Minus owned on and a live book, judged against the quantity still needed, by the Build Plan depth walk (`walkSellBook`) over the books already read. A `!` on Sell total when the station lists none, lists fewer units than needed, or filling the need averages more than 10% above the lowest sell; the tooltip states units listed and the average. No total, net figure, CSV or share page changes.
   - Highlighting: Buy total bold green when refine does NOT beat sell-as-is; Refine total bold green when the row's refine verdict is `'refine'`; `*` hint if refine partly unpriced; `!` hint when refine only wins because leftover units sell on top; LP total bold when `lpBeatsMarket`, `*` hint when LP unaffordable; LP cell carries `LpStoreLink` icon to `/market/lp-store/:corp`.
   - Each-price via `formatIskAuto`; totals via `IskAmount`; missing price is a dash, never 0.
 - States: loading spinner (first result only), `failed` (catalogue load) EmptyState, empty (no result), no-matches EmptyState; a re-price shows an inline small spinner in the chip row.
@@ -727,6 +728,15 @@ Go to Market, pick the item and set a jump range from your system. It searches a
 - Also asked as: market, find item, buy near me, jump range, cheapest, where to buy
 - Answer id: `market-search`
 
+### How do I search for an item by name?
+
+Go to Market and type any part of the name. You can skip words, and word order doesn't matter. If nothing matches, it shows similar names. The best match comes first, with ships and modules ahead of their blueprints and SKINs. Press a category above the list to see only that kind.
+
+- Page: `/market/browser`
+- Login: not needed
+- Also asked as: search, item name, typo, spelling, misspelled, can't find item
+- Answer id: `market-item-name`
+
 ### Can I see price history?
 
 Yes. Open an item in Market and choose **Price history**. You can change the time range and compare regions.
@@ -763,6 +773,16 @@ Go to Market, then **Appraisal**, and paste your items, a cargo scan or a contra
 - Login: not needed
 - Also asked as: appraisal, price my loot, worth, cargo scan, sell loot, evepraisal
 - Answer id: `appraisal`
+
+### Can the hub actually sell me this whole list?
+
+In **Appraisal**, turn on **Minus what I own at**. A warning mark on a line's **Sell total** means the hub cannot supply what you still need at that price: too few units are listed, or buying them all costs well over the cheapest order. Hover or tap the mark for the numbers.
+
+- Why: **Sell total** uses the cheapest order, even when that order holds only a few units.
+- Page: `/market/appraisal`
+- Login: needed
+- Also asked as: stockout, enough stock, price wall, can I buy it all, shopping list
+- Answer id: `appraisal-shortfall`
 
 ### How do I find things to haul?
 

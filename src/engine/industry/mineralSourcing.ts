@@ -18,6 +18,7 @@ export interface OwnedOreUse {
   typeId: number;
   unitsUsed: number;
   outputs: Record<number, number>;
+  credited: Record<number, number>;
 }
 
 export interface MineralSource {
@@ -62,7 +63,12 @@ export function sourceMinerals(input: {
       outputs[o.typeId] = o.quantity;
       ownOutput[o.typeId] = (ownOutput[o.typeId] ?? 0) + o.quantity;
     }
-    owned.push({ typeId: used.typeId, unitsUsed: used.unitsUsed, outputs });
+    owned.push({
+      typeId: used.typeId,
+      unitsUsed: used.unitsUsed,
+      outputs,
+      credited: used.credited,
+    });
   });
 
   const remaining: Record<number, number> = {};
@@ -122,7 +128,6 @@ export interface SourcingSummary {
   minerals: SourcingOption;
   spareValue: number;
   saving: number | null;
-  ownValue: number;
 }
 
 interface SourcingPrices {
@@ -197,7 +202,6 @@ export function summarizeSourcing(
       ore.spend !== null && minerals.spend !== null && route.purchases.length > 0
         ? minerals.spend - (ore.spend - spareValue)
         : null,
-    ownValue: coverage.reduce((sum, c) => sum + c.own * (mineralCost[c.typeId] ?? 0), 0),
   };
 }
 
@@ -279,4 +283,66 @@ export function oreHaveChanges(
     const to = (inAssets[typeId] ?? 0) + own;
     return own > 0 && to > (from ?? 0) ? [{ typeID: typeId, from, to }] : [];
   });
+}
+
+export interface SupplyRow {
+  typeId: number;
+  need: number;
+  have: number;
+  fromOre: number;
+  toBuy: number;
+  spare: number;
+}
+
+export function supplyRows(
+  required: Readonly<Record<number, number>>,
+  coverage: readonly MineralSource[]
+): SupplyRow[] {
+  const sources = new Map(coverage.map((c) => [c.typeId, c]));
+  const typeIds = new Set([...Object.keys(required).map(Number), ...sources.keys()]);
+  return [...typeIds].map((typeId) => {
+    const source = sources.get(typeId);
+    const fromOre = source?.own ?? 0;
+    const toBuy = source ? source.bought + source.asMineral : 0;
+    const need = Math.max(required[typeId] ?? 0, fromOre + toBuy);
+    return {
+      typeId,
+      need,
+      have: need - fromOre - toBuy,
+      fromOre,
+      toBuy,
+      spare: source?.spare ?? 0,
+    };
+  });
+}
+
+export function oreSoldGain({
+  use,
+  rawSellNow,
+  salesTaxPct,
+  mineralCost,
+  mineralSellNow,
+  reprocessingTaxRate,
+}: {
+  use: OwnedOreUse;
+  rawSellNow: number | undefined;
+  salesTaxPct: number;
+  mineralCost: Readonly<Record<number, number>>;
+  mineralSellNow: Readonly<Record<number, number>>;
+  reprocessingTaxRate: number;
+}): number {
+  const credited = Object.entries(use.credited);
+  if (rawSellNow === undefined || credited.some(([id]) => !mineralCost[Number(id)])) return 0;
+  const sold = rawSellNow * use.unitsUsed * (1 - salesTaxPct / 100);
+  const replaced = credited.reduce(
+    (sum, [id, quantity]) => sum + quantity * mineralCost[Number(id)]!,
+    0
+  );
+  const tax = reprocessingTaxOn(use.outputs, mineralSellNow, reprocessingTaxRate);
+  const spare = Object.entries(use.outputs).reduce(
+    (sum, [id, quantity]) =>
+      sum + (quantity - (use.credited[Number(id)] ?? 0)) * (mineralSellNow[Number(id)] ?? 0),
+    0
+  );
+  return Math.max(0, sold - (replaced + spare * (1 - salesTaxPct / 100) - tax));
 }

@@ -3,6 +3,7 @@ import { DataTable, type DataTableColumn } from '@/components/ui';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { formatCompactNumber } from '@/lib/compactNumber';
 import { formatCount } from '@/lib/formatCount';
+import { SoldMark } from './SoldMark';
 import type { OwnedOre } from './useMineralSourcing';
 
 const shortPlace = (label: string) => label.split(' - ').slice(0, 2).join(' · ');
@@ -33,18 +34,21 @@ export function PhoneOwnOre({
       stickyStart: true,
       header: t('industry.minerals.oreColumn'),
       render: (o) => (
-        <label className="flex min-h-11 items-center gap-3">
-          <Checkbox checked={o.included} onChange={() => onToggle(o.typeId)} />
-          <span className="min-w-0">
-            <span className="block font-semibold">{name(o.typeId)}</span>
-            {o.morePlaces > 0 && (
-              <span className="block text-xs text-text-dim">
-                {t('industry.minerals.morePlaces', { count: o.morePlaces })}
-              </span>
-            )}
-            <span className="block text-xs text-text-dim">{gives(o)}</span>
-          </span>
-        </label>
+        <div className="flex items-center gap-1">
+          <label className="flex min-h-11 min-w-0 items-center gap-3">
+            <Checkbox checked={o.included} onChange={() => onToggle(o.typeId)} />
+            <span className="min-w-0">
+              <span className="block font-semibold">{name(o.typeId)}</span>
+              {o.morePlaces > 0 && (
+                <span className="block text-xs text-text-dim">
+                  {t('industry.minerals.morePlaces', { count: o.morePlaces })}
+                </span>
+              )}
+              <span className="block text-xs text-text-dim">{gives(o)}</span>
+            </span>
+          </label>
+          {o.sellInstead && <SoldMark />}
+        </div>
       ),
     },
     {
