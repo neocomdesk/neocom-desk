@@ -123,11 +123,18 @@ export function CharacterBoardRow({
     );
   }
 
+  const popId =
+    item.kind === 'sharedMoonPop'
+      ? (item.detailId ?? item.sourceId)
+      : item.kind === 'moonChunk'
+        ? item.detailId
+        : undefined;
+
   const onSelectDetail =
     item.kind === 'skyhookRaid' && onSelectSkyhook !== undefined
       ? () => onSelectSkyhook(Number(item.sourceId))
-      : item.kind === 'sharedMoonPop' && onSelectSharedPop !== undefined
-        ? () => onSelectSharedPop(item.detailId ?? item.sourceId)
+      : popId !== undefined && onSelectSharedPop !== undefined
+        ? () => onSelectSharedPop(popId)
         : undefined;
 
   if (onSelectDetail !== undefined) {

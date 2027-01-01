@@ -418,6 +418,29 @@ describe('the board sources with Shared Pops resolved', () => {
     expect(out.calendarEvents).toEqual([{ ...other, response: 'declined' }]);
   });
 
+  it('points a corp moon chunk at the Shared Pop of the same Extraction', () => {
+    const chunk = (structureId: number, deadlineMs: number): BoardClockSource => ({
+      id: `98000001:moon:${structureId}`,
+      subject: 'Ainsan - Foil Finish Foundry',
+      detail: 'arrival',
+      deadlineMs,
+    });
+    const { structureId } = named.pop;
+    const out = boardSourcesWithSharedPops(
+      {
+        ...data,
+        moonChunks: [
+          chunk(structureId, popAt),
+          chunk(structureId + 1, popAt),
+          chunk(structureId, popAt + 30 * 24 * HOUR_MS),
+        ],
+        readableRefineries: [structureId, structureId + 1],
+      },
+      'asShared'
+    );
+    expect(out.moonChunks?.map((c) => c.detailId)).toEqual([named.pop.id, undefined, undefined]);
+  });
+
   it('leaves a source that could not be read unread', () => {
     const out = boardSourcesWithSharedPops(
       { ...data, calendarEvents: undefined, sharedMoonPops: undefined },
