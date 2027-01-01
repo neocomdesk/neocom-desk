@@ -3,7 +3,7 @@
 _Recorded 2026-12-04 · issue #7035._
 
 - **The Overview layout is stored on the device, never synced.** Key `overviewLayout` in Dexie.
-  A change on one device never reaches another; backup and restore (Settings > App & backup) is
+  A change on one device never reaches another; backup and restore (Settings > Backup & removal) is
   the deliberate way to move one. Rules out a per-form-factor synced layout and a "copy layout
   from another device" control.
 - **The old `sync.overviewLayout` value stays untouched on the server and in Dexie.** It is read

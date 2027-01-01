@@ -206,10 +206,10 @@ export function NotificationsDelivery({
               label={t('settings.notifications.channelInfoLabel', {
                 channel: t('settings.notifications.feedChannelLabel'),
               })}
-              content={t('settings.notifications.feedChannelHint')}
+              content={`${t('settings.notifications.feedChannelHint')} ${t('settings.scope.device')}`}
             />
             <span id="notifications-feed-channel-hint" className="sr-only">
-              {t('settings.notifications.feedChannelHint')}
+              {`${t('settings.notifications.feedChannelHint')} ${t('settings.scope.device')}`}
             </span>
           </span>
         </fieldset>
@@ -229,7 +229,7 @@ export function NotificationsDelivery({
             label={t('settings.notifications.channelInfoLabel', {
               channel: t('settings.notifications.dismissOnViewLabel'),
             })}
-            content={t('settings.notifications.dismissOnViewHint')}
+            content={`${t('settings.notifications.dismissOnViewHint')} ${t('settings.scope.device')}`}
           />
         </span>
         {alertsWhenClosedCharacters !== null && (

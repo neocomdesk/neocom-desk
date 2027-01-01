@@ -134,7 +134,7 @@ describe('Settings — This device', () => {
       scopes: [],
     });
     await db.settings.put({ key: ASSUMED_ME_SETTING_KEY, value: 7 });
-    window.history.pushState({}, '', '/settings/device');
+    window.history.pushState({}, '', '/settings/backup');
     render(<App />);
 
     expect(

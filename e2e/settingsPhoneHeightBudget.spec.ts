@@ -10,14 +10,13 @@ const SECTIONS = [
   'pi',
   'market',
   'miningTax',
-  'characters',
-  'corporation',
+  'fleets',
   'travel',
+  'corporation',
   'permissions',
+  'sync',
+  'backup',
   'app',
-  'device',
-  'dataAge',
-  'offline',
   'activity',
 ];
 
@@ -46,6 +45,24 @@ for (const section of SECTIONS) {
     expect(height, `${section} is ${height}px tall`).toBeLessThanOrEqual(LIMIT);
   });
 }
+
+test('App & storage folds Offline data at 390px and opens it on tap', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await signInAndGoto(page, './settings/app');
+
+  const toggle = page.getByRole('button', { name: 'Offline data', exact: true });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(page.getByRole('button', { name: 'Download everything for offline' })).toBeVisible();
+});
+
+test('an old /settings link lands on the section that now holds it', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await signInAndGoto(page, './settings/device');
+  await page.waitForURL(/\/settings\/backup$/);
+  await page.goto('./settings/characters');
+  await page.waitForURL(/\/settings\/display$/);
+});
 
 test('Display folds the Search panel at 390px and opens it on tap', async ({ page }) => {
   await page.setViewportSize(PHONE);

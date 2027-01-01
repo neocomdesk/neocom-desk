@@ -3,7 +3,7 @@
 _Recorded 2026-09-26._
 
 - **Two ways remote sync data is deleted, and only two.** "Delete all data"
-  (Settings → Data & storage → This device) deletes it right away; the
+  (Settings → Backup & removal → Log out & delete) deletes it right away; the
   `purgeStaleAccounts` inactivity purge deletes it after 90 days without a
   sync. Supersedes "Immediate server deletion is by request only (the public
   Delete Your Data page)" in the removal decision (`20260926-220722-…`): the

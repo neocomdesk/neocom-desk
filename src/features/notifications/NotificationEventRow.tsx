@@ -14,6 +14,7 @@ import {
   toggleEventChannelPref,
   useNotificationPreferences,
 } from './preferences';
+import { SpExtractionMonitoring } from './SpExtractionMonitoring';
 import {
   pushBadgeKind,
   missingPermissionSummary,
@@ -40,6 +41,7 @@ export function NotificationEventRow({
   const { prefsValue } = context;
   const currentValue = () => useNotificationPreferences.getState().value;
 
+  const isSpExtraction = eventId === 'spExtractionReady';
   const missing = missingPermissionSummary([eventId], context);
   const narrowed = (character: CharacterRef) =>
     context.visibleCharacterIds === null || context.visibleCharacterIds.has(character.characterId);
@@ -109,12 +111,16 @@ export function NotificationEventRow({
       forceExpanded={context.forceExpanded}
       isDesktop={context.isDesktop}
       notes={
-        entry.rowHintKey !== null || (missing !== null && !isCorp) || isSharedMoonPop ? (
+        entry.rowHintKey !== null ||
+        (missing !== null && !isCorp) ||
+        isSharedMoonPop ||
+        isSpExtraction ? (
           <>
             {entry.rowHintKey !== null && (
               <p className="text-[0.6875rem] text-text-dim">{t(entry.rowHintKey)}</p>
             )}
             {missing !== null && !isCorp && <PermissionNote {...missing} />}
+            {isSpExtraction && <SpExtractionMonitoring />}
             {isSharedMoonPop && (
               <SharedPopMutes prefsValue={prefsValue} characters={context.characters} />
             )}

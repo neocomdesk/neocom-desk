@@ -36,8 +36,7 @@ export function LpValueField({ id, note }: { id: string; note?: string }) {
         <IskInput
           key={resetKey}
           id={id}
-          size="sm"
-          className="w-36"
+          className="w-28"
           disabled={!hydrated}
           placeholder={String(DEFAULT_LP_VALUE)}
           value={draft ?? (lpValue === DEFAULT_LP_VALUE ? '' : String(lpValue))}

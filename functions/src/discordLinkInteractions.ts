@@ -42,7 +42,7 @@ export function linkButtonHandler(deps: {
     const linked = await readDiscordLink(deps.db, guildId, user.id);
     return ephemeralReply(
       linked
-        ? `You are linked. To change your Character, open this link and log in with EVE. It works for 15 minutes. To unlink, open ${appUrlOf(app)}/settings/characters`
+        ? `You are linked. To change your Character, open this link and log in with EVE. It works for 15 minutes. To unlink, open ${appUrlOf(app)}/settings/discord`
         : 'Open this link and log in with EVE to pick your Character. It works for 15 minutes.',
       { components: [{ type: 1, components: [{ type: 2, style: 5, label: BUTTON_LABEL, url }] }] }
     );

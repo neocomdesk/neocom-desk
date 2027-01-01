@@ -1,4 +1,5 @@
 import { tappableRowClassName } from '@/components/ui/controlStyles';
+import { settingsNumberClassName } from '@/features/settings/settingsFields';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -65,7 +66,7 @@ export function SecurityPenaltyInput({
         const next = clampedInt(event.target.value, MIN_SECURITY_PENALTY, MAX_SECURITY_PENALTY);
         if (next !== null) void setPenalty(next);
       }}
-      className="w-24"
+      className={settingsNumberClassName}
     />
   );
 }
@@ -110,7 +111,7 @@ export function AvoidRuleToggles({
         <span>{t('settings.travel.podKillsAtLeast')}</span>
         <TextInput
           type="number"
-          className="w-16"
+          className={settingsNumberClassName}
           min={MIN_POD_KILL_THRESHOLD}
           max={MAX_POD_KILL_THRESHOLD}
           step={1}

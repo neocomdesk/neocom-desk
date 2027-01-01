@@ -304,3 +304,26 @@ describe('Thera / Turnur is a modal on Route Safety, not a Travel tab', () => {
     expect(isTabRedirectPath('/travel/thera')).toBe(true);
   });
 });
+
+describe('Settings sections regrouped (issue #8022)', () => {
+  it.each([
+    ['characters', 'discord'],
+    ['device', 'backup'],
+    ['dataAge', 'app'],
+    ['offline', 'app'],
+  ])('moves an old /settings/%s link to %s, keeping the query', (from, to) => {
+    const moved = PAGE_LEGACY_LOCATIONS['/settings'];
+    expect(moved?.(`/settings/${from}`, '?x=1')).toEqual({
+      pathname: `/settings/${to}`,
+      search: '?x=1',
+    });
+    expect(moved?.(`/settings/${from}/`, '')).toEqual({ pathname: `/settings/${to}`, search: '' });
+    expect(isTabRedirectPath(`/settings/${from}`)).toBe(true);
+  });
+
+  it('leaves current and unknown sections alone', () => {
+    const moved = PAGE_LEGACY_LOCATIONS['/settings'];
+    expect(moved?.('/settings/app', '')).toBeNull();
+    expect(moved?.('/settings/constructor', '')).toBeNull();
+  });
+});

@@ -24,7 +24,7 @@ import { useGoalPlannerPrefs } from '@/features/pi/goalPlannerPrefs';
 import { UnitsInput } from '@/features/pi/plan/UnitsInput';
 import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
-import { SegmentedRow, SettingsFormLoading } from './settingsFields';
+import { SegmentedRow, SettingsFormLoading, SettingsScopeHint } from './settingsFields';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 
 const RAW_TYPE_LIMITS = [1, 2] as const;
@@ -59,106 +59,113 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
   const cadenceDays = (days: PiCadenceDays) => t('piShared.cadenceDays', { count: days });
 
   return (
-    <Fields variant="form">
-      {showSellAt && (
-        <Field
-          label={t('piPlan.strip.sellAt')}
-          htmlFor="settings-pi-sell-at"
-          note={t('settings.piSellAtHint')}
-        >
-          <HubField
-            id="settings-pi-sell-at"
-            area="pi"
-            className="w-44"
+    <div className="space-y-4">
+      <Fields variant="form">
+        {showSellAt && (
+          <Field
             label={t('piPlan.strip.sellAt')}
-            onPicked={(id, kind) =>
-              kind === 'hub' ? sellHub.hubPicked(id) : sellHub.hubSwitched(id)
-            }
-            side="sell"
+            htmlFor="settings-pi-sell-at"
+            note={t('settings.piSellAtHint')}
+          >
+            <HubField
+              id="settings-pi-sell-at"
+              area="pi"
+              className="w-44"
+              label={t('piPlan.strip.sellAt')}
+              onPicked={(id, kind) =>
+                kind === 'hub' ? sellHub.hubPicked(id) : sellHub.hubSwitched(id)
+              }
+              side="sell"
+            />
+          </Field>
+        )}
+
+        <SegmentedRow
+          label={t('settings.piExpiringLabel')}
+          hint={t('settings.piExpiringHint')}
+          options={EXPIRING_WINDOW_HOUR_OPTIONS}
+          selected={expiringHours}
+          onSelect={(hours) => void setExpiringHours(hours)}
+          labelFor={(hours) => t('settings.hours', { count: hours })}
+        />
+
+        <div className="col-span-full border-t border-line pt-3 [&+*]:border-t-0 [&+*]:pt-0">
+          <SettingsScopeHint scope="device" />
+        </div>
+
+        <Field label={t('settings.piBuyTiersLabel')} note={t('settings.piBuyTiersHint')}>
+          <div role="group" aria-label={t('settings.piBuyTiersLabel')} className="flex gap-2">
+            {PI_BUY_TIERS.map((tier) => (
+              <FilterChip
+                key={tier}
+                label={t('piPlan.tierChip', { tier })}
+                selected={settings.buyTiers.includes(tier)}
+                onToggle={() => toggleTier(tier)}
+              />
+            ))}
+          </div>
+        </Field>
+
+        <Field
+          label={t('settings.piRestartLabel')}
+          htmlFor="settings-pi-restart"
+          note={t('settings.piRestartHint')}
+        >
+          <CadenceSelect
+            id="settings-pi-restart"
+            value={cadence.restartDays}
+            labelFor={cadenceDays}
+            onChange={(restartDays) => void setCadence({ ...cadence, restartDays })}
           />
         </Field>
-      )}
-
-      <Field label={t('settings.piBuyTiersLabel')} note={t('settings.piBuyTiersHint')}>
-        <div role="group" aria-label={t('settings.piBuyTiersLabel')} className="flex gap-2">
-          {PI_BUY_TIERS.map((tier) => (
-            <FilterChip
-              key={tier}
-              label={t('piPlan.tierChip', { tier })}
-              selected={settings.buyTiers.includes(tier)}
-              onToggle={() => toggleTier(tier)}
-            />
-          ))}
-        </div>
-      </Field>
-
-      <Field
-        label={t('settings.piRestartLabel')}
-        htmlFor="settings-pi-restart"
-        note={t('settings.piRestartHint')}
-      >
-        <CadenceSelect
-          id="settings-pi-restart"
-          value={cadence.restartDays}
-          labelFor={cadenceDays}
-          onChange={(restartDays) => void setCadence({ ...cadence, restartDays })}
-        />
-      </Field>
-      <Field
-        label={t('settings.piHaulLabel')}
-        htmlFor="settings-pi-haul"
-        note={t('settings.piHaulHint')}
-      >
-        <CadenceSelect
-          id="settings-pi-haul"
-          value={cadence.haulDays}
-          labelFor={cadenceDays}
-          onChange={(haulDays) => void setCadence({ ...cadence, haulDays })}
-        />
-      </Field>
-
-      <Field label={t('piPlan.chains.title')} note={t('piPlan.chains.optInHint')}>
-        <label
-          className={cx(
-            'flex w-fit cursor-pointer items-center gap-2 text-sm text-text',
-            tappableRowClassName
-          )}
+        <Field
+          label={t('settings.piHaulLabel')}
+          htmlFor="settings-pi-haul"
+          note={t('settings.piHaulHint')}
         >
-          <Checkbox
-            checked={settings.haulBetweenPlanets === true}
-            onChange={(e) => void setSettings(withHaulBetweenPlanets(settings, e.target.checked))}
+          <CadenceSelect
+            id="settings-pi-haul"
+            value={cadence.haulDays}
+            labelFor={cadenceDays}
+            onChange={(haulDays) => void setCadence({ ...cadence, haulDays })}
           />
-          {t('piPlan.chains.optIn')}
-        </label>
-      </Field>
+        </Field>
 
-      <SegmentedRow
-        label={t('settings.piExpiringLabel')}
-        hint={t('settings.piExpiringHint')}
-        options={EXPIRING_WINDOW_HOUR_OPTIONS}
-        selected={expiringHours}
-        onSelect={(hours) => void setExpiringHours(hours)}
-        labelFor={(hours) => t('settings.hours', { count: hours })}
-      />
+        <Field label={t('piPlan.chains.title')} note={t('piPlan.chains.optInHint')}>
+          <label
+            className={cx(
+              'flex w-fit cursor-pointer items-center gap-2 text-sm text-text',
+              tappableRowClassName
+            )}
+          >
+            <Checkbox
+              checked={settings.haulBetweenPlanets === true}
+              onChange={(e) => void setSettings(withHaulBetweenPlanets(settings, e.target.checked))}
+            />
+            {t('piPlan.chains.optIn')}
+          </label>
+        </Field>
 
-      <SegmentedRow
-        label={t('piPlan.maxP0Types')}
-        hint={t('piPlan.maxP0TypesHint')}
-        options={RAW_TYPE_LIMITS}
-        selected={planner.maxP0Types}
-        onSelect={(maxP0Types) => void setPlanner({ ...planner, maxP0Types })}
-        labelFor={(limit) => t(limit === 1 ? 'piPlan.maxP0TypesOne' : 'piPlan.maxP0TypesTwo')}
-      />
-      <Field label={t('settings.piAssumedRateLabel')} note={t('piPlan.fallbackRate')}>
-        <UnitsInput
-          label={t('settings.piAssumedRateLabel')}
-          value={planner.fallbackRatePerHour}
-          onCommit={(rate) => {
-            if (rate > 0) void setPlanner({ ...planner, fallbackRatePerHour: rate });
-          }}
+        <SegmentedRow
+          label={t('piPlan.maxP0Types')}
+          hint={t('piPlan.maxP0TypesHint')}
+          options={RAW_TYPE_LIMITS}
+          selected={planner.maxP0Types}
+          onSelect={(maxP0Types) => void setPlanner({ ...planner, maxP0Types })}
+          labelFor={(limit) => t(limit === 1 ? 'piPlan.maxP0TypesOne' : 'piPlan.maxP0TypesTwo')}
         />
-      </Field>
-    </Fields>
+        <Field label={t('settings.piAssumedRateLabel')} note={t('piPlan.fallbackRate')}>
+          <UnitsInput
+            form
+            label={t('settings.piAssumedRateLabel')}
+            value={planner.fallbackRatePerHour}
+            onCommit={(rate) => {
+              if (rate > 0) void setPlanner({ ...planner, fallbackRatePerHour: rate });
+            }}
+          />
+        </Field>
+      </Fields>
+    </div>
   );
 }
 

@@ -40,16 +40,13 @@ export const SETTINGS_TABS = definePageTabs(
     { id: 'market', labelKey: 'settings.tabs.market' },
     { id: 'miningTax', labelKey: 'settings.tabs.miningTax' },
     { id: 'fleets', labelKey: 'settings.tabs.fleets' },
-    { id: 'characters', labelKey: 'settings.tabs.characters' },
+    { id: 'travel', labelKey: 'settings.tabs.travel' },
     { id: 'corporation', labelKey: 'settings.tabs.corporation' },
     { id: 'discord', labelKey: 'settings.tabs.discord' },
-    { id: 'travel', labelKey: 'settings.tabs.travel' },
     { id: 'permissions', labelKey: 'settings.tabs.permissions' },
     { id: 'sync', labelKey: 'settings.tabs.sync' },
+    { id: 'backup', labelKey: 'settings.tabs.backup' },
     { id: 'app', labelKey: 'settings.tabs.app' },
-    { id: 'device', labelKey: 'settings.tabs.device' },
-    { id: 'dataAge', labelKey: 'settings.tabs.data' },
-    { id: 'offline', labelKey: 'settings.tabs.offline' },
     { id: 'activity', labelKey: 'settings.tabs.activity' },
   ],
   undefined,
@@ -138,9 +135,27 @@ export const PAGE_LEGACY_LOCATIONS: Partial<
   '/corp/moons': legacyMoonsLocation,
   '/market': legacyMarketLocation,
   '/mining': legacyMiningLocation,
+  '/settings': legacySettingsLocation,
   '/travel': legacyTravelLocation,
   '/industry': legacyIndustryLocation,
 };
+
+const SETTINGS_SECTION_MOVES: Readonly<Record<string, string>> = {
+  characters: 'discord',
+  device: 'backup',
+  dataAge: 'app',
+  offline: 'app',
+};
+
+function legacySettingsLocation(
+  pathname: string,
+  search: string
+): { pathname: string; search: string } | null {
+  const section = pathname.replace(/^\/settings\//, '').replace(/\/$/, '');
+  return Object.hasOwn(SETTINGS_SECTION_MOVES, section)
+    ? { pathname: `/settings/${SETTINGS_SECTION_MOVES[section]}`, search }
+    : null;
+}
 
 function legacyTravelLocation(
   pathname: string,

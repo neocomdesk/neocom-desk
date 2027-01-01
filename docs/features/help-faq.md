@@ -49,8 +49,8 @@ Three panels (Keyboard shortcuts, Paste anywhere, On a page), definition lists (
   1. What syncs between my devices? (`WHAT_WE_STORE_GROUPS` "synced"): Skill Plans; Build Plans; Production Runs (with linked sales/orders); Market Quickbar; pinned stations/structures in Assets; PI resource picks; Moon Mining payees and assignments (incl. the ore and ISK snapshot); saved Fittings (name + share code); already-seen alerts (kept 30 days); synced preferences with sub-bullets (notifications, defaults, industry, market, skills incl. Alpha/Omega, fittings, PI and mining tax, layout incl. Overview cards and hidden nav pages, travel and Route Safety). Filed under each character's EVE ID, never a name or email.
   2. What stays on this device? ("local"): all ESI character data (assets, wallet, contracts, mail, contacts, clones, calendar, skills, queue, jobs, colonies); corporation data; market prices/books/LP stores; a year of mining ledger; the EVE login token (never leaves); display settings and remembered sorts/filters/sections; Ansiblex jump gate list.
   3. Does Neocom Desk change anything in EVE? The seven writes (mail read flag, calendar response, mail send, Fitting save, autopilot waypoints, Open in EVE, fleet invite). Text `settings.faq.store.notes.writes`.
-  4. How do I delete my data? Settings > Log out & delete > Delete all data (remote then device); Log out of all characters clears the device only; plus the removal note (removing a Character clears the device only; remote copy deleted after 90 days idle).
-  5. How do I force an update? Settings > Update app (checks and reloads).
+  4. How do I delete my data? Settings > Backup & removal > Delete all data (remote then device); Log out of all characters clears the device only; plus the removal note (removing a Character clears the device only; remote copy deleted after 90 days idle).
+  5. How do I force an update? Settings > App & storage > Update now (checks and reloads).
   6. What notifications arrive when the app is closed? Only alerts with a time known ahead (skill level done, training stopped/queue ending, industry job done, courier due, clone jump ready, PI extraction/expiry, calendar start, structure low fuel, EVE timers); everything else needs the app open; push stores token, character IDs and 72 h of alert text; turn on in Settings > Notifications.
   7. Do you collect crash reports? Error and page only; no IPs; no request/response bodies; EVE tokens stripped.
   8. How do backups work? Password-encrypted file incl. login tokens, written only on button press, saved where the pilot puts it, never seen by the app.
@@ -101,9 +101,9 @@ No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Stat
 4. How is the FAQ kept honest? `whatWeStore.ts` mirrors `syncedCollections.ts` (typed `faqItem`), `SYNCED_SETTING_KEYS` and Sentry config; decision `20260907-205018`.
 5. What syncs vs stays local? See FAQ answers 1-2 above; ESI data and tokens never sync.
 6. What does the app write to EVE? Six writes listed in FAQ 3 and on Login.
-7. How do you delete data? Settings > Log out & delete; remote purge then device wipe; removal leaves remote 90 days.
+7. How do you delete data? Settings > Backup & removal; remote purge then device wipe; removal leaves remote 90 days.
 8. What reaches us from a push device? Token, character IDs, next 72 h of alert text.
-9. How do you get an update now? Settings > Update app.
+9. How do you get an update now? Settings > App & storage > Update now.
 10. Which shortcut opens the palette? Cmd/Ctrl+K (works in text fields); `?` opens Shortcuts.
 
 ## Improvement ideas
@@ -309,16 +309,16 @@ No. No data is sold, none is shared with advertisers, and there are no ads in th
 
 ### Does it track what I do?
 
-It counts which pages and features get used, without your name or character. You can turn that off in Settings, under **App & backup**, with **Send usage statistics**. It also sends crash reports so bugs can be fixed. Those can include character or item numbers, but never your login.
+It counts which pages and features get used, without your name or character. You can turn that off in Settings, under **Sync & privacy**, with **Send usage statistics**. It also sends crash reports so bugs can be fixed. Those can include character or item numbers, but never your login.
 
-- Page: `/settings/app`
+- Page: `/settings/sync`
 - Login: not needed
 - Also asked as: track me, tracking, analytics, usage statistics, telemetry, crash reports, tracks, spying, spy on me
 - Answer id: `data-tracking`
 
 ### How do I remove its access?
 
-Go to EVE's own authorized apps page and revoke Neocom Desk there. There is a link in Settings, under **Permissions**. That cancels its access on EVE's side. To clear what is already saved, use Delete all data in Settings, under **Log out & delete**.
+Go to EVE's own authorized apps page and revoke Neocom Desk there. There is a link in Settings, under **Permissions**. That cancels its access on EVE's side. To clear what is already saved, use Delete all data in Settings, under **Backup & removal**.
 
 - Page: `/help/faq`
 - Login: not needed
@@ -327,10 +327,10 @@ Go to EVE's own authorized apps page and revoke Neocom Desk there. There is a li
 
 ### How do I delete my data?
 
-Go to Settings, then **Log out & delete**, and choose **Delete all data**. It deletes your synced data from the server and clears that device. Corporation records, such as moon tax and ship replacement claims, stay with the corporation. Do it on each device you use.
+Go to Settings, then **Backup & removal**, and choose **Delete all data**. It deletes your synced data from the server and clears that device. Corporation records, such as moon tax and ship replacement claims, stay with the corporation. Do it on each device you use.
 
 - Why: Another device that is still logged in keeps its own copy and can sync it back.
-- Page: `/settings/device`
+- Page: `/settings/backup`
 - Login: not needed
 - Also asked as: delete data, delete my data, delete everything, remove account, delete my account, log out, erase, remove my data
 - Answer id: `delete-data`
