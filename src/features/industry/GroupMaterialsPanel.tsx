@@ -622,6 +622,8 @@ export function GroupMaterialsPanel({
           haveFor={(typeID) => ownedStockMap.get(typeID)}
           onApplyHave={ownedBulk.fill}
           onSetHave={setOwnedQuantity}
+          onUseHave={ownedBulk.fillOffers}
+          onClearHave={ownedBulk.clearAll}
           onScopeChange={onOwnedStockScopeChange}
           scopeTypeIds={materialTypeIds}
         />

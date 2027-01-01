@@ -80,6 +80,8 @@ export function PlanMaterialModals({
           haveFor={haveFor}
           claimsFor={groupClaimsFor}
           onApplyHave={ownedBulk.fill}
+          onUseHave={ownedBulk.fillOffers}
+          onClearHave={ownedBulk.clearAll}
           onSetHave={(typeID, ownedQuantity) => changeOneSourcing(typeID, { ownedQuantity })}
           onScopeChange={(ownedStockScope) => update({ ownedStockScope })}
           scopeTypeIds={materialTypeIds}

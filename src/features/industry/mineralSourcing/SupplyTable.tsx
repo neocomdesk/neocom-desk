@@ -15,10 +15,12 @@ const amount = (value: number) => (value > 0 ? formatCount(value) : '—');
 export function SupplyTable({
   rows,
   name,
+  available,
   onSetHave,
 }: {
   rows: readonly SupplyRow[];
   name: (typeId: number) => string;
+  available: (typeId: number) => number;
   onSetHave: (typeId: number, quantity: number | undefined) => void;
 }) {
   const { t } = useTranslation();
@@ -64,14 +66,22 @@ export function SupplyTable({
     id: 'have',
     header: t('industry.minerals.haveColumn'),
     align: 'right',
-    className: NUMERIC,
+    className: `${NUMERIC} *:items-end`,
     render: (r) => (
       <HaveCell
         id={r.typeId}
         name={name(r.typeId)}
         owned={r.have}
         cell={cell}
-        hint={null}
+        hint={
+          isPhone && available(r.typeId) > 0 ? (
+            <span className="text-xs whitespace-nowrap text-text-dim">
+              {t('industry.minerals.inAssets', {
+                amount: formatCompactNumber(available(r.typeId)),
+              })}
+            </span>
+          ) : null
+        }
         onCommit={(quantity) => onSetHave(r.typeId, quantity)}
       />
     ),
@@ -101,6 +111,13 @@ export function SupplyTable({
     : [
         material,
         figure('need', t('industry.minerals.needColumn')),
+        {
+          id: 'inAssets',
+          header: t('industry.minerals.inAssetsColumn'),
+          align: 'right',
+          className: NUMERIC,
+          render: (r) => amount(available(r.typeId)),
+        },
         have,
         figure('fromOre', t('industry.minerals.fromOreColumn')),
         toBuy,

@@ -353,6 +353,7 @@ export function useMineralSourcing({
     sourcing,
     summary,
     salesTaxPct: salesTaxPct(accounting),
+    available: (typeId: number) => offerableStock(typeId, claimsFor, detection.scopedQuantityFor),
     ownedOres,
     detectedStock,
     detection,

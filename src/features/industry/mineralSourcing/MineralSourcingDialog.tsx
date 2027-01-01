@@ -113,6 +113,8 @@ export function MineralSourcingDialog({
   claimsFor,
   onApplyHave,
   onSetHave,
+  onUseHave,
+  onClearHave,
   onScopeChange,
   scopeTypeIds,
 }: {
@@ -127,6 +129,8 @@ export function MineralSourcingDialog({
   claimsFor?: (typeID: number) => GroupStockClaims | null;
   onApplyHave: (changes: readonly OwnedStockChange[]) => void;
   onSetHave: (typeId: number, quantity: number | undefined) => void;
+  onUseHave: (changes: readonly OwnedStockChange[]) => void;
+  onClearHave: (rows: readonly { typeID: number }[]) => void;
   onScopeChange: (scope: OwnedStockScope | undefined) => void;
   scopeTypeIds?: readonly number[];
 }) {
@@ -202,6 +206,19 @@ export function MineralSourcingDialog({
   const { haveChanges } = model;
 
   const shownSaving = buyAs === 'ore' ? saving : null;
+
+  const requiredRows = Object.entries(required).map(([id, quantity]) => ({
+    typeID: Number(id),
+    quantity,
+  }));
+  const useAll = () =>
+    onUseHave(
+      requiredRows.flatMap(({ typeID, quantity }) => {
+        const from = haveFor(typeID);
+        const to = Math.min(quantity, model.available(typeID));
+        return to === (from ?? 0) ? [] : [{ typeID, from, to }];
+      })
+    );
 
   async function copy(which: 'buy' | 'reprocess', list: { typeId: number; units: number }[]) {
     try {
@@ -323,12 +340,23 @@ export function MineralSourcingDialog({
                     detectedStock={model.detectedStock}
                     detection={model.detection}
                     onChange={onScopeChange}
+                    action={
+                      <div className="flex flex-wrap gap-2">
+                        <Button size="sm" onClick={useAll}>
+                          {t('industry.useAllOwned')}
+                        </Button>
+                        <Button size="sm" onClick={() => onClearHave(requiredRows)}>
+                          {t('industry.useNoneOwned')}
+                        </Button>
+                      </div>
+                    }
                   />
                 }
               >
                 <SupplyTable
                   rows={supplyRows(required, option.coverage)}
                   name={name}
+                  available={model.available}
                   onSetHave={(typeId, quantity) => {
                     setTyped(new Set(typed).add(typeId));
                     onSetHave(typeId, quantity);
