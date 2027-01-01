@@ -209,8 +209,14 @@ export function MineralSourcingDialog({
       ? base
       : `${base} · ${formatIsk(spend)}`;
   };
-  const hubSelect = (
-    <OneOffHubField value={hub.id} onChange={setHubId} label={t('industry.minerals.hubField')} />
+  const hubField = (size: 'sm' | 'md', className?: string) => (
+    <OneOffHubField
+      value={hub.id}
+      onChange={setHubId}
+      label={t('industry.minerals.hubField')}
+      size={size}
+      className={className}
+    />
   );
   const orderingOptions: { value: OreOrdering; label: string }[] = [
     { value: 'cost', label: t('industry.minerals.cheapest') },
@@ -249,7 +255,7 @@ export function MineralSourcingDialog({
         >
           {!model.ready || !sourcing || !summary || !option ? (
             <>
-              {hubSelect}
+              {hubField('md')}
               <Spinner size="sm" showLabel label={t('industry.minerals.loading')} />
             </>
           ) : (
@@ -337,13 +343,7 @@ export function MineralSourcingDialog({
                     {isPhone ? (
                       <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
                         <PhoneField label={t('industry.minerals.hubField')}>
-                          <OneOffHubField
-                            value={hub.id}
-                            onChange={setHubId}
-                            label={t('industry.minerals.hubField')}
-                            size="sm"
-                            className="w-full"
-                          />
+                          {hubField('sm', 'w-full')}
                         </PhoneField>
                         {short && (
                           <PhoneField label={t('industry.minerals.buyField')}>
@@ -371,7 +371,7 @@ export function MineralSourcingDialog({
                       </div>
                     ) : (
                       <>
-                        {hubSelect}
+                        {hubField('md')}
                         {short && (
                           <SegmentedControl<BuyAs>
                             label={t('industry.minerals.buyAs')}

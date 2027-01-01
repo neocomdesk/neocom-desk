@@ -20,7 +20,7 @@ import { SelectChevron } from '@/components/ui/SelectChevron';
 import { cx } from '@/lib/cx';
 import { DEFAULT_TRADE_HUB, getTradeHub, TRADE_HUBS, type TradeHub } from '@/market/hubs';
 import { useActiveCharacter } from '@/stores/activeCharacter';
-import { loadClosestHub } from './closestHub';
+import { useClosestHub } from './closestHub';
 import { loadHubFor, pickHubFor, setHubScope, useHubFor, type HubScope } from './hub';
 import { CLOSEST, pageHubAreaName, type HubChoice, type PageHubArea } from './pageHubs';
 import {
@@ -178,24 +178,14 @@ export function OneOffHubField({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
-  const latestPick = useRef(0);
-  useEffect(
-    () => () => {
-      latestPick.current += 1;
-    },
-    []
-  );
+  const closest = useClosestHub(characterId, open).hubId;
   const shown = (getTradeHub(value) ?? DEFAULT_TRADE_HUB).systemName;
   const triggerLabel = t('pageHubs.fieldLabel', { hub: shown, label });
 
   function pick(next: HubChoice) {
     setOpen(false);
-    const ticket = ++latestPick.current;
-    if (next !== CLOSEST) return onChange(next);
-    if (characterId === null) return;
-    void loadClosestHub(characterId).then((hub) => {
-      if (hub && ticket === latestPick.current) onChange(hub);
-    });
+    const hub = next === CLOSEST ? closest : next;
+    if (hub) onChange(hub);
   }
 
   return (
@@ -208,7 +198,7 @@ export function OneOffHubField({
         <SelectChevron size={size} />
       </PopoverTrigger>
       <PopoverContent align="start" aria-label={triggerLabel} className={CONTENT_CLASS}>
-        <HubChoices pressed={value} closest={characterId !== null} onPick={pick} />
+        <HubChoices pressed={value} closest={closest !== null} onPick={pick} />
       </PopoverContent>
     </Popover>
   );

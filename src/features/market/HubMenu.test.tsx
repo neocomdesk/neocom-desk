@@ -188,6 +188,14 @@ describe('OneOffHubField', () => {
     render(<OneOffHubField value="jita" onChange={onChange} label="Hub" />);
     await userEvent.click(screen.getByRole('button', { name: 'Jita, Hub' }));
     await userEvent.click(within(hubs()).getByRole('button', { name: 'Closest hub' }));
-    await waitFor(() => expect(onChange).toHaveBeenCalledWith('dodixie'));
+    expect(onChange).toHaveBeenCalledWith('dodixie');
+  });
+
+  it('offers no closest hub while the character’s location is unknown', async () => {
+    useActiveCharacter.setState({ activeCharacterId: 1 });
+    useClosestHubs.setState({ byCharacter: { '1': { hubId: null, at: Date.now() } } });
+    render(<OneOffHubField value="jita" onChange={vi.fn()} label="Hub" />);
+    await userEvent.click(screen.getByRole('button', { name: 'Jita, Hub' }));
+    expect(within(hubs()).queryByRole('button', { name: 'Closest hub' })).not.toBeInTheDocument();
   });
 });

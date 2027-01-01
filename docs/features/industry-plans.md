@@ -630,7 +630,7 @@ Copy the blueprints from your in-game inventory. In Industry, press **Paste a li
 
 ### Should I buy compressed ore or ice instead of the materials?
 
-Open a Build Plan and press **Source minerals and ice** at the top of **Materials**. No button? It is in the three-dot menu there. It works out a compressed basket for your minerals and ice products using your reprocessing skills when you are logged in, shows what you can supply, reprocess and buy, and marks ore worth more sold.
+Open a Build Plan and press **Source minerals and ice** at the top of **Materials** (or its three-dot menu). It works out a compressed basket for your minerals and ice products using your reprocessing skills when you are logged in, shows what you can supply, reprocess and buy, and flags ore worth selling. Trying another hub there saves nothing.
 
 - Page: `/industry/plans`
 - Login: not needed
