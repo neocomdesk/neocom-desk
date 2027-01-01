@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { DataTable, IskAmount, type DataTableColumn } from '@/components/ui';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { formatCount } from '@/lib/formatCount';
-import { formatIsk } from '@/lib/isk';
 import { OreName } from './OreName';
 import { OreOutputs } from './OreOutputs';
 import { SoldMark } from './SoldMark';
@@ -28,7 +27,7 @@ export function OwnOreTable({
             <Checkbox checked={o.included} onChange={() => onToggle(o.typeId)} />
             <OreName typeId={o.typeId} name={name(o.typeId)} />
           </label>
-          {o.sellGain > 0 && !o.betterSold && <SoldMark gain={o.sellGain} />}
+          {o.sellGain > 0 && <SoldMark gain={o.sellGain} />}
         </span>
       ),
     },
@@ -56,11 +55,7 @@ export function OwnOreTable({
       id: 'gives',
       header: t('industry.minerals.givesColumn'),
       render: (o) =>
-        o.betterSold ? (
-          <span className="text-warning">
-            {t('industry.minerals.sellingSaves', { amount: formatIsk(o.sellGain) })}
-          </span>
-        ) : o.unitsUsed > 0 ? (
+        o.unitsUsed > 0 ? (
           <OreOutputs outputs={o.outputs} name={name} />
         ) : (
           <span className="text-text-dim">

@@ -3,7 +3,6 @@ import { DataTable, type DataTableColumn } from '@/components/ui';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { formatCompactNumber } from '@/lib/compactNumber';
 import { formatCount } from '@/lib/formatCount';
-import { formatIsk } from '@/lib/isk';
 import { SoldMark } from './SoldMark';
 import type { OwnedOre } from './useMineralSourcing';
 
@@ -24,13 +23,11 @@ export function PhoneOwnOre({
     return ores.some((o) => o.where !== where && shortPlace(o.where) === short) ? where : short;
   };
   const gives = (o: OwnedOre) =>
-    o.betterSold
-      ? t('industry.minerals.sellingSaves', { amount: formatIsk(o.sellGain) })
-      : o.unitsUsed > 0
-        ? Object.entries(o.outputs)
-            .map(([id, quantity]) => `${name(Number(id))} ${formatCompactNumber(quantity)}`)
-            .join(' · ')
-        : t('industry.minerals.inHangar', { owned: formatCount(o.owned) });
+    o.unitsUsed > 0
+      ? Object.entries(o.outputs)
+          .map(([id, quantity]) => `${name(Number(id))} ${formatCompactNumber(quantity)}`)
+          .join(' · ')
+      : t('industry.minerals.inHangar', { owned: formatCount(o.owned) });
   const columns: DataTableColumn<OwnedOre>[] = [
     {
       id: 'ore',
@@ -50,7 +47,7 @@ export function PhoneOwnOre({
               <span className="block text-xs text-text-dim">{gives(o)}</span>
             </span>
           </label>
-          {o.sellGain > 0 && !o.betterSold && <SoldMark gain={o.sellGain} />}
+          {o.sellGain > 0 && <SoldMark gain={o.sellGain} />}
         </div>
       ),
     },
