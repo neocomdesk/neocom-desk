@@ -4982,7 +4982,9 @@
       "fromOreColumn": "来自你的矿石",
       "toBuyColumn": "需购买",
       "covered": "已满足",
-      "sellInstead": "建议：在贸易中心出售，改为购买矿物"
+      "sellInstead": "出售比精炼节省 {{amount}} ISK",
+      "betterSold_other": "{{count}} 项在贸易中心出售更划算",
+      "oreToSell": "待售矿石"
     },
     "errands": {
       "toBuy": "待购买",

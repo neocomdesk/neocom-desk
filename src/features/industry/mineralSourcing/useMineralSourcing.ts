@@ -3,6 +3,7 @@ import type { BuildPlanRecord } from '@/db';
 import type { OreStack } from '@/engine/industry/oreDecision';
 import type { BuyableOre, OreOrdering, OrePurchase } from '@/engine/industry/oreBuyPlan';
 import {
+  chooseOwnOre,
   oreHaveChanges,
   oreSoldGain,
   sideToBuyDirect,
@@ -48,19 +49,17 @@ export interface OwnedOre {
   unitsUsed: number;
   outputs: Record<number, number>;
   included: boolean;
+  betterSold: boolean;
   where: string;
   morePlaces: number;
   sellsFor: number | null;
-  sellInstead: boolean;
+  sellGain: number;
 }
 
 const nothingHeld = () => undefined;
+const NO_TYPE_IDS: readonly number[] = [];
 
-async function loadOreData(
-  wanted: ReadonlySet<number>,
-  characterId: number | null,
-  namedOnly: readonly number[]
-) {
+async function loadOreData(wanted: ReadonlySet<number>, characterId: number | null) {
   const [reprocessing, compressedByRaw, types, modifiers] = await Promise.all([
     loadReprocessing(),
     loadCompressedOreTypeIds(),
@@ -96,7 +95,7 @@ async function loadOreData(
     ids,
     mineralVolume,
     modifiers,
-    names: await loadTypeNames([...new Set([...ids, ...namedOnly])]),
+    names: await loadTypeNames(ids),
   };
 }
 
@@ -105,45 +104,39 @@ export function useMineralSourcing({
   required,
   hub,
   ordering,
-  excluded,
+  overrides,
   plan,
   corpOwnedStock,
   priced = true,
   haveFor = nothingHeld,
   claimsFor,
+  scopeTypeIds = NO_TYPE_IDS,
 }: {
   needs: Readonly<Record<number, number>>;
   required?: Readonly<Record<number, number>>;
   hub: TradeHub;
   ordering: OreOrdering;
-  excluded: ReadonlySet<number>;
+  overrides: ReadonlyMap<number, boolean>;
   plan: Pick<BuildPlanRecord, 'includeCorpAssets' | 'ownedStockScope'>;
   corpOwnedStock: CorpOwnedStockState;
   priced?: boolean;
   haveFor?: OwnedQuantityFor;
   claimsFor?: (typeID: number) => GroupStockClaims | null;
+  scopeTypeIds?: readonly number[];
 }) {
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
   const { setup } = useRefiningSetup();
   const { stationRate, taxRate } = setup;
-  const needsKey = JSON.stringify(Object.entries(needs).sort());
-  const mineralKey = idSetKey(Object.keys(needs).map(Number));
-  const namedKey = idSetKey(Object.keys(required ?? {}).map(Number));
+  const demand = required ?? needs;
+  const needsKey = JSON.stringify([Object.entries(needs).sort(), Object.entries(demand).sort()]);
+  const mineralKey = idSetKey(Object.keys(demand).map(Number));
 
   const oreLoader = useCallback(
-    () =>
-      loadOreData(
-        new Set(Object.keys(needs).map(Number)),
-        characterId,
-        Object.keys(required ?? {}).map(Number)
-      ),
+    () => loadOreData(new Set(Object.keys(demand).map(Number)), characterId),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mineralKey, namedKey, characterId]
+    [mineralKey, characterId]
   );
-  const ore = useKeyedLoad(
-    mineralKey === '' ? null : `${mineralKey}|${namedKey}|${characterId}`,
-    oreLoader
-  );
+  const ore = useKeyedLoad(mineralKey === '' ? null : `${mineralKey}|${characterId}`, oreLoader);
   const data = ore.data;
 
   const priceLoader = useCallback(() => getHubPrices(hub, data?.ids ?? []), [hub, data?.ids]);
@@ -152,8 +145,8 @@ export function useMineralSourcing({
 
   const oreIds = useMemo(() => data?.recipes.map((r) => r.typeId) ?? [], [data]);
   const detectedIds = useMemo(
-    () => [...oreIds, ...typeIdsFromKey(mineralKey)],
-    [oreIds, mineralKey]
+    () => [...new Set([...oreIds, ...typeIdsFromKey(mineralKey), ...scopeTypeIds])],
+    [oreIds, mineralKey, scopeTypeIds]
   );
   const snapshot = useOwnedStockSnapshot();
   const { detectedStock, detection } = usePlanStockDetection(
@@ -192,16 +185,33 @@ export function useMineralSourcing({
     return { sellNow, listed, buyable, stacks };
   }, [data, prices, stationRate, detection]);
 
-  const split = splitHaveForOre(needs, haveFor, (id) =>
+  const split = splitHaveForOre(demand, needs, haveFor, (id) =>
     offerableStock(id, claimsFor, detection.scopedQuantityFor)
   );
   const splitKey = JSON.stringify(split);
+  const accounting = data?.modifiers.skills[SKILL_IDS.accounting] ?? 0;
+  const choice = useMemo(
+    () =>
+      market
+        ? chooseOwnOre({
+            needs: split.oreNeeds,
+            owned: market.stacks,
+            overrides,
+            salesTaxPct: salesTaxPct(accounting),
+            mineralPrices: market.sellNow,
+            directPrices: market.listed,
+            reprocessingTaxRate: taxRate,
+          })
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [market, splitKey, overrides, accounting, taxRate]
+  );
   const source = useCallback(
     (ores: readonly BuyableOre[]) =>
       sourceMinerals({
         needs: split.oreNeeds,
-        stillToBuy: needs,
-        owned: market?.stacks.filter((s) => !excluded.has(s.typeId)) ?? [],
+        stillToBuy: split.stillToBuy,
+        owned: choice?.used ?? [],
         ores,
         ordering,
         mineralPrices: market?.sellNow,
@@ -210,7 +220,7 @@ export function useMineralSourcing({
         reprocessingTaxRate: taxRate,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [market, needsKey, splitKey, excluded, ordering, taxRate]
+    [market, choice, needsKey, splitKey, ordering, taxRate]
   );
   const compressed = useMemo(() => (market ? source(market.buyable) : null), [market, source]);
 
@@ -249,7 +259,7 @@ export function useMineralSourcing({
 
   const mineralCost = useMemo(() => {
     const cost: Record<number, number> = {};
-    for (const key of Object.keys(needs)) {
+    for (const key of Object.keys(demand)) {
       const id = Number(key);
       const price = depth?.get(id)?.avg ?? market?.listed[id];
       if (price) cost[id] = price;
@@ -287,11 +297,13 @@ export function useMineralSourcing({
   }, [compressed, market, data, mineralCost, unitCost, taxRate, ordering, shortage, source]);
 
   const ownedOres: OwnedOre[] = useMemo(() => {
-    if (!market || !sourcing) return [];
+    if (!market || !sourcing || !choice) return [];
     const scoped = filterStockByScope(detectedStock, plan.ownedStockScope);
     const uses = new Map(sourcing.owned.map((u) => [u.typeId, u]));
+    const better = new Map(choice.betterSold.map((b) => [b.typeId, b]));
     return market.stacks.map((stack) => {
-      const use = uses.get(stack.typeId);
+      const sold = better.get(stack.typeId);
+      const use = sold?.use ?? uses.get(stack.typeId);
       const placements = scoped.get(stack.typeId)?.placements ?? [];
       const price = market.sellNow[stack.typeId];
       return {
@@ -299,31 +311,34 @@ export function useMineralSourcing({
         owned: stack.units,
         unitsUsed: use?.unitsUsed ?? 0,
         outputs: use?.outputs ?? {},
-        included: !excluded.has(stack.typeId),
+        included: overrides.get(stack.typeId) ?? !sold,
+        betterSold: !!sold,
         where: placements[0] ? detection.locationLabelFor(placements[0]) : '',
         morePlaces: Math.max(0, placements.length - 1),
         sellsFor: price && use ? price * use.unitsUsed : null,
-        sellInstead:
-          !!use &&
-          oreSoldGain({
-            use,
-            rawSellNow: price,
-            salesTaxPct: salesTaxPct(data?.modifiers.skills[SKILL_IDS.accounting] ?? 0),
-            mineralCost,
-            mineralSellNow: market.sellNow,
-            reprocessingTaxRate: taxRate,
-          }) > 0,
+        sellGain:
+          sold?.gain ??
+          (use
+            ? oreSoldGain({
+                use,
+                rawSellNow: price,
+                salesTaxPct: salesTaxPct(accounting),
+                mineralCost: market.listed,
+                mineralSellNow: market.sellNow,
+                reprocessingTaxRate: taxRate,
+              })
+            : 0),
       };
     });
   }, [
     market,
     sourcing,
+    choice,
     detectedStock,
     plan.ownedStockScope,
-    excluded,
+    overrides,
     detection,
-    data,
-    mineralCost,
+    accounting,
     taxRate,
   ]);
 
@@ -353,6 +368,8 @@ export function useMineralSourcing({
     sourcing,
     summary,
     ownedOres,
+    detectedStock,
+    detection,
     haveChanges: sourcing ? oreHaveChanges(sourcing.coverage, split.inAssets, haveFor) : [],
     pricing,
     direct,

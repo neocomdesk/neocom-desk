@@ -5389,7 +5389,11 @@
       "fromOreColumn": "De tu mena",
       "toBuyColumn": "Por comprar",
       "covered": "Cubierto",
-      "sellInstead": "Recomendación: vende en el centro comercial y compra minerales en su lugar"
+      "sellInstead": "Vender ahorra {{amount}} ISK frente a reprocesar",
+      "betterSold_many": "{{count}} mejor vendidos en el centro",
+      "betterSold_one": "{{count}} mejor vendido en el centro",
+      "betterSold_other": "{{count}} mejor vendidos en el centro",
+      "oreToSell": "Mineral para vender"
     },
     "errands": {
       "toBuy": "Por comprar",

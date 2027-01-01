@@ -4983,7 +4983,9 @@
       "fromOreColumn": "手持ち鉱石から",
       "toBuyColumn": "要購入",
       "covered": "充足",
-      "sellInstead": "おすすめ：ハブで売却し、代わりにミネラルを購入"
+      "sellInstead": "再処理より売却のほうが{{amount}} ISK得です",
+      "betterSold_other": "ハブで売った方が得：{{count}}件",
+      "oreToSell": "売却する鉱石"
     },
     "errands": {
       "toBuy": "購入するもの",

@@ -5389,7 +5389,11 @@
       "fromOreColumn": "De votre minerai",
       "toBuyColumn": "À acheter",
       "covered": "Couvert",
-      "sellInstead": "Conseil : vendez au centre commercial et achetez plutôt des minéraux"
+      "sellInstead": "Vendre fait économiser {{amount}} ISK par rapport au retraitement",
+      "betterSold_many": "{{count}} à vendre au marché central",
+      "betterSold_one": "{{count}} à vendre au marché central",
+      "betterSold_other": "{{count}} à vendre au marché central",
+      "oreToSell": "Minerai à vendre"
     },
     "errands": {
       "toBuy": "À acheter",

@@ -5186,7 +5186,10 @@
       "fromOreColumn": "Aus Ihrem Erz",
       "toBuyColumn": "Zu kaufen",
       "covered": "Gedeckt",
-      "sellInstead": "Empfehlung: Am Handelsplatz verkaufen und stattdessen Mineralien kaufen"
+      "sellInstead": "Verkaufen spart {{amount}} ISK gegenüber dem Wiederaufbereiten",
+      "betterSold_one": "{{count}} besser am Handelsplatz verkaufen",
+      "betterSold_other": "{{count}} besser am Handelsplatz verkaufen",
+      "oreToSell": "Erz zum Verkaufen"
     },
     "errands": {
       "toBuy": "Zu kaufen",

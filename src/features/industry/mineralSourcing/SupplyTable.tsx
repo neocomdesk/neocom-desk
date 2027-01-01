@@ -5,6 +5,8 @@ import { ItemInfoLink } from '@/features/entities';
 import { formatCompactNumber } from '@/lib/compactNumber';
 import { formatCount } from '@/lib/formatCount';
 import { useIsPhone } from '@/lib/useIsPhone';
+import { HaveCell } from '../EditableCell';
+import { useEditedCell } from '../useEditedCell';
 import { OreName } from './OreName';
 
 const NUMERIC = 'whitespace-nowrap tabular-nums';
@@ -13,12 +15,15 @@ const amount = (value: number) => (value > 0 ? formatCount(value) : '—');
 export function SupplyTable({
   rows,
   name,
+  onSetHave,
 }: {
   rows: readonly SupplyRow[];
   name: (typeId: number) => string;
+  onSetHave: (typeId: number, quantity: number | undefined) => void;
 }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
+  const cell = useEditedCell();
   const material: DataTableColumn<SupplyRow> = {
     id: 'material',
     header: t('industry.minerals.mineralColumn'),
@@ -43,7 +48,7 @@ export function SupplyTable({
         <span className="text-success">{t('industry.minerals.covered')}</span>
       ),
   };
-  const figure = (id: 'need' | 'have' | 'fromOre', header: string): DataTableColumn<SupplyRow> => ({
+  const figure = (id: 'need' | 'fromOre', header: string): DataTableColumn<SupplyRow> => ({
     id,
     header,
     align: 'right',
@@ -51,18 +56,31 @@ export function SupplyTable({
     render: (r) => amount(r[id]),
   });
   const short = (value: number) => (value > 0 ? formatCompactNumber(value) : '—');
-  const compact = (
-    id: 'need' | 'have' | 'fromOre',
-    header: string
-  ): DataTableColumn<SupplyRow> => ({
+  const compact = (id: 'need' | 'fromOre', header: string): DataTableColumn<SupplyRow> => ({
     ...figure(id, header),
     render: (r) => short(r[id]),
   });
+  const have: DataTableColumn<SupplyRow> = {
+    id: 'have',
+    header: t('industry.minerals.haveColumn'),
+    align: 'right',
+    className: NUMERIC,
+    render: (r) => (
+      <HaveCell
+        id={r.typeId}
+        name={name(r.typeId)}
+        owned={r.have}
+        cell={cell}
+        hint={null}
+        onCommit={(quantity) => onSetHave(r.typeId, quantity)}
+      />
+    ),
+  };
   const columns: DataTableColumn<SupplyRow>[] = isPhone
     ? [
         { ...material, stickyStart: true },
         compact('need', t('industry.minerals.needColumn')),
-        compact('have', t('industry.minerals.haveColumn')),
+        have,
         compact('fromOre', t('industry.minerals.fromOreColumn')),
         {
           ...toBuy,
@@ -83,7 +101,7 @@ export function SupplyTable({
     : [
         material,
         figure('need', t('industry.minerals.needColumn')),
-        figure('have', t('industry.minerals.haveColumn')),
+        have,
         figure('fromOre', t('industry.minerals.fromOreColumn')),
         toBuy,
         {

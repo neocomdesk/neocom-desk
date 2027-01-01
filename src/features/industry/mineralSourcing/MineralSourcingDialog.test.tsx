@@ -69,12 +69,14 @@ const detection = vi.hoisted(() => ({
     incompleteCharacters: [] as string[],
   },
 }));
+vi.mock('../OwnedStockScopeControl', () => ({ OwnedStockScopeControl: () => null }));
 vi.mock('../usePlanOwnedStock', () => ({ usePlanStockDetection: () => detection }));
 
 import { MineralSourcingDialog } from './MineralSourcingDialog';
 
 const minerals: Record<number, number> = { 34: 1000 };
 const onApplyHave = vi.fn();
+const onSetHave = vi.fn();
 const supplyRow = (name: string) =>
   within(screen.getByRole('table', { name: 'What you can supply' }))
     .getByRole('link', { name })
@@ -92,6 +94,8 @@ const renderDialog = (needs: Record<number, number> = minerals, required = needs
         corpOwnedStock={{ available: false } as never}
         haveFor={() => undefined}
         onApplyHave={onApplyHave}
+        onSetHave={onSetHave}
+        onScopeChange={vi.fn()}
       />
     </MemoryRouter>
   );
@@ -202,22 +206,26 @@ describe('MineralSourcingDialog', () => {
     renderDialog(minerals, { 34: 1500, 16274: 600 });
     await screen.findByText('Compressed Veldspar');
     expect(supplyRow('Helium Isotopes').textContent).toContain('Covered');
-    expect(supplyRow('Tritanium').textContent).toContain('1,500500');
+    expect(supplyRow('Tritanium').textContent).toMatch(/^Tritanium1,500.*500/);
   });
 
-  it('marks owned ore that is worth more sold, and only that', async () => {
+  it('leaves ore worth more sold unticked until the pilot ticks it', async () => {
     stock.units = 1000;
     prices.set(28430, { sellMin: 50, buyMax: 40 });
     renderDialog();
-    expect(await screen.findByRole('img', { name: /^Recommend: Sell at hub/ })).toBeTruthy();
-    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
+    expect(await screen.findByRole('button', { name: /1 better sold/ })).toBeTruthy();
+    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Copy reprocess list' })).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(await screen.findByRole('button', { name: 'Copy reprocess list' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^Selling saves/ })).toBeTruthy();
   });
 
   it('leaves owned ore unmarked when reprocessing it is worth more', async () => {
     stock.units = 1000;
     renderDialog();
     await screen.findByRole('button', { name: 'Copy reprocess list' });
-    expect(screen.queryByRole('img', { name: /^Recommend: Sell at hub/ })).toBeNull();
+    expect(screen.queryByRole('img', { name: /^Selling saves/ })).toBeNull();
   });
 
   it('keeps the hub picker while another hub is being priced', async () => {
@@ -275,6 +283,15 @@ describe('MineralSourcingDialog', () => {
     fireEvent.click(await screen.findByRole('checkbox'));
     expect(await screen.findByRole('button', { name: 'Copy reprocess list' })).toBeTruthy();
     expect(screen.queryByText(/owned, not needed/)).toBeNull();
+  });
+
+  it('sets how much of a material the pilot supplies', async () => {
+    renderDialog();
+    fireEvent.click(await screen.findByRole('button', { name: /Edit Have for Tritanium/ }));
+    const input = screen.getByRole('textbox', { name: /Tritanium/ });
+    fireEvent.change(input, { target: { value: '250' } });
+    fireEvent.blur(input);
+    expect(onSetHave).toHaveBeenCalledWith(34, 250);
   });
 
   it('writes what owned ore gives into Have', async () => {

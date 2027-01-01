@@ -6,7 +6,7 @@ import type { CorpOwnedStockState } from './corpOwnedStock';
 import { useMineralSourcing } from './mineralSourcing/useMineralSourcing';
 import type { MaterialTableRow } from './subBuildPlan';
 
-const NOTHING_EXCLUDED: ReadonlySet<number> = new Set<number>();
+const NO_OVERRIDES: ReadonlyMap<number, boolean> = new Map();
 
 export function oreMineralNeeds(
   rows: readonly Pick<MaterialTableRow, 'typeID' | 'quantity' | 'subBuilds'>[],
@@ -36,7 +36,7 @@ export function useOwnOreMinerals(
     needs,
     hub: getTradeHub(plan.hubId) ?? DEFAULT_TRADE_HUB,
     ordering: 'cost',
-    excluded: NOTHING_EXCLUDED,
+    overrides: NO_OVERRIDES,
     plan,
     corpOwnedStock,
     priced: false,

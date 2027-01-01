@@ -19,6 +19,7 @@ import { DataGate } from '@/components/DataGate';
 import type { BuildPlanRecord } from '@/db';
 import { buyListText, type OreOrdering } from '@/engine/industry/oreBuyPlan';
 import type { OwnedQuantityFor, OwnedStockChange } from '@/engine/industry/ownedStockOffer';
+import type { OwnedStockScope } from '@/engine/industry/types';
 import { supplyRows } from '@/engine/industry/mineralSourcing';
 import { OneOffHubField } from '@/features/market/HubMenu';
 import { RefiningSetupChips } from '@/features/refining/RefiningSetupChips';
@@ -31,6 +32,7 @@ import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { useIsPhone } from '@/lib/useIsPhone';
 import type { CorpOwnedStockState } from '../corpOwnedStock';
 import { formatVolume } from '../format';
+import { OwnedStockScopeControl } from '../OwnedStockScopeControl';
 import { BuyTable } from './BuyTable';
 import { PhoneBuy } from './PhoneBuy';
 import { PhoneOwnOre } from './PhoneOwnOre';
@@ -110,6 +112,9 @@ export function MineralSourcingDialog({
   haveFor,
   claimsFor,
   onApplyHave,
+  onSetHave,
+  onScopeChange,
+  scopeTypeIds,
 }: {
   open: boolean;
   onClose: () => void;
@@ -121,6 +126,9 @@ export function MineralSourcingDialog({
   haveFor: OwnedQuantityFor;
   claimsFor?: (typeID: number) => GroupStockClaims | null;
   onApplyHave: (changes: readonly OwnedStockChange[]) => void;
+  onSetHave: (typeId: number, quantity: number | undefined) => void;
+  onScopeChange: (scope: OwnedStockScope | undefined) => void;
+  scopeTypeIds?: readonly number[];
 }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
@@ -128,9 +136,10 @@ export function MineralSourcingDialog({
   const hub = hubId === planHub.id ? planHub : (getTradeHub(hubId) ?? planHub);
   const [ordering, setOrdering] = useState<OreOrdering>('cost');
   const [picked, setPicked] = useState<BuyAs | null>(null);
-  const [excluded, setExcluded] = useState<ReadonlySet<number>>(new Set<number>());
+  const [overrides, setOverrides] = useState<ReadonlyMap<number, boolean>>(new Map());
   const [howOpen, setHowOpen] = useState(false);
   const [unusedOpen, setUnusedOpen] = useState(false);
+  const [betterOpen, setBetterOpen] = useState(true);
   const { copied, flash } = useCopyFeedback<'buy' | 'reprocess' | 'buyFailed' | 'reprocessFailed'>(
     2000
   );
@@ -139,23 +148,25 @@ export function MineralSourcingDialog({
     required,
     hub,
     ordering,
-    excluded,
+    overrides,
     plan,
     corpOwnedStock,
     haveFor,
     claimsFor,
+    scopeTypeIds,
   });
   const { sourcing, summary, name, pricing } = model;
   const comparison = useHubComparison(open);
   const OwnOreList = isPhone ? PhoneOwnOre : OwnOreTable;
   const BuyList = isPhone ? PhoneBuy : BuyTable;
-  const usedOres = model.ownedOres.filter((o) => o.unitsUsed > 0);
-  const unusedOres = model.ownedOres.filter((o) => o.unitsUsed === 0);
+  const betterSoldOres = model.ownedOres.filter((o) => o.betterSold);
+  const usedOres = model.ownedOres.filter((o) => !o.betterSold && o.unitsUsed > 0);
+  const unusedOres = model.ownedOres.filter((o) => !o.betterSold && o.unitsUsed === 0);
   const toggleOre = (typeId: number) => {
-    const next = new Set(excluded);
-    if (!next.delete(typeId)) next.add(typeId);
-    setExcluded(next);
+    const ore = model.ownedOres.find((o) => o.typeId === typeId);
+    if (ore) setOverrides(new Map(overrides).set(typeId, !ore.included));
   };
+  const proceeds = betterSoldOres.reduce((sum, o) => sum + (o.sellsFor ?? 0), 0);
 
   const purchases = sourcing?.route.purchases ?? [];
   const oreShort = purchases.some((p) => model.shortage(p.typeId));
@@ -285,13 +296,23 @@ export function MineralSourcingDialog({
                     }
                   />
                 )}
+                {proceeds > 0 && (
+                  <StatChip
+                    label={t('industry.minerals.oreToSell')}
+                    value={t('industry.minerals.isk', { amount: formatIsk(proceeds) })}
+                  />
+                )}
                 <StatChip label={t('industry.minerals.haul')} value={formatVolume(option.volume)} />
               </StatChips>
               {summary.minerals.spend === null && (
                 <p className="text-warning">{t('industry.minerals.unpriced')}</p>
               )}
               <Step step={1} title={t('industry.minerals.supplyTitle')}>
-                <SupplyTable rows={supplyRows(required, option.coverage)} name={name} />
+                <SupplyTable
+                  rows={supplyRows(required, option.coverage)}
+                  name={name}
+                  onSetHave={onSetHave}
+                />
               </Step>
 
               <Step
@@ -308,12 +329,27 @@ export function MineralSourcingDialog({
                   </>
                 }
               >
+                <OwnedStockScopeControl
+                  scope={plan.ownedStockScope}
+                  detectedStock={model.detectedStock}
+                  detection={model.detection}
+                  onChange={onScopeChange}
+                />
                 {model.ownedOres.length === 0 ? (
                   <p className="text-text-dim">{t('industry.minerals.noOwnOre')}</p>
                 ) : (
                   <>
                     {usedOres.length > 0 && (
                       <OwnOreList ores={usedOres} name={name} onToggle={toggleOre} />
+                    )}
+                    {betterSoldOres.length > 0 && (
+                      <Disclosure
+                        label={t('industry.minerals.betterSold', { count: betterSoldOres.length })}
+                        expanded={betterOpen}
+                        onToggle={() => setBetterOpen(!betterOpen)}
+                      >
+                        <OwnOreList ores={betterSoldOres} name={name} onToggle={toggleOre} />
+                      </Disclosure>
                     )}
                     {unusedOres.length > 0 && (
                       <Disclosure

@@ -143,7 +143,9 @@ export function PlanMaterialsPanel({
           showExport={!error && !!result && visibleMaterials.length > 0}
           materialsExport={materialsExport}
           onGetMinerals={
-            !error && result && modals.hasShortfall ? () => modals.setMineralsOpen(true) : undefined
+            !error && result && modals.hasReprocessed
+              ? () => modals.setMineralsOpen(true)
+              : undefined
           }
           onRefresh={onRefresh}
         />

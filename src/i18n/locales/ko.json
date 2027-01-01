@@ -4982,7 +4982,9 @@
       "fromOreColumn": "보유 광석에서",
       "toBuyColumn": "구매 필요",
       "covered": "충족",
-      "sellInstead": "추천: 허브에 판매하고 대신 광물을 구매하세요"
+      "sellInstead": "재처리보다 판매하면 {{amount}} ISK 절약",
+      "betterSold_other": "허브에 파는 편이 나은 항목 {{count}}개",
+      "oreToSell": "판매할 광석"
     },
     "errands": {
       "toBuy": "구매 필요",
