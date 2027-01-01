@@ -8,20 +8,16 @@ export const FLEET_OP_SHARE_TYPE = 'fleet-op';
 export const START_LINK_TTL_MS = 60 * DAY_MS;
 export const FLEET_LINK_TTL_MS = 90 * DAY_MS;
 export const NEW_LINK_GAP_MS = 30_000;
-export type { CallerState };
-
 export const SHORT_LINK_LIMITS = 'shortLinkLimits';
 export const NEW_LINKS_PER_WINDOW = 30;
 export const NEW_LINK_WINDOW_MS = HOUR_MS;
 
 export function checkNewLink(state: CallerState | null, now: number) {
-  const check = checkWindowLimit(state, now, {
+  return checkWindowLimit(state, now, {
     gapMs: NEW_LINK_GAP_MS,
     perWindow: NEW_LINKS_PER_WINDOW,
     windowMs: NEW_LINK_WINDOW_MS,
   });
-  if (check.ok) return check;
-  return { ...check, reason: check.reason === 'gap' ? ('gap' as const) : ('hour' as const) };
 }
 
 const MAX_PLACE = 120;
@@ -118,7 +114,7 @@ export function shortIdFor(search: string, attempt = 0): string {
   return shortIdFor(search, attempt + 1000);
 }
 
-export type ClaimResult = 'ok' | 'taken' | { limitedFor: number; reason: 'gap' | 'hour' };
+export type ClaimResult = 'ok' | 'taken' | { limitedFor: number; reason: 'gap' | 'window' };
 
 export interface ShortLinkStore {
   claim(

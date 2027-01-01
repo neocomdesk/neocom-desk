@@ -4,7 +4,6 @@ import { pageLabelFor } from '@/app/documentTitle';
 import {
   Button,
   Field,
-  FieldError,
   Fields,
   IconButton,
   Modal,
@@ -13,6 +12,7 @@ import {
   TextInput,
 } from '@/components/ui';
 import { DialogFooter } from '@/components/ui/DialogFooter';
+import { InlineError } from '@/components/ui/InlineError';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import * as Icon from '@/components/ui/icons';
 import { callableErrorCode } from '@/lib/callableError';
@@ -68,7 +68,7 @@ export function FeedbackDialog({ request }: { request: FeedbackRequest }) {
       title={t('feedback.title')}
       dirty={message !== ''}
       footer={
-        <DialogFooter>
+        <DialogFooter className="flex-wrap">
           <Button onClick={close}>{t('feedback.cancel')}</Button>
           {failure && (
             <Button
@@ -136,7 +136,7 @@ export function FeedbackDialog({ request }: { request: FeedbackRequest }) {
         <p className="text-xs text-text-dim">{t('feedback.disclosure')}</p>
         {failure && (
           <div className="space-y-1 text-xs">
-            <FieldError id="feedback-error">{t(`feedback.${failure}`)}</FieldError>
+            <InlineError>{t(`feedback.${failure}`)}</InlineError>
             <p>
               <ExternalLink href={DISCORD_URL}>{t('feedback.discordInstead')}</ExternalLink>
             </p>

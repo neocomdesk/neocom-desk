@@ -28311,8 +28311,9 @@
     "copied": "Copié",
     "copyFailed": "Échec de la copie",
     "failed": "Envoi impossible. Votre message est toujours là.",
-    "limited": "Trop d’envois pour le moment. Réessayez dans quelques minutes.",
+    "limited": "Impossible d’envoyer davantage pour le moment. Réessayez plus tard.",
     "discordInstead": "Le publier sur Discord",
-    "sent": "Avis envoyé. Merci."
+    "sent": "Avis envoyé. Merci.",
+    "unavailable": "Impossible d’ouvrir le formulaire."
   }
 }

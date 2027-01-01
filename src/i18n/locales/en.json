@@ -27139,8 +27139,9 @@
     "copied": "Copied",
     "copyFailed": "Copy failed",
     "failed": "Couldn’t send. Your message is still here.",
-    "limited": "Too many reports just now. Try again in a few minutes.",
+    "limited": "Couldn’t send more just now. Try again later.",
     "discordInstead": "Post it on Discord instead",
-    "sent": "Feedback sent. Thank you."
+    "sent": "Feedback sent. Thank you.",
+    "unavailable": "Couldn’t open the feedback form."
   }
 }

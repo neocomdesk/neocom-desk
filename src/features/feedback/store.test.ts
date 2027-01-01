@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useFeedback } from './store';
 
 const path = vi.hoisted(() => ({ current: '/' }));
-vi.mock('@/app/routerPath', () => ({ currentRouterPathname: () => path.current }));
+vi.mock('@/app/routerPath', async (importActual) => ({
+  ...(await importActual<typeof import('@/app/routerPath')>()),
+  currentRouterPathname: () => path.current,
+}));
 
 const open = (pathname: string) => {
   path.current = pathname;
@@ -18,6 +21,7 @@ describe('feedback store', () => {
   });
 
   it('reports no page for a share link, whose path carries its code', () => {
+    useFeedback.getState().notePage('/wallet/balance');
     expect(open('/share/fleet/abc123')).toBeNull();
   });
 

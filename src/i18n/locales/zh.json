@@ -25905,8 +25905,9 @@
     "copied": "已复制",
     "copyFailed": "复制失败",
     "failed": "发送失败。你填写的内容仍然保留。",
-    "limited": "当前反馈过多，请几分钟后再试。",
+    "limited": "目前无法再发送，请稍后再试。",
     "discordInstead": "改为发到 Discord",
-    "sent": "反馈已发送，谢谢。"
+    "sent": "反馈已发送，谢谢。",
+    "unavailable": "无法打开反馈表单。"
   }
 }

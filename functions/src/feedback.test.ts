@@ -36,6 +36,15 @@ describe('feedbackPost', () => {
     expect(post.allowed_mentions).toEqual({ parse: [] });
   });
 
+  it('keeps a masked link from hiding its address', () => {
+    const post = feedbackPost(
+      parseFeedbackInput({ ...VALID, message: '[safe](https://x.test)', contact: '[me]' }),
+      ''
+    );
+    expect(post.embeds[0].description).toBe('\\[safe\\]\\(https://x.test\\)');
+    expect(post.embeds[0].fields[0].value).toBe('\\[me\\]');
+  });
+
   it('carries only the fields it was given', () => {
     const post = feedbackPost(parseFeedbackInput({ ...VALID, page: '/wallet/balance' }), '');
     expect(post.embeds[0].fields.map((field) => field.name)).toEqual(['Page', 'Version']);
@@ -50,10 +59,10 @@ describe('checkFeedbackLimits', () => {
     expect(checkFeedbackLimits(null, null, now)).toEqual({ caller: next, everyone: next });
   });
 
-  it('stops a caller after five in ten minutes', () => {
-    const full = { windowStart: now, lastAt: now, count: 5 };
+  it('stops a caller after ten in a day', () => {
+    const full = { windowStart: now, lastAt: now, count: 10 };
     expect(checkFeedbackLimits(full, null, now + 1)).toBeNull();
-    expect(checkFeedbackLimits(full, null, now + 10 * 60_000)).not.toBeNull();
+    expect(checkFeedbackLimits(full, null, now + 86_400_000)).not.toBeNull();
   });
 
   it('stops everyone after two hundred in a day', () => {

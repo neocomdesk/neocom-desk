@@ -25897,16 +25897,17 @@
     "contact": "답장을 원하시면 Discord 이름 (선택)",
     "page": "페이지:",
     "removePage": "페이지 보내지 않기",
-    "disclosure": "앱 버전 및 브라우저 정보와 함께 비공개 Discord 채널로 전송됩니다.",
+    "disclosure": "앱 버전 및 브라우저 정보와 함께 비공개 Discord 채널로 전송돼요.",
     "cancel": "취소",
     "send": "보내기",
     "tryAgain": "다시 시도",
     "copy": "복사",
     "copied": "복사됨",
     "copyFailed": "복사 실패",
-    "failed": "보내지 못했습니다. 작성한 내용은 그대로 있습니다.",
-    "limited": "지금은 보낸 의견이 너무 많습니다. 몇 분 후 다시 시도하세요.",
+    "failed": "보내지 못했어요. 작성한 내용은 그대로 있어요.",
+    "limited": "지금은 더 보낼 수 없어요. 나중에 다시 시도해 주세요.",
     "discordInstead": "대신 Discord에 올리기",
-    "sent": "의견을 보냈습니다. 감사합니다."
+    "sent": "의견을 보냈어요. 감사해요.",
+    "unavailable": "의견 양식을 열 수 없어요."
   }
 }

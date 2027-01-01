@@ -8,11 +8,12 @@ import {
   type FeedbackKind,
 } from './feedbackShared.js';
 import { isPlainRecord } from './guards.js';
+import { DAY_MS } from './timeConstants.js';
 import { checkWindowLimit, type CallerState, type WindowLimit } from './windowLimit.js';
 
 export const FEEDBACK_LIMITS = 'feedbackLimits';
-export const CALLER_LIMIT: WindowLimit = { gapMs: 0, perWindow: 5, windowMs: 10 * 60_000 };
-export const EVERYONE_LIMIT: WindowLimit = { gapMs: 0, perWindow: 200, windowMs: 86_400_000 };
+export const CALLER_LIMIT: WindowLimit = { gapMs: 0, perWindow: 10, windowMs: DAY_MS };
+export const EVERYONE_LIMIT: WindowLimit = { gapMs: 0, perWindow: 200, windowMs: DAY_MS };
 
 const PAGE_MAX = 200;
 const VERSION_MAX = 100;
@@ -45,17 +46,21 @@ export function parseFeedbackInput(data: unknown): FeedbackInput {
   return { kind, message, version, ...(contact && { contact }), ...(page && { page }) };
 }
 
+const escapeMarkdown = (value: string) => value.replace(/[\\*_~`|>#[\]()<]/g, '\\$&');
+
 export function feedbackPost(input: FeedbackInput, userAgent: string) {
   const fields = [
     ['Discord name', input.contact],
     ['Page', input.page],
     ['Version', input.version],
     ['Browser', userAgent.slice(0, USER_AGENT_MAX)],
-  ].flatMap(([name, value]) => (value ? [{ name: name as string, value }] : []));
+  ].flatMap(([name, value]) =>
+    value ? [{ name: name as string, value: escapeMarkdown(value) }] : []
+  );
   const { title, color } = KIND_LOOK[input.kind];
   return {
     allowed_mentions: NO_MENTIONS,
-    embeds: [{ title, color, description: input.message, fields }],
+    embeds: [{ title, color, description: escapeMarkdown(input.message), fields }],
   };
 }
 

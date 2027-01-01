@@ -17497,7 +17497,7 @@
       "tabChangelog": "Änderungen",
       "tabSupport": "Support",
       "communityTitle": "Fehler, Ideen und Chat",
-      "communityBody": "Sende einen Fehlerbericht oder eine Idee über den Button unten, oder schreib uns auf <discord>Discord</discord>.",
+      "communityBody": "Senden Sie einen Fehlerbericht oder eine Idee über den Button unten, oder schreiben Sie uns auf <discord>Discord</discord>.",
       "communityHint": "Geben Sie bei einem Fehler die Schritte und das erwartete Ergebnis an.",
       "sourceTitle": "Quellcode",
       "sourceBody": "Open Source auf <repo>GitHub</repo>. Pull Requests willkommen.",
@@ -27122,22 +27122,23 @@
     },
     "prompt": {
       "bug": "Was ist passiert?",
-      "idea": "Was würde dir helfen?",
-      "other": "Was möchtest du loswerden?"
+      "idea": "Was würde Ihnen helfen?",
+      "other": "Was möchten Sie loswerden?"
     },
-    "contact": "Discord-Name, falls du eine Antwort möchtest (optional)",
+    "contact": "Discord-Name, falls Sie eine Antwort möchten (optional)",
     "page": "Seite:",
     "removePage": "Seite nicht mitsenden",
-    "disclosure": "Geht mit der App-Version und deinem Browser an einen privaten Discord-Kanal.",
+    "disclosure": "Geht mit der App-Version und Ihrem Browser an einen privaten Discord-Kanal.",
     "cancel": "Abbrechen",
     "send": "Senden",
     "tryAgain": "Erneut versuchen",
     "copy": "Kopieren",
     "copied": "Kopiert",
     "copyFailed": "Kopieren fehlgeschlagen",
-    "failed": "Senden fehlgeschlagen. Deine Nachricht ist noch hier.",
-    "limited": "Gerade zu viele Meldungen. Versuche es in ein paar Minuten erneut.",
+    "failed": "Senden fehlgeschlagen. Ihre Nachricht ist noch hier.",
+    "limited": "Gerade kann nichts mehr gesendet werden. Versuchen Sie es später erneut.",
     "discordInstead": "Stattdessen auf Discord posten",
-    "sent": "Feedback gesendet. Danke."
+    "sent": "Feedback gesendet. Danke.",
+    "unavailable": "Das Feedback-Formular konnte nicht geöffnet werden."
   }
 }

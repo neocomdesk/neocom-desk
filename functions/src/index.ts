@@ -23,7 +23,6 @@ import {
   NEW_LINK_WINDOW_MS,
   SHORT_LINK_LIMITS,
   checkNewLink,
-  type CallerState,
   shareTypeOf,
   callerKey,
   PROXY_CLIENT_HEADER,
@@ -34,6 +33,7 @@ import {
 } from './shortStartLink.js';
 import { defineSecret } from 'firebase-functions/params';
 import { CALLER_LIMIT, checkFeedbackLimits, EVERYONE_LIMIT, FEEDBACK_LIMITS } from './feedback.js';
+import type { CallerState } from './windowLimit.js';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { DEFAULT_APP_URL, parseDiscordApps } from './discordApps.js';

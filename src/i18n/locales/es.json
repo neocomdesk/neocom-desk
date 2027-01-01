@@ -28311,8 +28311,9 @@
     "copied": "Copiado",
     "copyFailed": "Error al copiar",
     "failed": "No se ha podido enviar. Tu mensaje sigue aquí.",
-    "limited": "Demasiados envíos ahora mismo. Vuelve a intentarlo en unos minutos.",
+    "limited": "Ahora no se puede enviar más. Inténtalo más tarde.",
     "discordInstead": "Publicarlo en Discord",
-    "sent": "Comentarios enviados. Gracias."
+    "sent": "Comentarios enviados. Gracias.",
+    "unavailable": "No se ha podido abrir el formulario."
   }
 }

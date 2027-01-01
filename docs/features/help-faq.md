@@ -74,11 +74,11 @@ Three `Panel`s of prose with `Trans` (links mid-sentence):
 
 `src/features/feedback`. A dialog (Bug, Idea or Other; message up to 1500 characters; optional Discord name; the page, which the sender can remove) opened from the rail footer, the phone More sheet, this tab, the command palette and the error screens. No login needed. The page is the route pattern, never a share code or id; from Help it is the last page visited before it, and none if there was none. Success closes with a toast; a failure keeps the text and offers Copy, Try again and Discord.
 
-Server: the `submitFeedback` action of `alertsCall` posts to the webhook in the `FEEDBACK_WEBHOOK` secret with mentions off. Limits: 5 per IP in ten minutes, 200 a day in total (`feedbackLimits`).
+Server: the `submitFeedback` action of `alertsCall` posts to the webhook in the `FEEDBACK_WEBHOOK` secret with mentions off. Limits: 10 per IP a day, 200 a day in total (`feedbackLimits`).
 
 ## Persistence, scopes and states
 
-No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Static strings (`settings.faq.*`, `settings.help.*`, `shortcuts.*` in `en.json`) plus the `SHORTCUTS` array. FAQ open/closed state is component-local (all closed on load). States: none, except the Change log and Videos tabs, which load. Mobile: lists collapse to one column. `docs/DESIGN.md` 6c governs link/disclosure styling; `public/privacy.html` and `public/data-credit.html` (login footer; privacy also from the FAQ) and `public/delete-data.html` are the other user-facing statements.
+No ESI, no scope, no Dexie, no URL state beyond the tab path; only Send feedback reaches a server (below). Static strings (`settings.faq.*`, `settings.help.*`, `shortcuts.*` in `en.json`) plus the `SHORTCUTS` array. FAQ open/closed state is component-local (all closed on load). States: none, except the Change log and Videos tabs, which load. Mobile: lists collapse to one column. `docs/DESIGN.md` 6c governs link/disclosure styling; `public/privacy.html` and `public/data-credit.html` (login footer; privacy also from the FAQ) and `public/delete-data.html` are the other user-facing statements.
 
 ## Decisions
 

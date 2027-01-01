@@ -55,6 +55,9 @@ for (const [size, { viewport, hasTouch }] of Object.entries(SIZES)) {
     test(`navigation ${size}`, async ({ page }) => {
       await open(page, './wallet/balance', 'Wallet');
       await more(page);
+      if (size === 'mobile' && !BEFORE) {
+        await page.getByRole('button', { name: 'Send feedback' }).scrollIntoViewIfNeeded();
+      }
       await shoot(page, `nav-${size}`);
     });
 

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { pagePathFor } from '@/app/pagePathFor';
-import { currentRouterPathname } from '@/app/routerPath';
+import { currentRouterPathname, isOnRoute } from '@/app/routerPath';
 
 export interface FeedbackRequest {
   page: string | null;
@@ -19,7 +19,7 @@ interface FeedbackState {
 
 function reportablePage(pathname: string): string | null {
   const pattern = pagePathFor(pathname);
-  return pattern === '/*' || pattern === '/help' || pattern.startsWith('/help/') ? null : pattern;
+  return pattern === '/*' || isOnRoute(pattern, '/help') ? null : pattern;
 }
 
 export const useFeedback = create<FeedbackState>((set) => ({
@@ -31,10 +31,11 @@ export const useFeedback = create<FeedbackState>((set) => ({
     if (page) set({ lastPage: page });
   },
   show: () =>
-    set((state) => ({
-      request: { page: reportablePage(currentRouterPathname()) ?? state.lastPage },
-      sent: false,
-    })),
+    set((state) => {
+      const path = currentRouterPathname();
+      const page = isOnRoute(path, '/help') ? state.lastPage : reportablePage(path);
+      return { request: { page }, sent: false };
+    }),
   close: () => set({ request: null }),
   delivered: (request) =>
     set((state) => ({ sent: true, request: state.request === request ? null : state.request })),
