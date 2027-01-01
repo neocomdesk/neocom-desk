@@ -13088,19 +13088,16 @@
       "mercenaryDen": "Логова наёмников",
       "structureTimer": "Таймеры структур",
       "structureFuel": "Топливо структур",
-      "moonChunk": "Лунные глыбы",
-      "sharedMoonPop": "Общие расколы лун",
+      "moonPop": "Расколы лун",
       "corpJob": "Производственные задания корпорации",
       "skyhookRaid": "Рейды на скайхуки",
       "contractExpiry": "Контракты",
       "orderExpiry": "Рыночные ордера"
     },
     "detail": {
-      "moonChunk": {
+      "moonPop": {
         "arrival": "прибывает",
-        "decay": "распадается, если не расколота"
-      },
-      "sharedMoonPop": {
+        "decay": "распадается, если не расколота",
         "ready": "готово",
         "autoFracture": "авторасколется",
         "expires": "пояс исчезнет",

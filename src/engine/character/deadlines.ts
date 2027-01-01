@@ -89,13 +89,6 @@ export function relativeDayFor(
   return dayStartMs === nextDay(today, zone) ? 'tomorrow' : 'other';
 }
 
-export function filterByKinds(
-  items: readonly CharacterBoardItem[],
-  kinds: ReadonlySet<CharacterBoardItemKind>
-): CharacterBoardItem[] {
-  return items.filter((item) => kinds.has(item.kind));
-}
-
 export function countsByKind(
   items: readonly CharacterBoardItem[]
 ): Map<CharacterBoardItemKind, number> {
@@ -117,7 +110,9 @@ export function filterBySharingCorporation(
   items: readonly CharacterBoardItem[],
   filter: CorpEventFilter
 ): CharacterBoardItem[] {
-  return byCorporationField(items, filter, (item) => item.sharedBy);
+  return byCorporationField(items, filter, (item) =>
+    item.hideAs === 'moonChunk' ? undefined : item.sharedBy
+  );
 }
 
 function byCorporationField(

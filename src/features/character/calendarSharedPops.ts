@@ -5,6 +5,7 @@ import type {
   CharacterBoardItem,
 } from '@/engine/character/board';
 import { MINUTE_MS } from '@/lib/age';
+import type { HiddenKindKey } from '@/engine/character/kindVisibility';
 import type { SharedPopView } from '@/sync/sharedPops';
 
 export interface SharedPopEntry {
@@ -85,7 +86,7 @@ export function toSharedPopSources(
   const sources: BoardClockSource[] = [];
   for (const entry of entries) {
     const { pop } = entry;
-    if (!sharedPopIsShown(pop, nowMs) || readableRefineries.has(pop.structureId)) continue;
+    if (!sharedPopIsShown(pop, nowMs)) continue;
     const shownAtMs = sharedPopShownAtMs(pop, pref);
     if (Number.isNaN(shownAtMs)) continue;
     const popped = nowMs >= shownAtMs;
@@ -95,7 +96,13 @@ export function toSharedPopSources(
     const key = sharedPopShownKey(pop, pref);
     const otherKey: PopTimeKey = key === 'ready' ? 'autoFracture' : 'ready';
     const otherAtMs = popTimes(pop)[otherKey];
-    const base = { subject: sharedPopTitle(entry), sharedBy: entry.corporation };
+    const base = {
+      subject: sharedPopTitle(entry),
+      sharedBy: entry.corporation,
+      hideAs: readableRefineries.has(pop.structureId)
+        ? ('moonChunk' as const)
+        : ('sharedMoonPop' as const),
+    };
     const earliestPopMs = Math.min(
       shownAtMs,
       ...Object.values(popTimes(pop)).filter((ms) => !Number.isNaN(ms))
@@ -140,12 +147,11 @@ export type SharedPopMatchSource = Pick<SharedPopEntry, 'pop' | 'moonName'>;
 
 export function sharedPopEventMatcher(
   entries: readonly SharedPopMatchSource[],
-  readableRefineries: ReadonlySet<number>,
   nowMs: number,
   pref: SharedPopTimePref
 ): (subject: string, startMs: number) => boolean {
   const pops = entries
-    .filter((e) => sharedPopIsShown(e.pop, nowMs) && !readableRefineries.has(e.pop.structureId))
+    .filter((e) => sharedPopIsShown(e.pop, nowMs))
     .map((e) => {
       const times = popTimes(e.pop);
       return {
@@ -169,35 +175,34 @@ export function sharedPopEventMatcher(
 export function dropEventsOfSharedPops<T extends BoardCalendarEventSource>(
   events: readonly T[],
   entries: readonly SharedPopMatchSource[],
-  readableRefineries: ReadonlySet<number>,
   nowMs: number,
   pref: SharedPopTimePref
 ): T[] {
-  const isPop = sharedPopEventMatcher(entries, readableRefineries, nowMs, pref);
+  const isPop = sharedPopEventMatcher(entries, nowMs, pref);
   return events.filter((event) => !isPop(event.subject, event.deadlineMs));
 }
 
-function chunksWithSharedPops(
+function unsharedChunks(
   chunks: readonly BoardClockSource[],
   entries: readonly SharedPopEntry[],
   nowMs: number
 ): BoardClockSource[] {
-  return chunks.map((chunk) => {
+  return chunks.flatMap((chunk) => {
     const structureId = Number(chunk.id.split(':').at(-1));
-    const match = entries.find(
+    const shared = entries.some(
       ({ pop }) =>
         pop.structureId === structureId &&
         sharedPopIsShown(pop, nowMs) &&
         chunk.deadlineMs > Date.parse(pop.startedAt) &&
         chunk.deadlineMs <= Date.parse(pop.expiresAt)
     );
-    return match ? { ...chunk, detailId: match.pop.id } : chunk;
+    return shared ? [] : [{ ...chunk, hideAs: 'moonChunk' as const }];
   });
 }
 
 export function sharedPopIdOf(item: CharacterBoardItem): string | undefined {
-  if (item.kind === 'sharedMoonPop') return item.detailId ?? item.sourceId;
-  return item.kind === 'moonChunk' ? item.detailId : undefined;
+  if (item.kind !== 'moonPop' || !item.sharedBy) return undefined;
+  return item.detailId ?? item.sourceId;
 }
 
 export interface SharedPopBoardInput {
@@ -212,17 +217,21 @@ export interface SharedPopBoardInput {
 export function boardSourcesWithSharedPops<D extends SharedPopBoardInput>(
   data: D,
   pref: SharedPopTimePref,
+  hidden: readonly HiddenKindKey[],
   calendarEvents: BoardCalendarEventSource[] | undefined = data.calendarEvents
-): D {
+): D & { moonPops?: BoardClockSource[] } {
   const readable = new Set(data.readableRefineries);
+  const chunks =
+    data.moonChunks && unsharedChunks(data.moonChunks, data.sharedPops, data.loadedAtMs);
+  const pops =
+    data.sharedMoonPops && toSharedPopSources(data.sharedPops, readable, data.loadedAtMs, pref);
+  const standIns = hidden.includes('moonChunk')
+    ? data.sharedPops.filter(({ pop }) => !readable.has(pop.structureId))
+    : data.sharedPops;
   return {
     ...data,
     calendarEvents:
-      calendarEvents &&
-      dropEventsOfSharedPops(calendarEvents, data.sharedPops, readable, data.loadedAtMs, pref),
-    moonChunks:
-      data.moonChunks && chunksWithSharedPops(data.moonChunks, data.sharedPops, data.loadedAtMs),
-    sharedMoonPops:
-      data.sharedMoonPops && toSharedPopSources(data.sharedPops, readable, data.loadedAtMs, pref),
+      calendarEvents && dropEventsOfSharedPops(calendarEvents, standIns, data.loadedAtMs, pref),
+    moonPops: chunks || pops ? [...(chunks ?? []), ...(pops ?? [])] : undefined,
   };
 }

@@ -9,7 +9,7 @@ const NOW = 1_000_000;
 const item = (id: string, inMs: number): CharacterBoardItem => ({
   id: `sharedMoonPop:${id}`,
   sourceId: id,
-  kind: 'sharedMoonPop',
+  kind: 'moonPop',
   subject: id,
   detail: '',
   deadlineMs: NOW + inMs,

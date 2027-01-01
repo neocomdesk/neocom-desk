@@ -19,7 +19,7 @@ export type { DayRange, WidgetKindId, WidgetRange, WidgetShow, WidgetSize, Widge
 
 import { LAYER_IDS, type LayerId } from '@/engine/netWorth/series';
 import type { EmpireFaction } from '@/engine/empireFactions';
-import { CHARACTER_BOARD_ITEM_KINDS, type CharacterBoardItemKind } from '@/engine/character/board';
+import { parseHiddenKeys, type HiddenKindKey } from '@/engine/character/kindVisibility';
 
 export type CorpScope = `corp:${number}`;
 export type WidgetScope = 'header' | 'all' | CorpScope;
@@ -88,7 +88,7 @@ export interface Widget {
   rowsPerPage?: RowsPerPage;
   plexPer30Days?: number;
   calendarEvents?: CalendarEventsChoice;
-  hiddenKinds?: CharacterBoardItemKind[];
+  hiddenKinds?: HiddenKindKey[];
   raidsWhere?: 'near';
   raidsRadius?: number;
   hiddenLayers?: LayerId[];
@@ -481,9 +481,8 @@ export function cleanHiddenLayers(raw: unknown): LayerId[] {
   return hidden.length >= LAYER_IDS.length ? [] : hidden;
 }
 
-export function cleanHiddenKinds(raw: unknown): CharacterBoardItemKind[] {
-  if (!Array.isArray(raw)) return [];
-  return CHARACTER_BOARD_ITEM_KINDS.filter((kind) => raw.includes(kind));
+export function cleanHiddenKinds(raw: unknown): HiddenKindKey[] {
+  return Array.isArray(raw) ? parseHiddenKeys(raw) : [];
 }
 
 export type WidgetSettingKey =

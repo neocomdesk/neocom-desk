@@ -20,7 +20,7 @@ const model: TimelineChartModel = {
       key: 'pops',
       label: 'Shared moon pops',
       detail: '2 ready',
-      color: 'sharedMoonPop',
+      color: 'moonPop',
       rows: 2,
       marks: [
         { key: 'wide', atMs: 60, startMs: 0, label: 'Ichoriya - Athanor', row: 0 },

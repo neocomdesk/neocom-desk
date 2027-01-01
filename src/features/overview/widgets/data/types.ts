@@ -1,3 +1,4 @@
+import type { HiddenKindKey } from '@/engine/character/kindVisibility';
 import type { FleetOp } from '@/engine/fleets/types';
 import type { DeadlineSeverity } from '@/engine/character/severity';
 import type { TypedAccelerator } from '@/engine/accelerator';
@@ -8,7 +9,6 @@ import type { ExtractionPrices } from '@/features/character/useExtractionPrices'
 import type { OpenOrdersPageSnapshot } from '@/features/market/openOrdersPageSnapshot';
 import type { CalendarBoardData } from '@/features/character/calendarBoardData';
 import type { SharedPopTimePref } from '@/features/character/calendarSharedPops';
-import type { CharacterBoardItemKind } from '@/engine/character/board';
 import type {
   ContractsBoardData,
   IndustryBoardData,
@@ -412,7 +412,7 @@ export interface BuildContext {
   rangeDays?: number;
   plexPer30Days?: number;
   calendarEvents?: CalendarEventsChoice;
-  hiddenKinds?: CharacterBoardItemKind[];
+  hiddenKinds?: HiddenKindKey[];
   raidsWhere?: RaidsWhere;
   raidsRadius?: number;
   profitSource?: ProfitSource;

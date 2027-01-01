@@ -3,10 +3,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
 import { CHARACTER_BOARD_ITEM_KINDS, type CharacterBoardItemKind } from '@/engine/character/board';
+import { hideKinds, type HiddenKindKey } from '@/engine/character/kindVisibility';
 import { CalendarKindFilterMenu } from './CalendarKindFilterMenu';
 
 async function openMenu(
-  hidden: CharacterBoardItemKind[],
+  hidden: HiddenKindKey[],
   onShowAll = vi.fn(),
   counts = new Map<CharacterBoardItemKind, number>(),
   readableKinds: readonly CharacterBoardItemKind[] = CHARACTER_BOARD_ITEM_KINDS,
@@ -31,7 +32,7 @@ async function openMenu(
 
 describe('CalendarKindFilterMenu keyboard access', () => {
   it('every focusable child of the menu is a menu item', async () => {
-    await openMenu([CHARACTER_BOARD_ITEM_KINDS[0]]);
+    await openMenu(hideKinds([CHARACTER_BOARD_ITEM_KINDS[0]]));
     const menu = screen.getByRole('menu');
     const focusable = menu.querySelectorAll<HTMLElement>(
       'button, a[href], input, select, textarea, [tabindex]'
@@ -78,7 +79,7 @@ describe('CalendarKindFilterMenu empty kinds', () => {
 
   it('keeps a hidden kind so it can be turned back on', async () => {
     const [first, second] = CHARACTER_BOARD_ITEM_KINDS;
-    await openMenu([second], vi.fn(), new Map([[first, 2]]));
+    await openMenu(hideKinds([second]), vi.fn(), new Map([[first, 2]]));
     expect(screen.getAllByRole('menuitemcheckbox')).toHaveLength(2);
   });
 
@@ -152,8 +153,8 @@ describe('CalendarKindFilterMenu sharing-corporation filter (#6224)', () => {
         onToggle={() => {}}
         onShowAll={() => {}}
         onHideAll={() => {}}
-        counts={new Map([['sharedMoonPop', 2]])}
-        readableKinds={['sharedMoonPop']}
+        counts={new Map([['moonPop', 2]])}
+        readableKinds={['moonPop']}
         reauthKinds={[]}
         sharingCorporations={list}
         sharingCorpFilter="all"
@@ -163,13 +164,11 @@ describe('CalendarKindFilterMenu sharing-corporation filter (#6224)', () => {
     return onSharingCorpFilter;
   }
 
-  it('lists Shared moon pops as a kind and picks one sharing corporation', async () => {
+  it('lists Moon pops as a kind and picks one sharing corporation', async () => {
     const user = userEvent.setup();
     const onSharingCorpFilter = renderMenu(sharing);
     await user.click(screen.getByRole('button', { name: /filter event types/i }));
-    expect(
-      await screen.findByRole('menuitemcheckbox', { name: /shared moon pops/i })
-    ).toBeVisible();
+    expect(await screen.findByRole('menuitemcheckbox', { name: /moon pops/i })).toBeVisible();
     (await screen.findByRole('menuitem', { name: /shared moon pops by/i })).focus();
     await user.keyboard('{Enter}');
     (await screen.findByRole('menuitemradio', { name: 'Sharing Two [SH2]' })).focus();
@@ -181,7 +180,17 @@ describe('CalendarKindFilterMenu sharing-corporation filter (#6224)', () => {
     const user = userEvent.setup();
     renderMenu(sharing.slice(0, 1));
     await user.click(screen.getByRole('button', { name: /filter event types/i }));
-    await screen.findByRole('menuitemcheckbox', { name: /shared moon pops/i });
+    await screen.findByRole('menuitemcheckbox', { name: /moon pops/i });
     expect(screen.queryByRole('menuitem', { name: /shared moon pops by/i })).toBeNull();
+  });
+});
+
+describe('CalendarKindFilterMenu with one saved moon key', () => {
+  it('reads Moon pops as partly hidden rather than shown or hidden', async () => {
+    await openMenu(['sharedMoonPop'], vi.fn(), new Map([['moonPop', 1]]));
+    expect(screen.getByRole('menuitemcheckbox', { name: /moon pops/i })).toHaveAttribute(
+      'aria-checked',
+      'mixed'
+    );
   });
 });

@@ -67,7 +67,7 @@ Fourteen kinds, sorted by deadline then kind rank then id (`buildCharacterBoard`
 | `planetExtraction` Planets | each extractor pin `expiry_time` (cached colony details only) | planets | `esi-planets.manage_planets.v1` |
 | `structureFuel` Structure fuel | `fuel_expires`; a structure already dry has no date and is left off | corp structures, every readable corporation | Corp Capability `canReadStructures` + `esi-corporations.read_structures.v1`, per corporation; menu row hidden when not readable |
 | `structureTimer` Structure timers | `state_timer_end` (detail = the state ending) and `unanchors_at` | corp structures, every readable corporation | as Structure fuel |
-| `moonChunk` Moon chunks | chunk arrival, then natural decay if not fractured | corp mining extractions (+ structures for names), every readable corporation | Corp Capability `canReadMoonExtractions` + `esi-industry.read_corporation_mining.v1`, per corporation; menu row hidden when not readable |
+| `moonPop` Moon pops | a Shared Pop: its Pop Time, plus a muted row on the belt expiry. Otherwise chunk arrival, then natural decay if not fractured | corp mining extractions (+ structures for names), every readable corporation, and Shared Pops | a corp read needs Corp Capability `canReadMoonExtractions` + `esi-industry.read_corporation_mining.v1`; a Shared Pop needs a Character in its audience; menu row hidden with neither |
 | `corpJob` Corp industry jobs | `end_date` of active/ready corp jobs; past = "ready to deliver" | corp industry jobs, every readable corporation | Corp Capability `canReadIndustry` + `esi-industry.read_corporation_jobs.v1`, per corporation; menu row hidden when not readable |
 | `contractExpiry` Contracts | active contracts: courier delivery deadline, else `date_expired`; type + route detail | contracts (+ location names for untitled couriers) | `esi-contracts.read_character_contracts.v1` |
 | `orderExpiry` Market orders | `issued + duration` days; buy/sell detail | orders | `esi-markets.read_character_orders.v1` |
@@ -77,7 +77,9 @@ Overdue rows show a kind-specific past label ("overdue" / "Started" / "ready to 
 
 **Feeder chunks from a Corp Tax Book (#6116).** A Character whose roles open its corporation's Corp Tax Book (Director, Accountant, Junior Accountant: the Moons page's rule, the `canViewTaxBook` corp capability, which also opens the Moon extractions widget and Due soon to them) also gets the live chunks of that book's moon owners (Feeders). They are read from the book's Overview read model (`readFeederChunkParts`, falling back to live `extractions` when the read model is not built), not from ESI, and each sits under its moon owner's corporation. A corporation some Character reads from ESI keeps its ESI rows and the book's copy is dropped, so no pop shows twice. Cancelled and decayed chunks are left out, and refineries are named by the book's officer label, then the structure name the grant read, then `Moon <id>`. The Data Age is the book's last read of that moon owner. The book read starts beside the ESI reads and is capped at 15 s. A read or refusal is reused for 5 minutes and "no book" for an hour, and a book that fails adds nothing. The same rows reach Due soon and the Moon extractions widget (one Character and All characters), where a moon owner's row reads `Refinery [TICKER]`.
 
-**Shared pop detail.** A corp moon chunk row of a shared Extraction opens the same detail. It opens with the moon, a countdown that names what it counts to (Ready or Auto-fracture), officer notes, the times in order, each ore's icon, share and units, and the tax and sync age. While the moon is not marked mined out, a shared pop offers its Survey start link and "Copy start link", which copies a short `/s/<id>` link to that start page (the full link if a short one cannot be made). The link keeps `pop`, so a Survey started from it links back to the pop.
+**Moon pops.** One Extraction is one row: a Shared Pop replaces the corp read's row of the same Extraction, and "Hide corporation events" leaves it alone. The filter entry remembers a pilot who had hidden only corp chunks or only shared pops and shows as mixed until ticked.
+
+**Shared pop detail.** It opens with the moon, a countdown that names what it counts to (Ready or Auto-fracture), officer notes, the times in order, each ore's icon, share and units, and the tax and sync age. While the moon is not marked mined out, a shared pop offers its Survey start link and "Copy start link", which copies a short `/s/<id>` link to that start page (the full link if a short one cannot be made). The link keeps `pop`, so a Survey started from it links back to the pop.
 
 ## Calendar Map and Day Ticker
 
@@ -142,11 +144,11 @@ Corp kinds follow the same rules as every non-event kind: nothing is retained pa
 
 - Past is browsable for two weeks, but partial: ESI returns only upcoming events, so the history is what this device saw before each event started; days the app was never open for stay empty, and past days with nothing hatch.
 - ESI cap of 50 calendar events and 50 queue entries bounds the board; no paging.
-- No search, no sort, no per-item actions on non-calendar rows except the contract link; skill, job, extractor, moon-chunk, order rows are not links.
+- No search, no sort, no per-item actions on non-calendar rows except the contract link; skill, job, extractor, unshared moon pop, order rows are not links.
 - CSV covers calendar events only, ignoring kind/day filters and all other clocks.
 - Day-grid is not keyboard-navigable as a grid (each cell is a tab stop; up to 42).
 - Time zone setting (Local/EVE) is deliberately not applied to the Calendar grids (local-day buckets); event detail follows it and always shows EVE time too.
-- Moon chunk kind needs corp scope + role and is silently hidden from the menu without them.
+- The Moon pops entry is silently hidden from the menu without a corp read or a Shared Pop source.
 - Week-start lives in Settings, not on the page; density is hidden on phone.
 - Event detail has no "open in game", no invitee list, and no location (ESI limitation).
 - FAQ/Help panels do not mention Calendar.
@@ -175,14 +177,14 @@ Corp kinds follow the same rules as every non-event kind: nothing is retained pa
 ## Interview Q&A
 
 1. **Why a map + rail instead of month/week/agenda tabs?** ESI returns up to 50 events from now only and the cache replaces its row, so month grids spent most cells on days that cannot hold anything and paging back always said "No events"; grid became a map, list always beside it (`Calendar.tsx` header comment, decision `20260907-123312`).
-2. **How are items ordered?** Deadline ascending, then `KIND_RANK` (order of `CHARACTER_BOARD_ITEM_KINDS`: calendarEvent, skillTraining, accelerator, industryJob, planetExtraction, moonChunk, contractExpiry, orderExpiry), then id string compare (`engine/character/board.ts:140,212-226`).
+2. **How are items ordered?** Deadline ascending, then `KIND_RANK` (order of `CHARACTER_BOARD_ITEM_KINDS`: calendarEvent, skillTraining, accelerator, industryJob, planetExtraction, moonPop, contractExpiry, orderExpiry), then id string compare (`engine/character/board.ts:140,212-226`).
 3. **Why doesn't the page show a page-level re-login banner?** Eight independent sources; one revoked scope must not blank the others. Route is `UNGATED` (`routeScopes.ts:212`); refused sources are listed in an amber line and marked "Not granted" in the filter menu (`calendarBoardData.ts` `reauthKinds`).
 4. **What happens to an event the moment it starts?** ESI drops it; `withStartedEventsRetained` keeps it from the `calendar:seen` row until start + 14 days (`calendarRetention.ts` `RETENTION_MS`, `calendar.ts` merge); upcoming events missing from a fresh read are treated as deleted. Summary freshness 2 min (`calendar.ts:135`).
 5. **How does RSVP avoid flicker or being overwritten by a stale snapshot?** After the PUT it patches caches and records `{response, atMs}`; an override applies while `data.loadedAtMs <= atMs`, i.e. any snapshot that began loading before the RSVP; a later snapshot is trusted (`Calendar.tsx:~190-205`).
 6. **Why store hidden kinds instead of shown ones?** A new kind added later would be absent from existing stored "shown" arrays and arrive switched off; as exclusions it shows on day one; unknown stored kinds are dropped (`calendarKindFilter.ts`).
 7. **Why does the phone use a 14-day ticker?** A month grid on a phone puts six weeks of scroll before today; the ticker is a rolling 14 days from the anchor (`Calendar.tsx:102`, `buildDaysFrom`); density toggle exists only for the wide grid.
 8. **How are contract deadlines computed?** Active contracts only; courier uses `courierDeliveryDeadlineMs` (accepted + days to complete) else `date_expired`; untitled couriers named "start -> end" via location lookups (`calendarBoardSources.ts`, `calendarBoardData.ts:loadCourierRouteNames`).
-9. **When does a moon chunk show?** When some Character of the account can read extractions for that corporation (`corpReadersFor`, `canReadMoonExtractions`); before arrival the deadline is chunk arrival with detail "arrives", after it natural decay with "decays if not fractured" (`calendarCorpDeadlines.ts`, `engine/corp/board.ts` `extractionItem`).
+9. **When does a moon pop show?** As a Shared Pop for a Character in its audience; otherwise when some Character of the account can read extractions for that corporation (`corpReadersFor`, `canReadMoonExtractions`); before arrival the deadline is chunk arrival with detail "arrives", after it natural decay with "decays if not fractured" (`calendarCorpDeadlines.ts`, `engine/corp/board.ts` `extractionItem`).
 
 ## Improvement ideas
 

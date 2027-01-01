@@ -12467,19 +12467,16 @@
       "mercenaryDen": "Repaires de mercenaires",
       "structureTimer": "Minuteurs de structures",
       "structureFuel": "Carburant de structures",
-      "moonChunk": "Fragments lunaires",
-      "sharedMoonPop": "Explosions lunaires partagées",
+      "moonPop": "Explosions lunaires",
       "corpJob": "Tâches industrielles de corp",
       "skyhookRaid": "Raids de Skyhook",
       "contractExpiry": "Contrats",
       "orderExpiry": "Ordres de marché"
     },
     "detail": {
-      "moonChunk": {
+      "moonPop": {
         "arrival": "arrive",
-        "decay": "se désagrège s'il n'est pas fracturé"
-      },
-      "sharedMoonPop": {
+        "decay": "se désagrège s'il n'est pas fracturé",
         "ready": "prêt",
         "autoFracture": "fracture automatique",
         "expires": "la ceinture expire",

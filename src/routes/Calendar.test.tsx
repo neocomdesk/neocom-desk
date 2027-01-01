@@ -21,6 +21,7 @@ import {
   useCalendarCorpFilter,
   DEFAULT_CORP_FILTER,
 } from '@/features/character/calendarCorpFilter';
+import { hideKinds } from '@/engine/character/kindVisibility';
 import { CHARACTER_BOARD_ITEM_KINDS } from '@/engine/character/board';
 import { Calendar } from '@/routes/Calendar';
 import { renderPageRoute } from '@/test/renderPage';
@@ -337,7 +338,7 @@ describe('Calendar Shared Pops', () => {
     const rail = await screen.findByRole('list', { name: /coming up/i });
     expect(await within(rail).findAllByText('Efa - Shared Tatara')).toHaveLength(1);
     expect(within(rail).queryByText('Efa I - Moon 1')).toBeNull();
-    expect(within(rail).getByText(/Shared moon pops · ready/)).toBeInTheDocument();
+    expect(within(rail).getByText(/Moon pops · ready/)).toBeInTheDocument();
     expect(within(rail).queryByText(/belt expires/)).toBeNull();
     expect(screen.getAllByText('Shared by Sharing Corp').length).toBeGreaterThan(0);
   });
@@ -360,13 +361,14 @@ describe('Calendar Shared Pops', () => {
     expect(within(rail).queryByText('Efa Shared Tatara')).toBeNull();
   });
 
-  it('hides it when the pilot reads that moon from ESI', async () => {
+  it('shows one Moon pop row, the shared one, when the pilot also reads that moon from ESI', async () => {
     sharePop();
     await grantCorpScopes(['Station_Manager']);
     renderCalendarRoute();
 
-    expect(await screen.findByText('Moon 40000001')).toBeInTheDocument();
-    expect(screen.queryByText('Efa - Shared Tatara')).toBeNull();
+    const rail = await screen.findByRole('list', { name: /coming up/i });
+    expect(await within(rail).findAllByText('Efa - Shared Tatara')).toHaveLength(1);
+    expect(within(rail).queryByText('Moon 40000001')).toBeNull();
   });
 
   it('opens the Shared Pop from ?pop=<id> with its Survey start link, leaving a clean URL', async () => {
@@ -433,7 +435,7 @@ describe('Calendar', () => {
     expect(await screen.findByText('Fleet Op')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /filter event types/i }));
     expect(await screen.findByRole('menuitemcheckbox', { name: /calendar events/i })).toBeVisible();
-    expect(screen.queryByRole('menuitemcheckbox', { name: /moon chunks/i })).toBeNull();
+    expect(screen.queryByRole('menuitemcheckbox', { name: /moon pops/i })).toBeNull();
     expect(extractionRequests).not.toHaveBeenCalled();
   });
 
@@ -607,7 +609,7 @@ describe('Calendar', () => {
   it('says so when every kind has been deselected', async () => {
     await db.settings.put({
       key: CALENDAR_HIDDEN_KINDS_KEY,
-      value: [...CHARACTER_BOARD_ITEM_KINDS],
+      value: hideKinds(CHARACTER_BOARD_ITEM_KINDS),
     });
     renderCalendarRoute();
 

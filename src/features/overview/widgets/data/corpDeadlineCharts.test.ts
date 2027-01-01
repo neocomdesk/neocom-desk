@@ -91,7 +91,7 @@ describe('Due soon at Large and Full', () => {
       item('Home', 'structureFuel', 40),
     ]);
     expect(chart.lanes.map((l) => [l.key, l.color, l.label])).toEqual([
-      ['moonExtraction', 'moonChunk', 'widgetCharts.corpDeadlines.lane.moonExtraction'],
+      ['moonExtraction', 'moonPop', 'widgetCharts.corpDeadlines.lane.moonExtraction'],
       ['structureTimer', 'structureTimer', 'widgetCharts.corpDeadlines.lane.structureTimer'],
       ['structureFuel', 'structureFuel', 'widgetCharts.corpDeadlines.lane.structureFuel'],
     ]);

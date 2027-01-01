@@ -38,7 +38,7 @@ async function withoutSharedPopEvents(
 ): Promise<CalendarEventSummary[]> {
   const pops = await alertedSharedPops(characterId);
   if (pops.length === 0) return events;
-  const isPop = sharedPopEventMatcher(pops, new Set(), Date.now(), 'asShared');
+  const isPop = sharedPopEventMatcher(pops, Date.now(), 'asShared');
   return events.filter((event) => !isPop(event.title, Date.parse(event.event_date)));
 }
 
