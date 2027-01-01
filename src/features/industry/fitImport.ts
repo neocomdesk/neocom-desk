@@ -95,28 +95,6 @@ function linesByName(rows: readonly { name: string; lines: number[] }[]): Map<st
   return byName;
 }
 
-function pastedCopiesOf(
-  entries: readonly { name: string; quantity: number }[],
-  catalog: BlueprintCatalog
-): Map<number, number> {
-  const blueprints = blueprintIndexFor(catalog);
-  const lookup = fitBlueprintLookup(catalog);
-  const copies = new Map<number, number>();
-  const asUnits = new Set<number>();
-  for (const { name, quantity } of entries) {
-    const blueprint = blueprints.get(name.trim().toLowerCase());
-    if (blueprint) {
-      const id = blueprint.blueprintTypeID;
-      copies.set(id, (copies.get(id) ?? 0) + quantity);
-      continue;
-    }
-    const product = lookup(name);
-    if (product) asUnits.add(product.blueprintTypeID);
-  }
-  for (const id of asUnits) copies.delete(id);
-  return copies;
-}
-
 function listAsFit(
   text: string,
   catalog: BlueprintCatalog,
@@ -134,25 +112,37 @@ function listAsFit(
     return runs * (resolutionOf(entry)?.unitsPerRun ?? 1);
   };
   const { entries, unreadable } = parseAppraisalPasteDetailed(text, { textQuantityAsOne: true });
+  const lookup = fitBlueprintLookup(catalog);
+  const copies = new Map<number, number>();
+  const asUnits = new Set<number>();
+  const items = entries.map((entry) => {
+    const blueprint = blueprints.get(entry.name.trim().toLowerCase());
+    if (blueprint) {
+      const id = blueprint.blueprintTypeID;
+      copies.set(id, (copies.get(id) ?? 0) + entry.quantity);
+    } else {
+      const product = lookup(entry.name);
+      if (product) asUnits.add(product.blueprintTypeID);
+    }
+    return {
+      name: entry.name,
+      quantity: blueprint ? unitsOf(blueprint, entry.quantity) : entry.quantity,
+      line: entry.lines[0],
+    };
+  });
+  for (const id of asUnits) copies.delete(id);
   return {
     fit: {
       shipName: '',
       fitName: '',
       headerLine: 0,
-      items: entries.map((entry) => {
-        const blueprint = blueprints.get(entry.name.trim().toLowerCase());
-        return {
-          name: entry.name,
-          quantity: blueprint ? unitsOf(blueprint, entry.quantity) : entry.quantity,
-          line: entry.lines[0],
-        };
-      }),
+      items,
       mutations: [],
       errors: [],
     },
     unreadable,
     lines: linesByName(entries),
-    copies: pastedCopiesOf(entries, catalog),
+    copies,
   };
 }
 
