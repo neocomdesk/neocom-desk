@@ -258,10 +258,11 @@ describe('ItemDetailModal', () => {
 
     expect(await screen.findByText('A rugged little frigate.')).toBeInTheDocument();
     expect(screen.getByText('Volume: 27,289 m3')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^More attributes/ }));
     expect(screen.getByText('Structure')).toBeInTheDocument();
     expect(screen.getByText('Structure Hitpoints')).toBeInTheDocument();
     expect(screen.getByText('1,200 HP')).toBeInTheDocument();
-    expect(screen.getByText('Speed and Travel')).toBeInTheDocument();
+    expect(screen.getByText('Key figures')).toBeInTheDocument();
     expect(screen.getByText('Maximum Velocity')).toBeInTheDocument();
     expect(screen.getByText('250 m/sec')).toBeInTheDocument();
   });

@@ -29,7 +29,8 @@ import { ItemInfoLink } from '@/features/entities';
 import type { ItemActionsFor, ItemMenuFor } from '@/features/market/ItemContextMenu';
 import { buildMaterialsColumns } from './MaterialsColumns';
 import { NotApplicable } from './NotApplicable';
-import { HaveCell, HaveInput, PriceCell, PriceResetButton } from './EditableCell';
+import { HaveInput, PriceCell, PriceResetButton } from './EditableCell';
+import { BlueprintHave, MaterialHaveCell } from './MaterialHaveCell';
 import { useEditedCell, type EditId } from './useEditedCell';
 import {
   acquisitionTierLabel,
@@ -74,7 +75,7 @@ import { MaterialsSectionHeading } from './MaterialsSectionHeading';
 import { MakeOrBuyMarker } from './MakeOrBuyMarker';
 import { SwapButton } from './SwapButton';
 import { ChangeTierButton } from './ChangeTierButton';
-import { ERRAND_LABEL_KEY, suggestionClassName } from './materialsTableStyle';
+import { ERRAND_LABEL_KEY, suggestionClassName, VOLUME_HIDDEN_QUERY } from './materialsTableStyle';
 import { formatCount } from '@/lib/formatCount';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -117,8 +118,6 @@ export interface MaterialsTableHandle {
   fillAll: () => void;
   clearAll: () => void;
 }
-
-const VOLUME_HIDDEN_QUERY = '(max-width: 95.999rem)';
 
 export function MaterialsTable({
   materials,
@@ -546,13 +545,7 @@ export function MaterialsTable({
     onSettle?: () => void
   ) {
     if (material.acquisitionTier) {
-      return material.remainingQuantity === 0 ? (
-        <span className="text-[0.6875rem] text-text-dim">
-          {t('industry.blueprintAcquisitionOwned')}
-        </span>
-      ) : (
-        <NotApplicable />
-      );
+      return <BlueprintHave remainingQuantity={material.remainingQuantity} />;
     }
     return (
       <span className={cx('flex flex-col items-start gap-0.5 sm:items-end', fill && 'w-full')}>
@@ -573,18 +566,16 @@ export function MaterialsTable({
     if (material.acquisitionTier) return renderHave(material);
     const id = instance ?? material.typeID;
     return (
-      <span className="flex items-start justify-end gap-0.5">
-        {have.editing !== id && renderWhere(material)}
-        <HaveCell
-          id={id}
-          name={nameFor(material.typeID)}
-          owned={sourcing?.[material.typeID]?.ownedQuantity}
-          cell={have}
-          quietPencil
-          hint={renderStockNotes(material)}
-          onCommit={(ownedQuantity) => commitOwned(material.typeID, ownedQuantity)}
-        />
-      </span>
+      <MaterialHaveCell
+        id={id}
+        typeID={material.typeID}
+        detection={detection}
+        name={nameFor(material.typeID)}
+        owned={sourcing?.[material.typeID]?.ownedQuantity}
+        cell={have}
+        hint={renderStockNotes(material)}
+        onCommit={(ownedQuantity) => commitOwned(material.typeID, ownedQuantity)}
+      />
     );
   }
 

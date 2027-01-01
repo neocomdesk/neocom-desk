@@ -214,11 +214,14 @@ describe('IndustryGroupPage', () => {
     await renderIndustryRoutes();
     await screen.findByRole('link', { name: /Rifter run/ });
 
+    await user.click(screen.getByRole('button', { name: 'Options' }));
     await user.click(screen.getByRole('combobox', { name: 'Build Strategy' }));
     await user.click(await screen.findByRole('option', { name: 'Build' }));
     await user.click(screen.getByRole('button', { name: 'Apply' }));
     await user.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Apply' })
+      within(await screen.findByRole('dialog', { name: 'Auto Build' })).getByRole('button', {
+        name: 'Apply',
+      })
     );
 
     await waitFor(async () => {
