@@ -50,19 +50,35 @@ export function marginsByItem(
     .sort((a, b) => b.margin - a.margin);
 }
 
-interface FeeLine {
+export interface FeeLine {
   ref_type: string;
   amount?: number;
   date: string;
+  second_party_id?: number;
 }
 
-export function sumBrokerFees(journal: readonly FeeLine[], fromMs: number, toMs: number): number {
-  let total = 0;
+export function* feeEntries(
+  journal: readonly FeeLine[],
+  refType: 'brokers_fee' | 'transaction_tax',
+  fromMs: number,
+  toMs: number
+): Generator<FeeLine & { amount: number }> {
   for (const entry of journal) {
-    if (entry.ref_type !== 'brokers_fee' || entry.amount === undefined) continue;
+    const { amount } = entry;
+    if (entry.ref_type !== refType || amount === undefined) continue;
     const at = parseInstant(entry.date);
     if (at === null || at < fromMs || at > toMs) continue;
-    total += Math.abs(entry.amount);
+    yield { ...entry, amount };
   }
+}
+
+export function sumFees(
+  journal: readonly FeeLine[],
+  refType: 'brokers_fee' | 'transaction_tax',
+  fromMs: number,
+  toMs: number
+): number {
+  let total = 0;
+  for (const entry of feeEntries(journal, refType, fromMs, toMs)) total += Math.abs(entry.amount);
   return total;
 }
