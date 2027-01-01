@@ -104,6 +104,9 @@ Detail moved out of `CLAUDE.md` so it is read on demand. The short rules stay in
   overflow, one line) rather than pixel-exact thresholds. Screenshot and
   review passes are one-offs, not part of a PR's checks. Everything else is
   CI's job.
+- **Renaming or removing visible text or a control breaks tests far from your
+  change.** Search every test file for the old name (`git grep "<old name>" --
+'src/*.test.*' e2e`) and run what matches, not only the tests beside your edit.
 - **A flaky CI test never holds up your PR, and is never left unfixed.** The
   fix for the flake ships as its own PR, straight after yours: bundling an
   unrelated test fix into a feature PR slows the feature, muddies its review

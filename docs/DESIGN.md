@@ -976,6 +976,8 @@ The cues above say what a control means. They never say a row needs one. Decide 
   - `target="_blank" rel="noopener noreferrer"`
   - a visually hidden "(opens in a new tab)"
 
+  A page's or dialog's link to its own record elsewhere sits in the header or the identity block, never in a row of its own.
+
   A button that calls `window.open` carries the same icon. New tabs are for third-party sites only; our own pages, including same-origin static pages, open in the same tab.
 
 - **ISK** has two forms:
