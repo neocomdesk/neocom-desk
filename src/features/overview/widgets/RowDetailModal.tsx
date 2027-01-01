@@ -116,6 +116,7 @@ function CopyButton({ copy }: { copy: NonNullable<RowDetailModel['copy']> }) {
   const [busy, setBusy] = useState(false);
   return (
     <Button
+      size="sm"
       loading={busy}
       onClick={() => {
         setBusy(true);
@@ -160,6 +161,7 @@ export function RowDetailModal({
                     to={detail.link.to}
                     className={buttonClassName({
                       variant: 'primary',
+                      size: 'sm',
                       className: detail.link.more ? 'rounded-r-none' : undefined,
                     })}
                   >
@@ -168,7 +170,7 @@ export function RowDetailModal({
                   {detail.link.more && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <SplitButtonChevron label={detail.link.more.menuLabel} />
+                        <SplitButtonChevron size="sm" label={detail.link.more.menuLabel} />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="min-w-44">
                         <DropdownMenuItem asChild>
