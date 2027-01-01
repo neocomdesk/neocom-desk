@@ -30,6 +30,7 @@ const DICTIONARY: AttributeDictionary = {
   109: { ...RES, name: 'Structure Kinetic Damage Resistance', category: 'Structure' },
   110: { ...RES, name: 'Structure Thermal Damage Resistance', category: 'Structure' },
   72: { name: 'Shield Hitpoint Bonus', unit: 'HP', category: 'Shield', unitId: 113 },
+  974: { ...RES, name: 'Structure EM Damage Resistance', category: 'Structure' },
   422: { name: 'Tech Level', unit: '', category: 'Miscellaneous', unitId: 140 },
   14: { name: 'High Slots', unit: '', category: 'Fitting', unitId: 122 },
   1154: { name: 'Rig Slots', unit: '', category: 'Fitting', unitId: 122 },
@@ -383,15 +384,15 @@ describe('splitKeyFigures', () => {
 
   it('leads with whatever sets a module apart, fitting costs last', () => {
     const { key, rest } = splitKeyFigures(
-      sectionsFor('module', { 50: 12, 72: 2600, 4: 500, 9: 40, 422: 2, 633: 5 }),
+      sectionsFor('module', { 50: 12, 72: 2600, 974: 0.6, 1211: 3, 4: 500, 9: 40, 422: 2, 633: 5 }),
       'module'
     );
     expect(
       key.flatMap((s) => (s.kind === 'group' ? s.group.attributes.map((a) => a.attributeId) : []))
-    ).toEqual([72, 50]);
+    ).toEqual([72, 974, 50]);
     expect(
       rest.flatMap((s) => (s.kind === 'group' ? s.group.attributes.map((a) => a.attributeId) : []))
-    ).toEqual(expect.arrayContaining([4, 9, 422, 633]));
+    ).toEqual(expect.arrayContaining([4, 9, 422, 633, 1211]));
   });
 
   it('splits nothing when everything is boilerplate', () => {
