@@ -19,6 +19,8 @@ import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { SelectChevron } from '@/components/ui/SelectChevron';
 import { cx } from '@/lib/cx';
 import { DEFAULT_TRADE_HUB, getTradeHub, TRADE_HUBS, type TradeHub } from '@/market/hubs';
+import { useActiveCharacter } from '@/stores/activeCharacter';
+import { useClosestHub } from './closestHub';
 import { loadHubFor, pickHubFor, setHubScope, useHubFor, type HubScope } from './hub';
 import { CLOSEST, pageHubAreaName, type HubChoice, type PageHubArea } from './pageHubs';
 import {
@@ -72,21 +74,12 @@ export function HubMenu({
     onPicked?.(next, 'hub');
   }
 
-  const chip = (selected: boolean) =>
-    cx(
-      'inline-flex w-full items-center justify-center rounded-xs border px-2 text-sm whitespace-nowrap',
-      interactiveClassName,
-      focusRingClassName,
-      controlHeightClassName.sm,
-      toggleChipStateClassName(selected)
-    );
-
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger id={triggerId} className={triggerClassName} aria-label={triggerLabel}>
         {children}
       </PopoverTrigger>
-      <PopoverContent align="start" aria-label={triggerLabel} className="w-72 space-y-3 p-3">
+      <PopoverContent align="start" aria-label={triggerLabel} className={CONTENT_CLASS}>
         <section className="space-y-1.5">
           <p aria-hidden="true" className={eyebrowClassName}>
             {t('pageHubs.settingsLabel')}
@@ -108,38 +101,104 @@ export function HubMenu({
             }}
           />
         </section>
-        <section className="space-y-1.5">
-          <p aria-hidden="true" className={eyebrowClassName}>
-            {t('pageHubs.hubLabel')}
-          </p>
-          <div
-            role="group"
-            aria-label={t('pageHubs.hubLabel')}
-            className="grid grid-cols-2 gap-1.5"
-          >
-            <button
-              type="button"
-              aria-pressed={pressed === CLOSEST}
-              className={cx(chip(pressed === CLOSEST), 'col-span-2')}
-              onClick={() => pick(CLOSEST)}
-            >
-              {t('pageHubs.closest')}
-            </button>
-            {TRADE_HUBS.map((hub) => (
-              <button
-                key={hub.id}
-                type="button"
-                aria-pressed={pressed === hub.id}
-                className={chip(pressed === hub.id)}
-                onClick={() => pick(hub.id)}
-              >
-                {hub.stationLabel}
-              </button>
-            ))}
-          </div>
-        </section>
+        <HubChoices pressed={pressed} closest onPick={pick} />
         {side !== undefined && hasPercentField(area) && <PercentRow area={area} side={side} />}
         {footer}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+const CONTENT_CLASS = 'w-72 space-y-3 p-3';
+
+const chipClassName = (selected: boolean) =>
+  cx(
+    'inline-flex w-full items-center justify-center rounded-xs border px-2 text-sm whitespace-nowrap',
+    interactiveClassName,
+    focusRingClassName,
+    controlHeightClassName.sm,
+    toggleChipStateClassName(selected)
+  );
+
+function HubChoices({
+  pressed,
+  closest,
+  onPick,
+}: {
+  pressed: HubChoice;
+  closest: boolean;
+  onPick: (next: HubChoice) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <section className="space-y-1.5">
+      <p aria-hidden="true" className={eyebrowClassName}>
+        {t('pageHubs.hubLabel')}
+      </p>
+      <div role="group" aria-label={t('pageHubs.hubLabel')} className="grid grid-cols-2 gap-1.5">
+        {closest && (
+          <button
+            type="button"
+            aria-pressed={pressed === CLOSEST}
+            className={cx(chipClassName(pressed === CLOSEST), 'col-span-2')}
+            onClick={() => onPick(CLOSEST)}
+          >
+            {t('pageHubs.closest')}
+          </button>
+        )}
+        {TRADE_HUBS.map((hub) => (
+          <button
+            key={hub.id}
+            type="button"
+            aria-pressed={pressed === hub.id}
+            className={chipClassName(pressed === hub.id)}
+            onClick={() => onPick(hub.id)}
+          >
+            {hub.stationLabel}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function OneOffHubField({
+  value,
+  onChange,
+  label,
+  size = 'md',
+  className,
+}: {
+  value: TradeHub['id'];
+  onChange: (hubId: TradeHub['id']) => void;
+  label: string;
+  size?: ControlSize;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const characterId = useActiveCharacter((state) => state.activeCharacterId);
+  const closest = useClosestHub(characterId, open).hubId;
+  const shown = (getTradeHub(value) ?? DEFAULT_TRADE_HUB).systemName;
+  const triggerLabel = t('pageHubs.fieldLabel', { hub: shown, label });
+
+  function pick(next: HubChoice) {
+    setOpen(false);
+    const hub = next === CLOSEST ? closest : next;
+    if (hub) onChange(hub);
+  }
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        className={cx(selectTriggerClassName(size), className)}
+        aria-label={triggerLabel}
+      >
+        <span>{shown}</span>
+        <SelectChevron size={size} />
+      </PopoverTrigger>
+      <PopoverContent align="start" aria-label={triggerLabel} className={CONTENT_CLASS}>
+        <HubChoices pressed={value} closest={closest !== null} onPick={pick} />
       </PopoverContent>
     </Popover>
   );

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
+import { cx } from '@/lib/cx';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -11,6 +12,7 @@ import {
   Modal,
   ProgressBar,
   SplitButtonChevron,
+  TypeIcon,
   STAT_CHIP_TONE_TEXT_CLASS,
 } from '@/components/ui';
 import { Well } from '@/components/ui/Well';
@@ -52,7 +54,20 @@ function Status({ status }: { status: NonNullable<RowDetailModel['status']> }) {
   );
 }
 
-function Facts({ facts }: { facts: RowDetailModel['facts'] }) {
+function Facts({ facts, as }: Pick<RowDetailModel, 'facts'> & { as?: 'rows' }) {
+  if (as === 'rows')
+    return (
+      <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-2">
+        {facts.map((fact) => (
+          <Fragment key={fact.label}>
+            <dt>
+              <Eyebrow>{fact.label}</Eyebrow>
+            </dt>
+            <dd className="min-w-0 break-words text-sm tabular-nums">{fact.value}</dd>
+          </Fragment>
+        ))}
+      </dl>
+    );
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
       {facts.map((fact) => (
@@ -60,11 +75,7 @@ function Facts({ facts }: { facts: RowDetailModel['facts'] }) {
           <dt>
             <Eyebrow>{fact.label}</Eyebrow>
           </dt>
-          <dd
-            className={`mt-0.5 break-words text-sm ${STAT_CHIP_TONE_TEXT_CLASS[fact.tone ?? 'default']}`}
-          >
-            {fact.value}
-          </dd>
+          <dd className="mt-0.5 break-words text-sm">{fact.value}</dd>
         </div>
       ))}
     </dl>
@@ -91,22 +102,66 @@ function Meters({ meters }: { meters: NonNullable<RowDetailModel['meters']> }) {
   );
 }
 
+type ListItem = NonNullable<RowDetailModel['list']>['items'][number];
+
+function ItemName({ item }: { item: ListItem }) {
+  return (
+    <>
+      {item.badge !== undefined && <Pill tone={item.tone}>{item.badge}</Pill>}
+      {item.typeId !== undefined && (
+        <TypeIcon typeId={item.typeId} size={32} className="size-6 shrink-0" />
+      )}
+      <span className="truncate">{item.text}</span>
+    </>
+  );
+}
+
+function ShareRow({ item, share }: { item: ListItem; share: NonNullable<ListItem['share']> }) {
+  return (
+    <li className="grid grid-cols-[minmax(0,1fr)_3rem_6rem] items-center gap-x-2 gap-y-1 py-1.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_3rem_6rem]">
+      <span className="flex min-w-0 items-center gap-2">
+        <ItemName item={item} />
+      </span>
+      <span className="order-last col-span-3 sm:order-none sm:col-span-1">
+        <ProgressBar value={share.value} max={100} label={item.text} decorative />
+      </span>
+      <span className="text-right tabular-nums">{share.label}</span>
+      <span className="text-right text-xs tabular-nums text-text-dim">{item.value}</span>
+    </li>
+  );
+}
+
 function List({ list }: { list: NonNullable<RowDetailModel['list']> }) {
   return (
     <section className="space-y-2">
       <Eyebrow>{list.title}</Eyebrow>
       <ul className="divide-y divide-line text-sm">
-        {list.items.map((item) => (
-          <li key={item.key} className="flex items-center justify-between gap-3 py-1.5">
-            <span className="flex min-w-0 items-center gap-2">
-              {item.badge !== undefined && <Pill tone={item.tone}>{item.badge}</Pill>}
-              <span className="truncate">{item.text}</span>
-            </span>
-            <span className="shrink-0 tabular-nums text-text-dim">{item.value}</span>
-          </li>
-        ))}
+        {list.items.map((item) =>
+          item.share ? (
+            <ShareRow key={item.key} item={item} share={item.share} />
+          ) : (
+            <li key={item.key} className="flex items-center justify-between gap-3 py-1.5">
+              <span className="flex min-w-0 items-center gap-2">
+                <ItemName item={item} />
+              </span>
+              <span className="shrink-0 tabular-nums text-text-dim">{item.value}</span>
+            </li>
+          )
+        )}
       </ul>
     </section>
+  );
+}
+
+function Footnotes({ footnotes }: { footnotes: NonNullable<RowDetailModel['footnotes']> }) {
+  return (
+    <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-dim">
+      {footnotes.map((note) => (
+        <span key={note.text} className={cx(note.tone && STAT_CHIP_TONE_TEXT_CLASS[note.tone])}>
+          {note.text}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -116,6 +171,7 @@ function CopyButton({ copy }: { copy: NonNullable<RowDetailModel['copy']> }) {
   const [busy, setBusy] = useState(false);
   return (
     <Button
+      size="sm"
       loading={busy}
       onClick={() => {
         setBusy(true);
@@ -160,6 +216,7 @@ export function RowDetailModal({
                     to={detail.link.to}
                     className={buttonClassName({
                       variant: 'primary',
+                      size: 'sm',
                       className: detail.link.more ? 'rounded-r-none' : undefined,
                     })}
                   >
@@ -168,7 +225,7 @@ export function RowDetailModal({
                   {detail.link.more && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <SplitButtonChevron label={detail.link.more.menuLabel} />
+                        <SplitButtonChevron size="sm" label={detail.link.more.menuLabel} />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="min-w-44">
                         <DropdownMenuItem asChild>
@@ -186,10 +243,17 @@ export function RowDetailModal({
     >
       {detail && (
         <div className="space-y-5">
-          {detail.status && <Status status={detail.status} />}
-          <Facts facts={detail.facts} />
+          {(detail.subtitle || detail.status) && (
+            <div className="space-y-2">
+              {detail.subtitle && <p className="text-sm text-text-dim">{detail.subtitle}</p>}
+              {detail.status && <Status status={detail.status} />}
+            </div>
+          )}
+          {detail.notes && <p className="text-sm whitespace-pre-line">{detail.notes}</p>}
+          <Facts facts={detail.facts} as={detail.factsAs} />
           {detail.meters && <Meters meters={detail.meters} />}
           {detail.list && <List list={detail.list} />}
+          {detail.footnotes && <Footnotes footnotes={detail.footnotes} />}
         </div>
       )}
     </Modal>

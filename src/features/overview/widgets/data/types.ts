@@ -154,8 +154,12 @@ export type DetailTone = 'neutral' | 'success' | 'warning' | 'danger';
 
 export interface RowDetailModel {
   title: string;
+  subtitle?: string;
   status?: { badge?: string; tone?: DetailTone; text?: string; note?: string };
-  facts: { label: string; value: string; tone?: 'warning' }[];
+  notes?: string;
+  facts: { label: string; value: string }[];
+  factsAs?: 'rows';
+  footnotes?: { text: string; tone?: 'warning' }[];
   meters?: {
     title: string;
     items: {
@@ -169,7 +173,15 @@ export interface RowDetailModel {
   };
   list?: {
     title: string;
-    items: { key: string; badge?: string; tone?: DetailTone; text: string; value: string }[];
+    items: {
+      key: string;
+      badge?: string;
+      tone?: DetailTone;
+      text: string;
+      value: string;
+      typeId?: number;
+      share?: { value: number; label: string };
+    }[];
   };
   place?: {
     systemId: number;

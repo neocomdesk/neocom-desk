@@ -54,9 +54,9 @@ const skills = vi.hoisted(() => ({ value: {} as Record<number, number> }));
 const depth = vi.hoisted(() => ({ value: new Map<number, unknown>() }));
 vi.mock('../depthPriceLoader', () => ({ loadDepthPrices: async () => depth.value }));
 vi.mock('../useDetectedOwnedStock', () => ({ useOwnedStockSnapshot: () => ({}) }));
-vi.mock('@/features/loyalty/TradeHubSelect', () => ({
-  TradeHubSelect: ({ onValueChange }: { onValueChange: (id: string) => void }) => (
-    <button type="button" onClick={() => onValueChange('amarr')}>
+vi.mock('@/features/market/HubMenu', () => ({
+  OneOffHubField: ({ onChange }: { onChange: (id: string) => void }) => (
+    <button type="button" onClick={() => onChange('amarr')}>
       switch hub
     </button>
   ),
