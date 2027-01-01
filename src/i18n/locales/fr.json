@@ -17652,7 +17652,7 @@
       "how": {
         "open": "Comment le commerce en station est calculé",
         "title": "Comment c’est calculé",
-        "prices": "Vous achetez avec un ordre d’achat et remettez en vente à la même station. Les deux prix sont tenus à ce qui s’est réellement échangé la semaine passée, pour qu’un ordre isolé n’invente pas un profit. Les frais de courtage et la taxe suivent vos compétences et réputations. Les frais de modification ne sont pas comptés.",
+        "prices": "Vous achetez avec un ordre d’achat et remettez en vente à la même station. Les deux prix sont tenus à ce qui s’est réellement échangé la semaine passée, pour qu’un ordre isolé n’invente pas un profit. Les frais de courtage et la taxe suivent vos compétences et relations. Les frais de modification ne sont pas comptés.",
         "fills": "Les volumes sont observés en comparant les carnets d’ordres publics toutes les 30 minutes, le chiffre réel est donc souvent plus élevé. Un objet sans volume d’un côté n’est pas listé.",
         "slots": "Chaque objet occupe 2 emplacements d’ordres. Votre budget est réparti à parts égales entre les objets que vos emplacements libres peuvent porter.",
         "limits": "Le profit par jour est un plafond : vous partagez ces volumes avec tous les autres marchands. Les objets vendus plus de dix fois leur prix d’achat sont écartés comme appâts, tout comme le PLEX, qui s’échange dans tout New Eden.",
