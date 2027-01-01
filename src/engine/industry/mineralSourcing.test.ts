@@ -5,7 +5,9 @@ import { isIce } from './reprocessingPlan';
 import {
   oreHaveChanges,
   sideToBuyDirect,
+  oreSoldGain,
   sourceMinerals,
+  supplyRows,
   splitHaveForOre,
   summarizeSourcing,
 } from './mineralSourcing';
@@ -40,7 +42,9 @@ const source = (owned: OreStack[]) =>
 describe('sourceMinerals', () => {
   it('uses whole batches of owned ore first and buys only the rest', () => {
     const s = source([veld]);
-    expect(s.owned).toEqual([{ typeId: 1, unitsUsed: 200, outputs: { [TRIT]: 400 } }]);
+    expect(s.owned).toEqual([
+      { typeId: 1, unitsUsed: 200, outputs: { [TRIT]: 400 }, credited: { [TRIT]: 400 } },
+    ]);
     expect(s.remaining).toEqual({ [TRIT]: 600, [PYER]: 100, [MORPH]: 4 });
     expect(s.route.purchases.map((p) => p.units)).toEqual([600]);
     expect(s.route.uncovered).toEqual([MORPH]);
@@ -126,7 +130,6 @@ describe('summarizeSourcing', () => {
     expect(r.ore.volume).toBeCloseTo(60.04);
     expect(r.spareValue).toBe(1600);
     expect(r.saving).toBe(8600 - (5800 - 1600));
-    expect(r.ownValue).toBe(2400);
   });
 
   it('lists what each way buys, uncovered minerals included', () => {
@@ -278,5 +281,57 @@ describe('adding own ore to Have', () => {
 
   it('treats a typed amount that is not in assets as the same minerals as the ore', () => {
     expect(run(500, 500, 0)).toEqual({ buy: 500, have: undefined });
+  });
+});
+
+describe('supplyRows', () => {
+  const covered = { typeId: 34, need: 700, own: 300, bought: 300, asMineral: 100 };
+  const coverage = [{ ...covered, spare: 5, ownSpare: 0 }];
+
+  it('splits each requirement into Have, own ore and what is left to buy', () => {
+    expect(supplyRows({ 34: 1000, 35: 50 }, coverage)).toEqual([
+      { typeId: 34, need: 1000, have: 300, fromOre: 300, toBuy: 400, spare: 5 },
+      { typeId: 35, need: 50, have: 50, fromOre: 0, toBuy: 0, spare: 0 },
+    ]);
+  });
+
+  it('never shows less need than what is supplied and bought', () => {
+    expect(supplyRows({}, coverage)[0]).toMatchObject({ need: 700, have: 0 });
+  });
+});
+
+describe('oreSoldGain', () => {
+  const input = {
+    use: { typeId: 1, unitsUsed: 100, outputs: { 34: 500 }, credited: { 34: 400 } },
+    rawSellNow: 50,
+    salesTaxPct: 10,
+    mineralCost: { 34: 10 },
+    mineralSellNow: { 34: 8 },
+    reprocessingTaxRate: 0.05,
+  };
+
+  it('is what selling after tax beats buying the credited materials by', () => {
+    const spare = 100 * 8 * 0.9;
+    expect(oreSoldGain({ ...input, rawSellNow: 60 })).toBeCloseTo(5400 - (4000 + spare - 200));
+  });
+
+  it('counts the spare output reprocessing would leave', () => {
+    expect(
+      oreSoldGain({
+        ...input,
+        rawSellNow: 60,
+        use: { ...input.use, outputs: { 34: 500, 35: 1000 } },
+        mineralSellNow: { 34: 8, 35: 5 },
+      })
+    ).toBe(0);
+  });
+
+  it('is zero when reprocessing is worth more', () => {
+    expect(oreSoldGain({ ...input, rawSellNow: 10 })).toBe(0);
+  });
+
+  it('is zero when the ore or a credited material has no price', () => {
+    expect(oreSoldGain({ ...input, rawSellNow: undefined })).toBe(0);
+    expect(oreSoldGain({ ...input, mineralCost: {} })).toBe(0);
   });
 });

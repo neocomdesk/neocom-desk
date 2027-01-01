@@ -1,4 +1,4 @@
-# Scope decisions — Get from ore or ice dialog says Reprocess and reads your own ore
+# Scope decisions — Source minerals and ice dialog says Reprocess and reads your own ore
 
 _Recorded 2026-12-18._
 

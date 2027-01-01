@@ -73,13 +73,13 @@ for (const { untick, ...plan } of PLANS) {
         page.screenshot({ path: `${OUT}/${plan.id}-${label}${name}.png` });
       await page.setViewportSize(size);
       await page.goto(`./industry/plans/${plan.id}`);
-      const open = page.getByRole('button', { name: 'Get from ore or ice' });
+      const open = page.getByRole('button', { name: 'Source minerals and ice' });
       await open.waitFor();
       await open.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await page.waitForTimeout(700);
       await shoot('-page');
       await open.click();
-      const buy = dialog.getByRole('heading', { name: 'Buy the rest' });
+      const buy = dialog.getByRole('heading', { name: '3 · Buy' });
       await buy.waitFor();
       await settled();
       const ticked = dialog.getByRole('checkbox', { checked: true });

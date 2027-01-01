@@ -64,7 +64,7 @@ async function shootMaterials(
     const more = page.getByRole('button', { name: 'Materials actions' });
     if (width < 1024 && (await more.count()) > 0) {
       await more.click();
-      await page.getByRole('menuitem', { name: 'Get from ore or ice' }).waitFor();
+      await page.getByRole('menuitem', { name: 'Source minerals and ice' }).waitFor();
       await page.waitForTimeout(200);
       await page.screenshot({ path: `${OUT}/${name}-${layout}-${width}-menu.png` });
       await page.keyboard.press('Escape');

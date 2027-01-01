@@ -27,6 +27,46 @@ describe('ComingUpRail status', () => {
   });
 });
 
+describe('ComingUpRail moon chunks', () => {
+  const chunk: CharacterBoardItem = {
+    id: 'moonChunk:1:moon:5',
+    sourceId: '1:moon:5',
+    kind: 'moonChunk',
+    subject: 'Ainsan - Foil Finish Foundry',
+    detail: 'arrival',
+    deadlineMs: base.nowMs + 3_600_000,
+    remainingMs: 3_600_000,
+    response: null,
+    important: false,
+  };
+
+  it('opens the Shared Pop of a shared moon', async () => {
+    const onSelectSharedPop = vi.fn();
+    render(
+      <MemoryRouter>
+        <ComingUpRail
+          {...base}
+          selectedDayMs={null}
+          onSelectSharedPop={onSelectSharedPop}
+          items={[{ ...chunk, detailId: 'pop-1' }]}
+        />
+      </MemoryRouter>
+    );
+    await userEvent.click(await screen.findByRole('button', { name: /Foil Finish/ }));
+    expect(onSelectSharedPop).toHaveBeenCalledWith('pop-1');
+  });
+
+  it('is not a button when the moon is not shared', async () => {
+    render(
+      <MemoryRouter>
+        <ComingUpRail {...base} selectedDayMs={null} onSelectSharedPop={noop} items={[chunk]} />
+      </MemoryRouter>
+    );
+    expect(await screen.findByText(/Foil Finish/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Foil Finish/ })).not.toBeInTheDocument();
+  });
+});
+
 describe('ComingUpRail skyhook raids', () => {
   it('opens a skyhook raid row by its skyhook id, named by kind', async () => {
     const onSelectSkyhook = vi.fn();

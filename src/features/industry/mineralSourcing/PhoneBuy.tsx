@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { DataTable, IskAmount, type DataTableColumn } from '@/components/ui';
 import { ValueList, ValueRow } from '@/components/ui/ValueList';
+import { Pill } from '@/components/ui/Pill';
 import type { BuyLine } from '@/engine/industry/mineralSourcing';
 import { ItemInfoLink } from '@/features/entities';
 import { HubShortageMark, type HubShortage } from './HubShortageMark';
@@ -32,6 +33,7 @@ export function PhoneBuy({
             <ItemInfoLink typeId={r.typeId} itemName={name(r.typeId)}>
               {name(r.typeId)}
             </ItemInfoLink>
+            {showGives && !r.outputs && <Pill>{t('industry.minerals.asMinerals')}</Pill>}
             {shortage(r.typeId) && <HubShortageMark hub={hub} shortage={shortage(r.typeId)!} />}
           </span>
           <span className="block text-xs text-text-dim">

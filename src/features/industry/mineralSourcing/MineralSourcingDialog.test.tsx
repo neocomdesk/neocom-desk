@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -75,7 +75,11 @@ import { MineralSourcingDialog } from './MineralSourcingDialog';
 
 const minerals: Record<number, number> = { 34: 1000 };
 const onApplyHave = vi.fn();
-const renderDialog = (needs = minerals) =>
+const supplyRow = (name: string) =>
+  within(screen.getByRole('table', { name: 'What you can supply' }))
+    .getByRole('link', { name })
+    .closest('tr')!;
+const renderDialog = (needs: Record<number, number> = minerals, required = needs) =>
   render(
     <MemoryRouter>
       <MineralSourcingDialog
@@ -83,6 +87,7 @@ const renderDialog = (needs = minerals) =>
         onClose={vi.fn()}
         hub={DEFAULT_TRADE_HUB}
         needs={needs}
+        required={required}
         plan={{}}
         corpOwnedStock={{ available: false } as never}
         haveFor={() => undefined}
@@ -133,7 +138,7 @@ describe('MineralSourcingDialog', () => {
     renderDialog();
     expect(await screen.findByRole('button', { name: 'Copy buy list' })).toBeTruthy();
     expect(screen.queryByText('Compressed Veldspar')).toBeNull();
-    expect(screen.getByText('1,000 direct')).toBeTruthy();
+    expect(supplyRow('Tritanium').textContent).toContain('1,000');
   });
 
   it('buys minerals when the hub lists fewer units of the ore than the route needs', async () => {
@@ -141,7 +146,6 @@ describe('MineralSourcingDialog', () => {
     renderDialog();
     expect(await screen.findByRole('button', { name: 'Copy buy list' })).toBeTruthy();
     await waitFor(() => expect(screen.queryByText('Compressed Veldspar')).toBeNull());
-    expect(screen.getByText('1,000 direct')).toBeTruthy();
   });
 
   it('warns when the hub lists too few of a mineral being bought', async () => {
@@ -157,7 +161,7 @@ describe('MineralSourcingDialog', () => {
   it('buys compressed ice for ice products and names what is left over', async () => {
     renderDialog({ 16274: 1000 });
     expect(await screen.findByText('Compressed Clear Icicle')).toBeTruthy();
-    expect(screen.getByText('1,000 from compressed')).toBeTruthy();
+    expect(supplyRow('Helium Isotopes').textContent).toContain('1,000');
     expect(screen.getByText('Also left over from this list: Strontium Clathrates 5.')).toBeTruthy();
   });
 
@@ -179,16 +183,41 @@ describe('MineralSourcingDialog', () => {
   it('keeps compressed ore and buys the ice products direct when only the ice costs more', async () => {
     prices.set(16274, { sellMin: 1, buyMax: 1 });
     renderDialog({ ...minerals, 16274: 1000 });
-    expect(await screen.findByText('Cheaper direct: Helium Isotopes 1,000.')).toBeTruthy();
-    expect(screen.getByText('Compressed Veldspar')).toBeTruthy();
+    expect(await screen.findByText('Compressed Veldspar')).toBeTruthy();
+    const buy = within(screen.getByRole('table', { name: 'Buy' }));
+    expect(buy.getByText('Helium Isotopes').closest('tr')!.textContent).toContain('Direct');
     expect(screen.queryByText('Compressed Clear Icicle')).toBeNull();
   });
 
-  it('names the ice product topped up direct', async () => {
+  it('tags the ice product topped up direct', async () => {
     prices.set(16275, { sellMin: 50, buyMax: 40 });
     renderDialog({ 16274: 1000, 16275: 100 });
-    expect(await screen.findByText('Cheaper direct: Strontium Clathrates 95.')).toBeTruthy();
-    expect(screen.getByText('5 from compressed · 95 direct')).toBeTruthy();
+    const buy = within(await screen.findByRole('table', { name: 'Buy' }));
+    expect(
+      buy.getByRole('link', { name: 'Strontium Clathrates' }).closest('tr')!.textContent
+    ).toContain('Direct95');
+  });
+
+  it('shows a material Have covers in full beside the ones still to buy', async () => {
+    renderDialog(minerals, { 34: 1500, 16274: 600 });
+    await screen.findByText('Compressed Veldspar');
+    expect(supplyRow('Helium Isotopes').textContent).toContain('Covered');
+    expect(supplyRow('Tritanium').textContent).toContain('1,500500');
+  });
+
+  it('marks owned ore that is worth more sold, and only that', async () => {
+    stock.units = 1000;
+    prices.set(28430, { sellMin: 50, buyMax: 40 });
+    renderDialog();
+    expect(await screen.findByRole('img', { name: /^Recommend: Sell at hub/ })).toBeTruthy();
+    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('leaves owned ore unmarked when reprocessing it is worth more', async () => {
+    stock.units = 1000;
+    renderDialog();
+    await screen.findByRole('button', { name: 'Copy reprocess list' });
+    expect(screen.queryByRole('img', { name: /^Recommend: Sell at hub/ })).toBeNull();
   });
 
   it('keeps the hub picker while another hub is being priced', async () => {
@@ -212,10 +241,11 @@ describe('MineralSourcingDialog', () => {
     expect(screen.getByRole('table', { name: 'Compare hubs' }).textContent).toContain('Data age');
   });
 
-  it('picks what to buy from select boxes and groups minerals by source on a phone', async () => {
+  it('picks what to buy from select boxes and lists supply as a table on a phone', async () => {
     phone.value = true;
     renderDialog();
-    expect(await screen.findByText('From compressed')).toBeTruthy();
+    const supply = await screen.findByRole('table', { name: 'What you can supply' });
+    expect(supply.textContent).toContain('From your ore');
     for (const name of ['Buy the rest as', 'Optimise for']) {
       expect(screen.getByRole('combobox', { name })).toBeTruthy();
     }
