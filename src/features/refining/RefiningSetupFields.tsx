@@ -75,7 +75,16 @@ export function RefiningSetupFields({
           />
         </Field>
       )}
-      <Field {...described(t('settings.refiningTaxLabel'), t('settings.refiningTaxHint'))}>
+      <Field
+        {...described(
+          t('settings.refiningTaxLabel'),
+          t(
+            refining.taxSource === 'station'
+              ? 'settings.refiningTaxStationHint'
+              : 'settings.refiningTaxHint'
+          )
+        )}
+      >
         <ReprocessingTax refining={refining} />
       </Field>
     </>
@@ -117,22 +126,24 @@ function ReprocessingTax({ refining }: { refining: ReturnType<typeof useRefining
         )}
       </div>
       {taxSource === 'station' && (
-        <div className="max-w-sm space-y-1">
-          <StationPicker
-            id={pickerId}
-            loadStations={loadReprocessingStations}
-            label={t('settings.refiningStationLabel')}
-            placeholder={t('settings.refiningStationPlaceholder')}
-            optionsLabel={t('settings.refiningStationOptions')}
-            picked={station}
-            onPick={(station) => void refining.setPinnedStationId(station.id)}
-          />
+        <div className="space-y-1">
+          <div className="max-w-sm">
+            <StationPicker
+              id={pickerId}
+              loadStations={loadReprocessingStations}
+              label={t('settings.refiningStationLabel')}
+              placeholder={t('settings.refiningStationPlaceholder')}
+              optionsLabel={t('settings.refiningStationOptions')}
+              picked={station}
+              onPick={(station) => void refining.setPinnedStationId(station.id)}
+            />
+          </div>
           {problem && (
             <p className="text-text-dim">
               {t(PROBLEM_KEY[problem], { tax: formatPercent(refining.manualTaxRate) })}
             </p>
           )}
-          {station?.current && (
+          {station?.current && pinnedStationId === 0 && (
             <p className="text-text-dim">{t('settings.refiningCurrentStation')}</p>
           )}
           {station && !station.atStanding && (

@@ -99,7 +99,7 @@ export function StationPicker({
         {...combo.inputProps}
         autoComplete="off"
         spellCheck={false}
-        className="w-full"
+        className="w-full truncate"
         placeholder={placeholder}
         value={query ?? picked?.name ?? ''}
         onChange={(event) => {
