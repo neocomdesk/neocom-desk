@@ -159,7 +159,7 @@ test("the officer's Miner ledger marks where history locks, once, above the old 
   await openMiner(page, s.minerId, PILOT.name);
   const ledger = page.getByRole('table', { name: 'Ledger', exact: true });
   await expect(
-    ledger.getByText(/^Locked before \d+ \w+ · fix with a correction dated/)
+    ledger.getByText(/^Locked before \d+ \w+( \d{4})? · fix with a correction dated/)
   ).toHaveCount(1);
   await expect(minerFact(page, 'Oldest unpaid')).toContainText(/\w+/);
   const rows = ledger.getByRole('row');
