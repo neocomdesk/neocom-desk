@@ -51,7 +51,8 @@ export function ComingUpRail({
   );
   const soleSharer = useMemo(() => {
     const names = new Set(items.flatMap((i) => (i.sharedBy ? [i.sharedBy.name] : [])));
-    return names.size === 1 ? [...names][0] : null;
+    const coversEveryMoon = items.every((i) => i.kind !== 'moonPop' || i.sharedBy);
+    return names.size === 1 && coversEveryMoon ? [...names][0] : null;
   }, [items]);
   const groups = useMemo(() => groupByDay(rest, zone), [rest, zone]);
   const beforeTodayGroups = useMemo(() => groupByDay(beforeToday, zone), [beforeToday, zone]);

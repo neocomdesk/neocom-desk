@@ -259,3 +259,34 @@ describe('ComingUpRail owner naming', () => {
     await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(7));
   });
 });
+
+describe('ComingUpRail sharing header', () => {
+  it('names the sharer on its own rows when another moon pop is not theirs', () => {
+    const chunk: CharacterBoardItem = {
+      id: 'moonPop:7',
+      sourceId: '7',
+      kind: 'moonPop',
+      subject: 'Own Athanor',
+      detail: 'arrival',
+      deadlineMs: base.nowMs + 3_600_000,
+      remainingMs: 3_600_000,
+      response: null,
+      important: false,
+    };
+    const shared = {
+      ...chunk,
+      id: 'moonPop:pop-1',
+      subject: 'Shared Tatara',
+      sharedBy: { id: 1, name: 'Tax', ticker: 'TAX' },
+    };
+    const rail = (items: CharacterBoardItem[]) => (
+      <MemoryRouter>
+        <ComingUpRail {...base} selectedDayMs={null} items={items} />
+      </MemoryRouter>
+    );
+    const { rerender } = render(rail([shared]));
+    expect(screen.getByText('Shared by Tax')).toBeInTheDocument();
+    rerender(rail([shared, chunk]));
+    expect(screen.queryByText('Shared by Tax')).toBeNull();
+  });
+});
