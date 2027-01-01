@@ -81,7 +81,11 @@ const supplyRow = (name: string) =>
   within(screen.getByRole('table', { name: 'What you can supply' }))
     .getByRole('link', { name })
     .closest('tr')!;
-const renderDialog = (needs: Record<number, number> = minerals, required = needs) =>
+const renderDialog = (
+  needs: Record<number, number> = minerals,
+  required = needs,
+  have: Record<number, number> = {}
+) =>
   render(
     <MemoryRouter>
       <MineralSourcingDialog
@@ -92,7 +96,7 @@ const renderDialog = (needs: Record<number, number> = minerals, required = needs
         required={required}
         plan={{}}
         corpOwnedStock={{ available: false } as never}
-        haveFor={() => undefined}
+        haveFor={(id) => have[id]}
         onApplyHave={onApplyHave}
         onSetHave={onSetHave}
         onScopeChange={vi.fn()}
@@ -292,6 +296,17 @@ describe('MineralSourcingDialog', () => {
     fireEvent.change(input, { target: { value: '250' } });
     fireEvent.blur(input);
     expect(onSetHave).toHaveBeenCalledWith(34, 250);
+  });
+
+  it.each([
+    [600, '200'],
+    [1000, null],
+  ])('reprocesses only what %i Have leaves short', async (have, used) => {
+    stock.units = 1000;
+    renderDialog(have < 1000 ? { 34: 1000 - have } : {}, minerals, { 34: have });
+    await screen.findByRole('table', { name: 'What you can supply' });
+    if (used) expect(screen.getByRole('checkbox').closest('tr')!.textContent).toContain(used);
+    else expect(screen.queryByRole('button', { name: 'Copy reprocess list' })).toBeNull();
   });
 
   it('writes what owned ore gives into Have', async () => {
