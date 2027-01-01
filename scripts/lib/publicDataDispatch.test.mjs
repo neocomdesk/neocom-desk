@@ -16,10 +16,11 @@ describe('workflowsForCron', () => {
       'public-data-kill-store.yml',
     ]);
   });
-  it('maps the 30 min cron to the contract offers and hauling books workflows', () => {
+  it('maps the 30 min cron to the contract offers, hauling books and Discord videos workflows', () => {
     expect(workflowsForCron('*/30 * * * *')).toEqual([
       'public-data-contract-offers.yml',
       'public-data-hauling-books.yml',
+      'public-data-discord-videos.yml',
     ]);
   });
   it('maps the 6 h cron to the active wars workflow', () => {
