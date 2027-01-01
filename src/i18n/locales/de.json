@@ -17771,7 +17771,7 @@
       "feedChannelLabel": "Benachrichtigungsliste",
       "dismissOnViewLabel": "Beim Ansehen ausblenden",
       "dismissOnViewHint": "Ein Klick auf Ansehen entfernt die Benachrichtigung auch aus der Benachrichtigungsliste.",
-      "feedChannelHint": "Eine Liste unter der Glocke, die du abhaken kannst. Funktioniert auf jedem Gerät.",
+      "feedChannelHint": "Eine Liste unter der Glocke, die du abhaken kannst.",
       "column": {
         "browser": "Gerät",
         "feed": "Liste"
@@ -17931,7 +17931,7 @@
       "device": "Nur dieses Gerät."
     },
     "timeFormatLabel": "Zeitformat",
-    "timeFormatHint": "EVE-Zeit ist UTC, die Uhr, in der Spieler Timer angeben.",
+    "timeFormatHint": "EVE-Zeit ist UTC; in dieser Zeit geben Spieler Timer an.",
     "timeFormat": {
       "local": "Meine Ortszeit",
       "eve": "EVE-Zeit (UTC)"
@@ -18029,7 +18029,7 @@
     "haulingProductHint": "Berechnet auch das verpackte Produkt für den Weg zum Markt.",
     "piSellAtHint": "Wo der Ertrag bewertet und verkauft wird. Ein Corp-Rückkauf zahlt einen Prozentsatz des Hub-Preises.",
     "piBuyTiersLabel": "Bei Knappheit sofort am Hub kaufen",
-    "piBuyTiersHint": "Der Goal Planner darf diese Stufen am Hub kaufen, um eine Kette abzuschließen.",
+    "piBuyTiersHint": "Der Zielplaner darf diese Stufen am Hub kaufen, um eine Kette abzuschließen.",
     "piRestartLabel": "Extraktoren neu starten alle",
     "piRestartHint": "Wie oft Sie Extraktoren neu starten; bestimmt den Durchschnittsertrag.",
     "piHaulLabel": "Abtransport alle",

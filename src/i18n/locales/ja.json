@@ -16869,7 +16869,7 @@
       "feedChannelLabel": "アラート一覧",
       "dismissOnViewLabel": "表示時に消去",
       "dismissOnViewHint": "「表示」をクリックすると、アラート一覧からもそのアラートを削除します。",
-      "feedChannelHint": "ベルの中の消せる一覧です。どの端末でも使えます。",
+      "feedChannelHint": "ベルの中の消せる一覧です。",
       "column": {
         "browser": "デバイス",
         "feed": "アラート"
@@ -17123,7 +17123,7 @@
     "haulingProductHint": "市場へ運ぶ梱包済みの製品にもかかります。",
     "piSellAtHint": "生産物を評価し売る場所です。コーポの買い取りはハブ価格の一定割合を払います。",
     "piBuyTiersLabel": "不足時にハブで即時購入",
-    "piBuyTiersHint": "Goal Plannerは、チェーンを完成させるためにこれらのティアをハブで買えます。",
+    "piBuyTiersHint": "ゴールプランナーは、チェーンを完成させるためにこれらのティアをハブで買えます。",
     "piRestartLabel": "抽出機を再起動する間隔",
     "piRestartHint": "抽出機を再起動する頻度です。平均産出量が決まります。",
     "piHaulLabel": "運び出す間隔",

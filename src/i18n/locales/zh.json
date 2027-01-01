@@ -16869,7 +16869,7 @@
       "feedChannelLabel": "警报列表",
       "dismissOnViewLabel": "查看时清除",
       "dismissOnViewHint": "点击“查看”也会从警报列表中移除该警报。",
-      "feedChannelHint": "铃铛下可清除的列表，适用于所有设备。",
+      "feedChannelHint": "铃铛下可清除的列表。",
       "column": {
         "browser": "设备",
         "feed": "警报"
@@ -17123,7 +17123,7 @@
     "haulingProductHint": "运往市场的打包产品也计费。",
     "piSellAtHint": "产出的定价和出售地点。军团收购按中心价格的百分比支付。",
     "piBuyTiersLabel": "不足时在中心即时购买",
-    "piBuyTiersHint": "Goal Planner 可在中心购买这些层级以补全生产链。",
+    "piBuyTiersHint": "目标规划器可在中心购买这些层级以补全产业链。",
     "piRestartLabel": "重启采集器的间隔",
     "piRestartHint": "你重启提取器的频率，决定平均产量。",
     "piHaulLabel": "运输间隔",

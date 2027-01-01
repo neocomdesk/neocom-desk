@@ -17776,7 +17776,7 @@
       "feedChannelLabel": "Alerts list",
       "dismissOnViewLabel": "Dismiss on View",
       "dismissOnViewHint": "Clicking View also removes the alert from the Alerts list.",
-      "feedChannelHint": "A dismissible list under the bell. Works on every device.",
+      "feedChannelHint": "A dismissible list under the bell.",
       "column": {
         "browser": "Device",
         "feed": "Alerts"

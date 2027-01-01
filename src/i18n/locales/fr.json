@@ -18615,7 +18615,7 @@
       "feedChannelLabel": "Liste d’Alertes",
       "dismissOnViewLabel": "Ignorer après Voir",
       "dismissOnViewHint": "Cliquer sur Voir retire aussi l’alerte de la liste d’Alertes.",
-      "feedChannelHint": "Une liste sous la cloche, que l’on peut vider. Fonctionne sur tous les appareils.",
+      "feedChannelHint": "Une liste sous la cloche, que l’on peut vider.",
       "column": {
         "browser": "Appareil",
         "feed": "Alertes"
@@ -18877,7 +18877,7 @@
     "haulingProductHint": "Facture aussi le produit emballé pour le trajet vers le marché.",
     "piSellAtHint": "Où la production est évaluée et vendue. Un rachat de corporation paie un pourcentage du prix du hub.",
     "piBuyTiersLabel": "Acheter immédiatement au hub en cas de manque",
-    "piBuyTiersHint": "Le Goal Planner peut acheter ces tiers au hub pour finir une chaîne.",
+    "piBuyTiersHint": "Le Planificateur d’objectifs peut acheter ces tiers au hub pour finir une chaîne.",
     "piRestartLabel": "Relancer les extracteurs tous les",
     "piRestartHint": "Fréquence de redémarrage des extracteurs ; fixe la production moyenne.",
     "piHaulLabel": "Transporter tous les",

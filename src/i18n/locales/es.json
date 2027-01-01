@@ -18615,7 +18615,7 @@
       "feedChannelLabel": "Lista de alertas",
       "dismissOnViewLabel": "Descartar al Ver",
       "dismissOnViewHint": "Hacer clic en Ver también quita la alerta de la lista de Alertas.",
-      "feedChannelHint": "Una lista descartable en la campana. Funciona en todos los dispositivos.",
+      "feedChannelHint": "Una lista descartable en la campana.",
       "column": {
         "browser": "Dispositivo",
         "feed": "Alertas"
@@ -18877,7 +18877,7 @@
     "haulingProductHint": "También cobra el producto empaquetado en el viaje al mercado.",
     "piSellAtHint": "Dónde se valora y vende la producción. Una recompra de corp paga un porcentaje del precio del centro.",
     "piBuyTiersLabel": "Comprar ya en el centro si falta",
-    "piBuyTiersHint": "El Goal Planner puede comprar estos niveles en el centro para completar una cadena.",
+    "piBuyTiersHint": "El Planificador de objetivos puede comprar estos niveles en el centro para completar una cadena.",
     "piRestartLabel": "Reiniciar extractores cada",
     "piRestartHint": "Cada cuánto reinicias los extractores; fija la producción media.",
     "piHaulLabel": "Transportar cada",
