@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
+import { cx } from '@/lib/cx';
 import { DataGate } from '@/components/DataGate';
 import { Spinner, TabPanel } from '@/components/ui';
 import { useIndustryWorkspace } from '@/features/industry/useIndustryWorkspace';
@@ -115,7 +116,10 @@ export function IndustryPlanPage() {
 
         <TabPanel tabsId={INDUSTRY_TABS_ID} tabId="plans" className="space-y-4">
           {planGroup && (
-            <Link to={`/industry/groups/${planGroup.id}`} className={inlineLinkClassName}>
+            <Link
+              to={`/industry/groups/${planGroup.id}`}
+              className={cx(inlineLinkClassName, 'text-xs')}
+            >
               ‹ {planGroup.name}
             </Link>
           )}

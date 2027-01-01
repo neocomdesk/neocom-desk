@@ -365,7 +365,7 @@ export function GroupMaterialsPanel({
             );
           }
           return (
-            <span className="flex items-start justify-end gap-0.5">
+            <span className="inline-flex items-center justify-end gap-0.5">
               {have.editing !== material.typeID && (
                 <StockWhere
                   trigger="pin"
