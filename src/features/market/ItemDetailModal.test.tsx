@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { NARROW_QUERY } from '@/lib/useIsNarrow';
@@ -1307,6 +1307,7 @@ describe('ItemDetailModal — an owned abyssal module', () => {
 
     const rolls = await screen.findByRole('table', { name: "This module's rolls" });
     expect(within(rolls).getByText('1,150')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: /^More attributes/ }));
     expect(await screen.findByText('300 m/sec')).toBeInTheDocument();
     expect(screen.queryByText('1,150 HP')).not.toBeInTheDocument();
     expect(screen.queryByText('Best sell:')).not.toBeInTheDocument();

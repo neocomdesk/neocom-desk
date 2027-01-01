@@ -204,6 +204,7 @@ function EntityDialog({ request }: { request: EntityRequest }) {
               value={activeTab}
               onChange={setUrlTab}
               label={t('publicInfo.tabsLabel')}
+              className="max-sm:[&_[role=tab]]:px-2 max-sm:[&_[role=tab]]:tracking-wide"
             />
             <TabPanel tabsId={tabsId} tabId={activeTab}>
               {activeTab === 'character' && overview}

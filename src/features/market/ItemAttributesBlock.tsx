@@ -10,11 +10,15 @@ export function ItemAttributesBlock({
   kind,
   skilledSources,
   renderSkillList,
-}: ComponentProps<typeof ItemAttributeSections> & { kind: ItemKind }) {
+  foldAll = false,
+}: ComponentProps<typeof ItemAttributeSections> & { kind: ItemKind; foldAll?: boolean }) {
   const { t } = useTranslation();
-  const { key, rest } = useMemo(() => splitKeyFigures(sections, kind), [sections, kind]);
+  const { key, rest } = useMemo(
+    () => (foldAll ? { key: [], rest: [...sections] } : splitKeyFigures(sections, kind)),
+    [sections, kind, foldAll]
+  );
   const shared = { skilledSources, renderSkillList };
-  if (key.length === 0) return <ItemAttributeSections sections={rest} {...shared} />;
+  if (key.length === 0 && !foldAll) return <ItemAttributeSections sections={rest} {...shared} />;
   const restCount = rest.reduce(
     (count, section) =>
       count + (section.kind === 'group' ? section.group.attributes.length : section.layers.length),

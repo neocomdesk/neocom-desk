@@ -38,7 +38,7 @@ export function itemKindOf(
 }
 
 const ZERO_IS_NOISE_IDS: ReadonlySet<number> = new Set([
-  3, 15, 38, 49, 70, 114, 116, 117, 118, 188, 208, 209, 210, 211, 2045, 2112, 2113, 2114, 2115,
+  3, 4, 15, 38, 49, 70, 114, 116, 117, 118, 188, 208, 209, 210, 211, 2045, 2112, 2113, 2114, 2115,
   2253,
 ]);
 
@@ -83,7 +83,7 @@ export const KEY_FIGURES = 'Key figures';
 const HULL_KEY_IDS = [14, 13, 12, 1154, 101, 102, 48, 11, 37, 283, 1271];
 const ITEM_KEY_IDS = [
   114, 118, 117, 116, 64, 51, 54, 158, 160, 654, 653, 281, 68, 84, 77, 90, 97, 103, 105, 20, 73, 37,
-  1272, 50, 30, 6,
+  1272, 50, 30, 6, 204,
 ];
 const FEWEST_KEY_FIGURES = 2;
 
@@ -104,7 +104,7 @@ export function splitKeyFigures(
   const key: AttributeSection[] = [{ kind: 'group', group: { category: KEY_FIGURES, attributes } }];
   for (const section of sections) {
     if (section.kind === 'resists') {
-      (kind === 'hull' ? key : rest).push(section);
+      key.push(section);
       continue;
     }
     const left = section.group.attributes.filter((a) => !lifted.has(a.attributeId));

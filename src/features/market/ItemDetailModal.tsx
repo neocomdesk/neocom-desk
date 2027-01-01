@@ -492,6 +492,7 @@ export function ItemDetailModal({
                         <ItemAttributesBlock
                           sections={attributeSections}
                           kind={data.kind}
+                          foldAll={mutation !== null && mutation !== undefined}
                           skilledSources={skilled.status === 'ready' ? skilled.sources : undefined}
                           renderSkillList={renderSkillList}
                         />
