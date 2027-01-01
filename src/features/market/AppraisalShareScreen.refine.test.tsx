@@ -22,6 +22,7 @@ vi.mock('@/features/character/characterModifiers', () => ({
 vi.mock('@/features/refining/useRefiningSetup', () => ({
   useRefiningSetup: () => ({
     setup: { stationRate: 0.6, taxRate: 0 },
+    loaded: true,
     hydrated: true,
     setYieldRate: vi.fn(),
     setTaxRate: vi.fn(),

@@ -22,7 +22,7 @@
       "pasteFit": "Paste a fit or an item list outside a text box and Neocom Desk opens it in Fittings or Appraisal.",
       "pasteLocal": "Paste a Local list or a D-Scan outside a text box to check the pilots in Pilot Lookup.",
       "pasteBack": "After a paste takes you to a page, the browser's Back button returns you to where you were.",
-      "backup": "Settings › App & backup exports a password-protected backup of every character on this device.",
+      "backup": "Settings › Backup & removal exports a password-protected backup of every character on this device.",
       "timeFormat": "Settings › Display switches timers between your local time and EVE time.",
       "textSize": "Settings › Display changes the text size on this device.",
       "numberFormat": "Settings › Display switches numbers between 1,234.56, 1.234,56 and 1'234.56.",
@@ -5179,7 +5179,7 @@
       "howRoute": "Ore and ice are bought in whole portions. The list is the best found, not proven best.",
       "howStock": "Your ore and ice are read from this plan's stock locations. Those in a ship's hold are not counted.",
       "copyBuy": "Copy buy list",
-      "addToHave": "Add to Have",
+      "addToHave": "Count ore minerals as Have",
       "copyReprocess": "Copy reprocess list",
       "copied": "Copied",
       "copyFailed": "Copy failed",
@@ -5204,7 +5204,13 @@
       "fromOreColumn": "From your ore",
       "toBuyColumn": "To buy",
       "covered": "Covered",
-      "sellInstead": "Recommend: Sell at hub, buy minerals instead"
+      "sellingSaves": "Selling saves {{amount}} ISK over reprocessing",
+      "betterSold_one": "{{count}} better sold at the hub",
+      "betterSold_other": "{{count}} better sold at the hub",
+      "inAssets": "{{amount}} in assets",
+      "inAssetsColumn": "In assets",
+      "oreToSellHint": "What the ore marked better sold fetches after sales tax. Still to spend does not subtract it.",
+      "oreToSell": "Ore to sell"
     },
     "errands": {
       "toBuy": "To buy",
@@ -5588,11 +5594,9 @@
     "groupCostMaterials": "Materials",
     "groupCostJobFees": "Job fees",
     "groupCostTotal": "Total to build",
-    "groupCostBuy": "Buy <amount/>",
     "groupCostDifference": "Difference",
     "groupCostTime": "Job time",
     "groupCostVolume": "Material volume",
-    "groupSetup": "Setup",
     "groupBuyAt": "Buy at",
     "groupBuildAt": "Build at",
     "groupMixed": "Mixed",
@@ -5601,7 +5605,7 @@
     "groupPlanRuns": "Runs",
     "groupPlanRunsCount_one": "{{count}} run",
     "groupPlanBlueprint": "Blueprint",
-    "groupPlanBuildIt": "Build it",
+    "groupPlanBuildIt": "Build, before stock",
     "groupPlanBuyIt": "Buy it",
     "groupPlanChoice": "Build or buy {{name}}",
     "groupPlanBuild": "Build",
@@ -5637,14 +5641,7 @@
     "groupMineralsMixedHubs": "These plans buy at different Trade Hubs.",
     "groupVerdictBuild": "Build: <amount/> ISK cheaper",
     "groupVerdictBuy": "Buy: <amount/> ISK cheaper",
-    "groupCostBuild": "Build <amount/>",
-    "groupCostPicked": "Picked <amount/>",
     "groupFilterEmpty": "No materials match",
-    "groupViews": {
-      "sections": "Shopping",
-      "tree": "By product",
-      "run": "Run order"
-    },
     "groupBeforeOwned": "Before owned stock",
     "groupStage": "Stage {{stage}} · {{time}}",
     "groupForProducts_one": "for {{count}} product",
@@ -16401,7 +16398,9 @@
         "lpNoMatch": "No match",
         "lpCostNote": "Each reward also costs LP and ISK.",
         "lpOpenStore": "Open this store"
-      }
+      },
+      "keyFigures": "Key figures",
+      "moreAttributes": "More attributes"
     },
     "orders": {
       "slots": {
@@ -17039,36 +17038,29 @@
       "permissions": "Permissions",
       "industry": "Industry",
       "pi": "Planetary Industry",
-      "app": "App & backup",
-      "device": "Log out & delete",
+      "backup": "Backup & removal",
+      "app": "App & storage",
       "market": "Market",
       "miningTax": "Moon mining tax",
       "fleets": "Fleets",
-      "characters": "Characters",
       "corporation": "Corporation",
       "discord": "Discord",
       "travel": "Travel",
       "notifications": "Notifications",
-      "data": "Cached data",
-      "offline": "Offline data",
       "activity": "Activity log",
       "sync": "Sync & privacy"
     },
     "groups": {
       "preferences": "Preferences",
-      "defaults": "Defaults",
-      "account": "Account & device",
-      "data": "Data"
+      "pages": "Pages",
+      "corporation": "Corporation",
+      "account": "Account & data"
     },
     "navLabel": "Settings sections",
     "backToList": "Settings",
     "summary": {
       "display": "{{size}} text, {{format}}",
       "industry": "ME {{me}}, TE {{te}}",
-      "charactersCurrent": "Current character",
-      "charactersAll": "All characters",
-      "charactersSome_one": "{{count}} character",
-      "charactersSome_other": "{{count}} characters",
       "corporation_one": "Dark after {{count}} day",
       "corporation_other": "Dark after {{count}} days",
       "travel_one": "{{preference}}, {{count}} avoided system",
@@ -17076,7 +17068,7 @@
     },
     "industryBlueprintTitle": "Build assumptions",
     "lpValueLabel": "Your LP value (ISK per LP)",
-    "lpValueHint": "Leave at 0 to use each store’s market rate. Type a rate to use it for every store.",
+    "lpValueHint": "0 uses each store’s market rate.",
     "lpValueUseMarket": "Use market rates",
     "avoidedSystems": {
       "title": "Avoided systems",
@@ -17101,7 +17093,7 @@
       "preferenceLabel": "Default route preference",
       "preferenceHint": "Which kind of route to plan, as in the game's autopilot.",
       "penaltyLabel": "Security penalty",
-      "penaltyHint": "0 to 100, like the game's slider. The higher it is, the harder routes avoid low-security systems. At 50, a long detour beats one unwanted jump.",
+      "penaltyHint": "0 to 100, like the game's slider. Higher avoids low-security systems harder; at 50, a long detour beats one unwanted jump.",
       "penaltyShorterHint": "Shorter routes only count jumps, so there is no security penalty.",
       "avoidTitle": "Also avoid",
       "avoidSummary": "{{count}} of {{total}} on",
@@ -17132,6 +17124,7 @@
     "installMenuSteps": "Open your browser's menu and choose Install app (or Add to Home Screen). If you don't see it, this browser may not support installing.",
     "installInstalled": "Neocom Desk is installed on this device.",
     "updateTitle": "App updates",
+    "updateStatusLabel": "Status",
     "updateAction": "Update now",
     "updateCheckAction": "Check for updates",
     "update": {
@@ -17146,7 +17139,7 @@
     "analyticsLabel": "Send usage statistics",
     "analyticsHint": "Sends only the page name, the time on it and the name of a feature or control you used, and how a login went, to PostHog. Never character, corporation or other IDs, or anything you typed.",
     "offline": {
-      "hint": "Large reference files and app pages download when first needed, or in the background on Wi-Fi. Download everything to work offline.",
+      "hint": "Reference files and pages download as needed, or on Wi-Fi in the background. Download all to work offline.",
       "packsLabel": "Downloaded on this device",
       "packs": {
         "itemInfo": "Item info",
@@ -17185,7 +17178,8 @@
       "complete": "Everything is saved on this device.",
       "failed_one": "{{count}} item could not be downloaded.",
       "failed_other": "{{count}} items could not be downloaded.",
-      "retry": "Retry"
+      "retry": "Retry",
+      "title": "Offline data"
     },
     "deviceCharacters_one": "{{count}} character is logged in on this device.",
     "deviceCharacters_other": "{{count}} characters are logged in on this device.",
@@ -17326,12 +17320,12 @@
           "securityRoute": "<route>Travel › Route Safety</route> lists every system on a route with its security and the ships destroyed there in the last hour. In its Route rules, the Route preference “{{preference}}” picks higher-security systems, even when the route is longer.",
           "learnMore": "<uni>EVE University’s New Player Index</uni> explains the game’s core ideas, and its <money>Making Money</money> page compares ways to earn ISK. Account, billing and in-game problems go to <ccp>CCP’s support site</ccp>, not to Neocom Desk."
         },
-        "delete": "Settings › Log out & delete › Delete all data removes every Character's synced data, and the record of which Characters are yours, from our server, then erases this device. Another logged-in device keeps its own copy and can sync it back. Log out of all characters clears this device only. Delete all data also offers to leave your Communities (ticked by default), which deletes what you shared there, plus your Requests and Pledges, right away; untick it to stay in them. A Community's admin can't leave, so a Community you run is skipped: hand it over or delete it, which deletes it for every Member. A Character with no sync for 90 days is removed from its Communities automatically. SRP Claims and Corp Tax Book lines belong to the corporation's records and stay with it; How long is my data stored? says when they go. Shared fleet ops you made for your alliance or a link are deleted too. Ops made for a corporation or a Community stay, as do your sign-ups and attendance on other people's ops, until 30 days after the op ends.",
-        "install": "<link>Settings › App & backup › Install this app</link> shows the steps for your browser, or an Install button if it has one. On iPhone and iPad, installing is also what makes notifications work.",
-        "update": "The app updates itself in the background. To get a new version right now, go to Settings › App & backup and press Update now or Check for updates. It checks and reloads.",
+        "delete": "Settings › Backup & removal › Delete all data removes every Character's synced data, and the record of which Characters are yours, from our server, then erases this device. Another logged-in device keeps its own copy and can sync it back. Log out of all characters clears this device only. Delete all data also offers to leave your Communities (ticked by default), which deletes what you shared there, plus your Requests and Pledges, right away; untick it to stay in them. A Community's admin can't leave, so a Community you run is skipped: hand it over or delete it, which deletes it for every Member. A Character with no sync for 90 days is removed from its Communities automatically. SRP Claims and Corp Tax Book lines belong to the corporation's records and stay with it; How long is my data stored? says when they go. Shared fleet ops you made for your alliance or a link are deleted too. Ops made for a corporation or a Community stay, as do your sign-ups and attendance on other people's ops, until 30 days after the op ends.",
+        "install": "<link>Settings › App & storage › Install this app</link> shows the steps for your browser, or an Install button if it has one. On iPhone and iPad, installing is also what makes notifications work.",
+        "update": "The app updates itself in the background. To get a new version right now, go to Settings › App & storage and press Update now or Check for updates. It checks and reloads.",
         "pushKinds": "Alerts with a known time: a skill level finishing, training stopping or a queue ending, an industry job finishing (yours or your corporation's), a courier delivery due, a contract or market order about to expire, a clone jump ready, a PI extraction finishing or an extractor expiring, a calendar event starting, a structure low on fuel, and EVE timers such as a reinforcement ending. Alerts when closed adds EVE's own notifications, such as a structure under attack, nearby Incursions and raidable skyhooks, and, if you add mail, new mail, for each Character you turn it on for. Everything else, including Community alerts, needs the app open. Quiet time (a daily no-push window, set per device) silences every closed-app push except a fleet invite; the alerts still appear in your Alerts list. Turn them on in Settings › Notifications.",
         "permissions": "EVE grants permissions only at login, so plain login asks for everything the pages read, corporation data, structure markets and jump fatigue included. Corporation data is read only as far as a Character's corporation roles allow. Want less? <custom>Log in with custom permissions</custom> on the login page and untick what you'd rather not share; only skills, the skill queue and structure lookup are required. Logging in again later for a Character asks for anything it is missing in one go, except what you unticked. Add more in Settings › Permissions; revoke on <ccp>EVE's authorized apps page</ccp>. Write to EVE permissions are asked for the first time you use one. Alerts when closed has its own separate permission per Character, for notifications and, if you add them, location (nearby alerts) and mail headers (new-mail alerts) only. Server fleet tracking asks for one more permission, fleet reading, the first time you turn it on for an op, and keeps the ones you already gave.",
-        "dataLag": "EVE's data is not live. Neocom Desk reuses a Character's own data for 10 minutes (a day for game constants such as item names), or until EVE says it may change, if that is later, so moving between pages doesn't ask again. EVE also holds some data back for minutes, and corporation data for about an hour, so a short timer may already have run out. The age badge by a page's title shows how old its data is: amber after an hour, red after a day. It's hidden on narrow screens; <data>Settings › Cached data</data> lists every source. A Refresh button asks EVE again right away.",
+        "dataLag": "EVE's data is not live. Neocom Desk reuses a Character's own data for 10 minutes (a day for game constants such as item names), or until EVE says it may change, if that is later, so moving between pages doesn't ask again. EVE also holds some data back for minutes, and corporation data for about an hour, so a short timer may already have run out. The age badge by a page's title shows how old its data is: amber after an hour, red after a day. It's hidden on narrow screens; <data>Settings › App & storage</data> lists every source. A Refresh button asks EVE again right away.",
         "alerts": "Alerts are the bell panel (press A). With the app open, it checks each Character and raises Alerts for the events you enabled in Settings › Notifications. With it closed, known-time alerts such as a skill finishing are scheduled up to 72 hours ahead and pushed to devices with notifications on. Alerts when closed is off until you enable it per Character: you authorize that Character a second time, for the permissions listed before you log in (notifications, and location and mail if you include them), and our server checks EVE's notifications and the Character's solar system about every 15 minutes and pushes the types you chose, with their text, and any Incursion or raidable skyhook within your jump limit, via Google's push service. Before any login, Neocom Desk lists the permissions it will ask for and why, including mail, and you can leave mail or location out. If you include mail, our server then reads only your mail headers, never a message, and pushes each new mail's sender and subject to your device through Google's push service. The sender and subject pass through that service and are shown in the pop-up, so they can appear on a lock screen. Our server keeps only the number of the latest mail it handled, and keeps none of them. Turning Alerts when closed off deletes that token. Quiet time, set per device, pauses pushes for a daily window (you can let attacks through); its times and time zone are stored with the device registration. On iPhone and iPad, install the app first.",
         "characters": "Yes. Each Character logs in on its own: Characters › Add character (press C). Switch between them in the switcher; sort or group them on the Characters page. Alerts, Alerts when closed and Community membership are per Character. Some pages, such as Contacts, can show all Characters together.",
         "rowMenus": "Tables with several actions per row show a ⋮ (More actions) button at the end. Right-click the row, or touch and hold on a phone, for the same menu. Overview widgets and fitting tiles have menus too. No ⋮: the row has one action, so just click it.",
@@ -17350,7 +17344,7 @@
           "changeTitle": "Change Character",
           "change": "Press the button again and pick another.",
           "unlinkTitle": "Unlink",
-          "unlink": "Switch to that Character in <link>Settings › Characters</link>. Roles are removed, your nickname stays.",
+          "unlink": "Switch to that Character in <link>Settings › Discord</link>. Roles are removed, your nickname stays.",
           "commandsTitle": "Commands"
         },
         "syncedChoice": "Choose what syncs in <link>Settings › Sync & privacy</link>."
@@ -17380,7 +17374,7 @@
             "market": "Market: appraisal price %, ISK-per-LP value, courier collateral warning, item contract flag multiple, and the structure broker fees you typed.",
             "skills": "Skills: Alpha/Omega per character, the target skill plan, SP Extraction monitoring and its threshold, and which characters you marked as SP Farm. Clones: the names you gave your jump clones.",
             "fittings": "Fittings: your damage and target profiles, and which ones are active.",
-            "pi": "PI and mining tax: customs rate overrides (for a whole system or a single colony), ore types you tagged, whether ore is valued as compressed ore, how the Assign form edits ore values, the moon surveys you connected to a payee with Assign Taxes, and the ledger days you unassigned so a payee's default systems leave them alone. Assets: the refining rate you type for your own structure, and its reprocessing tax, and the nicknames you gave your stations and structures (shown on the Assets page only), and the customs offices you linked to a planet. Market: the markets you stock, with their stock targets. Mining Survey: the survey links you created or opened, the names you gave them, and your survey info templates, and the corporations you hid from Add my other corps.",
+            "pi": "PI and mining tax: customs rate overrides (for a whole system or a single colony), ore types you tagged, whether ore is valued as compressed ore, how the Assign form edits ore values, the moon surveys you connected to a payee with Assign Taxes, and the ledger days you unassigned so a payee's default systems leave them alone. Assets: the refining rate you type for your own structure, and its reprocessing tax, and the nicknames you gave your stations and structures (shown on the Assets page only), and the customs offices you linked to a planet. Market: the markets you stock, with their stock targets. Mining Survey: the survey links you created or opened, the names you gave them, and your survey info templates, and the corporations you hid from Add my other corps. Also where your reprocessing tax comes from, and the station you picked for it.",
             "layout": "Layout: your Corp Board layout, an old copy of your Overview layout (kept only so a new device can start from it; each device now keeps its own), the stock targets you set on corporation assets, hidden and reordered Overview cards from before the widget grid, pages hidden from the navigation, and the colors you gave pages. Permissions: the Permissions you said not to ask for again.",
             "travel": "Travel: route preference, security penalty, avoided systems (and whether the list is on), and avoiding EDENCOM, Triglavian, recent pod-kill (with your threshold) and lawless systems. Route Safety: whether it routes through Thera / Turnur, your ship size, minimum hole life and which hubs. The notes you wrote on solar systems (up to 500 characters each, so don't put anything private in them). Place info: your play hours.",
             "fleets": "Fleets: your fleet payout defaults (split rule, hold-back, loot pricing hub and price basis) and your reimbursement rule sets."
@@ -17422,12 +17416,12 @@
         },
         "notes": {
           "push": "Push notifications, if on: this device's token, its character IDs, and the next 72 hours of alert text, so alerts arrive while the app is closed. The EVE token used to verify each character is discarded right after.",
-          "crashes": "Crash reports: the error, the page it happened on and the addresses of recent requests, which can include EVE character or item IDs. The app doesn't attach your IP address; request and response bodies are never captured; EVE tokens are stripped first. Usage statistics: each page you open, how long you stay and each feature or control you use (adding a widget, sorting or exporting a table, copying, changing a setting, adding a character, turning on an alert or sync grant) is counted in PostHog by its name only, never an ID, a search or a value you chose, and not tied to your character. Turn this off in Settings › App & backup › Analytics.",
+          "crashes": "Crash reports: the error, the page it happened on and the addresses of recent requests, which can include EVE character or item IDs. The app doesn't attach your IP address; request and response bodies are never captured; EVE tokens are stripped first. Usage statistics: each page you open, how long you stay and each feature or control you use (adding a widget, sorting or exporting a table, copying, changing a setting, adding a character, turning on an alert or sync grant) is counted in PostHog by its name only, never an ID, a search or a value you chose, and not tied to your character. Turn this off in Settings › Sync & privacy › Analytics.",
           "shareLinks": "Share Links: the appraisal, Fitting, D-Scan or Survey you shared (items, scan text, a Survey's location and notes, and the Character names of whoever started it or pasted a scan), under a random link ID with no account or Character ID. Anyone with the link can read it, and anyone with a Survey link can add scans. It stops working after 7 days and is then deleted automatically, up to a day later. It can't be deleted sooner.",
-          "removal": "Removing a character clears it from this device only; adding it back restores its synced copy. That copy is deleted after 90 days with no device syncing it, or right away from Settings › Log out & delete › Delete all data.",
+          "removal": "Removing a character clears it from this device only; adding it back restores its synced copy. That copy is deleted after 90 days with no device syncing it, or right away from Settings › Backup & removal › Delete all data.",
           "fleetOps": "A fleet op you keep Private stays on this device. One you share with a corporation, alliance, Community or anyone with a link is stored on our server (Google Firebase): the op and its doctrine fits, sign-ups and waitlist (character name and ID, ship, fit, role and, if the pilot shares it, the skill check), and attendance, which holds the character ID of every pilot seen in the fleet, including pilots who never used Neocom Desk, with times, ships and solar systems. If the fleet boss invites a pilot from the op, it also stores when, plus how many pop-ups were sent to that pilot and when the last one was, until the op is deleted. An op that reimburses losses also stores its terms and each loss claim: the pilot's name and ID, the killmail link, when and in which ship the loss happened, its value, the claim's state, the amount and any reason the op's creator wrote. The op's creator can also add a claim for any pilot from that pilot's killmail. A claim is seen by the pilot it is for and the op's creator, and is removed with the op. To find the ops shared with you, the app sends each logged-in Character's short-lived EVE access token to our server while it is open and online: about every minute while a shared op you hold is live, every 5 minutes while you hold any other shared op, and every 30 minutes otherwise. The server verifies it, may use it to read that Character's corporation roles, and does not store it. If the fleet boss turns on server tracking for an op, our server also reads that fleet's members from EVE once a minute with the boss's fleet-reading permission, writes the attendance above, and stops by itself after 12 hours or when the op ends.",
           "writes": "Writes to EVE, only when you act: opening a mail marks it read in EVE, answering a calendar invite sends your reply, Mail sends what you wrote through your account (so do Community invite mails and Pledge mails, once you press Send, and the result mail an SRP officer's Approve or Reject sends the pilot), saving a Fitting to EVE creates or replaces it there, Route Safety's Set waypoints in game replaces your autopilot waypoints, Open in EVE opens a window in your client, and Invite on a Fleet Op sends that pilot a fleet invite. Nothing else is ever written.",
-          "export": "Backups (Settings › App & backup) are password-encrypted files, login tokens included. One is written only when you press the button, and saved only where you put it. We never see it."
+          "export": "Backups (Settings › Backup & removal) are password-encrypted files, login tokens included. One is written only when you press the button, and saved only where you put it. We never see it."
         },
         "privacyLink": "Full details are in the <privacy>Privacy Policy</privacy>."
       },
@@ -17498,11 +17492,11 @@
       "tabChangelog": "Change log",
       "tabSupport": "Support",
       "communityTitle": "Bugs, ideas and chat",
-      "communityBody": "It all goes through <discord>Discord</discord>.",
+      "communityBody": "Send a bug report or idea with the button below, or chat on <discord>Discord</discord>.",
       "communityHint": "For a bug, include the steps and what you expected to happen.",
       "sourceTitle": "Source code",
       "sourceBody": "Open source on <repo>GitHub</repo>. Pull requests welcome.",
-      "sourceHint": "Report bugs and ideas on Discord, not GitHub.",
+      "sourceHint": "Report bugs and ideas here or on Discord, not GitHub.",
       "thanksTitle": "Say thanks",
       "thanksBody": "In game: <pilot>Mero Otichoda</pilot>.",
       "thanksHint": "Donations welcome, never expected. The app stays free.",
@@ -17719,7 +17713,7 @@
       "serverPushBadge": "Arrives even with the app closed. Needs notification permission; on iPhone and iPad, the installed app.",
       "nearbyPushBadge": "Arrives even with the app closed, within about 15 minutes, for Characters whose Alerts when closed includes nearby alerts. Needs notification permission; on iPhone and iPad, the installed app.",
       "mailPushBadge": "Arrives even with the app closed, within about 15 minutes, for Characters whose Alerts when closed includes mail. Needs notification permission; on iPhone and iPad, the installed app.",
-      "extractorExpiringLeadTimeLabel": "Warn this far before an extractor expires:",
+      "extractorExpiringLeadTimeLabel": "Send the alert this long before an extractor expires:",
       "extractorExpiringLeadTimeOption_one": "{{count}} hour",
       "extractorExpiringLeadTimeOption_other": "{{count}} hours",
       "courierDeliveryDueLeadTimeLabel": "Warn this far before a courier delivery is due:",
@@ -17773,7 +17767,7 @@
       "feedChannelLabel": "Alerts list",
       "dismissOnViewLabel": "Dismiss on View",
       "dismissOnViewHint": "Clicking View also removes the alert from the Alerts list.",
-      "feedChannelHint": "A dismissible list under the bell. Works on every device.",
+      "feedChannelHint": "A dismissible list under the bell.",
       "column": {
         "browser": "Device",
         "feed": "Alerts"
@@ -17896,7 +17890,9 @@
         "needsTimed": "Turn on “Closed: things with a known time” first."
       }
     },
-    "dataTitle": "Data",
+    "dataTitle": "Cached data",
+    "cacheLabel": "EVE data",
+    "viewPrefsLabel": "View preferences",
     "dataHint": "Clear cached EVE data if a page looks out of date. Pages load it again from EVE, which needs a connection.",
     "clearCache": "Clear cached EVE data",
     "clearCacheTitle": "Clear cached EVE data?",
@@ -17924,22 +17920,21 @@
       "importReloading": "Reloading to pick up the imported data…"
     },
     "scope": {
-      "device": "Stays on this device.",
-      "deviceField": "This device only."
+      "device": "This device only."
     },
     "timeFormatLabel": "Time format",
-    "timeFormatHint": "EVE runs on UTC, the clock other players quote timers in.",
+    "timeFormatHint": "EVE time is UTC, the clock players quote timers in.",
     "timeFormat": {
       "local": "My local time",
       "eve": "EVE time (UTC)"
     },
     "numberFormatLabel": "Number format",
     "languageLabel": "Language",
-    "languageHint": "Starts on your browser's language. Names of ships, items and systems stay as the game sends them.",
+    "languageHint": "Defaults to your browser’s. Ship, item and system names stay as the game sends them.",
     "languageAuto": "Automatic (browser)",
-    "numberFormatHint": "How numbers are written. Starts on your browser's format. Pasted numbers read in either format.",
+    "numberFormatHint": "Defaults to your browser’s. Pasted numbers read either way.",
     "weekStartLabel": "Week starts on",
-    "weekStartHint": "First day of the week in the Calendar's Month and Fortnight grids.",
+    "weekStartHint": "For the Calendar’s Month and Fortnight grids.",
     "weekStart": {
       "monday": "Monday",
       "sunday": "Sunday"
@@ -17968,7 +17963,7 @@
     "tradeHubFor": "Trade Hub for {{name}}",
     "tradeHubApplyAll": "Apply default to all",
     "pageHubsLabel": "Page hubs",
-    "pageHubsNote": "Pages with a Trade Hub of their own. A page's hub picker switches between its own hub and your Trade Hub above and keeps both; Remove forgets the page's own.",
+    "pageHubsNote": "Pages with their own Trade Hub. Their hub picker switches between it and the one above.",
     "pageHubFor": "Trade Hub for {{page}}",
     "pageHubAdd": "Add page hub",
     "pageHubAddOne": "Add {{page}} hub",
@@ -17979,49 +17974,65 @@
     "pageHubRemovedParked": "{{page}} hub removed",
     "pageHubUndo": "Undo",
     "courierCollateralLabel": "Flag courier collateral at",
-    "courierCollateralHint": "Shows a High collateral warning when a courier contract's collateral is this many times its reward or more.",
-    "courierCollateralOption": "{{count}}× reward",
+    "courierCollateralHint": "Warns High collateral at this multiple of the reward or more.",
+    "courierCollateralOption": "{{count}}×",
     "itemContractFlagLabel": "Flag item contracts at",
-    "itemContractFlagHint": "On the Items board, flags an item contract that asks this many times the hub's buy-now price. A blueprint copy is flagged when it asks more than the original, whatever this says.",
-    "itemContractFlagOption": "{{count}}× hub price",
+    "itemContractFlagHint": "Flags item contracts asking this multiple of the hub buy-now price. A blueprint copy asking more than the original is always flagged.",
+    "itemContractFlagOption": "{{count}}×",
     "bpcMarketHubLabel": "Market hub",
-    "bpcMarketHubHint": "Where BPC Sourcing checks BPO prices and LP offers. The Industry hub: your Trade Hub, unless Industry has its own in Settings › Page hubs.",
+    "bpcMarketHubHint": "Prices BPOs and LP offers. Same as the Industry page hub in <market>Settings › Market</market>.",
     "bpcHideAuctionsLabel": "Hide auctions",
     "bpcHidePlexLabel": "Hide PLEX contracts",
-    "bpcHideAuctionsHint": "Hides auction contracts when BPC Sourcing opens. You can change it per search in the filter bar.",
-    "bpcHideHint": "Hides PLEX contracts when BPC Sourcing opens. You can change it per search in the filter bar.",
-    "tradeHubHint": "Used for LP offer prices and item lookups, and as the starting hub in Hauling Opportunities. Moon mining tax uses each Payee’s own hub.",
+    "bpcHideAuctionsHint": "Starting filter; change it per search.",
+    "bpcHideHint": "Starting filter; change it per search.",
+    "tradeHubHint": "For LP offer prices, item lookups and Hauling Opportunities. Moon mining tax uses each Payee’s hub.",
     "reprocessingYieldLabel": "Reprocessing yield",
-    "reprocessingYieldHint": "Type the yield your EVE client shows in its Reprocessing window. We divide out your skills (x{{multiplier}}: Reprocessing, Reprocessing Efficiency and the average of your ore skills) to get the facility's base yield, now {{base}}. For an exact figure for the ores you paste, type it in the Reprocess breakdown.",
+    "reprocessingYieldHint": "The yield your EVE Reprocessing window shows. Dividing out your skills (x{{multiplier}}: Reprocessing, Reprocessing Efficiency, average ore skill) gives a {{base}} base yield. For exact ore figures, use the Reprocess breakdown.",
     "refiningYieldLabel": "Facility base yield",
     "refiningYieldHint": "Where you refine, before your skills and implants: 50% at an NPC station. At a structure, use the 'base yield' line in its Reprocessing window's tooltip, not the 'yield' headline, which already has your skills in it.",
     "refiningTaxLabel": "Reprocessing tax",
-    "refiningTaxHint": "The facility's fee, taken from the refined value. An NPC station's depends on your standings; a structure's is set by its owner. Check the structure in the Structures browser.",
+    "refiningTaxHint": "Fee on the refined value. NPC stations go by your standings; a structure's owner sets its own (see the Structures browser).",
+    "refiningTaxStationHint": "An NPC station's fee depends on your standings with its owner.",
+    "refiningTitle": "Refining",
+    "refiningTaxSourceLabel": "Tax source",
+    "refiningTaxManual": "Manual",
+    "refiningTaxStation": "NPC station",
+    "refiningTaxLoading": "Reading the station tax…",
+    "refiningStationLabel": "Station",
+    "refiningStationPlaceholder": "Station or system name…",
+    "refiningStationOptions": "Stations",
+    "refiningNoStation": "You are not docked at an NPC station that reprocesses. Using your manual {{tax}}.",
+    "refiningCurrentStation": "Following the station you are docked at.",
+    "refiningNoLocation": "Your location is not shared, so the station you are docked at is unknown. Using your manual {{tax}}.",
+    "refiningStationFailed": "The station could not be read. Using your manual {{tax}}.",
+    "refiningNoStanding": "Your standings are not available, so this is the station’s base rate.",
+    "refiningUseCurrent": "Use my current station",
     "assumedMeLabel": "Assumed ME for blueprints you don’t own",
-    "assumedMeHint": "Quotes new plans and sub-builds at this ME. A blueprint you own uses its real ME.",
+    "assumedMeHint": "New plans and sub-builds use this ME. Owned blueprints use their own.",
     "assumedTeLabel": "Assumed TE for blueprints you don’t own",
-    "assumedTeHint": "Starts new plans at this TE; sub-builds stay at TE 0. A blueprint you own uses its real TE.",
+    "assumedTeHint": "New plans start at this TE, sub-builds at 0. Owned blueprints use their own.",
     "profitBasisLabel": "Owned materials",
     "profitBasisSellPrice": "Resale value",
     "profitBasisFree": "Free",
-    "profitBasisHint": "Resale value charges the materials you hold at what they would fetch if sold now. Free counts them as no cost. Applies to the Build Plans list and every plan.",
+    "profitBasisHint": "Resale value costs materials you hold at their sale price; Free costs nothing.",
     "haulingRateLabel": "Hauling cost (ISK per m³)",
-    "haulingRateHint": "Charges the volume of the materials you buy to every plan, group and ranking. Leave it blank to count no hauling.",
+    "haulingRateHint": "Charged on the volume of materials you buy. Blank counts no hauling.",
     "haulingProductLabel": "Haul the product too",
-    "haulingProductHint": "Also charges the packaged volume of the product, for the trip to market.",
-    "piSellAtHint": "Where Planetary Industry prices and sells output. A corp buyback pays a percentage of this hub's price.",
+    "haulingProductHint": "Also charges the packaged product for the trip to market.",
+    "piSellAtHint": "Where output is priced and sold. A corp buyback pays a percentage of the hub price.",
     "piBuyTiersLabel": "Buy now at the hub when short",
-    "piBuyTiersHint": "Lets the Goal Planner buy a ticked tier at the hub's buy-now price to finish a chain your colonies can't.",
+    "piBuyTiersHint": "The Goal Planner may buy these tiers at the hub to finish a chain.",
     "piRestartLabel": "Restart extractors every",
-    "piRestartHint": "Extractor output falls the longer a program runs. This is how often you restart them, which sets the average output we assume.",
+    "piRestartHint": "How often you restart extractors; sets the average output.",
     "piHaulLabel": "Haul every",
     "piHaulHint": "How long a colony fills before you empty it. A full Launchpad stops extraction.",
-    "piExpiringLabel": "Warn me an extractor is expiring",
-    "piExpiringHint": "How far ahead Colonies moves an extractor that will stop into Do now.",
+    "piExpiringLabel": "Colonies “Do now” window",
+    "piExpiringHint": "How long before an extractor stops that Colonies lists it under Do now. Alerts are set in Notifications.",
     "defaultCharacterFilterLabel": "Default characters shown",
-    "defaultCharacterFilterHint": "Starting choice for the This character / All characters filter. Each page then remembers its last pick.",
+    "defaultCharacterFilterHint": "Starting choice; each page then remembers its last pick.",
     "spExtractionEnabledLabel": "SP extraction monitoring",
-    "spExtractionEnabledHint": "Flags a character marked as SP Farm and alerts you when they hold enough spare SP for a Skill Extractor.",
+    "spExtractionEnabledHint": "Only characters marked SP Farm are flagged and alerted, when they hold enough spare SP for a Skill Extractor.",
+    "spFarmLink": "Mark SP Farm characters",
     "spExtractionThresholdLabel": "SP extraction threshold",
     "spExtractionThresholdHint": "Spare SP above the 5,000,000 floor that counts as \"ready.\" One Skill Extractor pulls 500,000 SP.",
     "darkThresholdLabel": "Members go dark after",
@@ -18145,7 +18156,8 @@
         },
         "spareTitle": "The server copy is also your spare copy",
         "spare": "With sync off, data you lose on this device is gone. <backup>Export a backup</backup> to keep one."
-      }
+      },
+      "syncTitle": "What syncs"
     },
     "deviceLogoutHintSyncOff": "Removes all logins and local data, and stops Alerts when closed. Sync is off, so your plans do not come back.",
     "palette": {
@@ -18154,7 +18166,13 @@
       "itemLabel": "Enter on an item",
       "hint": "What Enter opens in Go to. Automatic follows the page you are on. A choice you pick applies on every page where it is possible.",
       "auto": "Automatic"
-    }
+    },
+    "generalTitle": "General",
+    "charactersShownTitle": "Characters",
+    "corpActivityTitle": "Member activity",
+    "deviceTitle": "Log out & delete",
+    "spExtractionOffNote": "Off: this alert is never sent.",
+    "appAttentionBoth": "Update available, data not protected"
   },
   "commandPalette": {
     "setWaypoint": "Set waypoint",
@@ -18299,9 +18317,6 @@
   },
   "corp": {
     "discord": {
-      "deniedTitle": "Only Directors connect Discord",
-      "deniedHint": "Connecting your corporation's Discord server needs the Director role.",
-      "roleLine": "Connecting Discord needs Director.",
       "unavailable": "Discord isn't available in this build of Neocom Desk.",
       "loadFailed": "Couldn't load the Discord connection",
       "connect": {
@@ -19059,10 +19074,7 @@
       "unknown": "Can't find this faction",
       "unknownHint": "Neocom Desk has no record of this faction."
     },
-    "tabsLabel": "Character, corporation, alliance, and employment",
-    "characterTab": "Character",
-    "corporationTab": "Corporation",
-    "allianceTab": "Alliance",
+    "tabsLabel": "Overview, employment and interactions",
     "employmentTab": "Employment",
     "employmentEmptyTitle": "No employment history",
     "characterUnknownTitle": "This character couldn't be found",
@@ -19168,7 +19180,8 @@
         "none": "None yet",
         "openStore": "Open LP store"
       }
-    }
+    },
+    "overviewTab": "Overview"
   },
   "filters": {
     "title": "Filters",
@@ -20237,7 +20250,8 @@
         "chartBySpace": ", by kind of space",
         "chartPeriod": "Last 6 months",
         "chartLabel": "Kills per month by space: {{summary}}",
-        "basis": "From their latest {{count}} kills on zKillboard."
+        "basis": "From their latest {{count}} kills on zKillboard.",
+        "emptyPeriod": "No kills in the last 6 months."
       },
       "linesInvalid": "One of the lines doesn't look like a pilot name. Names use letters, numbers, spaces and ' . -",
       "resolving": "Looking up…",
@@ -20439,7 +20453,6 @@
       "profileFailedHint": "This pilot's details aren't available right now. Check your connection and try again.",
       "corporation": "Corporation",
       "alliance": "Alliance",
-      "noAlliance": "None",
       "unnamed": "#{{id}}",
       "securityStatus": "Security status",
       "age": "Character age",
@@ -25142,7 +25155,7 @@
       "notify": {
         "title": "Telling reviewers",
         "label": "Tell reviewers about a new report",
-        "note": "Sent as a notification to devices with this on in Settings › Alerts."
+        "note": "Sent as a notification to devices with this on in Settings › Notifications."
       },
       "state": {
         "title": "Vetting",
@@ -26994,9 +27007,7 @@
       },
       "copied": "Copied",
       "copyFailed": "Copy failed",
-      "grant": "Grant access",
-      "searching": "Searching structures…",
-      "noPlaces": "No matching places"
+      "grant": "Grant access"
     }
   },
   "discord": {
@@ -27034,10 +27045,10 @@
       "applyHint": "Want to join the corporation?",
       "apply": "Apply now",
       "unlinkHint": "You can unlink at any time in",
-      "settings": "Settings, Characters"
+      "settings": "Settings, Discord"
     },
     "links": {
-      "title": "Discord",
+      "title": "Your linked servers",
       "loading": "Loading Discord links",
       "unavailable": "Your Discord links could not be loaded.",
       "empty": "No Discord server is linked to this Character. Press Link your character in your corporation's Discord to link one.",
@@ -27097,5 +27108,38 @@
       "isk": "ISK",
       "solo": "Solo kills"
     }
+  },
+  "places": {
+    "searching": "Searching structures…",
+    "noMatch": "No matching places"
+  },
+  "feedback": {
+    "title": "Send feedback",
+    "kindLabel": "Feedback type",
+    "kind": {
+      "bug": "Bug",
+      "idea": "Idea",
+      "other": "Other"
+    },
+    "prompt": {
+      "bug": "What happened?",
+      "idea": "What would help you?",
+      "other": "What’s on your mind?"
+    },
+    "contact": "Discord name, if you want a reply (optional)",
+    "page": "Page:",
+    "removePage": "Don’t send the page",
+    "disclosure": "Goes to a private Discord channel with the app version and your browser.",
+    "cancel": "Cancel",
+    "send": "Send",
+    "tryAgain": "Try again",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "failed": "Couldn’t send. Your message is still here.",
+    "limited": "Couldn’t send more just now. Try again later.",
+    "discordInstead": "Post it on Discord instead",
+    "sent": "Feedback sent. Thank you.",
+    "unavailable": "Couldn’t open the feedback form."
   }
 }

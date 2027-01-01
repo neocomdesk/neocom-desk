@@ -2,12 +2,15 @@ import { test, expect, PHONE } from './support/testBase';
 import { signInAndGoto } from './support/authSeed';
 import { CHARACTER_ID } from './support/fixtureData';
 import { expectNoPageOverflow } from './support/overflow';
+import { DAY_MS } from '../src/lib/age';
 
 const LONG_NAME = 'The Extraordinarily Long Named Corporation Of Many Many Words Indeed';
 
+const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString();
+
 const CORP_HISTORY = [
-  { record_id: 2, corporation_id: 98000002, start_date: '2026-01-01T00:00:00Z' },
-  { record_id: 1, corporation_id: 98000001, start_date: '2025-01-01T00:00:00Z' },
+  { record_id: 2, corporation_id: 98000002, start_date: daysAgo(30) },
+  { record_id: 1, corporation_id: 98000001, start_date: daysAgo(400) },
 ];
 
 const CORP_NAMES = [

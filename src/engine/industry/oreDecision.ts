@@ -26,7 +26,8 @@ export interface OreAllocationResult {
 
 export function allocateOreToNeeds(
   needs: Readonly<Record<number, number>>,
-  stacks: readonly OreStack[]
+  stacks: readonly OreStack[],
+  replacementPrices?: Readonly<Record<number, number>>
 ): OreAllocationResult {
   const remaining: Record<number, number> = {};
   for (const [id, qty] of Object.entries(needs)) if (qty > 0) remaining[Number(id)] = qty;
@@ -40,7 +41,10 @@ export function allocateOreToNeeds(
     }).outputs.filter((o) => (needs[o.typeId] ?? 0) > 0);
 
   const cost = (stack: OreStack) => {
-    const mineral = yieldOf(stack, 1).reduce((sum, o) => sum + o.quantity, 0);
+    const mineral = yieldOf(stack, 1).reduce(
+      (sum, o) => sum + o.quantity * (replacementPrices ? (replacementPrices[o.typeId] ?? 0) : 1),
+      0
+    );
     return mineral > 0 ? (stack.rawUnitPrice * stack.portionSize) / mineral : Infinity;
   };
 

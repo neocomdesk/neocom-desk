@@ -6,13 +6,17 @@ import { setDiscordBackendOverride } from '@/features/corp/discord/discordBacken
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { DiscordSettingsPanel } from './DiscordSettingsPanel';
 
-const access = vi.hoisted(() => ({ director: false }));
+const access = vi.hoisted(() => ({
+  director: false,
+  state: 'ready' as 'ready' | 'unknown',
+  readFailed: false,
+}));
 
 vi.mock('@/features/corp/useCorpAccess', () => ({
   useCorpAccess: () => ({
-    state: 'ready',
+    state: access.state,
     capabilities: { ...NO_CORP_CAPABILITIES, canConfigureDiscord: access.director },
-    readFailed: false,
+    readFailed: access.readFailed,
     retry: () => {},
   }),
 }));
@@ -23,6 +27,8 @@ vi.mock('@/features/corp/owner', async (importOriginal) => ({
 }));
 
 beforeEach(() => {
+  access.state = 'ready';
+  access.readFailed = false;
   useActiveCharacter.setState({ activeCharacterId: 7, hydrated: true });
   setDiscordBackendOverride({
     get: vi.fn().mockResolvedValue({ install: null, pending: null }),
@@ -38,17 +44,22 @@ afterEach(() => {
 });
 
 describe('DiscordSettingsPanel', () => {
-  it('tells a character without Director that only Directors connect Discord', () => {
+  it('renders nothing for a character without Director', () => {
     access.director = false;
-    render(<DiscordSettingsPanel />);
-    expect(screen.getByText('Only Directors connect Discord')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /start connecting/i })).toBeNull();
+    const { container } = render(<DiscordSettingsPanel />);
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('offers a Director the connection', async () => {
     access.director = true;
     render(<DiscordSettingsPanel />);
     expect(await screen.findByRole('button', { name: /start connecting/i })).toBeInTheDocument();
-    expect(screen.queryByText('Only Directors connect Discord')).toBeNull();
+  });
+
+  it('offers a retry when the corp role read failed', () => {
+    access.state = 'unknown';
+    access.readFailed = true;
+    render(<DiscordSettingsPanel />);
+    expect(screen.getByRole('button', { name: /retry|try again/i })).toBeInTheDocument();
   });
 });

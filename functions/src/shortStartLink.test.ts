@@ -4,7 +4,6 @@ import {
   NEW_LINK_WINDOW_MS,
   NEW_LINK_GAP_MS,
   checkNewLink,
-  type CallerState,
   START_LINK_TTL_MS,
   FLEET_LINK_TTL_MS,
   shareTypeOf,
@@ -16,6 +15,7 @@ import {
   shortIdFor,
   type ShortLinkStore,
 } from './shortStartLink.js';
+import type { CallerState } from './windowLimit.js';
 
 describe('canonicalSearch', () => {
   it('puts the fields in one fixed order, whatever order they arrive in', () => {
@@ -293,6 +293,9 @@ describe('checkNewLink', () => {
   it('reports the gap before the hour when both apply', () => {
     const full: CallerState = { lastAt: 5000, windowStart: 0, count: NEW_LINKS_PER_WINDOW };
     expect(checkNewLink(full, 6000)).toMatchObject({ ok: false, reason: 'gap' });
-    expect(checkNewLink(full, 5000 + NEW_LINK_GAP_MS)).toMatchObject({ ok: false, reason: 'hour' });
+    expect(checkNewLink(full, 5000 + NEW_LINK_GAP_MS)).toMatchObject({
+      ok: false,
+      reason: 'window',
+    });
   });
 });

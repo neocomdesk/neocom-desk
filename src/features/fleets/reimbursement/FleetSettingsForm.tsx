@@ -1,15 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import {
-  Button,
-  Field,
-  Fields,
-  NativeSelect,
-  SegmentedControl,
-  Spinner,
-  TextInput,
-} from '@/components/ui';
+import { Button, Field, Fields, NativeSelect, Spinner, TextInput } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import { clampHoldBack } from '@/engine/communities/fleetPayouts';
@@ -19,6 +11,11 @@ import {
   type PayoutDefaults,
   type ReimbursementRuleSet,
 } from '@/engine/fleets/settings';
+import {
+  SegmentedRow,
+  SettingsHint,
+  settingsNumberClassName,
+} from '@/features/settings/settingsFields';
 import { useCorpAccess } from '@/features/corp/useCorpAccess';
 import { formatIsk } from '@/lib/isk';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -27,7 +24,10 @@ import { usePayoutDefaults, useReimbursementSettings } from '../fleetSettings';
 import { RuleSetDialog } from './RuleSetDialog';
 import { basePays } from './basePays';
 
-function PayoutDefaultsFields() {
+const RULES: readonly PayoutDefaults['rule'][] = ['weighted', 'equal'];
+const BASES: readonly PayoutDefaults['basis'][] = ['buy', 'sell'];
+
+export function PayoutDefaultsFields() {
   const { t } = useTranslation();
   const defaults = usePayoutDefaults((state) => state.value);
   const setDefaults = usePayoutDefaults((state) => state.setValue);
@@ -41,25 +41,25 @@ function PayoutDefaultsFields() {
     setHoldText(null);
   };
   return (
-    <Fields variant="stacked">
-      <Field label={t('fleets.settings.rule')}>
-        <SegmentedControl
-          size="sm"
-          label={t('fleets.settings.rule')}
-          value={defaults.rule}
-          onChange={(rule) => change({ rule })}
-          options={[
-            { value: 'weighted', label: t('fleets.payouts.split.byMinutes') },
-            { value: 'equal', label: t('communities.payouts.compose.ruleEqual') },
-          ]}
-        />
-      </Field>
+    <Fields variant="form">
+      <SegmentedRow
+        label={t('fleets.settings.rule')}
+        options={RULES}
+        selected={defaults.rule}
+        onSelect={(rule) => change({ rule })}
+        labelFor={(rule) =>
+          t(
+            rule === 'weighted'
+              ? 'fleets.payouts.split.byMinutes'
+              : 'communities.payouts.compose.ruleEqual'
+          )
+        }
+      />
       <Field label={t('communities.payouts.compose.holdBack')} htmlFor="fleet-hold-back">
         <TextInput
           id="fleet-hold-back"
-          size="sm"
           inputMode="numeric"
-          className="w-20 text-right"
+          className={settingsNumberClassName}
           value={holdText ?? String(defaults.holdBackPct)}
           onChange={(event) => setHoldText(event.target.value)}
           onBlur={commitHold}
@@ -68,7 +68,6 @@ function PayoutDefaultsFields() {
       <Field label={t('fleets.settings.hub')} htmlFor="fleet-loot-hub">
         <NativeSelect
           id="fleet-loot-hub"
-          size="sm"
           value={defaults.hubId ?? ''}
           onChange={(event) => change({ hubId: event.target.value || null })}
         >
@@ -80,18 +79,19 @@ function PayoutDefaultsFields() {
           ))}
         </NativeSelect>
       </Field>
-      <Field label={t('communities.payouts.compose.basis')}>
-        <SegmentedControl
-          size="sm"
-          label={t('communities.payouts.compose.basis')}
-          value={defaults.basis}
-          onChange={(basis) => change({ basis })}
-          options={[
-            { value: 'buy', label: t('communities.payouts.compose.basisBuy') },
-            { value: 'sell', label: t('communities.payouts.compose.basisSell') },
-          ]}
-        />
-      </Field>
+      <SegmentedRow
+        label={t('communities.payouts.compose.basis')}
+        options={BASES}
+        selected={defaults.basis}
+        onSelect={(basis) => change({ basis })}
+        labelFor={(basis) =>
+          t(
+            basis === 'buy'
+              ? 'communities.payouts.compose.basisBuy'
+              : 'communities.payouts.compose.basisSell'
+          )
+        }
+      />
     </Fields>
   );
 }
@@ -114,7 +114,7 @@ export function CorpSrpNote() {
   );
 }
 
-function RuleSets() {
+export function RuleSets({ heading = false }: { heading?: boolean }) {
   const { t } = useTranslation();
   const held = useReimbursementSettings((state) => state.value);
   const setHeld = useReimbursementSettings((state) => state.setValue);
@@ -122,9 +122,9 @@ function RuleSets() {
   const [removing, setRemoving] = useState<ReimbursementRuleSet | null>(null);
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-semibold">{t('fleets.reimbursement.sets')}</h3>
+      {heading && <h3 className="text-sm font-semibold">{t('fleets.reimbursement.sets')}</h3>}
       {held.sets.length === 0 ? (
-        <p className="text-sm text-text-dim">{t('fleets.reimbursement.noSets')}</p>
+        <SettingsHint>{t('fleets.reimbursement.noSets')}</SettingsHint>
       ) : (
         <ul aria-label={t('fleets.reimbursement.sets')} className="divide-y divide-line text-sm">
           {held.sets.map((set) => (
@@ -195,7 +195,7 @@ export function FleetSettingsForm() {
         <h3 className="text-sm font-semibold">{t('fleets.settings.payoutDefaults')}</h3>
         <PayoutDefaultsFields />
       </div>
-      <RuleSets />
+      <RuleSets heading />
     </div>
   );
 }

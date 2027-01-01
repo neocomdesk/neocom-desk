@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { OreStack } from './oreDecision';
+import { allocateOreToNeeds, type OreStack } from './oreDecision';
 import type { BuyableOre } from './oreBuyPlan';
 import { isIce } from './reprocessingPlan';
 import {
+  chooseOwnOre,
   oreHaveChanges,
   sideToBuyDirect,
   oreSoldGain,
@@ -253,7 +254,12 @@ describe('adding own ore to Have', () => {
 
   function run(left: number, have: number, assets: number) {
     const haveFor = () => have;
-    const { oreNeeds, inAssets } = splitHaveForOre({ 34: left }, haveFor, () => assets);
+    const { oreNeeds, inAssets } = splitHaveForOre(
+      { 34: 1100 },
+      { 34: left },
+      haveFor,
+      () => assets
+    );
     const sourcing = sourceMinerals({
       needs: oreNeeds,
       stillToBuy: { 34: left },
@@ -333,5 +339,88 @@ describe('oreSoldGain', () => {
   it('is zero when the ore or a credited material has no price', () => {
     expect(oreSoldGain({ ...input, rawSellNow: undefined })).toBe(0);
     expect(oreSoldGain({ ...input, mineralCost: {} })).toBe(0);
+  });
+});
+
+describe('splitHaveForOre', () => {
+  it('keeps a material Have covers in full in the ore needs for the part not in assets', () => {
+    expect(
+      splitHaveForOre(
+        { 34: 1000 },
+        {},
+        () => 1000,
+        () => 300
+      )
+    ).toEqual({ oreNeeds: { 34: 700 }, stillToBuy: { 34: 0 }, inAssets: { 34: 300 } });
+  });
+});
+
+describe('splitHaveForOre for supply the pilot holds outright', () => {
+  it('takes it off the ore needs even with none in assets', () => {
+    expect(
+      splitHaveForOre(
+        { 34: 1000 },
+        { 34: 200 },
+        () => 800,
+        () => 0,
+        () => true
+      ).oreNeeds
+    ).toEqual({ 34: 200 });
+  });
+});
+
+describe('chooseOwnOre', () => {
+  const rich: OreStack = { ...veld, typeId: 7, units: 1000, rawUnitPrice: 100 };
+  const cheap: OreStack = { ...veld, typeId: 8, units: 1000, rawUnitPrice: 1 };
+  const choose = (owned: OreStack[], overrides: ReadonlyMap<number, boolean> = new Map()) =>
+    chooseOwnOre({
+      needs: { [TRIT]: 1000 },
+      owned,
+      overrides,
+      salesTaxPct: 0,
+      mineralPrices: { [TRIT]: 5, 7: 100, 8: 1 },
+      directPrices: { [TRIT]: 6 },
+    });
+
+  it('leaves out ore worth more sold than the materials it would give', () => {
+    const { used, betterSold } = choose([rich]);
+    expect(used).toEqual([]);
+    expect(betterSold).toMatchObject([{ typeId: 7, use: { unitsUsed: 500 }, gain: 44000 }]);
+  });
+
+  it('keeps the worthwhile stack when another is better sold', () => {
+    const { used, betterSold } = choose([rich, { ...cheap, units: 200 }]);
+    expect(used.map((s) => s.typeId)).toEqual([8]);
+    expect(betterSold.map((b) => b.typeId)).toEqual([7]);
+  });
+
+  it('follows the pilot when they tick or untick a stack', () => {
+    expect(choose([rich], new Map([[7, true]])).used.map((s) => s.typeId)).toEqual([7]);
+    expect(choose([cheap], new Map([[8, false]])).used).toEqual([]);
+  });
+
+  it('ranks ore by what its materials cost to buy, not by unit count', () => {
+    const bulk: OreStack = {
+      ...veld,
+      typeId: 1,
+      materials: [
+        { typeId: TRIT, quantity: 400 },
+        { typeId: PYER, quantity: 2 },
+      ],
+    };
+    const scarce: OreStack = {
+      ...veld,
+      typeId: 2,
+      materials: [
+        { typeId: TRIT, quantity: 2 },
+        { typeId: PYER, quantity: 200 },
+      ],
+    };
+    const used = (prices?: Record<number, number>) =>
+      allocateOreToNeeds({ [TRIT]: 1, [PYER]: 1 }, [bulk, scarce], prices)
+        .ores.filter((o) => o.unitsUsed > 0)
+        .map((o) => o.typeId);
+    expect(used()).toEqual([1]);
+    expect(used({ [TRIT]: 1, [PYER]: 1000 })).toEqual([2]);
   });
 });

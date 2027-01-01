@@ -3,6 +3,7 @@ import { useNavBadges } from './navBadges';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useFeedback } from '@/features/feedback/store';
 import { Modal } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
@@ -20,7 +21,7 @@ import {
 } from './navDestinations';
 import { canHide, FOOTER_PAGES, recentNavFor, viewPathFor } from './navRail';
 import { useHiddenNav, useRecentNav } from './navPreferences';
-import { NavColorPicker, NavHideToggle, NavItem } from './NavItem';
+import { NavButton, NavColorPicker, NavHideToggle, NavItem } from './NavItem';
 import { lockedTipKey, visitorLocked } from './visitorMode';
 import { MoreSheetUpdateRow } from './MoreSheetUpdateRow';
 import { useSettingsNeedsAttention } from './settingsAttention';
@@ -248,6 +249,14 @@ export function MobileMoreSheet({
               />
             ))}
           </div>
+          <NavButton
+            icon={<Icon.Feedback aria-hidden="true" size={Icon.ICON_SIZE.sm} />}
+            label={t('feedback.title')}
+            onClick={() => {
+              onClose();
+              useFeedback.getState().show();
+            }}
+          />
           {renderCharacterLink(pathname + search)}
         </div>
       </div>

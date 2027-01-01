@@ -87,7 +87,7 @@ test('Settings > Data age stays inside a 390px page', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'You are in' })).toBeVisible();
   await page.evaluate(() => {
     const base = location.pathname.replace(/\/clones\/?$/, '');
-    history.pushState({}, '', `${base}/settings/dataAge`);
+    history.pushState({}, '', `${base}/settings/app`);
     dispatchEvent(new PopStateEvent('popstate'));
   });
   await expect(page.getByRole('heading', { name: /^Data age$/i })).toBeVisible();

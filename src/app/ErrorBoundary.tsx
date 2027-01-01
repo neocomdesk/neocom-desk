@@ -1,6 +1,7 @@
 import { reportUsage } from '@/lib/reportUsage';
 import { Component, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFeedback } from '@/features/feedback/store';
 import { Button } from '@/components/ui';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
@@ -67,6 +68,9 @@ function ErrorScreen({ inline }: { inline: boolean }) {
       </p>
       <Button size="sm" onClick={() => window.location.reload()}>
         {t('error.reload', { defaultValue: 'Reload' })}
+      </Button>
+      <Button size="sm" onClick={() => useFeedback.getState().show()}>
+        {t('feedback.title', { defaultValue: 'Send feedback' })}
       </Button>
       {!inline && (
         <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">

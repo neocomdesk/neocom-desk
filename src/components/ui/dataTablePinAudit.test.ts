@@ -7,6 +7,7 @@ const SRC = join(ROOT, 'src');
 
 const ALLOWLIST: Record<string, string> = {
   'src/features/market/CompareAttributesMatrix.tsx': 'hand-rolled sticky attribute column',
+  'src/features/settings/ActivityLogPanel.tsx': 'read-only, fits 390px with no sideways scroll',
 };
 
 const EXTRA_COLUMN_SOURCES: Record<string, string[]> = {};

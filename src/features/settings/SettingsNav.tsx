@@ -27,6 +27,14 @@ export function SettingsNav({ groups, value }: SettingsNavProps) {
   const { t } = useTranslation();
   const updateAvailable = useUpdateStatusLine().status === 'available';
   const storageAtRisk = useStorageAtRisk((s) => s.atRisk);
+  const appAttention =
+    updateAvailable && storageAtRisk
+      ? 'settings.appAttentionBoth'
+      : updateAvailable
+        ? 'settings.update.available'
+        : storageAtRisk
+          ? 'settings.offline.atRisk'
+          : null;
 
   return (
     <nav aria-label={t('settings.navLabel')} className={sectionRailClassName}>
@@ -40,12 +48,7 @@ export function SettingsNav({ groups, value }: SettingsNavProps) {
               <li key={id}>
                 <SectionRailLink to={tabPath(SETTINGS_TABS, id)} active={id === value}>
                   {t(settingsSectionLabelKey(id))}
-                  {id === 'app' && updateAvailable && (
-                    <AttentionDot label={t('settings.update.available')} />
-                  )}
-                  {id === 'offline' && storageAtRisk && (
-                    <AttentionDot label={t('settings.offline.atRisk')} />
-                  )}
+                  {id === 'app' && appAttention && <AttentionDot label={t(appAttention)} />}
                 </SectionRailLink>
               </li>
             ))}
@@ -97,7 +100,7 @@ export function SettingsIndex({ groups, summaries }: SettingsIndexProps) {
                       <span className="min-w-0">
                         <span className="block text-text">
                           {t(settingsSectionLabelKey(id))}
-                          {id === 'offline' && storageAtRisk && (
+                          {id === 'app' && storageAtRisk && (
                             <AttentionDot label={t('settings.offline.atRisk')} />
                           )}
                         </span>

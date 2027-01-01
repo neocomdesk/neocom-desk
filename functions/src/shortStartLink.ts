@@ -1,6 +1,7 @@
 import { DAY_MS, HOUR_MS } from './timeConstants.js';
 import { POP_ID } from './sharedPops.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { checkWindowLimit, type CallerState } from './windowLimit.js';
 
 export const SURVEY_START_SHARE_TYPE = 'survey-start';
 export const FLEET_OP_SHARE_TYPE = 'fleet-op';
@@ -11,26 +12,12 @@ export const SHORT_LINK_LIMITS = 'shortLinkLimits';
 export const NEW_LINKS_PER_WINDOW = 30;
 export const NEW_LINK_WINDOW_MS = HOUR_MS;
 
-export interface CallerState {
-  lastAt: number;
-  windowStart: number;
-  count: number;
-}
-
-export type LimitCheck =
-  { ok: true; next: CallerState } | { ok: false; limitedFor: number; reason: 'gap' | 'hour' };
-
-export function checkNewLink(state: CallerState | null, now: number): LimitCheck {
-  const fresh = state === null || now - state.windowStart >= NEW_LINK_WINDOW_MS;
-  const windowStart = fresh ? now : state.windowStart;
-  const count = fresh ? 0 : state.count;
-  if (state !== null && now - state.lastAt < NEW_LINK_GAP_MS) {
-    return { ok: false, limitedFor: NEW_LINK_GAP_MS - (now - state.lastAt), reason: 'gap' };
-  }
-  if (count >= NEW_LINKS_PER_WINDOW) {
-    return { ok: false, limitedFor: windowStart + NEW_LINK_WINDOW_MS - now, reason: 'hour' };
-  }
-  return { ok: true, next: { lastAt: now, windowStart, count: count + 1 } };
+export function checkNewLink(state: CallerState | null, now: number) {
+  return checkWindowLimit(state, now, {
+    gapMs: NEW_LINK_GAP_MS,
+    perWindow: NEW_LINKS_PER_WINDOW,
+    windowMs: NEW_LINK_WINDOW_MS,
+  });
 }
 
 const MAX_PLACE = 120;
@@ -127,7 +114,7 @@ export function shortIdFor(search: string, attempt = 0): string {
   return shortIdFor(search, attempt + 1000);
 }
 
-export type ClaimResult = 'ok' | 'taken' | { limitedFor: number; reason: 'gap' | 'hour' };
+export type ClaimResult = 'ok' | 'taken' | { limitedFor: number; reason: 'gap' | 'window' };
 
 export interface ShortLinkStore {
   claim(

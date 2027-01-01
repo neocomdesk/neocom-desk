@@ -10,13 +10,13 @@ Command palette (`src/features/commandPalette`) is covered elsewhere; here only 
 | FAQ | `src/features/faq/FaqPanel.tsx` (+ `whatWeStore.ts`) | collapsible questions, one of them "How do I find skills to train?"; "what we store" commitments |
 | Videos | `src/features/videos/VideosPanel.tsx` | help video clips |
 | Change log | `src/features/help/ChangelogPanel.tsx` | release entries, newest open |
-| Support | `src/features/help/HelpPanel.tsx` | Discord, source, say thanks |
+| Support | `src/features/help/HelpPanel.tsx` | Send feedback, Discord, source, say thanks |
 
 ## Purpose and user goal
 
 "How do I do this faster, and what do you do with my data?" A pilot comes here for the keys and paste tricks, the "What we store" commitments, or how to report a bug. Help is not a setting (`20261002-145653-lp-store-under-market-pilot-lookup-its-own`).
 
-- **Top jobs (ranked):** 1. "Which keys and pastes does the app answer to?" (Shortcuts, the default tab). 2. "What syncs, what stays here, and what do you change in EVE?" (FAQ, `20260907-205018`). 3. "Where do I report a bug or idea?" (Support: Discord).
+- **Top jobs (ranked):** 1. "Which keys and pastes does the app answer to?" (Shortcuts, the default tab). 2. "What syncs, what stays here, and what do you change in EVE?" (FAQ, `20260907-205018`). 3. "Where do I report a bug or idea?" (Send feedback, or Discord).
 - **Device and cadence:** desktop primary (owner, 2026-10-11), occasional; the keyboard and the client paste routes it documents are desk tools. Phone parity: footer page with `mobileTab: false`; on a phone it is a More sheet row.
 - **Above the fold:** tab bar (Shortcuts, Videos, FAQ, Change log, Support) and the first panel of the open tab.
 - **Not for:** changing anything (Settings); per-page help (InfoTooltips on each surface).
@@ -49,8 +49,8 @@ Three panels (Keyboard shortcuts, Paste anywhere, On a page), definition lists (
   1. What syncs between my devices? (`WHAT_WE_STORE_GROUPS` "synced"): Skill Plans; Build Plans; Production Runs (with linked sales/orders); Market Quickbar; pinned stations/structures in Assets; PI resource picks; Moon Mining payees and assignments (incl. the ore and ISK snapshot); saved Fittings (name + share code); already-seen alerts (kept 30 days); synced preferences with sub-bullets (notifications, defaults, industry, market, skills incl. Alpha/Omega, fittings, PI and mining tax, layout incl. Overview cards and hidden nav pages, travel and Route Safety). Filed under each character's EVE ID, never a name or email.
   2. What stays on this device? ("local"): all ESI character data (assets, wallet, contracts, mail, contacts, clones, calendar, skills, queue, jobs, colonies); corporation data; market prices/books/LP stores; a year of mining ledger; the EVE login token (never leaves); display settings and remembered sorts/filters/sections; Ansiblex jump gate list.
   3. Does Neocom Desk change anything in EVE? The seven writes (mail read flag, calendar response, mail send, Fitting save, autopilot waypoints, Open in EVE, fleet invite). Text `settings.faq.store.notes.writes`.
-  4. How do I delete my data? Settings > Log out & delete > Delete all data (remote then device); Log out of all characters clears the device only; plus the removal note (removing a Character clears the device only; remote copy deleted after 90 days idle).
-  5. How do I force an update? Settings > Update app (checks and reloads).
+  4. How do I delete my data? Settings > Backup & removal > Delete all data (remote then device); Log out of all characters clears the device only; plus the removal note (removing a Character clears the device only; remote copy deleted after 90 days idle).
+  5. How do I force an update? Settings > App & storage > Update now (checks and reloads).
   6. What notifications arrive when the app is closed? Only alerts with a time known ahead (skill level done, training stopped/queue ending, industry job done, courier due, clone jump ready, PI extraction/expiry, calendar start, structure low fuel, EVE timers); everything else needs the app open; push stores token, character IDs and 72 h of alert text; turn on in Settings > Notifications.
   7. Do you collect crash reports? Error and page only; no IPs; no request/response bodies; EVE tokens stripped.
   8. How do backups work? Password-encrypted file incl. login tokens, written only on button press, saved where the pilot puts it, never seen by the app.
@@ -66,13 +66,19 @@ Three panels (Keyboard shortcuts, Paste anywhere, On a page), definition lists (
 
 Three `Panel`s of prose with `Trans` (links mid-sentence):
 
-- "Bugs, ideas and chat": everything goes through Discord (`DISCORD_URL`, `ExternalLink`); hint to include steps and expected result.
-- "Source code": open source on GitHub (`REPO_URL`), pull requests welcome; hint to report bugs/ideas on Discord, not GitHub.
+- "Bugs, ideas and chat": a **Send feedback** button and a Discord link (`DISCORD_URL`, `ExternalLink`); hint to include steps and expected result.
+- "Source code": open source on GitHub (`REPO_URL`), pull requests welcome; hint to report bugs/ideas here or on Discord, not GitHub.
 - "Say thanks": in game "Mero Otichoda"; donations welcome, never expected; app stays free.
+
+## Send feedback
+
+`src/features/feedback`. A dialog (Bug, Idea or Other; message up to 1500 characters; optional Discord name; the page, which the sender can remove) opened from the rail footer, the phone More sheet, this tab, the command palette and the error screens. No login needed. The page is the route pattern, never a share code or id; from Help it is the last page visited before it, and none if there was none. Success closes with a toast; a failure keeps the text and offers Copy, Try again and Discord.
+
+Server: the `submitFeedback` action of `alertsCall` posts to the webhook in the `FEEDBACK_WEBHOOK` secret with mentions off. Limits: 10 per IP a day, 200 a day in total (`feedbackLimits`).
 
 ## Persistence, scopes and states
 
-No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Static strings (`settings.faq.*`, `settings.help.*`, `shortcuts.*` in `en.json`) plus the `SHORTCUTS` array. FAQ open/closed state is component-local (all closed on load). States: none, except the Change log and Videos tabs, which load. Mobile: lists collapse to one column. `docs/DESIGN.md` 6c governs link/disclosure styling; `public/privacy.html` and `public/data-credit.html` (login footer; privacy also from the FAQ) and `public/delete-data.html` are the other user-facing statements.
+No ESI, no scope, no Dexie, no URL state beyond the tab path; only Send feedback reaches a server (below). Static strings (`settings.faq.*`, `settings.help.*`, `shortcuts.*` in `en.json`) plus the `SHORTCUTS` array. FAQ open/closed state is component-local (all closed on load). States: none, except the Change log and Videos tabs, which load. Mobile: lists collapse to one column. `docs/DESIGN.md` 6c governs link/disclosure styling; `public/privacy.html` and `public/data-credit.html` (login footer; privacy also from the FAQ) and `public/delete-data.html` are the other user-facing statements.
 
 ## Decisions
 
@@ -80,7 +86,7 @@ No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Stat
 
 ## Tests assert
 
-- `HelpPanel.test.tsx`: Support has the "Bugs, ideas and chat" panel with a Discord link (`DISCORD_URL`, `target=_blank`, `rel` has `noopener`); "Source code" links `REPO_URL` the same way and says report bugs and ideas on Discord not GitHub; "Say thanks" names Mero Otichoda and says donations are "never expected".
+- `HelpPanel.test.tsx`: Support has the "Bugs, ideas and chat" panel with a Discord link (`DISCORD_URL`, `target=_blank`, `rel` has `noopener`); "Source code" links `REPO_URL` the same way and says report bugs and ideas here or on Discord, not GitHub; "Say thanks" names Mero Otichoda and says donations are "never expected".
 - `FaqPanel.test.tsx` ("What We Store"): every synced collection in the registry maps to an existing FAQ line and every synced line maps to a collection; synced lines keep their reading order; every synced setting key has words in the FAQ; questions render closed (`aria-expanded=false`), exact question count, delete and update questions exist; opening renders every group and line once; how-to answers say where to go ("Update now", push kinds text); exactly two groups and no group listing things we do not hold; states the cases where something leaves the device (push, crash reports, writes to EVE); says when a removed character's synced copy leaves our servers; does not claim EVE data is uploaded; points to the Help Support tab.
 - `legacyPaths.test.ts`: `/settings/faq` -> `/help/faq`, `/settings/help` -> `/help/support`; unknown paths and prefix-only matches are left alone.
 
@@ -90,7 +96,7 @@ No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Stat
 - The "Single-key shortcuts" switch (Settings › Display) is the WCAG 2.1.4 answer for the `G` sequences and `?`; they are not remappable (decision `20261016-121137`).
 - Shortcut list is static (rendered from the `SHORTCUTS` array, no per-context filtering); the only page-level shortcuts documented are the "On a page" rows (the `G` sequences are global and listed in the first panel) (Mod+S and Mod+Shift+S are Fittings-only).
 - No search or anchor links within FAQ; open state is local (not in URL), so a specific answer cannot be linked (only the tab: `/help/faq`).
-- Support tab has no in-app bug-report form, version/build number or diagnostics copy; Discord only.
+- Support tab shows no version/build number or diagnostics copy.
 - No Help entry for per-page behaviour (e.g. what a card or column means); only InfoTooltips on individual surfaces.
 
 ## Interview Q&A
@@ -101,9 +107,9 @@ No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Stat
 4. How is the FAQ kept honest? `whatWeStore.ts` mirrors `syncedCollections.ts` (typed `faqItem`), `SYNCED_SETTING_KEYS` and Sentry config; decision `20260907-205018`.
 5. What syncs vs stays local? See FAQ answers 1-2 above; ESI data and tokens never sync.
 6. What does the app write to EVE? Six writes listed in FAQ 3 and on Login.
-7. How do you delete data? Settings > Log out & delete; remote purge then device wipe; removal leaves remote 90 days.
+7. How do you delete data? Settings > Backup & removal; remote purge then device wipe; removal leaves remote 90 days.
 8. What reaches us from a push device? Token, character IDs, next 72 h of alert text.
-9. How do you get an update now? Settings > Update app.
+9. How do you get an update now? Settings > App & storage > Update now.
 10. Which shortcut opens the palette? Cmd/Ctrl+K (works in text fields); `?` opens Shortcuts.
 
 ## Improvement ideas
@@ -144,7 +150,7 @@ Start with the New to EVE part of the FAQ. Then use the ship tree to pick a ship
 
 ### Where can I get help or report a bug?
 
-Open **Help & FAQ** at the bottom of the menu for the FAQ, shortcuts and videos. Bugs and ideas go to our Discord, linked under **Support**.
+Press **Send feedback** at the bottom of the menu, or under More on a phone. You do not need to log in. You can also chat on our Discord, linked in **Help & FAQ** under **Support**, where the FAQ, shortcuts and videos are too.
 
 - Page: `/help/support`
 - Login: not needed
@@ -309,16 +315,16 @@ No. No data is sold, none is shared with advertisers, and there are no ads in th
 
 ### Does it track what I do?
 
-It counts which pages and features get used, without your name or character. You can turn that off in Settings, under **App & backup**, with **Send usage statistics**. It also sends crash reports so bugs can be fixed. Those can include character or item numbers, but never your login.
+It counts which pages and features get used, without your name or character. You can turn that off in Settings, under **Sync & privacy**, with **Send usage statistics**. It also sends crash reports so bugs can be fixed. Those can include character or item numbers, but never your login.
 
-- Page: `/settings/app`
+- Page: `/settings/sync`
 - Login: not needed
 - Also asked as: track me, tracking, analytics, usage statistics, telemetry, crash reports, tracks, spying, spy on me
 - Answer id: `data-tracking`
 
 ### How do I remove its access?
 
-Go to EVE's own authorized apps page and revoke Neocom Desk there. There is a link in Settings, under **Permissions**. That cancels its access on EVE's side. To clear what is already saved, use Delete all data in Settings, under **Log out & delete**.
+Go to EVE's own authorized apps page and revoke Neocom Desk there. There is a link in Settings, under **Permissions**. That cancels its access on EVE's side. To clear what is already saved, use Delete all data in Settings, under **Backup & removal**.
 
 - Page: `/help/faq`
 - Login: not needed
@@ -327,10 +333,10 @@ Go to EVE's own authorized apps page and revoke Neocom Desk there. There is a li
 
 ### How do I delete my data?
 
-Go to Settings, then **Log out & delete**, and choose **Delete all data**. It deletes your synced data from the server and clears that device. Corporation records, such as moon tax and ship replacement claims, stay with the corporation. Do it on each device you use.
+Go to Settings, then **Backup & removal**, and choose **Delete all data**. It deletes your synced data from the server and clears that device. Corporation records, such as moon tax and ship replacement claims, stay with the corporation. Do it on each device you use.
 
 - Why: Another device that is still logged in keeps its own copy and can sync it back.
-- Page: `/settings/device`
+- Page: `/settings/backup`
 - Login: not needed
 - Also asked as: delete data, delete my data, delete everything, remove account, delete my account, log out, erase, remove my data
 - Answer id: `delete-data`

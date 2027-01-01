@@ -27,7 +27,7 @@ export function OwnOreTable({
             <Checkbox checked={o.included} onChange={() => onToggle(o.typeId)} />
             <OreName typeId={o.typeId} name={name(o.typeId)} />
           </label>
-          {o.sellInstead && <SoldMark />}
+          {o.sellGain > 0 && <SoldMark gain={o.sellGain} />}
         </span>
       ),
     },

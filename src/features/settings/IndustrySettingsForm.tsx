@@ -6,7 +6,7 @@ import { useAssumedTe, MIN_ASSUMED_TE, MAX_ASSUMED_TE } from '@/features/industr
 import { useHaulingSetting } from '@/features/industry/haulingSetting';
 import { parsePositivePrice } from '@/features/industry/planInputParsers';
 import { SourcingInput } from '@/features/industry/SourcingInput';
-import { CheckboxField, SettingsFormLoading } from './settingsFields';
+import { CheckboxField, SettingsFormLoading, settingsNumberClassName } from './settingsFields';
 import { cx } from '@/lib/cx';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 
@@ -50,7 +50,7 @@ export function IndustrySettingsForm({ forRankings = false }: { forRankings?: bo
               if (!Number.isFinite(parsed)) return;
               void setAssumedMe(Math.min(MAX_ASSUMED_ME, Math.max(MIN_ASSUMED_ME, parsed)));
             }}
-            className="w-24"
+            className={settingsNumberClassName}
           />
         </Field>
 
@@ -73,11 +73,18 @@ export function IndustrySettingsForm({ forRankings = false }: { forRankings?: bo
                   if (!Number.isFinite(parsed)) return;
                   void setAssumedTe(Math.min(MAX_ASSUMED_TE, Math.max(MIN_ASSUMED_TE, parsed)));
                 }}
-                className="w-24"
+                className={settingsNumberClassName}
               />
             </Field>
 
-            <Field label={t('settings.profitBasisLabel')} note={t('settings.profitBasisHint')}>
+            <Field
+              label={t('settings.profitBasisLabel')}
+              note={
+                <>
+                  {t('settings.profitBasisHint')} {t('settings.scope.device')}
+                </>
+              }
+            >
               <SegmentedControl
                 label={t('settings.profitBasisLabel')}
                 uppercase={false}
@@ -102,7 +109,7 @@ export function IndustrySettingsForm({ forRankings = false }: { forRankings?: bo
             value={haulingRate}
             label={t('settings.haulingRateLabel')}
             inputMode="decimal"
-            widthClassName="w-24 sm:text-left!"
+            widthClassName="w-28 sm:text-left!"
             size="md"
             parse={(raw) => parsePositivePrice(haulingRate, raw)}
             onCommit={(iskPerM3 = 0) => void setHauling({ ...hauling, iskPerM3 })}

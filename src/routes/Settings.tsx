@@ -13,6 +13,7 @@ import {
 } from '@/features/settings/sections';
 import { SettingsBackLink, SettingsIndex, SettingsNav } from '@/features/settings/SettingsNav';
 import { AnalyticsPanel } from '@/features/settings/AnalyticsPanel';
+import { isSyncConfigured } from '@/app/syncStatus';
 import { DevicePanel } from '@/features/settings/DevicePanel';
 import { OfflineDataPanel } from '@/features/settings/OfflineDataPanel';
 import { UpdatePanel } from '@/features/settings/UpdatePanel';
@@ -31,10 +32,11 @@ import { MobileTabsPanel } from '@/features/settings/MobileTabsPanel';
 import { IndustryDefaultsPanel } from '@/features/settings/IndustryDefaultsPanel';
 import { BpcSourcingDefaultsPanel } from '@/features/settings/BpcSourcingDefaultsPanel';
 import { PiDefaultsPanel } from '@/features/settings/PiDefaultsPanel';
+import { RefiningDefaultsPanel } from '@/features/settings/RefiningDefaultsPanel';
 import { MarketDefaultsPanel } from '@/features/settings/MarketDefaultsPanel';
 import { MiningTaxDefaultsPanel } from '@/features/settings/MiningTaxDefaultsPanel';
 import { FleetDefaultsPanel } from '@/features/settings/FleetDefaultsPanel';
-import { CharacterDefaultsPanel } from '@/features/settings/CharacterDefaultsPanel';
+import { DefaultCharactersPanel } from '@/features/settings/DefaultCharactersPanel';
 import { DiscordLinksPanel } from '@/features/discord/DiscordLinksPanel';
 import { CorpDefaultsPanel } from '@/features/settings/CorpDefaultsPanel';
 import { CorpWatchlistPanel } from '@/features/settings/CorpWatchlistPanel';
@@ -95,14 +97,17 @@ export function Settings() {
   const isIndex = useIsPageIndex(SETTINGS_TABS) && !Object.hasOwn(LEGACY_HASH_TARGETS, hash);
   const corpAccess = useCorpAccess();
   const visitor = useVisitorMode();
+  const discordAvailable =
+    isSyncConfigured() ||
+    (corpAccess.state === 'ready' && corpAccess.capabilities.canConfigureDiscord);
   const groups = useMemo(
     () =>
       visibleSettingsGroups({
         corp: corpAccess.state === 'ready',
-        discord: corpAccess.state === 'ready' && corpAccess.capabilities.canConfigureDiscord,
+        discord: discordAvailable,
         visitor,
       }),
-    [corpAccess.state, corpAccess.capabilities.canConfigureDiscord, visitor]
+    [corpAccess.state, discordAvailable, visitor]
   );
 
   useEffect(() => {
@@ -115,7 +120,9 @@ export function Settings() {
     navigate({ pathname: LEGACY_HASH_TARGETS[hash] }, { replace: true });
   }, [hash, navigate]);
 
-  if (visitor && isHiddenFromVisitor(section)) {
+  const emptyDiscord = section === 'discord' && !discordAvailable && corpAccess.state !== 'unknown';
+
+  if ((visitor && isHiddenFromVisitor(section)) || emptyDiscord) {
     return <Navigate to={tabPath(SETTINGS_TABS, 'display')} replace />;
   }
 
@@ -143,7 +150,7 @@ export function Settings() {
         >
           {section === 'display' && (
             <>
-              <Panel>
+              <Panel title={t('settings.generalTitle')}>
                 <div className="space-y-4">
                   <SettingsScopeHint scope="device" />
                   <Fields variant="form">
@@ -208,6 +215,7 @@ export function Settings() {
                   </Fields>
                 </div>
               </Panel>
+              {!visitor && <DefaultCharactersPanel />}
               <PaletteSettingsPanel />
               {isNarrow && <MobileTabsPanel />}
             </>
@@ -218,10 +226,16 @@ export function Settings() {
               <PermissionsPanel />
             </>
           )}
-          {section === 'sync' && <SyncPrivacyPanel />}
+          {section === 'sync' && (
+            <>
+              {!visitor && <SyncPrivacyPanel />}
+              <AnalyticsPanel />
+            </>
+          )}
           {section === 'industry' && (
             <>
               <IndustryDefaultsPanel />
+              <RefiningDefaultsPanel />
               <BpcSourcingDefaultsPanel />
             </>
           )}
@@ -229,38 +243,36 @@ export function Settings() {
           {section === 'market' && <MarketDefaultsPanel />}
           {section === 'miningTax' && <MiningTaxDefaultsPanel />}
           {section === 'fleets' && <FleetDefaultsPanel />}
-          {section === 'characters' && (
-            <>
-              <CharacterDefaultsPanel />
-              <DiscordLinksPanel />
-            </>
-          )}
           {section === 'corporation' && (
             <>
               <CorpDefaultsPanel />
               <CorpWatchlistPanel />
             </>
           )}
-          {section === 'discord' && <DiscordSettingsPanel />}
+          {section === 'discord' && (
+            <>
+              <DiscordLinksPanel />
+              <DiscordSettingsPanel />
+            </>
+          )}
           {section === 'travel' && <TravelSettingsPanel />}
           {section === 'notifications' && <NotificationsPanel />}
+          {section === 'backup' && (
+            <>
+              <ExportPanel />
+              <ImportPanel />
+              <DevicePanel />
+            </>
+          )}
           {section === 'app' && (
             <>
               <UpdatePanel />
               <InstallAppPanel />
-              <ExportPanel />
-              <ImportPanel />
-              <AnalyticsPanel />
-            </>
-          )}
-          {section === 'device' && <DevicePanel />}
-          {section === 'dataAge' && (
-            <>
+              <OfflineDataPanel />
               <DataPanel />
               <DataAgePanel />
             </>
           )}
-          {section === 'offline' && <OfflineDataPanel />}
           {section === 'activity' && <ActivityLogPanel />}
         </div>
       </div>

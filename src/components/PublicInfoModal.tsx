@@ -1,13 +1,6 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { cx } from '@/lib/cx';
-import { inlineLinkClassName } from '@/components/ui/controlStyles';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { OpenInEveButton } from '@/features/openInEve/OpenInEveButton';
-import { tabDomId } from '@/components/ui/tabPanel';
-import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
-import { useRetryFocus } from '@/lib/useRetryFocus';
-import { useIsPhone } from '@/lib/useIsPhone';
-import { guarded } from '@/app/routeChunks';
+import { lazy, Suspense, useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Button,
@@ -20,6 +13,8 @@ import {
   useTabsId,
   type TabItem,
 } from '@/components/ui';
+import { ExternalLink } from '@/components/ui/ExternalLink';
+import { guarded } from '@/app/routeChunks';
 import { isNpcCharacterId, isNpcCorporationId } from '@/esi/entityIds';
 import { useCharacters } from '@/features/character/useCharacters';
 import { useEntityName } from '@/features/character/useEntityName';
@@ -29,9 +24,19 @@ import {
   type PublicAllianceInfo,
   type PublicCorporationInfo,
 } from '@/features/character/publicInfoData';
-import { loadPilotProfile, type PilotProfile } from '@/features/travel/pilotLookup';
-import { usePublicInfoModalStore, type PublicInfoKind } from '@/stores/publicInfoModal';
+import { CorporationLink } from '@/features/entities';
 import { useEntityInfoBack } from '@/features/entities/useEntityInfoBack';
+import { OpenInEveButton } from '@/features/openInEve/OpenInEveButton';
+import { loadPilotProfile, type PilotProfile } from '@/features/travel/pilotLookup';
+import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { useIsPhone } from '@/lib/useIsPhone';
+import { useRetryFocus } from '@/lib/useRetryFocus';
+import { allianceZkillUrl, characterZkillUrl, corporationZkillUrl } from '@/lib/zkillboard';
+import {
+  usePublicInfoModalStore,
+  type PublicInfoKind,
+  type PublicInfoRequest,
+} from '@/stores/publicInfoModal';
 
 const LazyEmploymentTab = lazy(() =>
   guarded(() => import('@/features/character/PublicInfoEmploymentTab'))
@@ -53,143 +58,51 @@ const LazyFactionModal = lazy(() =>
   guarded(() => import('@/features/standings/modal/FactionModal'))
 );
 const LazyPilotProfileView = lazy(() =>
-  guarded(() => import('@/features/travel/PilotProfileView'))
+  guarded(() => import('@/features/travel/PilotProfileDialogView'))
 );
 
-type TabState<T> =
-  { status: 'idle' } | { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
+type EntityRequest = PublicInfoRequest & { kind: Exclude<PublicInfoKind, 'faction'> };
 
-type CharacterState = TabState<PilotProfile> | { status: 'unknown' };
+type Loaded =
+  | { kind: 'unknown' }
+  | { kind: 'character'; profile: PilotProfile }
+  | { kind: 'npcAgent'; profile: PilotProfile; factionId: number | undefined }
+  | { kind: 'corporation'; data: PublicCorporationInfo }
+  | { kind: 'alliance'; data: PublicAllianceInfo };
 
-const IDLE: TabState<never> = { status: 'idle' };
+async function loadEntity({ kind, id }: EntityRequest): Promise<Loaded> {
+  if (kind === 'character') {
+    const profile = await loadPilotProfile(id);
+    if (profile === null) return { kind: 'unknown' };
+    if (!isNpcCharacterId(id)) return { kind, profile };
+    const corporation = await loadPublicCorporationInfo(profile.corporationId);
+    return { kind: 'npcAgent', profile, factionId: corporation?.faction_id };
+  }
+  if (kind === 'corporation') {
+    const data = await loadPublicCorporationInfo(id);
+    if (!data) throw new Error(`No corporation ${id}`);
+    return { kind, data };
+  }
+  const data = await loadPublicAllianceInfo(id);
+  if (!data) throw new Error(`No alliance ${id}`);
+  return { kind, data };
+}
+
+function nameOf(loaded: Loaded | undefined): string | undefined {
+  if (!loaded || loaded.kind === 'unknown') return undefined;
+  return 'profile' in loaded ? loaded.profile.name : loaded.data.name;
+}
+
+function zkillUrlOf({ kind, id }: EntityRequest): string | null {
+  if (kind === 'character') return isNpcCharacterId(id) ? null : characterZkillUrl(id);
+  if (kind === 'corporation') return isNpcCorporationId(id) ? null : corporationZkillUrl(id);
+  return allianceZkillUrl(id);
+}
 
 export function PublicInfoModal() {
-  const { t } = useTranslation();
-  const back = useEntityInfoBack();
-  const tabsId = useTabsId();
-  const isPhone = useIsPhone();
   const request = usePublicInfoModalStore((state) => state.request);
   const close = usePublicInfoModalStore((state) => state.close);
-  const urlTab = usePublicInfoModalStore((state) => state.tab);
-  const setUrlTab = usePublicInfoModalStore((state) => state.setTab);
-  const characters = useCharacters();
-
-  const [chosenTab, setActiveTab] = useState<PublicInfoKind | 'employment' | 'interactions'>(
-    'character'
-  );
-  const focusAfterCommit = useFocusAfterCommit();
-  const openTab = (id: PublicInfoKind) => {
-    setActiveTab(id);
-    setUrlTab(id);
-    focusAfterCommit(() => document.getElementById(tabDomId(tabsId, id)));
-  };
-  const [character, setCharacter] = useState<CharacterState>(IDLE);
-  const [corporation, setCorporation] = useState<TabState<PublicCorporationInfo>>(IDLE);
-  const [alliance, setAlliance] = useState<TabState<PublicAllianceInfo>>(IDLE);
-  const [attempt, setAttempt] = useState(0);
-  const interactionsOffered =
-    request?.kind === 'character' &&
-    !isNpcCharacterId(request.id) &&
-    character.status === 'ready' &&
-    characters.length > 0 &&
-    !characters.some((c) => c.characterId === request.id);
-  const urlTabValid =
-    urlTab === 'interactions'
-      ? interactionsOffered
-      : urlTab === 'character'
-        ? character.status !== 'idle'
-        : urlTab === 'corporation'
-          ? corporation.status !== 'idle'
-          : urlTab === 'alliance'
-            ? alliance.status !== 'idle'
-            : urlTab === 'employment' &&
-              request?.kind === 'character' &&
-              !isNpcCharacterId(request.id) &&
-              character.status !== 'idle' &&
-              character.status !== 'unknown';
-  const activeTab = urlTabValid ? (urlTab as typeof chosenTab) : chosenTab;
-  const activeState =
-    activeTab === 'character' ? character : activeTab === 'corporation' ? corporation : alliance;
-  const [resultRef, , holdFocus] = useRetryFocus<HTMLDivElement>(
-    activeTab === 'employment' ||
-      activeTab === 'interactions' ||
-      activeState.status === 'ready' ||
-      activeState.status === 'unknown'
-      ? 'ok'
-      : activeState.status === 'error'
-        ? 'failed'
-        : 'busy',
-    request
-  );
-  const retry = () => {
-    holdFocus();
-    setAttempt((n) => n + 1);
-  };
-
-  const tabChosenFor = useRef<typeof request>(null);
-  useEffect(() => {
-    if (!request) {
-      tabChosenFor.current = null;
-      return;
-    }
-    let cancelled = false;
-    void (async () => {
-      if (tabChosenFor.current !== request) {
-        tabChosenFor.current = request;
-        setActiveTab(request.kind);
-      }
-      setCharacter(request.kind === 'character' ? { status: 'loading' } : IDLE);
-      setCorporation(request.kind === 'corporation' ? { status: 'loading' } : IDLE);
-      setAlliance(request.kind === 'alliance' ? { status: 'loading' } : IDLE);
-      if (request.kind === 'faction') return;
-
-      let corporationId: number | undefined;
-      let allianceId: number | undefined;
-
-      if (request.kind === 'character') {
-        let profile: PilotProfile | null;
-        try {
-          profile = await loadPilotProfile(request.id);
-        } catch {
-          if (!cancelled) setCharacter({ status: 'error' });
-          return;
-        }
-        if (cancelled) return;
-        if (profile === null) {
-          setCharacter({ status: 'unknown' });
-          return;
-        }
-        setCharacter({ status: 'ready', data: profile });
-        corporationId = profile.corporationId;
-        allianceId = profile.allianceId ?? undefined;
-        if (allianceId !== undefined) setAlliance({ status: 'loading' });
-      } else if (request.kind === 'corporation') {
-        corporationId = request.id;
-      } else {
-        allianceId = request.id;
-      }
-
-      if (corporationId !== undefined) {
-        setCorporation({ status: 'loading' });
-        const info = await loadPublicCorporationInfo(corporationId);
-        if (cancelled) return;
-        setCorporation(info ? { status: 'ready', data: info } : { status: 'error' });
-        if (request.kind === 'corporation') allianceId = info?.alliance_id;
-      }
-
-      if (allianceId !== undefined) {
-        setAlliance({ status: 'loading' });
-        const info = await loadPublicAllianceInfo(allianceId);
-        if (cancelled) return;
-        setAlliance(info ? { status: 'ready', data: info } : { status: 'error' });
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [request, attempt]);
-
+  const back = useEntityInfoBack();
   if (!request) return null;
   if (request.kind === 'faction') {
     return (
@@ -198,40 +111,70 @@ export function PublicInfoModal() {
       </Suspense>
     );
   }
+  return <EntityDialog request={{ kind: request.kind, id: request.id }} />;
+}
+
+function EntityDialog({ request }: { request: EntityRequest }) {
+  const { t } = useTranslation();
+  const back = useEntityInfoBack();
+  const tabsId = useTabsId();
+  const isPhone = useIsPhone();
+  const close = usePublicInfoModalStore((state) => state.close);
+  const urlTab = usePublicInfoModalStore((state) => state.tab);
+  const setUrlTab = usePublicInfoModalStore((state) => state.setTab);
+  const characters = useCharacters();
+  const { kind, id } = request;
+  const key = `${kind}:${id}`;
+
+  const loader = useCallback(() => loadEntity({ kind, id }), [kind, id]);
+  const load = useKeyedLoad(key, loader);
+  const loaded = load.data;
+  const npcCharacter = kind === 'character' && isNpcCharacterId(id);
+  const pilot = kind === 'character' && !npcCharacter && loaded?.kind !== 'unknown';
 
   const tabs: TabItem[] = [];
-  if (character.status !== 'idle')
-    tabs.push({ id: 'character', label: t('publicInfo.characterTab') });
-  if (corporation.status !== 'idle')
-    tabs.push({ id: 'corporation', label: t('publicInfo.corporationTab') });
-  if (alliance.status !== 'idle') tabs.push({ id: 'alliance', label: t('publicInfo.allianceTab') });
-  const npcCharacter = request.kind === 'character' && isNpcCharacterId(request.id);
-  const npcView =
-    npcCharacter || (request.kind === 'corporation' && isNpcCorporationId(request.id));
-  if (
-    request.kind === 'character' &&
-    !npcCharacter &&
-    character.status !== 'idle' &&
-    character.status !== 'unknown'
-  )
+  if (pilot) {
+    tabs.push({ id: 'character', label: t('publicInfo.overviewTab') });
     tabs.push({ id: 'employment', label: t('publicInfo.employmentTab') });
-  if (interactionsOffered) tabs.push({ id: 'interactions', label: t('interactions.tab') });
+    if (
+      loaded?.kind === 'character' &&
+      characters.length > 0 &&
+      !characters.some((c) => c.characterId === id)
+    ) {
+      tabs.push({ id: 'interactions', label: t('interactions.tab') });
+    }
+  }
+  const activeTab = tabs.find((entry) => entry.id === urlTab)?.id ?? 'character';
 
-  const activeData =
-    activeTab === 'corporation' ? corporation : activeTab === 'alliance' ? alliance : character;
-  const title = activeData.status === 'ready' ? activeData.data.name : t('publicInfo.title');
-  const characterProfile = character.status === 'ready' ? character.data : undefined;
-  const activeEntityId =
-    activeTab === 'corporation'
-      ? request.kind === 'corporation'
-        ? request.id
-        : characterProfile?.corporationId
-      : activeTab === 'alliance'
-        ? request.kind === 'alliance'
-          ? request.id
-          : (characterProfile?.allianceId ??
-            (corporation.status === 'ready' ? corporation.data.alliance_id : undefined))
-        : request.id;
+  const [resultRef, , holdFocus] = useRetryFocus<HTMLDivElement>(
+    activeTab !== 'character' || load.status === 'ready'
+      ? 'ok'
+      : load.status === 'failed'
+        ? 'failed'
+        : 'busy',
+    key
+  );
+  const retry = () => {
+    holdFocus();
+    load.retry();
+  };
+
+  const title = nameOf(loaded) ?? t('publicInfo.title');
+  const zkillUrl = loaded && loaded.kind !== 'unknown' ? zkillUrlOf(request) : null;
+  const npcView = npcCharacter || (kind === 'corporation' && isNpcCorporationId(id));
+  const zkillLink = zkillUrl && (
+    <ExternalLink href={zkillUrl} className="text-xs">
+      {t('publicInfo.zkillboard')}
+    </ExternalLink>
+  );
+  const overview =
+    load.status === 'ready' ? (
+      <Overview loaded={load.data} link={isPhone && zkillLink} />
+    ) : load.status === 'failed' ? (
+      <LoadFailed onRetry={retry} />
+    ) : (
+      <Loading />
+    );
 
   return (
     <Modal
@@ -242,106 +185,69 @@ export function PublicInfoModal() {
       closeOnBack={false}
       onBack={back}
       titleActions={
-        activeEntityId === undefined || activeEntityId === null ? undefined : (
-          <OpenInEveButton kind="information" id={activeEntityId} name={title} />
-        )
+        <>
+          {!isPhone && zkillLink}
+          <OpenInEveButton kind="information" id={id} name={title} />
+        </>
       }
     >
-      <div className="space-y-3">
-        {tabs.length > 0 && (
-          <Tabs
-            tabsId={tabsId}
-            tabs={tabs}
-            value={activeTab}
-            onChange={(id) => {
-              setActiveTab(id as PublicInfoKind | 'employment' | 'interactions');
-              setUrlTab(id);
-            }}
-            label={t('publicInfo.tabsLabel')}
-          />
+      <div ref={resultRef} tabIndex={-1} className="space-y-3 focus:outline-none">
+        {tabs.length === 0 ? (
+          overview
+        ) : (
+          <>
+            <Tabs
+              tabsId={tabsId}
+              tabs={tabs}
+              value={activeTab}
+              onChange={setUrlTab}
+              label={t('publicInfo.tabsLabel')}
+              className="max-sm:[&_[role=tab]]:px-2 max-sm:[&_[role=tab]]:tracking-wide"
+            />
+            <TabPanel tabsId={tabsId} tabId={activeTab}>
+              {activeTab === 'character' && overview}
+              {activeTab === 'interactions' && loaded?.kind === 'character' && (
+                <Suspense fallback={<Loading />}>
+                  <LazyInteractionsTab key={id} otherId={id} otherName={loaded.profile.name} />
+                </Suspense>
+              )}
+              {activeTab === 'employment' && (
+                <Suspense fallback={<Loading />}>
+                  <LazyEmploymentTab characterId={id} />
+                </Suspense>
+              )}
+            </TabPanel>
+          </>
         )}
-
-        <TabPanel tabsId={tabsId} tabId={activeTab}>
-          <div ref={resultRef} tabIndex={-1} className="focus:outline-none">
-            {activeTab === 'character' && (
-              <CharacterTab
-                state={character}
-                npc={npcCharacter}
-                corporation={corporation}
-                onOpenCorporation={() => openTab('corporation')}
-                onOpenAlliance={() => openTab('alliance')}
-                onRetry={retry}
-              />
-            )}
-            {activeTab === 'corporation' && (
-              <CorporationTab
-                state={corporation}
-                allianceId={character.status === 'ready' ? character.data.allianceId : undefined}
-                allianceName={alliance.status === 'ready' ? alliance.data.name : undefined}
-                onOpenAlliance={alliance.status !== 'idle' ? () => openTab('alliance') : undefined}
-                onRetry={retry}
-              />
-            )}
-            {activeTab === 'alliance' && <AllianceTab state={alliance} onRetry={retry} />}
-            {activeTab === 'interactions' && character.status === 'ready' && (
-              <Suspense fallback={<Spinner block="panel" label={t('common.loading')} />}>
-                <LazyInteractionsTab
-                  key={request.id}
-                  otherId={request.id}
-                  otherName={character.data.name}
-                />
-              </Suspense>
-            )}
-            {activeTab === 'employment' && (
-              <Suspense fallback={<Spinner block="panel" label={t('common.loading')} />}>
-                <LazyEmploymentTab characterId={request.id} />
-              </Suspense>
-            )}
-          </div>
-        </TabPanel>
       </div>
     </Modal>
   );
 }
 
-function TabStatus({ status, onRetry }: { status: 'loading' | 'error'; onRetry?: () => void }) {
+function Loading() {
   const { t } = useTranslation();
-  if (status === 'loading') {
-    return <Spinner block="panel" label={t('common.loading')} />;
-  }
+  return <Spinner block="panel" label={t('common.loading')} />;
+}
+
+function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
   return (
     <EmptyState
       title={t('common.loadFailedTitle')}
-      hint={onRetry ? t('publicInfo.loadFailedHint') : t('common.loadFailedHint')}
+      hint={t('publicInfo.loadFailedHint')}
       className="py-8"
       action={
-        onRetry && (
-          <Button size="sm" onClick={onRetry}>
-            {t('common.retry')}
-          </Button>
-        )
+        <Button size="sm" onClick={onRetry}>
+          {t('common.retry')}
+        </Button>
       }
     />
   );
 }
 
-function CharacterTab({
-  state,
-  npc,
-  corporation,
-  onOpenCorporation,
-  onOpenAlliance,
-  onRetry,
-}: {
-  onRetry: () => void;
-  state: CharacterState;
-  npc: boolean;
-  corporation: TabState<PublicCorporationInfo>;
-  onOpenCorporation: () => void;
-  onOpenAlliance: () => void;
-}) {
+function Overview({ loaded, link }: { loaded: Loaded; link: ReactNode }) {
   const { t } = useTranslation();
-  if (state.status === 'unknown') {
+  if (loaded.kind === 'unknown') {
     return (
       <EmptyState
         title={t('publicInfo.characterUnknownTitle')}
@@ -350,90 +256,31 @@ function CharacterTab({
       />
     );
   }
-  if (state.status !== 'ready')
-    return (
-      <TabStatus status={state.status === 'idle' ? 'loading' : state.status} onRetry={onRetry} />
-    );
-  if (npc) {
+  if (loaded.kind === 'npcAgent') {
     return (
       <div className="space-y-4">
-        <NpcCharacterCard
-          profile={state.data}
-          factionId={corporation.status === 'ready' ? corporation.data.faction_id : undefined}
-          onOpenCorporation={onOpenCorporation}
-        />
+        <NpcCharacterCard profile={loaded.profile} factionId={loaded.factionId} />
         <Suspense fallback={null}>
-          <LazyNpcInfoView kind="agent" id={state.data.characterId} />
+          <LazyNpcInfoView kind="agent" id={loaded.profile.characterId} />
         </Suspense>
       </div>
     );
   }
   return (
-    <Suspense fallback={<TabStatus status="loading" />}>
-      <LazyPilotProfileView
-        key={state.data.characterId}
-        profile={state.data}
-        hideName
-        onOpenCorporation={onOpenCorporation}
-        onOpenAlliance={onOpenAlliance}
-      />
-    </Suspense>
-  );
-}
-
-function CorporationTab({
-  state,
-  allianceId: liveAllianceId,
-  allianceName,
-  onOpenAlliance,
-  onRetry,
-}: {
-  onRetry: () => void;
-  state: TabState<PublicCorporationInfo>;
-  allianceId?: number | null;
-  allianceName?: string;
-  onOpenAlliance?: () => void;
-}) {
-  if (state.status !== 'ready')
-    return (
-      <TabStatus status={state.status === 'idle' ? 'loading' : state.status} onRetry={onRetry} />
-    );
-  const { data } = state;
-  if (isNpcCorporationId(data.corporation_id)) {
-    return (
-      <Suspense fallback={<TabStatus status="loading" />}>
-        <LazyNpcCorporationView key={data.corporation_id} data={data} />
-      </Suspense>
-    );
-  }
-  const allianceId = liveAllianceId === undefined ? (data.alliance_id ?? null) : liveAllianceId;
-  return (
-    <Suspense fallback={<TabStatus status="loading" />}>
-      <LazyCorporationTab
-        key={data.corporation_id}
-        data={data}
-        allianceId={allianceId}
-        allianceName={allianceName}
-        onOpenAlliance={onOpenAlliance}
-      />
-    </Suspense>
-  );
-}
-
-function AllianceTab({
-  state,
-  onRetry,
-}: {
-  state: TabState<PublicAllianceInfo>;
-  onRetry: () => void;
-}) {
-  if (state.status !== 'ready')
-    return (
-      <TabStatus status={state.status === 'idle' ? 'loading' : state.status} onRetry={onRetry} />
-    );
-  return (
-    <Suspense fallback={<TabStatus status="loading" />}>
-      <LazyAllianceTab key={state.data.alliance_id} data={state.data} />
+    <Suspense fallback={<Loading />}>
+      {loaded.kind === 'character' ? (
+        <LazyPilotProfileView
+          key={loaded.profile.characterId}
+          profile={loaded.profile}
+          link={link}
+        />
+      ) : loaded.kind === 'alliance' ? (
+        <LazyAllianceTab key={loaded.data.alliance_id} data={loaded.data} link={link} />
+      ) : isNpcCorporationId(loaded.data.corporation_id) ? (
+        <LazyNpcCorporationView key={loaded.data.corporation_id} data={loaded.data} />
+      ) : (
+        <LazyCorporationTab key={loaded.data.corporation_id} data={loaded.data} link={link} />
+      )}
     </Suspense>
   );
 }
@@ -441,11 +288,9 @@ function AllianceTab({
 function NpcCharacterCard({
   profile,
   factionId,
-  onOpenCorporation,
 }: {
   profile: PilotProfile;
   factionId: number | undefined;
-  onOpenCorporation: () => void;
 }) {
   const { t } = useTranslation();
   const factionName = useEntityName(factionId);
@@ -457,9 +302,9 @@ function NpcCharacterCard({
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
           <dt className="text-text-dim">{t('publicInfo.corporation')}</dt>
           <dd>
-            <button type="button" className={inlineLinkClassName} onClick={onOpenCorporation}>
+            <CorporationLink id={profile.corporationId}>
               {profile.corporationName ?? `#${profile.corporationId}`}
-            </button>
+            </CorporationLink>
           </dd>
           {factionId !== undefined && (
             <>

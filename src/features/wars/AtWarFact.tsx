@@ -42,7 +42,7 @@ export function AtWarFact({ corporationId, allianceId }: WarEntityIds) {
   return (
     <>
       <dt className={`${statusWordClassName} text-warning`}>{t('wars.atWar.label')}</dt>
-      <dd className="min-w-0 space-y-1">
+      <dd className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
         <p className="tabular-nums">
           {wars.active > 0 && wars.pending > 0
             ? t('wars.atWar.both', { active, pending })

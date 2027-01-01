@@ -433,7 +433,7 @@ describe('Contracts market/issuer links and filters (issue #417)', () => {
     await user.click(issuerButton);
 
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('tab', { name: 'Character' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('tab', { name: 'Overview' })).toBeInTheDocument();
   });
 
   it('a status filter chip narrows the table to matching rows', async () => {

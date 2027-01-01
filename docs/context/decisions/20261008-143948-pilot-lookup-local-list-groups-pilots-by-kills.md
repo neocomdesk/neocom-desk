@@ -13,4 +13,4 @@ _Recorded 2026-10-08. Supersedes the danger/gang table and "default sort is dang
 - **The name box takes one name per line.** Enter looks up a single name, Shift+Enter starts a list, and once there are two lines Enter adds a line and Ctrl/Cmd+Enter looks the list up. On a touch device Enter always adds a line. Suggestions follow the line the caret is on; picking one fills only that line.
 - **A pilot's name is the standard character link** and opens Show Info, not the one-pilot page. Rows are no longer clickable, so a row has one action.
 - **Fleet membership is not shown.** It needs a fleet scope that is not granted today.
-- **The modal's "Where they kill"** (30-day counts per space, a labelled six-month chart, ships they killed) lives in `PilotProfileView`, so Show Info's Character tab shows it everywhere, not only from this list.
+- **The modal's "Where they kill"** (30-day counts per space, a labelled six-month chart, ships they killed) lives in `PilotProfileView`, so Show Info on a pilot shows it everywhere, not only from this list.

@@ -404,6 +404,15 @@ describe('previewFitImport with a plain list', () => {
     ]);
   });
 
+  it('counts the copies pasted, unless the product was also pasted by name', () => {
+    const rows = [inventoryRow('Buzzard Blueprint'), inventoryRow('Buzzard Blueprint')];
+    const copiesOf = (pasted: string[]) => [
+      ...previewFitImport(pasted.join('\n'), CATALOG, [owned(1, BUZZARD_BP, 10)]).pastedCopies,
+    ];
+    expect(copiesOf(rows)).toEqual([[BUZZARD_BP, 2]]);
+    expect(copiesOf([...rows, inventoryRow('Buzzard')])).toEqual([]);
+  });
+
   it('takes the lowest ME copies when more are held than pasted, and one run for an original', () => {
     const row = [inventoryRow('Buzzard Blueprint')];
     expect(runsOf(row, [owned(1, BUZZARD_BP, 10, 4), owned(2, BUZZARD_BP, 3, 0)])).toEqual([

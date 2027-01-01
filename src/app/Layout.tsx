@@ -7,6 +7,8 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { pageKeyFor } from './pageTabs';
 import { useRouteFocus } from './routeFocus';
 import { useTranslation } from 'react-i18next';
+import { IconButton } from '@/components/ui';
+import { useFeedback } from '@/features/feedback/store';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db';
 import { useActiveCharacter } from '@/stores/activeCharacter';
@@ -302,13 +304,23 @@ export const Layout = memo(function Layout() {
                     {isDesktop && <RailUpgradeButton />}
                   </div>
                 ) : (
-                  <NavItem
-                    key={page.path}
-                    to={page.path}
-                    label={t(page.labelKey)}
-                    locked={visitorLocked(visitor, page.path, false)}
-                    lockedTipKey={lockedTipKey(visitor)}
-                  />
+                  <div key={page.path} className="flex items-center gap-1">
+                    <NavItem
+                      to={page.path}
+                      label={t(page.labelKey)}
+                      locked={visitorLocked(visitor, page.path, false)}
+                      lockedTipKey={lockedTipKey(visitor)}
+                      className="flex-1"
+                    />
+                    <IconButton
+                      variant="plain"
+                      size="sm"
+                      icon={<Icon.Feedback />}
+                      label={t('feedback.title')}
+                      aria-haspopup="dialog"
+                      onClick={() => useFeedback.getState().show()}
+                    />
+                  </div>
                 )
               )}
             </div>

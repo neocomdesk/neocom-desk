@@ -104,6 +104,9 @@ Detail moved out of `CLAUDE.md` so it is read on demand. The short rules stay in
   overflow, one line) rather than pixel-exact thresholds. Screenshot and
   review passes are one-offs, not part of a PR's checks. Everything else is
   CI's job.
+- **Renaming or removing visible text or a control breaks tests far from your
+  change.** Search every test file for the old name (`git grep "<old name>" --
+'src/*.test.*' e2e`) and run what matches, not only the tests beside your edit.
 - **A flaky CI test never holds up your PR, and is never left unfixed.** The
   fix for the flake ships as its own PR, straight after yours: bundling an
   unrelated test fix into a feature PR slows the feature, muddies its review
@@ -223,6 +226,10 @@ Most past flake fixes were a test asserting before async work settled. Lint
 What to wait on instead:
 
 - The outcome itself: `findBy*`, or `waitFor` on the state you assert.
+- Each thing that loads separately: a `findBy*` for one element says nothing
+  about another that a later load gates (a dialog's list rendering while its
+  prices are still loading), so a `getBy*` after it for that other element
+  passes or fails on timing.
 - Timer-driven code (a debounce, a hover delay): fake timers and
   `vi.advanceTimersByTime(THE_DELAY_CONSTANT)`. Where Dexie (fake-indexeddb) is
   in play, fake only `setTimeout`/`clearTimeout` with `shouldAdvanceTime: true`,

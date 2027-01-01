@@ -8,7 +8,7 @@ import { DEFAULT_TRADE_HUB } from '@/market/hubs';
 const phone = vi.hoisted(() => ({ value: false }));
 vi.mock('@/lib/useIsPhone', () => ({ useIsPhone: () => phone.value }));
 const prices = new Map<number, { sellMin: number | null; buyMax: number | null }>();
-const stock = vi.hoisted(() => ({ units: 0 }));
+const stock = vi.hoisted(() => ({ units: 0, tritanium: 0 }));
 vi.mock('@/sde/loadSde', () => ({
   loadReprocessing: async () => ({
     '28430': { portionSize: 100, materials: [{ typeID: 34, quantity: 400 }] },
@@ -64,10 +64,14 @@ vi.mock('@/features/market/HubMenu', () => ({
 const detection = vi.hoisted(() => ({
   detectedStock: new Map(),
   detection: {
-    scopedQuantityFor: (id: number) => (id === 28430 ? stock.units : 0),
+    scopedQuantityFor: (id: number) =>
+      id === 28430 ? stock.units : id === 34 ? stock.tritanium : 0,
     locationLabelFor: () => 'Amarr VIII',
     incompleteCharacters: [] as string[],
   },
+}));
+vi.mock('../OwnedStockScopeControl', () => ({
+  OwnedStockScopeControl: ({ action }: { action?: React.ReactNode }) => action,
 }));
 vi.mock('../usePlanOwnedStock', () => ({ usePlanStockDetection: () => detection }));
 
@@ -75,11 +79,17 @@ import { MineralSourcingDialog } from './MineralSourcingDialog';
 
 const minerals: Record<number, number> = { 34: 1000 };
 const onApplyHave = vi.fn();
+const onSetHave = vi.fn();
+const onUseHave = vi.fn();
 const supplyRow = (name: string) =>
   within(screen.getByRole('table', { name: 'What you can supply' }))
     .getByRole('link', { name })
     .closest('tr')!;
-const renderDialog = (needs: Record<number, number> = minerals, required = needs) =>
+const renderDialog = (
+  needs: Record<number, number> = minerals,
+  required = needs,
+  have: Record<number, number> = {}
+) =>
   render(
     <MemoryRouter>
       <MineralSourcingDialog
@@ -90,8 +100,12 @@ const renderDialog = (needs: Record<number, number> = minerals, required = needs
         required={required}
         plan={{}}
         corpOwnedStock={{ available: false } as never}
-        haveFor={() => undefined}
+        haveFor={(id) => have[id]}
         onApplyHave={onApplyHave}
+        onSetHave={onSetHave}
+        onScopeChange={vi.fn()}
+        onUseHave={onUseHave}
+        onClearHave={vi.fn()}
       />
     </MemoryRouter>
   );
@@ -100,6 +114,7 @@ beforeEach(() => {
   hubQuotes.calls = 0;
   phone.value = false;
   stock.units = 0;
+  stock.tritanium = 0;
   skills.value = {};
   useActiveCharacter.setState({ activeCharacterId: null });
   onApplyHave.mockClear();
@@ -162,7 +177,9 @@ describe('MineralSourcingDialog', () => {
     renderDialog({ 16274: 1000 });
     expect(await screen.findByText('Compressed Clear Icicle')).toBeTruthy();
     expect(supplyRow('Helium Isotopes').textContent).toContain('1,000');
-    expect(screen.getByText('Also left over from this list: Strontium Clathrates 5.')).toBeTruthy();
+    expect(
+      await screen.findByText('Also left over from this list: Strontium Clathrates 5.')
+    ).toBeTruthy();
   });
 
   it('needs less ice with Ice Processing trained', async () => {
@@ -202,22 +219,26 @@ describe('MineralSourcingDialog', () => {
     renderDialog(minerals, { 34: 1500, 16274: 600 });
     await screen.findByText('Compressed Veldspar');
     expect(supplyRow('Helium Isotopes').textContent).toContain('Covered');
-    expect(supplyRow('Tritanium').textContent).toContain('1,500500');
+    expect(supplyRow('Tritanium').textContent).toMatch(/^Tritanium1,500.*500/);
   });
 
-  it('marks owned ore that is worth more sold, and only that', async () => {
+  it('leaves ore worth more sold unticked until the pilot ticks it', async () => {
     stock.units = 1000;
     prices.set(28430, { sellMin: 50, buyMax: 40 });
     renderDialog();
-    expect(await screen.findByRole('img', { name: /^Recommend: Sell at hub/ })).toBeTruthy();
-    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
+    expect(await screen.findByRole('button', { name: /1 better sold/ })).toBeTruthy();
+    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Copy reprocess list' })).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(await screen.findByRole('button', { name: 'Copy reprocess list' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^Selling saves/ })).toBeTruthy();
   });
 
   it('leaves owned ore unmarked when reprocessing it is worth more', async () => {
     stock.units = 1000;
     renderDialog();
     await screen.findByRole('button', { name: 'Copy reprocess list' });
-    expect(screen.queryByRole('img', { name: /^Recommend: Sell at hub/ })).toBeNull();
+    expect(screen.queryByRole('img', { name: /^Selling saves/ })).toBeNull();
   });
 
   it('keeps the hub picker while another hub is being priced', async () => {
@@ -277,10 +298,39 @@ describe('MineralSourcingDialog', () => {
     expect(screen.queryByText(/owned, not needed/)).toBeNull();
   });
 
+  it('sets how much of a material the pilot supplies', async () => {
+    renderDialog();
+    fireEvent.click(await screen.findByRole('button', { name: /Edit Have for Tritanium/ }));
+    const input = screen.getByRole('textbox', { name: /Tritanium/ });
+    fireEvent.change(input, { target: { value: '250' } });
+    fireEvent.blur(input);
+    expect(onSetHave).toHaveBeenCalledWith(34, 250);
+  });
+
+  it.each([
+    [600, '200'],
+    [1000, null],
+  ])('reprocesses only what %i Have leaves short', async (have, used) => {
+    stock.units = 1000;
+    renderDialog(have < 1000 ? { 34: 1000 - have } : {}, minerals, { 34: have });
+    await screen.findByRole('table', { name: 'What you can supply' });
+    if (used) expect(screen.getByRole('checkbox').closest('tr')!.textContent).toContain(used);
+    else expect(screen.queryByRole('button', { name: 'Copy reprocess list' })).toBeNull();
+  });
+
+  it('shows what is in assets and uses all of it up to the need', async () => {
+    stock.tritanium = 5000;
+    renderDialog();
+    await screen.findByRole('table', { name: 'What you can supply' });
+    expect(supplyRow('Tritanium').textContent).toContain('5,000');
+    fireEvent.click(screen.getByRole('button', { name: 'Use all' }));
+    expect(onUseHave).toHaveBeenCalledWith([{ typeID: 34, from: undefined, to: 1000 }]);
+  });
+
   it('writes what owned ore gives into Have', async () => {
     stock.units = 100;
     renderDialog();
-    fireEvent.click(await screen.findByRole('button', { name: 'Add to Have' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Count ore minerals as Have' }));
     const [changes] = onApplyHave.mock.calls[0]!;
     expect(changes).toMatchObject([{ typeID: 34 }]);
     expect(changes[0].to).toBeGreaterThan(0);

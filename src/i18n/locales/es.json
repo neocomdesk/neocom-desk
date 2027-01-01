@@ -22,7 +22,7 @@
       "pasteFit": "Pega un fit o una lista de objetos fuera de un cuadro de texto y Neocom Desk lo abre en Fittings o en Tasación.",
       "pasteLocal": "Pega una lista de Local o un D-Scan fuera de un cuadro de texto para revisar a los pilotos en Búsqueda de pilotos.",
       "pasteBack": "Cuando un pegado te lleva a otra página, el botón Atrás del navegador te devuelve al punto donde estabas.",
-      "backup": "Ajustes › App y copia de seguridad exporta una copia protegida con contraseña de todos los personajes de este dispositivo.",
+      "backup": "Ajustes › Copia de seguridad y borrado exporta una copia protegida con contraseña de todos los personajes de este dispositivo.",
       "timeFormat": "Ajustes › Pantalla cambia los temporizadores entre tu hora local y la hora de EVE.",
       "textSize": "Ajustes › Pantalla cambia el tamaño del texto en este dispositivo.",
       "numberFormat": "Ajustes › Pantalla cambia los números entre 1,234.56, 1.234,56 y 1'234.56.",
@@ -5364,7 +5364,7 @@
       "howRoute": "La mena y el hielo se compran en porciones completas. La lista es la mejor encontrada, no demostrada como la mejor.",
       "howStock": "Tu mena y tu hielo se leen de las ubicaciones de stock de este plan. Lo que haya en la bodega de una nave no se cuenta.",
       "copyBuy": "Copiar lista de compra",
-      "addToHave": "Añadir a «Tienes»",
+      "addToHave": "Contar minerales de la mena en «Tienes»",
       "copyReprocess": "Copiar lista de reprocesado",
       "copied": "Copiado",
       "copyFailed": "Error al copiar",
@@ -5389,7 +5389,14 @@
       "fromOreColumn": "De tu mena",
       "toBuyColumn": "Por comprar",
       "covered": "Cubierto",
-      "sellInstead": "Recomendación: vende en el centro comercial y compra minerales en su lugar"
+      "sellingSaves": "Vender ahorra {{amount}} ISK frente a reprocesar",
+      "betterSold_many": "{{count}} mejor vendidos en el centro",
+      "betterSold_one": "{{count}} mejor vendido en el centro",
+      "betterSold_other": "{{count}} mejor vendidos en el centro",
+      "inAssets": "{{amount}} en activos",
+      "inAssetsColumn": "En activos",
+      "oreToSellHint": "Lo que da el mineral mejor vendido tras el impuesto de venta. Lo que queda por gastar no lo resta.",
+      "oreToSell": "Mineral para vender"
     },
     "errands": {
       "toBuy": "Por comprar",
@@ -5804,11 +5811,9 @@
     "groupCostMaterials": "Materiales",
     "groupCostJobFees": "Tasas de trabajo",
     "groupCostTotal": "Total de fabricación",
-    "groupCostBuy": "Comprar <amount/>",
     "groupCostDifference": "Diferencia",
     "groupCostTime": "Tiempo de trabajo",
     "groupCostVolume": "Volumen de materiales",
-    "groupSetup": "Configuración",
     "groupBuyAt": "Comprar en",
     "groupBuildAt": "Fabricar en",
     "groupMixed": "Varios",
@@ -5816,7 +5821,7 @@
     "groupPlanProduct": "Producto",
     "groupPlanRuns": "Ejecuciones",
     "groupPlanBlueprint": "Plano",
-    "groupPlanBuildIt": "Fabricarlo",
+    "groupPlanBuildIt": "Construir, sin existencias",
     "groupPlanBuyIt": "Comprarlo",
     "groupPlanChoice": "Fabricar o comprar {{name}}",
     "groupPlanBuild": "Fabricar",
@@ -5855,14 +5860,7 @@
     "groupMineralsMixedHubs": "Estos planes compran en centros comerciales distintos.",
     "groupVerdictBuild": "Fabricar: <amount/> ISK más barato",
     "groupVerdictBuy": "Comprar: <amount/> ISK más barato",
-    "groupCostBuild": "Fabricar <amount/>",
-    "groupCostPicked": "Elegido <amount/>",
     "groupFilterEmpty": "Ningún material coincide",
-    "groupViews": {
-      "sections": "Compras",
-      "tree": "Por producto",
-      "run": "Orden"
-    },
     "groupBeforeOwned": "Sin descontar existencias",
     "groupStage": "Etapa {{stage}} · {{time}}",
     "groupForProducts_many": "para {{count}} productos",
@@ -17188,7 +17186,9 @@
         "lpNoMatch": "Sin resultados",
         "lpCostNote": "Cada recompensa cuesta además LP e ISK.",
         "lpOpenStore": "Abrir esta tienda"
-      }
+      },
+      "keyFigures": "Cifras clave",
+      "moreAttributes": "Más atributos"
     },
     "orders": {
       "slots": {
@@ -17848,37 +17848,29 @@
       "permissions": "Permisos",
       "industry": "Industria",
       "pi": "Industria planetaria",
-      "app": "App y copia de seguridad",
-      "device": "Cerrar sesión y borrar",
+      "backup": "Copia de seguridad y borrado",
+      "app": "App y almacenamiento",
       "market": "Mercado",
       "miningTax": "Impuesto de minería lunar",
       "fleets": "Flotas",
-      "characters": "Personajes",
       "corporation": "Corporación",
       "discord": "Discord",
       "travel": "Viajes",
       "notifications": "Notificaciones",
-      "data": "Datos en caché",
-      "offline": "Datos sin conexión",
       "activity": "Registro de actividad",
       "sync": "Sincronización y privacidad"
     },
     "groups": {
       "preferences": "Preferencias",
-      "defaults": "Valores por defecto",
-      "account": "Cuenta y dispositivo",
-      "data": "Datos"
+      "pages": "Páginas",
+      "corporation": "Corporación",
+      "account": "Cuenta y datos"
     },
     "navLabel": "Secciones de ajustes",
     "backToList": "Ajustes",
     "summary": {
       "display": "Texto: {{size}}, {{format}}",
       "industry": "ME {{me}}, TE {{te}}",
-      "charactersCurrent": "Personaje actual",
-      "charactersAll": "Todos los personajes",
-      "charactersSome_one": "{{count}} personaje",
-      "charactersSome_many": "{{count}} personajes",
-      "charactersSome_other": "{{count}} personajes",
       "corporation_one": "Inactivos tras {{count}} día",
       "corporation_many": "Inactivos tras {{count}} días",
       "corporation_other": "Inactivos tras {{count}} días",
@@ -17888,7 +17880,7 @@
     },
     "industryBlueprintTitle": "Supuestos de fabricación",
     "lpValueLabel": "Tu valor de LP (ISK por LP)",
-    "lpValueHint": "Déjalo en 0 para usar el precio de mercado de cada tienda. Escribe un valor para usarlo en todas las tiendas.",
+    "lpValueHint": "0 usa la tasa de mercado de cada tienda.",
     "lpValueUseMarket": "Usar precios de mercado",
     "avoidedSystems": {
       "title": "Sistemas evitados",
@@ -17915,7 +17907,7 @@
       "preferenceLabel": "Preferencia de ruta por defecto",
       "preferenceHint": "Qué tipo de ruta planificar, como en el piloto automático del juego.",
       "penaltyLabel": "Penalización de seguridad",
-      "penaltyHint": "De 0 a 100, como el control deslizante del juego. Cuanto más alta, más evitan las rutas los sistemas de baja seguridad. Con 50, un rodeo largo gana a un salto no deseado.",
+      "penaltyHint": "De 0 a 100, como el control del juego. Más alta, más se evita la baja seguridad; con 50, un rodeo largo gana a un salto no deseado.",
       "penaltyShorterHint": "Las rutas más cortas solo cuentan saltos, así que no hay penalización de seguridad.",
       "avoidTitle": "Evitar también",
       "avoidSummary": "{{count}} de {{total}} activados",
@@ -17949,6 +17941,7 @@
     "installMenuSteps": "Abre el menú del navegador y elige Instalar app (o Añadir a pantalla de inicio). Si no lo ves, puede que este navegador no permita instalar.",
     "installInstalled": "Neocom Desk está instalado en este dispositivo.",
     "updateTitle": "Actualizaciones de la app",
+    "updateStatusLabel": "Estado",
     "updateAction": "Actualizar ahora",
     "updateCheckAction": "Buscar actualizaciones",
     "update": {
@@ -17963,7 +17956,7 @@
     "analyticsLabel": "Enviar estadísticas de uso",
     "analyticsHint": "Envía a PostHog solo el nombre de la página, el tiempo en ella y el nombre de la función o el control que usaste, y cómo fue un inicio de sesión. Nunca IDs de personajes, corporaciones u otros, ni nada de lo que escribiste.",
     "offline": {
-      "hint": "Los archivos de referencia grandes y las páginas de la app se descargan al necesitarlos por primera vez, o en segundo plano con Wi-Fi. Descarga todo para trabajar sin conexión.",
+      "hint": "Los archivos y páginas se descargan cuando hacen falta, o en segundo plano con Wi-Fi. Descarga todo para usar sin conexión.",
       "packsLabel": "Descargado en este dispositivo",
       "packs": {
         "itemInfo": "Información de objetos",
@@ -18004,7 +17997,8 @@
       "failed_one": "No se pudo descargar {{count}} elemento.",
       "failed_many": "No se pudieron descargar {{count}} elementos.",
       "failed_other": "No se pudieron descargar {{count}} elementos.",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "title": "Datos sin conexión"
     },
     "deviceCharacters_one": "Hay {{count}} personaje con sesión iniciada en este dispositivo.",
     "deviceCharacters_many": "Hay {{count}} personajes con sesión iniciada en este dispositivo.",
@@ -18151,12 +18145,12 @@
           "securityRoute": "<route>Viajes › Seguridad de ruta</route> lista cada sistema de una ruta con su seguridad y las naves destruidas allí en la última hora. En sus reglas de ruta, la preferencia de ruta «{{preference}}» elige sistemas de mayor seguridad, aunque la ruta sea más larga.",
           "learnMore": "El <uni>Índice para nuevos jugadores de EVE University</uni> explica las ideas básicas del juego, y su página <money>Making Money</money> compara formas de ganar ISK. Los problemas de cuenta, facturación y del juego van al <ccp>sitio de soporte de CCP</ccp>, no a Neocom Desk."
         },
-        "delete": "Ajustes › Cerrar sesión y borrar › Borrar todos los datos elimina de nuestro servidor los datos sincronizados de todos los personajes y el registro de qué personajes son tuyos, y luego borra este dispositivo. Otro dispositivo con sesión iniciada conserva su propia copia y puede volver a sincronizarla. Cerrar sesión de todos los personajes limpia solo este dispositivo. Borrar todos los datos también ofrece salir de tus Comunidades (marcado por defecto), lo que borra de inmediato lo que compartiste allí, además de tus Solicitudes y Compromisos; desmárcalo para seguir en ellas. El administrador de una Comunidad no puede salir, así que una Comunidad que diriges se omite: cédela o bórrala, lo que la borra para todos los miembros. Un personaje sin sincronizar durante 90 días se quita automáticamente de sus Comunidades. Las Reclamaciones de SRP y las líneas del Libro de impuestos de la corp pertenecen a los registros de la corporación y se quedan con ella; ¿Cuánto tiempo se guardan mis datos? dice cuándo desaparecen. Las operaciones de flota compartidas que creaste para tu alianza o para un enlace también se borran. Las creadas para una corporación o una Comunidad permanecen, igual que tus inscripciones y asistencia a operaciones de otros, hasta 30 días después de que termine la operación.",
-        "install": "<link>Ajustes › App y copia de seguridad › Instalar esta app</link> muestra los pasos para tu navegador, o un botón Instalar si lo tiene. En iPhone y iPad, instalar es también lo que hace que funcionen las notificaciones.",
-        "update": "La app se actualiza sola en segundo plano. Para obtener una versión nueva ahora mismo, ve a Ajustes › App y copia de seguridad y pulsa Actualizar ahora o Buscar actualizaciones. Comprueba y recarga.",
+        "delete": "Ajustes › Copia de seguridad y borrado › Borrar todos los datos elimina de nuestro servidor los datos sincronizados de todos los personajes y el registro de qué personajes son tuyos, y luego borra este dispositivo. Otro dispositivo con sesión iniciada conserva su propia copia y puede volver a sincronizarla. Cerrar sesión de todos los personajes limpia solo este dispositivo. Borrar todos los datos también ofrece salir de tus Comunidades (marcado por defecto), lo que borra de inmediato lo que compartiste allí, además de tus Solicitudes y Compromisos; desmárcalo para seguir en ellas. El administrador de una Comunidad no puede salir, así que una Comunidad que diriges se omite: cédela o bórrala, lo que la borra para todos los miembros. Un personaje sin sincronizar durante 90 días se quita automáticamente de sus Comunidades. Las Reclamaciones de SRP y las líneas del Libro de impuestos de la corp pertenecen a los registros de la corporación y se quedan con ella; ¿Cuánto tiempo se guardan mis datos? dice cuándo desaparecen. Las operaciones de flota compartidas que creaste para tu alianza o para un enlace también se borran. Las creadas para una corporación o una Comunidad permanecen, igual que tus inscripciones y asistencia a operaciones de otros, hasta 30 días después de que termine la operación.",
+        "install": "<link>Ajustes › App y almacenamiento › Instalar esta app</link> muestra los pasos para tu navegador, o un botón Instalar si lo tiene. En iPhone y iPad, instalar es también lo que hace que funcionen las notificaciones.",
+        "update": "La app se actualiza sola en segundo plano. Para obtener una versión nueva ahora mismo, ve a Ajustes › App y almacenamiento y pulsa Actualizar ahora o Buscar actualizaciones. Comprueba y recarga.",
         "pushKinds": "Alertas con hora conocida: una habilidad que termina un nivel, el entrenamiento que se detiene o una cola que termina, un trabajo de industria que termina (tuyo o de tu corporación), una entrega de mensajería que vence, un contrato u orden de mercado a punto de expirar, un salto de clon listo, una extracción de PI que termina o un extractor que expira, un evento del calendario que empieza, una estructura con poco combustible y temporizadores de EVE como el fin de un refuerzo. Alertas con la app cerrada añade las notificaciones propias de EVE, como una estructura bajo ataque, Incursiones cercanas y skyhooks saqueables, y, si añades el correo, correo nuevo, para cada personaje en el que lo actives. Todo lo demás, incluidas las alertas de Comunidad, necesita la app abierta. El Tiempo de silencio (una franja diaria sin avisos, definida por dispositivo) silencia todos los avisos con la app cerrada, salvo una invitación a la flota; las alertas siguen apareciendo en tu lista de Alertas. Actívalas en Ajustes › Notificaciones.",
         "permissions": "EVE concede permisos solo al iniciar sesión, así que el inicio de sesión normal pide todo lo que leen las páginas, incluidos datos de corporación, mercados de estructuras y fatiga de salto. Los datos de corporación se leen solo hasta donde lo permiten los roles de corporación de un personaje. ¿Quieres menos? <custom>Inicia sesión con permisos personalizados</custom> en la página de inicio de sesión y desmarca lo que prefieras no compartir; solo se requieren habilidades, cola de habilidades y búsqueda de estructuras. Si más tarde vuelves a iniciar sesión con un personaje, te pedirá de una vez lo que le falte, salvo lo que desmarcaste. Añade más en Ajustes › Permisos; revoca en la <ccp>página de apps autorizadas de EVE</ccp>. Los permisos de escritura en EVE se piden la primera vez que usas uno. Alertas con la app cerrada tiene su propio permiso aparte por personaje, solo para notificaciones y, si los añades, ubicación (alertas cercanas) y cabeceras de correo (alertas de correo nuevo). El seguimiento de flotas en el servidor pide un permiso más, lectura de flota, la primera vez que lo activas para una operación, y conserva los que ya diste.",
-        "dataLag": "Los datos de EVE no son en vivo. Neocom Desk reutiliza los datos propios de un personaje durante 10 minutos (un día para constantes del juego como los nombres de objetos), o hasta que EVE diga que pueden cambiar, si eso es más tarde, para que moverte entre páginas no vuelva a pedirlos. EVE también retiene algunos datos durante minutos, y los datos de corporación durante cerca de una hora, así que un temporizador corto puede haber terminado ya. La insignia de antigüedad junto al título de una página muestra la edad de sus datos: ámbar tras una hora, roja tras un día. Se oculta en pantallas estrechas; <data>Ajustes › Datos en caché</data> lista todas las fuentes. El botón Actualizar vuelve a preguntar a EVE de inmediato.",
+        "dataLag": "Los datos de EVE no son en vivo. Neocom Desk reutiliza los datos propios de un personaje durante 10 minutos (un día para constantes del juego como los nombres de objetos), o hasta que EVE diga que pueden cambiar, si eso es más tarde, para que moverte entre páginas no vuelva a pedirlos. EVE también retiene algunos datos durante minutos, y los datos de corporación durante cerca de una hora, así que un temporizador corto puede haber terminado ya. La insignia de antigüedad junto al título de una página muestra la edad de sus datos: ámbar tras una hora, roja tras un día. Se oculta en pantallas estrechas; <data>Ajustes › App y almacenamiento</data> lista todas las fuentes. El botón Actualizar vuelve a preguntar a EVE de inmediato.",
         "alerts": "Las Alertas son el panel de la campana (pulsa A). Con la app abierta, revisa cada personaje y lanza Alertas por los eventos que activaste en Ajustes › Notificaciones. Con ella cerrada, las alertas de hora conocida, como una habilidad que termina, se programan hasta con 72 horas de antelación y se envían a los dispositivos con notificaciones activadas. Alertas con la app cerrada está desactivado hasta que lo actives por personaje: autorizas a ese personaje una segunda vez, con los permisos listados antes de iniciar sesión (notificaciones, y ubicación y correo si los incluyes), y nuestro servidor consulta las notificaciones de EVE y el sistema solar del personaje cada 15 minutos aproximadamente y envía los tipos que elegiste, con su texto, y cualquier Incursión o skyhook saqueable dentro de tu límite de saltos, mediante el servicio push de Google. Antes de cualquier inicio de sesión, Neocom Desk lista los permisos que pedirá y por qué, incluido el correo, y puedes dejar fuera el correo o la ubicación. Si incluyes el correo, nuestro servidor lee solo tus cabeceras de correo, nunca un mensaje, y envía el remitente y el asunto de cada correo nuevo a tu dispositivo mediante el servicio push de Google. El remitente y el asunto pasan por ese servicio y se muestran en la ventana emergente, así que pueden verse en una pantalla bloqueada. Nuestro servidor guarda solo el número del último correo que gestionó, y no guarda ninguno. Desactivar Alertas con la app cerrada borra ese token. El Tiempo de silencio, definido por dispositivo, pausa los avisos durante una franja diaria (puedes dejar pasar los ataques); sus horas y su zona horaria se guardan con el registro del dispositivo. En iPhone y iPad, instala antes la app.",
         "characters": "Sí. Cada personaje inicia sesión por separado: Personajes › Añadir personaje (pulsa C). Cambia entre ellos en el selector; ordénalos o agrúpalos en la página Personajes. Las Alertas, las Alertas con la app cerrada y la pertenencia a Comunidades son por personaje. Algunas páginas, como Contactos, pueden mostrar todos los personajes juntos.",
         "rowMenus": "Las tablas con varias acciones por fila muestran un botón ⋮ (Más acciones) al final. Haz clic derecho en la fila, o mantén pulsado en el móvil, para ver el mismo menú. Los widgets de Resumen y los mosaicos de fittings también tienen menús. Sin ⋮: la fila tiene una sola acción, así que basta con hacer clic en ella.",
@@ -18175,7 +18169,7 @@
           "changeTitle": "Cambiar personaje",
           "change": "Vuelve a pulsar el botón y elige otro.",
           "unlinkTitle": "Desvincular",
-          "unlink": "Cambia a ese personaje en <link>Ajustes › Personajes</link>. Se quitan los roles; tu apodo se mantiene.",
+          "unlink": "Cambia a ese personaje en <link>Ajustes › Discord</link>. Se quitan los roles; tu apodo se mantiene.",
           "commandsTitle": "Comandos"
         },
         "syncedChoice": "Elige qué se sincroniza en <link>Ajustes › Sincronización y privacidad</link>."
@@ -18205,7 +18199,7 @@
             "market": "Mercado: % de precio de tasación, valor de ISK por LP, aviso de fianza de mensajería, múltiplo de marca de contrato de objeto y las comisiones de corredor de estructuras que escribiste.",
             "skills": "Habilidades: Alpha/Omega por personaje, el plan de habilidades objetivo, la monitorización de extracción de SP y su umbral, y qué personajes marcaste como granja de SP. Clones: los nombres que diste a tus clones de salto.",
             "fittings": "Fittings: tus perfiles de daño y de objetivo, y cuáles están activos.",
-            "pi": "PI e impuesto de minería: sustituciones de tasa de aduanas (para un sistema entero o una sola colonia), tipos de mineral que etiquetaste, si el mineral se valora como comprimido, cómo edita el formulario Asignar los valores de mineral, las prospecciones lunares que conectaste a un beneficiario con Asignar impuestos y los días del registro que desasignaste para que los sistemas por defecto de un beneficiario los dejen en paz. Activos: la tasa de refinado que escribes para tu propia estructura y su impuesto de reprocesado, y los apodos que diste a tus estaciones y estructuras (solo se muestran en la página Activos), y las oficinas de aduanas que vinculaste a un planeta. Mercado: los mercados que abasteces, con sus objetivos de stock. Prospección minera: los enlaces de prospección que creaste o abriste, los nombres que les diste, tus plantillas de información de prospección y las corporaciones que ocultaste de Añadir mis otras corps.",
+            "pi": "PI e impuesto de minería: sustituciones de tasa de aduanas (para un sistema entero o una sola colonia), tipos de mineral que etiquetaste, si el mineral se valora como comprimido, cómo edita el formulario Asignar los valores de mineral, las prospecciones lunares que conectaste a un beneficiario con Asignar impuestos y los días del registro que desasignaste para que los sistemas por defecto de un beneficiario los dejen en paz. Activos: la tasa de refinado que escribes para tu propia estructura y su impuesto de reprocesado, y los apodos que diste a tus estaciones y estructuras (solo se muestran en la página Activos), y las oficinas de aduanas que vinculaste a un planeta. Mercado: los mercados que abasteces, con sus objetivos de stock. Prospección minera: los enlaces de prospección que creaste o abriste, los nombres que les diste, tus plantillas de información de prospección y las corporaciones que ocultaste de Añadir mis otras corps. También de dónde sale tu impuesto de reprocesado y la estación que elegiste.",
             "layout": "Diseño: la disposición de tu Tablero de corp, una copia antigua de la disposición de tu Resumen (se conserva solo para que un dispositivo nuevo pueda partir de ella; ahora cada dispositivo guarda la suya), los objetivos de stock que fijaste en activos de la corporación, las tarjetas del Resumen ocultas y reordenadas de antes de la cuadrícula de widgets, las páginas ocultas de la navegación y los colores que diste a las páginas. Permisos: los permisos que dijiste que no se volvieran a pedir.",
             "travel": "Viajes: preferencia de ruta, penalización de seguridad, sistemas evitados (y si la lista está activada), y evitar sistemas EDENCOM, Triglavian, con muertes de cápsula recientes (con tu umbral) y sin ley. Seguridad de ruta: si enruta por Thera / Turnur, el tamaño de tu nave, la vida mínima del agujero y qué centros. Las notas que escribiste sobre sistemas solares (hasta 500 caracteres cada una, así que no pongas nada privado). Información del lugar: tus horas de juego.",
             "fleets": "Flotas: tus valores por defecto de reparto de flota (regla de reparto, retención, centro de precios del botín y base de precio) y tus conjuntos de reglas de reembolso."
@@ -18247,12 +18241,12 @@
         },
         "notes": {
           "push": "Notificaciones push, si están activadas: el token de este dispositivo, los IDs de sus personajes y las próximas 72 horas de texto de alertas, para que las alertas lleguen con la app cerrada. El token de EVE usado para verificar cada personaje se descarta justo después.",
-          "crashes": "Informes de fallos: el error, la página donde ocurrió y las direcciones de las solicitudes recientes, que pueden incluir IDs de personajes u objetos de EVE. La app no adjunta tu dirección IP; nunca se capturan los cuerpos de solicitudes y respuestas; los tokens de EVE se eliminan antes. Estadísticas de uso: cada página que abres, cuánto tiempo te quedas y cada función o control que usas (añadir un widget, ordenar o exportar una tabla, copiar, cambiar un ajuste, añadir un personaje, activar una alerta o una concesión de sincronización) se cuenta en PostHog solo por su nombre, nunca un ID, una búsqueda o un valor que elegiste, y sin vincularlo a tu personaje. Desactívalo en Ajustes › App y copia de seguridad › Analíticas.",
+          "crashes": "Informes de fallos: el error, la página donde ocurrió y las direcciones de las solicitudes recientes, que pueden incluir IDs de personajes u objetos de EVE. La app no adjunta tu dirección IP; nunca se capturan los cuerpos de solicitudes y respuestas; los tokens de EVE se eliminan antes. Estadísticas de uso: cada página que abres, cuánto tiempo te quedas y cada función o control que usas (añadir un widget, ordenar o exportar una tabla, copiar, cambiar un ajuste, añadir un personaje, activar una alerta o una concesión de sincronización) se cuenta en PostHog solo por su nombre, nunca un ID, una búsqueda o un valor que elegiste, y sin vincularlo a tu personaje. Desactívalo en Ajustes › Sincronización y privacidad › Analíticas.",
           "shareLinks": "Enlaces compartidos: la tasación, el fitting, el D-Scan o la prospección que compartiste (objetos, texto del escaneo, la ubicación y las notas de una prospección, y los nombres de los personajes de quien la inició o pegó un escaneo), bajo un ID de enlace aleatorio sin cuenta ni ID de personaje. Cualquiera con el enlace puede leerlo, y cualquiera con un enlace de prospección puede añadir escaneos. Deja de funcionar tras 7 días y luego se borra automáticamente, hasta un día después. No se puede borrar antes.",
-          "removal": "Quitar un personaje lo borra solo de este dispositivo; volver a añadirlo restaura su copia sincronizada. Esa copia se borra tras 90 días sin que ningún dispositivo la sincronice, o de inmediato desde Ajustes › Cerrar sesión y borrar › Borrar todos los datos.",
+          "removal": "Quitar un personaje lo borra solo de este dispositivo; volver a añadirlo restaura su copia sincronizada. Esa copia se borra tras 90 días sin que ningún dispositivo la sincronice, o de inmediato desde Ajustes › Copia de seguridad y borrado › Borrar todos los datos.",
           "fleetOps": "Una operación de flota que mantienes Privada se queda en este dispositivo. Una que compartes con una corporación, alianza, Comunidad o cualquiera con un enlace se guarda en nuestro servidor (Google Firebase): la operación y sus fittings de doctrina, inscripciones y lista de espera (nombre e ID del personaje, nave, fitting, rol y, si el piloto lo comparte, la comprobación de habilidades), y la asistencia, que guarda el ID de personaje de cada piloto visto en la flota, incluidos pilotos que nunca usaron Neocom Desk, con horas, naves y sistemas solares. Si el jefe de flota invita a un piloto desde la operación, también se guarda cuándo lo hizo, cuántas ventanas emergentes se enviaron a ese piloto y cuándo fue la última, hasta que se elimina la operación. Una operación que reembolsa pérdidas también guarda sus condiciones y cada reclamación de pérdida: el nombre y el ID del piloto, el enlace del killmail, cuándo y en qué nave ocurrió la pérdida, su valor, el estado de la reclamación, la cantidad y cualquier motivo que escribió el creador de la operación. El creador de la operación también puede añadir una reclamación para cualquier piloto a partir del killmail de ese piloto. Una reclamación la ven el piloto al que corresponde y el creador de la operación, y se elimina con la operación. Para encontrar las operaciones compartidas contigo, la app envía a nuestro servidor el token de acceso de EVE, de corta duración, de cada personaje con sesión iniciada mientras está abierta y en línea: cada minuto aproximadamente mientras una operación compartida que tienes está activa, cada 5 minutos mientras tienes cualquier otra operación compartida, y cada 30 minutos en los demás casos. El servidor lo verifica, puede usarlo para leer los roles de corporación de ese personaje, y no lo guarda. Si el jefe de flota activa el seguimiento en el servidor para una operación, nuestro servidor también lee cada minuto los miembros de esa flota desde EVE con el permiso de lectura de flota del jefe, escribe la asistencia indicada arriba, y se detiene solo a las 12 horas o cuando termina la operación.",
           "writes": "Escrituras en EVE, solo cuando actúas: abrir un correo lo marca como leído en EVE, responder a una invitación del calendario envía tu respuesta, Correo envía lo que escribiste a través de tu cuenta (igual que los correos de invitación a Comunidades y de Compromisos, una vez que pulsas Enviar, y el correo de resultado que envía al piloto la acción Aprobar o Rechazar de un oficial de SRP), guardar un fitting en EVE lo crea o lo reemplaza allí, Fijar waypoints en el juego de Seguridad de ruta reemplaza los waypoints de tu piloto automático, Abrir en EVE abre una ventana en tu cliente, e Invitar en una operación de flota envía a ese piloto una invitación a la flota. Nada más se escribe nunca.",
-          "export": "Las copias de seguridad (Ajustes › App y copia de seguridad) son archivos cifrados con contraseña, con los tokens de inicio de sesión incluidos. Se escribe una solo cuando pulsas el botón y se guarda solo donde tú indicas. Nunca la vemos."
+          "export": "Las copias de seguridad (Ajustes › Copia de seguridad y borrado) son archivos cifrados con contraseña, con los tokens de inicio de sesión incluidos. Se escribe una solo cuando pulsas el botón y se guarda solo donde tú indicas. Nunca la vemos."
         },
         "privacyLink": "Los detalles completos están en la <privacy>Política de privacidad</privacy>."
       },
@@ -18323,11 +18317,11 @@
       "tabChangelog": "Novedades",
       "tabSupport": "Soporte",
       "communityTitle": "Errores, ideas y chat",
-      "communityBody": "Todo pasa por <discord>Discord</discord>.",
+      "communityBody": "Envía un error o una idea con el botón de abajo, o habla con nosotros en <discord>Discord</discord>.",
       "communityHint": "Si es un error, incluye los pasos y lo que esperabas que pasara.",
       "sourceTitle": "Código fuente",
       "sourceBody": "Código abierto en <repo>GitHub</repo>. Los pull requests son bienvenidos.",
-      "sourceHint": "Informa de errores e ideas en Discord, no en GitHub.",
+      "sourceHint": "Informa de errores e ideas aquí o en Discord, no en GitHub.",
       "thanksTitle": "Da las gracias",
       "thanksBody": "En el juego: <pilot>Mero Otichoda</pilot>.",
       "thanksHint": "Las donaciones se agradecen, nunca se esperan. La app sigue siendo gratis.",
@@ -18552,7 +18546,7 @@
       "serverPushBadge": "Llega incluso con la app cerrada. Necesita permiso de notificaciones; en iPhone y iPad, la app instalada.",
       "nearbyPushBadge": "Llega incluso con la app cerrada, en unos 15 minutos, para los personajes cuyas Alertas con la app cerrada incluyen alertas cercanas. Necesita permiso de notificaciones; en iPhone y iPad, la app instalada.",
       "mailPushBadge": "Llega incluso con la app cerrada, en unos 15 minutos, para los personajes cuyas Alertas con la app cerrada incluyen correo. Necesita permiso de notificaciones; en iPhone y iPad, la app instalada.",
-      "extractorExpiringLeadTimeLabel": "Avisar con esta antelación antes de que un extractor caduque:",
+      "extractorExpiringLeadTimeLabel": "Enviar el aviso con esta antelación antes de que caduque un extractor:",
       "extractorExpiringLeadTimeOption_one": "{{count}} hora",
       "extractorExpiringLeadTimeOption_many": "{{count}} horas",
       "extractorExpiringLeadTimeOption_other": "{{count}} horas",
@@ -18612,7 +18606,7 @@
       "feedChannelLabel": "Lista de alertas",
       "dismissOnViewLabel": "Descartar al Ver",
       "dismissOnViewHint": "Hacer clic en Ver también quita la alerta de la lista de Alertas.",
-      "feedChannelHint": "Una lista descartable en la campana. Funciona en todos los dispositivos.",
+      "feedChannelHint": "Una lista descartable en la campana.",
       "column": {
         "browser": "Dispositivo",
         "feed": "Alertas"
@@ -18743,7 +18737,9 @@
         "needsTimed": "Activa primero «Cerrada: cosas con hora conocida»."
       }
     },
-    "dataTitle": "Datos",
+    "dataTitle": "Datos en caché",
+    "cacheLabel": "Datos de EVE",
+    "viewPrefsLabel": "Preferencias de vista",
     "dataHint": "Borra los datos de EVE en caché si una página se ve desactualizada. Las páginas los cargan de nuevo desde EVE, lo que requiere conexión.",
     "clearCache": "Borrar datos de EVE en caché",
     "clearCacheTitle": "¿Borrar los datos de EVE en caché?",
@@ -18771,22 +18767,21 @@
       "importReloading": "Recargando para aplicar los datos importados…"
     },
     "scope": {
-      "device": "Se queda en este dispositivo.",
-      "deviceField": "Solo en este dispositivo."
+      "device": "Solo en este dispositivo."
     },
     "timeFormatLabel": "Formato de hora",
-    "timeFormatHint": "EVE funciona en UTC, la hora en que los demás jugadores citan los temporizadores.",
+    "timeFormatHint": "La hora EVE es UTC, la que usan los jugadores para los temporizadores.",
     "timeFormat": {
       "local": "Mi hora local",
       "eve": "Hora de EVE (UTC)"
     },
     "numberFormatLabel": "Formato de números",
     "languageLabel": "Idioma",
-    "languageHint": "Empieza con el idioma de tu navegador. Los nombres de naves, objetos y sistemas se quedan como los envía el juego.",
+    "languageHint": "Por defecto, el de tu navegador. Los nombres de naves, objetos y sistemas quedan como en el juego.",
     "languageAuto": "Automático (navegador)",
-    "numberFormatHint": "Cómo se escriben los números. Empieza con el formato de tu navegador. Los números pegados se leen en cualquiera de los dos formatos.",
+    "numberFormatHint": "Por defecto, el de tu navegador. Los números pegados se leen en ambos formatos.",
     "weekStartLabel": "La semana empieza el",
-    "weekStartHint": "Primer día de la semana en las cuadrículas de Mes y Quincena del Calendario.",
+    "weekStartHint": "Para las vistas de Mes y Quincena del Calendario.",
     "weekStart": {
       "monday": "Lunes",
       "sunday": "Domingo"
@@ -18815,7 +18810,7 @@
     "tradeHubFor": "Centro comercial de {{name}}",
     "tradeHubApplyAll": "Aplicar el predeterminado a todos",
     "pageHubsLabel": "Centros por página",
-    "pageHubsNote": "Páginas con un centro comercial propio. El selector de centro de una página alterna entre su propio centro y tu Centro comercial de arriba, y conserva ambos; Quitar olvida el propio de la página.",
+    "pageHubsNote": "Páginas con centro comercial propio. Su selector alterna entre ese y el de arriba.",
     "pageHubFor": "Centro comercial de {{page}}",
     "pageHubAdd": "Añadir centro de página",
     "pageHubAddOne": "Añadir centro de {{page}}",
@@ -18826,49 +18821,65 @@
     "pageHubRemovedParked": "Centro de {{page}} quitado",
     "pageHubUndo": "Deshacer",
     "courierCollateralLabel": "Marcar fianza de mensajería desde",
-    "courierCollateralHint": "Muestra una advertencia de fianza alta cuando la fianza de un contrato de mensajería es al menos tantas veces su recompensa.",
-    "courierCollateralOption": "{{count}}× la recompensa",
+    "courierCollateralHint": "Avisa de fianza alta desde este múltiplo de la recompensa.",
+    "courierCollateralOption": "{{count}}×",
     "itemContractFlagLabel": "Marcar contratos de objetos desde",
-    "itemContractFlagHint": "En el tablero de Objetos, marca un contrato de objeto que pide tantas veces el precio de compra inmediata del centro. Una copia de plano se marca cuando pide más que el original, diga lo que diga esto.",
-    "itemContractFlagOption": "{{count}}× el precio del centro",
+    "itemContractFlagHint": "Marca los contratos de objeto que piden este múltiplo del precio de compra inmediata del centro. Una copia de plano que pida más que el original siempre se marca.",
+    "itemContractFlagOption": "{{count}}×",
     "bpcMarketHubLabel": "Centro de mercado",
-    "bpcMarketHubHint": "Dónde comprueba Obtención de BPC los precios de BPO y las ofertas de LP. El centro de Industria: tu Centro comercial, salvo que Industria tenga el suyo en Ajustes › Centros por página.",
+    "bpcMarketHubHint": "Valora los BPO y las ofertas de LP. Es el centro de la página de Industria en <market>Ajustes › Mercado</market>.",
     "bpcHideAuctionsLabel": "Ocultar subastas",
     "bpcHidePlexLabel": "Ocultar contratos de PLEX",
-    "bpcHideAuctionsHint": "Oculta los contratos de subasta al abrir Obtención de BPC. Puedes cambiarlo por búsqueda en la barra de filtros.",
-    "bpcHideHint": "Oculta los contratos de PLEX al abrir Obtención de BPC. Puedes cambiarlo por búsqueda en la barra de filtros.",
-    "tradeHubHint": "Se usa para precios de ofertas de LP y búsquedas de objetos, y como centro inicial en Oportunidades de transporte. El impuesto de minería lunar usa el centro propio de cada beneficiario.",
+    "bpcHideAuctionsHint": "Filtro inicial; cámbialo en cada búsqueda.",
+    "bpcHideHint": "Filtro inicial; cámbialo en cada búsqueda.",
+    "tradeHubHint": "Para precios de ofertas de LP, búsquedas de objetos y Oportunidades de transporte. El impuesto de minería lunar usa el centro de cada beneficiario.",
     "reprocessingYieldLabel": "Rendimiento de reprocesado",
-    "reprocessingYieldHint": "Escribe el rendimiento que muestra tu cliente de EVE en su ventana de reprocesado. Descontamos el efecto de tus habilidades (x{{multiplier}}: Reprocesado, Eficiencia de reprocesado y la media de tus habilidades de mineral) para obtener el rendimiento base de la instalación, ahora {{base}}. Para una cifra exacta de los minerales que pegas, escríbela en el desglose de reprocesado.",
+    "reprocessingYieldHint": "El rendimiento de la ventana de reprocesado de EVE. Sin tus habilidades (x{{multiplier}}: Reprocesado, Eficiencia de reprocesado, media de mineral), el rendimiento base es {{base}}. Para cifras exactas por mineral, usa el desglose de reprocesado.",
     "refiningYieldLabel": "Rendimiento base de la instalación",
     "refiningYieldHint": "Donde refinas, antes de tus habilidades e implantes: 50% en una estación NPC. En una estructura, usa la línea de «rendimiento base» del tooltip de su ventana de reprocesado, no la cifra principal «rendimiento», que ya incluye tus habilidades.",
     "refiningTaxLabel": "Impuesto de reprocesado",
-    "refiningTaxHint": "La comisión de la instalación, tomada del valor refinado. La de una estación NPC depende de tus relaciones; la de una estructura la fija su propietario. Consulta la estructura en el explorador de Estructuras.",
+    "refiningTaxHint": "Comisión sobre el valor refinado. En estaciones NPC depende de tus relaciones; en estructuras la fija el propietario (ver explorador de Estructuras).",
+    "refiningTaxStationHint": "La comisión de una estación NPC depende de tus relaciones con su propietario.",
+    "refiningTitle": "Refinado",
+    "refiningTaxSourceLabel": "Origen del impuesto",
+    "refiningTaxManual": "Manual",
+    "refiningTaxStation": "Estación NPC",
+    "refiningTaxLoading": "Leyendo el impuesto de la estación…",
+    "refiningStationLabel": "Estación",
+    "refiningStationPlaceholder": "Nombre de la estación o del sistema…",
+    "refiningStationOptions": "Estaciones",
+    "refiningNoStation": "No estás atracado en una estación NPC con reprocesado. Se usa tu valor manual, {{tax}}.",
+    "refiningCurrentStation": "Sigue la estación en la que estás atracado.",
+    "refiningNoLocation": "Tu ubicación no está compartida, así que no se sabe en qué estación estás. Se usa tu valor manual, {{tax}}.",
+    "refiningStationFailed": "No se pudo leer la estación. Se usa tu valor manual, {{tax}}.",
+    "refiningNoStanding": "Tus relaciones no están disponibles, así que esta es la tasa base de la estación.",
+    "refiningUseCurrent": "Usar mi estación actual",
     "assumedMeLabel": "ME supuesto para planos que no posees",
-    "assumedMeHint": "Cotiza planes nuevos y subfabricaciones con este ME. Un plano que posees usa su ME real.",
+    "assumedMeHint": "Los planes y subfabricaciones nuevos usan este ME. Los planos que tienes usan el suyo.",
     "assumedTeLabel": "TE supuesto para planos que no posees",
-    "assumedTeHint": "Empieza los planes nuevos con este TE; las subfabricaciones se quedan en TE 0. Un plano que posees usa su TE real.",
+    "assumedTeHint": "Los planes nuevos empiezan con este TE y las subfabricaciones con 0. Los planos que tienes usan el suyo.",
     "profitBasisLabel": "Materiales propios",
     "profitBasisSellPrice": "Valor de reventa",
     "profitBasisFree": "Gratis",
-    "profitBasisHint": "Valor de reventa cuenta los materiales que tienes a lo que se pagaría por ellos si se vendieran ahora. Gratis los cuenta como sin coste. Se aplica a la lista de planes de fabricación y a cada plan.",
+    "profitBasisHint": "Valor de reventa cuenta tus materiales a precio de venta; Gratis no cuenta coste.",
     "haulingRateLabel": "Coste de transporte (ISK por m³)",
-    "haulingRateHint": "Cobra el volumen de los materiales que compras en cada plan, grupo y clasificación. Déjalo en blanco para no contar transporte.",
+    "haulingRateHint": "Se cobra por el volumen de materiales comprados. En blanco no cuenta transporte.",
     "haulingProductLabel": "Transportar también el producto",
-    "haulingProductHint": "Cobra además el volumen empaquetado del producto, para llevarlo al mercado.",
-    "piSellAtHint": "Dónde fija precios y vende Industria planetaria su producción. Una recompra de corp paga un porcentaje del precio de este centro.",
+    "haulingProductHint": "También cobra el producto empaquetado en el viaje al mercado.",
+    "piSellAtHint": "Dónde se valora y vende la producción. Una recompra de corp paga un porcentaje del precio del centro.",
     "piBuyTiersLabel": "Comprar ya en el centro si falta",
-    "piBuyTiersHint": "Permite al Planificador de objetivos comprar un nivel marcado al precio de compra inmediata del centro para completar una cadena que tus colonias no pueden.",
+    "piBuyTiersHint": "El Planificador de objetivos puede comprar estos niveles en el centro para completar una cadena.",
     "piRestartLabel": "Reiniciar extractores cada",
-    "piRestartHint": "La producción de un extractor cae cuanto más dura un programa. Esta es la frecuencia con que los reinicias, lo que fija la producción media que suponemos.",
+    "piRestartHint": "Cada cuánto reinicias los extractores; fija la producción media.",
     "piHaulLabel": "Transportar cada",
     "piHaulHint": "Cuánto tiempo se llena una colonia antes de que la vacíes. Una plataforma de lanzamiento llena detiene la extracción.",
-    "piExpiringLabel": "Avisarme de que un extractor caduca",
-    "piExpiringHint": "Con cuánta antelación Colonias pasa a Hacer ahora un extractor que va a parar.",
+    "piExpiringLabel": "Ventana «Hacer ahora» de Colonias",
+    "piExpiringHint": "Cuánto antes de que un extractor pare lo muestra Colonias en Hacer ahora. Los avisos se configuran en Notificaciones.",
     "defaultCharacterFilterLabel": "Personajes mostrados por defecto",
-    "defaultCharacterFilterHint": "Elección inicial del filtro Este personaje / Todos los personajes. Después cada página recuerda su última elección.",
+    "defaultCharacterFilterHint": "Elección inicial; después cada página recuerda la última.",
     "spExtractionEnabledLabel": "Monitorización de extracción de SP",
-    "spExtractionEnabledHint": "Marca a un personaje señalado como granja de SP y te avisa cuando tiene SP sobrantes suficientes para un extractor de habilidad.",
+    "spExtractionEnabledHint": "Solo se marcan y avisan los personajes marcados como SP Farm, cuando tienen SP libres suficientes para un extractor de habilidades.",
+    "spFarmLink": "Marcar personajes granja de SP",
     "spExtractionThresholdLabel": "Umbral de extracción de SP",
     "spExtractionThresholdHint": "SP sobrantes por encima del mínimo de 5.000.000 que cuentan como «listo». Un extractor de habilidad saca 500.000 SP.",
     "darkThresholdLabel": "Los miembros pasan a inactivos tras",
@@ -18994,7 +19005,8 @@
         },
         "spareTitle": "La copia del servidor es también tu copia de repuesto",
         "spare": "Con la sincronización desactivada, los datos que pierdas en este dispositivo no se recuperan. <backup>Exporta una copia de seguridad</backup> para tener una."
-      }
+      },
+      "syncTitle": "Qué se sincroniza"
     },
     "deviceLogoutHintSyncOff": "Quita todos los inicios de sesión y los datos locales, y detiene las Alertas con la app cerrada. La sincronización está desactivada, así que tus planes no vuelven.",
     "palette": {
@@ -19003,7 +19015,13 @@
       "itemLabel": "Intro en un objeto",
       "hint": "Qué abre Intro en «Ir a». Automático sigue la página en la que estás. Lo que elijas se aplica en todas las páginas donde sea posible.",
       "auto": "Automático"
-    }
+    },
+    "generalTitle": "General",
+    "charactersShownTitle": "Personajes",
+    "corpActivityTitle": "Actividad de miembros",
+    "deviceTitle": "Cerrar sesión y borrar",
+    "spExtractionOffNote": "Desactivado: este aviso nunca se envía.",
+    "appAttentionBoth": "Actualización disponible, datos sin proteger"
   },
   "commandPalette": {
     "setWaypoint": "Fijar waypoint",
@@ -19150,9 +19168,6 @@
   },
   "corp": {
     "discord": {
-      "deniedTitle": "Solo los directores conectan Discord",
-      "deniedHint": "Conectar el servidor de Discord de tu corporación requiere el rol de director.",
-      "roleLine": "Conectar Discord requiere el rol de director.",
       "unavailable": "Discord no está disponible en esta compilación de Neocom Desk.",
       "loadFailed": "No se pudo cargar la conexión con Discord",
       "connect": {
@@ -19936,10 +19951,7 @@
       "unknown": "No se encuentra esta facción",
       "unknownHint": "Neocom Desk no tiene registro de esta facción."
     },
-    "tabsLabel": "Personaje, corporación, alianza y empleo",
-    "characterTab": "Personaje",
-    "corporationTab": "Corporación",
-    "allianceTab": "Alianza",
+    "tabsLabel": "Resumen, empleo e interacciones",
     "employmentTab": "Empleo",
     "employmentEmptyTitle": "Sin historial de empleo",
     "characterUnknownTitle": "No se encontró este personaje",
@@ -20048,7 +20060,8 @@
         "none": "Ninguno aún",
         "openStore": "Abrir tienda de LP"
       }
-    }
+    },
+    "overviewTab": "Resumen"
   },
   "filters": {
     "title": "Filtros",
@@ -21183,7 +21196,8 @@
         "chartBySpace": ", por tipo de espacio",
         "chartPeriod": "Últimos 6 meses",
         "chartLabel": "Bajas por mes según el espacio: {{summary}}",
-        "basis": "De sus últimas {{count}} bajas en zKillboard."
+        "basis": "De sus últimas {{count}} bajas en zKillboard.",
+        "emptyPeriod": "Sin bajas en los últimos 6 meses."
       },
       "linesInvalid": "Una de las líneas no parece un nombre de piloto. Los nombres usan letras, números, espacios y ' . -",
       "resolving": "Buscando…",
@@ -21395,7 +21409,6 @@
       "profileFailedHint": "Los datos de este piloto no están disponibles ahora mismo. Revisa tu conexión e inténtalo de nuevo.",
       "corporation": "Corporación",
       "alliance": "Alianza",
-      "noAlliance": "Ninguna",
       "unnamed": "#{{id}}",
       "securityStatus": "Estatus de seguridad",
       "age": "Edad del personaje",
@@ -26259,7 +26272,7 @@
       "notify": {
         "title": "Avisar a los revisores",
         "label": "Avisar a los revisores de un nuevo informe",
-        "note": "Se envía como notificación a los dispositivos que lo tengan activado en Ajustes › Alertas."
+        "note": "Se envía como notificación a los dispositivos que lo tengan activado en Ajustes › Notificaciones."
       },
       "state": {
         "title": "Verificación",
@@ -28166,9 +28179,7 @@
       "aboard_many": "{{count}} a bordo, sin equipar",
       "copied": "Copiado",
       "copyFailed": "Error al copiar",
-      "grant": "Conceder acceso",
-      "searching": "Buscando estructuras…",
-      "noPlaces": "Ningún lugar coincide"
+      "grant": "Conceder acceso"
     }
   },
   "discord": {
@@ -28206,10 +28217,10 @@
       "applyHint": "¿Quieres unirte a la corporación?",
       "apply": "Solicitar ingreso",
       "unlinkHint": "Puedes desvincular cuando quieras en",
-      "settings": "Ajustes, Personajes"
+      "settings": "Ajustes, Discord"
     },
     "links": {
-      "title": "Discord",
+      "title": "Tus servidores vinculados",
       "loading": "Cargando vínculos de Discord",
       "unavailable": "No se pudieron cargar tus vínculos de Discord.",
       "empty": "No hay ningún servidor de Discord vinculado a este personaje. Pulsa «Link your character» en el Discord de tu corporación para vincular uno.",
@@ -28269,5 +28280,38 @@
       "isk": "ISK",
       "solo": "Bajas en solitario"
     }
+  },
+  "places": {
+    "searching": "Buscando estructuras…",
+    "noMatch": "Ningún lugar coincide"
+  },
+  "feedback": {
+    "title": "Enviar comentarios",
+    "kindLabel": "Tipo de comentario",
+    "kind": {
+      "bug": "Error",
+      "idea": "Idea",
+      "other": "Otro"
+    },
+    "prompt": {
+      "bug": "¿Qué ha pasado?",
+      "idea": "¿Qué te ayudaría?",
+      "other": "¿Qué quieres contarnos?"
+    },
+    "contact": "Nombre de Discord, si quieres respuesta (opcional)",
+    "page": "Página:",
+    "removePage": "No enviar la página",
+    "disclosure": "Se envía a un canal privado de Discord con la versión de la app y tu navegador.",
+    "cancel": "Cancelar",
+    "send": "Enviar",
+    "tryAgain": "Reintentar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "copyFailed": "Error al copiar",
+    "failed": "No se pudo enviar. Tu mensaje sigue aquí.",
+    "limited": "Ahora no se puede enviar más. Inténtalo más tarde.",
+    "discordInstead": "Publicarlo en Discord",
+    "sent": "Comentarios enviados. Gracias.",
+    "unavailable": "No se pudo abrir el formulario."
   }
 }

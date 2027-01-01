@@ -38,6 +38,65 @@ export interface MineralSourcing {
   coverage: MineralSource[];
 }
 
+function allocateOwnOre(
+  needs: Readonly<Record<number, number>>,
+  stacks: readonly OreStack[],
+  replacementPrices?: Readonly<Record<number, number>>
+): { owned: OwnedOreUse[]; covered: Record<number, number> } {
+  const allocation = allocateOreToNeeds(needs, stacks, replacementPrices);
+  const owned = allocation.ores.flatMap((used, index): OwnedOreUse[] => {
+    if (used.unitsUsed === 0) return [];
+    const stack = stacks[index]!;
+    const outputs: Record<number, number> = {};
+    for (const o of reprocessingYield({ ...stack, units: used.unitsUsed }).outputs) {
+      outputs[o.typeId] = o.quantity;
+    }
+    return [{ typeId: used.typeId, unitsUsed: used.unitsUsed, outputs, credited: used.credited }];
+  });
+  return { owned, covered: allocation.covered };
+}
+
+export interface BetterSoldOre {
+  typeId: number;
+  use: OwnedOreUse;
+  gain: number;
+}
+
+export function chooseOwnOre(input: {
+  needs: Readonly<Record<number, number>>;
+  owned: readonly OreStack[];
+  overrides: ReadonlyMap<number, boolean>;
+  salesTaxPct: number;
+  mineralPrices: Readonly<Record<number, number>>;
+  directPrices: Readonly<Record<number, number>>;
+  reprocessingTaxRate?: number;
+}): { used: OreStack[]; betterSold: BetterSoldOre[]; gains: Map<number, number> } {
+  const { needs, overrides, directPrices } = input;
+  let used = input.owned.filter((s) => overrides.get(s.typeId) !== false);
+  const betterSold: BetterSoldOre[] = [];
+  for (;;) {
+    let worst: BetterSoldOre | null = null;
+    const gains = new Map<number, number>();
+    for (const use of allocateOwnOre(needs, used, directPrices).owned) {
+      const gain = oreSoldGain({
+        use,
+        rawSellNow: input.mineralPrices[use.typeId],
+        salesTaxPct: input.salesTaxPct,
+        mineralCost: directPrices,
+        mineralSellNow: input.mineralPrices,
+        reprocessingTaxRate: input.reprocessingTaxRate ?? 0,
+      });
+      gains.set(use.typeId, gain);
+      if (!overrides.get(use.typeId) && gain > (worst?.gain ?? 0))
+        worst = { typeId: use.typeId, use, gain };
+    }
+    if (!worst) return { used, betterSold, gains };
+    const { typeId } = worst;
+    betterSold.push(worst);
+    used = used.filter((s) => s.typeId !== typeId);
+  }
+}
+
 export function sourceMinerals(input: {
   needs: Readonly<Record<number, number>>;
   owned: readonly OreStack[];
@@ -52,28 +111,17 @@ export function sourceMinerals(input: {
   const { needs, ores, ordering, mineralPrices, stillToBuy } = input;
   const leftAfterOre = (typeId: number, need: number, own: number) =>
     Math.min(need - own, stillToBuy?.[typeId] ?? Infinity);
-  const allocation = allocateOreToNeeds(needs, input.owned);
-  const owned: OwnedOreUse[] = [];
+  const { owned, covered } = allocateOwnOre(needs, input.owned, input.directPrices);
   const ownOutput: Record<number, number> = {};
-  allocation.ores.forEach((used, index) => {
-    if (used.unitsUsed === 0) return;
-    const stack = input.owned[index]!;
-    const outputs: Record<number, number> = {};
-    for (const o of reprocessingYield({ ...stack, units: used.unitsUsed }).outputs) {
-      outputs[o.typeId] = o.quantity;
-      ownOutput[o.typeId] = (ownOutput[o.typeId] ?? 0) + o.quantity;
+  for (const use of owned) {
+    for (const [id, quantity] of Object.entries(use.outputs)) {
+      ownOutput[Number(id)] = (ownOutput[Number(id)] ?? 0) + quantity;
     }
-    owned.push({
-      typeId: used.typeId,
-      unitsUsed: used.unitsUsed,
-      outputs,
-      credited: used.credited,
-    });
-  });
+  }
 
   const remaining: Record<number, number> = {};
   for (const [id, need] of Object.entries(needs)) {
-    const left = leftAfterOre(Number(id), need, allocation.covered[Number(id)] ?? 0);
+    const left = leftAfterOre(Number(id), need, covered[Number(id)] ?? 0);
     if (left > 0) remaining[Number(id)] = left;
   }
   const route = planReprocessing({
@@ -90,7 +138,7 @@ export function sourceMinerals(input: {
     .filter(([, need]) => need > 0)
     .map(([key, need]) => {
       const typeId = Number(key);
-      const own = allocation.covered[typeId] ?? 0;
+      const own = covered[typeId] ?? 0;
       const refined = route.refined[typeId] ?? 0;
       const left = leftAfterOre(typeId, need, own);
       const bought = Math.min(left, refined);
@@ -258,19 +306,27 @@ export function sideToBuyDirect(
 }
 
 export function splitHaveForOre(
+  required: Readonly<Record<number, number>>,
   stillToBuy: Readonly<Record<number, number>>,
   haveFor: OwnedQuantityFor,
-  assetsFor: ScopedQuantityFor
-): { oreNeeds: Record<number, number>; inAssets: Record<number, number> } {
+  assetsFor: ScopedQuantityFor,
+  isOwnSupply: (typeID: number) => boolean = () => false
+): {
+  oreNeeds: Record<number, number>;
+  stillToBuy: Record<number, number>;
+  inAssets: Record<number, number>;
+} {
   const oreNeeds: Record<number, number> = {};
+  const left: Record<number, number> = {};
   const inAssets: Record<number, number> = {};
-  for (const [key, left] of Object.entries(stillToBuy)) {
+  for (const [key, need] of Object.entries(required)) {
     const typeID = Number(key);
-    const have = haveFor(typeID) ?? 0;
-    inAssets[typeID] = Math.min(have, assetsFor(typeID));
-    oreNeeds[typeID] = left + have - inAssets[typeID];
+    left[typeID] = stillToBuy[typeID] ?? 0;
+    const have = Math.min(haveFor(typeID) ?? 0, Math.max(0, need - left[typeID]));
+    inAssets[typeID] = isOwnSupply(typeID) ? have : Math.min(have, assetsFor(typeID));
+    oreNeeds[typeID] = left[typeID] + have - inAssets[typeID];
   }
-  return { oreNeeds, inAssets };
+  return { oreNeeds, stillToBuy: left, inAssets };
 }
 
 export function oreHaveChanges(

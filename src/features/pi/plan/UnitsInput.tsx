@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput } from '@/components/ui';
 import { FieldError } from '@/components/ui/FieldError';
+import { settingsNumberClassName } from '@/features/settings/settingsFields';
+import { cx } from '@/lib/cx';
 import { isEnterCommit } from '@/lib/isEnterCommit';
 import { parseDecimal } from '../goalPlannerFormat';
 
@@ -11,10 +13,12 @@ export function UnitsInput({
   value,
   onCommit,
   label,
+  form = false,
 }: {
   value: number;
   onCommit: (value: number) => void;
   label: string;
+  form?: boolean;
 }) {
   const { t } = useTranslation();
   const [text, setText] = useState<string | null>(null);
@@ -31,15 +35,18 @@ export function UnitsInput({
   };
 
   return (
-    <span className="inline-flex flex-col items-end">
+    <span className={cx('inline-flex flex-col', form ? 'items-start' : 'items-end')}>
       <TextInput
-        size="sm"
+        size={form ? 'md' : 'sm'}
         inputMode="decimal"
         autoComplete="off"
         aria-label={label}
         aria-describedby={invalid ? errorId : undefined}
         aria-invalid={invalid || undefined}
-        className={`w-16 text-right tabular-nums ${invalid ? 'border-danger' : ''}`}
+        className={cx(
+          form ? settingsNumberClassName : 'w-16 text-right tabular-nums',
+          invalid && 'border-danger'
+        )}
         value={text ?? String(value)}
         onChange={(event) => {
           const raw = event.target.value;

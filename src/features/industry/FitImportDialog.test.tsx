@@ -158,7 +158,7 @@ describe('FitImportDialog — discard', () => {
 });
 
 describe('FitImportDialog — blueprint copies', () => {
-  it('previews the total runs on the held copies pasted', () => {
+  it('previews the number of copies pasted beside the total runs on the held ones', () => {
     const copy = {
       item_id: 1,
       type_id: BUZZARD_BP,
@@ -178,7 +178,7 @@ describe('FitImportDialog — blueprint copies', () => {
         initialText={'Buzzard Blueprint\nBuzzard Blueprint'}
       />
     );
-    expect(screen.getByText('Buzzard x10')).toBeInTheDocument();
+    expect(screen.getByText('Buzzard x2')).toBeInTheDocument();
     expect(screen.getByText('10 runs')).toBeInTheDocument();
   });
 });

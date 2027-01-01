@@ -1,3 +1,4 @@
+import { ChatText } from '@phosphor-icons/react/dist/csr/ChatText';
 import { AddressBook } from '@phosphor-icons/react/dist/csr/AddressBook';
 import { Anchor } from '@phosphor-icons/react/dist/csr/Anchor';
 import { Wind as WindGlyph } from '@phosphor-icons/react/dist/csr/Wind';
@@ -220,6 +221,7 @@ export const SeverityWatch = withWeight(Eye);
 export const SeverityClear = withWeight(CheckCircle);
 export const Succeeded = withWeight(CheckCircle);
 export const Close = withWeight(X);
+export const Feedback = withWeight(ChatText);
 export const Rename = withWeight(PencilSimple);
 export const EditBoard = withWeight(PencilSimple);
 export const AddWidget = withWeight(Plus);
