@@ -34,19 +34,21 @@ export function PhoneOwnOre({
       stickyStart: true,
       header: t('industry.minerals.oreColumn'),
       render: (o) => (
-        <label className="flex min-h-11 items-center gap-3">
-          <Checkbox checked={o.included} onChange={() => onToggle(o.typeId)} />
-          <span className="min-w-0">
-            <span className="block font-semibold">{name(o.typeId)}</span>
-            {o.morePlaces > 0 && (
-              <span className="block text-xs text-text-dim">
-                {t('industry.minerals.morePlaces', { count: o.morePlaces })}
-              </span>
-            )}
-            <span className="block text-xs text-text-dim">{gives(o)}</span>
-            <SoldMark gain={o.soldGain} />
-          </span>
-        </label>
+        <div className="flex items-center gap-1">
+          <label className="flex min-h-11 min-w-0 items-center gap-3">
+            <Checkbox checked={o.included} onChange={() => onToggle(o.typeId)} />
+            <span className="min-w-0">
+              <span className="block font-semibold">{name(o.typeId)}</span>
+              {o.morePlaces > 0 && (
+                <span className="block text-xs text-text-dim">
+                  {t('industry.minerals.morePlaces', { count: o.morePlaces })}
+                </span>
+              )}
+              <span className="block text-xs text-text-dim">{gives(o)}</span>
+            </span>
+          </label>
+          {o.sellInstead && <SoldMark />}
+        </div>
       ),
     },
     {

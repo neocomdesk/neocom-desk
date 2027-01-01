@@ -51,7 +51,7 @@ export interface OwnedOre {
   where: string;
   morePlaces: number;
   sellsFor: number | null;
-  soldGain: number;
+  sellInstead: boolean;
 }
 
 const nothingHeld = () => undefined;
@@ -303,16 +303,16 @@ export function useMineralSourcing({
         where: placements[0] ? detection.locationLabelFor(placements[0]) : '',
         morePlaces: Math.max(0, placements.length - 1),
         sellsFor: price && use ? price * use.unitsUsed : null,
-        soldGain: use
-          ? oreSoldGain({
-              use,
-              rawSellNow: price,
-              salesTaxPct: salesTaxPct(data?.modifiers.skills[SKILL_IDS.accounting] ?? 0),
-              mineralCost,
-              mineralSellNow: market.sellNow,
-              reprocessingTaxRate: taxRate,
-            })
-          : 0,
+        sellInstead:
+          !!use &&
+          oreSoldGain({
+            use,
+            rawSellNow: price,
+            salesTaxPct: salesTaxPct(data?.modifiers.skills[SKILL_IDS.accounting] ?? 0),
+            mineralCost,
+            mineralSellNow: market.sellNow,
+            reprocessingTaxRate: taxRate,
+          }) > 0,
       };
     });
   }, [

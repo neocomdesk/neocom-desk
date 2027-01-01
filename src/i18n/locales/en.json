@@ -5203,7 +5203,7 @@
       "fromOreColumn": "From your ore",
       "toBuyColumn": "To buy",
       "covered": "Covered",
-      "worthMoreSold": "Worth {{amount}} ISK more sold"
+      "sellInstead": "Recommend: Sell at hub, buy minerals instead"
     },
     "errands": {
       "toBuy": "To buy",

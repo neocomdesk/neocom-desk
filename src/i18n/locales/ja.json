@@ -4982,7 +4982,7 @@
       "fromOreColumn": "手持ち鉱石から",
       "toBuyColumn": "要購入",
       "covered": "充足",
-      "worthMoreSold": "売ると{{amount}} ISK得"
+      "sellInstead": "おすすめ：ハブで売却し、代わりにミネラルを購入"
     },
     "errands": {
       "toBuy": "購入するもの",

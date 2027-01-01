@@ -209,7 +209,7 @@ describe('MineralSourcingDialog', () => {
     stock.units = 1000;
     prices.set(28430, { sellMin: 50, buyMax: 40 });
     renderDialog();
-    expect(await screen.findByText(/ISK more sold$/)).toBeTruthy();
+    expect(await screen.findByRole('img', { name: /^Recommend: Sell at hub/ })).toBeTruthy();
     expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
   });
 
@@ -217,7 +217,7 @@ describe('MineralSourcingDialog', () => {
     stock.units = 1000;
     renderDialog();
     await screen.findByRole('button', { name: 'Copy reprocess list' });
-    expect(screen.queryByText(/ISK more sold$/)).toBeNull();
+    expect(screen.queryByRole('img', { name: /^Recommend: Sell at hub/ })).toBeNull();
   });
 
   it('keeps the hub picker while another hub is being priced', async () => {

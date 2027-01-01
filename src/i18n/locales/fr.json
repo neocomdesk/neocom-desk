@@ -5388,7 +5388,7 @@
       "fromOreColumn": "De votre minerai",
       "toBuyColumn": "À acheter",
       "covered": "Couvert",
-      "worthMoreSold": "Vaut {{amount}} ISK de plus à la vente"
+      "sellInstead": "Conseil : vendez au centre commercial et achetez plutôt des minéraux"
     },
     "errands": {
       "toBuy": "À acheter",

@@ -5591,7 +5591,7 @@
       "fromOreColumn": "Из вашей руды",
       "toBuyColumn": "Купить",
       "covered": "Хватает",
-      "worthMoreSold": "Продать выгоднее на {{amount}} ISK"
+      "sellInstead": "Совет: продайте в торговом хабе и купите минералы"
     },
     "errands": {
       "toBuy": "Купить",

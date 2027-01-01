@@ -1,11 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import { Pill } from '@/components/ui/Pill';
-import { formatIsk } from '@/lib/isk';
+import { Tooltip } from '@/components/ui';
+import * as Icon from '@/components/ui/icons';
 
-export function SoldMark({ gain }: { gain: number }) {
+export function SoldMark() {
   const { t } = useTranslation();
-  if (gain <= 0) return null;
+  const text = t('industry.minerals.sellInstead');
   return (
-    <Pill tone="warning">{t('industry.minerals.worthMoreSold', { amount: formatIsk(gain) })}</Pill>
+    <Tooltip content={text} openOnTap>
+      <span
+        role="img"
+        aria-label={text}
+        tabIndex={0}
+        className="inline-flex min-h-6 min-w-6 items-center justify-center text-warning pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+      >
+        <Icon.SellInstead size={Icon.ICON_SIZE.sm} aria-hidden="true" />
+      </span>
+    </Tooltip>
   );
 }

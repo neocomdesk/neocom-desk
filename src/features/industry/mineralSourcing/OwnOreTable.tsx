@@ -22,12 +22,12 @@ export function OwnOreTable({
       id: 'ore',
       header: t('industry.minerals.oreColumn'),
       render: (o) => (
-        <span className="inline-flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-2 whitespace-nowrap">
           <label className="inline-flex min-h-6 items-center gap-2 pointer-coarse:min-h-11">
             <Checkbox checked={o.included} onChange={() => onToggle(o.typeId)} />
             <OreName typeId={o.typeId} name={name(o.typeId)} />
           </label>
-          <SoldMark gain={o.soldGain} />
+          {o.sellInstead && <SoldMark />}
         </span>
       ),
     },
