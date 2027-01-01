@@ -90,6 +90,7 @@ Default / storage / sync for every control. "Local" = device-only.
 | Setting | Control | Default | Storage key | Sync |
 | --- | --- | --- | --- | --- |
 | Text size | 4 chips: Small 0.875 / Default 1 / Large 1.125 / Extra large 1.25 (`FONT_SCALE_STEPS`) | 1 | `fontScale` (+ `neocom:font-scale` mirror, `lib/fontScale.ts:23`) | Local |
+| 3D ship | Animated / Still (no idle animation) / Off (flat render; no 3D loaded). Full screen always opens the 3D view | Animated | `shipModel` (`lib/shipModel.ts`) | Local |
 | Time format | 2 chips: My local time / EVE time (UTC). Calendar grids excluded (bucket by local day) | `local` | `timeFormat` (`lib/timeFormat.ts:29`) | Local |
 | Calendar week start | 2 chips: Monday / Sunday (Month + Fortnight grids). Rendered only after its store hydrates | `monday` | `calendarWeekStart` (`features/character/calendarWeekStart.ts:12`) | Local |
 | Phone tab bar | Chips for every `mobileTab` destination; pick exactly 4; unpicked chips disabled at 4 with tooltip; "N of 4 picked"; "Use the default four". Draft only commits at 4. Mounted only below `md` (`useIsNarrow`) | `/overview, /skills, /industry, /market` | `mobileTabs` (`lib/mobileTabs.ts:26`) | Local (laptop change does nothing on phone) |

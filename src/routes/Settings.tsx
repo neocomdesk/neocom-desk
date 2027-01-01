@@ -45,6 +45,7 @@ import { useHydratedStore } from '@/lib/useHydratedStore';
 import { Fields, PageHeader, Panel } from '@/components/ui';
 import { useFontScale, FONT_SCALE_STEPS } from '@/lib/fontScale';
 import { useSingleKeyShortcuts } from '@/lib/singleKeyShortcuts';
+import { SHIP_MODEL_CHOICES, useShipModel } from '@/lib/shipModel';
 import { NUMBER_FORMATS, useNumberFormat } from '@/lib/numberFormat';
 import { numberFormatExample } from '@/lib/numberLocale';
 import { LanguageField } from '@/features/settings/LanguageField';
@@ -85,6 +86,9 @@ export function Settings() {
   const singleKeyShortcuts = useSingleKeyShortcuts((state) => state.value);
   const setSingleKeyShortcuts = useSingleKeyShortcuts((state) => state.setValue);
   const singleKeyShortcutsHydrated = useHydratedStore(useSingleKeyShortcuts);
+  const shipModel = useShipModel((state) => state.value);
+  const setShipModel = useShipModel((state) => state.setValue);
+  const shipModelHydrated = useHydratedStore(useShipModel);
   const { hash } = useLocation();
   const navigate = useNavigate();
   const [section] = usePageTab(SETTINGS_TABS);
@@ -176,6 +180,16 @@ export function Settings() {
                         selected={weekStart}
                         onSelect={(day) => void setWeekStart(day)}
                         labelFor={(day) => t(`settings.weekStart.${day}`)}
+                      />
+                    )}
+                    {shipModelHydrated && (
+                      <SegmentedRow
+                        label={t('settings.shipModelLabel')}
+                        hint={t('settings.shipModelHint')}
+                        options={SHIP_MODEL_CHOICES}
+                        selected={shipModel}
+                        onSelect={(choice) => void setShipModel(choice)}
+                        labelFor={(choice) => t(`settings.shipModel.${choice}`)}
                       />
                     )}
                     {singleKeyShortcutsHydrated && (
