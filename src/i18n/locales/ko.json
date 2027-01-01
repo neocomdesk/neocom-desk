@@ -11199,7 +11199,6 @@
       "surveyLeft": "{{percent}}% 남음"
     },
     "downloadIcs": ".ics 다운로드",
-    "addToGoogleCalendar": "Google 캘린더에 추가",
     "rsvpGrantTitle": "이벤트에 응답할 권한",
     "rsvpAccept": "수락",
     "rsvpDecline": "거절",
@@ -11208,7 +11207,6 @@
     "rsvpUnconfirmed": "연결 시간이 초과되어 응답이 저장되지 않았을 수 있어요. 이벤트를 확인한 뒤 다시 시도해 주세요.",
     "rsvpOffline": "오프라인 상태라 응답이 저장되지 않았어요. 다시 연결한 뒤 시도해 주세요.",
     "yourResponse": "내 응답",
-    "export": "내보내기",
     "important": "높음",
     "overdue": "기한 초과",
     "fullyMined": "전량 채굴됨",
@@ -11346,7 +11344,21 @@
     },
     "sourcesNeedLogin": "일부 소스는 새로 로그인해야 해요: {{sources}}.",
     "detailLoadFailedHint": "오프라인이거나 EVE가 바쁜 상태일 수 있어요. 계속 실패하면 이벤트가 삭제되었거나 초대가 취소되었을 수 있어요.",
-    "reauthNoticeAction": "다시 로그인"
+    "reauthNoticeAction": "다시 로그인",
+    "eventTitle": "캘린더 이벤트",
+    "when": "일시",
+    "host": "주최자",
+    "priority": "우선순위",
+    "details": "세부 정보",
+    "eveTime": "{{time}} EVE",
+    "addToCalendar": "캘린더에 추가",
+    "googleCalendar": "Google 캘린더",
+    "hostType": {
+      "character": "캐릭터",
+      "corporation": "코퍼레이션",
+      "alliance": "얼라이언스",
+      "faction": "팩션"
+    }
   },
   "clones": {
     "verdict": {
@@ -25658,10 +25670,8 @@
       "liveNow": "지금 진행 중",
       "inGameEvent": "게임 내 이벤트",
       "eventHeading": "함대 작전",
-      "makeFromEvent": "이 이벤트로 함대 작전 만들기",
+      "makeFromEvent": "함대 작전 만들기",
       "linkToOp": "함대 작전에 연결",
-      "linkPick": "연결할 함대 작전",
-      "link": "연결",
       "openOp": "{{name}} 열기",
       "community": {
         "columns": {

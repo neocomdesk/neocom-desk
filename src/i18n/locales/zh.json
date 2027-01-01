@@ -11199,7 +11199,6 @@
       "surveyLeft": "剩余 {{percent}}%"
     },
     "downloadIcs": "下载 .ics",
-    "addToGoogleCalendar": "添加到 Google 日历",
     "rsvpGrantTitle": "回复活动的权限",
     "rsvpAccept": "接受",
     "rsvpDecline": "拒绝",
@@ -11208,7 +11207,6 @@
     "rsvpUnconfirmed": "连接超时，你的回复可能未能保存。请查看该活动，然后重试。",
     "rsvpOffline": "你已离线 — 你的回复未保存。请重新连接后再试。",
     "yourResponse": "你的回复",
-    "export": "导出",
     "important": "高",
     "overdue": "已逾期",
     "fullyMined": "已全部采完",
@@ -11346,7 +11344,21 @@
     },
     "sourcesNeedLogin": "部分来源需要重新登录：{{sources}}。",
     "detailLoadFailedHint": "你可能已离线，或 EVE 正忙。若持续失败，该活动可能已被删除，或你的邀请已被撤回。",
-    "reauthNoticeAction": "重新登录"
+    "reauthNoticeAction": "重新登录",
+    "eventTitle": "日历活动",
+    "when": "时间",
+    "host": "主办方",
+    "priority": "优先级",
+    "details": "详情",
+    "eveTime": "{{time}} EVE",
+    "addToCalendar": "添加到日历",
+    "googleCalendar": "Google 日历",
+    "hostType": {
+      "character": "角色",
+      "corporation": "军团",
+      "alliance": "联盟",
+      "faction": "势力"
+    }
   },
   "clones": {
     "verdict": {
@@ -25658,10 +25670,8 @@
       "liveNow": "正在进行",
       "inGameEvent": "游戏内事件",
       "eventHeading": "舰队行动",
-      "makeFromEvent": "根据此事件创建舰队行动",
+      "makeFromEvent": "创建舰队行动",
       "linkToOp": "关联到舰队行动",
-      "linkPick": "要关联的舰队行动",
-      "link": "关联",
       "openOp": "打开 {{name}}",
       "community": {
         "columns": {

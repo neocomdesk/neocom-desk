@@ -1,17 +1,20 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
   Button,
   buttonClassName,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  useOpenAfterMenu,
 } from '@/components/ui';
-import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
+import * as Icon from '@/components/ui/icons';
 import { opState } from '@/engine/fleets/ops';
+import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
 import { useFleetCommand } from './fleetCommandStore';
 import { changeOp, useFleetOps } from './fleetStore';
 
@@ -29,69 +32,83 @@ export function CalendarEventFleetOp({
   onLeave,
 }: CalendarEventFleetOpProps) {
   const { t } = useTranslation();
-  const ops = useFleetOps() ?? [];
-  const [linking, setLinking] = useState(false);
-  const [picked, setPicked] = useState<string | undefined>(undefined);
+  const ops = useFleetOps();
+  const afterMenu = useOpenAfterMenu();
+  const focusAfterCommit = useFocusAfterCommit();
+  const openOpRef = useRef<HTMLAnchorElement>(null);
+  if (!ops) return null;
+
   const linked = ops.filter((op) => op.calendarEventId === eventId);
   const linkable = ops.filter((op) => op.calendarEventId === null && opState(op) === 'planned');
+  const fleetIcon = (
+    <Icon.NavFleets size={Icon.ICON_SIZE.sm} className="shrink-0" aria-hidden="true" />
+  );
+
+  function makeOp() {
+    onLeave();
+    useFleetCommand.getState().run({
+      kind: 'new',
+      initial: { name: title, startsAt, calendarEventId: eventId },
+    });
+  }
+
+  function linkOp(opId: string) {
+    void changeOp(opId, () => ({ calendarEventId: eventId }));
+    focusAfterCommit(openOpRef);
+  }
+
+  if (linked.length > 0) {
+    return linked.map((op, index) => (
+      <Link
+        key={op.id}
+        ref={index === 0 ? openOpRef : undefined}
+        to={`/fleets/${op.id}`}
+        onClick={onLeave}
+        className={buttonClassName({ size: 'sm', className: 'max-w-full min-w-0' })}
+      >
+        {fleetIcon}
+        <span className="truncate">{t('fleets.integrations.openOp', { name: op.name })}</span>
+      </Link>
+    ));
+  }
+
+  if (linkable.length === 0) {
+    return (
+      <Button size="sm" onClick={makeOp}>
+        {fleetIcon}
+        {t('fleets.integrations.makeFromEvent')}
+      </Button>
+    );
+  }
 
   return (
-    <div className="space-y-2 border-t border-line pt-2">
-      <p className={eyebrowClassName}>{t('fleets.integrations.eventHeading')}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        {linked.map((op) => (
-          <Link
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm">
+          {fleetIcon}
+          {t('fleets.integrations.eventHeading')}
+          <Icon.Expanded size={Icon.ICON_SIZE.sm} aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        className="max-w-80"
+        onCloseAutoFocus={afterMenu.onCloseAutoFocus}
+      >
+        <DropdownMenuItem onSelect={() => afterMenu.run(makeOp)}>
+          {t('fleets.integrations.makeFromEvent')}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>{t('fleets.integrations.linkToOp')}</DropdownMenuLabel>
+        {linkable.map((op) => (
+          <DropdownMenuItem
             key={op.id}
-            to={`/fleets/${op.id}`}
-            onClick={onLeave}
-            className={buttonClassName({ size: 'sm' })}
+            onSelect={() => afterMenu.run(() => linkOp(op.id), { keepFocus: true })}
           >
-            {t('fleets.integrations.openOp', { name: op.name })}
-          </Link>
+            {op.name}
+          </DropdownMenuItem>
         ))}
-        {linked.length === 0 && (
-          <Button
-            size="sm"
-            onClick={() => {
-              onLeave();
-              useFleetCommand.getState().run({
-                kind: 'new',
-                initial: { name: title, startsAt, calendarEventId: eventId },
-              });
-            }}
-          >
-            {t('fleets.integrations.makeFromEvent')}
-          </Button>
-        )}
-        {linked.length === 0 && linkable.length > 0 && !linking && (
-          <Button size="sm" onClick={() => setLinking(true)}>
-            {t('fleets.integrations.linkToOp')}
-          </Button>
-        )}
-      </div>
-      {linked.length === 0 && linking && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Select value={picked} onValueChange={setPicked}>
-            <SelectTrigger size="sm" aria-label={t('fleets.integrations.linkPick')}>
-              <SelectValue placeholder={t('fleets.integrations.linkPick')} />
-            </SelectTrigger>
-            <SelectContent>
-              {linkable.map((op) => (
-                <SelectItem key={op.id} value={op.id}>
-                  {op.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button
-            size="sm"
-            disabled={picked === undefined}
-            onClick={() => void changeOp(picked!, () => ({ calendarEventId: eventId }))}
-          >
-            {t('fleets.integrations.link')}
-          </Button>
-        </div>
-      )}
-    </div>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

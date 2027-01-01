@@ -1,5 +1,4 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { ExternalMark } from '@/components/ui/ExternalLink';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -12,23 +11,23 @@ import {
   type ButtonVariant,
 } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
-import { KIND_FILL, KIND_TEXT } from '@/components/ui/kindTone';
+import { InlineError } from '@/components/ui/InlineError';
+import { KIND_TEXT } from '@/components/ui/kindTone';
 import {
   loadCalendarEvent,
   respondToCalendarEvent,
   type RsvpResult,
 } from '@/features/character/calendar';
 import { CalendarEventFleetOp } from '@/features/fleets/CalendarEventFleetOp';
-import { RESPONSE_BADGE_TONE, RESPONSE_ICON, RESPONSE_KEY } from './calendarResponseTone';
-import { stripEveMarkup } from '@/features/skills/typeDisplay';
-import { buildIcsFile, googleCalendarUrl, type CalendarExportEvent } from '@/lib/calendarExport';
-import { downloadTextFile } from '@/lib/download';
+import { AddToCalendarMenu } from './AddToCalendarMenu';
+import { CalendarEventFacts } from './CalendarEventFacts';
 import { GrantBanner, GrantNote } from '@/app/GrantNote';
 import { useCharacterLacksEndpoints } from '@/app/useGrantedScopes';
 
+import { formatCountdown } from '@/lib/duration';
+import { cx } from '@/lib/cx';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
-import { formatCalendarTimestamp } from '@/lib/timestamp';
-import { useTimeZone } from '@/lib/timeFormat';
+import { useNow } from '@/lib/useNow';
 import type { CachedResult } from '@/esi/cache';
 import type { EsiEndpointId } from '@/esi/registry';
 import type {
@@ -36,14 +35,33 @@ import type {
   CalendarEventSummary,
   CalendarRsvpResponse,
 } from '@/esi/endpoints';
-import { Well } from '@/components/ui/Well';
 
 const RSVP_ENDPOINTS = ['putCharacterCalendarResponse'] as const satisfies readonly EsiEndpointId[];
 
-const RSVP_OPTIONS: { response: CalendarRsvpResponse; labelKey: string }[] = [
-  { response: 'accepted', labelKey: 'calendar.rsvpAccept' },
-  { response: 'declined', labelKey: 'calendar.rsvpDecline' },
-  { response: 'tentative', labelKey: 'calendar.rsvpTentative' },
+const RSVP_OPTIONS: {
+  response: CalendarRsvpResponse;
+  labelKey: string;
+  icon: typeof Icon.Done;
+  pressedVariant: ButtonVariant;
+}[] = [
+  {
+    response: 'accepted',
+    labelKey: 'calendar.rsvpAccept',
+    icon: Icon.Done,
+    pressedVariant: 'success',
+  },
+  {
+    response: 'tentative',
+    labelKey: 'calendar.rsvpTentative',
+    icon: Icon.Tentative,
+    pressedVariant: 'warning',
+  },
+  {
+    response: 'declined',
+    labelKey: 'calendar.rsvpDecline',
+    icon: Icon.Blocked,
+    pressedVariant: 'danger',
+  },
 ];
 
 const RSVP_FAILURE_KEY: Record<Exclude<RsvpResult, 'saved'>, string> = {
@@ -51,22 +69,6 @@ const RSVP_FAILURE_KEY: Record<Exclude<RsvpResult, 'saved'>, string> = {
   unconfirmed: 'calendar.rsvpUnconfirmed',
   failed: 'calendar.rsvpFailed',
 };
-
-const RSVP_ACTIVE_VARIANT: Record<CalendarRsvpResponse, ButtonVariant> = {
-  accepted: 'success',
-  declined: 'danger',
-  tentative: 'warning',
-};
-
-function exportEventOf(detail: CalendarEventDetail): CalendarExportEvent {
-  return {
-    eventId: detail.event_id,
-    title: detail.title,
-    start: new Date(detail.date),
-    durationMinutes: detail.duration,
-    description: detail.text ? stripEveMarkup(detail.text) : undefined,
-  };
-}
 
 type DetailState =
   | { status: 'loading' }
@@ -90,7 +92,7 @@ export function EventDetailModal({
   onResponded,
 }: EventDetailModalProps) {
   const { t } = useTranslation();
-  const zone = useTimeZone();
+  const now = useNow();
   const lacksRsvpGrant = useCharacterLacksEndpoints(characterId, RSVP_ENDPOINTS);
   const cannotRespond = ownerName !== undefined && lacksRsvpGrant;
   const load = useAsyncLoad(
@@ -133,76 +135,53 @@ export function EventDetailModal({
     };
   } else state = { status: load.data.needsReauth ? 'needs-reauth' : 'failed' };
 
+  const detail = state.status === 'ready' ? state.detail.data : null;
+  const startsAt = Date.parse(event.event_date);
+
   return (
-    <Modal open onClose={onClose} title={event.title}>
-      {state.status === 'loading' ? (
-        <Spinner block="panel" label={t('common.loading')} />
-      ) : state.status === 'needs-reauth' ? (
-        <GrantBanner characterId={characterId} endpoints={['getCharacterCalendarEvent']} />
-      ) : state.status === 'failed' ? (
-        <EmptyState
-          title={t('common.loadFailedTitle')}
-          hint={t('calendar.detailLoadFailedHint')}
-          action={
-            <Button size="sm" onClick={load.retry}>
-              {t('common.retry')}
-            </Button>
-          }
-          className="py-8"
-        />
-      ) : (
-        <div className="space-y-3 text-xs">
-          <div className={`-mx-3 -mt-3 h-1 ${KIND_FILL.calendarEvent}`} />
-          {state.detail.fromCache && <CachedNotice fetchedAt={state.detail.fetchedAt} />}
-          <p className="flex items-center gap-1.5 text-text-dim">
-            <Icon.CalendarEvent
-              className={`size-4 shrink-0 ${KIND_TEXT.calendarEvent}`}
-              aria-hidden="true"
-            />
-            {formatCalendarTimestamp(new Date(state.detail.data.date), zone)}
-            {state.detail.data.importance > 0 && <> · {t('calendar.important')}</>}
-          </p>
-          <Well as="p" className="whitespace-pre-wrap text-text-dim">
-            {stripEveMarkup(state.detail.data.text)}
-          </Well>
-          <div className="space-y-2 border-t border-line pt-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p id="rsvp-response-label" className={eyebrowClassName}>
-                {ownerName === undefined
-                  ? t('calendar.yourResponse')
-                  : t('calendar.answeringAs', { name: ownerName })}
-              </p>
-              {state.detail.data.response === 'not_responded' &&
-                (() => {
-                  const ResponseIcon = RESPONSE_ICON[state.detail.data.response];
-                  return (
-                    <p
-                      className={`inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 text-[0.6875rem] font-semibold tracking-widest uppercase ${RESPONSE_BADGE_TONE[state.detail.data.response]}`}
-                    >
-                      <ResponseIcon size={Icon.ICON_SIZE.sm} aria-hidden="true" />
-                      {t(RESPONSE_KEY[state.detail.data.response])}
-                    </p>
-                  );
-                })()}
-            </div>
+    <Modal
+      open
+      onClose={onClose}
+      title={
+        <span className="flex items-center gap-1.5">
+          <Icon.CalendarEvent
+            className={`size-4 shrink-0 ${KIND_TEXT.calendarEvent}`}
+            aria-hidden="true"
+          />
+          {t('calendar.eventTitle')}
+        </span>
+      }
+      footer={
+        detail && (
+          <div className="space-y-2 pb-1">
+            <p id="rsvp-response-label" className={eyebrowClassName}>
+              {ownerName === undefined
+                ? t('calendar.yourResponse')
+                : t('calendar.answeringAs', { name: ownerName })}
+            </p>
             <div
               role="group"
               aria-labelledby="rsvp-response-label"
-              className="flex flex-wrap gap-2"
+              className="grid grid-cols-3 gap-2"
             >
-              {RSVP_OPTIONS.map(({ response, labelKey }) => {
-                const OptionIcon = RESPONSE_ICON[response];
-                const active = state.detail.data.response === response;
+              {RSVP_OPTIONS.map(({ response, labelKey, icon: OptionIcon, pressedVariant }) => {
+                const active = detail.response === response;
                 return (
                   <NeedsConnection key={response}>
                     <Button
                       size="md"
-                      variant={active ? RSVP_ACTIVE_VARIANT[response] : 'ghost'}
+                      wrap
+                      variant={active ? pressedVariant : 'ghost'}
                       aria-pressed={active}
                       aria-disabled={saving || cannotRespond}
+                      className="max-sm:flex-wrap max-sm:px-1"
                       onClick={() => void respond(response)}
                     >
-                      <OptionIcon size={Icon.ICON_SIZE.sm} aria-hidden="true" />
+                      <OptionIcon
+                        size={Icon.ICON_SIZE.sm}
+                        className={cx('shrink-0', !active && 'max-sm:hidden')}
+                        aria-hidden="true"
+                      />
                       {t(labelKey)}
                     </Button>
                   </NeedsConnection>
@@ -215,53 +194,55 @@ export function EventDetailModal({
               endpoints={RSVP_ENDPOINTS}
               title={ownerName === undefined ? t('calendar.rsvpGrantTitle') : undefined}
             />
-            {rsvpFailed !== null && (
-              <p role="alert" className="mt-2 text-[0.6875rem] text-danger">
-                {t(RSVP_FAILURE_KEY[rsvpFailed])}
-              </p>
-            )}
+            {rsvpFailed !== null && <InlineError>{t(RSVP_FAILURE_KEY[rsvpFailed])}</InlineError>}
           </div>
-          <div className="space-y-2 border-t border-line pt-2">
-            <p className={eyebrowClassName}>{t('calendar.export')}</p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                onClick={() => {
-                  const exportEvent = exportEventOf(state.detail.data);
-                  downloadTextFile(
-                    `${exportEvent.eventId}.ics`,
-                    buildIcsFile(exportEvent),
-                    'text/calendar;charset=utf-8'
-                  );
-                }}
-              >
-                <Icon.Download size={Icon.ICON_SIZE.sm} aria-hidden="true" />
-                {t('calendar.downloadIcs')}
-              </Button>
-              <Button
-                size="sm"
-                onClick={() =>
-                  window.open(
-                    googleCalendarUrl(exportEventOf(state.detail.data)),
-                    '_blank',
-                    'noopener'
-                  )
-                }
-              >
-                <Icon.CalendarEvent size={Icon.ICON_SIZE.sm} aria-hidden="true" />
-                {t('calendar.addToGoogleCalendar')}
-                <ExternalMark />
-              </Button>
-            </div>
-          </div>
-          <CalendarEventFleetOp
-            eventId={event.event_id}
-            title={state.detail.data.title}
-            startsAt={Date.parse(state.detail.data.date)}
-            onLeave={onClose}
-          />
+        )
+      }
+    >
+      <div className="space-y-3 text-xs">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="min-w-0 text-base font-semibold break-words text-text">{event.title}</h3>
+          <p
+            className={`shrink-0 pt-0.5 text-sm font-semibold tabular-nums ${KIND_TEXT.calendarEvent}`}
+          >
+            {startsAt <= now
+              ? t('calendar.started')
+              : t('calendar.due', { duration: formatCountdown((startsAt - now) / 1000) })}
+          </p>
         </div>
-      )}
+        {state.status === 'loading' ? (
+          <Spinner block="panel" label={t('common.loading')} />
+        ) : state.status === 'needs-reauth' ? (
+          <GrantBanner characterId={characterId} endpoints={['getCharacterCalendarEvent']} />
+        ) : state.status === 'failed' ? (
+          <EmptyState
+            title={t('common.loadFailedTitle')}
+            hint={t('calendar.detailLoadFailedHint')}
+            action={
+              <Button size="sm" onClick={load.retry}>
+                {t('common.retry')}
+              </Button>
+            }
+            className="py-8"
+          />
+        ) : (
+          detail && (
+            <>
+              {state.detail.fromCache && <CachedNotice fetchedAt={state.detail.fetchedAt} />}
+              <CalendarEventFacts event={detail} />
+              <div className="flex flex-wrap gap-2">
+                <AddToCalendarMenu event={detail} />
+                <CalendarEventFleetOp
+                  eventId={event.event_id}
+                  title={detail.title}
+                  startsAt={Date.parse(detail.date)}
+                  onLeave={onClose}
+                />
+              </div>
+            </>
+          )
+        )}
+      </div>
     </Modal>
   );
 }

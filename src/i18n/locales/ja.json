@@ -11199,7 +11199,6 @@
       "surveyLeft": "残り{{percent}}%"
     },
     "downloadIcs": ".icsをダウンロード",
-    "addToGoogleCalendar": "Googleカレンダーに追加",
     "rsvpGrantTitle": "イベントへの回答の許可",
     "rsvpAccept": "承諾",
     "rsvpDecline": "辞退",
@@ -11208,7 +11207,6 @@
     "rsvpUnconfirmed": "接続がタイムアウトしたため、回答が保存されていない可能性があります。イベントを確認してから、もう一度お試しください。",
     "rsvpOffline": "オフラインです — 回答は保存されませんでした。再接続してもう一度お試しください。",
     "yourResponse": "あなたの回答",
-    "export": "エクスポート",
     "important": "高",
     "overdue": "期限切れ",
     "fullyMined": "採掘完了",
@@ -11346,7 +11344,21 @@
     },
     "sourcesNeedLogin": "一部のソースで再ログインが必要です: {{sources}}。",
     "detailLoadFailedHint": "オフラインか、EVEが混み合っている可能性があります。失敗が続く場合は、イベントが削除されたか、招待が取り消された可能性があります。",
-    "reauthNoticeAction": "再ログイン"
+    "reauthNoticeAction": "再ログイン",
+    "eventTitle": "カレンダーのイベント",
+    "when": "日時",
+    "host": "主催者",
+    "priority": "優先度",
+    "details": "詳細",
+    "eveTime": "{{time}} EVE",
+    "addToCalendar": "カレンダーに追加",
+    "googleCalendar": "Googleカレンダー",
+    "hostType": {
+      "character": "キャラクター",
+      "corporation": "コーポレーション",
+      "alliance": "アライアンス",
+      "faction": "勢力"
+    }
   },
   "clones": {
     "verdict": {
@@ -25658,10 +25670,8 @@
       "liveNow": "進行中",
       "inGameEvent": "ゲーム内イベント",
       "eventHeading": "フリートオペ",
-      "makeFromEvent": "このイベントからフリートオペを作成",
+      "makeFromEvent": "フリートオペを作成",
       "linkToOp": "フリートオペに紐付ける",
-      "linkPick": "紐付けるフリートオペ",
-      "link": "紐付ける",
       "openOp": "{{name}}を開く",
       "community": {
         "columns": {

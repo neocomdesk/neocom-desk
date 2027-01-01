@@ -4,6 +4,7 @@ import {
   formatDateOnly,
   formatFullTimestamp,
   formatTimeOfDay,
+  formatTimeSpan,
   formatTimestamp,
   splitTimestamp,
 } from './timestamp';
@@ -166,5 +167,27 @@ describe('formatters are reused without leaking between zones and clocks', () =>
 
   it('answers an invalid date with text instead of throwing', () => {
     expect(formatTimestamp(new Date(Number.NaN))).toBe('Invalid Date');
+  });
+});
+
+describe('formatTimeSpan', () => {
+  const start = new Date('2027-01-06T12:00:00Z');
+
+  it('names the day once when the span stays inside it', () => {
+    const span = formatTimeSpan(start, new Date('2027-01-06T13:00:00Z'), 'UTC');
+    expect(span).toMatch(/Wed.*12:00.*13:00/);
+    expect(span.match(/Jan/g)).toHaveLength(1);
+  });
+
+  it('names both days when the span crosses midnight', () => {
+    expect(formatTimeSpan(start, new Date('2027-01-07T01:00:00Z'), 'UTC')).toMatch(/Wed.*Thu/);
+  });
+
+  it('is a single time when nothing separates the ends', () => {
+    expect(formatTimeSpan(start, start, 'UTC').match(/12:00/g)).toHaveLength(1);
+  });
+
+  it('does not throw on an unreadable date', () => {
+    expect(formatTimeSpan(new Date('nope'), start)).toBe('Invalid Date');
   });
 });

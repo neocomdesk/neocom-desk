@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { act, render, screen, within, fireEvent } from '@testing-library/react';
+import { act, render as renderBare, screen, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { http, HttpResponse } from 'msw';
 import { mswServer } from '@/test/msw';
 import '@/i18n';
@@ -12,7 +14,7 @@ import { requiredScopesForEndpoints } from '@/esi/registry';
 import { ACTIVE_CHARACTER_KEY, useActiveCharacter } from '@/stores/activeCharacter';
 import { beginEveLogin } from '@/app/loginFlow';
 import { EventDetailModal } from './EventDetailModal';
-import type { CalendarEventSummary } from '@/esi/endpoints';
+import type { CalendarEventDetail, CalendarEventSummary } from '@/esi/endpoints';
 
 vi.mock('@/app/loginFlow', () => ({ beginEveLogin: vi.fn().mockResolvedValue(undefined) }));
 
@@ -36,6 +38,8 @@ const EVENT: CalendarEventSummary = {
   importance: 1,
   event_response: 'accepted',
 };
+
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: MemoryRouter });
 
 const server = mswServer();
 beforeEach(async () => {
@@ -61,7 +65,8 @@ describe('EventDetailModal', () => {
       })
     );
     render(<EventDetailModal characterId={CHAR_ID} event={EVENT} onClose={() => {}} />);
-    expect(screen.getByRole('dialog', { name: 'Fleet Op' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Calendar event' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Fleet Op' })).toBeInTheDocument();
     expect(await screen.findByRole('status', { name: 'Loading' })).toBeInTheDocument();
     await vi.waitFor(() => expect(requested).toBe(true));
   });
@@ -136,7 +141,7 @@ describe('EventDetailModal', () => {
       expect(await screen.findByText('Bring your ship')).toBeInTheDocument();
       expect(screen.getByText(/High/)).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Accept' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Download \.ics/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Add to calendar' })).toBeInTheDocument();
     });
 
     it('a repeat failure returns to the failure state', async () => {
@@ -402,13 +407,6 @@ describe('EventDetailModal', () => {
       );
       expect(screen.queryByText('Tentative', { selector: 'p' })).not.toBeInTheDocument();
     });
-
-    it('shows a status badge only while no response has been picked yet', async () => {
-      serveDetail('not_responded');
-      render(<EventDetailModal characterId={CHAR_ID} event={EVENT} onClose={() => {}} />);
-
-      expect(await screen.findByText('Not responded', { selector: 'p' })).toBeInTheDocument();
-    });
   });
 
   it('names the RSVP buttons as one group', async () => {
@@ -418,5 +416,84 @@ describe('EventDetailModal', () => {
     render(<EventDetailModal characterId={CHAR_ID} event={EVENT} onClose={() => {}} />);
     const group = await screen.findByRole('group', { name: 'Your response' });
     expect(within(group).getAllByRole('button')).toHaveLength(3);
+  });
+
+  describe('facts', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function serve(detail: Partial<CalendarEventDetail>) {
+      server.use(
+        http.get(`${ESI_BASE_URL}/characters/${CHAR_ID}/calendar/1`, () =>
+          HttpResponse.json({ ...DETAIL, ...detail })
+        )
+      );
+    }
+
+    const factNamed = async (label: string) =>
+      (await screen.findByText(label, { selector: 'dt' })).nextElementSibling as HTMLElement;
+
+    it('says who hosts it, linked to their Show Info', async () => {
+      serve({ owner_id: 98, owner_name: 'Test Corp', owner_type: 'corporation' });
+      render(<EventDetailModal characterId={CHAR_ID} event={EVENT} onClose={() => {}} />);
+      const host = await factNamed('Host');
+      expect(host).toHaveTextContent('Test Corp · Corporation');
+      expect(within(host).getByRole('link', { name: 'Test Corp' })).toHaveAttribute(
+        'href',
+        expect.stringContaining('corporation-98')
+      );
+    });
+
+    it('names a game host without a link', async () => {
+      serve({ owner_name: 'CCP', owner_type: 'eve_server' });
+      render(<EventDetailModal characterId={CHAR_ID} event={EVENT} onClose={() => {}} />);
+      const host = await factNamed('Host');
+      expect(host).toHaveTextContent(/^CCP$/);
+      expect(within(host).queryByRole('link')).not.toBeInTheDocument();
+    });
+
+    it('shows the start, end and length, and the same span in EVE time', async () => {
+      serve({});
+      render(<EventDetailModal characterId={CHAR_ID} event={EVENT} onClose={() => {}} />);
+      const when = await factNamed('When');
+      expect(when).toHaveTextContent('1h 0m');
+      expect(when).toHaveTextContent(/Tue, Sep 1, 18:00.*19:00 EVE/);
+    });
+
+    it('leaves out a length and details the event does not have', async () => {
+      serve({ duration: 0, text: '' });
+      render(<EventDetailModal characterId={CHAR_ID} event={EVENT} onClose={() => {}} />);
+      expect(await factNamed('When')).not.toHaveTextContent('0m');
+      expect(screen.queryByText('Details', { selector: 'dt' })).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ['2026-08-31T14:00:00Z', 'in 1d 4h'],
+      ['2026-09-01T18:30:00Z', 'Started'],
+    ])('at %s reads "%s"', async (now, label) => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(now) });
+      serve({});
+      render(<EventDetailModal characterId={CHAR_ID} event={EVENT} onClose={() => {}} />);
+      expect(screen.getByText(label)).toBeInTheDocument();
+      await factNamed('When');
+    });
+  });
+
+  it('offers Google Calendar and a file under Add to calendar', async () => {
+    server.use(
+      http.get(`${ESI_BASE_URL}/characters/${CHAR_ID}/calendar/1`, () => HttpResponse.json(DETAIL))
+    );
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const user = userEvent.setup();
+    render(<EventDetailModal characterId={CHAR_ID} event={EVENT} onClose={() => {}} />);
+    await user.click(await screen.findByRole('button', { name: 'Add to calendar' }));
+    expect(screen.getByRole('menuitem', { name: 'Download .ics' })).toBeInTheDocument();
+    await user.click(screen.getByRole('menuitem', { name: /Google Calendar/ }));
+    expect(open).toHaveBeenCalledWith(
+      expect.stringContaining('calendar.google.com'),
+      '_blank',
+      'noopener'
+    );
   });
 });
