@@ -8660,7 +8660,7 @@
     "accountingSaving": "アカウンティング {{level}}なら節約：",
     "accountingSavingTooltip": "上の表示期間にかかわらず、直近30日に支払った売上税から計算しています。",
     "brokerRelationsSaving": "ブローカーリレーション {{level}}なら節約：",
-    "brokerRelationsSavingTooltip": "直近30日にNPCステーションで支払ったブローカー手数料のみを、スタンディング0として計算します。スタンディングがあれば節約はもう少し増えます。ストラクチャの手数料は変わりません。",
+    "brokerRelationsSavingTooltip": "直近30日にNPCステーションで支払ったブローカー手数料のみを、スタンディング0として計算します。プラスのスタンディングがあれば節約はもう少し増えます。ストラクチャの手数料は変わりません。",
     "archiveSince": "{{date}}以降。これがウォレット履歴をさかのぼれる限度です。",
     "character": "キャラクター",
     "reauthTitle": "ウォレットを表示するには再度ログインしてください",

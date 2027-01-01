@@ -8660,7 +8660,7 @@
     "accountingSaving": "会计学 {{level}}本可节省",
     "accountingSavingTooltip": "根据最近30天支付的销售税计算，与上方显示的日期无关。",
     "brokerRelationsSaving": "经纪人关系 {{level}}本可节省",
-    "brokerRelationsSavingTooltip": "仅计算最近30天在NPC空间站支付的经纪人费用，按声望为0计算。有声望时节省略多。建筑的费用不变。",
+    "brokerRelationsSavingTooltip": "仅计算最近30天在NPC空间站支付的经纪人费用，按声望为0计算。声望为正时节省略多。建筑的费用不变。",
     "archiveSince": "自 {{date}} 起。这是你的钱包历史能追溯到的最早日期。",
     "character": "角色",
     "reauthTitle": "请重新登录以查看你的钱包",

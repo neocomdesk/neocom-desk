@@ -57,9 +57,11 @@ export interface FeeLine {
   second_party_id?: number;
 }
 
+export type FeeRefType = 'brokers_fee' | 'transaction_tax';
+
 export function* feeEntries(
   journal: readonly FeeLine[],
-  refType: 'brokers_fee' | 'transaction_tax',
+  refType: FeeRefType,
   fromMs: number,
   toMs: number
 ): Generator<FeeLine & { amount: number }> {
@@ -74,7 +76,7 @@ export function* feeEntries(
 
 export function sumFees(
   journal: readonly FeeLine[],
-  refType: 'brokers_fee' | 'transaction_tax',
+  refType: FeeRefType,
   fromMs: number,
   toMs: number
 ): number {

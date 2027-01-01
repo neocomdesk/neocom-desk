@@ -9165,7 +9165,7 @@
     "accountingSaving": "Buchhaltung {{level}} hätte gespart:",
     "accountingSavingTooltip": "Berechnet aus der Verkaufssteuer der letzten 30 Tage, unabhängig vom oben gezeigten Zeitraum.",
     "brokerRelationsSaving": "Maklerbeziehungen {{level}} hätte gespart:",
-    "brokerRelationsSavingTooltip": "Zählt nur Maklergebühren an NPC-Stationen aus den letzten 30 Tagen, ohne Ansehen. Mit Ansehen sparen Sie etwas mehr. Gebühren in Strukturen ändern sich nicht.",
+    "brokerRelationsSavingTooltip": "Zählt nur Maklergebühren an NPC-Stationen aus den letzten 30 Tagen, ohne Ansehen. Mit positivem Ansehen sparen Sie etwas mehr. Gebühren in Strukturen ändern sich nicht.",
     "archiveSince": "Seit {{date}}. So weit reicht Ihr Wallet-Verlauf zurück.",
     "character": "Charakter",
     "reauthTitle": "Melden Sie sich erneut an, um Ihre Wallet zu sehen",

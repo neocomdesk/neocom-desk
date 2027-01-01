@@ -9670,7 +9670,7 @@
     "accountingSaving": "Contabilidad {{level}} habría ahorrado",
     "accountingSavingTooltip": "Calculado con el impuesto de ventas pagado en los últimos 30 días, sean cuales sean las fechas de arriba.",
     "brokerRelationsSaving": "Relaciones de corretaje {{level}} habría ahorrado",
-    "brokerRelationsSavingTooltip": "Solo cuenta las comisiones de corretaje de estaciones PNJ de los últimos 30 días, sin reputación. Con reputación ahorra algo más. Las comisiones de estructuras no cambian.",
+    "brokerRelationsSavingTooltip": "Solo cuenta las comisiones de corretaje de estaciones PNJ de los últimos 30 días, sin reputación. Con reputación positiva ahorra algo más. Las comisiones de estructuras no cambian.",
     "archiveSince": "Desde el {{date}}. Es hasta donde llega el historial de tu cartera.",
     "character": "Personaje",
     "reauthTitle": "Inicia sesión de nuevo para ver tu cartera",

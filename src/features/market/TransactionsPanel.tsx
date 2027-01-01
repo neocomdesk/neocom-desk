@@ -73,8 +73,8 @@ import {
 } from './transactionMargins';
 import { summarizeTrading } from './tradingSummary';
 import { feeSkillSavings } from '@/engine/market/feeSkillSavings';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
-import { loadFeeSkillBasis } from './loadFeeSkillBasis';
+import { useNow } from '@/lib/useNow';
+import { useOrderFeeSkills } from './useOrderFeeSkills';
 import { summarizeTransactions } from './transactionDays';
 import { StationSortMenu } from './StationSortMenu';
 import { compareStationGroups, distinctLocationIds, stationGroupKey } from './stationGroups';
@@ -217,14 +217,11 @@ export function TransactionsPanel({ headerSlots }: TransactionsPanelProps) {
     () => summarizeTrading(filteredTransactions, margins, journal, rowsFilter, archiveSince, gaps),
     [filteredTransactions, margins, gaps, journal, rowsFilter, archiveSince]
   );
-  const feeSkills = useKeyedLoad(
-    allScope || activeCharacterId === null ? null : `${activeCharacterId}:${refreshCount}`,
-    () => loadFeeSkillBasis(activeCharacterId ?? 0)
-  );
-  const feeBasis = feeSkills.status === 'ready' ? feeSkills.data : null;
+  const feeSkills = useOrderFeeSkills(allScope ? null : activeCharacterId);
+  const now = useNow();
   const savings = useMemo(
-    () => (feeBasis ? feeSkillSavings(journal, feeBasis.levels, feeBasis.atMs) : []),
-    [journal, feeBasis]
+    () => (feeSkills ? feeSkillSavings(journal, feeSkills, now) : []),
+    [journal, feeSkills, now]
   );
   const highlightId = useMemo(
     () => highlightedTransactionId(transactions, highlightTypeId),

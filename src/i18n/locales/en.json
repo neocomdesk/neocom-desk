@@ -9165,7 +9165,7 @@
     "accountingSaving": "Accounting {{level}} would have saved",
     "accountingSavingTooltip": "Worked out from the sales tax you paid in the last 30 days, whatever dates are shown above.",
     "brokerRelationsSaving": "Broker Relations {{level}} would have saved",
-    "brokerRelationsSavingTooltip": "Counts only broker fees paid at NPC stations in the last 30 days, at zero standing. With standings it saves a little more. Structure fees don't change.",
+    "brokerRelationsSavingTooltip": "Counts only broker fees paid at NPC stations in the last 30 days, at zero standing. With positive standings it saves a little more. Structure fees don't change.",
     "archiveSince": "Since {{date}}. That is as far back as your wallet history goes.",
     "character": "Character",
     "reauthTitle": "Log in again to see your wallet",

@@ -47,11 +47,9 @@ export function TransactionsSummaryStrip({
   const rangeSet = range != null && (range.startDate !== null || range.endDate !== null);
   const rangeFrom = rangeSet ? rangeBound(range.startDate, summary.oldest) : null;
   const rangeTo = rangeSet ? rangeBound(range.endDate, summary.newest) : null;
+  const showSalesTax = trading != null && trading.salesTax > 0;
   const figureCount =
-    3 +
-    (trading ? 1 : 0) +
-    (trading && trading.matched > 0 ? 1 : 0) +
-    (trading && trading.salesTax > 0 ? 1 : 0);
+    3 + (trading ? 1 : 0) + (trading && trading.matched > 0 ? 1 : 0) + (showSalesTax ? 1 : 0);
   return (
     <section
       aria-label={t('wallet.transactionsSummaryLabel')}
@@ -69,8 +67,7 @@ export function TransactionsSummaryStrip({
         className={cx(
           'grid grid-cols-2 items-start gap-x-4 gap-y-3 tabular-nums',
           figureCount === 4 ? 'sm:grid-cols-4' : 'min-[26rem]:grid-cols-3',
-          figureCount === 5 && 'lg:grid-cols-5',
-          figureCount === 6 && 'xl:grid-cols-6'
+          figureCount === 6 ? 'xl:grid-cols-6' : figureCount !== 4 && 'lg:grid-cols-5'
         )}
       >
         <SummaryFigure
@@ -96,11 +93,11 @@ export function TransactionsSummaryStrip({
             className={iskToneClass(trading.margin)}
           />
         )}
-        {trading && trading.salesTax > 0 && (
+        {showSalesTax && (
           <SummaryFigure
             label={t('wallet.salesTax')}
             tooltip={t('wallet.salesTaxTooltip')}
-            value={signedIsk(-trading.salesTax, 0)}
+            value={signedIsk(-(trading?.salesTax ?? 0), 0)}
             className="text-isk-neg"
           />
         )}

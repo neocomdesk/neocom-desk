@@ -17,7 +17,7 @@ const fee = (amount: number, second = NPC_CORP, date = '2027-01-20T00:00:00Z') =
   date,
   second_party_id: second,
 });
-const levels = { accounting: 3, brokerRelations: 3 };
+const levels = { accountingLevel: 3, brokerRelationsLevel: 3 };
 
 describe('feeSkillSavings', () => {
   it('saves the next Accounting level share of the sales tax paid in the last 30 days', () => {
@@ -49,7 +49,11 @@ describe('feeSkillSavings', () => {
 
   it('shows nothing for a skill at V', () => {
     expect(
-      feeSkillSavings([tax(-1_000), fee(-1_000)], { accounting: 5, brokerRelations: 5 }, NOW)
+      feeSkillSavings(
+        [tax(-1_000), fee(-1_000)],
+        { accountingLevel: 5, brokerRelationsLevel: 5 },
+        NOW
+      )
     ).toEqual([]);
   });
 
