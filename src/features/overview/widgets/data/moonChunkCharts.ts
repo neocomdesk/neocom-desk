@@ -84,7 +84,7 @@ function ring({ t, now, chunks }: ChunkChartInput): RingChartModel | undefined {
   return {
     kind: 'ring',
     fraction: progress.fraction,
-    color: 'moonChunk',
+    color: 'moonPop',
     centre: countdownLead(left),
     lines: [named(chunk), t(`${M}.ring.${basis}`)],
     time: {
@@ -122,7 +122,7 @@ function agenda(input: ChunkChartInput): AgendaChartModel {
               })
             : named(chunk),
           when: formatCountdown((at - now) / 1000),
-          clock: 'moonChunk',
+          clock: 'moonPop',
           tone: chunk.tone,
         },
       };
@@ -193,7 +193,7 @@ function timeline(input: ChunkChartInput, spec: LaneSpec): TimelineChartModel | 
     maxLanes,
     maxTicks,
     maxRows: MAX_LANE_ROWS,
-    color: 'moonChunk',
+    color: 'moonPop',
     note: t(`${M}.timeline.note`, {
       date: formatMonthDay(new Date(dayStart(window.toMs - 1, zone)), zone),
     }),

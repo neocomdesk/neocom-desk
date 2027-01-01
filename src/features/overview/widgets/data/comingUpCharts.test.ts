@@ -53,38 +53,38 @@ function charts(
 describe('the Coming up timeline', () => {
   it('draws a shared pop as a bar over its range, and overlapping pops on separate rows', () => {
     const { L, built } = charts({
-      sharedMoonPops: [
+      moonPops: [
         clock('a', 2, range(2, 50)),
         clock('b', 20, range(20, 68)),
         clock('c', 80, range(80, 128)),
       ],
     });
-    const lane = L.lanes.find((l) => l.key === 'sharedMoonPop')!;
+    const lane = L.lanes.find((l) => l.key === 'moonPop')!;
     expect(lane.marks.map((m) => [m.key, m.startMs, m.atMs, m.row])).toEqual([
-      ['sharedMoonPop:a', NOW + 2 * HOUR_MS, NOW + 50 * HOUR_MS, 0],
-      ['sharedMoonPop:b', NOW + 20 * HOUR_MS, NOW + 68 * HOUR_MS, 1],
-      ['sharedMoonPop:c', NOW + 80 * HOUR_MS, NOW + 128 * HOUR_MS, 0],
+      ['moonPop:a', NOW + 2 * HOUR_MS, NOW + 50 * HOUR_MS, 0],
+      ['moonPop:b', NOW + 20 * HOUR_MS, NOW + 68 * HOUR_MS, 1],
+      ['moonPop:c', NOW + 80 * HOUR_MS, NOW + 128 * HOUR_MS, 0],
     ]);
     expect(lane.rows).toBe(2);
     const agenda = built.M?.kind === 'agenda' ? built.M : null;
     expect(agenda?.days.flatMap((d) => d.rows.map((r) => r.key))).toEqual([
-      'sharedMoonPop:a',
-      'sharedMoonPop:b',
-      'sharedMoonPop:c',
+      'moonPop:a',
+      'moonPop:b',
+      'moonPop:c',
     ]);
   });
 
   it('orders lanes by the time each clock lists, so a pop ranks by its Pop Time, not its bar end', () => {
     const { L } = charts({
       calendarEvents: [{ ...clock('e', 20), response: 'accepted', important: false }],
-      sharedMoonPops: [clock('p', 6, range(6, 57))],
+      moonPops: [clock('p', 6, range(6, 57))],
     });
-    expect(L.lanes.map((lane) => lane.key)).toEqual(['sharedMoonPop', 'calendarEvent']);
+    expect(L.lanes.map((lane) => lane.key)).toEqual(['moonPop', 'calendarEvent']);
   });
 
   it('folds the muted expiry row into its pop bar, but keeps one whose pop has no range', () => {
     const { L } = charts({
-      sharedMoonPops: [
+      moonPops: [
         clock('a', -1, range(-1, 47)),
         clock('a:expires', 47, { muted: true, detailId: 'a' }),
         clock('b', -1),
@@ -92,14 +92,12 @@ describe('the Coming up timeline', () => {
       ],
     });
     const keys = L.lanes.flatMap((l) => l.marks.map((m) => m.key));
-    expect(keys).toEqual(
-      expect.arrayContaining(['sharedMoonPop:a', 'sharedMoonPop:b', 'sharedMoonPop:b:expires'])
-    );
-    expect(keys).not.toContain('sharedMoonPop:a:expires');
+    expect(keys).toEqual(expect.arrayContaining(['moonPop:a', 'moonPop:b', 'moonPop:b:expires']));
+    expect(keys).not.toContain('moonPop:a:expires');
   });
 
   it('draws an own moon chunk from arrival to natural decay', () => {
-    const { L } = charts({ moonChunks: [clock('m', 4, range(4, 7))] });
+    const { L } = charts({ moonPops: [clock('m', 4, range(4, 7))] });
     expect(L.lanes[0]?.marks[0]).toMatchObject({
       startMs: NOW + 4 * HOUR_MS,
       atMs: NOW + 7 * HOUR_MS,
@@ -116,7 +114,7 @@ describe('the Coming up timeline', () => {
     const { L, F } = charts({
       industryJobs: [clock('j', 5)],
       structureFuel: [clock('far', 21 * 24)],
-      sharedMoonPops: [clock('p', 3 * 24, range(3 * 24, 22 * 24 + 6))],
+      moonPops: [clock('p', 3 * 24, range(3 * 24, 22 * 24 + 6))],
     });
     const endOfDay = Date.parse('2026-12-23T00:00:00Z');
     expect(L.axis.to).toBe(endOfDay);
@@ -133,7 +131,7 @@ describe('the Coming up timeline', () => {
       planetExtractions: near('p', 4),
       mercenaryDens: near('d', 5),
       structureTimers: near('t', 6),
-      moonChunks: near('m', 7),
+      moonPops: near('m', 7),
       structureFuel: [clock('far', 21 * 24)],
     });
     expect(L.axis.to).toBe(NOW + 2 * DAY_MS);
@@ -202,7 +200,7 @@ function builtTimeline(sharedPops: SharedPopEntry[], range: Partial<BuildContext
     readableRefineries: [],
     sharingCorporations: [],
     skyhookRaidDetails: [],
-    readableKinds: ['sharedMoonPop'],
+    readableKinds: ['moonPop'],
     reauthKinds: [],
     oldestFetchedAt: new Date(NOW),
     fromCache: false,
@@ -224,20 +222,20 @@ describe('a Shared Pop that popped before today', () => {
     const marks = L.lanes.flatMap((lane) => lane.marks);
     expect(marks).toEqual([
       expect.objectContaining({
-        key: 'sharedMoonPop:p1',
+        key: 'moonPop:p1',
         startMs: NOW - 26 * HOUR_MS,
         atMs: NOW + 20 * HOUR_MS,
       }),
     ]);
-    expect(view.rows?.map((row) => row.key)).toEqual(['sharedMoonPop:p1:expires']);
+    expect(view.rows?.map((row) => row.key)).toEqual(['moonPop:p1:expires']);
   });
 
   it('stacks on its own row beside a pop that popped today', () => {
     const { L } = builtTimeline([pop('p1', -26, 20), pop('p2', -2, 46)]);
-    const lane = L.lanes.find((l) => l.key === 'sharedMoonPop')!;
+    const lane = L.lanes.find((l) => l.key === 'moonPop')!;
     expect(lane.marks.map((m) => [m.key, m.row])).toEqual([
-      ['sharedMoonPop:p1', 0],
-      ['sharedMoonPop:p2', 1],
+      ['moonPop:p1', 0],
+      ['moonPop:p2', 1],
     ]);
   });
 });
@@ -379,17 +377,13 @@ describe('the Coming up Range', () => {
   });
 
   it('shows a clock already started inside the window at every size, though it ends past it', () => {
-    const running = { sharedMoonPops: [clock('p', 6 * 24, range(6 * 24, 9 * 24))] };
+    const running = { moonPops: [clock('p', 6 * 24, range(6 * 24, 9 * 24))] };
     const { L, built } = charts(running, counted, 7);
-    expect(keysOf(L)).toEqual(['sharedMoonPop:p']);
+    expect(keysOf(L)).toEqual(['moonPop:p']);
     expect(L.axis.to).toBe(NOW + 7 * DAY_MS);
     expect(built.M?.note).toBeUndefined();
     expect(built.S?.kind).toBe('ring');
-    const notYet = charts(
-      { sharedMoonPops: [clock('p', 8 * 24, range(8 * 24, 9 * 24))] },
-      counted,
-      7
-    );
+    const notYet = charts({ moonPops: [clock('p', 8 * 24, range(8 * 24, 9 * 24))] }, counted, 7);
     expect(notYet.built.M?.note).toBe(
       'widgetCharts.comingUp.agenda.none widgetCharts.comingUp.later 1'
     );
@@ -430,7 +424,7 @@ describe('the Coming up widget on a Range', () => {
     const week = builtTimeline(pops, settingsContext('comingUp', { range: 7 }));
     expect(week.L.axis.to).toBe(Date.parse('2026-12-03T00:00:00Z'));
     expect(week.L.lanes.flatMap((lane) => lane.marks.map((mark) => mark.key))).toEqual([
-      'sharedMoonPop:near',
+      'moonPop:near',
     ]);
     const all = builtTimeline(pops, settingsContext('comingUp', { range: 'all' }));
     expect(all.L.axis.to).toBe(Date.parse('2026-12-23T00:00:00Z'));
@@ -441,8 +435,8 @@ describe('the Coming up widget on a Range', () => {
   it('runs a stored All to the last entry with no later note', () => {
     const { L, view } = builtTimeline(pops, settingsContext('comingUp', { range: 'all' }));
     expect(L.lanes.flatMap((lane) => lane.marks.map((mark) => mark.key))).toEqual([
-      'sharedMoonPop:near',
-      'sharedMoonPop:far',
+      'moonPop:near',
+      'moonPop:far',
     ]);
     expect(view.charts?.M?.note).toBeUndefined();
   });

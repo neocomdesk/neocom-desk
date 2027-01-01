@@ -15,10 +15,10 @@ import {
   pastDeadlineLabelKey,
   type CharacterBoardItem,
 } from '@/engine/character/board';
-import { filterByKinds, splitOverdueBeforeToday } from '@/engine/character/deadlines';
+import { splitOverdueBeforeToday } from '@/engine/character/deadlines';
+import { filterByKinds, shownKinds } from '@/engine/character/kindVisibility';
 import { boardSourcesWithSharedPops, sharedPopIdOf } from '@/features/character/calendarSharedPops';
 import { DEFAULT_SHARED_POP_TIME } from '@/features/character/calendarSharedPopTime';
-import { shownKinds } from '@/features/character/calendarKindFilter';
 import { KIND_LABEL } from '@/features/character/calendarKindLabels';
 import { sharedPopCalendarHref } from '@/features/character/sharedPopLink';
 import { highlightHref, openHref } from '@/lib/highlightParam';
@@ -259,7 +259,7 @@ const isCommitted = (item: CharacterBoardItem) =>
   item.response === 'accepted' || item.response === 'tentative';
 
 const feedsHeaderDeadline = (item: CharacterBoardItem) =>
-  item.kind === 'calendarEvent' ? isCommitted(item) : item.kind === 'sharedMoonPop' && !item.muted;
+  item.kind === 'calendarEvent' ? isCommitted(item) : item.sharedBy !== undefined && !item.muted;
 
 export const comingUp: Builder = (
   feeds,
@@ -284,7 +284,7 @@ export const comingUp: Builder = (
   const all = calendarEvents === 'all';
   const shown = shownKinds(hiddenKinds);
   const { beforeToday, rest: items } = splitOverdueBeforeToday(
-    filterByKinds(board, shown).filter(
+    filterByKinds(board, hiddenKinds).filter(
       (item) => all || item.kind !== 'calendarEvent' || isCommitted(item)
     ),
     now,

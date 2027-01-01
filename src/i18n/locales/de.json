@@ -11845,19 +11845,16 @@
       "mercenaryDen": "Söldnerverstecke",
       "structureTimer": "Struktur-Timer",
       "structureFuel": "Struktur-Treibstoff",
-      "moonChunk": "Mondbrocken",
-      "sharedMoonPop": "Geteilte Mond-Pops",
+      "moonPop": "Mond-Pops",
       "corpJob": "Corp-Industrieaufträge",
       "skyhookRaid": "Skyhook-Raids",
       "contractExpiry": "Verträge",
       "orderExpiry": "Marktaufträge"
     },
     "detail": {
-      "moonChunk": {
+      "moonPop": {
         "arrival": "trifft ein",
-        "decay": "zerfällt, wenn nicht aufgebrochen"
-      },
-      "sharedMoonPop": {
+        "decay": "zerfällt, wenn nicht aufgebrochen",
         "ready": "bereit",
         "autoFracture": "bricht automatisch auf",
         "expires": "Gürtel läuft ab",

@@ -11224,19 +11224,16 @@
       "mercenaryDen": "傭兵の巣窟",
       "structureTimer": "ストラクチャのタイマー",
       "structureFuel": "ストラクチャの燃料",
-      "moonChunk": "衛星チャンク",
-      "sharedMoonPop": "共有された衛星破砕",
+      "moonPop": "衛星破砕",
       "corpJob": "コーポレーションの産業ジョブ",
       "skyhookRaid": "スカイフックの襲撃",
       "contractExpiry": "コントラクト",
       "orderExpiry": "市場オーダー"
     },
     "detail": {
-      "moonChunk": {
+      "moonPop": {
         "arrival": "到着",
-        "decay": "破砕しないと消滅"
-      },
-      "sharedMoonPop": {
+        "decay": "破砕しないと消滅",
         "ready": "準備完了",
         "autoFracture": "自動破砕",
         "expires": "ベルト消滅",

@@ -17,7 +17,7 @@ const CLOCK_OF: Record<CorpBoardItemKind, CharacterBoardItemKind> = {
   sovRaid: 'skyhookRaid',
   structureFuel: 'structureFuel',
   sovHubFuel: 'structureFuel',
-  moonExtraction: 'moonChunk',
+  moonExtraction: 'moonPop',
   jobDelivery: 'corpJob',
   serviceOffline: 'structureTimer',
 };

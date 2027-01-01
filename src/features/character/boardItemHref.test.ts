@@ -33,7 +33,7 @@ describe('boardItemHref', () => {
   });
 
   it('kinds without a target stay plain', () => {
-    expect(boardItemHref(item({ kind: 'moonChunk' }))).toBeNull();
+    expect(boardItemHref(item({ kind: 'moonPop' }))).toBeNull();
     expect(boardItemHref(item({ kind: 'corpJob' }))).toBeNull();
   });
 });

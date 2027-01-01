@@ -217,14 +217,14 @@ describe('agendaTip', () => {
     key: 'a',
     label: 'Tatara · Athanor',
     when: '1d 2h',
-    clock: 'moonChunk' as const,
+    clock: 'moonPop' as const,
     tone: 'watch' as const,
   };
 
   it('gives an agenda row its kind, exact time on both clocks and countdown', () => {
     const tip = agendaTip({ ...row, atMs: NOW + DAY_MS + 2 * HOUR_MS }, NOW, t);
     expect(tip.title).toBe('Tatara · Athanor');
-    expect(tip.caption).toBe('Moon chunks');
+    expect(tip.caption).toBe('Moon pops');
     expect(values(tip.rows)).toEqual({ In: '1d 2h' });
     expect(exact(tip, 'local').When).toEqual([
       expect.stringMatching(/Fri, Dec 4, 2026.*11:05\sAM local$/),

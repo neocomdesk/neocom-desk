@@ -31,7 +31,7 @@ describe('ComingUpRail moon chunks', () => {
   const chunk: CharacterBoardItem = {
     id: 'moonChunk:1:moon:5',
     sourceId: '1:moon:5',
-    kind: 'moonChunk',
+    kind: 'moonPop',
     subject: 'Ainsan - Foil Finish Foundry',
     detail: 'arrival',
     deadlineMs: base.nowMs + 3_600_000,
@@ -48,7 +48,7 @@ describe('ComingUpRail moon chunks', () => {
           {...base}
           selectedDayMs={null}
           onSelectSharedPop={onSelectSharedPop}
-          items={[{ ...chunk, detailId: 'pop-1' }]}
+          items={[{ ...chunk, detailId: 'pop-1', sharedBy: { id: 1, name: 'Tax', ticker: 'TAX' } }]}
         />
       </MemoryRouter>
     );

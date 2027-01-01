@@ -89,13 +89,6 @@ export function relativeDayFor(
   return dayStartMs === nextDay(today, zone) ? 'tomorrow' : 'other';
 }
 
-export function filterByKinds(
-  items: readonly CharacterBoardItem[],
-  kinds: ReadonlySet<CharacterBoardItemKind>
-): CharacterBoardItem[] {
-  return items.filter((item) => kinds.has(item.kind));
-}
-
 export function countsByKind(
   items: readonly CharacterBoardItem[]
 ): Map<CharacterBoardItemKind, number> {

@@ -142,7 +142,7 @@ const LONG_BOARD: CalendarBoardData = {
     sharedPop('p3', 'Ichoriya - Athanor', 40),
     sharedPop('p4', 'Efa VI - Athanor', 140),
   ],
-  readableKinds: [...BOARD.readableKinds, 'moonChunk', 'sharedMoonPop'],
+  readableKinds: [...BOARD.readableKinds, 'moonPop'],
 };
 
 function Board({

@@ -11224,19 +11224,16 @@
       "mercenaryDen": "雇佣兵巢穴",
       "structureTimer": "建筑计时器",
       "structureFuel": "建筑燃料",
-      "moonChunk": "卫星矿块",
-      "sharedMoonPop": "共享卫星爆破",
+      "moonPop": "卫星爆破",
       "corpJob": "军团工业任务",
       "skyhookRaid": "天钩劫掠",
       "contractExpiry": "合同",
       "orderExpiry": "市场订单"
     },
     "detail": {
-      "moonChunk": {
+      "moonPop": {
         "arrival": "到达",
-        "decay": "若不爆破则会衰减"
-      },
-      "sharedMoonPop": {
+        "decay": "若不爆破则会衰减",
         "ready": "就绪",
         "autoFracture": "自动爆破",
         "expires": "矿带到期",

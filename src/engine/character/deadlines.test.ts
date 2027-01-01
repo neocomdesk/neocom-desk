@@ -4,7 +4,6 @@ import { buildCharacterBoard, CHARACTER_BOARD_ITEM_KINDS, type BoardClockSource 
 import {
   countsByDay,
   countsByKind,
-  filterByKinds,
   groupByDay,
   localMidnight,
   relativeDayFor,
@@ -115,8 +114,7 @@ describe('countsByDay', () => {
       industryJobs: [clock('job', day)],
       planetExtractions: [clock('planet', day)],
       mercenaryDens: [clock('den', day)],
-      moonChunks: [clock('moon', day)],
-      sharedMoonPops: [clock('sharedPop', day)],
+      moonPops: [clock('moon', day)],
       structureFuel: [clock('fuel', day)],
       structureTimers: [clock('timer', day)],
       corpJobs: [clock('corpJob', day)],
@@ -128,7 +126,7 @@ describe('countsByDay', () => {
     });
 
     expect(countsByDay(board).get(local(2026, 9, 11, 0, 0))).toEqual({
-      count: 15,
+      count: 14,
       kinds: [...CHARACTER_BOARD_ITEM_KINDS],
     });
   });
@@ -171,33 +169,6 @@ describe('relativeDayFor', () => {
     const lateTonight = local(2026, 9, 7, 23, 30);
     expect(relativeDayFor(local(2026, 9, 8, 0, 0), lateTonight)).toBe('tomorrow');
     expect(relativeDayFor(local(2026, 9, 7, 0, 0), lateTonight)).toBe('today');
-  });
-});
-
-describe('filterByKinds', () => {
-  const board = buildCharacterBoard({
-    nowMs: NOW,
-    calendarEvents: [
-      {
-        id: 'e',
-        subject: 'CTA',
-        detail: '',
-        deadlineMs: NOW + 1,
-        response: 'accepted',
-        important: false,
-      },
-    ],
-    industryJobs: [clock('j', NOW + 2)],
-    orderExpiries: [clock('o', NOW + 3)],
-  });
-
-  it('keeps only the chosen kinds, in the order the board already settled', () => {
-    const kept = filterByKinds(board, new Set(['orderExpiry', 'calendarEvent'] as const));
-    expect(kept.map((item) => item.sourceId)).toEqual(['e', 'o']);
-  });
-
-  it('returns nothing when no kind is selected', () => {
-    expect(filterByKinds(board, new Set())).toEqual([]);
   });
 });
 

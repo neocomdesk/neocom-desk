@@ -11224,19 +11224,16 @@
       "mercenaryDen": "용병 소굴",
       "structureTimer": "구조물 타이머",
       "structureFuel": "구조물 연료",
-      "moonChunk": "달 덩어리",
-      "sharedMoonPop": "공유된 문 팝",
+      "moonPop": "문 팝",
       "corpJob": "코퍼레이션 산업 작업",
       "skyhookRaid": "스카이훅 습격",
       "contractExpiry": "계약",
       "orderExpiry": "시장 주문"
     },
     "detail": {
-      "moonChunk": {
+      "moonPop": {
         "arrival": "도착",
-        "decay": "분쇄하지 않으면 소멸"
-      },
-      "sharedMoonPop": {
+        "decay": "분쇄하지 않으면 소멸",
         "ready": "준비 완료",
         "autoFracture": "자동 분쇄",
         "expires": "벨트 만료",

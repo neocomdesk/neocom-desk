@@ -72,7 +72,9 @@ export function DropdownMenuCheckboxItem({
   return (
     <DropdownMenuPrimitive.CheckboxItem className={cx(menuItemClassName, className)} {...props}>
       <span aria-hidden="true" className="inline-block w-3 text-center">
-        <DropdownMenuPrimitive.ItemIndicator>✓</DropdownMenuPrimitive.ItemIndicator>
+        <DropdownMenuPrimitive.ItemIndicator>
+          {props.checked === 'indeterminate' ? '–' : '✓'}
+        </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {children}
     </DropdownMenuPrimitive.CheckboxItem>
