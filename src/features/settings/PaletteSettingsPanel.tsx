@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CollapsiblePanel, Field, Fields, NativeSelect } from '@/components/ui';
 import {
@@ -9,8 +8,8 @@ import {
 } from '@/features/commandPalette/actionSettings';
 import { ACTION_LABEL_KEYS, type ActionChoice } from '@/features/commandPalette/entityActions';
 import { useHydratedStore } from '@/lib/useHydratedStore';
-import { useIsNarrow } from '@/lib/useIsNarrow';
 import { SettingsFormLoading, SettingsHint } from './settingsFields';
+import { usePhoneFold } from './usePhoneFold';
 
 function ChoiceField({
   id,
@@ -56,14 +55,13 @@ export function PaletteSettingsPanel() {
   const item = useItemActionSetting((state) => state.value);
   const setItem = useItemActionSetting((state) => state.setValue);
   const hydrated = useHydratedStore(useShipActionSetting, useItemActionSetting);
-  const isNarrow = useIsNarrow();
-  const [expanded, setExpanded] = useState(false);
+  const fold = usePhoneFold();
   return (
     <CollapsiblePanel
       title={t('settings.palette.title')}
-      collapsible={isNarrow}
-      expanded={expanded}
-      onToggle={() => setExpanded((open) => !open)}
+      collapsible={fold.phone}
+      expanded={fold.expanded}
+      onToggle={fold.toggle}
     >
       {hydrated ? (
         <div className="space-y-4">
