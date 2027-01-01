@@ -15190,7 +15190,8 @@
       "history": "History",
       "transactions": "Transactions",
       "appraisal": "Appraisal",
-      "hauling": "Hauling"
+      "hauling": "Hauling",
+      "stationTrading": "Station trading"
     },
     "hauling": {
       "dataAgeNote": "EVE refreshes these market prices about every 5 minutes.",
@@ -16797,7 +16798,60 @@
       "count_other": "{{count}} skills"
     },
     "quantityAffix": "×",
-    "expiryAffix": "Exp "
+    "expiryAffix": "Exp ",
+    "stationTrading": {
+      "columns": {
+        "item": "Item",
+        "buyAt": "Buy at",
+        "buyAtTip": "One tick over the best buy order here, never below what buy orders averaged this week. Max buy is the dearest price that does not lose.",
+        "sellAt": "Sell at",
+        "sellAtTip": "Your sell order: one tick under the cheapest here, and never above what the week's sell orders got on average.",
+        "spread": "Profit each",
+        "spreadTip": "Per unit after your broker fees and sales tax, with the margin on the buy price.",
+        "bought": "Bought/day",
+        "boughtTip": "Units sold into buy orders here. At least this many a day.",
+        "sold": "Sold/day",
+        "soldTip": "Units bought from sell orders here. At least this many a day.",
+        "changes": "Reprices/day",
+        "changesTip": "Price changes a day on both sides. More means more undercutting to keep up with.",
+        "maxBuy": "Max buy",
+        "profit": "Profit/day",
+        "profitTip": "Up to: as if you traded everything the slower side filled, within your budget.",
+        "boughtShort": "Bought",
+        "soldShort": "Sold",
+        "changesShort": "Reprices"
+      },
+      "groups": {
+        "profit": "Profit",
+        "prices": "Prices",
+        "fills": "Per day"
+      },
+      "budget": "Budget",
+      "noLimit": "No limit",
+      "freeSlots": "Free order slots",
+      "noSlots": "A station trade needs 2 free order slots: one to buy, one to sell.",
+      "room_one": "Room for {{count}} item",
+      "room_other": "Room for {{count}} items",
+      "each": "{{isk}} ISK each",
+      "dataLine": "Minimum fills, {{from}} to {{to}}. Only {{hub}} station orders are seen; ranged buys elsewhere also compete.",
+      "errorTitle": "Station trades did not load",
+      "retry": "Retry",
+      "noFillsTitle": "No recent fill figures for {{hub}}",
+      "noPricesTitle": "No recent prices for {{hub}}",
+      "noDataHint": "These are rebuilt from public market snapshots. Try again later.",
+      "emptyTitle": "No trade pays within your limits",
+      "emptyHint": "Raise the budget, or use fewer order slots so each item gets a bigger share.",
+      "how": {
+        "open": "How station trading is worked out",
+        "title": "How this is worked out",
+        "prices": "You buy with a buy order and relist at the same station. Both prices are held to what the last week actually traded at, so one stray order cannot invent a profit. Broker fees and sales tax use your skills and standings. Relisting fees are not counted.",
+        "fills": "Fills are seen by comparing public order books every 30 minutes, so the real number is often higher. An item with no fill on one side is not listed.",
+        "slots": "Each item takes 2 order slots. Your budget is split evenly across the items your free slots can carry.",
+        "limits": "Profit a day is a ceiling: you share those fills with every other trader. Items with a sale price over ten times the buy price are left out as bait, and so is PLEX, which trades across all of New Eden.",
+        "hubs": "Only Jita, Amarr and Dodixie have enough trade for a ranked list."
+      },
+      "prices": "Prices"
+    }
   },
   "error": {
     "title": "Something went wrong",

@@ -15932,7 +15932,8 @@
       "history": "Historial",
       "transactions": "Transacciones",
       "appraisal": "Tasación",
-      "hauling": "Transporte"
+      "hauling": "Transporte",
+      "stationTrading": "Comercio en estación"
     },
     "hauling": {
       "dataAgeNote": "EVE actualiza estos precios de mercado aproximadamente cada 5 minutos.",
@@ -17604,7 +17605,61 @@
       "count_other": "{{count}} habilidades"
     },
     "quantityAffix": "×",
-    "expiryAffix": "Cad. "
+    "expiryAffix": "Cad. ",
+    "stationTrading": {
+      "columns": {
+        "item": "Objeto",
+        "buyAt": "Comprar a",
+        "buyAtTip": "Un escalón sobre la mejor compra de aquí, nunca bajo la media semanal. La compra máxima es el precio más alto sin pérdida.",
+        "sellAt": "Vender a",
+        "sellAtTip": "Tu orden de venta: un escalón por debajo de la más barata de aquí, y nunca por encima de lo que obtuvieron de media las órdenes de venta esta semana.",
+        "spread": "Beneficio unitario",
+        "spreadTip": "Por unidad tras tus comisiones de corretaje y el impuesto de venta, con el margen sobre el precio de compra.",
+        "bought": "Comprado/día",
+        "boughtTip": "Unidades vendidas a órdenes de compra aquí. Al menos estas al día.",
+        "sold": "Vendido/día",
+        "soldTip": "Unidades compradas de órdenes de venta aquí. Al menos estas al día.",
+        "changes": "Cambios de precio/día",
+        "changesTip": "Cambios de precio al día en ambos lados. Más significa más rebajas que seguir.",
+        "maxBuy": "Compra máx.",
+        "profit": "Beneficio/día",
+        "profitTip": "Como máximo: si comerciaras todo lo que movió el lado más lento, dentro de tu presupuesto.",
+        "boughtShort": "Comprado",
+        "soldShort": "Vendido",
+        "changesShort": "Cambios"
+      },
+      "groups": {
+        "profit": "Beneficio",
+        "prices": "Precios",
+        "fills": "Al día"
+      },
+      "budget": "Presupuesto",
+      "noLimit": "Sin límite",
+      "freeSlots": "Espacios de orden libres",
+      "noSlots": "Un comercio en estación necesita 2 espacios de orden libres: uno para comprar y otro para vender.",
+      "room_one": "Caben {{count}} objeto",
+      "room_many": "Caben {{count}} objetos",
+      "room_other": "Caben {{count}} objetos",
+      "each": "{{isk}} ISK cada uno",
+      "dataLine": "Ventas mínimas, del {{from}} al {{to}}. Solo se ven órdenes de la estación de {{hub}}; las compras con alcance también compiten.",
+      "errorTitle": "No se pudo cargar el comercio en estación",
+      "retry": "Reintentar",
+      "noFillsTitle": "No hay cifras de ventas recientes para {{hub}}",
+      "noPricesTitle": "No hay precios recientes para {{hub}}",
+      "noDataHint": "Se reconstruyen a partir de instantáneas públicas del mercado. Inténtalo más tarde.",
+      "emptyTitle": "Ningún comercio compensa dentro de tus límites",
+      "emptyHint": "Sube el presupuesto o usa menos espacios de orden para que cada objeto reciba una parte mayor.",
+      "how": {
+        "open": "Cómo se calcula el comercio en estación",
+        "title": "Cómo se calcula",
+        "prices": "Compras con una orden de compra y vuelves a ponerlo en venta en la misma estación. Ambos precios se limitan a lo que de verdad se comerció la última semana, para que una orden suelta no invente beneficios. Las comisiones y el impuesto usan tus habilidades y posiciones. No se cuentan las comisiones por cambiar precios.",
+        "fills": "Las ventas se ven comparando los libros de órdenes públicos cada 30 minutos, así que la cifra real suele ser mayor. Un objeto sin ventas en uno de los lados no aparece.",
+        "slots": "Cada objeto ocupa 2 espacios de orden. Tu presupuesto se reparte a partes iguales entre los objetos que caben en tus espacios libres.",
+        "limits": "El beneficio diario es un techo: compartes esas ventas con todos los demás comerciantes. Se omiten como cebo los objetos cuyo precio de venta supera diez veces el de compra, y también PLEX, que se comercia en todo New Eden.",
+        "hubs": "Solo Jita, Amarr y Dodixie tienen suficiente comercio para una lista ordenada."
+      },
+      "prices": "Precios"
+    }
   },
   "error": {
     "title": "Algo salió mal",

@@ -15932,7 +15932,8 @@
       "history": "Historique",
       "transactions": "Transactions",
       "appraisal": "Évaluation",
-      "hauling": "Transport"
+      "hauling": "Transport",
+      "stationTrading": "Commerce en station"
     },
     "hauling": {
       "dataAgeNote": "EVE actualise ces prix du marché environ toutes les 5 minutes.",
@@ -17604,7 +17605,61 @@
       "count_other": "{{count}} compétences"
     },
     "quantityAffix": "×",
-    "expiryAffix": "Exp "
+    "expiryAffix": "Exp ",
+    "stationTrading": {
+      "columns": {
+        "item": "Objet",
+        "buyAt": "Acheter à",
+        "buyAtTip": "Un cran au-dessus du meilleur achat ici, jamais sous la moyenne de la semaine. L’achat max est le prix le plus élevé sans perte.",
+        "sellAt": "Vendre à",
+        "sellAtTip": "Votre ordre de vente : un cran sous le moins cher ici, et jamais au-dessus de ce que les ordres de vente ont obtenu en moyenne cette semaine.",
+        "spread": "Profit unitaire",
+        "spreadTip": "Par unité après vos frais de courtage et la taxe de vente, avec la marge sur le prix d’achat.",
+        "bought": "Acheté/jour",
+        "boughtTip": "Unités vendues à des ordres d’achat ici. Au moins autant par jour.",
+        "sold": "Vendu/jour",
+        "soldTip": "Unités achetées à des ordres de vente ici. Au moins autant par jour.",
+        "changes": "Changements de prix/jour",
+        "changesTip": "Changements de prix par jour des deux côtés. Plus il y en a, plus il faut suivre les surenchères.",
+        "maxBuy": "Achat max",
+        "profit": "Profit/jour",
+        "profitTip": "Au plus : si vous échangiez tout ce que le côté le plus lent a écoulé, dans votre budget.",
+        "boughtShort": "Acheté",
+        "soldShort": "Vendu",
+        "changesShort": "Changements"
+      },
+      "groups": {
+        "profit": "Profit",
+        "prices": "Prix",
+        "fills": "Par jour"
+      },
+      "budget": "Budget",
+      "noLimit": "Sans limite",
+      "freeSlots": "Emplacements d’ordres libres",
+      "noSlots": "Un échange en station demande 2 emplacements d’ordres libres : un pour acheter, un pour vendre.",
+      "room_one": "Place pour {{count}} objet",
+      "room_many": "Place pour {{count}} objets",
+      "room_other": "Place pour {{count}} objets",
+      "each": "{{isk}} ISK chacun",
+      "dataLine": "Volumes minimum, du {{from}} au {{to}}. Seuls les ordres de la station de {{hub}} sont vus ; les achats à portée concurrencent aussi.",
+      "errorTitle": "Le commerce en station n’a pas pu être chargé",
+      "retry": "Réessayer",
+      "noFillsTitle": "Aucun volume récent pour {{hub}}",
+      "noPricesTitle": "Aucun prix récent pour {{hub}}",
+      "noDataHint": "Ils sont reconstruits à partir d’instantanés publics du marché. Réessayez plus tard.",
+      "emptyTitle": "Aucun échange n’est rentable dans vos limites",
+      "emptyHint": "Augmentez le budget, ou utilisez moins d’emplacements pour que chaque objet ait une plus grande part.",
+      "how": {
+        "open": "Comment le commerce en station est calculé",
+        "title": "Comment c’est calculé",
+        "prices": "Vous achetez avec un ordre d’achat et remettez en vente à la même station. Les deux prix sont tenus à ce qui s’est réellement échangé la semaine passée, pour qu’un ordre isolé n’invente pas un profit. Les frais de courtage et la taxe suivent vos compétences et réputations. Les frais de modification ne sont pas comptés.",
+        "fills": "Les volumes sont observés en comparant les carnets d’ordres publics toutes les 30 minutes, le chiffre réel est donc souvent plus élevé. Un objet sans volume d’un côté n’est pas listé.",
+        "slots": "Chaque objet occupe 2 emplacements d’ordres. Votre budget est réparti à parts égales entre les objets que vos emplacements libres peuvent porter.",
+        "limits": "Le profit par jour est un plafond : vous partagez ces volumes avec tous les autres marchands. Les objets vendus plus de dix fois leur prix d’achat sont écartés comme appâts, tout comme le PLEX, qui s’échange dans tout New Eden.",
+        "hubs": "Seuls Jita, Amarr et Dodixie ont assez d’échanges pour un classement."
+      },
+      "prices": "Prix"
+    }
   },
   "error": {
     "title": "Une erreur s'est produite",

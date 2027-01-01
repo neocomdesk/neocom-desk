@@ -6,6 +6,7 @@ import { SNAPSHOT_HUBS } from './marketOpenPrices.js';
 import { foldOrderBooksUrl } from './marketOrdersArchive.js';
 import { forEachSnapshotHub } from './forEachSnapshotHub.js';
 import { publishHubActivity } from './publicDataHubActivity.js';
+import { publishHubFills } from './publicDataHubFills.js';
 import { createR2Get, createR2Put, r2ConfigFromEnv, type R2Get, type R2Put } from './r2Client.js';
 
 export const HAULING_BOOKS_R2_PREFIX = 'hauling-books/';
@@ -32,6 +33,7 @@ export interface PublicHaulingBooksDeps {
   publishedAtImpl?: (url: string) => Promise<number | null>;
   foldUrlImpl?: typeof foldOrderBooksUrl;
   activityImpl?: typeof publishHubActivity;
+  fillsImpl?: typeof publishHubFills;
 }
 
 async function fetchPublishedAt(url: string): Promise<number | null> {
@@ -104,6 +106,7 @@ export async function publishHaulingBooks(deps: PublicHaulingBooksDeps): Promise
     return true;
   }
   await (deps.activityImpl ?? publishHubActivity)(deps, orders, asOf);
+  await (deps.fillsImpl ?? publishHubFills)(deps, asOf);
   return true;
 }
 
