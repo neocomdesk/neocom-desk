@@ -1,7 +1,6 @@
 import { materialJobs } from '@/engine/industry/materialJobs';
 import { pendingUnits, takeEveryOffer } from '@/engine/industry/ownedStockOffer';
 import { JobBreakdown, JobsElsewhere } from './MaterialJobOffer';
-import { StockWhere } from './StockWhere';
 import { useJobConfirmation } from './useJobConfirmation';
 import { formatCount } from '@/lib/formatCount';
 import {
@@ -15,15 +14,14 @@ import {
 import { ItemInfoLink } from '@/features/entities';
 import { cx } from '@/lib/cx';
 import { useMediaQuery } from '@/lib/useMediaQuery';
-import type { PlanBuildStrategy } from '@/db';
-import type { MakeMethod } from '@/engine/industry/makeOrBuy';
 import { DepthPriceMark } from './DepthPriceLine';
 import { MaterialsLayoutSwitch } from './MaterialsLayoutSwitch';
 import { MaterialsOptionsPopover } from './PlanMaterialsOptions';
 import { PlanMaterialsActions } from './PlanMaterialsActions';
 import { NotApplicable } from './NotApplicable';
 import { OwnedStockSuggestion } from './OwnedStockSuggestion';
-import { useBuildStrategyLabels } from './useBuildStrategyLabels';
+import { useMaterialsOptionsSummary } from './useMaterialsOptionsSummary';
+import { AutoBuildControl } from './AutoBuildControl';
 import { needColumnClassName, VOLUME_HIDDEN_QUERY } from './materialsTableStyle';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -80,7 +78,9 @@ import {
   ownedStockView,
   typeIdsFromKey,
 } from './planMaterialsView';
-import { HaveCell } from './EditableCell';
+import { BlueprintHave, MaterialHaveCell } from './MaterialHaveCell';
+import { maskIsk } from '@/lib/isk';
+import { useIsPhone } from '@/lib/useIsPhone';
 import type { BuyMaterialRow } from './useGroupBuyRows';
 import { useDetectedOwnedStock } from './useDetectedOwnedStock';
 import { useEditedCell } from './useEditedCell';
@@ -120,11 +120,9 @@ interface GroupMaterialsPanelProps {
   canBuild: (typeID: number) => boolean;
   onBuildInstead: (typeID: number) => void;
   refreshing: boolean;
-  autoBuildControl: ReactNode;
-  strategy: PlanBuildStrategy;
-  craftScopeList: readonly MakeMethod[];
+  autoBuild: ComponentProps<typeof AutoBuildControl>;
   copyState: ComponentProps<typeof PlanMaterialsActions>['copyState'];
-  copyDisabled: boolean;
+  copyBlocked: string | null;
   onCopy?: () => void;
   otherView?: ReactNode;
 }
@@ -147,11 +145,9 @@ export function GroupMaterialsPanel({
   canBuild,
   onBuildInstead,
   refreshing,
-  autoBuildControl,
-  strategy,
-  craftScopeList,
+  autoBuild,
   copyState,
-  copyDisabled,
+  copyBlocked,
   onCopy,
   otherView,
 }: GroupMaterialsPanelProps) {
@@ -296,21 +292,12 @@ export function GroupMaterialsPanel({
   const colonyMadeText = useColonyMadeText();
   const nameFor = useCallback((typeID: number) => nameForType(catalog, typeID), [catalog]);
   const volumeHidden = useMediaQuery(VOLUME_HIDDEN_QUERY);
-  const strategyLabels = useBuildStrategyLabels();
-  const places = t(
-    group.ownedStockScope?.mode === 'selected'
-      ? 'industry.ownedStockScopeSelected'
-      : 'industry.ownedStockScopeEverywhere'
-  );
-  const optionsSummary = [
-    strategy === 'custom' ? t('industry.buildStrategyCustom') : strategyLabels[strategy],
-    t(
-      craftScopeList.includes('reaction')
-        ? 'industry.craftScopeReactionsIncluded'
-        : 'industry.craftScopeReactionsExcluded'
-    ),
-    t('industry.materialsOptions.assets', { scope: places }),
-  ].join(' · ');
+  const phone = useIsPhone();
+  const optionsSummary = useMaterialsOptionsSummary({
+    strategy: autoBuild.initialStrategy ?? 'custom',
+    craftScope: autoBuild.scope,
+    ownedScope: group.ownedStockScope,
+  });
 
   const buyMaterialColumns = useMemo<DataTableColumn<ShoppingRow>[]>(
     () => [
@@ -356,39 +343,28 @@ export function GroupMaterialsPanel({
         sortValue: (material) => ownedStockMap.get(material.typeID) ?? 0,
         render: (material) => {
           if (material.acquisitionTier) {
-            return material.remainingQuantity === 0 ? (
-              <span className="text-[0.6875rem] text-text-dim">
-                {t('industry.blueprintAcquisitionOwned')}
+            return (
+              <span data-dense-omit={material.remainingQuantity > 0 || undefined}>
+                <BlueprintHave remainingQuantity={material.remainingQuantity} />
               </span>
-            ) : (
-              <NotApplicable />
             );
           }
           return (
-            <span className="inline-flex items-center justify-end gap-0.5">
-              {have.editing !== material.typeID && (
-                <StockWhere
-                  trigger="pin"
-                  detection={detection}
-                  typeID={material.typeID}
-                  materialName={nameFor(material.typeID)}
+            <MaterialHaveCell
+              id={material.typeID}
+              typeID={material.typeID}
+              detection={detection}
+              name={nameFor(material.typeID)}
+              owned={ownedStockMap.get(material.typeID)}
+              cell={have}
+              hint={
+                <JobBreakdown
+                  assets={detection.scopedQuantityFor(material.typeID)}
+                  jobs={jobs.units(material.typeID)}
                 />
-              )}
-              <HaveCell
-                id={material.typeID}
-                name={nameFor(material.typeID)}
-                owned={ownedStockMap.get(material.typeID)}
-                cell={have}
-                quietPencil
-                hint={
-                  <JobBreakdown
-                    assets={detection.scopedQuantityFor(material.typeID)}
-                    jobs={jobs.units(material.typeID)}
-                  />
-                }
-                onCommit={(quantity) => setOwnedQuantity(material.typeID, quantity)}
-              />
-            </span>
+              }
+              onCommit={(quantity) => setOwnedQuantity(material.typeID, quantity)}
+            />
           );
         },
       },
@@ -410,7 +386,17 @@ export function GroupMaterialsPanel({
           }
           return (
             <span className="flex flex-col items-start sm:items-end">
-              <span className="font-semibold">{formatCount(material.buyToShow)}</span>
+              <span className="inline-flex items-center font-semibold">
+                {phone && depthByType.get(material.typeID) && (
+                  <DepthPriceMark depth={depthByType.get(material.typeID)!} />
+                )}
+                {formatCount(material.buyToShow)}
+              </span>
+              {phone && material.unitPrice !== null && material.cost !== null && (
+                <span className="text-[0.6875rem] text-text-dim">
+                  @ {maskIsk(material.unitPrice)} · <IskAmount value={material.cost} decimals={0} />
+                </span>
+              )}
               {material.unpriced && (
                 <span className="text-[0.6875rem] text-warning">{t('industry.unpriced')}</span>
               )}
@@ -430,11 +416,7 @@ export function GroupMaterialsPanel({
           return (
             <span data-dense-omit className="inline-flex items-center">
               {depth && <DepthPriceMark depth={depth} />}
-              {material.unitPrice === null ? (
-                '—'
-              ) : (
-                <IskAmount value={material.unitPrice} decimals={2} />
-              )}
+              {material.unitPrice === null ? '—' : maskIsk(material.unitPrice)}
             </span>
           );
         },
@@ -477,46 +459,57 @@ export function GroupMaterialsPanel({
         id: 'suggestion',
         header: t('industry.errands.suggestionColumn'),
         render: (material) => {
-          if (material.acquisitionTier) return null;
+          if (material.acquisitionTier) return <span data-dense-omit />;
           const offer = ownedStockOffer(
             material,
             offerQuantityFor(material.typeID),
             ownedStockMap.get(material.typeID)
           );
-          if (offer !== null) {
-            const inJobs = pendingUnits(
-              [{ typeID: material.typeID, to: offer }],
-              offerQuantityFor,
-              jobs.units
-            );
-            return (
-              <OwnedStockSuggestion
-                inJobs={inJobs}
-                scopedQuantity={detection.scopedQuantityFor(material.typeID)}
-                detection={detection}
-                materialName={nameFor(material.typeID)}
-                suggestion={offer}
-                fromOre={fromOreFor(material.typeID)}
-                reduction={detection.reducedFor?.(material.typeID) ?? null}
-                onApply={() => request(inJobs, { kind: 'row', typeID: material.typeID, to: offer })}
-              />
-            );
-          }
-          return canBuild(material.typeID) ? (
-            <SwapButton
-              material={material}
-              name={nameFor(material.typeID)}
-              kind="build"
-              advice={undefined}
-              compact
-              onClick={() => onBuildInstead(material.typeID)}
-            />
-          ) : null;
+          const inJobs =
+            offer === null
+              ? 0
+              : pendingUnits(
+                  [{ typeID: material.typeID, to: offer }],
+                  offerQuantityFor,
+                  jobs.units
+                );
+          const buildable = canBuild(material.typeID);
+          if (offer === null && !buildable) return <span data-dense-omit />;
+          return (
+            <span className="inline-flex flex-wrap items-center gap-x-2">
+              {offer !== null && (
+                <OwnedStockSuggestion
+                  inJobs={inJobs}
+                  scopedQuantity={detection.scopedQuantityFor(material.typeID)}
+                  detection={detection}
+                  materialName={nameFor(material.typeID)}
+                  suggestion={offer}
+                  fromOre={fromOreFor(material.typeID)}
+                  reduction={detection.reducedFor?.(material.typeID) ?? null}
+                  onApply={() =>
+                    request(inJobs, { kind: 'row', typeID: material.typeID, to: offer })
+                  }
+                />
+              )}
+              {buildable && (
+                <SwapButton
+                  material={material}
+                  name={nameFor(material.typeID)}
+                  kind="build"
+                  advice={undefined}
+                  compact
+                  quiet={offer !== null}
+                  onClick={() => onBuildInstead(material.typeID)}
+                />
+              )}
+            </span>
+          );
         },
       },
     ],
     [
       t,
+      phone,
       nameFor,
       catalog,
       ownedStockMap,
@@ -560,17 +553,14 @@ export function GroupMaterialsPanel({
             <PlanMaterialsActions
               fetchedAt={null}
               copyState={copyState}
-              copyDisabled={copyDisabled}
+              copyDisabled={copyBlocked !== null}
+              copyBlocked={copyBlocked}
               onCopy={onCopy}
               showExport={!otherView && buyRows.length > 0 && !refreshing}
               materialsExport={buyMaterialsExport}
               exportName={t('industry.groupMaterials')}
               onGetMinerals={
-                Object.keys(mineralNeeds).length > 0
-                  ? () => {
-                      if (hub && !refreshing) setMineralsOpen(true);
-                    }
-                  : undefined
+                Object.keys(mineralNeeds).length > 0 ? () => setMineralsOpen(true) : undefined
               }
               mineralsBlocked={
                 !hub
@@ -585,26 +575,30 @@ export function GroupMaterialsPanel({
           <div className="flex items-center justify-between gap-2 px-2.5 pt-2.5 md:gap-4">
             <MaterialsLayoutSwitch />
             <MaterialsOptionsPopover summary={optionsSummary}>
-              {autoBuildControl}
-              <div className="space-y-3 border-t border-line pt-3">
-                <OwnedStockScopeControl
-                  scope={group.ownedStockScope}
-                  detectedStock={detected.stock}
-                  detection={detection}
-                  onChange={onOwnedStockScopeChange}
-                />
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    size="sm"
-                    onClick={() => request(useAllPending, { kind: 'all', changes: useAllChanges })}
-                  >
-                    {useAllPending > 0 ? t('industry.useAllWithJobs') : t('industry.useAllOwned')}
-                  </Button>
-                  <Button size="sm" onClick={() => ownedBulk.clearAll(rollup.tableMaterials)}>
-                    {t('industry.useNoneOwned')}
-                  </Button>
+              <AutoBuildControl {...autoBuild} />
+              {!otherView && (
+                <div className="space-y-3 border-t border-line pt-3">
+                  <OwnedStockScopeControl
+                    scope={group.ownedStockScope}
+                    detectedStock={detected.stock}
+                    detection={detection}
+                    onChange={onOwnedStockScopeChange}
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() =>
+                        request(useAllPending, { kind: 'all', changes: useAllChanges })
+                      }
+                    >
+                      {useAllPending > 0 ? t('industry.useAllWithJobs') : t('industry.useAllOwned')}
+                    </Button>
+                    <Button size="sm" onClick={() => ownedBulk.clearAll(rollup.tableMaterials)}>
+                      {t('industry.useNoneOwned')}
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              )}
             </MaterialsOptionsPopover>
           </div>
           <div className="flex flex-wrap items-center gap-2 px-2.5 py-2.5">
@@ -638,7 +632,7 @@ export function GroupMaterialsPanel({
                 />
               ) : buyRows.length > 0 ? (
                 <IskFigureGroup>
-                  <TableScroll>
+                  <TableScroll className="@container">
                     <DataTable
                       {...buyMaterialsExport.tableProps}
                       rowContextMenu={rowContextMenu}

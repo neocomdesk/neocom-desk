@@ -5,7 +5,6 @@ import {
   IskAmount,
   Button,
   EmptyState,
-  LiveStatus,
   Modal,
   Panel,
   Spinner,
@@ -34,7 +33,6 @@ import type { PiData } from '@/sde/types';
 import { nameForType, toIndustryBlueprint, type BlueprintCatalog } from './blueprintCatalog';
 import type { BuildGroup } from './buildGroups';
 import type { BuildPlanPricingInputs } from './buildPlanPricingInputs';
-import { AutoBuildControl } from './AutoBuildControl';
 import { GroupCraftedPanel } from './GroupCraftedPanel';
 import { GroupMaterialsPanel } from './GroupMaterialsPanel';
 import type { CorpOwnedStockState } from './corpOwnedStock';
@@ -325,30 +323,28 @@ export function BuildGroupPanel({
     </div>
   );
 
-  const autoBuildControl = (
-    <AutoBuildControl
-      maxDepth={autoBuild.maxDepth}
-      scope={autoBuild.scope}
-      disabled={applyingAutoBuild}
-      initialStrategy={strategy}
-      confirmMessage={t('industry.autoBuildConfirmGroup', {
-        count: autoBuild.affectedCount,
-      })}
-      onApply={(options) => {
-        setApplyingAutoBuild(true);
-        void onAutoBuild({ ...options, depth: autoBuild.maxDepth })
-          .then((changed) => {
-            if (changed === undefined) return;
-            setAutoBuildToast(
-              changed === 0
-                ? t('industry.autoBuildGroupNothing')
-                : t('industry.autoBuildGroupApplied', { count: changed })
-            );
-          })
-          .finally(() => setApplyingAutoBuild(false));
-      }}
-    />
-  );
+  const autoBuildProps = {
+    maxDepth: autoBuild.maxDepth,
+    scope: autoBuild.scope,
+    disabled: applyingAutoBuild,
+    initialStrategy: strategy,
+    confirmMessage: t('industry.autoBuildConfirmGroup', {
+      count: autoBuild.affectedCount,
+    }),
+    onApply: (options: { strategy: BuildStrategy }) => {
+      setApplyingAutoBuild(true);
+      void onAutoBuild({ ...options, depth: autoBuild.maxDepth })
+        .then((changed) => {
+          if (changed === undefined) return;
+          setAutoBuildToast(
+            changed === 0
+              ? t('industry.autoBuildGroupNothing')
+              : t('industry.autoBuildGroupApplied', { count: changed })
+          );
+        })
+        .finally(() => setApplyingAutoBuild(false));
+    },
+  };
 
   const breakdown = (
     <>
@@ -421,16 +417,13 @@ export function BuildGroupPanel({
         onRetarget={() => setRetargeting(true)}
       >
         {refreshing && <p className="text-xs text-text-dim">{t('industry.groupUpdating')}</p>}
-        <LiveStatus>
-          {groupCopyStatus === 'copied' ? t('industry.copyShoppingListDone') : null}
-        </LiveStatus>
-        {copyState?.status === 'failed' && (
+        {!rollup.singleHub && copyState?.status === 'failed' && (
           <InlineError>{t('industry.copyShoppingListFailed')}</InlineError>
         )}
         {mixedHubs}
       </GroupVerdictHero>
 
-      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
+      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
         {!narrow && (
           <aside className="space-y-4 md:max-xl:columns-2 md:max-xl:gap-4 md:max-xl:space-y-0 md:max-xl:*:mb-4 md:max-xl:*:break-inside-avoid xl:col-start-2 xl:row-start-1">
             {breakdown}
@@ -469,11 +462,15 @@ export function BuildGroupPanel({
             canBuild={canBuild}
             onBuildInstead={buildInstead}
             refreshing={refreshing}
-            autoBuildControl={autoBuildControl}
-            strategy={strategy}
-            craftScopeList={autoBuild.scope}
+            autoBuild={autoBuildProps}
             copyState={groupCopyStatus}
-            copyDisabled={!canCopy}
+            copyBlocked={
+              refreshing
+                ? t('industry.groupUpdating')
+                : canCopy
+                  ? null
+                  : t('industry.copyShoppingListNothing')
+            }
             onCopy={
               !narrow && rollup.singleHub
                 ? () => void handleCopy(GROUP_COPY, rollup.shoppingMaterials)

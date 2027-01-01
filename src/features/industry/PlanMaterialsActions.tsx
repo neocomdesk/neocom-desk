@@ -15,6 +15,7 @@ interface PlanMaterialsActionsProps<Row> {
   fetchedAt: Date | null;
   copyState: ReturnType<typeof useShoppingListCopy>['copyState'];
   copyDisabled: boolean;
+  copyBlocked?: string | null;
   onCopy?: () => void;
   compressedGas?: { checked: boolean; onChange: (checked: boolean) => void };
   showExport: boolean;
@@ -29,6 +30,7 @@ export function PlanMaterialsActions<Row = MaterialTableRow>({
   fetchedAt,
   copyState,
   copyDisabled,
+  copyBlocked = null,
   onCopy,
   compressedGas,
   showExport,
@@ -41,7 +43,8 @@ export function PlanMaterialsActions<Row = MaterialTableRow>({
   const { t } = useTranslation();
   const belowDesktop = useIsBelowDesktop();
   const hasMenu = showExport && !!materialsExport;
-  const oreInMenu = !!onGetMinerals && hasMenu && (belowDesktop || !!compressedGas);
+  const oreInMenu =
+    !!onGetMinerals && mineralsBlocked === null && hasMenu && (belowDesktop || !!compressedGas);
   const afterMenu = useOpenAfterMenu();
   return (
     <span className="flex flex-wrap items-center gap-2 text-[0.6875rem] text-text-dim">
@@ -75,7 +78,9 @@ export function PlanMaterialsActions<Row = MaterialTableRow>({
         </Tooltip>
       )}
       {onCopy && (
-        <Tooltip content={copyDisabled ? t('industry.copyShoppingListNothing') : null}>
+        <Tooltip
+          content={copyDisabled ? (copyBlocked ?? t('industry.copyShoppingListNothing')) : null}
+        >
           <Button size="sm" onClick={onCopy} aria-disabled={copyDisabled || undefined}>
             {copyState === 'copied' ? (
               <Icon.Done size={Icon.ICON_SIZE.sm} aria-hidden="true" />
@@ -110,10 +115,7 @@ export function PlanMaterialsActions<Row = MaterialTableRow>({
           {(oreInMenu || onRefresh) && (
             <>
               {oreInMenu && (
-                <MenuItem
-                  disabled={mineralsBlocked !== null}
-                  onSelect={() => afterMenu.run(onGetMinerals)}
-                >
+                <MenuItem onSelect={() => afterMenu.run(onGetMinerals)}>
                   <Icon.NavMining size={Icon.ICON_SIZE.sm} aria-hidden="true" />
                   {t('industry.minerals.action')}
                 </MenuItem>

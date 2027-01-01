@@ -43,7 +43,7 @@ Prior docs this expands: ADR 0006 (`docs/adr/0006-build-plan-dual-verdict-and-pr
 | Production Runs panel | `ProductionRunsPanel.tsx` | Log Production, edit, link sales, watch orders, CSV |
 | Auto-link market sales to runs | `autoLinkSales.ts`, `useAutoSaleLinks.ts`, `engine/industry/autoSaleLinks.ts` | Wallet sales FIFO onto the oldest run with room; stored as `auto` sale links; removal ignores the sale |
 | Log production from Active Jobs | `IndustryPlanPage.tsx`, `BuildPlanDetail.tsx` | Router state seeds Log Production form |
-| Group page | `/industry/groups/:id` `BuildGroupPanel.tsx` | Verdict band, Auto Build, Retarget, copy list (per hub), Members, Crafted, Materials + owned overlay |
+| Group page | `/industry/groups/:id` `BuildGroupPanel.tsx` | Hero (`GroupVerdictHero`), Members, Crafted, Materials + owned overlay; Auto Build in Materials Options |
 | Retarget group dialog | `RetargetGroupDialog.tsx` | Two-step bulk write of hub/facility/security/system |
 | Auto Build (group) | `AutoBuildControl.tsx` | Strategy select + Apply... confirm; per-member |
 | Group Owned Overlay | group Materials panel | Ledger on group; nets against rollup |
@@ -182,27 +182,23 @@ Modal "Import a list of items" (`industry.fitImportTitle`; an EFT fit, or any it
 
 ### 5.1 Layout, top to bottom
 
-1. Title row: `<h1>` group name (focus target for route focus), "N plans" count (`groupMemberCount`). No rename/delete here (list only).
-2. Loading spinner while any member row loads. Empty group: EmptyState "This group is empty" / "Move plans in from the list, or import a fit..." (`industry.groupEmptyTitle/Hint`, `BuildGroupPanel.tsx:551`).
-3. Verdict band: group Acquisition Verdict only (`view.savings` / `view.verdict`): "BUILD saves X ISK", "BUILD is cheaper by X ISK" (verdict unknown but savings positive), "BUY is cheaper by X ISK", or Unknown. Sub-line: "N% cheaper than buying [at hub]" / "N% more than buying" (percent + hub only when buy cost known; hub only if single), "material X", "total job cost X", duration, "volume X" ("volume at least X" when any unknown). Under it the same `PlanScheduleLine` as the plan hero, run over every member's tree on the first member's Character.
-4. Auto Build row (`AutoBuildControl`): Build Strategy select + Craft Scope chips (Reactions chip lit when any member eligible) + "Apply..." (disabled while applying or when no member tree has a recipe). Trailing: Retarget group (icon), Copy shopping list for multibuy (icon, enabled only when single hub, no member unresolved, non-empty list).
-5. Copy failure alert; mixed-hub notice + one "Copy <hub> list" button per hub (`copyHubShoppingList`) (each disabled when that hub has an unresolved member or empty list) (`BuildGroupPanel.tsx:704`).
-6. Unpriceable warning (`industry.groupUnpriceable`) and a red list of members that failed to resolve.
-7. Two columns from `lg`: left 20rem Members + Crafted; right Materials.
-   - Members panel ("Plans in this group"): each plan is a link (`planHref`, plain click navigates in-app) showing its own `totalCost` ("—" while loading) + descend chevron.
-   - Crafted panel "Crafted in this group · N" (when any): materials a member's own build tree fully produces; "Crafted" tag + explanatory hint. These are excluded from the buy table.
-   - Materials panel: `OwnedStockScopeControl` (location scope, Use all / Use none), then `DataTable` of buy rows: Material (sticky), Quantity (need), Volume (hidden on phone), Owned (inline `SourcingInput` ledger + "Use assets" hint; hidden on phone), Still to buy ("Covered" green at 0; "unpriced" tag). `responsive="table"`, `TableActionsMenu` CSV (`groupMaterialsCsv.ts`). Empty: "Nothing left to buy — every material is already owned." (only when also nothing crafted).
+1. Loading spinner while any member row loads. Empty group: EmptyState "This group is empty" / "Move plans in from the list, or import a fit..." (`industry.groupEmptyTitle/Hint`). No rename/delete here (list only).
+2. Hero (`GroupVerdictHero.tsx`), the plan page's card: `<h1>` group name (focus target for route focus) and "N plans"; the group Acquisition Verdict pill ("Build: X ISK cheaper", "Buy: X ISK cheaper" or Unknown); profit after fees as the headline; Total to build ("As picked now" when some members are bought), Buy the products, Job time; then "Buy at / Build at" and **Retarget group**. A copy failure and the per-hub copy notice for mixed hubs show inside it.
+3. Unpriceable warning and a red list of members that failed to resolve.
+4. Two columns from `xl`: Members, Crafted and Materials on the left; a 20rem sidebar (cheapest mix, biggest loss, cost of what you build, before you start). On a narrow screen the sidebar opens from the pinned bar's Breakdown.
+   - Members panel ("Plans in this group"): each plan is a link to its page, which links back with "‹ group name". "Build, before stock" and "Buy it" are compared before group stock; a Build/Buy control sets the choice.
+   - Materials panel: header has Source minerals and ice, Copy shopping list and Export. Then Sections / Tree / Run order (the plan page's setting) and **Options** (Build Strategy with "Apply...", Owned Material Source, Use all / Use none; the owned block only in Sections). Rows are one line: Material (item link), Used by, Need, Have (pin opens where the stock is; "Owned" on an owned blueprint), Buy ("Covered" at 0), Price, Volume, Total, Suggestion ("Use N", and Build where a plan can craft it). On a phone each card shows "@ price · total" under the quantity. Empty: "Nothing left to buy — every material is already owned." (only when also nothing crafted).
    - Estimate note: "An estimate... never reports what it actually cost."
-8. Retarget dialog when open; owned-bulk toast with Undo (`useOwnedStockBulk`).
+5. Retarget dialog when open; owned-bulk toast with Undo (`useOwnedStockBulk`).
 
 ### 5.2 Group Rollup semantics (`engine/industry/groupRollup.ts`, `groupRollupView.ts`)
 
 - Each member re-resolved with owned-stock deduction off (`computeGroupResult: true`), member trees flattened two ways (`shoppingListMaterials` leaves for the buy list, `materialTableRows` for the display table), merged by type via `mergeCostLines` (per-job rounding kept; first real unit price wins; unpriced sticky).
 - Group Owned Overlay (`group.ownedStock`, `group.ownedStockScope`) nets once against both lists; display only, never writes to a member's `materialSourcing`. A member's own page can disagree with group totals (documented): `GroupOwnedDiffersHint` shows one amber line under Owned Material Source naming the biggest gap, with an "Open the group" link.
-- Mixed hubs: totals still sum in ISK; multibuy split per hub (`shoppingByHub`); header copy disabled.
+- Mixed hubs: totals still sum in ISK; multibuy split per hub (`shoppingByHub`); the header has no whole-group copy.
 - With a **Hauling Rate** set, the cost panel adds a Hauling line: what the group still has to buy for the members it builds, plus their products when product hauling is on. Members the group buys carry none.
 - Verdict/profit unknown while any member loading/failed or any unpriced leaf (`computeGroupRollup.complete`).
-- List-row Profit (`computeGroupIndexStats`) = summed sale profit; page headline = Acquisition Verdict savings. Two different measures for one group.
+- List-row Profit (`computeGroupIndexStats`) = summed sale profit; the group page headline is profit after fees, with the Acquisition Verdict savings in its pill. Two different measures for one group.
 
 ## 6. Plan page (`/industry/plans/:planId`)
 
@@ -266,7 +262,7 @@ Panel actions: `DataAgeBadge` (snapshot fetch time), Copy shopping list for mult
 - Below the desktop width (`useIsBelowDesktop`, `MaterialsPhoneRow.tsx`): two lines a row. The name, total and ⋮; then "Buy N @ price", Have when it is above 0, the location pin and the suggestion. The ⋮ adds "Edit what I have". Sort (Plan order / Total / To buy / Name) is in Options.
 - Suggestion column: "Use N" (`OwnedStockHint`, short count, exact in the tooltip; claims, ore, jobs and reduced offers in a dim line under it) when the pilot owns stock the row can take, else "Build +X" in green when the advice says build. A part that is cheaper to buy, or that has a Use offer, has "Build instead" in its ⋮ menu. On Building and Blueprint the column is headed Actions: Recipe (opens `BuildRecipeModal`) and Buy; Change tier (opens the acquisition modal). An unpriced blueprint row has "Find blueprint" in Price. Building is allowed only when the recipe's method is in Craft Scope (`canBuildHere`).
 - Make-or-buy marker (`MakeOrBuyMarker`): glyph per method (hammer manufacturing, flask reaction, planet planetary; cart = buy) with tooltip: verdict, both unit prices (2 decimals), blueprint cost, savings. Verdict is one level deep: recipe inputs at hub price, never recursive (`makeOrBuy.ts`); Blueprint Acquisition tier and blueprint cost folded in when available.
-- A planetary row's marker tooltip also says "Your colonies make this: <planets>" (`ColonyMadeLine`, `loadColonyMakers`) when a cached colony makes the product by the PI Map mark's definition (`soldTypes`), for the Characters the PI page's scope covers, naming three planets and counting the rest. An expired extractor still counts, as on the map. Cached colony data only: Industry asks ESI for no planet, so a colony the PI pages never loaded adds no line. No quantity, and nothing is deducted. A Build Group has no make-or-buy marker, so a material a colony makes carries a dim planet mark after its name instead (`ColonyMadeMark`, Shopping view only), with the same words in its tooltip (`useColonyMadeText`).
+- A planetary row's marker tooltip also says "Your colonies make this: <planets>" (`ColonyMadeLine`, `loadColonyMakers`) when a cached colony makes the product by the PI Map mark's definition (`soldTypes`), for the Characters the PI page's scope covers, naming three planets and counting the rest. An expired extractor still counts, as on the map. Cached colony data only: Industry asks ESI for no planet, so a colony the PI pages never loaded adds no line. No quantity, and nothing is deducted. A Build Group has no make-or-buy marker, so a material a colony makes carries a dim planet mark after its name instead (`ColonyMadeMark`, Sections view only), with the same words in its tooltip (`useColonyMadeText`).
 - No footnote under the table. What building parts saves against buying them ready-made is the Costs & revenue "Buying the N parts built here instead" row (6.8).
 - Item name click: Show info; right-click/⋮: item context menu (Market, Build Plan for that material, copy, compare). No row context menu of its own; "More actions" from `exportProps`.
 - Shopping list copy (`shoppingList.ts`, `shoppingListMaterials`): `name<TAB>quantity` per leaf with remaining > 0; blueprints dropped (toast says N left out, #1778); disabled with no remainder / error; icon turns check/warn for 2 s.
@@ -352,7 +348,7 @@ Row action in Active Jobs resolves the job's blueprint to the Character's plans:
 | Blueprint Acquisition | materials Blueprint row | sec 6.7 |
 | Rig match | Setup rig row | sec 6.4 |
 | Log Production / Edit run / Delete run / Link sale / Watch order / Manual sale | plan hero, Production Runs panel | sec 6.10 |
-| Retarget group | group page Retarget icon | sec 8 |
+| Retarget group | group page "Retarget group" | sec 8 |
 | Auto Build confirm | group "Apply..." | "This will replace every build/buy choice on N plan(s) in this group, including any you made by hand. Continue?" (`autoBuildConfirmGroup`) |
 | Log production from job | Active Jobs | sec 6.14 |
 | Skill gate popover | gate chip | sec 6.13 |

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { IskAmount, Panel, Spinner } from '@/components/ui';
-import { textActionClassName } from '@/components/ui/textActionClassName';
+import { Button, IskAmount, Panel, Spinner } from '@/components/ui';
 import type { BuildPlanRecord } from '@/db';
 import { FACILITY_PRESETS } from '@/engine/industry/types';
 import { iskToneClass } from '@/features/character/format';
@@ -87,7 +86,9 @@ export function GroupVerdictHero({
                     </>
                   )}
                 </p>
-                <p className="text-sm text-text-dim">{t('industry.hero.leadPlain')}</p>
+                {profit !== null && (
+                  <p className="text-sm text-text-dim">{t('industry.hero.leadPlain')}</p>
+                )}
               </div>
               <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:flex-1">
                 <HeroStat
@@ -132,14 +133,14 @@ export function GroupVerdictHero({
               </span>
             </span>
           </span>
-          <button
-            type="button"
-            className={textActionClassName('ml-auto shrink-0')}
+          <Button
+            size="sm"
+            className="ml-auto shrink-0"
             aria-haspopup="dialog"
             onClick={onRetarget}
           >
             {t('industry.retargetGroupAction')}
-          </button>
+          </Button>
         </PlanHeroFooter>
       </div>
     </Panel>

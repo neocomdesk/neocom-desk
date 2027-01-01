@@ -28,7 +28,6 @@ interface OwnedStockScopeControlProps {
   detectedStock: DetectedOwnedStockMap;
   detection: OwnedStockDetection;
   onChange: (scope: OwnedStockScope | undefined) => void;
-  action?: ReactNode;
   corpAssetsToggle?: ReactNode;
 }
 
@@ -37,7 +36,6 @@ export function OwnedStockScopeControl({
   detectedStock,
   detection,
   onChange,
-  action,
   corpAssetsToggle,
 }: OwnedStockScopeControlProps) {
   const { t } = useTranslation();
@@ -106,7 +104,6 @@ export function OwnedStockScopeControl({
             </SelectContent>
           </Select>
           {corpAssetsToggle}
-          {action}
         </div>
       </div>
       {mode === 'selected' &&
