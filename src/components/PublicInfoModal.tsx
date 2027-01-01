@@ -1,6 +1,6 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { cx } from '@/lib/cx';
-import { lazy, Suspense, useCallback } from 'react';
+import { lazy, Suspense, useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Button,
@@ -162,20 +162,19 @@ function EntityDialog({ request }: { request: EntityRequest }) {
   const title = nameOf(loaded) ?? t('publicInfo.title');
   const zkillUrl = loaded && loaded.kind !== 'unknown' ? zkillUrlOf(request) : null;
   const npcView = npcCharacter || (kind === 'corporation' && isNpcCorporationId(id));
-  const overview =
-    load.status === 'ready' ? (
-      <Overview loaded={load.data} />
-    ) : load.status === 'failed' ? (
-      <LoadFailed onRetry={retry} />
-    ) : (
-      <Loading />
-    );
-
   const zkillLink = zkillUrl && (
     <ExternalLink href={zkillUrl} className="text-xs">
       {t('publicInfo.zkillboard')}
     </ExternalLink>
   );
+  const overview =
+    load.status === 'ready' ? (
+      <Overview loaded={load.data} link={isPhone && zkillLink} />
+    ) : load.status === 'failed' ? (
+      <LoadFailed onRetry={retry} />
+    ) : (
+      <Loading />
+    );
 
   return (
     <Modal
@@ -193,7 +192,6 @@ function EntityDialog({ request }: { request: EntityRequest }) {
       }
     >
       <div ref={resultRef} tabIndex={-1} className="space-y-3 focus:outline-none">
-        {isPhone && zkillLink && <div className="flex justify-end">{zkillLink}</div>}
         {tabs.length === 0 ? (
           overview
         ) : (
@@ -247,7 +245,7 @@ function LoadFailed({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-function Overview({ loaded }: { loaded: Loaded }) {
+function Overview({ loaded, link }: { loaded: Loaded; link: ReactNode }) {
   const { t } = useTranslation();
   if (loaded.kind === 'unknown') {
     return (
@@ -271,13 +269,17 @@ function Overview({ loaded }: { loaded: Loaded }) {
   return (
     <Suspense fallback={<Loading />}>
       {loaded.kind === 'character' ? (
-        <LazyPilotProfileView key={loaded.profile.characterId} profile={loaded.profile} />
+        <LazyPilotProfileView
+          key={loaded.profile.characterId}
+          profile={loaded.profile}
+          link={link}
+        />
       ) : loaded.kind === 'alliance' ? (
-        <LazyAllianceTab key={loaded.data.alliance_id} data={loaded.data} />
+        <LazyAllianceTab key={loaded.data.alliance_id} data={loaded.data} link={link} />
       ) : isNpcCorporationId(loaded.data.corporation_id) ? (
         <LazyNpcCorporationView key={loaded.data.corporation_id} data={loaded.data} />
       ) : (
-        <LazyCorporationTab key={loaded.data.corporation_id} data={loaded.data} />
+        <LazyCorporationTab key={loaded.data.corporation_id} data={loaded.data} link={link} />
       )}
     </Suspense>
   );

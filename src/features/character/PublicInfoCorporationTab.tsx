@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { createNumberFormat } from '@/lib/numberLocale';
 import { formatCount } from '@/lib/formatCount';
 import { ExternalLink } from '@/components/ui/ExternalLink';
@@ -30,7 +31,13 @@ const formatDecimal = createNumberFormat({ maximumFractionDigits: 3 });
 
 const NO_MEMBERS: readonly number[] = [];
 
-export default function PublicInfoCorporationTab({ data }: { data: PublicCorporationInfo }) {
+export default function PublicInfoCorporationTab({
+  data,
+  link,
+}: {
+  data: PublicCorporationInfo;
+  link?: ReactNode;
+}) {
   const { t } = useTranslation();
   const corporationId = data.corporation_id;
   const allianceId = data.alliance_id ?? null;
@@ -116,6 +123,7 @@ export default function PublicInfoCorporationTab({ data }: { data: PublicCorpora
               <PersonLink id={data.ceo_id} name={data.ceoName} />
             </div>
           )}
+          {link}
         </div>
         <div className="flex w-full gap-2 sm:w-auto">
           {website && <ExternalLink href={website}>{t('publicInfo.website')}</ExternalLink>}

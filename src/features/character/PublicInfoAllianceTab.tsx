@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { formatCount } from '@/lib/formatCount';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +22,10 @@ export interface PublicInfoAllianceTabProps {
 
 const NO_NAMES: ReadonlyMap<number, string> = new Map();
 
-export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabProps) {
+export default function PublicInfoAllianceTab({
+  data,
+  link,
+}: PublicInfoAllianceTabProps & { link?: ReactNode }) {
   const { t } = useTranslation();
   const allianceId = data.alliance_id;
   const [now] = useState(() => new Date());
@@ -78,6 +82,7 @@ export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabPro
               <CorporationEntry id={executorId} name={name(executorId)} />
             </p>
           )}
+          {link}
         </div>
       </div>
 

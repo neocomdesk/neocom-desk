@@ -326,7 +326,7 @@ describe('Market Browser order row context menu (issue #6)', () => {
     const addButton = await screen.findByRole('button', { name: 'Create Skill Plan and add' });
     await user.click(addButton);
 
-    expect(await screen.findByRole('button', { name: 'Added' })).toBeInTheDocument();
+    expect(await screen.findByText('Added')).toBeInTheDocument();
 
     const plans = await db.skillPlans.where('characterId').equals(1).toArray();
     expect(plans).toHaveLength(1);

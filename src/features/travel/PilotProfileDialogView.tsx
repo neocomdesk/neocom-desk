@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { countRecent } from '@/engine/pilotList/killActivity';
 import { InfoFold } from '@/features/entities/systemInfo/InfoFold';
@@ -13,7 +14,13 @@ import { PilotShips } from './PilotShips';
 import { ZkillRatioMeters, ZkillStatsSection } from './ZkillStatsSection';
 import type { PilotProfile } from './pilotLookup';
 
-export default function PilotProfileDialogView({ profile }: { profile: PilotProfile }) {
+export default function PilotProfileDialogView({
+  profile,
+  link,
+}: {
+  profile: PilotProfile;
+  link?: ReactNode;
+}) {
   const { t } = useTranslation();
   const data = usePilotProfileData(profile, true);
   const { stats, pilotStats, history, losses, index, weekHours, now, zkillDown } = data;
@@ -28,7 +35,7 @@ export default function PilotProfileDialogView({ profile }: { profile: PilotProf
 
   return (
     <div className="@container/profile space-y-4">
-      <PilotIdentity profile={profile} />
+      <PilotIdentity profile={profile}>{link}</PilotIdentity>
       <div className="grid grid-cols-2 gap-3 @2xl/profile:grid-cols-4">
         <StatTile label={t('travel.pilot.securityStatus')} value={figures.security} />
         <StatTile label={t('travel.pilot.age')} value={figures.ageYears} sub={figures.ageDays} />
@@ -49,14 +56,14 @@ export default function PilotProfileDialogView({ profile }: { profile: PilotProf
       </div>
       <PilotThreatSection profile={profile} data={data} />
       {zkillDown && <ZkillStatsSection stats={stats} onRetry={data.retryStats} />}
+      {!data.hideActivity && (
+        <PilotKillActivityView history={history} onRetry={data.retryHistory} />
+      )}
       <PilotShips
         kills={history.kind === 'ready' ? history.kills : null}
         flown={pilotStats?.topShips ?? null}
         index={index}
       />
-      {!data.hideActivity && (
-        <PilotKillActivityView history={history} onRetry={data.retryHistory} />
-      )}
       {(pilotStats || weekHours) && (
         <InfoFold title={t('publicInfo.allTime')}>
           <div className="space-y-4">
