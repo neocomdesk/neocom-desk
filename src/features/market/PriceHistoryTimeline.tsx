@@ -13,14 +13,23 @@ export interface PriceHistoryTimelineProps {
   rows: readonly { date: string; average: number | undefined }[];
   selected: readonly [number, number];
   onChange: (window: DateWindow) => void;
+  inset: { left: number; right: number };
 }
 
-export function PriceHistoryTimeline({ rows, selected, onChange }: PriceHistoryTimelineProps) {
+export function PriceHistoryTimeline({
+  rows,
+  selected,
+  onChange,
+  inset,
+}: PriceHistoryTimelineProps) {
   const { t } = useTranslation();
   const touch = useMediaQuery(COARSE_POINTER_QUERY);
   const [startIndex, endIndex] = selected;
   return (
-    <div className="w-full touch-pan-y px-3 pt-1" style={{ height: HEIGHT + 4 }}>
+    <div
+      className="w-full touch-pan-y pt-1"
+      style={{ height: HEIGHT + 4, paddingLeft: inset.left, paddingRight: inset.right }}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart
           data={rows}

@@ -74,7 +74,7 @@ interface PriceHistoryChartProps {
   openMissing?: ReadonlySet<number>;
   destroyed?: DestroyedSeries | null;
   daysOfStock?: DaysOfStockLine | null;
-  timeline?: PriceHistoryTimelineProps;
+  timeline?: Omit<PriceHistoryTimelineProps, 'inset'>;
   shownDays?: DateWindow;
 }
 
@@ -352,7 +352,8 @@ export default function PriceHistoryChart({
     comparisonIds: shownComparisonIds,
     open: shownOpen,
   });
-  const zoom = usePriceZoom(fitDomain, priceAxisWidth + GROUPED_NUMBER_Y_AXIS_MARGIN_LEFT);
+  const plotLeft = priceAxisWidth + GROUPED_NUMBER_Y_AXIS_MARGIN_LEFT;
+  const zoom = usePriceZoom(fitDomain, plotLeft);
   const priceDomain = zoom.domain;
   const drawsPrice =
     shows('range') ||
@@ -396,7 +397,12 @@ export default function PriceHistoryChart({
       <div role="group" aria-label={t('market.priceHistory.chartLabel', { item: itemName })}>
         <div className="relative">
           {zoom.zoomed && (
-            <Button size="sm" className="absolute top-2 right-3 z-10" onClick={zoom.reset}>
+            <Button
+              size="sm"
+              className="absolute top-2 z-10"
+              style={{ left: plotLeft + PLOT_MARGIN_RIGHT }}
+              onClick={zoom.reset}
+            >
               {t('market.priceHistory.resetZoom')}
             </Button>
           )}
@@ -539,7 +545,7 @@ export default function PriceHistoryChart({
           </div>
         </div>
 
-        <div className={isPhone ? 'h-24 w-full' : 'h-28 w-full'}>
+        <div className={cx('mt-2 w-full', isPhone ? 'h-24' : 'h-28')}>
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={chartData}
@@ -619,7 +625,12 @@ export default function PriceHistoryChart({
         </div>
       </div>
 
-      {timeline && <PriceHistoryTimeline {...timeline} />}
+      {timeline && (
+        <PriceHistoryTimeline
+          {...timeline}
+          inset={{ left: plotLeft, right: PLOT_MARGIN_RIGHT + ordersAxisWidth }}
+        />
+      )}
 
       <PriceHistoryTable
         itemName={itemName}

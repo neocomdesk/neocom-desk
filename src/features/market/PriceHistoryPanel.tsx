@@ -346,7 +346,7 @@ function RangedHistory({
     const averages = new Map(points.map((p) => [p.date, p.average]));
     return calendar.map((date) => ({ date, average: averages.get(date) }));
   }, [points, calendar]);
-  const timeline: PriceHistoryTimelineProps = {
+  const timeline: Omit<PriceHistoryTimelineProps, 'inset'> = {
     rows: timelineRows,
     selected,
     onChange: ({ from, to }) => setCustom({ from, to: to === lastDay ? today : to }),
