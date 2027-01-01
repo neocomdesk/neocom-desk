@@ -1,6 +1,7 @@
 import { fixed1 } from '@/lib/fixedFormat';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { tappableRowClassName } from '@/components/ui/controlStyles';
+import { settingsNumberClassName } from '@/features/settings/settingsFields';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRouteShipMass } from '@/features/route/routeShip';
@@ -80,17 +81,19 @@ export function RouteBridgeFields({
   const { t } = useTranslation();
   return (
     <div className="space-y-1.5">
-      <label className={`flex items-center gap-2 font-semibold ${tappableRowClassName}`}>
-        <Checkbox
-          checked={bridgeQuery.enabled}
-          onChange={() => onBridgesChange(!bridgeQuery.enabled)}
-        />
-        {t('travel.bridges.enabled')}
-      </label>
+      <div className="flex flex-wrap items-center gap-x-2">
+        <label className={`flex items-center gap-2 font-semibold ${tappableRowClassName}`}>
+          <Checkbox
+            checked={bridgeQuery.enabled}
+            onChange={() => onBridgesChange(!bridgeQuery.enabled)}
+          />
+          {t('travel.bridges.enabled')}
+        </label>
+        {note && <span className="text-text-dim">{note}</span>}
+      </div>
       <Button size="sm" variant="ghost" onClick={onManageBridges}>
         {t('travel.bridges.manage', { count: bridgeCount })}
       </Button>
-      {note && <p className="text-text-dim">{note}</p>}
     </div>
   );
 }
@@ -203,6 +206,7 @@ export function RouteHoleFields({
   bare = false,
   nested = false,
   ship = true,
+  shipNote,
   jump,
   onBrowseWormholes,
 }: {
@@ -212,6 +216,7 @@ export function RouteHoleFields({
   bare?: boolean;
   nested?: boolean;
   ship?: boolean;
+  shipNote?: string;
   jump?: RouteJumpFieldsProps;
   onBrowseWormholes?: () => void;
 }) {
@@ -264,7 +269,7 @@ export function RouteHoleFields({
       </fieldset>
       {ship && (
         <RouteShipField
-          hint={t('travel.tripTime.ruleHint')}
+          hint={[t('travel.tripTime.ruleHint'), shipNote].filter(Boolean).join(' ')}
           onHullSize={(value, hull) => {
             onChange({ field: 'shipSize', value });
             setSizeHull(hull);
@@ -287,7 +292,7 @@ export function RouteHoleFields({
         <TextInput
           id={lifeId}
           type="number"
-          className="w-16"
+          className={settingsNumberClassName}
           min={MIN_ROUTE_HOLE_MIN_LIFE}
           max={MAX_ROUTE_HOLE_MIN_LIFE}
           step={1}

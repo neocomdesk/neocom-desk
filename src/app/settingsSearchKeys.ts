@@ -113,6 +113,9 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.offline.storageLabel',
     'settings.offline.persistLabel',
     'settings.offline.downloadLabel',
+    'settings.updateStatusLabel',
+    'settings.cacheLabel',
+    'settings.viewPrefsLabel',
   ],
   activity: [],
 };

@@ -171,13 +171,23 @@ describe('Settings — Notifications (issue #170)', () => {
 
     const toggle = await screen.findByRole('checkbox', { name: 'SP extraction monitoring' });
     expect(toggle).not.toBeChecked();
-    expect(screen.getByText(en.settings.spExtractionOffNote)).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: en.settings.spExtractionOffNote })
+    ).toBeInTheDocument();
 
     await user.click(toggle);
 
-    expect(screen.queryByText(en.settings.spExtractionOffNote)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: en.settings.spExtractionOffNote })
+    ).not.toBeInTheDocument();
     expect(screen.getByLabelText('SP extraction threshold')).toHaveValue(500000);
-    expect(screen.getByText(en.characters.spFarmHint)).toHaveClass('text-warning');
+    expect(screen.getByRole('button', { name: en.characters.spFarmHint })).toHaveClass(
+      'text-warning'
+    );
+    expect(screen.getByRole('link', { name: en.settings.spFarmLink })).toHaveAttribute(
+      'href',
+      '/characters'
+    );
     await waitFor(async () => {
       expect((await db.settings.get('sync.spExtractionMonitoringEnabled'))?.value).toBe(true);
     });

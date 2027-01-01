@@ -12,6 +12,7 @@ import type { EventThresholds } from './eventEntries';
 import type { ThresholdField, ThresholdKey } from './eventThresholdFields';
 import type { CharacterEventThresholds } from './preferences';
 import { parseIskAmount, formatIsk } from '@/lib/isk';
+import { settingsNumberClassName } from '@/features/settings/settingsFields';
 
 export function ThresholdControls({
   characterId,
@@ -127,13 +128,12 @@ function ThresholdAmountInput({
       {labelHidden ? <span className="sr-only">{label}</span> : label}
       <TextInput
         id={id}
-        size="sm"
         type="text"
         inputMode="decimal"
         value={text}
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
-        className="w-32"
+        className={settingsNumberClassName}
       />
     </label>
   );

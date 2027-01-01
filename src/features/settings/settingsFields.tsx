@@ -10,6 +10,8 @@ export function SettingsHint({ children }: { children: ReactNode }) {
 
 export type SettingsScope = 'device';
 
+export const settingsNumberClassName = 'w-28 text-left tabular-nums';
+
 export function SettingsScopeHint({ scope }: { scope: SettingsScope }) {
   const { t } = useTranslation();
   return <SettingsHint>{t(`settings.scope.${scope}`)}</SettingsHint>;

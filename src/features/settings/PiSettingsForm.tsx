@@ -60,7 +60,6 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
 
   return (
     <div className="space-y-4">
-      <SettingsScopeHint scope="device" />
       <Fields variant="form">
         {showSellAt && (
           <Field
@@ -80,6 +79,19 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
             />
           </Field>
         )}
+
+        <SegmentedRow
+          label={t('settings.piExpiringLabel')}
+          hint={t('settings.piExpiringHint')}
+          options={EXPIRING_WINDOW_HOUR_OPTIONS}
+          selected={expiringHours}
+          onSelect={(hours) => void setExpiringHours(hours)}
+          labelFor={(hours) => t('settings.hours', { count: hours })}
+        />
+
+        <div className="col-span-full border-t border-line pt-3 [&+*]:border-t-0 [&+*]:pt-0">
+          <SettingsScopeHint scope="device" />
+        </div>
 
         <Field label={t('settings.piBuyTiersLabel')} note={t('settings.piBuyTiersHint')}>
           <div role="group" aria-label={t('settings.piBuyTiersLabel')} className="flex gap-2">
@@ -135,15 +147,6 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
         </Field>
 
         <SegmentedRow
-          label={t('settings.piExpiringLabel')}
-          hint={t('settings.piExpiringHint')}
-          options={EXPIRING_WINDOW_HOUR_OPTIONS}
-          selected={expiringHours}
-          onSelect={(hours) => void setExpiringHours(hours)}
-          labelFor={(hours) => t('settings.hours', { count: hours })}
-        />
-
-        <SegmentedRow
           label={t('piPlan.maxP0Types')}
           hint={t('piPlan.maxP0TypesHint')}
           options={RAW_TYPE_LIMITS}
@@ -153,6 +156,7 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
         />
         <Field label={t('settings.piAssumedRateLabel')} note={t('piPlan.fallbackRate')}>
           <UnitsInput
+            form
             label={t('settings.piAssumedRateLabel')}
             value={planner.fallbackRatePerHour}
             onCommit={(rate) => {

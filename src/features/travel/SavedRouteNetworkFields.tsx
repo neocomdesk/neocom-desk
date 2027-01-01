@@ -25,6 +25,7 @@ export function SavedRouteNetworkFields() {
     <>
       <RouteHoleFields
         bare
+        shipNote={t('settings.scope.device')}
         query={holeQuery}
         onChange={saveRouteHoleDefault}
         bridges={{

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui';
+import { Button, Field } from '@/components/ui';
 import { markStoresStale } from '@/app/staleStoresReload';
 import { db } from '@/db';
 import { VIEW_PREFERENCE_KEYS } from '@/lib/viewPreferenceKeys';
-import { ActionResult, SettingsHint } from '@/features/settings/settingsFields';
+import { ActionResult } from '@/features/settings/settingsFields';
 
 export function ResetViewPreferences() {
   const { t } = useTranslation();
@@ -18,14 +18,13 @@ export function ResetViewPreferences() {
   }
 
   return (
-    <div className="space-y-2 border-t border-line pt-3">
-      <SettingsHint>{t('settings.resetViewPrefsHint')}</SettingsHint>
+    <Field label={t('settings.viewPrefsLabel')} note={t('settings.resetViewPrefsHint')}>
       <Button size="sm" onClick={() => void handleReset()}>
         {t('settings.resetViewPrefs')}
       </Button>
       {confirmed && (
         <ActionResult kind="success">{t('settings.resetViewPrefsConfirm')}</ActionResult>
       )}
-    </div>
+    </Field>
   );
 }

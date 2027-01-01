@@ -11,7 +11,11 @@ import {
   type PayoutDefaults,
   type ReimbursementRuleSet,
 } from '@/engine/fleets/settings';
-import { SegmentedRow } from '@/features/settings/settingsFields';
+import {
+  SegmentedRow,
+  SettingsHint,
+  settingsNumberClassName,
+} from '@/features/settings/settingsFields';
 import { useCorpAccess } from '@/features/corp/useCorpAccess';
 import { formatIsk } from '@/lib/isk';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -23,7 +27,7 @@ import { basePays } from './basePays';
 const RULES: readonly PayoutDefaults['rule'][] = ['weighted', 'equal'];
 const BASES: readonly PayoutDefaults['basis'][] = ['buy', 'sell'];
 
-function PayoutDefaultsFields() {
+export function PayoutDefaultsFields() {
   const { t } = useTranslation();
   const defaults = usePayoutDefaults((state) => state.value);
   const setDefaults = usePayoutDefaults((state) => state.setValue);
@@ -55,7 +59,7 @@ function PayoutDefaultsFields() {
         <TextInput
           id="fleet-hold-back"
           inputMode="numeric"
-          className="w-20 text-right"
+          className={settingsNumberClassName}
           value={holdText ?? String(defaults.holdBackPct)}
           onChange={(event) => setHoldText(event.target.value)}
           onBlur={commitHold}
@@ -110,7 +114,7 @@ export function CorpSrpNote() {
   );
 }
 
-function RuleSets() {
+export function RuleSets({ heading = false }: { heading?: boolean }) {
   const { t } = useTranslation();
   const held = useReimbursementSettings((state) => state.value);
   const setHeld = useReimbursementSettings((state) => state.setValue);
@@ -118,9 +122,9 @@ function RuleSets() {
   const [removing, setRemoving] = useState<ReimbursementRuleSet | null>(null);
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-semibold">{t('fleets.reimbursement.sets')}</h3>
+      {heading && <h3 className="text-sm font-semibold">{t('fleets.reimbursement.sets')}</h3>}
       {held.sets.length === 0 ? (
-        <p className="text-sm text-text-dim">{t('fleets.reimbursement.noSets')}</p>
+        <SettingsHint>{t('fleets.reimbursement.noSets')}</SettingsHint>
       ) : (
         <ul aria-label={t('fleets.reimbursement.sets')} className="divide-y divide-line text-sm">
           {held.sets.map((set) => (
@@ -191,7 +195,7 @@ export function FleetSettingsForm() {
         <h3 className="text-sm font-semibold">{t('fleets.settings.payoutDefaults')}</h3>
         <PayoutDefaultsFields />
       </div>
-      <RuleSets />
+      <RuleSets heading />
     </div>
   );
 }
