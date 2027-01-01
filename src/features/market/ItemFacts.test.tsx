@@ -32,22 +32,26 @@ function serve(points: ReturnType<typeof tradedDays>) {
 }
 
 describe('ItemFacts', () => {
-  it('lists the price, price war and days of stock facts', async () => {
+  it('chips the price, price war and days of stock', async () => {
     serve(tradedDays(60, 130));
     render(<ItemFacts regionId={1} typeId={34} sellOrders={freshSells} atStation />);
-    expect(await screen.findByText('Price 30% above 90-day median')).toBeInTheDocument();
-    expect(
-      screen.getByText('Price war: 3 of the 3 cheapest sell orders listed or re-priced in 6 h')
-    ).toBeInTheDocument();
-    expect(screen.getByText('Days of stock: 1.0')).toBeInTheDocument();
+    expect(await screen.findByText('+30%')).toBeInTheDocument();
+    expect(screen.getByText('vs 90d')).toBeInTheDocument();
+    expect(screen.getByText('3 of 3')).toBeInTheDocument();
+    expect(screen.getByText('1.0 day')).toBeInTheDocument();
   });
 
   it('says only that trading is thin', async () => {
     serve(tradedDays(12, 130));
     render(<ItemFacts regionId={1} typeId={35} sellOrders={freshSells} atStation />);
-    expect(
-      await screen.findByText('Thin trading: traded on 12 of the last 90 days')
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(await screen.findByText('12 of 90 days')).toBeInTheDocument();
+    expect(screen.queryByText('vs 90d')).not.toBeInTheDocument();
+    expect(screen.queryByText('Price war')).not.toBeInTheDocument();
+  });
+
+  it('holds the row with placeholders while the history loads', () => {
+    vi.mocked(loadPriceHistory).mockReturnValue(new Promise(() => {}));
+    render(<ItemFacts regionId={1} typeId={36} sellOrders={freshSells} atStation />);
+    expect(screen.getAllByText('…')).toHaveLength(2);
   });
 });

@@ -388,7 +388,7 @@ describe('Price History tab (issue #11)', () => {
     await user.click(await screen.findByText('Rifter'));
     await screen.findByRole('table', { name: 'Sell Orders' });
     expect(screen.getByRole('tab', { name: 'Order Book', selected: true })).toBeInTheDocument();
-    expect(await screen.findByText(/^Thin trading/)).toBeInTheDocument();
+    expect(await screen.findByText('1 of 90 days')).toBeInTheDocument();
     expect(historyHits.count).toBe(1);
 
     await user.click(screen.getByRole('tab', { name: 'Price History' }));

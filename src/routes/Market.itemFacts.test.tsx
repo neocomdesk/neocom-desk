@@ -24,7 +24,25 @@ vi.mock('@/sde/loadMarketSde', async () =>
   (await import('@/test/marketMocks')).loadMarketSdeMock()
 );
 
+vi.mock('@/features/route/currentSystem', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/route/currentSystem')>();
+  return {
+    ...actual,
+    useJumpRangeFilter: (...args: Parameters<typeof actual.useJumpRangeFilter>) => {
+      const real = actual.useJumpRangeFilter(...args);
+      return args[1] === 'any' ? real : APPLIED_RANGE;
+    },
+  };
+});
+
 installMarketHarness();
+
+const APPLIED_RANGE = vi.hoisted(() => ({
+  status: 'ready' as const,
+  allowed: new Set([30000142]),
+  jumps: new Map([[30000142, 0]]),
+  jumpsStatus: 'ready' as const,
+}));
 
 const history = Array.from({ length: 60 }, (_, i) => ({
   date: utcDay(Date.now() - (60 - i) * DAY_MS),
@@ -50,7 +68,7 @@ const freshSells = [1, 2, 3].map((id) => ({
   range: 'region',
 }));
 
-const WAR = /^Price war: 3 of the 3/;
+const WAR = 'Price war';
 
 function open(query: string) {
   server.use(
@@ -71,7 +89,7 @@ describe('Market Browser item facts', () => {
 
   it('drops the order facts while a Jump Range is set', async () => {
     open('&browser.jumps=5');
-    expect(await screen.findByText(/^Usual price/)).toBeInTheDocument();
+    expect(await screen.findByText('0%')).toBeInTheDocument();
     expect(screen.queryByText(WAR)).not.toBeInTheDocument();
   });
 });

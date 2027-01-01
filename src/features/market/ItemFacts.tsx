@@ -1,14 +1,13 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Spinner } from '@/components/ui';
+import { StatChip } from '@/components/ui';
 import {
   itemFacts,
   PRICE_WAR_HOURS,
   type ItemFact,
   type FactOrder,
 } from '@/engine/market/itemFacts';
-import { VS_MEDIAN_WINDOW_DAYS } from '@/engine/market/priceVsMedian';
-import { cx } from '@/lib/cx';
+import { PRICE_SPIKE_PCT, VS_MEDIAN_WINDOW_DAYS } from '@/engine/market/priceVsMedian';
 import { fixed1 } from '@/lib/fixedFormat';
 import type { Translate } from '@/lib/translate';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
@@ -18,32 +17,57 @@ import { loadPriceHistory } from './priceHistory';
 
 const DAYS_WITH_A_DECIMAL_BELOW = 10;
 
-function factText(t: Translate, fact: ItemFact): string {
+function priceHead(t: Translate) {
+  return {
+    label: t('market.itemFacts.vs90d'),
+    tooltip: t('market.itemFacts.vs90dHint', {
+      window: VS_MEDIAN_WINDOW_DAYS,
+      pct: PRICE_SPIKE_PCT,
+    }),
+  };
+}
+
+function stockHead(t: Translate) {
+  return { label: t('market.itemFacts.stock'), tooltip: t('market.itemFacts.stockHint') };
+}
+
+function factChip(t: Translate, fact: ItemFact) {
   switch (fact.kind) {
     case 'price':
-      return t(`market.itemFacts.${fact.position}`, {
-        pct: Math.abs(fact.pct),
-        signed: formatVsMedianPct(fact.pct),
-        window: VS_MEDIAN_WINDOW_DAYS,
-      });
+      return {
+        ...priceHead(t),
+        value: formatVsMedianPct(fact.pct),
+        tone: fact.position === 'above' ? ('warning' as const) : undefined,
+      };
     case 'priceWar':
-      return t('market.itemFacts.priceWar', {
-        recent: fact.recent,
-        total: fact.of,
-        hours: PRICE_WAR_HOURS,
-      });
-    case 'daysOfStock':
-      return t('market.itemFacts.daysOfStock', {
-        days:
-          fact.days < DAYS_WITH_A_DECIMAL_BELOW
-            ? fixed1(fact.days)
-            : formatMeanCount(Math.round(fact.days)),
-      });
+      return {
+        label: t('market.itemFacts.priceWar'),
+        value: t('market.itemFacts.priceWarValue', { recent: fact.recent, total: fact.of }),
+        tooltip: t('market.itemFacts.priceWarHint', { hours: PRICE_WAR_HOURS }),
+      };
+    case 'daysOfStock': {
+      const days =
+        fact.days < DAYS_WITH_A_DECIMAL_BELOW
+          ? fixed1(fact.days)
+          : formatMeanCount(Math.round(fact.days));
+      const count =
+        fact.days < DAYS_WITH_A_DECIMAL_BELOW
+          ? Number(fact.days.toFixed(1))
+          : Math.round(fact.days);
+      return {
+        ...stockHead(t),
+        value: t('market.itemFacts.stockValue', { count, days }),
+      };
+    }
     case 'thin':
-      return t('market.itemFacts.thin', {
-        days: fact.tradedDays,
-        window: VS_MEDIAN_WINDOW_DAYS,
-      });
+      return {
+        label: t('market.itemFacts.traded'),
+        value: t('market.itemFacts.tradedValue', {
+          days: fact.tradedDays,
+          window: VS_MEDIAN_WINDOW_DAYS,
+        }),
+        tooltip: t('market.itemFacts.tradedHint'),
+      };
   }
 }
 
@@ -60,28 +84,17 @@ export function ItemFacts({ regionId, typeId, sellOrders, atStation }: ItemFacts
   const load = useCallback(() => loadPriceHistory(regionId, typeId), [regionId, typeId]);
   const history = useKeyedLoad(`${regionId}:${typeId}`, load);
   if (history.status === 'loading') {
-    return <Spinner size="sm" showLabel label={t('common.loading')} />;
+    return (
+      <>
+        <StatChip {...priceHead(t)} value="…" />
+        {atStation && <StatChip {...stockHead(t)} value="…" />}
+      </>
+    );
   }
-  const facts = itemFacts({
+  return itemFacts({
     history: history.data?.points ?? null,
     sellOrders,
     atStation,
     nowMs: now,
-  });
-  if (facts.length === 0) return null;
-  return (
-    <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-xs">
-      {facts.map((fact) => (
-        <li
-          key={fact.kind}
-          className={cx(
-            'tabular-nums',
-            fact.kind === 'price' && fact.position === 'above' && 'text-warning'
-          )}
-        >
-          {factText(t, fact)}
-        </li>
-      ))}
-    </ul>
-  );
+  }).map((fact) => <StatChip key={fact.kind} {...factChip(t, fact)} />);
 }
