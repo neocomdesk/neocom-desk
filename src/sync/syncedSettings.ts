@@ -62,6 +62,8 @@ export const SYNCED_SETTING_KEYS: readonly string[] = [
   'sync.placeNicknames',
   'sync.podKillThreshold',
   'sync.reprocessingTaxRate',
+  'sync.reprocessingTaxSource',
+  'sync.reprocessingTaxStationId',
   'sync.routeHoleHubs',
   'sync.routeHoleMinLife',
   'sync.routeHoleShipSize',
