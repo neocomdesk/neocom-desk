@@ -43,7 +43,7 @@ describe('pickStructures', () => {
     ).toEqual([101]);
   });
 
-  it('lists a structure once, added ones first, then nearest', () => {
+  it('lists a structure once: added, then used, then public, each nearest first', () => {
     const result = pickStructures(
       sources({
         added: [place(300, 3)],
@@ -55,7 +55,7 @@ describe('pickStructures', () => {
       }),
       scope()
     );
-    expect(ids(result)).toEqual([300, 100, 200]);
+    expect(ids(result)).toEqual([300, 200, 100]);
     expect(result.candidates[0].added).toBe(true);
     expect(result.candidates[1].added).toBe(false);
   });

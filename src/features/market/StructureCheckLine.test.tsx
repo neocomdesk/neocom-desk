@@ -17,7 +17,7 @@ const check = (extra: Partial<StructureCheck> = {}): StructureCheck => ({
   status: 'ready',
   checked: [],
   skipped: 0,
-  found: { orders: [], truncated: false, fetchedAt: null },
+  found: null,
   rechecking: false,
   recheck: vi.fn(),
   isInScope: () => true,
@@ -51,6 +51,11 @@ describe('StructureCheckLine', () => {
     expect(screen.getByText('· 1 with no access')).toBeVisible();
     expect(screen.getByText("· 1 didn't load")).toBeVisible();
     expect(screen.getByText('· 4 more not checked')).toBeVisible();
+  });
+
+  it('does not claim a check when nothing could be read', () => {
+    show(check({ checked: [structure(1, 'refused')] }));
+    expect(screen.getByRole('button', { name: 'No player structures read' })).toBeVisible();
   });
 
   it('lists each structure, failures first, and checks again on request', async () => {

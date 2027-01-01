@@ -4,6 +4,7 @@ import {
   readCachedEntries,
   STALE_AFTER,
   writeCached,
+  type CachedResult,
 } from '@/esi/cache';
 import { EsiError, isCredentialFailure } from '@/esi/client';
 import { getStructureMarketOrders, type StructureMarketOrder } from '@/esi/endpoints';
@@ -39,38 +40,41 @@ export async function forgetStructureRefusals(
   );
 }
 
-export async function loadStructureBook(
+export async function readStructureBook(
   characterId: number,
-  structureId: number
-): Promise<StructureBook> {
-  if (await isRefusalRemembered(characterId, structureId)) return { status: 'refused' };
-  let refused = false;
-  const { fetchLive, conditional } = conditionalPagedFetch(async (options) => {
+  structureId: number,
+  options: { waitForLive?: boolean } = {}
+): Promise<CachedResult<StructureMarketOrder[]> | null> {
+  const { fetchLive, conditional } = conditionalPagedFetch(async (request) => {
     try {
-      return await getStructureMarketOrders(characterId, structureId, options);
+      return await getStructureMarketOrders(characterId, structureId, request);
     } catch (error) {
       if (
         error instanceof EsiError &&
         (error.status === 403 || error.status === 404) &&
         !isCredentialFailure(error)
-      ) {
-        refused = true;
+      )
         await writeCached(characterId, refusedKey(structureId), true, Date.now());
-      }
       throw error;
     }
   });
-  const result = await loadPaginatedWithCache<StructureMarketOrder>(
-    characterId,
-    bookKey(structureId),
-    fetchLive,
-    {
-      conditional,
-      staleAfterMs: ORDER_BOOK_TTL_MS,
-      detectAuthFailure: isCredentialFailure,
-    }
+  return loadPaginatedWithCache(characterId, bookKey(structureId), fetchLive, {
+    conditional,
+    staleAfterMs: ORDER_BOOK_TTL_MS,
+    detectAuthFailure: isCredentialFailure,
+    ...options,
+  });
+}
+
+export async function loadStructureBook(
+  characterId: number,
+  structureId: number
+): Promise<StructureBook> {
+  if (await isRefusalRemembered(characterId, structureId)) return { status: 'refused' };
+  const result = await readStructureBook(characterId, structureId, { waitForLive: true }).catch(
+    () => null
   );
-  if (refused) return { status: 'refused' };
+  if (await isRefusalRemembered(characterId, structureId)) return { status: 'refused' };
   if (!result || Date.now() - result.fetchedAt.getTime() > MAX_BOOK_AGE_MS) {
     return { status: 'failed' };
   }

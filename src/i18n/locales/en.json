@@ -15058,7 +15058,8 @@
       "notSelling": "Not selling this",
       "rowNoAccess": "No access",
       "rowNotLoaded": "Didn't load",
-      "limit": "Only the {{limit}} nearest structures are checked.",
+      "noneRead": "No player structures read",
+      "limit": "At most {{limit}} structures are checked, yours first.",
       "add": "Add a structure",
       "addHint": "EVE doesn't list every structure you can use. Add one that's missing.",
       "addPlaceholder": "Structure name",
@@ -16997,7 +16998,7 @@
     },
     "structureMarkets": {
       "label": "Structure markets",
-      "caption": "A player structure's own market, when you dock there."
+      "caption": "Orders in player structures you can use."
     },
     "jumpFatigue": {
       "label": "Jump fatigue",

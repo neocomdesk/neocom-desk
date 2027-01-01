@@ -1,8 +1,6 @@
-export const STRUCTURE_CHECK_LIMIT = 20;
+import { LARGE_STRUCTURE_TYPE_IDS } from '../route/docks';
 
-const MARKET_STRUCTURE_TYPE_IDS: ReadonlySet<number> = new Set([
-  35826, 35827, 35833, 35834, 35836, 40340, 47512, 47513, 47514, 47515, 47516,
-]);
+export const STRUCTURE_CHECK_LIMIT = 20;
 
 export interface StructurePlace {
   id: number;
@@ -45,10 +43,10 @@ export function pickStructures(
   };
   take(sources.added, 0);
   take(
-    sources.visited.filter((place) => MARKET_STRUCTURE_TYPE_IDS.has(place.typeId)),
+    sources.visited.filter((place) => LARGE_STRUCTURE_TYPE_IDS.has(place.typeId)),
     1
   );
-  take(sources.known, 1);
+  take(sources.known, 2);
   const distance = (systemId: number) => scope.distanceOf(systemId) ?? Number.POSITIVE_INFINITY;
   const sorted = [...byId.values()].sort((a, b) => {
     if (a.rank !== b.rank) return a.rank - b.rank;

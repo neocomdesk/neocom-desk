@@ -1,4 +1,5 @@
 import { useCallback, type ReactElement } from 'react';
+import { isNpcStationId } from '@/esi/locationIds';
 import type { TFunction } from 'i18next';
 import type { RegionOrder } from '@/esi/endpoints';
 import type { NpcStationLookup, SolarSystemLookup } from '@/engine/market/orderBook';
@@ -121,7 +122,9 @@ export function useMarketOrderBookView({
         ? scopeLabel
         : t('market.scope.anywhereIn', { region: scopeLabel });
 
-  const bookStationCount = new Set([...sortedSell, ...sortedBuy].map((o) => o.location_id)).size;
+  const bookStationCount = new Set(
+    [...sortedSell, ...sortedBuy].map((o) => o.location_id).filter(isNpcStationId)
+  ).size;
   const bookScope: OrderBookScope =
     rangeAcross && browserFilterValue.jumps !== 'any'
       ? { kind: 'range', jumps: browserFilterValue.jumps, stationCount: bookStationCount }

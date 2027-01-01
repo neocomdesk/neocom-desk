@@ -1,16 +1,11 @@
+import { isId, isRecord } from '@/engine/guards';
 import type { StructurePlace } from '@/engine/market/structureCandidates';
 import { createLocalSetting } from '@/lib/useLocalSetting';
 
 export const ADDED_STRUCTURES_KEY = 'marketAddedStructures';
 
 function isStructurePlace(raw: unknown): raw is StructurePlace {
-  if (typeof raw !== 'object' || raw === null) return false;
-  const row = raw as Record<string, unknown>;
-  return (
-    Number.isSafeInteger(row.id) &&
-    Number.isSafeInteger(row.systemId) &&
-    typeof row.name === 'string'
-  );
+  return isRecord(raw) && isId(raw.id) && isId(raw.systemId) && typeof raw.name === 'string';
 }
 
 export const useAddedStructures = createLocalSetting<readonly StructurePlace[]>({

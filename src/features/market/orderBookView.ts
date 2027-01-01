@@ -126,9 +126,9 @@ export async function fetchOrderBookAcross(
 
 export function withStructureOrders(
   fetched: OrderBookFetch,
-  found: { orders: readonly RegionOrder[]; truncated: boolean; fetchedAt: number | null }
+  found: { orders: readonly RegionOrder[]; truncated: boolean; fetchedAt: number } | null
 ): OrderBookFetch {
-  if (fetched.status === 'failed' || found.fetchedAt === null) return fetched;
+  if (fetched.status === 'failed' || found === null) return fetched;
   const listed = new Set(fetched.result.orders.map((order) => order.order_id));
   return {
     ...fetched,

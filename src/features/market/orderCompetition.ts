@@ -1,7 +1,7 @@
 import type { HubAggregate } from '@/market/fuzzwork';
 import { getStationPricesWithStatus, invalidateHubPrices } from '@/market/prices';
 import { getOrderBook } from './orderBook';
-import { loadStructureBook } from './structureBooks';
+import { readStructureBook } from './structureBooks';
 import type { CompetingOrder } from '@/engine/market/undercut';
 import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { stationPriceKey } from './stationPriceKey';
@@ -82,9 +82,9 @@ export async function loadStructureCompetition(
   characterId: number,
   structureId: number
 ): Promise<StructureCompetition | null> {
-  const book = await loadStructureBook(characterId, structureId);
-  if (book.status !== 'ok') return null;
-  const competitors: StructureCompetitor[] = book.orders.map((o) => ({
+  const book = await readStructureBook(characterId, structureId);
+  if (!book) return null;
+  const competitors: StructureCompetitor[] = book.data.map((o) => ({
     orderId: o.order_id,
     typeId: o.type_id,
     price: o.price,

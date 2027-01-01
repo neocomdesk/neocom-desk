@@ -1,31 +1,36 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useEndpointsGranted } from '@/app/useGrantedScopes';
 import {
+  inStructureScope,
   pickStructures,
   type StructureCandidate,
   type StructurePlace,
   type StructureScope,
 } from '@/engine/market/structureCandidates';
+import { db } from '@/db';
 import type { RegionOrder } from '@/esi/endpoints';
 import type { EsiEndpointId } from '@/esi/registry';
-import { listCachedStructurePlaces } from '@/features/character/structures';
-import { mapWithConcurrencyLimit } from '@/lib/concurrency';
+import { UPWELL_STRUCTURE_ID_FLOOR } from '@/esi/locationIds';
+import { listCachedStructurePlaces, loadStructureSummary } from '@/features/character/structures';
+import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { loadMarketStructures } from '@/sde/loadMarketSde';
 import { useAddedStructures } from './addedStructures';
 import { ORDER_BOOK_FANOUT_CONCURRENCY } from './orderBook';
-import { forgetStructureRefusals, loadStructureBook } from './structureBooks';
+import { forgetStructureRefusals, loadStructureBook, type StructureBook } from './structureBooks';
 
 export const STRUCTURE_MARKET_ENDPOINTS: readonly EsiEndpointId[] = ['getStructureMarketOrders'];
 
 const NO_PLACES = { visited: [], known: [] };
-const NO_ORDERS: StructureOrders = { orders: [], truncated: false, fetchedAt: null };
+const NO_BOOKS: StructureBooks = new Map();
+
+type StructureBooks = ReadonlyMap<number, StructureBook>;
 
 export interface StructureOrders {
   orders: readonly RegionOrder[];
   truncated: boolean;
-  fetchedAt: number | null;
+  fetchedAt: number;
 }
 
 export interface CheckedStructure extends StructureCandidate {
@@ -39,51 +44,74 @@ export interface StructureCheck {
   status: StructureCheckStatus;
   checked: readonly CheckedStructure[];
   skipped: number;
-  found: StructureOrders;
+  found: StructureOrders | null;
   rechecking: boolean;
   recheck: () => void;
   isInScope: (place: StructurePlace) => boolean;
 }
 
-export async function loadStructureOrders(
+export async function loadStructureBooks(
   characterId: number,
-  typeId: number,
-  candidates: readonly StructureCandidate[]
-): Promise<{ checked: CheckedStructure[]; found: StructureOrders }> {
+  structureIds: readonly number[]
+): Promise<StructureBooks> {
+  const books = new Map<number, StructureBook>();
+  await mapWithConcurrencyLimit(structureIds, ORDER_BOOK_FANOUT_CONCURRENCY, async (id) => {
+    books.set(id, await loadStructureBook(characterId, id));
+  });
+  return books;
+}
+
+export function summarizeStructureBooks(
+  candidates: readonly StructureCandidate[],
+  books: StructureBooks,
+  typeId: number | null
+): { checked: CheckedStructure[]; found: StructureOrders | null } {
+  const checked: CheckedStructure[] = [];
   const orders: RegionOrder[] = [];
-  const results = new Map<number, CheckedStructure>();
-  let truncated = false;
-  let fetchedAt: number | null = null;
-  await mapWithConcurrencyLimit(candidates, ORDER_BOOK_FANOUT_CONCURRENCY, async (candidate) => {
-    const book = await loadStructureBook(characterId, candidate.id).catch(
-      () => ({ status: 'failed' }) as const
-    );
+  const read: Extract<StructureBook, { status: 'ok' }>[] = [];
+  for (const candidate of candidates) {
+    const book = books.get(candidate.id);
+    if (book === undefined) continue;
     if (book.status !== 'ok') {
-      results.set(candidate.id, { ...candidate, result: book.status, sellCount: 0 });
-      return;
+      checked.push({ ...candidate, result: book.status, sellCount: 0 });
+      continue;
     }
     const mine = book.orders.filter((order) => order.type_id === typeId);
+    read.push(book);
     orders.push(...mine.map((order) => ({ ...order, system_id: candidate.systemId })));
-    truncated ||= book.truncated;
-    fetchedAt = Math.min(fetchedAt ?? book.fetchedAt, book.fetchedAt);
-    results.set(candidate.id, {
+    checked.push({
       ...candidate,
       result: 'ok',
       sellCount: mine.filter((order) => !order.is_buy_order).length,
     });
-  });
+  }
   return {
-    checked: candidates.map((candidate) => results.get(candidate.id)!),
-    found: { orders, truncated, fetchedAt },
+    checked,
+    found:
+      read.length === 0
+        ? null
+        : {
+            orders,
+            truncated: read.some((book) => book.truncated),
+            fetchedAt: Math.min(...read.map((book) => book.fetchedAt)),
+          },
   };
 }
 
-async function loadPlaces() {
-  const [visited, known] = await Promise.all([
-    listCachedStructurePlaces().catch(() => []),
-    loadMarketStructures().catch(() => []),
-  ]);
-  return { visited, known };
+async function resolvePinnedStructures(characterId: number): Promise<void> {
+  const pins = await db.stationPins.where('characterId').equals(characterId).toArray();
+  const ids = pins.map((pin) => pin.locationId).filter((id) => id >= UPWELL_STRUCTURE_ID_FLOOR);
+  await mapWithConcurrencyLimit([...new Set(ids)], ESI_FANOUT_CONCURRENCY, async (id) => {
+    await loadStructureSummary(characterId, id).catch(() => null);
+  });
+}
+
+async function loadPlaces(characterId: number) {
+  const visited = resolvePinnedStructures(characterId)
+    .then(listCachedStructurePlaces)
+    .catch(() => []);
+  const known = loadMarketStructures().catch(() => []);
+  return { visited: await visited, known: await known };
 }
 
 export function useStructureOrders({
@@ -108,8 +136,10 @@ export function useStructureOrders({
   const wanted = enabled && characterId !== null && typeId !== null && granted !== undefined;
   const active = wanted && granted;
 
+  const loadOwnPlaces = useCallback(() => loadPlaces(characterId!), [characterId]);
   const places = useKeptLoad(
-    useKeyedLoad(active ? `${characterId}|${refreshTick}` : null, loadPlaces)
+    useKeyedLoad(active ? `${characterId}|${refreshTick}` : null, loadOwnPlaces),
+    String(characterId)
   );
   const placesReady = places.status === 'ready' && addedHydrated && !waiting;
   const { candidates, skipped } = useMemo(
@@ -117,22 +147,28 @@ export function useStructureOrders({
     [added, places.data, scope]
   );
 
-  const question = `${characterId}|${typeId}|${candidates
+  const idsKey = candidates
     .map(({ id }) => id)
     .sort((a, b) => a - b)
-    .join(',')}`;
+    .join(',');
   const load = useCallback(
-    () => loadStructureOrders(characterId!, typeId!, candidates),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `question` names the Character, the item and the candidate ids; a re-sorted candidate list asks the same thing.
-    [question]
+    () => loadStructureBooks(characterId!, idsKey === '' ? [] : idsKey.split(',').map(Number)),
+    [characterId, idsKey]
   );
   const latest = useKeyedLoad(
-    active && placesReady ? `${question}|${refreshTick}|${recheckTick}` : null,
+    active && placesReady
+      ? `${characterId}|${idsKey}|${typeId}|${refreshTick}|${recheckTick}`
+      : null,
     load
   );
-  const answer = useKeptLoad(latest, question);
+  const books = useKeptLoad(latest, String(characterId)).data;
+  const settled =
+    active && placesReady && books !== undefined && candidates.every(({ id }) => books.has(id));
 
-  const checked = useMemo(() => answer.data?.checked ?? [], [answer.data]);
+  const { checked, found } = useMemo(
+    () => summarizeStructureBooks(active ? candidates : [], books ?? NO_BOOKS, typeId),
+    [active, candidates, books, typeId]
+  );
   const recheck = useCallback(() => {
     if (characterId === null) return;
     const refused = checked.filter(({ result }) => result === 'refused').map(({ id }) => id);
@@ -141,8 +177,7 @@ export function useStructureOrders({
     );
   }, [characterId, checked]);
   const isInScope = useCallback(
-    (place: StructurePlace) =>
-      pickStructures({ added: [place], ...NO_PLACES }, scope).candidates.length > 0,
+    (place: StructurePlace) => inStructureScope(place.systemId, scope),
     [scope]
   );
 
@@ -150,20 +185,12 @@ export function useStructureOrders({
     ? 'off'
     : !granted
       ? 'locked'
-      : answer.status === 'ready'
+      : settled
         ? 'ready'
         : 'checking';
   const rechecking = status === 'ready' && latest.status === 'loading';
   return useMemo(
-    () => ({
-      status,
-      checked,
-      skipped,
-      found: status === 'ready' ? (answer.data?.found ?? NO_ORDERS) : NO_ORDERS,
-      rechecking,
-      recheck,
-      isInScope,
-    }),
-    [status, checked, skipped, answer.data, rechecking, recheck, isInScope]
+    () => ({ status, checked, skipped, found, rechecking, recheck, isInScope }),
+    [status, checked, skipped, found, rechecking, recheck, isInScope]
   );
 }

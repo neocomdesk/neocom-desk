@@ -15801,7 +15801,8 @@
       "notSelling": "Ne vend pas cet objet",
       "rowNoAccess": "Aucun accès",
       "rowNotLoaded": "Non chargée",
-      "limit": "Seules les {{limit}} structures les plus proches sont vérifiées.",
+      "noneRead": "Aucune structure de joueurs lue",
+      "limit": "Au plus {{limit}} structures sont vérifiées, les vôtres d'abord.",
       "add": "Ajouter une structure",
       "addHint": "EVE ne liste pas toutes les structures que vous pouvez utiliser. Ajoutez celle qui manque.",
       "addPlaceholder": "Nom de la structure",
@@ -17812,7 +17813,7 @@
     },
     "structureMarkets": {
       "label": "Marchés de structure",
-      "caption": "Le marché propre à une structure de joueur, quand vous y accostez."
+      "caption": "Les ordres dans les structures de joueurs que vous pouvez utiliser."
     },
     "jumpFatigue": {
       "label": "Fatigue de saut",

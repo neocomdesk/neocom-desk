@@ -14255,7 +14255,8 @@
       "notSelling": "이 아이템을 팔지 않음",
       "rowNoAccess": "접근 불가",
       "rowNotLoaded": "불러오지 못함",
-      "limit": "가장 가까운 구조물 {{limit}}곳만 확인해요.",
+      "noneRead": "불러온 플레이어 구조물 없음",
+      "limit": "구조물은 최대 {{limit}}곳까지, 내가 쓰는 곳부터 확인해요.",
       "add": "구조물 추가",
       "addHint": "EVE는 이용할 수 있는 모든 구조물을 알려 주지 않아요. 빠진 곳을 추가하세요.",
       "addPlaceholder": "구조물 이름",
@@ -16122,7 +16123,7 @@
     },
     "structureMarkets": {
       "label": "구조물 시장",
-      "caption": "도킹했을 때 플레이어 구조물 자체의 시장."
+      "caption": "이용할 수 있는 플레이어 구조물의 주문."
     },
     "jumpFatigue": {
       "label": "점프 피로도",

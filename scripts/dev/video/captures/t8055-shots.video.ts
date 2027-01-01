@@ -74,7 +74,11 @@ for (const [size, { viewport, hasTouch }] of Object.entries(SIZES)) {
       });
       await hideSandboxNoise(page);
       await page.getByRole('tab', { name: 'Order book' }).waitFor({ timeout: 90_000 });
-      await page.waitForTimeout(4000);
+      if (!BASELINE)
+        await page
+          .getByRole('button', { name: /player structures? checked/i })
+          .waitFor({ timeout: 60_000 });
+      await page.waitForTimeout(BASELINE ? 4000 : 1000);
       await page.screenshot({ path: `${OUT}/book-${size}.png` });
       if (BASELINE) return;
       await page.getByRole('button', { name: /player structures?/i }).click();

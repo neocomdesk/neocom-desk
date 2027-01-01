@@ -499,9 +499,10 @@ describe('withStructureOrders', () => {
   });
 
   it('leaves the book alone when no structure answered or the region read failed', () => {
-    const none = { orders: [], truncated: false, fetchedAt: null };
-    expect(withStructureOrders(region, none)).toBe(region);
+    expect(withStructureOrders(region, null)).toBe(region);
     const failed = { status: 'failed' as const, error: new Error('down') };
-    expect(withStructureOrders(failed, { ...none, fetchedAt: 1 })).toBe(failed);
+    expect(withStructureOrders(failed, { orders: [], truncated: false, fetchedAt: 1 })).toBe(
+      failed
+    );
   });
 });

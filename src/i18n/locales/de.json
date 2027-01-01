@@ -15057,7 +15057,8 @@
       "notSelling": "Hier nicht im Angebot",
       "rowNoAccess": "Kein Zugang",
       "rowNotLoaded": "Nicht geladen",
-      "limit": "Nur die {{limit}} nächsten Strukturen werden geprüft.",
+      "noneRead": "Keine Spielerstruktur gelesen",
+      "limit": "Höchstens {{limit}} Strukturen werden geprüft, Ihre zuerst.",
       "add": "Struktur hinzufügen",
       "addHint": "EVE listet nicht jede Struktur auf, die Sie nutzen können. Fügen Sie eine fehlende hinzu.",
       "addPlaceholder": "Name der Struktur",
@@ -16996,7 +16997,7 @@
     },
     "structureMarkets": {
       "label": "Strukturmärkte",
-      "caption": "Der eigene Markt einer Spielerstruktur, wenn Sie dort andocken."
+      "caption": "Aufträge in Spielerstrukturen, die Sie nutzen können."
     },
     "jumpFatigue": {
       "label": "Sprungermüdung",

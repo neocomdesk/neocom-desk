@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { GrantMissingLink } from '@/app/GrantMissingLink';
 import { GrantNote } from '@/app/GrantNote';
 import { useEndpointsGranted } from '@/app/useGrantedScopes';
 import {
@@ -16,7 +17,7 @@ import { InlineError } from '@/components/ui/InlineError';
 import { SecurityStatus } from '@/components/SecurityStatus';
 import type { SolarSystemLookup } from '@/engine/market/orderBook';
 import { STRUCTURE_CHECK_LIMIT, type StructurePlace } from '@/engine/market/structureCandidates';
-import type { EsiEndpointId } from '@/esi/registry';
+import { permissionsForEndpoints, type EsiEndpointId } from '@/esi/registry';
 import { loadStructureSummary } from '@/features/character/structures';
 import { StationPicker, type PickedPlace } from '@/features/places/StationPicker';
 import { useAddedStructures } from './addedStructures';
@@ -54,7 +55,9 @@ export function StructureCheckLine({ check, characterId, solarSystems }: Structu
         ? t('market.structures.checking')
         : check.checked.length === 0
           ? t('market.structures.none')
-          : t('market.structures.checked', { count: countOf(check, 'ok') });
+          : countOf(check, 'ok') === 0
+            ? t('market.structures.noneRead')
+            : t('market.structures.checked', { count: countOf(check, 'ok') });
   const gaps = [
     ...(refused > 0 ? [t('market.structures.noAccess', { count: refused })] : []),
     ...(check.status === 'ready' && check.skipped > 0
@@ -64,7 +67,7 @@ export function StructureCheckLine({ check, characterId, solarSystems }: Structu
   const notLoaded = failed > 0 ? t('market.structures.notLoaded', { count: failed }) : null;
 
   return (
-    <div className="stream:hidden">
+    <div className={check.status === 'locked' ? 'stream:hidden' : undefined}>
       <LiveStatus>
         {check.status === 'ready'
           ? [headline, ...gaps, ...(notLoaded ? [notLoaded] : [])].join(' · ')
@@ -74,11 +77,12 @@ export function StructureCheckLine({ check, characterId, solarSystems }: Structu
         <button
           type="button"
           aria-haspopup="dialog"
-          className={plainTextActionClassName('min-h-9 md:min-h-0')}
+          className={plainTextActionClassName('min-h-9 stream:hidden md:min-h-0')}
           onClick={() => setOpen(true)}
         >
           {headline}
         </button>
+        <span className="hidden stream:inline">{headline}</span>
         {gaps.map((gap) => (
           <span key={gap}>· {gap}</span>
         ))}
@@ -113,10 +117,14 @@ function StructureCheckDialog({
           <GrantNote characterId={characterId} endpoints={STRUCTURE_MARKET_ENDPOINTS} />
         ) : (
           <>
-            {check.status === 'checking' ? (
-              <p className="m-0 text-sm text-text-dim">{t('market.structures.checking')}</p>
-            ) : rows.length === 0 ? (
-              <p className="m-0 text-sm text-text-dim">{t('market.structures.none')}</p>
+            {rows.length === 0 ? (
+              <p className="m-0 text-sm text-text-dim">
+                {t(
+                  check.status === 'checking'
+                    ? 'market.structures.checking'
+                    : 'market.structures.none'
+                )}
+              </p>
             ) : (
               <DividedList as="ul">
                 {rows.map((structure) => (
@@ -170,6 +178,7 @@ function StructureRow({
       {structure.added && (
         <IconButton
           size="sm"
+          tone="danger"
           label={t('market.structures.remove', { name: structure.name })}
           icon={<Icon.Close aria-hidden />}
           onClick={() => void setAdded(added.filter(({ id }) => id !== structure.id))}
@@ -204,11 +213,16 @@ function AddStructure({ check, characterId }: { check: StructureCheck; character
   const { t } = useTranslation();
   const id = useId();
   const canSearch = useEndpointsGranted(SEARCH_ENDPOINTS);
-  const added = useAddedStructures((state) => state.value);
-  const setAdded = useAddedStructures((state) => state.setValue);
   const [outside, setOutside] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
-  if (!canSearch) return null;
+  if (canSearch === undefined) return null;
+  if (!canSearch)
+    return (
+      <p className="m-0 text-sm">
+        {t('market.structures.add')} —{' '}
+        <GrantMissingLink groups={permissionsForEndpoints(SEARCH_ENDPOINTS)} />
+      </p>
+    );
 
   async function add({ id: structureId, name }: PickedPlace) {
     setOutside(null);
@@ -219,7 +233,8 @@ function AddStructure({ check, characterId }: { check: StructureCheck; character
       return;
     }
     const place: StructurePlace = { id: structureId, name, systemId: summary.systemId };
-    await setAdded([...added.filter((entry) => entry.id !== structureId), place]);
+    const { value, setValue } = useAddedStructures.getState();
+    await setValue([...value.filter((entry) => entry.id !== structureId), place]);
     if (!check.isInScope(place)) setOutside(name);
   }
 
