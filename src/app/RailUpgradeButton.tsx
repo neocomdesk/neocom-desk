@@ -20,6 +20,7 @@ export function RailUpgradeButton() {
             variant="plain"
             tone="accent"
             size="sm"
+            className="mr-1 touch:mr-0"
             icon={<Icon.Upgrade />}
             label={t('nav.upgrade')}
             tooltip={notice?.text ?? t('nav.upgrade')}
