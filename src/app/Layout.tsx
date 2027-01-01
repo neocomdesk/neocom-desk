@@ -315,6 +315,7 @@ export const Layout = memo(function Layout() {
                     <IconButton
                       variant="plain"
                       size="sm"
+                      className="mr-1 touch:mr-0"
                       icon={<Icon.Feedback />}
                       label={t('feedback.title')}
                       aria-haspopup="dialog"
