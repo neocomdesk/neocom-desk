@@ -53,6 +53,7 @@ describe('FitImportDialog — initialText', () => {
     render(
       <FitImportDialog
         catalog={CATALOG}
+        ownedBlueprints={[]}
         onApply={vi.fn()}
         onClose={vi.fn()}
         initialText={FIT_TEXT}
@@ -67,6 +68,7 @@ describe('FitImportDialog — initialText', () => {
     render(
       <FitImportDialog
         catalog={CATALOG}
+        ownedBlueprints={[]}
         onApply={vi.fn()}
         onClose={vi.fn()}
         initialText={FIT_TEXT}
@@ -81,7 +83,9 @@ describe('FitImportDialog — initialText', () => {
   });
 
   it('opens empty with no preview when nothing seeded it', () => {
-    render(<FitImportDialog catalog={CATALOG} onApply={vi.fn()} onClose={vi.fn()} />);
+    render(
+      <FitImportDialog catalog={CATALOG} ownedBlueprints={[]} onApply={vi.fn()} onClose={vi.fn()} />
+    );
     expect(screen.getByLabelText(/item list/i)).toHaveValue('');
     expect(screen.queryByText(/Buzzard/)).not.toBeInTheDocument();
   });
@@ -93,13 +97,17 @@ describe('FitImportDialog — result', () => {
   }
 
   it('announces the plan count', async () => {
-    render(<FitImportDialog catalog={CATALOG} onApply={vi.fn()} onClose={vi.fn()} />);
+    render(
+      <FitImportDialog catalog={CATALOG} ownedBlueprints={[]} onApply={vi.fn()} onClose={vi.fn()} />
+    );
     paste('[Buzzard, Scout]');
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/1 plan/));
   });
 
   it('separates unknown names from items with no blueprint', async () => {
-    render(<FitImportDialog catalog={CATALOG} onApply={vi.fn()} onClose={vi.fn()} />);
+    render(
+      <FitImportDialog catalog={CATALOG} ownedBlueprints={[]} onApply={vi.fn()} onClose={vi.fn()} />
+    );
     paste('Tritanium 5\nDamge Controll\nBuzzard\t1.5');
     const unknown = await screen.findByRole('list', { name: 'Not a recognised item' });
     expect(unknown).toHaveTextContent('Damge Controll');
@@ -108,7 +116,9 @@ describe('FitImportDialog — result', () => {
   });
 
   it('marks the lines it cannot read or recognise', async () => {
-    render(<FitImportDialog catalog={CATALOG} onApply={vi.fn()} onClose={vi.fn()} />);
+    render(
+      <FitImportDialog catalog={CATALOG} ownedBlueprints={[]} onApply={vi.fn()} onClose={vi.fn()} />
+    );
     paste('Tritanium 5\nDamge Controll\nBuzzard\t1.5');
     await screen.findByRole('list', { name: 'Not a recognised item' });
     const marked = [...document.querySelectorAll('li[data-error]')].map((li) => li.textContent);
@@ -121,7 +131,9 @@ describe('FitImportDialog — result', () => {
   it('hands the shown group name to onApply', async () => {
     const user = userEvent.setup();
     const onApply = vi.fn();
-    render(<FitImportDialog catalog={CATALOG} onApply={onApply} onClose={vi.fn()} />);
+    render(
+      <FitImportDialog catalog={CATALOG} ownedBlueprints={[]} onApply={onApply} onClose={vi.fn()} />
+    );
     paste('[Buzzard, Scout]');
     expect(await screen.findByText('Scout — Buzzard')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Create 1 plan' }));
@@ -133,12 +145,40 @@ describe('FitImportDialog — discard', () => {
   it('asks before Escape drops a pasted fit, and closes silently when empty', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
-    render(<FitImportDialog catalog={CATALOG} onApply={vi.fn()} onClose={onClose} />);
+    render(
+      <FitImportDialog catalog={CATALOG} ownedBlueprints={[]} onApply={vi.fn()} onClose={onClose} />
+    );
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
     fireEvent.change(screen.getByLabelText(/item list/i), { target: { value: FIT_TEXT } });
     await user.keyboard('{Escape}');
     expect(screen.getByText('Discard what you typed?')).toBeInTheDocument();
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('FitImportDialog — blueprint copies', () => {
+  it('previews the total runs on the held copies pasted', () => {
+    const copy = {
+      item_id: 1,
+      type_id: BUZZARD_BP,
+      location_id: 1,
+      location_flag: 'Hangar',
+      quantity: -2,
+      material_efficiency: 0,
+      time_efficiency: 0,
+      runs: 5,
+    };
+    render(
+      <FitImportDialog
+        catalog={CATALOG}
+        ownedBlueprints={[copy, { ...copy, item_id: 2 }]}
+        onApply={vi.fn()}
+        onClose={vi.fn()}
+        initialText={'Buzzard Blueprint\nBuzzard Blueprint'}
+      />
+    );
+    expect(screen.getByText('Buzzard x10')).toBeInTheDocument();
+    expect(screen.getByText('10 runs')).toBeInTheDocument();
   });
 });
