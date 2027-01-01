@@ -495,6 +495,7 @@
         "jove": "朱庇特"
       },
       "savePng": "保存为 PNG",
+      "shipViewFailed": "无法加载3D舰船。",
       "savePngFailed": "无法保存图片。请重试。",
       "defaultSkin": "默认",
       "resizeSkins": "调整 SKIN 列表大小",
@@ -16625,6 +16626,13 @@
     },
     "fontScaleLabel": "文字大小",
     "fontScaleAlias": "字体大小",
+    "shipModelLabel": "3D舰船",
+    "shipModelHint": "如果页面卡顿，可选择“静止”或“关闭”。全屏查看时仍会显示3D舰船。",
+    "shipModel": {
+      "animated": "动画",
+      "still": "静止",
+      "off": "关闭"
+    },
     "singleKeyShortcutsLabel": "单键快捷键",
     "singleKeyShortcutsHint": "按 G 再按一个字母可跳转到页面；按 ? 列出它们。如果语音输入会触发它们，请关闭。",
     "singleKeyShortcutsOffNote": "单键快捷键已关闭。Esc 仍可关闭打开的对话框，命令面板仍可通过其按键打开。",

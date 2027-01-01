@@ -495,6 +495,7 @@
         "jove": "ジョーブ"
       },
       "savePng": "PNGで保存",
+      "shipViewFailed": "3D艦船を読み込めませんでした。",
       "savePngFailed": "画像を保存できませんでした。もう一度お試しください。",
       "defaultSkin": "デフォルト",
       "resizeSkins": "SKINリストのサイズを変更",
@@ -16625,6 +16626,13 @@
     },
     "fontScaleLabel": "文字サイズ",
     "fontScaleAlias": "フォントサイズ",
+    "shipModelLabel": "3D艦船",
+    "shipModelHint": "ページの動作が重い場合は「静止」か「オフ」をお試しください。全画面表示では引き続き3D艦船が表示されます。",
+    "shipModel": {
+      "animated": "アニメーション",
+      "still": "静止",
+      "off": "オフ"
+    },
     "singleKeyShortcutsLabel": "1キーのショートカット",
     "singleKeyShortcutsHint": "Gのあとに文字を押すとページに移動し、?で一覧を表示します。音声入力で誤作動する場合はオフにしてください。",
     "singleKeyShortcutsOffNote": "1キーのショートカットはオフです。Escは引き続き開いているダイアログを閉じ、コマンドパレットも専用のキーで開きます。",
