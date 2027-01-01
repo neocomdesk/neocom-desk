@@ -37,7 +37,9 @@ export function SpExtractionMonitoring() {
       </label>
       {!enabled && <p className="text-warning">{t('settings.spExtractionOffNote')}</p>}
       <p>{t('settings.spExtractionEnabledHint')}</p>
-      {enabled && spFarm.length === 0 && <p>{t('characters.spFarmHint')}</p>}
+      {enabled && spFarm.length === 0 && (
+        <p className="text-warning">{t('characters.spFarmHint')}</p>
+      )}
       {enabled && (
         <>
           <div className="flex flex-wrap items-center gap-2">

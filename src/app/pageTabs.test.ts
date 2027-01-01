@@ -307,7 +307,7 @@ describe('Thera / Turnur is a modal on Route Safety, not a Travel tab', () => {
 
 describe('Settings sections regrouped (issue #8022)', () => {
   it.each([
-    ['characters', 'display'],
+    ['characters', 'discord'],
     ['device', 'backup'],
     ['dataAge', 'app'],
     ['offline', 'app'],

@@ -18871,11 +18871,11 @@
     "piHaulLabel": "Transporter tous les",
     "piHaulHint": "Combien de temps une colonie se remplit avant que vous la vidiez. Une Rampe de lancement pleine arrête l’extraction.",
     "piExpiringLabel": "Fenêtre « À faire maintenant » de Colonies",
-    "piExpiringHint": "Combien de temps avant l’arrêt d’un extracteur Colonies le place dans À faire maintenant. Les alertes se règlent dans Notifications.",
+    "piExpiringHint": "Combien de temps avant l’arrêt d’un extracteur Colonies le place dans À faire maintenant. Les alertes se règlent dans Notifications. Ce réglage-ci est synchronisé entre vos appareils.",
     "defaultCharacterFilterLabel": "Personnages affichés par défaut",
     "defaultCharacterFilterHint": "Choix de départ ; chaque page retient ensuite le dernier.",
     "spExtractionEnabledLabel": "Suivi de l’extraction de SP",
-    "spExtractionEnabledHint": "Signale un personnage marqué comme Ferme à SP et vous alerte quand il détient assez de SP excédentaires pour un Extracteur de compétences.",
+    "spExtractionEnabledHint": "Seuls les personnages marqués SP Farm sont signalés et alertés, quand ils ont assez de SP libres pour un extracteur de compétences.",
     "spExtractionThresholdLabel": "Seuil d’extraction de SP",
     "spExtractionThresholdHint": "SP excédentaires au-dessus du plancher de 5 000 000 qui comptent comme « prêts ». Un Extracteur de compétences retire 500 000 SP.",
     "darkThresholdLabel": "Les membres deviennent inactifs après",
@@ -19016,7 +19016,8 @@
     "charactersShownTitle": "Personnages",
     "corpActivityTitle": "Activité des membres",
     "deviceTitle": "Déconnexion et suppression",
-    "spExtractionOffNote": "Désactivé : cette alerte n’est jamais envoyée."
+    "spExtractionOffNote": "Désactivé : cette alerte n’est jamais envoyée.",
+    "appAttentionBoth": "Mise à jour disponible, données non protégées"
   },
   "commandPalette": {
     "setWaypoint": "Définir un point de passage",
@@ -19163,9 +19164,6 @@
   },
   "corp": {
     "discord": {
-      "deniedTitle": "Seuls les Directeurs connectent Discord",
-      "deniedHint": "Connecter le serveur Discord de votre corporation nécessite le rôle Directeur.",
-      "roleLine": "Connecter Discord nécessite le rôle Directeur.",
       "unavailable": "Discord n'est pas disponible dans cette version de Neocom Desk.",
       "loadFailed": "Impossible de charger la connexion Discord",
       "connect": {

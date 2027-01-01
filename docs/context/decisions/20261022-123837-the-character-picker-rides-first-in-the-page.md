@@ -77,8 +77,8 @@ _Recorded 2026-10-22. Supersedes the placement half of
 
 - **Out of scope:** the Overview's per-widget scope readouts
   (`CharacterScopeReadout`), "Include corp" chips, the Corp routes, the
-  Settings › Character defaults form field (`variant="field"`, a setting, not
-  a page filter), and the Assets/Ships empty-state "Show all characters"
+  Settings › Display "Default characters shown" control (a setting, not a
+  page filter), and the Assets/Ships empty-state "Show all characters"
   shortcut, which is a recovery link inside an empty state rather than the
   page's picker.
 

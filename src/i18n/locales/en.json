@@ -18025,11 +18025,11 @@
     "piHaulLabel": "Haul every",
     "piHaulHint": "How long a colony fills before you empty it. A full Launchpad stops extraction.",
     "piExpiringLabel": "Colonies “Do now” window",
-    "piExpiringHint": "How long before an extractor stops that Colonies lists it under Do now. Alerts are set in Notifications.",
+    "piExpiringHint": "How long before an extractor stops that Colonies lists it under Do now. Alerts are set in Notifications. This one syncs across your devices.",
     "defaultCharacterFilterLabel": "Default characters shown",
     "defaultCharacterFilterHint": "Starting choice; each page then remembers its last pick.",
     "spExtractionEnabledLabel": "SP extraction monitoring",
-    "spExtractionEnabledHint": "Flags a character marked as SP Farm and alerts you when they hold enough spare SP for a Skill Extractor.",
+    "spExtractionEnabledHint": "Only characters marked SP Farm are flagged and alerted, when they hold enough spare SP for a Skill Extractor.",
     "spExtractionThresholdLabel": "SP extraction threshold",
     "spExtractionThresholdHint": "Spare SP above the 5,000,000 floor that counts as \"ready.\" One Skill Extractor pulls 500,000 SP.",
     "darkThresholdLabel": "Members go dark after",
@@ -18168,7 +18168,8 @@
     "charactersShownTitle": "Characters",
     "corpActivityTitle": "Member activity",
     "deviceTitle": "Log out & delete",
-    "spExtractionOffNote": "Off: this alert is never sent."
+    "spExtractionOffNote": "Off: this alert is never sent.",
+    "appAttentionBoth": "Update available, data not protected"
   },
   "commandPalette": {
     "setWaypoint": "Set waypoint",
@@ -18313,9 +18314,6 @@
   },
   "corp": {
     "discord": {
-      "deniedTitle": "Only Directors connect Discord",
-      "deniedHint": "Connecting your corporation's Discord server needs the Director role.",
-      "roleLine": "Connecting Discord needs Director.",
       "unavailable": "Discord isn't available in this build of Neocom Desk.",
       "loadFailed": "Couldn't load the Discord connection",
       "connect": {

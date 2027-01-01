@@ -20,41 +20,6 @@ async function openMenu() {
 }
 
 describe('CharacterFilterControl', () => {
-  it('field variant shows the value as visible text with a caret, at any width', () => {
-    const { container } = render(
-      <CharacterFilterControl
-        variant="field"
-        triggerLabel="Default characters shown"
-        activeCharacterId={1}
-        value="current"
-        onChange={() => {}}
-      />
-    );
-    const trigger = screen.getByRole('button', {
-      name: 'Default characters shown: This character',
-    });
-    expect(trigger.querySelector('span')).toHaveTextContent('This character');
-    expect(trigger.querySelector('span')?.className).not.toMatch(/hidden/);
-    expect(trigger.querySelector('svg')).toBeInTheDocument();
-    expect(trigger.className).toMatch(/\bh-9\b/);
-    expect(container.querySelector('img')).toBeNull();
-  });
-
-  it('field variant opens the same two-option menu', async () => {
-    const onChange = vi.fn();
-    render(
-      <CharacterFilterControl
-        variant="field"
-        activeCharacterId={1}
-        value="current"
-        onChange={onChange}
-      />
-    );
-    const user = await openMenu();
-    await user.click(screen.getByRole('menuitemradio', { name: 'All characters' }));
-    expect(onChange).toHaveBeenCalledWith('all');
-  });
-
   it('labels the trigger "This character" for the literal \'current\'', () => {
     render(<CharacterFilterControl activeCharacterId={1} value="current" onChange={() => {}} />);
     expect(screen.getByRole('button', { name: 'This character' })).toBeInTheDocument();
@@ -727,18 +692,5 @@ describe('CharacterFilterControl: the active Character by name, and starred Char
     await user.click(await screen.findByRole('menuitemradio', { name: 'Cato Renn' }));
     await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(3));
     expect(onChange).not.toHaveBeenCalled();
-  });
-
-  it('leaves the settings field as "This character" with no starred options', async () => {
-    render(
-      <CharacterFilterControl
-        variant="field"
-        activeCharacterId={1}
-        value="current"
-        onChange={() => {}}
-      />
-    );
-    await open('This character');
-    expect(items()).toEqual(['This character', 'All characters']);
   });
 });

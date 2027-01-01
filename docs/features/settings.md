@@ -22,7 +22,7 @@ Terms per `GLOSSARY.md`: Permission, Base Grant, Core Grant, Notification Event,
 | Account & data | App & storage | `/settings/app` | App updates, install, offline data, cached data, Data Age |
 | Account & data | Activity log | `/settings/activity` | Session log of ESI calls |
 
-Old section URLs redirect (`PAGE_LEGACY_LOCATIONS`, `pageTabs.ts`): `/settings/characters` to Display, `/settings/device` to Backup & removal, `/settings/dataAge` and `/settings/offline` to App & storage.
+Old section URLs redirect (`PAGE_LEGACY_LOCATIONS`, `pageTabs.ts`): `/settings/characters` to Discord (on to Display when Discord would be empty, as for any link to an empty Discord section), `/settings/device` to Backup & removal, `/settings/dataAge` and `/settings/offline` to App & storage.
 
 A group with no visible section is not drawn. A Visitor sees no Notifications, Corporation, Discord or Permissions; Sync & privacy shows them only the analytics switch, and Display no default characters shown.
 
@@ -165,7 +165,7 @@ Same form lives in the Tax tab's settings modal; there the auto-continue toggle 
 | Setting | Control | Default | Key | Sync |
 | --- | --- | --- | --- | --- |
 | Default characters shown, on Display (first-visit choice for Wallet Balance, Industry Active Jobs and Opportunities, Assets, Open Orders; each page then remembers its last pick) | segmented: This character / All characters (`DefaultCharactersPanel.tsx`) | `current` | `sync.defaultCharacterFilter` (legacy `number[]` still readable, reads as `all`) | Yes |
-| SP extraction monitoring, on the Notifications "SP extraction ready" event (also drives the Characters table SP Farm column) | checkbox; off says the alert is never sent | off | `sync.spExtractionMonitoringEnabled` | Yes |
+| SP extraction monitoring, on the Notifications "SP extraction ready" event (also drives the Characters table SP Farm column) | checkbox; a warning says so when it is off, and when no Character is marked SP Farm | off | `sync.spExtractionMonitoringEnabled` | Yes |
 | Spare-SP threshold (only when enabled) | number, step 500,000, min 500,000, rounds to int, ignores <=0 | 500,000 | `sync.spExtractionThresholdSp` | Yes |
 
 Hint: SP above the 5,000,000 floor counts; one extractor = 500,000 SP.
@@ -363,7 +363,7 @@ Rate limits: Settings makes no ESI calls except corp roles (cached 1 h) and Upda
 12. Why can Industry assumed ME not be set to 11? Input is clamped 0-10 and a synced out-of-range value is rejected on read, because the industry engine throws on an invalid ME (`assumedMe.ts`, `useSyncedSetting` re-parses pulled values).
 13. What is the page settings modal for, and how do forms avoid drifting? A page's gear/menu opens the exact same `*SettingsForm` Settings renders, in a modal with an "All settings" link, so there is one copy of each control (`PageSettingsModal.tsx`, decision `20261004-155006`).
 14. How does the Corporation section hide, and can it still be reached? Hidden from the rail unless Corp Access is `ready` (`sections.ts:44`), but the URL still resolves and shows "unavailable" so a bookmark does not 404; the Permissions row is the way into corp access (decision `20260924-174340`).
-15. What happens to old links into Settings? `/settings/shortcuts|faq|help` redirect to `/help/...`; `/settings/general` and `/settings/mobileTabs` fall to Display; `/settings/characters|device|dataAge|offline` redirect to the section that now holds them; `#shortcuts` -> Help shortcuts, `#corp-access` -> Permissions (`LEGACY_HASH_TARGETS`, `Settings.tsx:917`; `Object.hasOwn` so `#constructor` is ignored).
+15. What happens to old links into Settings? `/settings/shortcuts|faq|help` redirect to `/help/...`; `/settings/general` and `/settings/mobileTabs` fall to Display; `/settings/characters|device|dataAge|offline` redirect (see the section table); `#shortcuts` -> Help shortcuts, `#corp-access` -> Permissions (`LEGACY_HASH_TARGETS`, `Settings.tsx:917`; `Object.hasOwn` so `#constructor` is ignored).
 
 ## Observed gaps
 

@@ -32,9 +32,7 @@ import { CorporationLogoGlyph } from './CorporationLogoGlyph';
 import { characterStack, STACK_MAX_FACES, STACK_MAX_FACES_NARROW } from './characterStack';
 import { useIsNarrow } from '@/lib/useIsNarrow';
 import {
-  fieldBaseClassName,
   controlHeightClassName,
-  fieldSizeClassName,
   focusRingClassName,
   interactiveClassName,
 } from '@/components/ui/controlStyles';
@@ -53,8 +51,6 @@ export interface CharacterFilterControlProps<V extends PickerChoice = CharacterF
   corporation?: boolean;
   hideAll?: boolean;
   size?: 'sm' | 'md';
-  variant?: 'icon' | 'field';
-  triggerLabel?: string;
   characterCount?: number;
   unreadByCharacter?: readonly { characterId: number; name: string; unread: number }[];
   missingNames?: readonly string[];
@@ -83,8 +79,6 @@ export function CharacterFilterControl<V extends PickerChoice = CharacterFilterV
   corporation = false,
   hideAll = false,
   size: sizeProp = 'sm',
-  variant = 'icon',
-  triggerLabel,
   characterCount,
   unreadByCharacter,
   missingNames,
@@ -121,16 +115,10 @@ export function CharacterFilterControl<V extends PickerChoice = CharacterFilterV
   const starred = useStarredCharacters((state) => state.value);
   useHydratedStore(useStarredCharacters);
   const activeName = roster.find((c) => c.characterId === activeCharacterId)?.name;
-  const currentLabel =
-    variant === 'field'
-      ? t('character.filter.thisCharacter')
-      : (activeName ?? t('character.filter.thisCharacter'));
-  const starredOthers =
-    variant === 'field'
-      ? []
-      : roster.filter(
-          (c) => c.characterId !== activeCharacterId && isCharacterStarred(starred, c.characterId)
-        );
+  const currentLabel = activeName ?? t('character.filter.thisCharacter');
+  const starredOthers = roster.filter(
+    (c) => c.characterId !== activeCharacterId && isCharacterStarred(starred, c.characterId)
+  );
   const switchTo = (characterId: number) => {
     if (onSwitch) onSwitch();
     else if (!mixed) onChange('current' as V);
@@ -164,7 +152,7 @@ export function CharacterFilterControl<V extends PickerChoice = CharacterFilterV
   const showAll = !hideAll && !(corporation && soloCharacter);
   const showCurrent = activeCharacterId !== null;
   const isPartial = isAll && showAll && missingNote !== null;
-  if (!corporation && soloCharacter && variant === 'icon') return null;
+  if (!corporation && soloCharacter) return null;
   const options = (
     <DropdownMenuContent
       align="start"
@@ -243,28 +231,6 @@ export function CharacterFilterControl<V extends PickerChoice = CharacterFilterV
       <Spinner size="sm" label={t('common.loading')} />
     </span>
   );
-
-  if (variant === 'field') {
-    return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            aria-label={triggerLabel ? `${triggerLabel}: ${label}` : undefined}
-            className={`${fieldBaseClassName} ${fieldSizeClassName.md} flex w-full max-w-60 items-center justify-between gap-2 text-left`}
-          >
-            <span className="min-w-0 truncate">{label}</span>
-            <Icon.Expanded
-              size={ICON_SIZE.md}
-              aria-hidden="true"
-              className="shrink-0 text-text-dim"
-            />
-          </button>
-        </DropdownMenuTrigger>
-        {options}
-      </DropdownMenu>
-    );
-  }
 
   const accessibleName = isPartial
     ? t('character.scope.triggerPartial', { label, missing: missingNote })

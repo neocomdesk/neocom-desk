@@ -18871,11 +18871,11 @@
     "piHaulLabel": "Transportar cada",
     "piHaulHint": "Cuánto tiempo se llena una colonia antes de que la vacíes. Una plataforma de lanzamiento llena detiene la extracción.",
     "piExpiringLabel": "Ventana «Hacer ahora» de Colonias",
-    "piExpiringHint": "Cuánto antes de que un extractor pare lo muestra Colonias en Hacer ahora. Los avisos se configuran en Notificaciones.",
+    "piExpiringHint": "Cuánto antes de que un extractor pare lo muestra Colonias en Hacer ahora. Los avisos se configuran en Notificaciones. Este ajuste sí se sincroniza entre tus dispositivos.",
     "defaultCharacterFilterLabel": "Personajes mostrados por defecto",
     "defaultCharacterFilterHint": "Elección inicial; después cada página recuerda la última.",
     "spExtractionEnabledLabel": "Monitorización de extracción de SP",
-    "spExtractionEnabledHint": "Marca a un personaje señalado como granja de SP y te avisa cuando tiene SP sobrantes suficientes para un extractor de habilidad.",
+    "spExtractionEnabledHint": "Solo se marcan y avisan los personajes marcados como SP Farm, cuando tienen SP libres suficientes para un extractor de habilidades.",
     "spExtractionThresholdLabel": "Umbral de extracción de SP",
     "spExtractionThresholdHint": "SP sobrantes por encima del mínimo de 5.000.000 que cuentan como «listo». Un extractor de habilidad saca 500.000 SP.",
     "darkThresholdLabel": "Los miembros pasan a inactivos tras",
@@ -19016,7 +19016,8 @@
     "charactersShownTitle": "Personajes",
     "corpActivityTitle": "Actividad de miembros",
     "deviceTitle": "Cerrar sesión y borrar",
-    "spExtractionOffNote": "Desactivado: este aviso nunca se envía."
+    "spExtractionOffNote": "Desactivado: este aviso nunca se envía.",
+    "appAttentionBoth": "Actualización disponible, datos sin proteger"
   },
   "commandPalette": {
     "setWaypoint": "Fijar waypoint",
@@ -19163,9 +19164,6 @@
   },
   "corp": {
     "discord": {
-      "deniedTitle": "Solo los directores conectan Discord",
-      "deniedHint": "Conectar el servidor de Discord de tu corporación requiere el rol de director.",
-      "roleLine": "Conectar Discord requiere el rol de director.",
       "unavailable": "Discord no está disponible en esta compilación de Neocom Desk.",
       "loadFailed": "No se pudo cargar la conexión con Discord",
       "connect": {

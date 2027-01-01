@@ -17119,11 +17119,11 @@
     "piHaulLabel": "運び出す間隔",
     "piHaulHint": "コロニーを空にするまでに、どれだけ貯めるかです。ランチパッドが満杯になると抽出が止まります。",
     "piExpiringLabel": "コロニーの「今すぐやること」の期間",
-    "piExpiringHint": "抽出機が停止する何時間前から、コロニーの「今すぐやること」に表示するか。アラートは通知で設定します。",
+    "piExpiringHint": "抽出機が停止する何時間前から、コロニーの「今すぐやること」に表示するか。アラートは通知で設定します。この設定はデバイス間で同期されます。",
     "defaultCharacterFilterLabel": "デフォルトで表示するキャラクター",
     "defaultCharacterFilterHint": "初期選択です。以後は各ページが最後の選択を記憶します。",
     "spExtractionEnabledLabel": "SP抽出の監視",
-    "spExtractionEnabledHint": "SPファームに指定したキャラクターに印を付け、スキルエクストラクターに足りる余剰SPがたまったらアラートを出します。",
+    "spExtractionEnabledHint": "SP Farmに設定したキャラクターだけが、スキルエクストラクター分の余剰SPがたまると表示・通知されます。",
     "spExtractionThresholdLabel": "SP抽出のしきい値",
     "spExtractionThresholdHint": "5,000,000の下限を超える余剰SPが、「準備完了」と見なされる量です。スキルエクストラクター1個で500,000 SPを抽出します。",
     "darkThresholdLabel": "メンバーが休眠になるまで",
@@ -17260,7 +17260,8 @@
     "charactersShownTitle": "キャラクター",
     "corpActivityTitle": "メンバーの活動",
     "deviceTitle": "ログアウトと削除",
-    "spExtractionOffNote": "オフ：このアラートは送信されません。"
+    "spExtractionOffNote": "オフ：このアラートは送信されません。",
+    "appAttentionBoth": "アップデートあり、データは未保護"
   },
   "commandPalette": {
     "setWaypoint": "ウェイポイントを設定",
@@ -17403,9 +17404,6 @@
   },
   "corp": {
     "discord": {
-      "deniedTitle": "Discordを接続できるのはディレクターのみです",
-      "deniedHint": "コーポレーションのDiscordサーバーを接続するには、ディレクターのロールが必要です。",
-      "roleLine": "Discordの接続にはディレクターが必要です。",
       "unavailable": "このビルドのNeocom DeskではDiscordを利用できません。",
       "loadFailed": "Discordの接続情報を読み込めませんでした",
       "connect": {

@@ -97,16 +97,17 @@ export function Settings() {
   const isIndex = useIsPageIndex(SETTINGS_TABS) && !Object.hasOwn(LEGACY_HASH_TARGETS, hash);
   const corpAccess = useCorpAccess();
   const visitor = useVisitorMode();
+  const discordAvailable =
+    isSyncConfigured() ||
+    (corpAccess.state === 'ready' && corpAccess.capabilities.canConfigureDiscord);
   const groups = useMemo(
     () =>
       visibleSettingsGroups({
         corp: corpAccess.state === 'ready',
-        discord:
-          isSyncConfigured() ||
-          (corpAccess.state === 'ready' && corpAccess.capabilities.canConfigureDiscord),
+        discord: discordAvailable,
         visitor,
       }),
-    [corpAccess.state, corpAccess.capabilities.canConfigureDiscord, visitor]
+    [corpAccess.state, discordAvailable, visitor]
   );
 
   useEffect(() => {
@@ -119,7 +120,9 @@ export function Settings() {
     navigate({ pathname: LEGACY_HASH_TARGETS[hash] }, { replace: true });
   }, [hash, navigate]);
 
-  if (visitor && isHiddenFromVisitor(section)) {
+  const emptyDiscord = section === 'discord' && !discordAvailable && corpAccess.state !== 'unknown';
+
+  if ((visitor && isHiddenFromVisitor(section)) || emptyDiscord) {
     return <Navigate to={tabPath(SETTINGS_TABS, 'display')} replace />;
   }
 

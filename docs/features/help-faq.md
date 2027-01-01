@@ -50,7 +50,7 @@ Three panels (Keyboard shortcuts, Paste anywhere, On a page), definition lists (
   2. What stays on this device? ("local"): all ESI character data (assets, wallet, contracts, mail, contacts, clones, calendar, skills, queue, jobs, colonies); corporation data; market prices/books/LP stores; a year of mining ledger; the EVE login token (never leaves); display settings and remembered sorts/filters/sections; Ansiblex jump gate list.
   3. Does Neocom Desk change anything in EVE? The seven writes (mail read flag, calendar response, mail send, Fitting save, autopilot waypoints, Open in EVE, fleet invite). Text `settings.faq.store.notes.writes`.
   4. How do I delete my data? Settings > Backup & removal > Delete all data (remote then device); Log out of all characters clears the device only; plus the removal note (removing a Character clears the device only; remote copy deleted after 90 days idle).
-  5. How do I force an update? Settings > Update app (checks and reloads).
+  5. How do I force an update? Settings > App & storage > Update now (checks and reloads).
   6. What notifications arrive when the app is closed? Only alerts with a time known ahead (skill level done, training stopped/queue ending, industry job done, courier due, clone jump ready, PI extraction/expiry, calendar start, structure low fuel, EVE timers); everything else needs the app open; push stores token, character IDs and 72 h of alert text; turn on in Settings > Notifications.
   7. Do you collect crash reports? Error and page only; no IPs; no request/response bodies; EVE tokens stripped.
   8. How do backups work? Password-encrypted file incl. login tokens, written only on button press, saved where the pilot puts it, never seen by the app.
@@ -103,7 +103,7 @@ No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Stat
 6. What does the app write to EVE? Six writes listed in FAQ 3 and on Login.
 7. How do you delete data? Settings > Backup & removal; remote purge then device wipe; removal leaves remote 90 days.
 8. What reaches us from a push device? Token, character IDs, next 72 h of alert text.
-9. How do you get an update now? Settings > Update app.
+9. How do you get an update now? Settings > App & storage > Update now.
 10. Which shortcut opens the palette? Cmd/Ctrl+K (works in text fields); `?` opens Shortcuts.
 
 ## Improvement ideas

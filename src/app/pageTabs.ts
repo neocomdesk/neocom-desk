@@ -141,7 +141,7 @@ export const PAGE_LEGACY_LOCATIONS: Partial<
 };
 
 const SETTINGS_SECTION_MOVES: Readonly<Record<string, string>> = {
-  characters: 'display',
+  characters: 'discord',
   device: 'backup',
   dataAge: 'app',
   offline: 'app',

@@ -177,6 +177,7 @@ describe('Settings — Notifications (issue #170)', () => {
 
     expect(screen.queryByText(en.settings.spExtractionOffNote)).not.toBeInTheDocument();
     expect(screen.getByLabelText('SP extraction threshold')).toHaveValue(500000);
+    expect(screen.getByText(en.characters.spFarmHint)).toHaveClass('text-warning');
     await waitFor(async () => {
       expect((await db.settings.get('sync.spExtractionMonitoringEnabled'))?.value).toBe(true);
     });

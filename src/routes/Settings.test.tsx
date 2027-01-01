@@ -21,6 +21,7 @@ import { FACILITY_DEFAULTS_SETTING_KEY } from '@/features/industry/facilityDefau
 import { VIEW_PREFERENCE_KEYS } from '@/lib/viewPreferenceKeys';
 import { NARROW_QUERY } from '@/lib/useIsNarrow';
 import { forceUpdate } from '@/app/forceUpdate';
+import { isSyncConfigured } from '@/app/syncStatus';
 import { useUpdateStatus } from '@/app/updateAvailable';
 import { getServiceWorkerRegistration } from '@/lib/serviceWorker';
 import { DEFAULT_MOBILE_TABS, MOBILE_TABS_KEY } from '@/lib/mobileTabs';
@@ -46,6 +47,11 @@ vi.mock('@/features/notifications/webPush', async (importOriginal) =>
     await importOriginal<typeof import('@/features/notifications/webPush')>()
   )
 );
+
+vi.mock('@/app/syncStatus', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/app/syncStatus')>();
+  return { ...actual, isSyncConfigured: vi.fn(() => false) };
+});
 
 installSettingsHarness();
 
@@ -433,12 +439,11 @@ describe('Settings defaults', () => {
   });
 
   it('offers the default characters shown on Display, defaulting to "This character" (issue #607)', async () => {
-    window.history.pushState({}, '', '/settings/characters');
+    window.history.pushState({}, '', '/settings/display');
     renderSettingsPage();
     await screen.findByRole('heading', { level: 1, name: /settings/i });
 
     const group = await screen.findByRole('group', { name: 'Default characters shown' });
-    expect(window.location.pathname).toBe('/settings/display');
     expect(group.querySelector('[aria-pressed="true"]')).toHaveTextContent('This character');
   });
 
@@ -589,6 +594,36 @@ describe('Settings — phone tab bar', () => {
     await waitFor(async () => {
       expect((await db.settings.get(MOBILE_TABS_KEY))?.value).toEqual([...DEFAULT_MOBILE_TABS]);
     });
+  });
+});
+
+describe('Settings — Discord section', () => {
+  afterEach(() => {
+    vi.mocked(isSyncConfigured).mockReturnValue(false);
+  });
+
+  it('is in the rail for a Character with no corp role when sync is configured', async () => {
+    vi.mocked(isSyncConfigured).mockReturnValue(true);
+    renderSettingsPage();
+    await screen.findByRole('heading', { level: 1, name: /settings/i });
+
+    expect(within(settingsNav()).getByRole('link', { name: /^discord$/i })).toBeInTheDocument();
+  });
+
+  it('takes an old /settings/characters link to Discord when sync is configured', async () => {
+    vi.mocked(isSyncConfigured).mockReturnValue(true);
+    window.history.pushState({}, '', '/settings/characters');
+    renderSettingsPage();
+    await screen.findByRole('heading', { level: 1, name: /settings/i });
+
+    expect(window.location.pathname).toBe('/settings/discord');
+  });
+
+  it('sends that link on to Display when the Discord section would be empty', async () => {
+    window.history.pushState({}, '', '/settings/characters');
+    renderSettingsPage();
+
+    await waitFor(() => expect(window.location.pathname).toBe('/settings/display'));
   });
 });
 

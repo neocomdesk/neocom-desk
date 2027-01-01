@@ -17119,11 +17119,11 @@
     "piHaulLabel": "运输间隔",
     "piHaulHint": "殖民地在你清空之前累积多长时间。发射台满了会停止采集。",
     "piExpiringLabel": "殖民地“立即处理”时间范围",
-    "piExpiringHint": "提取器停止前多久，殖民地页面将其列入“立即处理”。提醒请在通知中设置。",
+    "piExpiringHint": "提取器停止前多久，殖民地页面将其列入“立即处理”。提醒请在通知中设置。此项会在你的设备间同步。",
     "defaultCharacterFilterLabel": "默认显示的角色",
     "defaultCharacterFilterHint": "初始选择；之后每个页面记住上次的选择。",
     "spExtractionEnabledLabel": "SP 提取监控",
-    "spExtractionEnabledHint": "标记被设为 SP 农场的角色，并在其持有足够用于技能提取器的多余 SP 时提醒你。",
+    "spExtractionEnabledHint": "只有标记为 SP Farm 的角色，在闲置 SP 足够一个技能提取器时才会被标记和提醒。",
     "spExtractionThresholdLabel": "SP 提取阈值",
     "spExtractionThresholdHint": "超出 5,000,000 下限的多余 SP 达到多少算“就绪”。一个技能提取器提取 500,000 SP。",
     "darkThresholdLabel": "成员沉寂判定时长",
@@ -17260,7 +17260,8 @@
     "charactersShownTitle": "角色",
     "corpActivityTitle": "成员活跃度",
     "deviceTitle": "登出与删除",
-    "spExtractionOffNote": "已关闭：此提醒永远不会发送。"
+    "spExtractionOffNote": "已关闭：此提醒永远不会发送。",
+    "appAttentionBoth": "有可用更新，数据未受保护"
   },
   "commandPalette": {
     "setWaypoint": "设置航点",
@@ -17403,9 +17404,6 @@
   },
   "corp": {
     "discord": {
-      "deniedTitle": "仅董事可连接 Discord",
-      "deniedHint": "连接军团的 Discord 服务器需要董事职务。",
-      "roleLine": "连接 Discord 需要董事职务。",
       "unavailable": "此版本的 Neocom Desk 不支持 Discord。",
       "loadFailed": "无法加载 Discord 连接",
       "connect": {

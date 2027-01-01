@@ -18024,11 +18024,11 @@
     "piHaulLabel": "Abtransport alle",
     "piHaulHint": "Wie lange sich eine Kolonie füllt, bevor Sie sie leeren. Eine volle Startrampe stoppt die Extraktion.",
     "piExpiringLabel": "„Jetzt erledigen“-Fenster in Kolonien",
-    "piExpiringHint": "Wie lange vor dem Stopp eines Extraktors Kolonien ihn unter „Jetzt erledigen“ aufführt. Benachrichtigungen stellen Sie unter Benachrichtigungen ein.",
+    "piExpiringHint": "Wie lange vor dem Stopp eines Extraktors Kolonien ihn unter „Jetzt erledigen“ aufführt. Benachrichtigungen stellen Sie unter Benachrichtigungen ein. Diese Einstellung wird zwischen Ihren Geräten synchronisiert.",
     "defaultCharacterFilterLabel": "Standardmäßig angezeigte Charaktere",
     "defaultCharacterFilterHint": "Startauswahl; jede Seite merkt sich dann ihre letzte Wahl.",
     "spExtractionEnabledLabel": "SP-Extraktionsüberwachung",
-    "spExtractionEnabledHint": "Hebt einen als SP-Farm markierten Charakter hervor und benachrichtigt Sie, wenn er genug freie SP für einen Skill-Extraktor hält.",
+    "spExtractionEnabledHint": "Nur als SP Farm markierte Charaktere werden gekennzeichnet und benachrichtigt, sobald sie genug freie SP für einen Skill-Extraktor haben.",
     "spExtractionThresholdLabel": "SP-Extraktionsschwelle",
     "spExtractionThresholdHint": "Freie SP über der Untergrenze von 5.000.000, die als „bereit“ gelten. Ein Skill-Extraktor zieht 500.000 SP.",
     "darkThresholdLabel": "Mitglieder gelten als inaktiv nach",
@@ -18167,7 +18167,8 @@
     "charactersShownTitle": "Charaktere",
     "corpActivityTitle": "Mitgliederaktivität",
     "deviceTitle": "Abmelden & löschen",
-    "spExtractionOffNote": "Aus: Diese Benachrichtigung wird nie gesendet."
+    "spExtractionOffNote": "Aus: Diese Benachrichtigung wird nie gesendet.",
+    "appAttentionBoth": "Update verfügbar, Daten nicht geschützt"
   },
   "commandPalette": {
     "setWaypoint": "Wegpunkt setzen",
@@ -18312,9 +18313,6 @@
   },
   "corp": {
     "discord": {
-      "deniedTitle": "Nur Direktoren verbinden Discord",
-      "deniedHint": "Um den Discord-Server Ihrer Corporation zu verbinden, braucht es die Rolle Direktor.",
-      "roleLine": "Discord verbinden braucht Direktor.",
       "unavailable": "Discord ist in dieser Version von Neocom Desk nicht verfügbar.",
       "loadFailed": "Discord-Verbindung konnte nicht geladen werden",
       "connect": {

@@ -139,8 +139,6 @@ export const WithCorporations: Story = {
 
 export const Mixed: Story = { args: { mixed: true } };
 
-export const Field: Story = { args: { variant: 'field' } };
-
 export const UnreadCounts: Story = {
   args: {
     unreadByCharacter: [

@@ -17119,11 +17119,11 @@
     "piHaulLabel": "운송 주기",
     "piHaulHint": "식민지를 비우기 전까지 채워지는 기간이에요. 런치패드가 가득 차면 추출이 멈춰요.",
     "piExpiringLabel": "식민지 '지금 할 일' 기간",
-    "piExpiringHint": "추출기가 멈추기 얼마 전부터 식민지의 '지금 할 일'에 표시할지 정해요. 알림은 알림 설정에서 정해요.",
+    "piExpiringHint": "추출기가 멈추기 얼마 전부터 식민지의 '지금 할 일'에 표시할지 정해요. 알림은 알림 설정에서 정해요. 이 설정은 기기 간에 동기화돼요.",
     "defaultCharacterFilterLabel": "기본으로 표시할 캐릭터",
     "defaultCharacterFilterHint": "처음 선택이에요. 이후 각 페이지는 마지막 선택을 기억해요.",
     "spExtractionEnabledLabel": "SP 추출 모니터링",
-    "spExtractionEnabledHint": "SP 팜으로 표시한 캐릭터를 표시하고, 스킬 추출기에 쓸 여유 SP가 충분해지면 알려줘요.",
+    "spExtractionEnabledHint": "SP Farm으로 표시한 캐릭터만 스킬 추출기만큼의 여유 SP가 모이면 표시되고 알림을 받아요.",
     "spExtractionThresholdLabel": "SP 추출 기준",
     "spExtractionThresholdHint": "5,000,000 하한을 넘는 여유 SP 중 \"준비 완료\"로 보는 양이에요. 스킬 추출기 하나는 500,000 SP를 뽑아요.",
     "darkThresholdLabel": "멤버가 비활성이 되는 기간",
@@ -17260,7 +17260,8 @@
     "charactersShownTitle": "캐릭터",
     "corpActivityTitle": "멤버 활동",
     "deviceTitle": "로그아웃 및 삭제",
-    "spExtractionOffNote": "꺼짐: 이 알림은 전송되지 않아요."
+    "spExtractionOffNote": "꺼짐: 이 알림은 전송되지 않아요.",
+    "appAttentionBoth": "업데이트 있음, 데이터 보호 안 됨"
   },
   "commandPalette": {
     "setWaypoint": "경유 지점 설정",
@@ -17403,9 +17404,6 @@
   },
   "corp": {
     "discord": {
-      "deniedTitle": "Discord는 이사만 연결할 수 있어요",
-      "deniedHint": "코퍼레이션의 Discord 서버를 연결하려면 이사 역할이 필요해요.",
-      "roleLine": "Discord 연결에는 이사 역할이 필요해요.",
       "unavailable": "이 Neocom Desk 빌드에서는 Discord를 사용할 수 없어요.",
       "loadFailed": "Discord 연결을 불러올 수 없었어요",
       "connect": {
