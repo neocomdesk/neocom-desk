@@ -5,6 +5,7 @@ import { Button, Spinner } from '@/components/ui';
 import {
   ageTone,
   KILL_SPACES,
+  hasChartedKill,
   monthlyBySpace,
   shownLastKill,
   summarizeKills,
@@ -116,7 +117,7 @@ export function PilotKillActivityView({
   }
 
   const { summary, months } = view;
-  if (months.every((m) => KILL_SPACES.every((space) => m[space] === 0))) {
+  if (!hasChartedKill(history.kills, now)) {
     return (
       <section ref={resultRef} tabIndex={-1} className="space-y-2 outline-none">
         {heading}

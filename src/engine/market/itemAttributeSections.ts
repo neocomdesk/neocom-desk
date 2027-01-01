@@ -42,14 +42,13 @@ const ZERO_IS_NOISE_IDS: ReadonlySet<number> = new Set([
   2253,
 ]);
 
-const HEADER_STATES_IDS: ReadonlySet<number> = new Set([161]);
 const SKILL_LEVEL_NOISE_IDS: ReadonlySet<number> = new Set([1212]);
 const DIRECTIONAL_SCAN_RANGE_ID = 5796;
 const UNLIMITED_RANGE = 1e12;
 const DAMAGE_IDS: ReadonlySet<number> = new Set([114, 116, 117, 118]);
 
 function isNoise({ attribute_id, value }: RawDogmaAttribute): boolean {
-  if (HEADER_STATES_IDS.has(attribute_id) || SKILL_LEVEL_NOISE_IDS.has(attribute_id)) return true;
+  if (SKILL_LEVEL_NOISE_IDS.has(attribute_id)) return true;
   if (attribute_id === DIRECTIONAL_SCAN_RANGE_ID) return value >= UNLIMITED_RANGE;
   return value === 0 && ZERO_IS_NOISE_IDS.has(attribute_id);
 }

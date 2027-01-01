@@ -333,10 +333,6 @@ describe('noise rows', () => {
     expect(names('other', { 114: 12 })).toEqual([114]);
   });
 
-  it('drops the volume the header already states', () => {
-    expect(names('module', { 161: 5, 4: 500 })).toEqual([4]);
-  });
-
   it('drops a directional scan range that is only a ceiling', () => {
     expect(names('hull', { 5796: 2_147_483_647_000, 4: 5 })).toEqual([4]);
   });

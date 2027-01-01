@@ -30,11 +30,6 @@ export function RequiredSkillsSection({
   const { t } = useTranslation();
   if (requiredSkills.length === 0) return null;
 
-  const addLabel =
-    target.plans?.length === 0
-      ? t('skills.fitCheck.createPlanAndAdd')
-      : t('skills.requiredSkills.addToPlan');
-
   const planEntries = targetPlanEntries(target);
   const untrained = requiredSkills.filter(
     (req) => (trainedSkills.get(req.skillTypeID)?.level ?? 0) < req.level
@@ -42,6 +37,12 @@ export function RequiredSkillsSection({
   const unplanned = untrained.filter(
     (req) => !isEntryCovered(planEntries, req.skillTypeID, req.level)
   );
+  const addLabel =
+    target.plans?.length === 0
+      ? t('skills.fitCheck.createPlanAndAdd')
+      : unplanned.length > 1
+        ? t('skills.fitCheck.addAllToPlan')
+        : t('skills.requiredSkills.addToPlan');
 
   return (
     <div>

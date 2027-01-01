@@ -79,6 +79,12 @@ export function countRecent(timesMs: readonly number[], nowMs: number): number {
   return timesMs.filter((timeMs) => timeMs >= since).length;
 }
 
+export function hasChartedKill(kills: readonly KillRecord[], nowMs: number): boolean {
+  const now = new Date(nowMs);
+  const since = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (CHART_MONTHS - 1), 1);
+  return kills.some((kill) => kill.timeMs >= since);
+}
+
 export function monthlyBySpace(kills: readonly KillRecord[], nowMs: number): MonthBucket[] {
   const now = new Date(nowMs);
   const buckets: MonthBucket[] = [];

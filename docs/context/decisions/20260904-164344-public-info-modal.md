@@ -26,4 +26,4 @@ publicInfoData.ts` instead read-throughs `esi/cache.ts` under the global
   other public, rarely-changing lookups (station/structure names).
 - **CEO name resolves via `resolveNames` (`POST /universe/names`)**, not a
   second `getCharacterPublicInfo` call — `CorporationPublicInfo` only carries
-  `ceo_id`, and a name is all the Corporation tab needs.
+  `ceo_id`, and a name is all the corporation view needs.

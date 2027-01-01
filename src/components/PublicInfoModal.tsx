@@ -1,6 +1,6 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { cx } from '@/lib/cx';
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Button,
@@ -58,27 +58,25 @@ const LazyFactionModal = lazy(() =>
   guarded(() => import('@/features/standings/modal/FactionModal'))
 );
 const LazyPilotProfileView = lazy(() =>
-  guarded(() => import('@/features/travel/PilotProfileView'))
+  guarded(() => import('@/features/travel/PilotProfileDialogView'))
 );
 
 type EntityRequest = PublicInfoRequest & { kind: Exclude<PublicInfoKind, 'faction'> };
 
 type Loaded =
   | { kind: 'unknown' }
-  | { kind: 'character'; profile: PilotProfile; factionId: number | undefined }
+  | { kind: 'character'; profile: PilotProfile }
+  | { kind: 'npcAgent'; profile: PilotProfile; factionId: number | undefined }
   | { kind: 'corporation'; data: PublicCorporationInfo }
   | { kind: 'alliance'; data: PublicAllianceInfo };
-
-type PilotTab = 'character' | 'employment' | 'interactions';
 
 async function loadEntity({ kind, id }: EntityRequest): Promise<Loaded> {
   if (kind === 'character') {
     const profile = await loadPilotProfile(id);
     if (profile === null) return { kind: 'unknown' };
-    const corporation = isNpcCharacterId(id)
-      ? await loadPublicCorporationInfo(profile.corporationId)
-      : null;
-    return { kind, profile, factionId: corporation?.faction_id };
+    if (!isNpcCharacterId(id)) return { kind, profile };
+    const corporation = await loadPublicCorporationInfo(profile.corporationId);
+    return { kind: 'npcAgent', profile, factionId: corporation?.faction_id };
   }
   if (kind === 'corporation') {
     const data = await loadPublicCorporationInfo(id);
@@ -92,7 +90,7 @@ async function loadEntity({ kind, id }: EntityRequest): Promise<Loaded> {
 
 function nameOf(loaded: Loaded | undefined): string | undefined {
   if (!loaded || loaded.kind === 'unknown') return undefined;
-  return loaded.kind === 'character' ? loaded.profile.name : loaded.data.name;
+  return 'profile' in loaded ? loaded.profile.name : loaded.data.name;
 }
 
 function zkillUrlOf({ kind, id }: EntityRequest): string | null {
@@ -146,13 +144,7 @@ function EntityDialog({ request }: { request: EntityRequest }) {
       tabs.push({ id: 'interactions', label: t('interactions.tab') });
     }
   }
-  const [chosen, setChosen] = useState<{ key: string; tab: PilotTab } | null>(null);
-  const offered = (tab: string | null) => tabs.some((entry) => entry.id === tab);
-  const activeTab: PilotTab = offered(urlTab)
-    ? (urlTab as PilotTab)
-    : chosen?.key === key && offered(chosen.tab)
-      ? chosen.tab
-      : 'character';
+  const activeTab = tabs.find((entry) => entry.id === urlTab)?.id ?? 'character';
 
   const [resultRef, , holdFocus] = useRetryFocus<HTMLDivElement>(
     activeTab !== 'character' || load.status === 'ready'
@@ -179,6 +171,12 @@ function EntityDialog({ request }: { request: EntityRequest }) {
       <Loading />
     );
 
+  const zkillLink = zkillUrl && (
+    <ExternalLink href={zkillUrl} className="text-xs">
+      {t('publicInfo.zkillboard')}
+    </ExternalLink>
+  );
+
   return (
     <Modal
       open
@@ -189,16 +187,13 @@ function EntityDialog({ request }: { request: EntityRequest }) {
       onBack={back}
       titleActions={
         <>
-          {zkillUrl && (
-            <ExternalLink href={zkillUrl} className="text-xs">
-              {t('publicInfo.zkillboard')}
-            </ExternalLink>
-          )}
+          {!isPhone && zkillLink}
           <OpenInEveButton kind="information" id={id} name={title} />
         </>
       }
     >
       <div ref={resultRef} tabIndex={-1} className="space-y-3 focus:outline-none">
+        {isPhone && zkillLink && <div className="flex justify-end">{zkillLink}</div>}
         {tabs.length === 0 ? (
           overview
         ) : (
@@ -207,10 +202,7 @@ function EntityDialog({ request }: { request: EntityRequest }) {
               tabsId={tabsId}
               tabs={tabs}
               value={activeTab}
-              onChange={(next) => {
-                setChosen({ key, tab: next as PilotTab });
-                setUrlTab(next);
-              }}
+              onChange={setUrlTab}
               label={t('publicInfo.tabsLabel')}
             />
             <TabPanel tabsId={tabsId} tabId={activeTab}>
@@ -265,7 +257,7 @@ function Overview({ loaded }: { loaded: Loaded }) {
       />
     );
   }
-  if (loaded.kind === 'character' && isNpcCharacterId(loaded.profile.characterId)) {
+  if (loaded.kind === 'npcAgent') {
     return (
       <div className="space-y-4">
         <NpcCharacterCard profile={loaded.profile} factionId={loaded.factionId} />
@@ -278,7 +270,7 @@ function Overview({ loaded }: { loaded: Loaded }) {
   return (
     <Suspense fallback={<Loading />}>
       {loaded.kind === 'character' ? (
-        <LazyPilotProfileView key={loaded.profile.characterId} profile={loaded.profile} inDialog />
+        <LazyPilotProfileView key={loaded.profile.characterId} profile={loaded.profile} />
       ) : loaded.kind === 'alliance' ? (
         <LazyAllianceTab key={loaded.data.alliance_id} data={loaded.data} />
       ) : isNpcCorporationId(loaded.data.corporation_id) ? (

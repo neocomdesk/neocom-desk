@@ -29,6 +29,7 @@ vi.mock('@/features/interactions/InteractionsTab', () => ({
 import { ESI_BASE_URL } from '@/esi/client';
 import { db } from '@/db';
 import { PublicInfoModal } from './PublicInfoModal';
+import { fetchPilotKillmails } from '@/lib/zkillboard';
 import { EntityInfoRoute } from '@/features/entities';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { usePublicInfoModalStore } from '@/stores/publicInfoModal';
@@ -256,6 +257,30 @@ describe('PublicInfoModal', () => {
     expect(within(dialog).getByText('Kills, last 30 days')).toBeInTheDocument();
     expect(within(dialog).getByText('Losses, last 30 days')).toBeInTheDocument();
     expect(within(dialog).getByText('Recent kills and losses')).toBeInTheDocument();
+  });
+
+  it('counts every loss in 30 days, not only those among the newest killmails', async () => {
+    const recent = new Date(Date.now() - 86_400_000).toISOString();
+    const loss = (killmailId: number) => ({
+      killmailId,
+      hash: 'h',
+      side: 'loss' as const,
+      value: null,
+      detail: { time: recent } as never,
+    });
+    vi.mocked(fetchPilotKillmails).mockImplementation(async (_id, limit) => ({
+      ok: true,
+      entries:
+        limit === Number.POSITIVE_INFINITY ? Array.from({ length: 30 }, (_, i) => loss(i + 1)) : [],
+    }));
+    mockCharacter(99, pilotOf('Busy Pilot', 9));
+
+    renderModal();
+    act(() => usePublicInfoModalStore.getState().open('character', 99));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText('30')).toBeInTheDocument();
+    vi.mocked(fetchPilotKillmails).mockImplementation(async () => ({ ok: true, entries: [] }));
   });
 
   it("follows the live affiliation, not a stale public record's corporation", async () => {

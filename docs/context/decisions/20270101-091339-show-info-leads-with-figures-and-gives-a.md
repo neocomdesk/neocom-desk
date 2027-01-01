@@ -11,7 +11,8 @@ _Recorded 2027-01-01._
 - **zKillboard sits in the title actions** beside Open in EVE, for all three kinds.
 - **An item leads with what to do and what it does**: What to do with it (every row closed, its figure on the
   row), ship bonuses, a Key figures block, required skills, then the description and Made from. Everything else
-  is under More attributes. Stream layout is unchanged.
+  is under More attributes. The stream layout keeps its columns
+  and order; its rows drop the same noise.
 - **A row that says nothing is not shown**: a zero that only means "not set", volume (already in the header) and
   the no-limit directional scan range.
 - **Missing skills are added to a plan with one button**, not one per skill.

@@ -8,6 +8,7 @@ import {
   summarizeKills,
   topShips,
   type KillRecord,
+  hasChartedKill,
 } from './killActivity';
 
 const NOW = Date.parse('2026-10-08T12:00:00Z');
@@ -106,5 +107,19 @@ describe('shownLastKill', () => {
 
   it('has nothing to show for no kill', () => {
     expect(shownLastKill(null, NOW)).toBeNull();
+  });
+});
+
+describe('hasChartedKill', () => {
+  const now = Date.parse('2027-01-15T00:00:00Z');
+  const kill = (at: string) => ({ timeMs: Date.parse(at), space: null }) as KillRecord;
+
+  it('counts a kill with no known space', () => {
+    expect(hasChartedKill([kill('2027-01-01T00:00:00Z')], now)).toBe(true);
+  });
+
+  it('ignores a kill older than the first charted month', () => {
+    expect(hasChartedKill([kill('2026-07-31T23:59:59Z')], now)).toBe(false);
+    expect(hasChartedKill([kill('2026-08-01T00:00:00Z')], now)).toBe(true);
   });
 });

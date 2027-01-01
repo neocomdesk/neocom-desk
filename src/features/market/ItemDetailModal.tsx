@@ -17,7 +17,7 @@ import {
   TypeIcon,
   useTabsId,
 } from '@/components/ui';
-import { COMPARED_HUBS, DEFAULT_TRADE_HUB, TRADE_HUBS } from '@/market/hubs';
+import { DEFAULT_TRADE_HUB, TRADE_HUBS } from '@/market/hubs';
 import type { AttributeDictionary, DisplayAttribute } from '@/engine/market/itemAttributes';
 import {
   itemAttributeSections,
@@ -112,6 +112,8 @@ interface DetailData {
 type PriceState =
   { status: 'loading' } | { status: 'ready'; summary: OrderBookSummary } | { status: 'error' };
 
+const HEADER_VOLUME_ID = 161;
+
 async function loadDetailData(typeId: number): Promise<DetailData> {
   const [type, dictionary, skillAttributeModifiers, skills] = await Promise.all([
     loadTypeDetail(typeId),
@@ -130,6 +132,7 @@ async function loadDetailData(typeId: number): Promise<DetailData> {
     sections: itemAttributeSections(type.dogma_attributes, dictionary, names, {
       kind,
       omitSkillRequirementRows: true,
+      omitAttributeIds: new Set([HEADER_VOLUME_ID]),
     }),
     requiredSkills: extractRequiredSkills(type.dogma_attributes),
     allSkillNames,
@@ -251,9 +254,10 @@ export function ItemDetailModal({
       {
         kind: data.kind,
         omitSkillRequirementRows: true,
-        omitAttributeIds: mutation
-          ? new Set(Object.keys(mutation.attributes).map(Number))
-          : undefined,
+        omitAttributeIds: new Set([
+          HEADER_VOLUME_ID,
+          ...Object.keys(mutation?.attributes ?? {}).map(Number),
+        ]),
       }
     );
   }, [data, dynamicRecord, dynamicNames, mutation]);
@@ -289,12 +293,9 @@ export function ItemDetailModal({
       />
     ) : null;
   };
-  const inRouter = useInRouterContext();
-  const sellTableShowsPrices =
-    inRouter &&
-    abyssal === false &&
-    priceMarket?.kind === 'hub' &&
-    COMPARED_HUBS.some((hub) => hub.stationId === priceLocation?.hubStationId);
+  const description = data?.type.description && category.status === 'ready' && (
+    <ItemDescription markup={data.type.description} full={category.data === IMPLANT_CATEGORY_ID} />
+  );
   const showMarketLink = showOpenInMarket && abyssal === false;
 
   const abyssalDetail = (
@@ -426,12 +427,7 @@ export function ItemDetailModal({
                             />
                           )
                         : priceState.status !== 'error' && (
-                            <p
-                              className={cx(
-                                'flex-wrap gap-x-4 text-text-dim',
-                                sellTableShowsPrices ? 'hidden stream:flex' : 'flex'
-                              )}
-                            >
+                            <p className="flex flex-wrap gap-x-4 text-text-dim">
                               {priceMarket && priceMarketName && (
                                 <span className="text-text">
                                   {t(
@@ -472,6 +468,8 @@ export function ItemDetailModal({
                 </div>
 
                 <div className="stream:hidden">{whatToDo}</div>
+
+                {isStreamMode() && description}
 
                 <AbyssalItemDetail
                   typeId={typeId}
@@ -515,12 +513,7 @@ export function ItemDetailModal({
                   />
                 </div>
 
-                {data.type.description && category.status === 'ready' && (
-                  <ItemDescription
-                    markup={data.type.description}
-                    full={category.data === IMPLANT_CATEGORY_ID}
-                  />
-                )}
+                {!isStreamMode() && description}
 
                 <PlanetaryProduction pi={pi} typeId={typeId} />
 
@@ -599,8 +592,8 @@ function FindInAssetsLink({
   replace: boolean;
 }) {
   const { t } = useTranslation();
-  const inRouter = useInRouterContext();
   const signedIn = useActiveCharacter((state) => state.activeCharacterId !== null);
+  const inRouter = useInRouterContext();
   const owned = useOwnedAssetIndex(inRouter && signedIn);
   if (owned?.typeIds.has(typeId) !== true) return null;
   return (
