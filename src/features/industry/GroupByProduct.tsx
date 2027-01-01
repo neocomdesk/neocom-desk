@@ -106,7 +106,7 @@ export function GroupByProduct({ members, catalog, canBuild, onBuildHere }: Grou
         columns={columns}
         rows={rows}
         rowKey={(row) => row.key}
-        label={t('industry.groupViews.tree')}
+        label={t('industry.layout.views.tree')}
         density="compact"
         responsive="stack"
         stackLayout="dense"

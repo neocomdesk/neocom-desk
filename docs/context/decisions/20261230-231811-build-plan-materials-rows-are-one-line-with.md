@@ -18,8 +18,7 @@ _Recorded 2026-12-30._
 - **Notes became marks with a tooltip.** A thin market is an amber warning mark before the
   price, and an average above the lowest sell a dim info mark; when the whole order fills at
   the lowest sell there is none. Where the stock sits opens from a dim location pin beside
-  Have, since the dashed number under it was a second line on every row. Build Group and
-  Invention keep the dashed number and the written price line.
+  Have, since the dashed number under it was a second line on every row. Invention keeps the dashed number and the written price line.
 - **The strategy and the owned-stock settings share one Options panel**, with a one-line
   summary beside it, because they are set once and were two rows above every visit's list.
   On a phone it also holds Sort. "Use assets for all N" is on the To buy heading and above

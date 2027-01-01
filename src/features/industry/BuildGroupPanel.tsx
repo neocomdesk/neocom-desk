@@ -5,7 +5,6 @@ import {
   IskAmount,
   Button,
   EmptyState,
-  LiveStatus,
   Modal,
   Panel,
   Spinner,
@@ -34,14 +33,12 @@ import type { PiData } from '@/sde/types';
 import { nameForType, toIndustryBlueprint, type BlueprintCatalog } from './blueprintCatalog';
 import type { BuildGroup } from './buildGroups';
 import type { BuildPlanPricingInputs } from './buildPlanPricingInputs';
-import { AutoBuildControl } from './AutoBuildControl';
 import { GroupCraftedPanel } from './GroupCraftedPanel';
 import { GroupMaterialsPanel } from './GroupMaterialsPanel';
 import type { CorpOwnedStockState } from './corpOwnedStock';
 import { buildablePlanIds, groupBuildHerePatches, type BuildHereChoice } from './groupBuildHere';
 import { GroupByProduct } from './GroupByProduct';
 import { GroupRunOrder } from './GroupRunOrder';
-import { MaterialsLayoutSwitch } from './MaterialsLayoutSwitch';
 import { useMaterialsLayout } from './materialsLayout';
 import { GroupBeforeYouStart } from './GroupBeforeYouStart';
 import { GroupBiggestLoss } from './GroupBiggestLoss';
@@ -50,9 +47,8 @@ import { GroupCheapestMix } from './GroupCheapestMix';
 import { groupMissing } from './groupMissing';
 import { GroupCostPanel } from './GroupCostPanel';
 import { GroupPlansPanel } from './GroupPlansPanel';
+import { GroupVerdictHero } from './GroupVerdictHero';
 import { GroupPlanTierPicker } from './GroupPlanTierPicker';
-import { GroupSetupPanel } from './GroupSetupPanel';
-import { GroupSummaryCard } from './GroupSummaryCard';
 import { groupPlanFigures, groupStrategy } from './groupPlanFigures';
 import { hubLabel } from './groupHubLabel';
 import { computeGroupRollup } from './groupRollupView';
@@ -173,7 +169,6 @@ export function BuildGroupPanel({
     setMixUndo(new Map([...changes].map(([planId, bought]) => [planId, !bought])));
     onBoughtChange(changes);
   };
-  const viewSwitch = <MaterialsLayoutSwitch viewKey="industry.groupViews" inHeader />;
   const tierPlan = plans.find((plan) => plan.id === tierPlanId);
   const tierBlueprint = useMemo(() => {
     const entry = tierPlan && catalog.byBlueprintTypeID.get(tierPlan.blueprintTypeID);
@@ -328,6 +323,29 @@ export function BuildGroupPanel({
     </div>
   );
 
+  const autoBuildProps = {
+    maxDepth: autoBuild.maxDepth,
+    scope: autoBuild.scope,
+    disabled: applyingAutoBuild,
+    initialStrategy: strategy,
+    confirmMessage: t('industry.autoBuildConfirmGroup', {
+      count: autoBuild.affectedCount,
+    }),
+    onApply: (options: { strategy: BuildStrategy }) => {
+      setApplyingAutoBuild(true);
+      void onAutoBuild({ ...options, depth: autoBuild.maxDepth })
+        .then((changed) => {
+          if (changed === undefined) return;
+          setAutoBuildToast(
+            changed === 0
+              ? t('industry.autoBuildGroupNothing')
+              : t('industry.autoBuildGroupApplied', { count: changed })
+          );
+        })
+        .finally(() => setApplyingAutoBuild(false));
+    },
+  };
+
   const breakdown = (
     <>
       {mix && <GroupCheapestMix mix={mix} onApply={() => applyMix(mix.changes)} />}
@@ -341,30 +359,6 @@ export function BuildGroupPanel({
           groupVolume={groupVolume}
         />
       )}
-      <GroupSetupPanel plans={plans} onRetarget={() => setRetargeting(true)}>
-        <AutoBuildControl
-          maxDepth={autoBuild.maxDepth}
-          scope={autoBuild.scope}
-          disabled={applyingAutoBuild}
-          initialStrategy={strategy}
-          confirmMessage={t('industry.autoBuildConfirmGroup', {
-            count: autoBuild.affectedCount,
-          })}
-          onApply={(options) => {
-            setApplyingAutoBuild(true);
-            void onAutoBuild({ ...options, depth: autoBuild.maxDepth })
-              .then((changed) => {
-                if (changed === undefined) return;
-                setAutoBuildToast(
-                  changed === 0
-                    ? t('industry.autoBuildGroupNothing')
-                    : t('industry.autoBuildGroupApplied', { count: changed })
-                );
-              })
-              .finally(() => setApplyingAutoBuild(false));
-          }}
-        />
-      </GroupSetupPanel>
       {!loading && (
         <GroupBeforeYouStart
           missing={missing}
@@ -378,20 +372,6 @@ export function BuildGroupPanel({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <h1
-            tabIndex={-1}
-            className="truncate text-sm font-semibold tracking-widest text-text uppercase focus:outline-none"
-          >
-            {group.name}
-          </h1>
-          <span className="shrink-0 text-xs text-text-dim">
-            {t('industry.groupMemberCount', { count: plans.length })}
-          </span>
-        </div>
-      </div>
-
       {buildHereUndo && (
         <Toast
           instance={buildHereUndo}
@@ -429,26 +409,26 @@ export function BuildGroupPanel({
           ))}
         </ul>
       )}
-      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
-        <aside className="space-y-4 md:max-xl:columns-2 md:max-xl:gap-4 md:max-xl:space-y-0 md:max-xl:*:mb-4 md:max-xl:*:break-inside-avoid xl:col-start-2 xl:row-start-1">
-          {!narrow && copyButton(t('industry.copyShoppingListShort'), 'w-full')}
-          {refreshing && <p className="text-xs text-text-dim">{t('industry.groupUpdating')}</p>}
-          <LiveStatus>
-            {groupCopyStatus === 'copied' ? t('industry.copyShoppingListDone') : null}
-          </LiveStatus>
-          {copyState?.status === 'failed' && (
-            <InlineError>{t('industry.copyShoppingListFailed')}</InlineError>
-          )}
-          {mixedHubs}
-          {loading ? (
-            <div className="flex justify-center py-4">
-              <Spinner label={t('common.loading')} />
-            </div>
-          ) : (
-            <GroupSummaryCard view={view} />
-          )}
-          {!narrow && breakdown}
-        </aside>
+      <GroupVerdictHero
+        name={group.name}
+        plans={plans}
+        view={view}
+        loading={loading}
+        onRetarget={() => setRetargeting(true)}
+      >
+        {refreshing && <p className="text-xs text-text-dim">{t('industry.groupUpdating')}</p>}
+        {!rollup.singleHub && copyState?.status === 'failed' && (
+          <InlineError>{t('industry.copyShoppingListFailed')}</InlineError>
+        )}
+        {mixedHubs}
+      </GroupVerdictHero>
+
+      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
+        {!narrow && (
+          <aside className="space-y-4 md:max-xl:columns-2 md:max-xl:gap-4 md:max-xl:space-y-0 md:max-xl:*:mb-4 md:max-xl:*:break-inside-avoid xl:col-start-2 xl:row-start-1">
+            {breakdown}
+          </aside>
+        )}
 
         <div className="min-w-0 space-y-4 xl:col-start-1 xl:row-start-1">
           <GroupPlansPanel
@@ -482,7 +462,20 @@ export function BuildGroupPanel({
             canBuild={canBuild}
             onBuildInstead={buildInstead}
             refreshing={refreshing}
-            viewSwitch={viewSwitch}
+            autoBuild={autoBuildProps}
+            copyState={groupCopyStatus}
+            copyBlocked={
+              refreshing
+                ? t('industry.groupUpdating')
+                : canCopy
+                  ? null
+                  : t('industry.copyShoppingListNothing')
+            }
+            onCopy={
+              !narrow && rollup.singleHub
+                ? () => void handleCopy(GROUP_COPY, rollup.shoppingMaterials)
+                : undefined
+            }
             otherView={
               layout === 'sections' ? undefined : loading ? (
                 <Spinner label={t('common.loading')} />
