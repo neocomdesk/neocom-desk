@@ -8,7 +8,7 @@ if (!prArg) {
   process.exit(2);
 }
 
-const REQUIRED_CONTEXT_POLL_ATTEMPTS = 4;
+const REQUIRED_CONTEXT_POLL_ATTEMPTS = 40;
 const REQUIRED_CONTEXT_POLL_INTERVAL_MS = 15_000;
 
 const FALLBACK_REQUIRED_CONTEXTS = ['ci'];
@@ -73,9 +73,12 @@ if (isConflicting(state)) {
   process.exit(0);
 }
 
-tryRun('gh', ['pr', 'checks', prArg, '--watch', '--interval', '30']);
+function watchChecks(prArg) {
+  tryRun('gh', ['pr', 'checks', prArg, '--watch', '--interval', '30']);
+  return evaluateRequiredContexts(prArg, requiredContexts);
+}
 
-let { failed, missing, unfinished } = evaluateRequiredContexts(prArg, requiredContexts);
+let { failed, missing, unfinished } = watchChecks(prArg);
 
 for (
   let attempt = 1;
@@ -85,7 +88,7 @@ for (
   attempt++
 ) {
   sleepSync(REQUIRED_CONTEXT_POLL_INTERVAL_MS);
-  ({ failed, missing, unfinished } = evaluateRequiredContexts(prArg, requiredContexts));
+  ({ failed, missing, unfinished } = watchChecks(prArg));
 }
 
 if (failed.length > 0) {
