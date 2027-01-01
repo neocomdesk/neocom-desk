@@ -1,8 +1,11 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Field, InfoTooltip } from '@/components/ui';
+import { Button, Field, InfoTooltip, SegmentedControl, Spinner } from '@/components/ui';
+import { StationPicker } from '@/features/places/StationPicker';
 import { facilityBaseYieldFor } from '@/engine/industry/refiningSetup';
 import { formatPercent } from './formatPercent';
 import { InlinePercent } from './InlinePercent';
+import { loadReprocessingStations } from './stationTax';
 import { useReferenceSkillsMultiplier } from './useReferenceSkillsMultiplier';
 import type { useRefiningSetup } from './useRefiningSetup';
 
@@ -67,15 +70,73 @@ export function RefiningSetupFields({
         </Field>
       )}
       <Field {...described(t('settings.refiningTaxLabel'), t('settings.refiningTaxHint'))}>
-        <InlinePercent
-          className={ON_COLUMN_EDGE}
-          fraction={refining.setup.taxRate}
-          name={t('settings.refiningTaxLabel')}
-          min={0}
-          max={100}
-          onCommit={(fraction) => void refining.setTaxRate(fraction)}
-        />
+        <ReprocessingTax refining={refining} />
       </Field>
     </>
+  );
+}
+
+function ReprocessingTax({ refining }: { refining: ReturnType<typeof useRefiningSetup> }) {
+  const { t } = useTranslation();
+  const pickerId = useId();
+  const { taxSource, stationTax, pinnedStationId, setup } = refining;
+  return (
+    <div className="w-full space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <SegmentedControl
+          label={t('settings.refiningTaxSourceLabel')}
+          size="sm"
+          uppercase={false}
+          options={[
+            { value: 'manual', label: t('settings.refiningTaxManual') },
+            { value: 'station', label: t('settings.refiningTaxStation') },
+          ]}
+          value={taxSource}
+          onChange={(source) => void refining.setTaxSource(source)}
+        />
+        {taxSource === 'manual' ? (
+          <InlinePercent
+            fraction={setup.taxRate}
+            name={t('settings.refiningTaxLabel')}
+            min={0}
+            max={100}
+            onCommit={(fraction) => void refining.setTaxRate(fraction)}
+          />
+        ) : stationTax === undefined ? (
+          <Spinner size="sm" label={t('settings.refiningTaxLoading')} showLabel />
+        ) : (
+          <span className="tabular-nums">{formatPercent(setup.taxRate)}</span>
+        )}
+      </div>
+      {taxSource === 'station' && (
+        <div className="max-w-sm space-y-1">
+          <StationPicker
+            id={pickerId}
+            loadStations={loadReprocessingStations}
+            label={t('settings.refiningStationLabel')}
+            placeholder={t('settings.refiningStationPlaceholder')}
+            optionsLabel={t('settings.refiningStationOptions')}
+            picked={stationTax ?? null}
+            onPick={(station) => void refining.setPinnedStationId(station.id)}
+          />
+          {stationTax === null && (
+            <p className="text-text-dim">
+              {t('settings.refiningNoStation', { tax: formatPercent(refining.manualTaxRate) })}
+            </p>
+          )}
+          {stationTax?.current && (
+            <p className="text-text-dim">{t('settings.refiningCurrentStation')}</p>
+          )}
+          {stationTax && !stationTax.atStanding && (
+            <p className="text-text-dim">{t('settings.refiningNoStanding')}</p>
+          )}
+          {pinnedStationId !== 0 && (
+            <Button variant="ghost" size="sm" onClick={() => void refining.setPinnedStationId(0)}>
+              {t('settings.refiningUseCurrent')}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

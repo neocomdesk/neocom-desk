@@ -25,7 +25,7 @@ import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useFleetCatalog } from '../fleetFits';
 import { useFleetClock } from '../op/useFleetClock';
 import { placeNameOf, readAssets } from './assetsForReadiness';
-import { StationPicker, type PickedPlace } from './StationPicker';
+import { StationPicker, type PickedPlace } from '@/features/places/StationPicker';
 
 export function ShoppingListDialog({
   op,
@@ -160,7 +160,10 @@ export function ShoppingListDialog({
       <div className="space-y-3 p-4">
         <StationPicker
           id={`${id}-station`}
-          characterId={characterId}
+          structureCharacterId={characterId}
+          label={t('fleets.readiness.station')}
+          placeholder={t('fleets.readiness.stationPlaceholder')}
+          optionsLabel={t('fleets.readiness.stationOptions')}
           picked={place}
           onPick={setPlace}
         />

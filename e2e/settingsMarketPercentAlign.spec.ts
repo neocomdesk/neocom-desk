@@ -9,9 +9,9 @@ const SIZES = [
 for (const size of SIZES) {
   test(`Refining percent values sit on the hint edge at ${size.width}px`, async ({ page }) => {
     await page.setViewportSize(size);
-    await signInAndGoto(page, './settings/market');
+    await signInAndGoto(page, './settings/industry');
 
-    for (const name of ['Reprocessing yield', 'Reprocessing tax']) {
+    for (const name of ['Reprocessing yield']) {
       const button = page.getByRole('button', { name: new RegExp(`Edit ${name}`) });
       await expect(button).toBeVisible();
       const textX = await button.evaluate((el) => {
@@ -26,5 +26,11 @@ for (const size of SIZES) {
       const hintBox = await hint.boundingBox();
       expect(Math.abs(textX - hintBox!.x)).toBeLessThanOrEqual(1);
     }
+
+    const source = page.getByRole('group', { name: 'Tax source' });
+    const hint = source.locator('xpath=ancestor::*[.//p][1]//p').first();
+    const sourceBox = await source.boundingBox();
+    const hintBox = await hint.boundingBox();
+    expect(Math.abs(sourceBox!.x - hintBox!.x)).toBeLessThanOrEqual(1);
   });
 }
