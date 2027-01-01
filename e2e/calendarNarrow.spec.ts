@@ -108,9 +108,7 @@ test('RSVP buttons meet the 36px touch floor at 390px (#2107)', async ({ page })
   }
 });
 
-test('a Station Manager sees a moon chunk on the phone rail, without overflow', async ({
-  page,
-}) => {
+test('a Station Manager sees a moon pop on the phone rail, without overflow', async ({ page }) => {
   const longCorporation = 'Halcyon Forge Industries and Extraction Holdings';
   const now = Date.now();
   await page.route('https://esi.evetech.net/**', async (route) => {
