@@ -44,7 +44,7 @@ export function ActivityLogPanel() {
         stickyStart: true,
         stickyStartOnPanel: true,
         header: t('activityLog.columnEndpoint'),
-        className: 'font-mono text-[0.6875rem] text-text-dim',
+        className: 'font-mono text-[0.6875rem] text-text-dim wrap-anywhere',
         sortValue: (entry) => ENDPOINT_ROUTES[entry.endpointId],
         render: (entry) => ENDPOINT_ROUTES[entry.endpointId],
       },

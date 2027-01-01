@@ -267,7 +267,7 @@ export function PlanetaryIndustry() {
                       label={t('piPlan.newToPi')}
                       onClick={() => setExplainerOpen(true)}
                     />
-                    <PageSettingsButton pageName={t('pi.title')} section="industry">
+                    <PageSettingsButton pageName={t('pi.title')} section="pi">
                       <PiSettingsForm />
                     </PageSettingsButton>
                     {!visitor && (

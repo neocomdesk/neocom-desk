@@ -14,16 +14,18 @@ export function AnalyticsPanel() {
 
   return (
     <Panel title={t('settings.analyticsTitle')}>
-      <SettingsScopeHint scope="device" />
-      <Fields variant="form">
-        <CheckboxField
-          id="analytics-enabled"
-          label={t('settings.analyticsLabel')}
-          hint={t('settings.analyticsHint')}
-          checked={enabled}
-          onChange={() => void setEnabled(!enabled)}
-        />
-      </Fields>
+      <div className="space-y-3">
+        <SettingsScopeHint scope="device" />
+        <Fields variant="form">
+          <CheckboxField
+            id="analytics-enabled"
+            label={t('settings.analyticsLabel')}
+            hint={t('settings.analyticsHint')}
+            checked={enabled}
+            onChange={() => void setEnabled(!enabled)}
+          />
+        </Fields>
+      </div>
     </Panel>
   );
 }
