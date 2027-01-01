@@ -144,7 +144,7 @@ Corp kinds follow the same rules as every non-event kind: nothing is retained pa
 
 - Past is browsable for two weeks, but partial: ESI returns only upcoming events, so the history is what this device saw before each event started; days the app was never open for stay empty, and past days with nothing hatch.
 - ESI cap of 50 calendar events and 50 queue entries bounds the board; no paging.
-- No search, no sort, no per-item actions on non-calendar rows except the contract link; skill, job, extractor, moon-chunk, order rows are not links.
+- No search, no sort, no per-item actions on non-calendar rows except the contract link; skill, job, extractor, unshared moon pop, order rows are not links.
 - CSV covers calendar events only, ignoring kind/day filters and all other clocks.
 - Day-grid is not keyboard-navigable as a grid (each cell is a tab stop; up to 42).
 - Time zone setting (Local/EVE) is deliberately not applied to the Calendar grids (local-day buckets); event detail follows it and always shows EVE time too.
@@ -184,7 +184,7 @@ Corp kinds follow the same rules as every non-event kind: nothing is retained pa
 6. **Why store hidden kinds instead of shown ones?** A new kind added later would be absent from existing stored "shown" arrays and arrive switched off; as exclusions it shows on day one; unknown stored kinds are dropped (`calendarKindFilter.ts`).
 7. **Why does the phone use a 14-day ticker?** A month grid on a phone puts six weeks of scroll before today; the ticker is a rolling 14 days from the anchor (`Calendar.tsx:102`, `buildDaysFrom`); density toggle exists only for the wide grid.
 8. **How are contract deadlines computed?** Active contracts only; courier uses `courierDeliveryDeadlineMs` (accepted + days to complete) else `date_expired`; untitled couriers named "start -> end" via location lookups (`calendarBoardSources.ts`, `calendarBoardData.ts:loadCourierRouteNames`).
-9. **When does a moon chunk show?** When some Character of the account can read extractions for that corporation (`corpReadersFor`, `canReadMoonExtractions`); before arrival the deadline is chunk arrival with detail "arrives", after it natural decay with "decays if not fractured" (`calendarCorpDeadlines.ts`, `engine/corp/board.ts` `extractionItem`).
+9. **When does a moon pop show?** As a Shared Pop for a Character in its audience; otherwise when some Character of the account can read extractions for that corporation (`corpReadersFor`, `canReadMoonExtractions`); before arrival the deadline is chunk arrival with detail "arrives", after it natural decay with "decays if not fractured" (`calendarCorpDeadlines.ts`, `engine/corp/board.ts` `extractionItem`).
 
 ## Improvement ideas
 

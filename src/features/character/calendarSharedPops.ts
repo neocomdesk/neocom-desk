@@ -5,6 +5,7 @@ import type {
   CharacterBoardItem,
 } from '@/engine/character/board';
 import { MINUTE_MS } from '@/lib/age';
+import type { HiddenKindKey } from '@/engine/character/kindVisibility';
 import type { SharedPopView } from '@/sync/sharedPops';
 
 export interface SharedPopEntry {
@@ -216,6 +217,7 @@ export interface SharedPopBoardInput {
 export function boardSourcesWithSharedPops<D extends SharedPopBoardInput>(
   data: D,
   pref: SharedPopTimePref,
+  hidden: readonly HiddenKindKey[],
   calendarEvents: BoardCalendarEventSource[] | undefined = data.calendarEvents
 ): D & { moonPops?: BoardClockSource[] } {
   const readable = new Set(data.readableRefineries);
@@ -223,11 +225,13 @@ export function boardSourcesWithSharedPops<D extends SharedPopBoardInput>(
     data.moonChunks && unsharedChunks(data.moonChunks, data.sharedPops, data.loadedAtMs);
   const pops =
     data.sharedMoonPops && toSharedPopSources(data.sharedPops, readable, data.loadedAtMs, pref);
+  const standIns = hidden.includes('moonChunk')
+    ? data.sharedPops.filter(({ pop }) => !readable.has(pop.structureId))
+    : data.sharedPops;
   return {
     ...data,
     calendarEvents:
-      calendarEvents &&
-      dropEventsOfSharedPops(calendarEvents, data.sharedPops, data.loadedAtMs, pref),
+      calendarEvents && dropEventsOfSharedPops(calendarEvents, standIns, data.loadedAtMs, pref),
     moonPops: chunks || pops ? [...(chunks ?? []), ...(pops ?? [])] : undefined,
   };
 }

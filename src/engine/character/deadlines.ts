@@ -110,7 +110,9 @@ export function filterBySharingCorporation(
   items: readonly CharacterBoardItem[],
   filter: CorpEventFilter
 ): CharacterBoardItem[] {
-  return byCorporationField(items, filter, (item) => item.sharedBy);
+  return byCorporationField(items, filter, (item) =>
+    item.hideAs === 'moonChunk' ? undefined : item.sharedBy
+  );
 }
 
 function byCorporationField(

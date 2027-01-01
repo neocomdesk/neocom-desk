@@ -1,4 +1,4 @@
-# Scope decisions — Calendar gains a moon chunk kind (issue #1762)
+# Scope decisions — Calendar reads corp moon pops (issue #1762)
 
 _Recorded 2026-09-25 · issue #1762._
 

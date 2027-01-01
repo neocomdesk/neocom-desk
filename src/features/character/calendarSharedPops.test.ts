@@ -7,6 +7,7 @@ import { filterByCorporation, filterBySharingCorporation } from '@/engine/charac
 import { parseStartLink, popOfStartLink } from '@/features/survey/startLink';
 import type { SharedPopView } from '@/sync/sharedPops';
 import type { BoardCalendarEventSource, BoardClockSource } from '@/engine/character/board';
+import type { HiddenKindKey } from '@/engine/character/kindVisibility';
 import {
   boardSourcesWithSharedPops,
   dropEventsOfSharedPops,
@@ -408,13 +409,39 @@ describe('the board sources with Shared Pops resolved', () => {
   };
 
   it('drops the event that is the pop and rebuilds the pop rows at the chosen Pop Time', () => {
-    const out = boardSourcesWithSharedPops(data, 'asShared');
+    const out = boardSourcesWithSharedPops(data, 'asShared', []);
     expect(out.calendarEvents?.map((e) => e.id)).toEqual(['2']);
     expect(out.moonPops?.map((p) => p.id)).toEqual(['98000001_x1']);
   });
 
+  it('keeps the event of a moon the pilot hid as a corp chunk, so the moon stays on the Calendar', () => {
+    const readable = { ...data, readableRefineries: [named.pop.structureId] };
+    const ids = (hidden: HiddenKindKey[]) =>
+      boardSourcesWithSharedPops(readable, 'asShared', hidden).calendarEvents?.map((e) => e.id);
+    expect(ids(['moonChunk'])).toEqual(['1', '2']);
+    expect(ids([])).toEqual(['2']);
+  });
+
+  it('never hides a moon the pilot reads by corp through the sharing-corporation filter', () => {
+    const rows = (readable: Set<number>) =>
+      filterBySharingCorporation(
+        buildCharacterBoard({
+          nowMs: NOW,
+          moonPops: toSharedPopSources([entry()], readable, NOW),
+        }),
+        98_000_002
+      );
+    expect(rows(new Set([1_000_000_000_001]))).toHaveLength(1);
+    expect(rows(new Set())).toEqual([]);
+  });
+
   it('takes the events it is given (the RSVP overrides) in place of the read ones', () => {
-    const out = boardSourcesWithSharedPops(data, 'asShared', [{ ...other, response: 'declined' }]);
+    const out = boardSourcesWithSharedPops(
+      data,
+      'asShared',
+      [],
+      [{ ...other, response: 'declined' }]
+    );
     expect(out.calendarEvents).toEqual([{ ...other, response: 'declined' }]);
   });
 
@@ -451,7 +478,8 @@ describe('the board sources with Shared Pops resolved', () => {
         ],
         readableRefineries: [structureId, structureId + 1],
       },
-      'asShared'
+      'asShared',
+      []
     );
     expect(out.moonPops?.map((c) => [c.id, c.hideAs])).toEqual([
       [`${CORP.id}:moon:${structureId + 1}`, 'moonChunk'],
@@ -463,7 +491,8 @@ describe('the board sources with Shared Pops resolved', () => {
   it('leaves a source that could not be read unread', () => {
     const out = boardSourcesWithSharedPops(
       { ...data, calendarEvents: undefined, sharedMoonPops: undefined },
-      'asShared'
+      'asShared',
+      []
     );
     expect(out.calendarEvents).toBeUndefined();
     expect(out.moonPops).toBeUndefined();

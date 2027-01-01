@@ -232,6 +232,7 @@ function CalendarView({ scope, characterCount, onScope }: CalendarViewProps) {
       boardSourcesWithSharedPops(
         data,
         sharedPopTime,
+        hiddenKinds,
         data.calendarEvents &&
           applyResponseOverrides(
             data.calendarEvents,
@@ -240,7 +241,7 @@ function CalendarView({ scope, characterCount, onScope }: CalendarViewProps) {
             (source, response) => ({ ...source, response })
           )
       ),
-    [data, activeOverrides, sharedPopTime]
+    [data, activeOverrides, sharedPopTime, hiddenKinds]
   );
 
   const fleetOps = useFleetOps();

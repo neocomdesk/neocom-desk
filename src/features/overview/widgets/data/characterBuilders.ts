@@ -278,7 +278,7 @@ export const comingUp: Builder = (
   const to = '/calendar';
   if (!data) return blank(to, statusOf(feed));
   const board = buildCharacterBoard({
-    ...boardSourcesWithSharedPops(data, sharedPopTime),
+    ...boardSourcesWithSharedPops(data, sharedPopTime, hiddenKinds),
     nowMs: now,
   });
   const all = calendarEvents === 'all';
