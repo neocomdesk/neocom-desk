@@ -77,6 +77,11 @@ function applyPose(ship: ShipView, from: Pose, to: Pose, animate: boolean) {
   else if (from === 'siege') ship.setSiege(false, animate);
 }
 
+function applyExpanded(ship: ShipView, open: boolean, padding: number) {
+  ship.setExpanded(open);
+  ship.setPadding(open ? 0 : padding);
+}
+
 function fitSubsystems(ship: ShipView, ids: number[]) {
   ship.setSubsystems(ids).catch(() => undefined);
 }
@@ -133,11 +138,12 @@ export function ShipHologram({
     typeof WebGL2RenderingContext === 'undefined' ? 'failed' : 'loading'
   );
   const unavailable = status === 'failed';
-  const open = expanded && !unavailable;
   const shipModel = useShipModel((state) => state.value);
+  const open = expanded && (!unavailable || shipModel === 'off');
   const shipModelRead = useHydratedStore(useShipModel);
   const drawing = shipModelRead && !unavailable && (shipModel !== 'off' || open);
   const still = shipModel === 'still';
+  const flat = shipModelRead && !unavailable && shipModel === 'off';
   const inSiege = open ? previewSiege : siege;
   const pose: Pose = warp ? 'warp' : inSiege ? 'siege' : 'rest';
   const [panel, setPanel] = useState<AppearanceSection | null>(null);
@@ -316,10 +322,7 @@ export function ShipHologram({
         }
         if (backgroundNow.current !== sentBackground) shown.setBackground(backgroundNow.current);
         catchUp(shown, sentPaint);
-        if (expandedNow.current) {
-          shown.setExpanded(true);
-          shown.setPadding(0);
-        }
+        if (expandedNow.current) applyExpanded(shown, true, padding);
       })
       .catch(() => {
         if (!signal.aborted) setStatus((now) => (now === 'shown' ? now : 'failed'));
@@ -335,8 +338,7 @@ export function ShipHologram({
 
   useEffect(() => {
     expandedNow.current = open;
-    shownShip.current?.setExpanded(open);
-    shownShip.current?.setPadding(open ? 0 : padding);
+    if (shownShip.current) applyExpanded(shownShip.current, open, padding);
     const home = holder.current;
     if (!canvas?.parentNode || !home) return;
     if (open && fullHost) fullHost.append(canvas);
@@ -487,7 +489,7 @@ export function ShipHologram({
       >
         <ShipRender typeId={typeId} size={phone ? 256 : 512} eager />
       </div>
-      {(shown || (shipModelRead && !unavailable && shipModel === 'off')) && (
+      {(shown || flat) && (
         <div
           className={cx(
             'absolute left-1/2 -translate-x-1/2 [&_button]:max-h-[10cqw] [&_button]:max-w-[10cqw] [&_svg]:size-[min(1.25rem,3.5cqw)]',
@@ -536,12 +538,14 @@ export function ShipHologram({
         title={name}
         placement="full"
         titleActions={
-          <IconButton
-            variant="plain"
-            icon={<Download />}
-            label={t('fittings.ring.savePng')}
-            onClick={savePng}
-          />
+          shown && (
+            <IconButton
+              variant="plain"
+              icon={<Download />}
+              label={t('fittings.ring.savePng')}
+              onClick={savePng}
+            />
+          )
         }
       >
         <div className="absolute inset-0">
@@ -552,6 +556,13 @@ export function ShipHologram({
                 <div className="pointer-events-none absolute inset-0 m-auto aspect-square w-[min(100%,32rem)]">
                   <ShipRender typeId={typeId} size={512} eager />
                 </div>
+              )}
+              {unavailable && (
+                <OutcomeNote
+                  outcome={{ tone: 'alert', text: t('fittings.ring.shipViewFailed') }}
+                  as="p"
+                  className="absolute left-3 top-3 rounded-xs bg-bg/70 px-2 py-1"
+                />
               )}
               {pngFailed && (
                 <OutcomeNote

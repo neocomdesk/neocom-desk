@@ -505,6 +505,7 @@
         "jove": "Jove"
       },
       "savePng": "Save as PNG",
+      "shipViewFailed": "The 3D ship couldn't load.",
       "savePngFailed": "Couldn't save the image. Try again.",
       "defaultSkin": "Default",
       "resizeSkins": "Resize the SKIN list",

@@ -495,6 +495,7 @@
         "jove": "朱庇特"
       },
       "savePng": "保存为 PNG",
+      "shipViewFailed": "无法加载3D舰船。",
       "savePngFailed": "无法保存图片。请重试。",
       "defaultSkin": "默认",
       "resizeSkins": "调整 SKIN 列表大小",

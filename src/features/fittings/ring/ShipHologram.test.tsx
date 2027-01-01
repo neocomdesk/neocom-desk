@@ -152,6 +152,17 @@ describe('ShipHologram', () => {
       expect((show.mock.calls[0] as ShowCall)[2].still).toBe(true);
     });
 
+    it('keeps full screen open with a message when the ship cannot load from off', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      show.mockRejectedValue(new Error('offline'));
+      await useShipModel.getState().setValue('off');
+      render(<ShipHologram typeId={587} name="Rifter" />);
+      fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.expandShip' }));
+      const dialog = within(await screen.findByRole('dialog'));
+      expect(await dialog.findByText('fittings.ring.shipViewFailed')).toBeTruthy();
+      expect(dialog.queryByRole('button', { name: 'fittings.ring.savePng' })).toBeNull();
+    });
+
     it('draws no 3D until the ship is expanded when the setting is off', async () => {
       vi.stubGlobal('WebGL2RenderingContext', class {});
       shows();

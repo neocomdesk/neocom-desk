@@ -515,6 +515,7 @@
         "jove": "Jove"
       },
       "savePng": "Enregistrer en PNG",
+      "shipViewFailed": "Impossible de charger le vaisseau en 3D.",
       "savePngFailed": "Impossible d'enregistrer l'image. Réessayez.",
       "defaultSkin": "Par défaut",
       "resizeSkins": "Redimensionner la liste des SKIN",

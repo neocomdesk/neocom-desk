@@ -495,6 +495,7 @@
         "jove": "ジョーブ"
       },
       "savePng": "PNGで保存",
+      "shipViewFailed": "3D艦船を読み込めませんでした。",
       "savePngFailed": "画像を保存できませんでした。もう一度お試しください。",
       "defaultSkin": "デフォルト",
       "resizeSkins": "SKINリストのサイズを変更",
