@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Panel } from '@/components/ui';
+import { Button, Field, Fields, Panel } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { db } from '@/db';
 import { clearRouteSnapshots } from '@/lib/routeSnapshotCache';
 import { useOnline } from '@/stores/network';
 import { ResetViewPreferences } from '@/features/settings/ResetViewPreferences';
-import { ActionResult, SettingsHint } from '@/features/settings/settingsFields';
+import { ActionResult } from '@/features/settings/settingsFields';
 
 export function DataPanel() {
   const { t } = useTranslation();
@@ -25,26 +25,27 @@ export function DataPanel() {
 
   return (
     <Panel title={t('settings.dataTitle')}>
-      <div className="space-y-2">
-        <SettingsHint>{t('settings.dataHint')}</SettingsHint>
-        <Button size="sm" onClick={() => setConfirmingClear(true)}>
-          {t('settings.clearCache')}
-        </Button>
-        <ConfirmDialog
-          open={confirmingClear}
-          title={t('settings.clearCacheTitle')}
-          body={t(online ? 'settings.clearCacheBody' : 'settings.clearCacheBodyOffline')}
-          actionLabel={t('settings.clearCacheAction')}
-          cancelLabel={t('characters.cancel')}
-          failedLabel={t('settings.clearCacheFailed')}
-          onConfirm={handleClearCache}
-          onClose={() => setConfirmingClear(false)}
-        />
-        {clearedConfirm && (
-          <ActionResult kind="success">{t('settings.clearCacheConfirm')}</ActionResult>
-        )}
+      <Fields variant="form">
+        <Field label={t('settings.cacheLabel')} note={t('settings.dataHint')}>
+          <Button size="sm" onClick={() => setConfirmingClear(true)}>
+            {t('settings.clearCache')}
+          </Button>
+          {clearedConfirm && (
+            <ActionResult kind="success">{t('settings.clearCacheConfirm')}</ActionResult>
+          )}
+        </Field>
         <ResetViewPreferences />
-      </div>
+      </Fields>
+      <ConfirmDialog
+        open={confirmingClear}
+        title={t('settings.clearCacheTitle')}
+        body={t(online ? 'settings.clearCacheBody' : 'settings.clearCacheBodyOffline')}
+        actionLabel={t('settings.clearCacheAction')}
+        cancelLabel={t('characters.cancel')}
+        failedLabel={t('settings.clearCacheFailed')}
+        onConfirm={handleClearCache}
+        onClose={() => setConfirmingClear(false)}
+      />
     </Panel>
   );
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Fields, LiveStatus, Panel, ProgressBar } from '@/components/ui';
+import { Button, Field, Fields, LiveStatus, CollapsiblePanel, ProgressBar } from '@/components/ui';
 import { NeedsConnection } from '@/components/ui/NeedsConnection';
 import { useRetryFocus } from '@/lib/useRetryFocus';
 import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
@@ -18,6 +18,7 @@ import {
   type OfflineStatus,
   type StorageEstimate,
 } from './offlineStatus';
+import { usePhoneFold } from './usePhoneFold';
 
 type Run = { phase: 'idle' } | { phase: 'running'; done: number; total: number };
 
@@ -34,6 +35,7 @@ const REFRESH_STEPS = 50;
 export function OfflineDataPanel() {
   const { t } = useTranslation();
   const online = useOnline();
+  const fold = usePhoneFold();
   const [status, setStatus] = useState<OfflineStatus | null>(null);
   const [estimate, setEstimate] = useState<StorageEstimate | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
@@ -145,7 +147,12 @@ export function OfflineDataPanel() {
   }
 
   return (
-    <Panel>
+    <CollapsiblePanel
+      title={t('settings.offline.title')}
+      collapsible={fold.phone && !atRisk}
+      expanded={fold.expanded || atRisk}
+      onToggle={fold.toggle}
+    >
       <LiveStatus announceKey={announceKey}>{announcement}</LiveStatus>
       <div className="space-y-4">
         <SettingsHint>{t('settings.offline.hint')}</SettingsHint>
@@ -284,6 +291,6 @@ export function OfflineDataPanel() {
           </Field>
         </Fields>
       </div>
-    </Panel>
+    </CollapsiblePanel>
   );
 }

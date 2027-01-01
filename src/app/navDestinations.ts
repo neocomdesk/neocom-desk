@@ -260,8 +260,7 @@ export const NAV_PAGES = [
     group: 'footer',
     gating: 'ungated',
     mobileTab: false,
-    corpTabs: ['corporation', 'discord'],
-    corpTabCapabilities: { discord: 'canConfigureDiscord' },
+    corpTabs: ['corporation'],
   },
   {
     path: '/characters',

@@ -47,15 +47,15 @@ export function ImportPanel() {
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           className="hidden"
         />
-        <div className="flex items-center gap-2">
-          <Button size="sm" onClick={() => fileInputRef.current?.click()}>
-            {t('settings.backup.chooseFile')}
-          </Button>
-          <span className="min-w-0 truncate text-xs text-text-dim">
-            {file ? file.name : t('settings.backup.noFileChosen')}
-          </span>
-        </div>
         <Fields variant="form">
+          <Field label={t('settings.backup.fileLabel')}>
+            <Button size="sm" onClick={() => fileInputRef.current?.click()}>
+              {t('settings.backup.chooseFile')}
+            </Button>
+            <span className="min-w-0 truncate text-xs text-text-dim">
+              {file ? file.name : t('settings.backup.noFileChosen')}
+            </span>
+          </Field>
           <Field
             label={t('settings.backup.passwordLabel')}
             htmlFor="settings-backup-import-password"

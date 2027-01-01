@@ -22,7 +22,7 @@
       "pasteFit": "Collez un fit ou une liste d'objets en dehors d'une zone de texte et Neocom Desk l'ouvre dans Fittings ou Évaluation.",
       "pasteLocal": "Collez la liste du canal Local ou un D-Scan en dehors d'une zone de texte pour vérifier les pilotes dans Recherche de pilote.",
       "pasteBack": "Après un collage qui vous amène sur une page, le bouton Précédent du navigateur vous ramène là où vous étiez.",
-      "backup": "Paramètres › Appli et sauvegarde exporte une sauvegarde protégée par mot de passe de tous les personnages de cet appareil.",
+      "backup": "Paramètres › Sauvegarde et suppression exporte une sauvegarde protégée par mot de passe de tous les personnages de cet appareil.",
       "timeFormat": "Paramètres › Affichage bascule les minuteurs entre votre heure locale et l'heure EVE.",
       "textSize": "Paramètres › Affichage modifie la taille du texte sur cet appareil.",
       "numberFormat": "Paramètres › Affichage bascule les nombres entre 1,234.56, 1.234,56 et 1'234.56.",
@@ -5811,11 +5811,9 @@
     "groupCostMaterials": "Matériaux",
     "groupCostJobFees": "Frais de tâche",
     "groupCostTotal": "Total de fabrication",
-    "groupCostBuy": "Acheter <amount/>",
     "groupCostDifference": "Différence",
     "groupCostTime": "Durée des tâches",
     "groupCostVolume": "Volume des matériaux",
-    "groupSetup": "Configuration",
     "groupBuyAt": "Acheter à",
     "groupBuildAt": "Fabriquer à",
     "groupMixed": "Mixte",
@@ -5823,7 +5821,7 @@
     "groupPlanProduct": "Produit",
     "groupPlanRuns": "Cycles",
     "groupPlanBlueprint": "Blueprint",
-    "groupPlanBuildIt": "Fabriquer",
+    "groupPlanBuildIt": "Construire, hors stock",
     "groupPlanBuyIt": "Acheter",
     "groupPlanChoice": "Fabriquer ou acheter {{name}}",
     "groupPlanBuild": "Fabriquer",
@@ -5862,14 +5860,7 @@
     "groupMineralsMixedHubs": "Ces plans achètent dans des hubs commerciaux différents.",
     "groupVerdictBuild": "Fabriquer : <amount/> ISK de moins",
     "groupVerdictBuy": "Acheter : <amount/> ISK de moins",
-    "groupCostBuild": "Fabriquer <amount/>",
-    "groupCostPicked": "Choix <amount/>",
     "groupFilterEmpty": "Aucun matériau correspondant",
-    "groupViews": {
-      "sections": "Courses",
-      "tree": "Par produit",
-      "run": "Ordre"
-    },
     "groupBeforeOwned": "Avant le stock possédé",
     "groupStage": "Étape {{stage}} · {{time}}",
     "groupForProducts_many": "pour {{count}} produits",
@@ -17857,37 +17848,29 @@
       "permissions": "Autorisations",
       "industry": "Industrie",
       "pi": "Industrie planétaire",
-      "app": "Application et sauvegarde",
-      "device": "Déconnexion et suppression",
+      "backup": "Sauvegarde et suppression",
+      "app": "Application et stockage",
       "market": "Marché",
       "miningTax": "Taxe de minage lunaire",
       "fleets": "Flottes",
-      "characters": "Personnages",
       "corporation": "Corporation",
       "discord": "Discord",
       "travel": "Voyage",
       "notifications": "Notifications",
-      "data": "Données en cache",
-      "offline": "Données hors ligne",
       "activity": "Journal d’activité",
       "sync": "Synchronisation et confidentialité"
     },
     "groups": {
       "preferences": "Préférences",
-      "defaults": "Valeurs par défaut",
-      "account": "Compte et appareil",
-      "data": "Données"
+      "pages": "Pages",
+      "corporation": "Corporation",
+      "account": "Compte et données"
     },
     "navLabel": "Sections des paramètres",
     "backToList": "Paramètres",
     "summary": {
       "display": "Texte : {{size}}, {{format}}",
       "industry": "ME {{me}}, TE {{te}}",
-      "charactersCurrent": "Personnage actuel",
-      "charactersAll": "Tous les personnages",
-      "charactersSome_one": "{{count}} personnage",
-      "charactersSome_many": "{{count}} personnages",
-      "charactersSome_other": "{{count}} personnages",
       "corporation_one": "Inactifs après {{count}} jour",
       "corporation_many": "Inactifs après {{count}} jours",
       "corporation_other": "Inactifs après {{count}} jours",
@@ -17897,7 +17880,7 @@
     },
     "industryBlueprintTitle": "Hypothèses de production",
     "lpValueLabel": "Votre valeur du LP (ISK par LP)",
-    "lpValueHint": "Laissez à 0 pour utiliser le taux du marché de chaque boutique. Saisissez un taux pour l’appliquer à toutes les boutiques.",
+    "lpValueHint": "0 utilise le taux du marché de chaque boutique.",
     "lpValueUseMarket": "Utiliser les taux du marché",
     "avoidedSystems": {
       "title": "Systèmes évités",
@@ -17924,7 +17907,7 @@
       "preferenceLabel": "Préférence d’itinéraire par défaut",
       "preferenceHint": "Le type d’itinéraire à planifier, comme dans le pilote automatique du jeu.",
       "penaltyLabel": "Pénalité de sécurité",
-      "penaltyHint": "De 0 à 100, comme le curseur du jeu. Plus elle est élevée, plus les itinéraires évitent les systèmes de basse sécurité. À 50, un long détour vaut mieux qu’un seul saut indésirable.",
+      "penaltyHint": "De 0 à 100, comme le curseur du jeu. Plus haut, plus la basse sécurité est évitée ; à 50, un long détour vaut mieux qu’un saut indésirable.",
       "penaltyShorterHint": "Les itinéraires les plus courts ne comptent que les sauts : il n’y a donc pas de pénalité de sécurité.",
       "avoidTitle": "Éviter aussi",
       "avoidSummary": "{{count}} sur {{total}} activés",
@@ -17958,6 +17941,7 @@
     "installMenuSteps": "Ouvrez le menu de votre navigateur et choisissez Installer l’application (ou Ajouter à l’écran d’accueil). Si vous ne la voyez pas, ce navigateur ne gère peut-être pas l’installation.",
     "installInstalled": "Neocom Desk est installé sur cet appareil.",
     "updateTitle": "Mises à jour de l’application",
+    "updateStatusLabel": "État",
     "updateAction": "Mettre à jour",
     "updateCheckAction": "Rechercher des mises à jour",
     "update": {
@@ -17972,7 +17956,7 @@
     "analyticsLabel": "Envoyer des statistiques d’utilisation",
     "analyticsHint": "N’envoie à PostHog que le nom de la page, le temps passé dessus et le nom d’une fonction ou d’une commande utilisée, ainsi que le déroulement d’une connexion. Jamais d’identifiants de personnage, de corporation ou autres, ni rien de ce que vous avez saisi.",
     "offline": {
-      "hint": "Les gros fichiers de référence et les pages de l’application se téléchargent à la première utilisation, ou en arrière-plan en Wi-Fi. Téléchargez tout pour travailler hors ligne.",
+      "hint": "Fichiers et pages se téléchargent au besoin, ou en arrière-plan en Wi-Fi. Téléchargez tout pour travailler hors ligne.",
       "packsLabel": "Téléchargé sur cet appareil",
       "packs": {
         "itemInfo": "Infos sur les objets",
@@ -18013,7 +17997,8 @@
       "failed_one": "{{count}} élément n’a pas pu être téléchargé.",
       "failed_many": "{{count}} éléments n’ont pas pu être téléchargés.",
       "failed_other": "{{count}} éléments n’ont pas pu être téléchargés.",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "title": "Données hors ligne"
     },
     "deviceCharacters_one": "{{count}} personnage est connecté sur cet appareil.",
     "deviceCharacters_many": "{{count}} personnages sont connectés sur cet appareil.",
@@ -18160,12 +18145,12 @@
           "securityRoute": "<route>Voyage › Sécurité du trajet</route> liste chaque système d’un itinéraire avec sa sécurité et les vaisseaux qui y ont été détruits durant la dernière heure. Dans ses Règles d’itinéraire, la préférence d’itinéraire « {{preference}} » choisit les systèmes de plus haute sécurité, même si l’itinéraire est plus long.",
           "learnMore": "Le <uni>Guide du nouveau joueur d’EVE University</uni> explique les idées de base du jeu, et sa page <money>Making Money</money> compare les façons de gagner des ISK. Les problèmes de compte, de facturation et en jeu relèvent du <ccp>site d’assistance de CCP</ccp>, pas de Neocom Desk."
         },
-        "delete": "Paramètres › Déconnexion et suppression › Supprimer toutes les données retire de notre serveur les données synchronisées de chaque personnage, ainsi que la liste des personnages qui sont les vôtres, puis efface cet appareil. Un autre appareil connecté garde sa propre copie et peut la resynchroniser. Déconnecter tous les personnages ne vide que cet appareil. Supprimer toutes les données propose aussi de quitter vos Communautés (coché par défaut), ce qui supprime aussitôt ce que vous y avez partagé, ainsi que vos Demandes et Engagements ; décochez pour y rester. Un admin de Communauté ne peut pas partir : une Communauté que vous dirigez est donc ignorée, transmettez-la ou supprimez-la, ce qui la supprime pour chaque Membre. Un personnage sans synchronisation depuis 90 jours est retiré automatiquement de ses Communautés. Les Demandes SRP et les lignes du Livre des taxes de corp font partie des registres de la corporation et restent avec elle ; Combien de temps mes données sont-elles conservées ? dit quand elles disparaissent. Les ops de flotte partagées que vous avez créées pour votre alliance ou via un lien sont aussi supprimées. Celles créées pour une corporation ou une Communauté restent, tout comme vos inscriptions et présences aux ops d’autres personnes, jusqu’à 30 jours après la fin de l’op.",
-        "install": "<link>Paramètres › Application et sauvegarde › Installer cette application</link> montre les étapes pour votre navigateur, ou un bouton Installer s’il en a un. Sur iPhone et iPad, l’installation est aussi ce qui fait fonctionner les notifications.",
-        "update": "L’application se met à jour toute seule en arrière-plan. Pour obtenir une nouvelle version tout de suite, allez dans Paramètres › Application et sauvegarde et appuyez sur Mettre à jour ou Rechercher des mises à jour. Elle vérifie puis recharge.",
+        "delete": "Paramètres › Sauvegarde et suppression › Supprimer toutes les données retire de notre serveur les données synchronisées de chaque personnage, ainsi que la liste des personnages qui sont les vôtres, puis efface cet appareil. Un autre appareil connecté garde sa propre copie et peut la resynchroniser. Déconnecter tous les personnages ne vide que cet appareil. Supprimer toutes les données propose aussi de quitter vos Communautés (coché par défaut), ce qui supprime aussitôt ce que vous y avez partagé, ainsi que vos Demandes et Engagements ; décochez pour y rester. Un admin de Communauté ne peut pas partir : une Communauté que vous dirigez est donc ignorée, transmettez-la ou supprimez-la, ce qui la supprime pour chaque Membre. Un personnage sans synchronisation depuis 90 jours est retiré automatiquement de ses Communautés. Les Demandes SRP et les lignes du Livre des taxes de corp font partie des registres de la corporation et restent avec elle ; Combien de temps mes données sont-elles conservées ? dit quand elles disparaissent. Les ops de flotte partagées que vous avez créées pour votre alliance ou via un lien sont aussi supprimées. Celles créées pour une corporation ou une Communauté restent, tout comme vos inscriptions et présences aux ops d’autres personnes, jusqu’à 30 jours après la fin de l’op.",
+        "install": "<link>Paramètres › Application et stockage › Installer cette application</link> montre les étapes pour votre navigateur, ou un bouton Installer s’il en a un. Sur iPhone et iPad, l’installation est aussi ce qui fait fonctionner les notifications.",
+        "update": "L’application se met à jour toute seule en arrière-plan. Pour obtenir une nouvelle version tout de suite, allez dans Paramètres › Application et stockage et appuyez sur Mettre à jour ou Rechercher des mises à jour. Elle vérifie puis recharge.",
         "pushKinds": "Les alertes à heure connue : la fin d’un niveau de compétence, l’arrêt de l’entraînement ou la fin d’une file, la fin d’une tâche industrielle (la vôtre ou celle de votre corporation), une livraison de transport due, un contrat ou un ordre de marché sur le point d’expirer, un saut de clone prêt, la fin d’une extraction PI ou l’expiration d’un extracteur, le début d’un événement du calendrier, une structure à court de carburant, et les minuteurs EVE comme la fin d’un renforcement. Alertes application fermée ajoute les notifications propres à EVE, comme une structure attaquée, les Incursions proches et les skyhooks pillables, et, si vous ajoutez le courrier, les nouveaux courriers, pour chaque personnage pour lequel vous l’activez. Tout le reste, y compris les alertes de Communauté, demande l’application ouverte. Les heures calmes (une plage quotidienne sans notification, réglée par appareil) font taire toutes les notifications push application fermée, sauf une invitation de flotte ; les alertes apparaissent quand même dans votre liste d’Alertes. Activez-les dans Paramètres › Notifications.",
         "permissions": "EVE n’accorde les autorisations qu’à la connexion : la connexion simple demande donc tout ce que lisent les pages, y compris les données de corporation, les marchés de structures et la fatigue de saut. Les données de corporation ne sont lues que dans la limite des rôles de corporation d’un personnage. Envie de moins ? <custom>Connectez-vous avec des autorisations personnalisées</custom> sur la page de connexion et décochez ce que vous préférez ne pas partager ; seuls les compétences, la file de compétences et la recherche de structures sont requis. Se reconnecter plus tard avec un personnage lui redemande tout ce qui lui manque en une fois, sauf ce que vous avez décoché. Ajoutez-en dans Paramètres › Autorisations ; révoquez sur la <ccp>page des applications autorisées d’EVE</ccp>. Les autorisations d’écriture dans EVE sont demandées la première fois que vous en utilisez une. Alertes application fermée a sa propre autorisation séparée par personnage, pour les notifications et, si vous les ajoutez, la position (alertes de proximité) et les en-têtes de courrier (alertes de nouveau courrier) uniquement. Le suivi de flotte par le serveur demande une autorisation de plus, la lecture de flotte, la première fois que vous l’activez pour une op, et conserve celles déjà accordées.",
-        "dataLag": "Les données d’EVE ne sont pas en direct. Neocom Desk réutilise les données propres d’un personnage pendant 10 minutes (un jour pour les constantes du jeu comme les noms d’objets), ou jusqu’à ce qu’EVE dise qu’elles peuvent changer, si c’est plus tard, pour que passer d’une page à l’autre ne redemande rien. EVE retient aussi certaines données pendant quelques minutes, et les données de corporation environ une heure : un minuteur court a donc pu déjà s’écouler. Le badge d’âge à côté du titre d’une page indique l’ancienneté de ses données : orange après une heure, rouge après un jour. Il est masqué sur les écrans étroits ; <data>Paramètres › Données en cache</data> liste chaque source. Un bouton Actualiser interroge EVE de nouveau immédiatement.",
+        "dataLag": "Les données d’EVE ne sont pas en direct. Neocom Desk réutilise les données propres d’un personnage pendant 10 minutes (un jour pour les constantes du jeu comme les noms d’objets), ou jusqu’à ce qu’EVE dise qu’elles peuvent changer, si c’est plus tard, pour que passer d’une page à l’autre ne redemande rien. EVE retient aussi certaines données pendant quelques minutes, et les données de corporation environ une heure : un minuteur court a donc pu déjà s’écouler. Le badge d’âge à côté du titre d’une page indique l’ancienneté de ses données : orange après une heure, rouge après un jour. Il est masqué sur les écrans étroits ; <data>Paramètres › Application et stockage</data> liste chaque source. Un bouton Actualiser interroge EVE de nouveau immédiatement.",
         "alerts": "Les Alertes sont le panneau de la cloche (appuyez sur A). Application ouverte, elle vérifie chaque personnage et déclenche des Alertes pour les événements activés dans Paramètres › Notifications. Application fermée, les alertes à heure connue comme la fin d’une compétence sont programmées jusqu’à 72 heures à l’avance et envoyées aux appareils dont les notifications sont activées. Alertes application fermée est désactivé tant que vous ne l’activez pas par personnage : vous autorisez ce personnage une seconde fois, pour les autorisations listées avant la connexion (notifications, et position et courrier si vous les incluez), et notre serveur consulte les notifications d’EVE et le système solaire du personnage environ toutes les 15 minutes et envoie les types choisis, avec leur texte, ainsi que toute Incursion ou skyhook pillable dans votre limite de sauts, via le service push de Google. Avant toute connexion, Neocom Desk liste les autorisations qu’il demandera et pourquoi, courrier compris, et vous pouvez écarter le courrier ou la position. Si vous incluez le courrier, notre serveur ne lit alors que vos en-têtes de courrier, jamais un message, et envoie l’expéditeur et l’objet de chaque nouveau courrier à votre appareil via le service push de Google. L’expéditeur et l’objet transitent par ce service et s’affichent dans la fenêtre contextuelle, ils peuvent donc apparaître sur un écran verrouillé. Notre serveur ne garde que le numéro du dernier courrier traité, et n’en garde aucun. Désactiver Alertes application fermée supprime ce jeton. Les heures calmes, réglées par appareil, suspendent les notifications sur une plage quotidienne (vous pouvez laisser passer les attaques) ; leurs horaires et leur fuseau horaire sont stockés avec l’enregistrement de l’appareil. Sur iPhone et iPad, installez d’abord l’application.",
         "characters": "Oui. Chaque personnage se connecte séparément : Personnages › Ajouter un personnage (appuyez sur C). Passez de l’un à l’autre avec le sélecteur ; triez-les ou groupez-les sur la page Personnages. Les Alertes, les Alertes application fermée et l’appartenance aux Communautés sont par personnage. Certaines pages, comme Contacts, peuvent montrer tous les personnages ensemble.",
         "rowMenus": "Les tableaux avec plusieurs actions par ligne affichent un bouton ⋮ (Plus d’actions) à la fin. Faites un clic droit sur la ligne, ou un appui prolongé sur téléphone, pour obtenir le même menu. Les widgets de l’Aperçu et les tuiles de fit ont aussi des menus. Pas de ⋮ : la ligne n’a qu’une action, cliquez simplement dessus.",
@@ -18184,7 +18169,7 @@
           "changeTitle": "Changer de personnage",
           "change": "Appuyez à nouveau sur le bouton et choisissez-en un autre.",
           "unlinkTitle": "Dissocier",
-          "unlink": "Passez à ce personnage dans <link>Paramètres › Personnages</link>. Les rôles sont retirés, votre surnom reste.",
+          "unlink": "Passez à ce personnage dans <link>Paramètres › Discord</link>. Les rôles sont retirés, votre surnom reste.",
           "commandsTitle": "Commandes"
         },
         "syncedChoice": "Choisissez ce qui se synchronise dans <link>Paramètres › Synchronisation et confidentialité</link>."
@@ -18256,12 +18241,12 @@
         },
         "notes": {
           "push": "Notifications push, si activées : le jeton de cet appareil, les ID de ses personnages et le texte des alertes des 72 prochaines heures, pour que les alertes arrivent quand l’application est fermée. Le jeton EVE servant à vérifier chaque personnage est jeté juste après.",
-          "crashes": "Rapports de plantage : l’erreur, la page où elle s’est produite et les adresses des requêtes récentes, qui peuvent inclure des ID de personnage ou d’objet EVE. L’application ne joint pas votre adresse IP ; les corps des requêtes et des réponses ne sont jamais capturés ; les jetons EVE sont retirés d’abord. Statistiques d’utilisation : chaque page que vous ouvrez, le temps que vous y restez et chaque fonction ou commande que vous utilisez (ajouter un widget, trier ou exporter un tableau, copier, changer un réglage, ajouter un personnage, activer une alerte ou une autorisation de synchronisation) sont comptés dans PostHog par leur seul nom, jamais un ID, une recherche ou une valeur que vous avez choisie, et sans lien avec votre personnage. Désactivez cela dans Paramètres › Application et sauvegarde › Statistiques.",
+          "crashes": "Rapports de plantage : l’erreur, la page où elle s’est produite et les adresses des requêtes récentes, qui peuvent inclure des ID de personnage ou d’objet EVE. L’application ne joint pas votre adresse IP ; les corps des requêtes et des réponses ne sont jamais capturés ; les jetons EVE sont retirés d’abord. Statistiques d’utilisation : chaque page que vous ouvrez, le temps que vous y restez et chaque fonction ou commande que vous utilisez (ajouter un widget, trier ou exporter un tableau, copier, changer un réglage, ajouter un personnage, activer une alerte ou une autorisation de synchronisation) sont comptés dans PostHog par leur seul nom, jamais un ID, une recherche ou une valeur que vous avez choisie, et sans lien avec votre personnage. Désactivez cela dans Paramètres › Synchronisation et confidentialité › Statistiques.",
           "shareLinks": "Liens de partage : l’évaluation, le fit, le D-Scan ou le Relevé que vous avez partagé (objets, texte du scan, lieu et notes d’un Relevé, et noms des personnages de qui l’a lancé ou collé un scan), sous un ID de lien aléatoire sans compte ni ID de personnage. Quiconque a le lien peut le lire, et quiconque a un lien de Relevé peut ajouter des scans. Il cesse de fonctionner après 7 jours puis est supprimé automatiquement, jusqu’à un jour plus tard. Il ne peut pas être supprimé plus tôt.",
-          "removal": "Retirer un personnage ne l’efface que de cet appareil ; le rajouter restaure sa copie synchronisée. Cette copie est supprimée après 90 jours sans appareil qui la synchronise, ou aussitôt depuis Paramètres › Déconnexion et suppression › Supprimer toutes les données.",
+          "removal": "Retirer un personnage ne l’efface que de cet appareil ; le rajouter restaure sa copie synchronisée. Cette copie est supprimée après 90 jours sans appareil qui la synchronise, ou aussitôt depuis Paramètres › Sauvegarde et suppression › Supprimer toutes les données.",
           "fleetOps": "Une op de flotte que vous gardez Privée reste sur cet appareil. Celle que vous partagez avec une corporation, une alliance, une Communauté ou toute personne ayant un lien est stockée sur notre serveur (Google Firebase) : l’op et ses fits de doctrine, les inscriptions et la liste d’attente (nom et ID du personnage, vaisseau, fit, rôle et, si le pilote le partage, la vérification des compétences), et la présence, qui contient l’ID de personnage de chaque pilote vu dans la flotte, y compris des pilotes qui n’ont jamais utilisé Neocom Desk, avec heures, vaisseaux et systèmes solaires. Si le chef de flotte invite un pilote depuis l’op, elle stocke aussi la date de l’invitation, le nombre de notifications envoyées à ce pilote et la date de la dernière, jusqu’à la suppression de l’op. Une op qui rembourse les pertes stocke aussi ses conditions et chaque demande de perte : le nom et l’ID du pilote, le lien du killmail, quand et dans quel vaisseau la perte a eu lieu, sa valeur, l’état de la demande, le montant et toute raison écrite par le créateur de l’op. Le créateur de l’op peut aussi ajouter une demande pour n’importe quel pilote à partir de son killmail. Une demande est vue par le pilote concerné et le créateur de l’op, et est supprimée avec l’op. Pour trouver les ops partagées avec vous, l’application envoie à notre serveur le jeton d’accès EVE de courte durée de chaque personnage connecté tant qu’elle est ouverte et en ligne : environ chaque minute tant qu’une op partagée que vous détenez est en cours, toutes les 5 minutes tant que vous en détenez une autre, et toutes les 30 minutes sinon. Le serveur le vérifie, peut l’utiliser pour lire les rôles de corporation de ce personnage, et ne le stocke pas. Si le chef de flotte active le suivi par le serveur pour une op, notre serveur lit aussi les membres de cette flotte depuis EVE une fois par minute avec l’autorisation de lecture de flotte du chef, écrit la présence ci-dessus, et s’arrête de lui-même après 12 heures ou à la fin de l’op.",
           "writes": "Écritures dans EVE, uniquement quand vous agissez : ouvrir un courrier le marque comme lu dans EVE, répondre à une invitation du calendrier envoie votre réponse, Courrier envoie ce que vous avez écrit via votre compte (comme les courriers d’invitation de Communauté et d’Engagement, une fois que vous appuyez sur Envoyer, et le courrier de résultat qu’envoie au pilote l’Approbation ou le Rejet d’un officier SRP), enregistrer un fit dans EVE l’y crée ou le remplace, Définir les points de passage dans le jeu de Sécurité du trajet remplace vos points de passage du pilote automatique, Ouvrir dans EVE ouvre une fenêtre dans votre client, et Inviter sur une op de flotte envoie au pilote une invitation de flotte. Rien d’autre n’est jamais écrit.",
-          "export": "Les sauvegardes (Paramètres › Application et sauvegarde) sont des fichiers chiffrés par mot de passe, jetons de connexion inclus. Une n’est écrite que lorsque vous appuyez sur le bouton, et enregistrée uniquement là où vous la placez. Nous ne la voyons jamais."
+          "export": "Les sauvegardes (Paramètres › Sauvegarde et suppression) sont des fichiers chiffrés par mot de passe, jetons de connexion inclus. Une n’est écrite que lorsque vous appuyez sur le bouton, et enregistrée uniquement là où vous la placez. Nous ne la voyons jamais."
         },
         "privacyLink": "Tous les détails figurent dans la <privacy>Politique de confidentialité</privacy>."
       },
@@ -18561,7 +18546,7 @@
       "serverPushBadge": "Arrive même application fermée. Nécessite l’autorisation de notification ; sur iPhone et iPad, l’application installée.",
       "nearbyPushBadge": "Arrive même application fermée, en 15 minutes environ, pour les personnages dont les Alertes application fermée incluent les alertes de proximité. Nécessite l’autorisation de notification ; sur iPhone et iPad, l’application installée.",
       "mailPushBadge": "Arrive même application fermée, en 15 minutes environ, pour les personnages dont les Alertes application fermée incluent le courrier. Nécessite l’autorisation de notification ; sur iPhone et iPad, l’application installée.",
-      "extractorExpiringLeadTimeLabel": "Prévenir avant qu’un extracteur expire :",
+      "extractorExpiringLeadTimeLabel": "Envoyer l’alerte ce délai avant l’expiration d’un extracteur :",
       "extractorExpiringLeadTimeOption_one": "{{count}} heure",
       "extractorExpiringLeadTimeOption_many": "{{count}} heures",
       "extractorExpiringLeadTimeOption_other": "{{count}} heures",
@@ -18621,7 +18606,7 @@
       "feedChannelLabel": "Liste d’Alertes",
       "dismissOnViewLabel": "Ignorer après Voir",
       "dismissOnViewHint": "Cliquer sur Voir retire aussi l’alerte de la liste d’Alertes.",
-      "feedChannelHint": "Une liste sous la cloche, que l’on peut vider. Fonctionne sur tous les appareils.",
+      "feedChannelHint": "Une liste sous la cloche, que l’on peut vider.",
       "column": {
         "browser": "Appareil",
         "feed": "Alertes"
@@ -18752,7 +18737,9 @@
         "needsTimed": "Activez d’abord « Fermée : événements à heure connue »."
       }
     },
-    "dataTitle": "Données",
+    "dataTitle": "Données en cache",
+    "cacheLabel": "Données EVE",
+    "viewPrefsLabel": "Préférences d’affichage",
     "dataHint": "Videz les données EVE en cache si une page semble périmée. Les pages les rechargent depuis EVE, ce qui demande une connexion.",
     "clearCache": "Vider les données EVE en cache",
     "clearCacheTitle": "Vider les données EVE en cache ?",
@@ -18780,22 +18767,21 @@
       "importReloading": "Rechargement pour prendre en compte les données importées…"
     },
     "scope": {
-      "device": "Reste sur cet appareil.",
-      "deviceField": "Cet appareil uniquement."
+      "device": "Cet appareil uniquement."
     },
     "timeFormatLabel": "Format de l’heure",
-    "timeFormatHint": "EVE fonctionne en UTC, l’horloge dans laquelle les autres joueurs donnent leurs minuteurs.",
+    "timeFormatHint": "L’heure EVE est en UTC, celle que les joueurs citent pour les minuteurs.",
     "timeFormat": {
       "local": "Mon heure locale",
       "eve": "Heure EVE (UTC)"
     },
     "numberFormatLabel": "Format des nombres",
     "languageLabel": "Langue",
-    "languageHint": "Démarre dans la langue de votre navigateur. Les noms de vaisseaux, d’objets et de systèmes restent tels que le jeu les envoie.",
+    "languageHint": "Par défaut, celle du navigateur. Les noms de vaisseaux, objets et systèmes restent ceux du jeu.",
     "languageAuto": "Automatique (navigateur)",
-    "numberFormatHint": "La façon d’écrire les nombres. Démarre sur le format de votre navigateur. Les nombres collés sont lus dans les deux formats.",
+    "numberFormatHint": "Par défaut, celui du navigateur. Les nombres collés sont lus dans les deux formats.",
     "weekStartLabel": "La semaine commence le",
-    "weekStartHint": "Premier jour de la semaine dans les grilles Mois et Quinzaine du Calendrier.",
+    "weekStartHint": "Pour les grilles Mois et Quinzaine du Calendrier.",
     "weekStart": {
       "monday": "Lundi",
       "sunday": "Dimanche"
@@ -18824,7 +18810,7 @@
     "tradeHubFor": "Hub commercial de {{name}}",
     "tradeHubApplyAll": "Appliquer la valeur par défaut à tous",
     "pageHubsLabel": "Hubs des pages",
-    "pageHubsNote": "Pages avec un hub commercial propre. Le sélecteur de hub d’une page bascule entre son propre hub et votre Hub commercial ci-dessus et garde les deux ; Retirer oublie celui de la page.",
+    "pageHubsNote": "Pages avec leur propre hub commercial. Leur sélecteur bascule entre celui-ci et celui du dessus.",
     "pageHubFor": "Hub commercial de {{page}}",
     "pageHubAdd": "Ajouter un hub de page",
     "pageHubAddOne": "Ajouter un hub pour {{page}}",
@@ -18835,24 +18821,24 @@
     "pageHubRemovedParked": "Hub de {{page}} retiré",
     "pageHubUndo": "Annuler",
     "courierCollateralLabel": "Signaler la caution de transport à",
-    "courierCollateralHint": "Affiche un avertissement Caution élevée quand la caution d’un contrat de transport vaut au moins autant de fois sa récompense.",
-    "courierCollateralOption": "{{count}}× la récompense",
+    "courierCollateralHint": "Avertit d’une Caution élevée à partir de ce multiple de la récompense.",
+    "courierCollateralOption": "{{count}}×",
     "itemContractFlagLabel": "Signaler les contrats d’objets à",
-    "itemContractFlagHint": "Sur le tableau Objets, signale un contrat d’objet qui demande autant de fois le prix d’achat immédiat du hub. Une copie de blueprint est signalée quand elle demande plus que l’original, quoi que dise ce réglage.",
-    "itemContractFlagOption": "{{count}}× le prix du hub",
+    "itemContractFlagHint": "Signale les contrats d’objet qui demandent ce multiple du prix d’achat immédiat du hub. Une copie de blueprint demandant plus que l’original est toujours signalée.",
+    "itemContractFlagOption": "{{count}}×",
     "bpcMarketHubLabel": "Hub de marché",
-    "bpcMarketHubHint": "Où Approvisionnement en BPC vérifie les prix des BPO et les offres LP. Le hub d’Industrie : votre Hub commercial, sauf si Industrie a le sien dans Paramètres › Hubs des pages.",
+    "bpcMarketHubHint": "Évalue les BPO et les offres LP. C’est le hub de la page Industrie dans <market>Paramètres › Marché</market>.",
     "bpcHideAuctionsLabel": "Masquer les enchères",
     "bpcHidePlexLabel": "Masquer les contrats PLEX",
-    "bpcHideAuctionsHint": "Masque les contrats d’enchères à l’ouverture d’Approvisionnement en BPC. Vous pouvez le changer par recherche dans la barre de filtres.",
-    "bpcHideHint": "Masque les contrats PLEX à l’ouverture d’Approvisionnement en BPC. Vous pouvez le changer par recherche dans la barre de filtres.",
-    "tradeHubHint": "Utilisé pour les prix des offres LP et les recherches d’objets, et comme hub de départ dans Opportunités de transport. La taxe de minage lunaire utilise le hub propre à chaque Bénéficiaire.",
+    "bpcHideAuctionsHint": "Filtre de départ ; modifiable à chaque recherche.",
+    "bpcHideHint": "Filtre de départ ; modifiable à chaque recherche.",
+    "tradeHubHint": "Pour les prix des offres LP, les recherches d’objets et Opportunités de transport. La taxe de minage lunaire utilise le hub de chaque Bénéficiaire.",
     "reprocessingYieldLabel": "Rendement de retraitement",
-    "reprocessingYieldHint": "Saisissez le rendement que votre client EVE affiche dans sa fenêtre de Retraitement. Nous divisons par vos compétences (x{{multiplier}} : Retraitement, Efficacité du retraitement et la moyenne de vos compétences de minerai) pour obtenir le rendement de base de l’installation, actuellement {{base}}. Pour un chiffre exact pour les minerais que vous collez, saisissez-le dans le Détail du retraitement.",
+    "reprocessingYieldHint": "Le rendement affiché dans la fenêtre de Retraitement d’EVE. Hors compétences (x{{multiplier}} : Retraitement, Efficacité du retraitement, moyenne des minerais), la base est de {{base}}. Pour un chiffre exact par minerai : Détail du retraitement.",
     "refiningYieldLabel": "Rendement de base de l’installation",
     "refiningYieldHint": "Là où vous raffinez, avant vos compétences et implants : 50 % dans une station PNJ. Dans une structure, utilisez la ligne « rendement de base » de l’infobulle de sa fenêtre de Retraitement, pas le titre « rendement », qui inclut déjà vos compétences.",
     "refiningTaxLabel": "Taxe de retraitement",
-    "refiningTaxHint": "Les frais de l’installation, prélevés sur la valeur raffinée. Dans une station PNJ, elle dépend de vos relations ; dans une structure, elle est fixée par son propriétaire. Vérifiez la structure dans le navigateur de Structures.",
+    "refiningTaxHint": "Frais sur la valeur raffinée. En station PNJ, selon vos relations ; en structure, fixés par le propriétaire (voir le navigateur de Structures).",
     "refiningTaxStationHint": "La taxe d’une station PNJ dépend de vos relations avec son propriétaire.",
     "refiningTitle": "Raffinage",
     "refiningTaxSourceLabel": "Origine de la taxe",
@@ -18869,30 +18855,31 @@
     "refiningNoStanding": "Vos relations sont indisponibles : voici le taux de base de la station.",
     "refiningUseCurrent": "Utiliser ma station actuelle",
     "assumedMeLabel": "ME supposé pour les blueprints que vous ne possédez pas",
-    "assumedMeHint": "Estime les nouveaux plans et sous-constructions avec ce ME. Un blueprint que vous possédez utilise son vrai ME.",
+    "assumedMeHint": "Les nouveaux plans et sous-productions utilisent ce ME. Vos blueprints gardent le leur.",
     "assumedTeLabel": "TE supposé pour les blueprints que vous ne possédez pas",
-    "assumedTeHint": "Démarre les nouveaux plans avec ce TE ; les sous-constructions restent à TE 0. Un blueprint que vous possédez utilise son vrai TE.",
+    "assumedTeHint": "Les nouveaux plans démarrent à ce TE, les sous-productions à 0. Vos blueprints gardent le leur.",
     "profitBasisLabel": "Matériaux possédés",
     "profitBasisSellPrice": "Valeur de revente",
     "profitBasisFree": "Gratuit",
-    "profitBasisHint": "La valeur de revente compte les matériaux que vous détenez à ce qu’ils rapporteraient vendus maintenant. Gratuit les compte pour zéro coût. S’applique à la liste des Plans de production et à chaque plan.",
+    "profitBasisHint": "Valeur de revente compte vos matériaux au prix de vente ; Gratuit ne compte rien.",
     "haulingRateLabel": "Coût du transport (ISK par m³)",
-    "haulingRateHint": "Compte le volume des matériaux que vous achetez dans chaque plan, groupe et classement. Laissez vide pour ne compter aucun transport.",
+    "haulingRateHint": "Facturé sur le volume des matériaux achetés. Vide : aucun transport.",
     "haulingProductLabel": "Transporter aussi le produit",
-    "haulingProductHint": "Compte aussi le volume emballé du produit, pour l’amener au marché.",
-    "piSellAtHint": "Là où Industrie planétaire valorise et vend la production. Un rachat de corp paie un pourcentage du prix de ce hub.",
+    "haulingProductHint": "Facture aussi le produit emballé pour le trajet vers le marché.",
+    "piSellAtHint": "Où la production est évaluée et vendue. Un rachat de corporation paie un pourcentage du prix du hub.",
     "piBuyTiersLabel": "Acheter immédiatement au hub en cas de manque",
-    "piBuyTiersHint": "Permet au Planificateur d’objectifs d’acheter un palier coché au prix d’achat immédiat du hub pour terminer une chaîne que vos colonies ne peuvent pas finir.",
+    "piBuyTiersHint": "Le Planificateur d’objectifs peut acheter ces tiers au hub pour finir une chaîne.",
     "piRestartLabel": "Relancer les extracteurs tous les",
-    "piRestartHint": "La production d’un extracteur baisse plus un programme dure. C’est la fréquence à laquelle vous les relancez, ce qui fixe la production moyenne que nous supposons.",
+    "piRestartHint": "Fréquence de redémarrage des extracteurs ; fixe la production moyenne.",
     "piHaulLabel": "Transporter tous les",
     "piHaulHint": "Combien de temps une colonie se remplit avant que vous la vidiez. Une Rampe de lancement pleine arrête l’extraction.",
-    "piExpiringLabel": "Me prévenir qu’un extracteur expire",
-    "piExpiringHint": "Combien de temps à l’avance Colonies place un extracteur sur le point de s’arrêter dans À faire maintenant.",
+    "piExpiringLabel": "Fenêtre « À faire maintenant » de Colonies",
+    "piExpiringHint": "Combien de temps avant l’arrêt d’un extracteur Colonies le place dans À faire maintenant. Les alertes se règlent dans Notifications.",
     "defaultCharacterFilterLabel": "Personnages affichés par défaut",
-    "defaultCharacterFilterHint": "Choix de départ du filtre Ce personnage / Tous les personnages. Chaque page retient ensuite son dernier choix.",
+    "defaultCharacterFilterHint": "Choix de départ ; chaque page retient ensuite le dernier.",
     "spExtractionEnabledLabel": "Suivi de l’extraction de SP",
-    "spExtractionEnabledHint": "Signale un personnage marqué comme Ferme à SP et vous alerte quand il détient assez de SP excédentaires pour un Extracteur de compétences.",
+    "spExtractionEnabledHint": "Seuls les personnages marqués SP Farm sont signalés et alertés, quand ils ont assez de SP libres pour un extracteur de compétences.",
+    "spFarmLink": "Marquer les fermes à SP",
     "spExtractionThresholdLabel": "Seuil d’extraction de SP",
     "spExtractionThresholdHint": "SP excédentaires au-dessus du plancher de 5 000 000 qui comptent comme « prêts ». Un Extracteur de compétences retire 500 000 SP.",
     "darkThresholdLabel": "Les membres deviennent inactifs après",
@@ -19018,7 +19005,8 @@
         },
         "spareTitle": "La copie du serveur est aussi votre copie de secours",
         "spare": "Sans synchronisation, les données perdues sur cet appareil le sont pour de bon. <backup>Exportez une sauvegarde</backup> pour en garder une."
-      }
+      },
+      "syncTitle": "Ce qui est synchronisé"
     },
     "deviceLogoutHintSyncOff": "Supprime toutes les connexions et les données locales, et arrête les Alertes application fermée. La synchronisation est désactivée, donc vos plans ne reviennent pas.",
     "palette": {
@@ -19027,7 +19015,13 @@
       "itemLabel": "Entrée sur un objet",
       "hint": "Ce qu'Entrée ouvre dans « Aller à ». Automatique suit la page où vous êtes. Votre choix s'applique à toutes les pages où c'est possible.",
       "auto": "Automatique"
-    }
+    },
+    "generalTitle": "Général",
+    "charactersShownTitle": "Personnages",
+    "corpActivityTitle": "Activité des membres",
+    "deviceTitle": "Déconnexion et suppression",
+    "spExtractionOffNote": "Désactivé : cette alerte n’est jamais envoyée.",
+    "appAttentionBoth": "Mise à jour disponible, données non protégées"
   },
   "commandPalette": {
     "setWaypoint": "Définir un point de passage",
@@ -19174,9 +19168,6 @@
   },
   "corp": {
     "discord": {
-      "deniedTitle": "Seuls les Directeurs connectent Discord",
-      "deniedHint": "Connecter le serveur Discord de votre corporation nécessite le rôle Directeur.",
-      "roleLine": "Connecter Discord nécessite le rôle Directeur.",
       "unavailable": "Discord n'est pas disponible dans cette version de Neocom Desk.",
       "loadFailed": "Impossible de charger la connexion Discord",
       "connect": {
@@ -26281,7 +26272,7 @@
       "notify": {
         "title": "Informer les examinateurs",
         "label": "Prévenir les examinateurs d'un nouveau rapport",
-        "note": "Envoyé comme notification aux appareils qui l'ont activé dans Paramètres › Alertes."
+        "note": "Envoyé comme notification aux appareils qui l'ont activé dans Paramètres › Notifications."
       },
       "state": {
         "title": "Vérification",
@@ -28226,10 +28217,10 @@
       "applyHint": "Envie de rejoindre la corporation ?",
       "apply": "Postuler",
       "unlinkHint": "Vous pouvez dissocier à tout moment dans",
-      "settings": "Paramètres, Personnages"
+      "settings": "Paramètres, Discord"
     },
     "links": {
-      "title": "Discord",
+      "title": "Vos serveurs liés",
       "loading": "Chargement des liaisons Discord",
       "unavailable": "Impossible de charger vos liaisons Discord.",
       "empty": "Aucun serveur Discord n'est lié à ce personnage. Appuyez sur Link your character dans le Discord de votre corporation pour en lier un.",

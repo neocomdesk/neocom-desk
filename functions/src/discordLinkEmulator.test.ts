@@ -189,7 +189,7 @@ emulatorSuite('Discord Link (emulator)', () => {
     await link(ALT, await tokenFor());
     const res = await linkButtonHandler(deps())(press(), APP);
     expect(String(res.data?.content)).toContain('You are linked');
-    expect(String(res.data?.content)).toContain(`${APP.appUrl}/settings/characters`);
+    expect(String(res.data?.content)).toContain(`${APP.appUrl}/settings/discord`);
   });
 
   it('answers the button with a short-lived link only in a connected server', async () => {

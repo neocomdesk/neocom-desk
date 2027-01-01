@@ -16,3 +16,5 @@ _Recorded 2027-01-01._
 - **A row that says nothing is not shown**: a zero that only means "not set", volume (already in the header) and
   the no-limit directional scan range.
 - **Missing skills are added to a plan with one button**, not one per skill.
+- Key figures are a fixed list for hulls only. Any other item folds boilerplate and shows the rest, so
+  each kind's defining stats appear without a list per item group.

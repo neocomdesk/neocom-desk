@@ -1,28 +1,32 @@
 # Settings
 
-`/settings` (`src/routes/Settings.tsx`, route `src/app/App.tsx:207`, `UNGATED` in `src/app/routeScopes.ts:77`). Footer nav entry, not in the phone tab bar (`src/app/navDestinations.ts:264`). Eleven sections, each a real URL `/settings/<id>` (`SETTINGS_TABS`, `src/app/pageTabs.ts:42`). Help/FAQ/Shortcuts are NOT here any more: `/help` (`HELP_TABS`); `/settings/shortcuts|faq|help` redirect (`App.tsx:209-211`).
+`/settings` (`src/routes/Settings.tsx`, route `src/app/App.tsx:207`, `UNGATED` in `src/app/routeScopes.ts:77`). Footer nav entry, not in the phone tab bar (`src/app/navDestinations.ts:264`). Fifteen sections, each a real URL `/settings/<id>` (`SETTINGS_TABS`, `src/app/pageTabs.ts:42`). Help/FAQ/Shortcuts are NOT here any more: `/help` (`HELP_TABS`); `/settings/shortcuts|faq|help` redirect (`App.tsx:209-211`).
 
 Terms per `GLOSSARY.md`: Permission, Base Grant, Core Grant, Notification Event, Alert, Notification Feed, Trade Hub, Avoided Systems, Corp Access, Corp Capability.
 
 | Group | Section | URL | Contents |
 | --- | --- | --- | --- |
-| App | Display | `/settings/display` | Text size, time format, calendar week start, phone tab bar (phone only) |
-| Preferences | Display | `/settings/display` | Text size, time/number format, week start, shortcuts |
-| Preferences | Notifications | `/settings/notifications` | Master switch, channels, per-Character per-event toggles, thresholds |
-| Defaults | Industry | `/settings/industry` | Assumed ME/TE, blueprint cost, Refining, BPC Sourcing defaults |
-| Defaults | Planetary Industry | `/settings/pi` | PI defaults |
-| Defaults | Market | `/settings/market` | Trade Hub, courier collateral flag, LP value |
-| Defaults | Mining tax | `/settings/miningTax` | Compressed ore, per-ore values, auto-continue sessions |
-| Defaults | Characters | `/settings/characters` | Default Character filter, SP extraction monitoring |
-| Defaults | Corporation | `/settings/corporation` | Dark-member threshold (hidden unless Corp Access `ready`) |
-| Defaults | Discord | `/settings/discord` | Connect the corp's Discord server (Director only) |
-| Defaults | Travel | `/settings/travel` | Route preference, penalty, avoid rules, wormholes, jump bridges, Avoided Systems |
-| Account & device | Permissions | `/settings/permissions` | Per-Character Permission grants (re-auth to add) |
-| Account & device | App & backup | `/settings/app` | Install this app, export / import encrypted backup, analytics |
-| Account & device | Log out & delete | `/settings/device` | Log out of all characters, delete all data |
-| Data | Cached data | `/settings/dataAge` | Clear cache, reset view prefs, Data Age table |
-| Data | Offline data | `/settings/offline` | Offline data |
-| Data | Activity Log | `/settings/activity` | Session log of ESI calls |
+| Preferences | Display | `/settings/display` | Text size, time/number format, week start, shortcuts, default characters shown, Search, phone tab bar (phone only) |
+| Preferences | Notifications | `/settings/notifications` | Master switch, channels, per-Character per-event toggles, thresholds, SP extraction monitoring |
+| Pages | Industry | `/settings/industry` | Assumed ME/TE, blueprint cost, Refining, BPC Sourcing defaults |
+| Pages | Planetary Industry | `/settings/pi` | PI defaults |
+| Pages | Market | `/settings/market` | Trade Hub, Page hubs, contract flags, LP value |
+| Pages | Moon mining tax | `/settings/miningTax` | Compressed ore, per-ore values, auto-continue sessions |
+| Pages | Fleets | `/settings/fleets` | Reimbursement defaults for new Fleets |
+| Pages | Travel | `/settings/travel` | Route preference, penalty, avoid rules, wormholes, jump bridges, Avoided Systems |
+| Corporation | Corporation | `/settings/corporation` | Dark-member threshold (hidden unless Corp Access `ready`) |
+| Corporation | Discord | `/settings/discord` | Your linked servers (any Character); server setup (Director) |
+| Account & data | Permissions | `/settings/permissions` | Per-Character Permission grants (re-auth to add) |
+| Account & data | Sync & privacy | `/settings/sync` | What syncs, analytics |
+| Account & data | Backup & removal | `/settings/backup` | Export / import encrypted backup, log out of all characters, delete all data |
+| Account & data | App & storage | `/settings/app` | App updates, install, offline data, cached data, Data Age |
+| Account & data | Activity log | `/settings/activity` | Session log of ESI calls |
+
+Old section URLs redirect (`PAGE_LEGACY_LOCATIONS`, `pageTabs.ts`): `/settings/characters` to Discord (on to Display when Discord would be empty, as for any link to an empty Discord section), `/settings/device` to Backup & removal, `/settings/dataAge` and `/settings/offline` to App & storage.
+
+A group with no visible section is not drawn. A Visitor sees no Notifications, Corporation, Discord or Permissions; Sync & privacy shows them only the analytics switch, and Display no default characters shown.
+
+A section that can hold more than one panel titles every panel; a single-panel section has none. Device-only panels and fields say "This device only." (`SettingsScopeHint`, `settingsFields.tsx`).
 
 Section order/grouping: `src/features/settings/sections.ts:15`. A section added to `SETTINGS_TABS` but not `SETTINGS_GROUPS` is routable but has no rail entry (test walks every id).
 
@@ -32,12 +36,12 @@ Section order/grouping: `src/features/settings/sections.ts:15`. A section added 
 | --- | --- | --- |
 | Display | Make the app readable on this screen/clock | Text scale answers for the screen, time format for how the pilot reads timers; both device-local (decision `20260907-221425`: a preference describing the pilot's play syncs, one describing the machine does not) |
 | Permissions | See which ESI Permissions this Character granted and add one without re-doing everything | Sign-in asks the Base Grant, every read included (`20261112-075549`); only Write to EVE is opt-in (`20260924-143410`, `20260903-145528`). Grant = SSO re-auth for that Character with the union of stored scopes, the group and every default-on gap (`app/loginFlow.ts`; union keeps existing grants because EVE issues a token with exactly what was requested) |
-| Industry/Market/Mining tax/Characters/Corporation/Travel | Set the assumptions pages start from, once, for every device | "Defaults answer for the pilot" (`20260907-221425`); each control defaults to what the app did before it was settable so numbers never move silently |
+| Industry/PI/Market/Mining tax/Fleets/Travel/Corporation | Set the assumptions pages start from, once, for every device | "Defaults answer for the pilot" (`20260907-221425`); each control defaults to what the app did before it was settable so numbers never move silently |
 | Notifications | Choose which events reach which Character through which channel | Two independent channels (Device pop-up, in-app Alerts) so one can be off without touching the other |
-| Cached data / App & backup / Log out & delete | Fix stale data, move to a new device, leave | Clear cache is blunt (ESI is re-derivable); backup solves 20+ alt re-login (ADR 0014); delete-all is the only client-side remote delete (`20260926-223948`) |
+| App & storage / Backup & removal | Fix stale data, move to a new device, leave | Clear cache is blunt (ESI is re-derivable); backup solves 20+ alt re-login (ADR 0014); delete-all is the only client-side remote delete (`20260926-223948`) |
 | Activity Log | See what the app fetched and how it went (support aid) | Session-only so no token, id or body can persist (`stores/activityLog.ts`) |
 
-- **Top jobs (ranked):** 1. "Set the assumptions my pages start from, once, for every device" (Defaults, `20260907-221425`). 2. "Choose which events reach me, and how" (Notifications). 3. "Fix, move or leave" (clear cache, backup, delete all data).
+- **Top jobs (ranked):** 1. "Set the assumptions my pages start from, once, for every device" (Pages, `20260907-221425`). 2. "Choose which events reach me, and how" (Notifications). 3. "Fix, move or leave" (clear cache, backup, delete all data).
 - **Device and cadence:** desktop primary (owner, 2026-10-11), occasional. Phone parity: its own list-then-drill layout with value summaries (`20260925-120313`); footer page with `mobileTab: false`.
 - **Above the fold:** desktop: the grouped section rail and Display; phone: the grouped list with each section's current value.
 - **Not for:** a page's own settings mid-task (the page settings modal opens the same form, `20261004-155006`); the shortcut list, FAQ and support (`/help`); only the "Single-key shortcuts" off switch lives here, in Display (`useSingleKeyShortcuts`, device-local).
@@ -60,10 +64,10 @@ Section order/grouping: `src/features/settings/sections.ts:15`. A section added 
 | Feature | Where |
 | --- | --- |
 | Desktop (`md`+): sticky grouped rail left, section right; entries are real links (open in new tab, bookmarkable); active = left accent border | `SettingsNav.tsx` |
-| Phone: `/settings` is a grouped list, each row a push to a section; chevron right; one-line current-value summary per row (Display: size + time format; Industry: ME/TE; Market: hub name; Characters: current/all/N; Corporation: N days; Travel: preference + N avoided). No summary for Permissions, Notifications, Data, Activity | `SettingsIndex` in `SettingsNav.tsx`; `usePhoneSummaries` `Settings.tsx:929` |
+| Phone: `/settings` is a grouped list, each row a push to a section; chevron right; one-line current-value summary per row (Display: size + time format; Industry: ME/TE; Market: hub name; Corporation: N days; Travel: preference + N avoided). No summary for sections with nothing cheap to say | `SettingsIndex` in `SettingsNav.tsx`; `usePhoneSummaries` `Settings.tsx:929` |
 | Phone section view: header "back to list" link (`md:hidden`) | `SettingsBackLink` |
 | Index vs section: `useIsPageIndex(SETTINGS_TABS)` (`hiddenFrom: '(min-width: 48rem)'`) -> `md`+ lands on Display | `pageTabs.ts:59` |
-| Corporation row hidden, not locked, unless `useCorpAccess().state === 'ready'`; URL still reachable and then says "unavailable" | `sections.ts:44`; `CorpDefaultsPanel` `Settings.tsx:868` |
+| Corporation row hidden, not locked, unless `useCorpAccess().state === 'ready'`; URL still reachable and then says "unavailable" | `sections.ts:44`; `CorpDefaultsPanel.tsx` |
 | Legacy hash redirects: `#shortcuts` -> `/help/shortcuts`; `#corp-access` -> `/settings/permissions` | `LEGACY_HASH_TARGETS` `Settings.tsx:917` |
 | Every defaults form waits for its store to hydrate (Spinner) so a click can never write a default over a stored value | `useHydratedStore.ts` |
 | Page settings modal: Industry header, BPC Sourcing, PI header, LP Store, Mining tax Tax tab open the SAME forms in a modal (sheet on phone) with "All settings" link to the section. Gear `IconButton` where a page has no menu | `PageSettingsModal.tsx`; used in `IndustryHeader.tsx`, `TaxTab.tsx`, `LoyaltyStore.tsx`, `PlanetaryIndustry.tsx` |
@@ -79,7 +83,7 @@ Three tiers, all in Dexie `db.settings` (key/value) unless noted:
 
 Sync: Firestore, per-Character uid, `src/sync/planSync.ts`; background sweep every >= 5 min active Character / 20 min others, on tick + `visibilitychange` (`src/app/backgroundSync.ts:36-45`). Sync state is a dot in the app shell (`SyncStatusDot.tsx`: idle/syncing/error/offline) — there is no sync UI inside Settings. Setup: `docs/SYNC-SETUP.md`. FAQ "What We Store": `src/features/faq/whatWeStore.ts`.
 
-Synced sections carry no scope line; what syncs is answered in Help & FAQ. Device-only sections and fields say "Stays on this device" (`SettingsScopeHint`, `settingsFields.tsx`).
+Synced sections carry no scope line; what syncs is answered in Sync & privacy and Help & FAQ.
 
 ## Settings catalog
 
@@ -129,7 +133,7 @@ Default / storage / sync for every control. "Local" = device-only.
 | PI: Restart extractor every | select 1/2/3/7/14 days | 1 | `PI_CADENCE_DAYS` | `piCadence` | Local |
 | PI: Haul / empty colonies every | select 1/2/3/7/14 days | 1 | - | `piCadence` | Local |
 | PI: Haul between planets (chains) | checkbox | off | - | `piSettings.haulBetweenPlanets` | Local |
-| PI: Flag expiring extractors within | chips 1/6/12/24 h | 24 | - | `sync.piExpiringSoonHours` (legacy `piExpiringSoonHours`) | Yes |
+| PI: Colonies "Do now" window (separate from the extractor alert lead time in Notifications) | chips 1/6/12/24 h | 24 | - | `sync.piExpiringSoonHours` (legacy `piExpiringSoonHours`) | Yes |
 | PI: Raw types per colony | chips 1 / 2 | 2 | - | `piGoalPlanner.maxP0Types` | Local |
 | PI: Assumed extractor rate (P0/h) | number, above 0 | 6000 | - | `piGoalPlanner.fallbackRatePerHour` | Local |
 
@@ -156,12 +160,12 @@ Hub drives LP store prices, item lookups, Hauling Opportunities start. Market br
 
 Same form lives in the Tax tab's settings modal; there the auto-continue toggle goes through `onAutoContinueChange` (parks on-screen offers first).
 
-### Characters (`/settings/characters`)
+### Default characters shown (Display) and SP extraction monitoring (Notifications)
 
 | Setting | Control | Default | Key | Sync |
 | --- | --- | --- | --- | --- |
-| Default character filter (first-visit choice for Wallet Balance, Industry Active Jobs and Opportunities, Assets, Open Orders; each page then remembers its last pick) | `CharacterFilterControl` field: This character / All characters (`'current' \| 'all'`, `characterFilterValue.ts:21`) | `current` | `sync.defaultCharacterFilter` (legacy `number[]` still readable, reads as `all`) | Yes |
-| SP extraction monitoring (Characters table SP-ready column + alert) | checkbox | off | `sync.spExtractionMonitoringEnabled` | Yes |
+| Default characters shown, on Display (first-visit choice for Wallet Balance, Industry Active Jobs and Opportunities, Assets, Open Orders; each page then remembers its last pick) | segmented: This character / All characters (`DefaultCharactersPanel.tsx`) | `current` | `sync.defaultCharacterFilter` (legacy `number[]` still readable, reads as `all`) | Yes |
+| SP extraction monitoring, on the Notifications "SP extraction ready" event (also drives the Characters table SP Farm column) | checkbox; a warning says so when it is off, and when no Character is marked SP Farm | off | `sync.spExtractionMonitoringEnabled` | Yes |
 | Spare-SP threshold (only when enabled) | number, step 500,000, min 500,000, rounds to int, ignores <=0 | 500,000 | `sync.spExtractionThresholdSp` | Yes |
 
 Hint: SP above the 5,000,000 floor counts; one extractor = 500,000 SP.
@@ -172,7 +176,7 @@ Dark threshold: chips 14 / 30 / 60 / 90 days (`DARK_AFTER_DAY_OPTIONS`). Default
 
 ### Discord (`/settings/discord`, issue #7633)
 
-- Director only: the row is hidden unless Corp Access is `ready` with `canConfigureDiscord` (a role check on the roles scope alone, like `canConfigureSrp`), and hidden from a Visitor; opened by URL without the role it says only Directors connect Discord. Design: ADR 0037 and decisions `20261220-122149-discord-bot-first-version-scope`, `20261220-155539-discord-settings-are-a-director-only-settings-section`.
+- Two parts. Your linked servers (`DiscordLinksPanel.tsx`): this Character's Discord links, for any Character when sync is configured. Server setup (`DiscordSettingsPanel.tsx`): Director only, drawn only when Corp Access is `ready` with `canConfigureDiscord` (a role check on the roles scope alone, like `canConfigureSrp`); others see no gate screen. The section is hidden when both would be empty and from a Visitor. Design: ADR 0037 and decisions `20261220-122149-discord-bot-first-version-scope`, `20261220-155539-discord-settings-are-a-settings-section`.
 - Not connected: what the bot does and Start connecting, which calls `startDiscordInstallCallable` with `VITE_DISCORD_APPLICATION_ID`. With that variable or Firebase unset the action is replaced by an "isn't available in this build" line.
 - Connecting: two numbered steps (§6c "Numbered sections"): Add the bot (the callable's `installUrl`, opens Discord) and the `/neocomdesk connect code:…` command with Copy. A countdown runs to the code's 15-minute expiry; the section polls `getDiscordInstallCallable` every 5 s until the server is connected. Reopened with a live code, the section shows the code but not the bot link (the server keeps no URL), so step 1 offers New code. An expired code offers New code.
 - Connected: the server name and who connected it, a channel per feed (officer, structures, moon pops, fleet ops, losses), the corp member / Guest Miner / Public role pickers (from `listDiscordGuildCallable`, read through the bot), and the Vetting invite and ore-in-pop-posts toggles, whose note says anyone who can see the channel sees the schedule. Edits are a draft saved with `UnsavedChangesBar`; only changed values are sent. A saved channel or role the server no longer has shows as "Deleted channel" / "Deleted role". Disconnect confirms, then removes the Install and the bot leaves. Someone with Manage Server can also disconnect from Discord with `/neocomdesk disconnect`; the bot then stays.
@@ -238,18 +242,18 @@ Inline thresholds (shown when row enabled; stored per Character; change rebuilds
 
 Storage: `notificationPreferences` (Dexie, device-local; `masterEnabled`, `browserEnabled`, `feedEnabled`, `perCharacter`, `eveNotificationTypesByCharacter`, `thresholdsByCharacter`; `preferencesStore.ts:26,132`). Feed half (event + eve-type toggles, fuel/wallet thresholds) also pushed as one blob `sync.notificationFeedPrefs` (`syncedPreferences.ts:34`) and merged on hydrate. Device-only writes (master, channel gates) never go to the wire. Panel refreshes app-icon badge when prefs change. Corp capabilities per stored Character read via `loadCharacterRoles` (cached 1 h).
 
-### Cached data (`/settings/dataAge`; App & backup, Log out & delete split out, #4554)
+### Backup & removal and App & storage (`/settings/backup`, `/settings/app`)
 
-Layout: 2-up grid from `xl`: Clear cache, Install, Export, Import; then This device; then Data Age.
+Backup & removal: Export, Import, then Log out & delete. App & storage: App updates, Install, Offline data, Cached data, Data age. On a phone Offline data and Data age start folded (Offline data stays open while storage is unprotected).
 
 | Control | Behavior | Notes |
 | --- | --- | --- |
 | Clear cache (`DataPanel`) | `db.esiCache.clear()` — every Character's and global ESI cache rows. 2 s confirmation text | Blunt on purpose; refetches from ESI |
 | Reset saved view preferences | `db.settings.bulkDelete(VIEW_PREFERENCE_KEYS)` then `window.location.reload()` | Scoped list in `lib/viewPreferenceKeys.ts:44`: `assetsItemSort, assetsRoutePreference, assetsStationSort, calendarCorpFilter, calendarHiddenKinds, calendarView, corp.assetsExpanded, industryLastOpenedPlan, loyaltyStorePriceBasis, mailFolders, marketLocationMode, marketPriceHistoryColumns, marketPriceHistoryRange, marketPriceHistorySeries, piColoniesShowAlts, piPlanControls, planColumnVisibility.v2, planGroupingMode`. Never touches groups, plans, comparisons, starred, ore classifications, any `sync.` key |
-| Update now (`UpdatePanel`, App & backup; phone index row; rail dot) | "Update now": `forceUpdate()` — SW `update()`, skip waiting, reload through the boot-screen cover; error text on failure (offline) | `app/forceUpdate.ts:31`. Normally a waiting build applies at the next cold start or reload |
+| Update now (`UpdatePanel`, App & storage; phone index row; rail dot) | "Update now": `forceUpdate()` — SW `update()`, skip waiting, reload through the boot-screen cover; error text on failure (offline) | `app/forceUpdate.ts:31`. Normally a waiting build applies at the next cold start or reload |
 | Export backup (`ExportPanel`) | password input + "Download backup"; always every Character; file `neocom-desk-backup-YYYY-MM-DD.json`; "Backup downloaded" / error | `backup/io.ts:49`. Payload: characters, tokens (incl. refresh tokens), Editable Data tables, allow-listed `sync.` settings. PBKDF2-SHA256 600,000 iterations, 16-byte salt, AES-GCM-256 (`backup/crypto.ts`). No recovery for lost password. ADR 0014 |
 | Import backup (`ImportPanel`) | file picker (`application/json`) + password + Import. Summary "N added, M skipped". Existing Character skipped whole (token + data untouched); new Character written in full; `sync.` settings skip-if-present. One Dexie transaction. Auto-reload after 2 s if anything was added | `backup/payload.ts` `partitionImport`. Wrong password / non-backup file -> error text |
-| This device (`DevicePanel`) | Two danger buttons, disabled with 0 Characters. Shows "N characters on this device" | `DevicePanel.tsx` |
+| Log out & delete (`DevicePanel`) | Two danger buttons, disabled with 0 Characters. Shows "N characters on this device" | `DevicePanel.tsx` |
 | - Log out all | Modal confirm. If sync configured: flush push per Character, remove each Character, clear `tokens`, cancel projection rebuild, unregister push, sign out of Firebase. Synced data stays; returns on next login. `RequireCharacter` then sends to `/login` | `features/character/logoutAll.ts:23` |
 | - Delete all data | Modal confirm. Step 1 (sync configured): `haltSync`, purge each Character's Firestore data (`purgeCharacterRemoteData`). Failed purges listed by name; modal then only offers "Finish" (cannot cancel). Step 2: delete IndexedDB (5 s timeout per DB), web storage, runtime caches (Workbox precache kept), clear app badge, unregister push; `location.replace('/')`. Other devices keep their copies | `features/character/deleteAllCharacterData.ts`; failed remote purge waits for 90-day inactivity purge |
 | Data Age table | Latest successful fetch per endpoint+Character from the Activity Log (failures excluded). Columns: Endpoint (route), Character (Show Info link), Updated (relative age, 30 s ticker; tooltip full timestamp). Sortable; export menu CSV/XLSX/clipboard | `DataAgePanel` `Settings.tsx:289`; session-only so empty after reload until calls happen |
@@ -345,7 +349,7 @@ Rate limits: Settings makes no ESI calls except corp roles (cached 1 h) and Upda
 
 ## Interview Q&A
 
-1. Which settings sync and which do not, and what is the rule? Synced (`sync.` keys, `lib/useSyncedSetting.ts`): preferences that describe the pilot's play (hub, ME/TE, blueprint cost, courier ratio, LP value, mining ore form, Characters defaults, dark threshold, all Travel rules except bridges, PI expiring window). Device-local: those describing the machine or screen (text scale, time format, week start, phone tab bar) plus PI sell/cadence, jump bridges, auto-continue sessions, notifications master/channel gates. Rule from decision `20260907-221425`; allow-list `SYNCED_SETTING_KEYS` (`sync/syncedSettings.ts`) pinned by test, and a new key forces an FAQ update.
+1. Which settings sync and which do not, and what is the rule? Synced (`sync.` keys, `lib/useSyncedSetting.ts`): preferences that describe the pilot's play (hub, ME/TE, blueprint cost, courier ratio, LP value, mining ore form, default characters shown, SP extraction monitoring, dark threshold, all Travel rules except bridges, PI expiring window). Device-local: those describing the machine or screen (text scale, time format, week start, phone tab bar) plus PI sell/cadence, jump bridges, auto-continue sessions, notifications master/channel gates. Rule from decision `20260907-221425`; allow-list `SYNCED_SETTING_KEYS` (`sync/syncedSettings.ts`) pinned by test, and a new key forces an FAQ update.
 2. How do conflicts between two devices resolve? Whole-value last-write-wins per key using a stamp from `setSyncedSetting`; a legacy-adopted value is written unstamped (`updatedAt` 0) so any real remote edit wins (`useSyncedSetting.ts` header). Deletes propagate via tombstones that expire after 30 days, so a device offline longer re-pushes its stale copy (`syncedSettings.ts` comment, `merge.ts:31`). That is why synced settings are "set to another value, never unset".
 3. Why does a settings write fan out to every Character? Sync is per-Character (each has its own Firebase uid) while a synced setting is device-global; pushing under only the active Character would leave a device that holds only another Character blind to the change (`useSyncedSetting.ts` header).
 4. What stops a click from overwriting a stored value with a default? `useHydratedStore` gates every form (Spinner) because a cold deep link to `/settings/...` mounts none of the stores; spreading an unhydrated record would silently drop fields (e.g. rig level, facility tax) (`useHydratedStore.ts` comment).
@@ -359,7 +363,7 @@ Rate limits: Settings makes no ESI calls except corp roles (cached 1 h) and Upda
 12. Why can Industry assumed ME not be set to 11? Input is clamped 0-10 and a synced out-of-range value is rejected on read, because the industry engine throws on an invalid ME (`assumedMe.ts`, `useSyncedSetting` re-parses pulled values).
 13. What is the page settings modal for, and how do forms avoid drifting? A page's gear/menu opens the exact same `*SettingsForm` Settings renders, in a modal with an "All settings" link, so there is one copy of each control (`PageSettingsModal.tsx`, decision `20261004-155006`).
 14. How does the Corporation section hide, and can it still be reached? Hidden from the rail unless Corp Access is `ready` (`sections.ts:44`), but the URL still resolves and shows "unavailable" so a bookmark does not 404; the Permissions row is the way into corp access (decision `20260924-174340`).
-15. What happens to old links into Settings? `/settings/shortcuts|faq|help` redirect to `/help/...`; `/settings/general`, `/settings/mobileTabs`, `/settings/device` fall to Display; `#shortcuts` -> Help shortcuts, `#corp-access` -> Permissions (`LEGACY_HASH_TARGETS`, `Settings.tsx:917`; `Object.hasOwn` so `#constructor` is ignored).
+15. What happens to old links into Settings? `/settings/shortcuts|faq|help` redirect to `/help/...`; `/settings/general` and `/settings/mobileTabs` fall to Display; `/settings/characters|device|dataAge|offline` redirect (see the section table); `#shortcuts` -> Help shortcuts, `#corp-access` -> Permissions (`LEGACY_HASH_TARGETS`, `Settings.tsx:917`; `Object.hasOwn` so `#constructor` is ignored).
 
 ## Observed gaps
 
@@ -369,8 +373,8 @@ Rate limits: Settings makes no ESI calls except corp roles (cached 1 h) and Upda
 - Reset view preferences sets a "confirmed" flag and a 2 s timer, then reloads immediately (`Settings.tsx:557-567`), so the confirmation is never visible; neither it nor Clear cache (`Settings.tsx:517-530`) asks for confirmation; Clear cache is all-Characters only.
 - `corp.assetsExpanded` appears only as a literal in `lib/viewPreferenceKeys.ts:45` and its pinned test `viewPreferenceKeys.test.ts:26`; no store or page in `src/` reads or writes it (stale reset entry; the test's "keys the app actually declares" check only spot-checks two other keys).
 - Import never refreshes an existing Character (skip-whole, `backup/payload.ts`), so it cannot repair a stale token or merge plans; export has no picker and includes refresh tokens (password-only protection, no strength requirement).
-- Data Age and Activity Log are session-only (empty after reload) though they sit under "Data".
-- Industry section mixes scopes: PI sell-at/tiers/cadence/chains device-local (`piSettings`, `piCadence`), PI expiring window and ME/TE synced; the PI panel carries no `DefaultsSyncHint` (`PiSettingsForm.tsx`).
+- Data Age and Activity Log are session-only (empty after reload).
+- Industry section mixes scopes: PI sell-at/tiers/cadence/chains device-local (`piSettings`, `piCadence`), PI expiring window and ME/TE synced; the PI panel marks the device-local fields "This device only." (`PiSettingsForm.tsx`).
 - Phone tab bar picker is device-local and only shown below `md`, so it cannot be prepared from desktop.
 - SP-extraction threshold silently ignores invalid input; Industry ME/TE clamp silently (no message).
 - Jump-bridge enable (`routeBridges`) and Ansiblex gates are device-local while other Travel settings sync.
@@ -415,7 +419,7 @@ Yes, in any phone browser, or installed to your home screen. It is designed for 
 
 ### How do I install it?
 
-Open Settings, then **App & backup**, and look for **Install this app**. It shows a button or the steps for your browser.
+Open Settings, then **App & storage**, and look for **Install this app**. It shows a button or the steps for your browser.
 
 - Page: `/settings/app`
 - Login: not needed

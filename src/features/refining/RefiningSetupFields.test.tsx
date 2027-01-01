@@ -46,7 +46,7 @@ describe('RefiningSetupFields', () => {
       '69.68%'
     );
     expect(screen.queryByText('Facility base yield')).not.toBeInTheDocument();
-    expect(screen.getByText(/now 51%/)).toBeInTheDocument();
+    expect(screen.getByText(/a 51% base yield/)).toBeInTheDocument();
   });
 
   it('saves the facility base yield behind a typed reprocessing yield', async () => {

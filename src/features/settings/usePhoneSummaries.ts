@@ -12,7 +12,6 @@ import { useDefaultMarketHub } from '@/features/market/hub';
 import { useAssumedMe } from '@/features/industry/assumedMe';
 import { useAssumedTe } from '@/features/industry/assumedTe';
 import { useDarkThreshold } from '@/features/corp/darkThreshold';
-import { useDefaultCharacterFilter } from '@/features/character/defaultCharacterFilter';
 
 export function usePhoneSummaries(): Partial<Record<SettingsSectionId, string>> {
   const { t } = useTranslation();
@@ -21,7 +20,6 @@ export function usePhoneSummaries(): Partial<Record<SettingsSectionId, string>> 
   const assumedMe = useAssumedMe((state) => state.value);
   const assumedTe = useAssumedTe((state) => state.value);
   const hub = useDefaultMarketHub((state) => state.value);
-  const characterFilter = useDefaultCharacterFilter((state) => state.value);
   const darkAfterDays = useDarkThreshold((state) => state.value);
   const avoidedCount = useAvoidedSystems((state) => state.value.length);
   useHydratedStore(useAvoidedSystems);
@@ -38,12 +36,6 @@ export function usePhoneSummaries(): Partial<Record<SettingsSectionId, string>> 
       te: assumedTe,
     }),
     market: TRADE_HUBS.find((tradeHub) => tradeHub.id === hub)?.name,
-    characters:
-      characterFilter === 'current'
-        ? t('settings.summary.charactersCurrent')
-        : characterFilter === 'all'
-          ? t('settings.summary.charactersAll')
-          : t('settings.summary.charactersSome', { count: characterFilter.length }),
     corporation: t('settings.summary.corporation', { count: darkAfterDays }),
     travel: t('settings.summary.travel', {
       preference: t(ROUTE_PREFERENCE_LABEL_KEYS[routePreference]),

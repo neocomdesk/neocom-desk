@@ -22,6 +22,7 @@ const REVIEWED = new Set<string>([
   'src/features/fittings/ImplantSetPicker.tsx',
   'src/features/fleets/op/parts.tsx',
   'src/features/industry/activeJobColumns.tsx',
+  'src/features/industry/GroupMaterialsPanel.tsx',
   'src/features/industry/InventionLogPanel.tsx',
   'src/features/industry/MaterialsRunOrder.tsx',
   'src/features/industry/MaterialsTable.tsx',

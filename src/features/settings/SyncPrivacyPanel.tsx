@@ -74,7 +74,7 @@ export function SyncPrivacyPanel() {
   const [asking, setAsking] = useState<SyncChoiceKey | null>(null);
   const [exceptionsOpen, setExceptionsOpen] = useState(false);
 
-  if (!choice) return <SettingsPanelLoading />;
+  if (!choice) return <SettingsPanelLoading title={t('settings.sync.syncTitle')} />;
 
   const isOff = (key: SyncChoiceKey) => choice[key]?.off ?? false;
   const allOff = isOff('all');
@@ -89,7 +89,7 @@ export function SyncPrivacyPanel() {
 
   return (
     <>
-      <Panel>
+      <Panel title={t('settings.sync.syncTitle')}>
         <div className="space-y-4">
           <SettingsHint>
             <Trans

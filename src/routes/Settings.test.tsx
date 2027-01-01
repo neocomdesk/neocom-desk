@@ -21,6 +21,7 @@ import { FACILITY_DEFAULTS_SETTING_KEY } from '@/features/industry/facilityDefau
 import { VIEW_PREFERENCE_KEYS } from '@/lib/viewPreferenceKeys';
 import { NARROW_QUERY } from '@/lib/useIsNarrow';
 import { forceUpdate } from '@/app/forceUpdate';
+import { isSyncConfigured } from '@/app/syncStatus';
 import { useUpdateStatus } from '@/app/updateAvailable';
 import { getServiceWorkerRegistration } from '@/lib/serviceWorker';
 import { DEFAULT_MOBILE_TABS, MOBILE_TABS_KEY } from '@/lib/mobileTabs';
@@ -46,6 +47,11 @@ vi.mock('@/features/notifications/webPush', async (importOriginal) =>
     await importOriginal<typeof import('@/features/notifications/webPush')>()
   )
 );
+
+vi.mock('@/app/syncStatus', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/app/syncStatus')>();
+  return { ...actual, isSyncConfigured: vi.fn(() => false) };
+});
 
 installSettingsHarness();
 
@@ -193,7 +199,7 @@ describe('Settings', () => {
       value: { total_sp: 1 },
       fetchedAt: 1,
     });
-    window.history.pushState({}, '', '/settings/dataAge');
+    window.history.pushState({}, '', '/settings/app');
     renderSettingsPage();
     await screen.findByRole('heading', { level: 1, name: /settings/i });
 
@@ -215,7 +221,7 @@ describe('Settings', () => {
       value: { total_sp: 1 },
       fetchedAt: 1,
     });
-    window.history.pushState({}, '', '/settings/dataAge');
+    window.history.pushState({}, '', '/settings/app');
     renderSettingsPage();
     await screen.findByRole('heading', { level: 1, name: /settings/i });
 
@@ -232,7 +238,7 @@ describe('Settings', () => {
     onTestFinished(() => {
       Reflect.deleteProperty(navigator, 'onLine');
     });
-    window.history.pushState({}, '', '/settings/dataAge');
+    window.history.pushState({}, '', '/settings/app');
     renderSettingsPage();
     await screen.findByRole('heading', { level: 1, name: /settings/i });
 
@@ -245,7 +251,7 @@ describe('Settings', () => {
   it('Data Age tab shows an empty state when nothing has succeeded yet', async () => {
     const user = userEvent.setup();
     renderSettingsPage();
-    await openTab(user, /^cached data$/i);
+    await openTab(user, /^app & storage$/i);
 
     expect(screen.getByRole('heading', { name: /data age/i })).toBeInTheDocument();
     expect(screen.getByText(/no data loaded yet/i)).toBeInTheDocument();
@@ -255,7 +261,7 @@ describe('Settings', () => {
   it('Data Age tab lists only the latest successful fetch per endpoint/character, skipping failures (issue #32)', async () => {
     const user = userEvent.setup();
     renderSettingsPage();
-    await openTab(user, /^cached data$/i);
+    await openTab(user, /^app & storage$/i);
 
     act(() => {
       const log = useActivityLog.getState();
@@ -400,13 +406,11 @@ describe('Settings defaults', () => {
     expect(await screen.findByLabelText(/assumed me/i)).toHaveValue(7);
   });
 
-  it('renders the Offline data section at /settings/offline', async () => {
+  it('lands an old /settings/offline link on App & storage, with the Offline data panel', async () => {
     window.history.pushState({}, '', '/settings/offline');
     renderSettingsPage();
     await screen.findByRole('heading', { level: 1, name: /settings/i });
-    expect(
-      await within(settingsNav()).findByRole('link', { name: /offline data/i })
-    ).toHaveAttribute('aria-current', 'page');
+    await waitFor(() => expect(window.location.pathname).toBe('/settings/app'));
     expect(await screen.findByText(en.settings.offline.hint)).toBeInTheDocument();
     expect(
       await screen.findByRole('button', { name: 'Download everything for offline' })
@@ -418,7 +422,7 @@ describe('Settings defaults', () => {
     renderSettingsPage();
     await screen.findByRole('heading', { level: 1, name: /settings/i });
 
-    const group = await screen.findByRole('group', { name: /extractor is expiring/i });
+    const group = await screen.findByRole('group', { name: /do now/i });
     expect(group.querySelector('[aria-pressed="true"]')).toHaveTextContent(/24 hours/i);
   });
 
@@ -434,30 +438,24 @@ describe('Settings defaults', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('offers the default character filter, defaulting to "This character" (issue #607)', async () => {
-    window.history.pushState({}, '', '/settings/characters');
+  it('offers the default characters shown on Display, defaulting to "This character" (issue #607)', async () => {
+    window.history.pushState({}, '', '/settings/display');
     renderSettingsPage();
     await screen.findByRole('heading', { level: 1, name: /settings/i });
 
-    expect(
-      await screen.findByRole('button', { name: 'Default characters shown: This character' })
-    ).toBeInTheDocument();
+    const group = await screen.findByRole('group', { name: 'Default characters shown' });
+    expect(group.querySelector('[aria-pressed="true"]')).toHaveTextContent('This character');
   });
 
   it('persists a switch to "All characters"', async () => {
     const user = userEvent.setup();
-    window.history.pushState({}, '', '/settings/characters');
+    window.history.pushState({}, '', '/settings/display');
     renderSettingsPage();
     await screen.findByRole('heading', { level: 1, name: /settings/i });
 
-    await user.click(
-      await screen.findByRole('button', { name: 'Default characters shown: This character' })
-    );
-    await user.click(await screen.findByRole('menuitemradio', { name: 'All characters' }));
+    const group = await screen.findByRole('group', { name: 'Default characters shown' });
+    await user.click(within(group).getByRole('button', { name: 'All characters' }));
 
-    expect(
-      await screen.findByRole('button', { name: 'Default characters shown: All characters' })
-    ).toBeInTheDocument();
     await waitFor(async () => {
       expect((await db.settings.get('sync.defaultCharacterFilter'))?.value).toBe('all');
     });
@@ -466,7 +464,7 @@ describe('Settings defaults', () => {
 
 describe('Reset saved view preferences', () => {
   it('clears every view-preference key and nothing else', async () => {
-    window.history.pushState({}, '', '/settings/dataAge');
+    window.history.pushState({}, '', '/settings/app');
 
     const reloadSpy = vi.fn();
     vi.stubGlobal('location', { ...window.location, reload: reloadSpy });
@@ -497,6 +495,11 @@ describe('Reset saved view preferences', () => {
   });
 });
 
+async function openPhoneTabs(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'Phone tab bar' }));
+  return screen.findByRole('group', { name: /phone tab bar links/i });
+}
+
 describe('Settings — phone tab bar', () => {
   it('is absent from Display at md and up, where there is no bottom bar', async () => {
     window.history.pushState({}, '', '/settings/display');
@@ -513,7 +516,7 @@ describe('Settings — phone tab bar', () => {
     renderSettingsPage();
     await screen.findByRole('heading', { level: 1, name: /settings/i });
 
-    const group = await screen.findByRole('group', { name: /phone tab bar links/i });
+    const group = await openPhoneTabs(user);
     await user.click(within(group).getByRole('button', { name: /^industry$/i }));
     await user.click(within(group).getByRole('button', { name: /^wallet$/i }));
 
@@ -535,7 +538,7 @@ describe('Settings — phone tab bar', () => {
     renderSettingsPage();
     await screen.findByRole('heading', { level: 1, name: /settings/i });
 
-    const group = await screen.findByRole('group', { name: /phone tab bar links/i });
+    const group = await openPhoneTabs(user);
     await user.click(within(group).getByRole('button', { name: /^skills$/i }));
 
     expect(screen.getByText(/3 of 4 picked/i)).toBeInTheDocument();
@@ -549,7 +552,7 @@ describe('Settings — phone tab bar', () => {
     renderSettingsPage();
     await screen.findByRole('heading', { level: 1, name: /settings/i });
 
-    const group = await screen.findByRole('group', { name: /phone tab bar links/i });
+    const group = await openPhoneTabs(user);
     const wallet = within(group).getByRole('button', { name: /^wallet$/i });
     expect(wallet).toHaveAttribute('aria-disabled', 'true');
     await user.click(wallet);
@@ -578,7 +581,7 @@ describe('Settings — phone tab bar', () => {
     renderSettingsPage();
     await screen.findByRole('heading', { level: 1, name: /settings/i });
 
-    const group = await screen.findByRole('group', { name: /phone tab bar links/i });
+    const group = await openPhoneTabs(user);
     await waitFor(() =>
       expect(within(group).getByRole('button', { name: /^wallet$/i })).toHaveAttribute(
         'aria-pressed',
@@ -591,6 +594,36 @@ describe('Settings — phone tab bar', () => {
     await waitFor(async () => {
       expect((await db.settings.get(MOBILE_TABS_KEY))?.value).toEqual([...DEFAULT_MOBILE_TABS]);
     });
+  });
+});
+
+describe('Settings — Discord section', () => {
+  afterEach(() => {
+    vi.mocked(isSyncConfigured).mockReturnValue(false);
+  });
+
+  it('is in the rail for a Character with no corp role when sync is configured', async () => {
+    vi.mocked(isSyncConfigured).mockReturnValue(true);
+    renderSettingsPage();
+    await screen.findByRole('heading', { level: 1, name: /settings/i });
+
+    expect(within(settingsNav()).getByRole('link', { name: /^discord$/i })).toBeInTheDocument();
+  });
+
+  it('takes an old /settings/characters link to Discord when sync is configured', async () => {
+    vi.mocked(isSyncConfigured).mockReturnValue(true);
+    window.history.pushState({}, '', '/settings/characters');
+    renderSettingsPage();
+    await screen.findByRole('heading', { level: 1, name: /settings/i });
+
+    expect(window.location.pathname).toBe('/settings/discord');
+  });
+
+  it('sends that link on to Display when the Discord section would be empty', async () => {
+    window.history.pushState({}, '', '/settings/characters');
+    renderSettingsPage();
+
+    await waitFor(() => expect(window.location.pathname).toBe('/settings/display'));
   });
 });
 
@@ -613,17 +646,14 @@ describe('Settings — sections rail', () => {
       'Market',
       'Moon mining tax',
       'Fleets',
-      'Characters',
       'Travel',
       'Permissions',
       'Sync & privacy',
-      'App & backup',
-      'Log out & delete',
-      'Cached data',
-      'Offline data',
+      'Backup & removal',
+      'App & storage',
       'Activity log',
     ]);
-    for (const group of ['Preferences', 'Defaults', 'Account & device', 'Data']) {
+    for (const group of ['Preferences', 'Pages', 'Account & data']) {
       expect(within(nav).getByText(group)).toBeInTheDocument();
     }
   });
@@ -663,23 +693,20 @@ describe('Settings — phone list', () => {
 
     const nav = await screen.findByRole('navigation', { name: /settings sections/i });
     expect(window.location.pathname).toBe('/settings');
-    for (const group of ['Preferences', 'Defaults', 'Account & device', 'Data']) {
+    for (const group of ['Preferences', 'Pages', 'Account & data']) {
       expect(within(nav).getByText(group)).toBeInTheDocument();
     }
     expect(within(nav).queryByRole('link', { name: /corporation/i })).not.toBeInTheDocument();
-    expect(within(nav).getAllByRole('link')).toHaveLength(16);
+    expect(within(nav).getAllByRole('link')).toHaveLength(13);
     expect(within(nav).getByRole('link', { name: /^display/i })).toHaveTextContent(
       /default text, my local time/i
     );
     expect(within(nav).getByRole('link', { name: /^industry/i })).toHaveTextContent(/ME 0, TE 0/);
     expect(within(nav).getByRole('link', { name: /^market/i })).toHaveTextContent(/jita/i);
-    expect(within(nav).getByRole('link', { name: /^characters/i })).toHaveTextContent(
-      /current character/i
-    );
     expect(within(nav).getByRole('link', { name: /^travel/i })).toHaveTextContent(
       /0 avoided systems/i
     );
-    expect(within(nav).getByRole('link', { name: /^log out & delete$/i })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: /^backup & removal$/i })).toBeInTheDocument();
   });
 
   it('counts the stored Avoided Systems on the Travel row', async () => {
@@ -730,7 +757,7 @@ describe('Settings — phone list', () => {
 describe('Settings — This device', () => {
   it('leaves everything in place when the dialog is cancelled', async () => {
     const user = userEvent.setup();
-    window.history.pushState({}, '', '/settings/device');
+    window.history.pushState({}, '', '/settings/backup');
     renderSettingsPage();
 
     const logOut = await screen.findByRole('button', { name: /^log out$/i });
@@ -748,7 +775,7 @@ describe('Settings — review follow-ups', () => {
   it('keeps the dialog open and says so when logging out fails', async () => {
     const user = userEvent.setup();
     vi.spyOn(db.characters, 'delete').mockRejectedValueOnce(new Error('disk full'));
-    window.history.pushState({}, '', '/settings/device');
+    window.history.pushState({}, '', '/settings/backup');
     renderSettingsPage();
 
     const logOut = await screen.findByRole('button', { name: /^log out$/i });
@@ -769,8 +796,8 @@ describe('Settings — review follow-ups', () => {
     expect(window.location.pathname).toBe('/settings/market');
   });
 
-  it('does not show the CCP data credit on Cached data', async () => {
-    window.history.pushState({}, '', '/settings/dataAge');
+  it('does not show the CCP data credit on App & storage', async () => {
+    window.history.pushState({}, '', '/settings/app');
     renderSettingsPage();
 
     expect(
@@ -780,7 +807,7 @@ describe('Settings — review follow-ups', () => {
   });
 
   it('gives both backup password inputs a visible <label for>', async () => {
-    window.history.pushState({}, '', '/settings/app');
+    window.history.pushState({}, '', '/settings/backup');
     const { container } = renderSettingsPage();
 
     const inputs = await screen.findAllByLabelText('Password');
@@ -820,7 +847,7 @@ describe('Settings — update state', () => {
     renderSettingsPage();
 
     const nav = await screen.findByRole('navigation', { name: /settings sections/i });
-    const row = await within(nav).findByRole('link', { name: /^app & backup/i });
+    const row = await within(nav).findByRole('link', { name: /^app & storage/i });
     expect(row).toHaveTextContent('Update available');
     expect(screen.queryAllByText('Checking for updates…')).toHaveLength(0);
     await userEvent.click(within(nav).getByRole('button', { name: 'Update now' }));
@@ -870,12 +897,12 @@ describe('Settings — update state', () => {
     expect(reg.update).toHaveBeenCalledTimes(1);
 
     await userEvent.click(within(settingsNav()).getByRole('link', { name: /^display/i }));
-    await userEvent.click(within(settingsNav()).getByRole('link', { name: /^app & backup/i }));
+    await userEvent.click(within(settingsNav()).getByRole('link', { name: /^app & storage/i }));
     await screen.findAllByText('Up to date');
     expect(reg.update).toHaveBeenCalledTimes(1);
   });
 
-  it('rail dot and the App & backup line follow the state', async () => {
+  it('rail dot and the App & storage line follow the state', async () => {
     window.history.pushState({}, '', '/settings/app');
     serviceWorker(registration({ waiting: {} }));
     renderSettingsPage();

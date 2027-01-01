@@ -30,7 +30,7 @@ describe('IndustrySettingsForm', () => {
 
     expect(
       await screen.findByRole('spinbutton', { name: /Assumed ME/ })
-    ).toHaveAccessibleDescription(/Quotes new plans and sub-builds at this ME/);
+    ).toHaveAccessibleDescription(/New plans and sub-builds use this ME/);
   });
 
   it('shows assumed ME and hauling for Opportunities, the inputs its rankings price with', async () => {
