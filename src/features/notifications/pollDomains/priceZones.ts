@@ -1,3 +1,5 @@
+import { characterIdsWithScopes } from '@/app/characterIdsWithScopes';
+import { ESI_REGISTRY } from '@/esi/registry';
 import {
   carryUnread,
   type PriceZoneEnteredFire,
@@ -11,6 +13,8 @@ import { is, shapeGuard } from '../snapshotShape';
 import { defineDomain } from './defineDomain';
 import { currentHub } from './priceAlerts';
 
+const ASSETS_SCOPE = ESI_REGISTRY.getCharacterAssets.scope;
+
 const isPriceZoneEntry = shapeGuard<PriceZoneEntry>({
   typeId: is.number,
   name: is.string,
@@ -21,6 +25,23 @@ const isPriceZoneEntry = shapeGuard<PriceZoneEntry>({
   price: is.nullable(is.number),
   pct: is.nullable(is.number),
 });
+
+async function loadEntries(characterId: number): Promise<PriceZoneEntry[] | null> {
+  const hub = await currentHub(characterId);
+  const { items, assetsRead } = await loadPriceZoneItems(characterId, hub);
+  if (!assetsRead && (await characterIdsWithScopes([ASSETS_SCOPE])).includes(characterId))
+    return null;
+  return items.map(({ typeId, name, pinned, held, reading }) => ({
+    typeId,
+    name,
+    regionId: hub.regionId,
+    state: reading?.state ?? null,
+    pinned,
+    owned: held > 0,
+    price: reading?.price ?? null,
+    pct: reading?.pct ?? null,
+  }));
+}
 
 export const priceZoneDomain = defineDomain<
   PriceZoneEntry,
@@ -35,18 +56,11 @@ export const priceZoneDomain = defineDomain<
   forgetWhenOff: true,
   load: async (characterId) => {
     if (useActiveCharacter.getState().activeCharacterId !== characterId) return null;
-    const hub = await currentHub(characterId);
-    const { items } = await loadPriceZoneItems(characterId, hub);
-    return items.map(({ typeId, name, pinned, held, reading }) => ({
-      typeId,
-      name,
-      regionId: hub.regionId,
-      state: reading?.state ?? null,
-      pinned,
-      owned: held > 0,
-      price: reading?.price ?? null,
-      pct: reading?.pct ?? null,
-    }));
+    try {
+      return await loadEntries(characterId);
+    } catch {
+      return null;
+    }
   },
   toSnapshot: (entries, nowMs, prev) => ({
     entries: carryUnread(prev?.entries ?? [], entries),

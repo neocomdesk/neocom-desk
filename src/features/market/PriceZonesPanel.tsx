@@ -12,6 +12,7 @@ import {
   type DataTableColumn,
 } from '@/components/ui';
 import { percentVsPaid } from '@/engine/market/paidVsPrice';
+import { actionableZone, type PriceZone } from '@/engine/market/priceZones';
 import { loadStockCostBases } from '@/features/assets/stockCostBasis';
 import { useNotificationAsk } from '@/features/notifications/useNotificationAsk';
 import {
@@ -41,13 +42,13 @@ const ALERT = { kind: 'event', eventId: 'priceZoneEntered' } as const;
 async function loadZones(characterId: number, hubId: string) {
   const hub = getTradeHub(hubId) ?? DEFAULT_TRADE_HUB;
   const result = await loadPriceZoneItems(characterId, hub);
-  const inZone = (state: 'low' | 'high') =>
+  const inZone = (zone: PriceZone) =>
     result.items.filter(
       (item): item is PriceZoneItem & { reading: ZoneRow['reading'] } =>
-        item.reading?.state === state
+        actionableZone(item.reading?.state ?? null, item.pinned, item.held > 0) === zone
     );
-  const low = inZone('low').filter((item) => item.pinned);
-  const high = inZone('high').filter((item) => item.held > 0);
+  const low = inZone('low');
+  const high = inZone('high');
   const bases = await loadStockCostBases(
     characterId,
     high.map((item) => ({ type_id: item.typeId, quantity: item.held }))
@@ -64,7 +65,7 @@ async function loadZones(characterId: number, hubId: string) {
         vsPaid: paid === null ? null : percentVsPaid(item.reading.price, paid),
       };
     }),
-    usual: result.items.filter((item) => item.reading?.state === 'usual').length,
+    quiet: result.items.filter((item) => item.reading !== null).length - low.length - high.length,
     thin: result.items.filter((item) => item.reading === null).length,
   };
 }
@@ -88,7 +89,7 @@ function AlertToggle({ characterId }: { characterId: number }) {
     <label className="inline-flex cursor-pointer items-center gap-2 text-xs touch:min-h-9">
       <Checkbox
         checked={on}
-        disabled={!hydrated}
+        disabled={!hydrated || !prefs.masterEnabled}
         onChange={(event) => change(event.target.checked)}
       />
       {t('market.zones.alert')}
@@ -161,7 +162,7 @@ function useZoneColumns(hubId: string, held: boolean): DataTableColumn<ZoneRow>[
               <span data-dense-omit />
             ) : (
               <span
-                className={cx(row.vsPaid > 0 && 'text-success', row.vsPaid < 0 && 'text-danger')}
+                className={cx(row.vsPaid > 0 && 'text-isk-pos', row.vsPaid < 0 && 'text-isk-neg')}
               >
                 {formatVsMedianPct(row.vsPaid)}
               </span>
@@ -236,8 +237,10 @@ export function PriceZonesPanel({ characterId }: { characterId: number }) {
   if (!data) return <Spinner block="panel" label={t('common.loading')} />;
 
   const counts = [
-    t('market.zones.checked', { count: data.checked }),
-    data.usual > 0 ? t('market.zones.usual', { count: data.usual }) : null,
+    data.total > data.checked
+      ? t('market.zones.capped', { checked: data.checked, total: data.total })
+      : t('market.zones.checked', { count: data.checked }),
+    data.quiet > 0 ? t('market.zones.quiet', { count: data.quiet }) : null,
     data.thin > 0 ? t('market.zones.thin', { count: data.thin }) : null,
   ].filter((line) => line !== null);
 
@@ -265,11 +268,7 @@ export function PriceZonesPanel({ characterId }: { characterId: number }) {
         hubId={data.hub.id}
         held
       />
-      <p className="text-xs text-text-dim">
-        {data.total > data.checked
-          ? t('market.zones.capped', { checked: data.checked, total: data.total })
-          : counts.join(' · ')}
-      </p>
+      <p className="text-xs text-text-dim">{counts.join(' · ')}</p>
     </div>
   );
 }

@@ -15965,7 +15965,7 @@
       "highEmpty": "現在、所有品に高いアイテムはありません。",
       "noAssets": "アセットを読み取れませんでした。",
       "checked_other": "{{count}}件を確認",
-      "usual_other": "{{count}}件は通常の価格",
+      "quiet_other": "{{count}}件は対応不要",
       "thin_other": "{{count}}件は直近の履歴が不足",
       "capped": "{{total}}件中{{checked}}件を確認: クイックバーを優先し、次に所有品を価値順。",
       "error": "価格履歴を読み込めませんでした。"

@@ -64,7 +64,9 @@ describe('PriceZonesPanel', () => {
     expect(within(low).queryByText('Held low')).not.toBeInTheDocument();
     const high = screen.getByRole('table', { name: 'High against recent prices' });
     expect(within(high).getByText('Held high')).toBeInTheDocument();
-    expect(screen.getByText(/4 items checked · 1 without enough/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/4 items checked · 1 with nothing to act on · 1 without enough/)
+    ).toBeInTheDocument();
   });
 
   it('leaves an unknown cost and gain blank', async () => {

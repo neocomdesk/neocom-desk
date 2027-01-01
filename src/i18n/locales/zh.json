@@ -15965,7 +15965,7 @@
       "highEmpty": "你持有的物品目前没有价格偏高的。",
       "noAssets": "无法读取你的资产。",
       "checked_other": "已检查{{count}}件物品",
-      "usual_other": "{{count}}件价格正常",
+      "quiet_other": "{{count}}件无需操作",
       "thin_other": "{{count}}件近期历史不足",
       "capped": "已检查{{total}}件中的{{checked}}件：先查快捷栏，再按价值查持有物品。",
       "error": "无法读取价格历史。"

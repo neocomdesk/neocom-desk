@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/db';
 import { utcDay } from '@/engine/localDay';
-import { DAY_MS } from '@/lib/age';
+import { DAY_MS, MINUTE_MS } from '@/lib/age';
 import { DEFAULT_TRADE_HUB } from '@/market/hubs';
 import { loadPriceZoneItems } from './priceZonesData';
 
@@ -80,7 +80,7 @@ describe('loadPriceZoneItems', () => {
     await pin(1);
     await load();
     expect(mocks.history).toHaveBeenCalledWith(DEFAULT_TRADE_HUB.regionId, 1, {
-      staleAfterMs: DAY_MS,
+      staleAfterMs: DAY_MS - MINUTE_MS,
     });
   });
 

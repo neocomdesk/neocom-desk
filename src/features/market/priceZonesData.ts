@@ -12,9 +12,11 @@ import { loadCharacterAssets } from '@/features/assets/assets';
 import { getHubPrices } from '@/market/prices';
 import type { TradeHub } from '@/market/hubs';
 import { loadMarketRegions, loadMarketTypes } from '@/sde/loadMarketSde';
-import { DAY_MS } from '@/lib/age';
+import { DAY_MS, MINUTE_MS } from '@/lib/age';
 import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { loadPriceHistory } from './priceHistory';
+
+const HISTORY_STALE_MS = DAY_MS - MINUTE_MS;
 
 export interface PriceZoneItem {
   typeId: number;
@@ -88,7 +90,9 @@ export async function loadPriceZoneItems(
   await mapWithConcurrencyLimit(typeIds, ESI_FANOUT_CONCURRENCY, async (typeId) => {
     let reading: PriceZoneReading | null = null;
     try {
-      const { points } = await loadPriceHistory(hub.regionId, typeId, { staleAfterMs: DAY_MS });
+      const { points } = await loadPriceHistory(hub.regionId, typeId, {
+        staleAfterMs: HISTORY_STALE_MS,
+      });
       reading = readPriceZone(points, nowMs);
     } catch (err) {
       if (!(err instanceof EsiError && err.status === 400)) failed += 1;

@@ -69,16 +69,25 @@ export interface PriceZoneEnteredFire {
   pct: number;
 }
 
+export function actionableZone(
+  state: PriceZoneState | null,
+  pinned: boolean,
+  held: boolean
+): PriceZone | null {
+  if (state === 'low' && pinned) return 'low';
+  return state === 'high' && held ? 'high' : null;
+}
+
 export function carryUnread(
   prev: readonly PriceZoneEntry[],
   next: readonly PriceZoneEntry[]
 ): PriceZoneEntry[] {
   const before = new Map(prev.map((entry) => [entry.typeId, entry]));
   return next.map((entry) => {
-    const held = before.get(entry.typeId);
-    if (entry.state !== null || held === undefined || held.regionId !== entry.regionId)
+    const previous = before.get(entry.typeId);
+    if (entry.state !== null || previous === undefined || previous.regionId !== entry.regionId)
       return entry;
-    return { ...held, pinned: entry.pinned, owned: entry.owned };
+    return { ...previous, pinned: entry.pinned, owned: entry.owned };
   });
 }
 
@@ -91,13 +100,11 @@ export function diffPriceZoneEntered(
   const before = new Map(prev.entries.map((entry) => [entry.typeId, entry]));
   return next.entries.flatMap((entry) => {
     const { typeId, name, regionId, state, price, pct } = entry;
-    const actionable = (state === 'low' && entry.pinned) || (state === 'high' && entry.owned);
-    if (!actionable || price === null || pct === null) return [];
+    const zone = actionableZone(state, entry.pinned, entry.owned);
+    if (zone === null || price === null || pct === null) return [];
     const earlier = before.get(typeId);
     if (!earlier || earlier.regionId !== regionId || earlier.state === null) return [];
     if (earlier.state === state) return [];
-    return [
-      { eventId: 'priceZoneEntered' as const, characterId, typeId, name, zone: state, price, pct },
-    ];
+    return [{ eventId: 'priceZoneEntered' as const, characterId, typeId, name, zone, price, pct }];
   });
 }

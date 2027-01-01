@@ -15965,7 +15965,7 @@
       "highEmpty": "지금 보유품 중 가격이 높은 아이템이 없어요.",
       "noAssets": "자산을 읽을 수 없었어요.",
       "checked_other": "{{count}}개 확인",
-      "usual_other": "{{count}}개는 평소 가격",
+      "quiet_other": "{{count}}개는 할 일 없음",
       "thin_other": "{{count}}개는 최근 기록 부족",
       "capped": "{{total}}개 중 {{checked}}개 확인: 퀵바 먼저, 그다음 보유품을 가치순으로.",
       "error": "가격 기록을 읽을 수 없었어요."
