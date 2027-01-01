@@ -19232,7 +19232,7 @@
         "chartPeriod": "최근 6개월",
         "chartLabel": "우주별 월간 킬: {{summary}}",
         "basis": "zKillboard의 최근 킬 {{count}}건 기준.",
-        "emptyPeriod": "최근 6개월 동안 킬이 없습니다."
+        "emptyPeriod": "최근 6개월 동안 킬이 없어요."
       },
       "linesInvalid": "파일럿 이름처럼 보이지 않는 줄이 있어요. 이름에는 글자, 숫자, 공백, ' . -만 쓸 수 있어요",
       "resolving": "조회 중…",

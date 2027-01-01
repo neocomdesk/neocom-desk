@@ -31,7 +31,7 @@ export default function PilotProfileDialogView({ profile }: { profile: PilotProf
       <PilotIdentity profile={profile} />
       <div className="grid grid-cols-2 gap-3 @2xl/profile:grid-cols-4">
         <StatTile label={t('travel.pilot.securityStatus')} value={figures.security} />
-        <StatTile label={t('travel.pilot.age')} value={figures.age} />
+        <StatTile label={t('travel.pilot.age')} value={figures.ageYears} sub={figures.ageDays} />
         <StatTile
           label={t('killReport.kills')}
           value={recent(

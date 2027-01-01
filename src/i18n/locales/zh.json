@@ -19232,7 +19232,7 @@
         "chartPeriod": "最近 6 个月",
         "chartLabel": "按空间类型的每月击杀：{{summary}}",
         "basis": "基于 zKillboard 上他们最近的 {{count}} 次击杀。",
-        "emptyPeriod": "最近6个月没有击杀。"
+        "emptyPeriod": "最近 6 个月没有击杀。"
       },
       "linesInvalid": "其中一行看起来不像飞行员名称。名称只能使用字母、数字、空格和 ' . -",
       "resolving": "正在查找…",

@@ -100,7 +100,7 @@ function SellOption({ typeId, itemName, onNavigate, replace }: ItemProps & Leave
           ? 'market.itemDetail.whatToDo.pricesUnavailable'
           : 'market.itemDetail.whatToDo.noOrders'
       )
-    : `${t(best.buy === null ? 'market.itemDetail.whatToDo.sellOrder' : 'market.itemDetail.whatToDo.sellNow')} ${formatIsk(best.buy ?? best.sell ?? 0, 0)} · ${best.hub.systemName}`;
+    : `${t(best.buy === null ? 'market.itemDetail.whatToDo.sellOrder' : 'market.itemDetail.whatToDo.sellNow')} ${formatIsk(best.buy ?? best.sell ?? 0, marketIskDecimals(best.buy ?? best.sell ?? 0))} · ${best.hub.systemName}`;
 
   const jumpsKnown = quotes.some((quote) => quote.jumps !== null);
   const jumpsColumn: DataTableColumn<HubQuote> = {

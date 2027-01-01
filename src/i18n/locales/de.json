@@ -19060,7 +19060,7 @@
       "unknown": "Diese Fraktion wurde nicht gefunden",
       "unknownHint": "Neocom Desk hat keinen Eintrag zu dieser Fraktion."
     },
-    "tabsLabel": "Übersicht, Beschäftigung und Interaktionen",
+    "tabsLabel": "Übersicht, Werdegang und Interaktionen",
     "employmentTab": "Werdegang",
     "employmentEmptyTitle": "Kein Werdegang",
     "characterUnknownTitle": "Dieser Charakter wurde nicht gefunden",
@@ -20237,7 +20237,7 @@
         "chartPeriod": "Letzte 6 Monate",
         "chartLabel": "Kills pro Monat nach Raumart: {{summary}}",
         "basis": "Aus den letzten {{count}} Kills auf zKillboard.",
-        "emptyPeriod": "Keine Abschüsse in den letzten 6 Monaten."
+        "emptyPeriod": "Keine Kills in den letzten 6 Monaten."
       },
       "linesInvalid": "Eine der Zeilen sieht nicht nach einem Pilotennamen aus. Namen bestehen aus Buchstaben, Zahlen, Leerzeichen und ' . -",
       "resolving": "Wird gesucht…",

@@ -19938,7 +19938,7 @@
       "unknown": "Faction introuvable",
       "unknownHint": "Neocom Desk n’a aucune trace de cette faction."
     },
-    "tabsLabel": "Aperçu, parcours et interactions",
+    "tabsLabel": "Aperçu, emploi et interactions",
     "employmentTab": "Emploi",
     "employmentEmptyTitle": "Aucun historique d’emploi",
     "characterUnknownTitle": "Ce personnage est introuvable",
@@ -21184,7 +21184,7 @@
         "chartPeriod": "6 derniers mois",
         "chartLabel": "Destructions par mois et par espace : {{summary}}",
         "basis": "D'après leurs {{count}} dernières destructions sur zKillboard.",
-        "emptyPeriod": "Aucune victime au cours des 6 derniers mois."
+        "emptyPeriod": "Aucune destruction au cours des 6 derniers mois."
       },
       "linesInvalid": "L'une des lignes ne ressemble pas à un nom de pilote. Les noms utilisent des lettres, chiffres, espaces et ' . -",
       "resolving": "Recherche…",

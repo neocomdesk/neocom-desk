@@ -102,15 +102,13 @@ export function usePilotFigures(profile: PilotProfile) {
   const { t } = useTranslation();
   const [now] = useState(() => new Date());
   const age = pilotAge(profile.birthday, now);
+  const years = age === null ? null : t('travel.pilot.years', { count: age.years });
+  const days = age === null ? null : t('travel.pilot.days', { count: age.days });
   return {
+    ageYears: years ?? t('common.unknown'),
+    ageDays: days ?? undefined,
     security:
       profile.securityStatus === null ? t('common.unknown') : fixed1(profile.securityStatus),
-    age:
-      age === null
-        ? t('common.unknown')
-        : t('travel.pilot.ageValue', {
-            years: t('travel.pilot.years', { count: age.years }),
-            days: t('travel.pilot.days', { count: age.days }),
-          }),
+    age: age === null ? t('common.unknown') : t('travel.pilot.ageValue', { years, days }),
   };
 }
