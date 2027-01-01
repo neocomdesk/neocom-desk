@@ -58,6 +58,8 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.reprocessingYieldLabel',
     'settings.refiningYieldLabel',
     'settings.refiningTaxLabel',
+    'settings.refiningTaxSourceLabel',
+    'settings.refiningStationLabel',
     'settings.bpcMarketHubLabel',
     'settings.bpcHideAuctionsLabel',
     'settings.bpcHidePlexLabel',
