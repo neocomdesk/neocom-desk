@@ -82,6 +82,7 @@ export async function loadSharedPopsRead(
       pop.ore === null
         ? null
         : pop.ore.map((line) => ({
+            typeId: line.typeId,
             name: typeNames.get(line.typeId) ?? `#${line.typeId}`,
             quantity: line.quantity,
           })),

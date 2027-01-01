@@ -49,7 +49,7 @@ function entry(overrides: Partial<SharedPopView> = {}): SharedPopEntry {
     pop: pop(overrides),
     moonName: 'Efa I - Moon 1',
     corporation: CORP,
-    ore: [{ name: 'Zeolites', quantity: 1_200_000 }],
+    ore: [{ typeId: 45_490, name: 'Zeolites', quantity: 1_200_000 }],
   };
 }
 
@@ -443,12 +443,22 @@ describe('Shared Pop start link and detail', () => {
   it('shows the moon, Pop Time, rate, notes and ore make-up as shared, never ISK', () => {
     const detail = sharedPopDetail(entry(), NOW, t, 'UTC');
     expect(detail.title).toBe('Efa - Tatara');
-    expect(detail.facts[0]).toEqual({ label: 'calendar.sharedPop.moon', value: 'Efa I - Moon 1' });
+    expect(detail.subtitle).toBe('Efa I - Moon 1');
+    expect(detail.status?.text).toMatch(/^calendar\.sharedPop\.readyIn/);
+    expect(detail.footnotes?.[0]?.text).toBe(
+      'calendar.sharedPop.taxLine{"rate":10,"name":"Tax Corp"}'
+    );
     expect(detail.facts.map((f) => f.label)).toContain('calendar.sharedPop.popTime.ready');
     expect(detail.status?.badge).toBeUndefined();
-    expect(detail.status?.note).toBe('Fleet forms in local.');
+    expect(detail.notes).toBe('Fleet forms in local.');
     expect(detail.list?.items).toEqual([
-      { key: 'Zeolites', text: 'Zeolites', value: 'calendar.sharedPop.units{"count":1200000}' },
+      {
+        key: 'Zeolites',
+        text: 'Zeolites',
+        typeId: 45_490,
+        value: 'calendar.sharedPop.units{"count":1200000}',
+        share: { value: 100, label: 'calendar.sharedPop.orePercent{"percent":100}' },
+      },
     ]);
     expect(detail.place).toEqual({
       systemId: 30_000_001,
@@ -570,7 +580,7 @@ describe('Shared Pop start link and detail', () => {
     expect(detail.list?.items).toEqual([
       expect.objectContaining({
         text: 'Bright Spodumain',
-        value: 'calendar.sharedPop.orePercent{"percent":60}',
+        share: { value: 60, label: 'calendar.sharedPop.orePercent{"percent":60}' },
       }),
     ]);
     expect(detail.facts.map((f) => f.value)).not.toContain('calendar.sharedPop.oreUnknown');
@@ -598,7 +608,7 @@ describe('Shared Pop start link and detail', () => {
   it('leaves out the ore list and the notes when the book shares none', () => {
     const detail = sharedPopDetail({ ...entry({ notes: '' }), ore: null }, NOW, t, 'UTC');
     expect(detail.list).toBeUndefined();
-    expect(detail.status?.note).toBeUndefined();
+    expect(detail.notes).toBeUndefined();
     expect(detail.facts.map((f) => f.label)).not.toContain('calendar.sharedPop.ore');
   });
 
@@ -619,18 +629,17 @@ describe('Shared Pop start link and detail', () => {
   });
 
   it("shows the data's age, flagged once the book has not synced for 12 hours", () => {
-    const fresh = sharedPopDetail(entry({ syncedAt: NOW - 3 * HOUR_MS }), NOW, t, 'UTC');
-    expect(fresh.facts).toContainEqual({
-      label: 'calendar.sharedPop.synced',
-      value: 'common.age.hours{"count":3}',
-    });
-    const stale = sharedPopDetail(entry({ syncedAt: NOW - 13 * HOUR_MS }), NOW, t, 'UTC');
-    expect(stale.facts).toContainEqual({
-      label: 'calendar.sharedPop.synced',
-      value: 'calendar.sharedPop.syncedStale{"age":"common.age.hours{\\"count\\":13}"}',
-      tone: 'warning',
-    });
-    const unknown = sharedPopDetail(entry({ syncedAt: null }), NOW, t, 'UTC');
-    expect(unknown.facts.map((f) => f.label)).not.toContain('calendar.sharedPop.synced');
+    const synced = (syncedAt: number | null) =>
+      sharedPopDetail(entry({ syncedAt }), NOW, t, 'UTC').footnotes?.slice(1);
+    expect(synced(NOW - 3 * HOUR_MS)).toEqual([
+      { text: 'calendar.sharedPop.synced{"age":"common.age.hours{\\"count\\":3}"}' },
+    ]);
+    expect(synced(NOW - 13 * HOUR_MS)).toEqual([
+      {
+        text: 'calendar.sharedPop.syncedStale{"age":"common.age.hours{\\"count\\":13}"}',
+        tone: 'warning',
+      },
+    ]);
+    expect(synced(null)).toEqual([]);
   });
 });

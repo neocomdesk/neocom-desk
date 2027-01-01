@@ -4,11 +4,12 @@ import { makeShortLink } from '@/features/survey/shortStartLink';
 import { startLinkPath } from '@/features/survey/startLink';
 import { HOUR_MS, formatAge } from '@/lib/age';
 import { formatDuration } from '@/lib/duration';
-import { formatCalendarTimestamp } from '@/lib/timestamp';
+import { formatCalendarTimestamp, formatWeekdayTimestamp } from '@/lib/timestamp';
 import type { Translate } from '@/lib/translate';
 import {
   sharedPopMiningState,
   sharedPopShownAtMs,
+  sharedPopShownKey,
   sharedPopTitle,
   type SharedPopEntry,
   type SharedPopTimePref,
@@ -33,24 +34,61 @@ export function sharedPopStartLink(entry: SharedPopEntry): string {
 
 export const SHARED_POP_STALE_MS = 12 * HOUR_MS;
 
-function syncedFact(
-  syncedAt: number | null,
-  nowMs: number,
-  t: Translate
-): RowDetailModel['facts'][number] | null {
+type Footnote = NonNullable<RowDetailModel['footnotes']>[number];
+
+function syncedNote(syncedAt: number | null, nowMs: number, t: Translate): Footnote | null {
   if (syncedAt === null) return null;
   const ageMs = Math.max(0, nowMs - syncedAt);
   const age = formatAge(ageMs, t);
-  const label = t('calendar.sharedPop.synced');
   return ageMs > SHARED_POP_STALE_MS
-    ? { label, value: t('calendar.sharedPop.syncedStale', { age }), tone: 'warning' }
-    : { label, value: age };
+    ? { text: t('calendar.sharedPop.syncedStale', { age }), tone: 'warning' }
+    : { text: t('calendar.sharedPop.synced', { age }) };
 }
 
 const POP_TIME_KEY = {
   ready: 'calendar.sharedPop.popTime.ready',
   'auto-fracture': 'calendar.sharedPop.popTime.autoFracture',
 } as const;
+
+const COUNTDOWN_KEY = {
+  ready: 'calendar.sharedPop.readyIn',
+  autoFracture: 'calendar.sharedPop.autoFracturesIn',
+} as const;
+
+function oreList(entry: SharedPopEntry, t: Translate): Pick<RowDetailModel, 'list'> {
+  const share = (percent: number) => {
+    const value = Math.max(1, Math.round(percent));
+    return { value, label: t('calendar.sharedPop.orePercent', { percent: value }) };
+  };
+  if (entry.ore !== null && entry.ore.length > 0) {
+    const total = entry.ore.reduce((sum, line) => sum + line.quantity, 0);
+    return {
+      list: {
+        title: t('calendar.sharedPop.ore'),
+        items: entry.ore.map((line) => ({
+          key: line.name,
+          text: line.name,
+          typeId: line.typeId,
+          value: t('calendar.sharedPop.units', { count: line.quantity }),
+          ...(total > 0 ? { share: share((line.quantity / total) * 100) } : {}),
+        })),
+      },
+    };
+  }
+  const surveyOres = entry.survey?.ores ?? [];
+  if (surveyOres.length === 0) return {};
+  return {
+    list: {
+      title: t('calendar.sharedPop.oreFromSurvey'),
+      items: surveyOres.map((o) => ({
+        key: o.name,
+        text: o.name,
+        value: '',
+        share: share(o.percent),
+      })),
+    },
+  };
+}
 
 function miningFacts(
   entry: SharedPopEntry,
@@ -111,46 +149,25 @@ export function sharedPopDetail(
       ? { ready: readyAt, auto: autoFractureAt }
       : null;
   const fullyMined = sharedPopMiningState(entry) === 'fullyMined';
-  const synced = syncedFact(pop.syncedAt, nowMs, t);
+  const synced = syncedNote(pop.syncedAt, nowMs, t);
+  const title = sharedPopTitle(entry);
+  const at = (ms: number) => formatWeekdayTimestamp(new Date(ms), zone);
   const facts: RowDetailModel['facts'] = [
-    ...(entry.moonName === null
-      ? []
-      : [{ label: t('calendar.sharedPop.moon'), value: entry.moonName }]),
     ...(bothTimes
       ? [
-          {
-            label: t(POP_TIME_KEY.ready),
-            value: formatCalendarTimestamp(new Date(Date.parse(bothTimes.ready)), zone),
-          },
-          {
-            label: t(POP_TIME_KEY['auto-fracture']),
-            value: formatCalendarTimestamp(new Date(Date.parse(bothTimes.auto)), zone),
-          },
+          { label: t(POP_TIME_KEY.ready), value: at(Date.parse(bothTimes.ready)) },
+          { label: t(POP_TIME_KEY['auto-fracture']), value: at(Date.parse(bothTimes.auto)) },
         ]
-      : [
-          {
-            label: t(POP_TIME_KEY[pop.popTime]),
-            value: formatCalendarTimestamp(new Date(popAtMs), zone),
-          },
-        ]),
-    {
-      label: t('calendar.sharedPop.expires'),
-      value: formatCalendarTimestamp(new Date(Date.parse(pop.expiresAt)), zone),
-    },
+      : [{ label: t(POP_TIME_KEY[pop.popTime]), value: at(popAtMs) }]),
+    { label: t('calendar.sharedPop.expires'), value: at(Date.parse(pop.expiresAt)) },
     ...miningFacts(entry, popped, t, zone),
-    { label: t('calendar.sharedPop.taxedBy'), value: entry.corporation.name },
-    {
-      label: t('calendar.sharedPop.rate'),
-      value: t('calendar.sharedPop.ratePct', { rate: pop.ratePct }),
-    },
-    ...(synced ? [synced] : []),
   ];
-  const oreKnown = entry.ore !== null && entry.ore.length > 0;
-  const surveyOres = !oreKnown ? (entry.survey?.ores ?? []) : [];
-  if (!oreKnown && surveyOres.length === 0 && pop.oreShared === true)
+  const list = oreList(entry, t);
+  if (list.list === undefined && pop.oreShared === true)
     facts.push({ label: t('calendar.sharedPop.ore'), value: t('calendar.sharedPop.oreUnknown') });
   return {
-    title: sharedPopTitle(entry),
+    title,
+    ...(entry.moonName === null || entry.moonName === title ? {} : { subtitle: entry.moonName }),
     status: {
       text: fullyMined
         ? t('calendar.sharedPop.fullyMined')
@@ -160,33 +177,23 @@ export function sharedPopDetail(
                 ? 'calendar.sharedPop.fractured'
                 : 'calendar.sharedPop.arrived'
             )
-          : t('calendar.due', { duration: formatDuration((popAtMs - nowMs) / 1000) }),
-      ...(pop.notes.trim() === '' ? {} : { note: pop.notes }),
+          : t(COUNTDOWN_KEY[sharedPopShownKey(pop, pref)], {
+              duration: formatDuration((popAtMs - nowMs) / 1000),
+            }),
     },
+    ...(pop.notes.trim() === '' ? {} : { notes: pop.notes }),
     facts,
-    ...(surveyOres.length > 0
-      ? {
-          list: {
-            title: t('calendar.sharedPop.oreFromSurvey'),
-            items: surveyOres.map((o) => ({
-              key: o.name,
-              text: o.name,
-              value: t('calendar.sharedPop.orePercent', { percent: o.percent }),
-            })),
-          },
-        }
-      : entry.ore === null || entry.ore.length === 0
-        ? {}
-        : {
-            list: {
-              title: t('calendar.sharedPop.ore'),
-              items: entry.ore.map((line) => ({
-                key: line.name,
-                text: line.name,
-                value: t('calendar.sharedPop.units', { count: line.quantity }),
-              })),
-            },
-          }),
+    factsAs: 'rows',
+    ...list,
+    footnotes: [
+      {
+        text: t('calendar.sharedPop.taxLine', {
+          rate: pop.ratePct,
+          name: entry.corporation.name,
+        }),
+      },
+      ...(synced ? [synced] : []),
+    ],
     ...(pop.solarSystemId === null
       ? {}
       : {

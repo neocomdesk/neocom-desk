@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
+import { OreIcon } from '@/features/miningTax/OreIcon';
+import { cx } from '@/lib/cx';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -52,7 +54,20 @@ function Status({ status }: { status: NonNullable<RowDetailModel['status']> }) {
   );
 }
 
-function Facts({ facts }: { facts: RowDetailModel['facts'] }) {
+function Facts({ facts, as }: Pick<RowDetailModel, 'facts'> & { as?: 'rows' }) {
+  if (as === 'rows')
+    return (
+      <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-2">
+        {facts.map((fact) => (
+          <Fragment key={fact.label}>
+            <dt>
+              <Eyebrow>{fact.label}</Eyebrow>
+            </dt>
+            <dd className="min-w-0 break-words text-sm tabular-nums">{fact.value}</dd>
+          </Fragment>
+        ))}
+      </dl>
+    );
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
       {facts.map((fact) => (
@@ -60,11 +75,7 @@ function Facts({ facts }: { facts: RowDetailModel['facts'] }) {
           <dt>
             <Eyebrow>{fact.label}</Eyebrow>
           </dt>
-          <dd
-            className={`mt-0.5 break-words text-sm ${STAT_CHIP_TONE_TEXT_CLASS[fact.tone ?? 'default']}`}
-          >
-            {fact.value}
-          </dd>
+          <dd className="mt-0.5 break-words text-sm">{fact.value}</dd>
         </div>
       ))}
     </dl>
@@ -98,15 +109,47 @@ function List({ list }: { list: NonNullable<RowDetailModel['list']> }) {
       <ul className="divide-y divide-line text-sm">
         {list.items.map((item) => (
           <li key={item.key} className="flex items-center justify-between gap-3 py-1.5">
-            <span className="flex min-w-0 items-center gap-2">
+            <span className={cx('flex min-w-0 items-center gap-2', item.share && 'w-2/5 shrink-0')}>
               {item.badge !== undefined && <Pill tone={item.tone}>{item.badge}</Pill>}
+              {item.typeId !== undefined && (
+                <OreIcon typeId={item.typeId} size={32} className="size-6 shrink-0" />
+              )}
               <span className="truncate">{item.text}</span>
             </span>
-            <span className="shrink-0 tabular-nums text-text-dim">{item.value}</span>
+            {item.share && (
+              <span className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="min-w-0 flex-1">
+                  <ProgressBar value={item.share.value} max={100} label={item.text} />
+                </span>
+                <span className="w-10 shrink-0 text-right tabular-nums">{item.share.label}</span>
+              </span>
+            )}
+            {item.value !== '' && (
+              <span
+                className={cx(
+                  'shrink-0 text-right tabular-nums text-text-dim',
+                  item.share && 'w-24 text-xs'
+                )}
+              >
+                {item.value}
+              </span>
+            )}
           </li>
         ))}
       </ul>
     </section>
+  );
+}
+
+function Footnotes({ footnotes }: { footnotes: NonNullable<RowDetailModel['footnotes']> }) {
+  return (
+    <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-dim">
+      {footnotes.map((note) => (
+        <span key={note.text} className={cx(note.tone && STAT_CHIP_TONE_TEXT_CLASS[note.tone])}>
+          {note.text}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -188,10 +231,13 @@ export function RowDetailModal({
     >
       {detail && (
         <div className="space-y-5">
+          {detail.subtitle && <p className="-mb-2 text-sm text-text-dim">{detail.subtitle}</p>}
           {detail.status && <Status status={detail.status} />}
-          <Facts facts={detail.facts} />
+          {detail.notes && <p className="text-sm whitespace-pre-line">{detail.notes}</p>}
+          <Facts facts={detail.facts} as={detail.factsAs} />
           {detail.meters && <Meters meters={detail.meters} />}
           {detail.list && <List list={detail.list} />}
+          {detail.footnotes && <Footnotes footnotes={detail.footnotes} />}
         </div>
       )}
     </Modal>

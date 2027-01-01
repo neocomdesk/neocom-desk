@@ -111,6 +111,16 @@ export function formatWeekdayDate(date: Date, timeZone?: string): string {
   return format(date, WEEKDAY_DATE_OPTIONS, timeZone);
 }
 
+const WEEKDAY_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  ...WEEKDAY_DATE_OPTIONS,
+  hour: 'numeric',
+  minute: '2-digit',
+};
+
+export function formatWeekdayTimestamp(date: Date, timeZone?: string): string {
+  return format(date, WEEKDAY_TIME_OPTIONS, timeZone);
+}
+
 const MONTH_YEAR_OPTIONS: Intl.DateTimeFormatOptions = { month: 'long', year: 'numeric' };
 
 export function formatLongMonthYear(date: Date, timeZone?: string): string {
