@@ -1,7 +1,7 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { cx } from '@/lib/cx';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useInRouterContext, useLocation } from 'react-router-dom';
 import {
@@ -18,11 +18,7 @@ import {
   useTabsId,
 } from '@/components/ui';
 import { COMPARED_HUBS, DEFAULT_TRADE_HUB, TRADE_HUBS } from '@/market/hubs';
-import type {
-  AttributeDictionary,
-  AttributeReferenceNames,
-  DisplayAttribute,
-} from '@/engine/market/itemAttributes';
+import type { AttributeDictionary, DisplayAttribute } from '@/engine/market/itemAttributes';
 import {
   itemAttributeSections,
   itemKindOf,
@@ -43,7 +39,7 @@ import { loadAttributeDictionary } from '@/sde/loadMarketSde';
 import { loadPi, loadSkillAttributeModifiers, loadSkills } from '@/sde/loadSde';
 import type { PiData, SkillAttributeModifierMap } from '@/sde/types';
 import { formatDuration } from '@/lib/duration';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { useAsyncLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { NO_TRAINED_SKILLS } from './useOrderRowSkills';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { loadCorrectedSkills } from '@/features/skills/correctedSkills';
@@ -81,7 +77,6 @@ import { AbyssalEstimateLine } from '@/features/abyssal/AbyssalEstimateLine';
 import { useIsAbyssalType } from '@/features/abyssal/mutaplasmidData';
 import { useDynamicItem, useDynamicItemMutation } from '@/features/abyssal/useDynamicItem';
 import { recordAttributes } from '@/features/abyssal/dynamicItems';
-import type { DynamicItemRecord } from '@/db';
 import { formatIsk, formatIskCompact, marketIskDecimals } from '@/lib/isk';
 import { formatCount } from '@/lib/formatCount';
 import { assetsSearchHref } from '@/features/assets/assetsSearchHref';
@@ -117,6 +112,33 @@ interface DetailData {
 type PriceState =
   { status: 'loading' } | { status: 'ready'; summary: OrderBookSummary } | { status: 'error' };
 
+async function loadDetailData(typeId: number): Promise<DetailData> {
+  const [type, dictionary, skillAttributeModifiers, skills] = await Promise.all([
+    loadTypeDetail(typeId),
+    loadAttributeDictionary(),
+    loadSkillAttributeModifiers().catch(() => ({})),
+    loadSkills().catch(() => []),
+  ]);
+  if (!type) throw new Error(`No type data for ${typeId}`);
+  const names = await loadAttributeReferenceNames([type.dogma_attributes], dictionary);
+  const allSkillNames: Record<number, string> = {};
+  for (const skill of skills) allSkillNames[skill.typeID] = skill.name;
+  const kind = itemKindOf(type.dogma_attributes, type.dogma_effects);
+  return {
+    type,
+    kind,
+    sections: itemAttributeSections(type.dogma_attributes, dictionary, names, {
+      kind,
+      omitSkillRequirementRows: true,
+    }),
+    requiredSkills: extractRequiredSkills(type.dogma_attributes),
+    allSkillNames,
+    skillAttributeModifiers,
+    skillNames: names.types ?? {},
+    dictionary,
+  };
+}
+
 export function ItemDetailModal({
   typeId,
   itemId,
@@ -132,10 +154,10 @@ export function ItemDetailModal({
   const { t } = useTranslation();
   const isPhone = useIsPhone();
   const leave = onLeave ?? onClose;
-  const [data, setData] = useState<DetailData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [pi, setPi] = useState<PiData | null>(null);
+  const loadDetail = useCallback(() => loadDetailData(typeId), [typeId]);
+  const detail = useKeyedLoad(String(typeId), loadDetail);
+  const data = detail.data ?? null;
+  const pi = useAsyncLoad(loadPi).data ?? null;
   const [localTab, setLocalTab] = useState<'info' | 'market'>('info');
   const tab = tabProp ?? localTab;
   const setTab = (next: 'info' | 'market') => {
@@ -149,7 +171,6 @@ export function ItemDetailModal({
 
   const savedLocation = useSavedOrderBookLocation(location === undefined);
   const priceLocation = location ?? savedLocation;
-  const [priceState, setPriceState] = useState<PriceState>({ status: 'loading' });
   const priceMarket = priceLocation ? priceMarketOf(typeId, priceLocation) : null;
   const regionToLookUp =
     priceMarket?.kind === 'region' && priceMarket.name === null ? priceMarket.regionId : null;
@@ -172,10 +193,6 @@ export function ItemDetailModal({
 
   const abyssal = useIsAbyssalType(typeId);
   const dynamic = useDynamicItem(typeId, abyssal ? itemId : undefined);
-  const [dynamicNames, setDynamicNames] = useState<{
-    record: DynamicItemRecord;
-    names: AttributeReferenceNames;
-  } | null>(null);
   const mutation = useDynamicItemMutation(typeId, dynamic);
   const skilled = useSkilledAttributes(typeId, mutation ?? undefined);
 
@@ -190,84 +207,40 @@ export function ItemDetailModal({
     useKeyedLoad(activeCharacterId === null ? null : String(activeCharacterId), loadTrainedSkills)
       .data ?? NO_TRAINED_SKILLS;
 
-  useEffect(() => {
-    if (!priceLocation || abyssal !== false) return;
-    let cancelled = false;
-    void (async () => {
-      setPriceState({ status: 'loading' });
-      const view = await loadOrderBookView(typeId, priceLocation);
-      if (cancelled) return;
-      setPriceState(
-        view.status === 'failed' ? { status: 'error' } : { status: 'ready', summary: view.summary }
-      );
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [typeId, priceLocation, abyssal]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      setLoading(true);
-      setData(null);
-      setError(false);
-      setPi(null);
-      void loadPi()
-        .catch(() => null)
-        .then((loaded) => {
-          if (!cancelled) setPi(loaded);
-        });
-      try {
-        const [type, dictionary, skillAttributeModifiers, skills] = await Promise.all([
-          loadTypeDetail(typeId),
-          loadAttributeDictionary(),
-          loadSkillAttributeModifiers().catch(() => ({})),
-          loadSkills().catch(() => []),
-        ]);
-        if (cancelled) return;
-        if (!type) throw new Error(`No type data for ${typeId}`);
-        const names = await loadAttributeReferenceNames([type.dogma_attributes], dictionary);
-        if (cancelled) return;
-        const allSkillNames: Record<number, string> = {};
-        for (const skill of skills) allSkillNames[skill.typeID] = skill.name;
-        const kind = itemKindOf(type.dogma_attributes, type.dogma_effects);
-        setData({
-          type,
-          kind,
-          sections: itemAttributeSections(type.dogma_attributes, dictionary, names, {
-            kind,
-            omitSkillRequirementRows: true,
-          }),
-          requiredSkills: extractRequiredSkills(type.dogma_attributes),
-          allSkillNames,
-          skillAttributeModifiers,
-          skillNames: names.types ?? {},
-          dictionary,
-        });
-      } catch {
-        if (!cancelled) setError(true);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [typeId]);
+  const loadPrice = useCallback(
+    () =>
+      priceLocation
+        ? loadOrderBookView(typeId, priceLocation)
+        : Promise.reject(new Error('No price location')),
+    [typeId, priceLocation]
+  );
+  const price = useKeyedLoad(
+    priceLocation && abyssal === false ? `${typeId}:${JSON.stringify(priceLocation)}` : null,
+    loadPrice
+  );
+  const priceState: PriceState =
+    price.status === 'failed' || price.data?.status === 'failed'
+      ? { status: 'error' }
+      : price.data
+        ? { status: 'ready', summary: price.data.summary }
+        : { status: 'loading' };
 
   const dynamicRecord = dynamic.status === 'ready' ? dynamic.record : null;
-  useEffect(() => {
-    if (!data || !dynamicRecord) return;
-    let cancelled = false;
-    const attributes = recordAttributes(dynamicRecord);
-    void loadAttributeReferenceNames([attributes], data.dictionary).then((names) => {
-      if (!cancelled) setDynamicNames({ record: dynamicRecord, names });
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [data, dynamicRecord]);
+  const dictionary = data?.dictionary;
+  const loadDynamicNames = useCallback(
+    async () =>
+      dynamicRecord && dictionary
+        ? {
+            record: dynamicRecord,
+            names: await loadAttributeReferenceNames([recordAttributes(dynamicRecord)], dictionary),
+          }
+        : null,
+    [dynamicRecord, dictionary]
+  );
+  const dynamicNames = useKeyedLoad(
+    dynamicRecord && dictionary ? `${typeId}:${itemId}` : null,
+    loadDynamicNames
+  ).data;
   const baseSections = useMemo(() => {
     if (!data) return [];
     if (!dynamicRecord || dynamicNames?.record !== dynamicRecord) return data.sections;
@@ -359,9 +332,9 @@ export function ItemDetailModal({
         abyssal !== true && <OpenInEveButton kind="marketDetails" id={typeId} name={itemName} />
       }
     >
-      {loading ? (
+      {detail.status === 'loading' ? (
         <Spinner block="panel" label={t('common.loading')} />
-      ) : error || !data ? (
+      ) : !data ? (
         <div className="space-y-4">
           <EmptyState
             title={t('market.itemDetail.errorTitle')}
