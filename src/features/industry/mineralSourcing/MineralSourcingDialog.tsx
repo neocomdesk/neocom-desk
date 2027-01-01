@@ -20,9 +20,9 @@ import type { BuildPlanRecord } from '@/db';
 import { buyListText, type OreOrdering } from '@/engine/industry/oreBuyPlan';
 import type { OwnedQuantityFor, OwnedStockChange } from '@/engine/industry/ownedStockOffer';
 import { supplyRows } from '@/engine/industry/mineralSourcing';
-import { TradeHubSelect } from '@/features/loyalty/TradeHubSelect';
+import { OneOffHubField } from '@/features/market/HubMenu';
 import { RefiningSetupChips } from '@/features/refining/RefiningSetupChips';
-import { getTradeHub, TRADE_HUBS, type TradeHub } from '@/market/hubs';
+import { getTradeHub, type TradeHub } from '@/market/hubs';
 import { writeToClipboard } from '@/lib/clipboard';
 import { formatCount } from '@/lib/formatCount';
 import { formatIsk } from '@/lib/isk';
@@ -209,7 +209,9 @@ export function MineralSourcingDialog({
       ? base
       : `${base} · ${formatIsk(spend)}`;
   };
-  const hubSelect = <TradeHubSelect value={hub.id} onValueChange={setHubId} />;
+  const hubSelect = (
+    <OneOffHubField value={hub.id} onChange={setHubId} label={t('industry.minerals.hubField')} />
+  );
   const orderingOptions: { value: OreOrdering; label: string }[] = [
     { value: 'cost', label: t('industry.minerals.cheapest') },
     { value: 'volume', label: t('industry.minerals.lightest') },
@@ -335,11 +337,12 @@ export function MineralSourcingDialog({
                     {isPhone ? (
                       <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
                         <PhoneField label={t('industry.minerals.hubField')}>
-                          <PhoneSelect<TradeHub['id']>
-                            label={t('industry.minerals.hubField')}
+                          <OneOffHubField
                             value={hub.id}
                             onChange={setHubId}
-                            options={TRADE_HUBS.map((h) => ({ value: h.id, label: h.systemName }))}
+                            label={t('industry.minerals.hubField')}
+                            size="sm"
+                            className="w-full"
                           />
                         </PhoneField>
                         {short && (
