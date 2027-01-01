@@ -75,6 +75,7 @@ Page needs none; reads wallet (`esi-wallet.read_character_wallet.v1`), skills/qu
 - Picking a Character on Characters itself (no origin page) stays put; from another page's switcher it returns there (`returnPathAfterSwitch`).
 - Last synced = oldest of SP, wallet, queue fetch (`characterLastSynced`).
 - Select navigates to `location.state.from` unless `/characters`, else Overview (#1764).
+- SP extraction: readiness and value (`engine/skills/spExtraction.ts`: 5,000,000 floor, 500,000 per extractor, count = floor((total - 5M)/500k), raw `total_sp` which excludes unallocated SP). Net per extraction = Large Skill Injector hub sell less that Character's sales tax and broker fee (`orderFees`, as a listed sell order; NPC base rates when skills are unknown) less the extractor's hub sell; no price = no value. `useExtractionPrices` serves the row, the footer, the CSV and the Overview widget. Opt-in and threshold live on the "SP extraction ready" event in Settings › Notifications.
 
 ## Remove character
 
@@ -107,8 +108,6 @@ Modal copy states local deletion and that the synced copy stays. `removeCharacte
 10. How do I compare my characters on a phone? The table keeps the names pinned and shows one group of columns at a time (Jobs, Status, All), so the same figure lines up down the list. A card with a label beside every value was rejected (`20261229-110225`).
 
 ## Observed gaps
-
-- SP extraction: readiness and value (`engine/skills/spExtraction.ts`: 5,000,000 floor, 500,000 per extractor, count = floor((total - 5M)/500k), raw `total_sp` which excludes unallocated SP). Net per extraction = Large Skill Injector hub sell less that Character's sales tax and broker fee (`orderFees`, as a listed sell order; NPC base rates when skills are unknown) less the extractor's hub sell; no price = no value. `useExtractionPrices` serves the row, the footer, the CSV and the Overview widget. Opt-in and threshold live on the "SP extraction ready" event in Settings › Notifications.
 
 - No multi-select or bulk actions; group assignment per Character.
 - Table has no group management; two sort controls (`sort` vs `table.sort`).

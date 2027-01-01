@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import {
   extractionNet,
   LARGE_SKILL_INJECTOR_TYPE_ID,
@@ -16,12 +16,6 @@ import { getHubPricesAt } from '@/features/market/hubPricesAtPercent';
 import { usePricePercentFor } from '@/features/market/pagePricePercents';
 import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { idSetKey } from '@/lib/idSetKey';
-
-export interface ExtractionPrices {
-  hubName: string;
-  loaded: boolean;
-  net: number | null;
-}
 
 export interface ExtractionNets {
   hubName: string;
@@ -73,14 +67,16 @@ export function useExtractionPrices(characterIds: readonly number[]): Extraction
       });
       return netById;
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `idsKey` is the id set's identity
     [hub, percent, idsKey]
   );
-  const result = useKeyedLoad(hubHydrated ? `${hub.id}:${percent}:${idsKey}` : null, load);
+  const scope = `${hub.id}:${percent}`;
+  const result = useKeptLoad(useKeyedLoad(hubHydrated ? `${scope}:${idsKey}` : null, load), scope);
+  const netById = result.data ?? NO_NETS;
 
   return {
     hubName: hub.systemName,
-    loaded: result.status === 'ready',
-    netById: result.data ?? NO_NETS,
+    loaded: result.status === 'ready' && characterIds.every((id) => netById.has(id)),
+    netById,
   };
 }

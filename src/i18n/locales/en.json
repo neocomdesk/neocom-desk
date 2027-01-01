@@ -5969,7 +5969,7 @@
     "markSpFarmMenuLabel": "Mark as SP Farm",
     "unmarkSpFarmMenuLabel": "Unmark SP Farm",
     "spFarmHint": "Mark characters as SP Farm to see when they are ready to extract. Only marked characters can be ready.",
-    "extractionTotal": "Ready extractions net {{isk}} ISK in total, {{each}} each. Net is the injector sell price at {{hub}} after each pilot's sales tax and broker fee, minus the extractor.",
+    "extractionTotal": "Ready extractions net {{isk}} ISK in total, {{each}} each. Net is the injector sell price at {{hub}} after each pilot's sales tax and broker fee, minus the extractor price.",
     "extractionRange": "{{low}} to {{high}}",
     "extractionUnpriced": "Can't work out extraction profit: no sell orders at {{hub}}",
     "achievement": {

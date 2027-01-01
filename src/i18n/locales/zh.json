@@ -5729,7 +5729,7 @@
     "markSpFarmMenuLabel": "标记为 SP 农场",
     "unmarkSpFarmMenuLabel": "取消标记 SP 农场",
     "spFarmHint": "将角色标记为 SP 农场，即可查看它们何时可以提取。只有已标记的角色才会就绪。",
-    "extractionTotal": "就绪的提取合计净得 {{isk}} ISK，每个 {{each}}。净额是{{hub}}的注入器售价扣除各角色的销售税和经纪费后，再减去提取器价格。",
+    "extractionTotal": "就绪的提取合计净得 {{isk}} ISK，每个 {{each}}。净额是{{hub}}的注入器售价扣除各角色的销售税和经纪人费用后，再减去提取器价格。",
     "extractionRange": "{{low}} 至 {{high}}",
     "extractionUnpriced": "无法计算提取利润：{{hub}}没有卖单",
     "achievement": {
