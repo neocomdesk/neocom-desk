@@ -83,6 +83,7 @@ export type FitImportUnreadableLine = Pick<AppraisalUnreadableLine, 'name' | 'li
 export interface FitImportPreview extends FitToBuildPlansResult {
   unreadable: FitImportUnreadableLine[];
   linesByName: ReadonlyMap<string, number[]>;
+  pastedCopies: ReadonlyMap<number, number>;
 }
 
 function linesByName(rows: readonly { name: string; lines: number[] }[]): Map<string, number[]> {
@@ -94,6 +95,28 @@ function linesByName(rows: readonly { name: string; lines: number[] }[]): Map<st
   return byName;
 }
 
+function pastedCopiesOf(
+  entries: readonly { name: string; quantity: number }[],
+  catalog: BlueprintCatalog
+): Map<number, number> {
+  const blueprints = blueprintIndexFor(catalog);
+  const lookup = fitBlueprintLookup(catalog);
+  const copies = new Map<number, number>();
+  const asUnits = new Set<number>();
+  for (const { name, quantity } of entries) {
+    const blueprint = blueprints.get(name.trim().toLowerCase());
+    if (blueprint) {
+      const id = blueprint.blueprintTypeID;
+      copies.set(id, (copies.get(id) ?? 0) + quantity);
+      continue;
+    }
+    const product = lookup(name);
+    if (product) asUnits.add(product.blueprintTypeID);
+  }
+  for (const id of asUnits) copies.delete(id);
+  return copies;
+}
+
 function listAsFit(
   text: string,
   catalog: BlueprintCatalog,
@@ -102,6 +125,7 @@ function listAsFit(
   fit: EftFit;
   unreadable: FitImportUnreadableLine[];
   lines: Map<string, number[]>;
+  copies: Map<number, number>;
 } {
   const blueprints = blueprintIndexFor(catalog);
   const held = heldCopies(ownedBlueprints);
@@ -128,6 +152,7 @@ function listAsFit(
     },
     unreadable,
     lines: linesByName(entries),
+    copies: pastedCopiesOf(entries, catalog),
   };
 }
 
@@ -146,13 +171,14 @@ export function previewFitImport(
       ...hull,
       ...fit.items.map(({ name, line }) => ({ name, lines: [line] })),
     ]);
-    return { ...result, unreadable, linesByName: lines };
+    return { ...result, unreadable, linesByName: lines, pastedCopies: new Map() };
   }
-  const { fit, unreadable, lines } = listAsFit(text, catalog, ownedBlueprints);
+  const { fit, unreadable, lines, copies } = listAsFit(text, catalog, ownedBlueprints);
   return {
     ...fitToBuildPlans(fit, listLookup(catalog), { ...options, asList: true }),
     unreadable,
     linesByName: lines,
+    pastedCopies: copies,
   };
 }
 
