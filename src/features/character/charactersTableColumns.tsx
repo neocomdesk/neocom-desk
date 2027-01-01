@@ -137,7 +137,7 @@ function missingPermission(
 export function buildColumns(
   t: (key: string, options?: Record<string, unknown>) => string,
   spExtractionThresholdSp: number,
-  extractionNet: number | null,
+  extractionNetById: ReadonlyMap<number, number | null>,
   onToggleStarred: (characterId: number) => void,
   onToggleSpFarm: (characterId: number) => void,
   timeZone: 'UTC' | undefined,
@@ -435,22 +435,29 @@ export function buildColumns(
         row.totalSp === undefined || !row.spFarm
           ? undefined
           : Number(isSpExtractionReady(row.totalSp, spExtractionThresholdSp)),
-      render: (row) =>
-        row.spFarm &&
-        row.totalSp !== undefined &&
-        isSpExtractionReady(row.totalSp, spExtractionThresholdSp) ? (
+      render: (row) => {
+        if (
+          !row.spFarm ||
+          row.totalSp === undefined ||
+          !isSpExtractionReady(row.totalSp, spExtractionThresholdSp)
+        )
+          return '—';
+        const value = extractionTotalIsk(
+          row.totalSp,
+          extractionNetById.get(row.character.characterId) ?? null
+        );
+        return (
           <span className={STAT_CHIP_TONE_TEXT_CLASS.success}>
             {t('characters.spReadyYes')}
-            {extractionNet !== null && (
+            {value !== null && (
               <>
                 {' · '}
-                <IskAmount value={extractionTotalIsk(row.totalSp, extractionNet) ?? 0} />
+                <IskAmount value={value} />
               </>
             )}
           </span>
-        ) : (
-          '—'
-        ),
+        );
+      },
     },
     alerts: {
       id: 'alerts',

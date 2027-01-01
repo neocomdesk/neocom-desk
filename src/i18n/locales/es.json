@@ -6209,7 +6209,8 @@
     "markSpFarmMenuLabel": "Marcar como granja de SP",
     "unmarkSpFarmMenuLabel": "Desmarcar granja de SP",
     "spFarmHint": "Marca personajes como granja de SP para ver cuándo están listos para extraer. Solo los personajes marcados pueden estar listos.",
-    "extractionTotal": "Las extracciones listas dan {{isk}} ISK netos en total, {{each}} cada una. El neto es el precio de venta del inyector en {{hub}} menos el precio de compra del extractor, antes de tasas.",
+    "extractionTotal": "Las extracciones listas dan {{isk}} ISK netos en total, {{each}} cada una. El neto es el precio de venta del inyector en {{hub}}, tras el impuesto de venta y la comisión de corretaje de cada piloto, menos el extractor.",
+    "extractionRange": "de {{low}} a {{high}}",
     "extractionUnpriced": "No se puede calcular el beneficio de extracción: no hay órdenes de venta en {{hub}}",
     "achievement": {
       "points_one": "{{points}} punto",

@@ -5969,7 +5969,8 @@
     "markSpFarmMenuLabel": "Als SP-Farm markieren",
     "unmarkSpFarmMenuLabel": "SP-Farm-Markierung entfernen",
     "spFarmHint": "Markieren Sie Charaktere als SP-Farm, um zu sehen, wann sie zum Extrahieren bereit sind. Nur markierte Charaktere können bereit sein.",
-    "extractionTotal": "Bereite Extraktionen bringen insgesamt netto {{isk}} ISK, je {{each}}. Netto ist der Injektor-Verkaufspreis in {{hub}} minus der Extraktor-Kaufpreis, vor Gebühren.",
+    "extractionTotal": "Bereite Extraktionen bringen insgesamt netto {{isk}} ISK, je {{each}}. Netto ist der Injektor-Verkaufspreis in {{hub}} nach Verkaufssteuer und Maklergebühr des jeweiligen Piloten, minus Extraktor.",
+    "extractionRange": "{{low}} bis {{high}}",
     "extractionUnpriced": "Extraktionsgewinn lässt sich nicht berechnen: keine Verkaufsaufträge in {{hub}}",
     "achievement": {
       "points_one": "{{points}} Punkt",

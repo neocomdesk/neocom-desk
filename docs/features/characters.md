@@ -108,7 +108,7 @@ Modal copy states local deletion and that the synced copy stays. `removeCharacte
 
 ## Observed gaps
 
-- SP extraction: readiness only (`engine/skills/spExtraction.ts`: 5,000,000 floor, 500,000 per extractor, count = floor((total - 5M)/500k), raw `total_sp` which excludes unallocated SP); no extractor cost or injector sale price, so no "worth it" figure (#2854). Opt-in and threshold live on the "SP extraction ready" event in Settings › Notifications.
+- SP extraction: readiness and value (`engine/skills/spExtraction.ts`: 5,000,000 floor, 500,000 per extractor, count = floor((total - 5M)/500k), raw `total_sp` which excludes unallocated SP). Net per extraction = Large Skill Injector hub sell less that Character's sales tax and broker fee (`orderFees`, as a listed sell order; NPC base rates when skills are unknown) less the extractor's hub sell; no price = no value. `useExtractionPrices` serves the row, the footer, the CSV and the Overview widget. Opt-in and threshold live on the "SP extraction ready" event in Settings › Notifications.
 
 - No multi-select or bulk actions; group assignment per Character.
 - Table has no group management; two sort controls (`sort` vs `table.sort`).
@@ -125,6 +125,16 @@ Modal copy states local deletion and that the synced copy stays. `removeCharacte
 - Bulk select (group/remove/star), drag ordering, per-Character refresh progress, Alpha/Omega and location on cards, sync groups and stars across devices.
 
 ## What viewers ask
+
+### What does one skill extraction really make?
+
+Turn on the **SP extraction ready** notification, mark the pilot as **SP Farm** and open Characters in the table view. The **SP ready** column shows what that pilot's extractions net: the injector sold by sell order at your trade hub, after that pilot's sales tax and broker fee, minus the extractor. The line above the table adds them up.
+
+- Why: Fees depend on each pilot's skills and standings, so two pilots can make different amounts.
+- Page: `/characters`
+- Login: needed
+- Also asked as: skill extractor profit, skill farm income, is SP farming worth it
+- Answer id: `skill-extraction-value`
 
 ### Can I use several characters?
 
