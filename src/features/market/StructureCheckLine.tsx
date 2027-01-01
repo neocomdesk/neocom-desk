@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GrantMissingLink } from '@/app/GrantMissingLink';
 import { GrantNote } from '@/app/GrantNote';
@@ -21,6 +21,7 @@ import { STRUCTURE_CHECK_LIMIT, type StructurePlace } from '@/engine/market/stru
 import { permissionsForEndpoints, type EsiEndpointId } from '@/esi/registry';
 import { loadStructureSummary } from '@/features/character/structures';
 import { StationPicker, type PickedPlace } from '@/features/places/StationPicker';
+import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
 import { useAddedStructures } from './addedStructures';
 import {
   STRUCTURE_MARKET_ENDPOINTS,
@@ -110,6 +111,17 @@ function StructureCheckDialog({
   const { t } = useTranslation();
   const rows = [...check.checked].sort((a, b) => RESULT_ORDER[a.result] - RESULT_ORDER[b.result]);
   const canRecheck = rows.some(({ result }) => result !== 'ok');
+  const focusAfterCommit = useFocusAfterCommit();
+
+  function remove(structureId: number, row: HTMLElement | null) {
+    const { value, setValue } = useAddedStructures.getState();
+    focusAfterCommit(
+      row?.nextElementSibling as HTMLElement | null,
+      row?.previousElementSibling as HTMLElement | null,
+      row?.closest<HTMLElement>('[role="dialog"]')
+    );
+    void setValue(value.filter(({ id }) => id !== structureId));
+  }
 
   return (
     <Modal open onClose={onClose} title={t('market.structures.title')} placement="detail">
@@ -133,6 +145,7 @@ function StructureCheckDialog({
                     key={structure.id}
                     structure={structure}
                     system={solarSystems.get(structure.systemId)}
+                    onRemove={remove}
                   />
                 ))}
               </DividedList>
@@ -158,15 +171,16 @@ function StructureCheckDialog({
 function StructureRow({
   structure,
   system,
+  onRemove,
 }: {
   structure: CheckedStructure;
   system: SolarSystemLookup | undefined;
+  onRemove: (structureId: number, row: HTMLElement | null) => void;
 }) {
   const { t } = useTranslation();
-  const added = useAddedStructures((state) => state.value);
-  const setAdded = useAddedStructures((state) => state.setValue);
+  const rowRef = useRef<HTMLLIElement>(null);
   return (
-    <li className="flex items-center gap-3 px-3 py-2 text-sm">
+    <li ref={rowRef} className="flex items-center gap-3 px-3 py-2 text-sm">
       <div className="min-w-0 flex-1">
         <p className="m-0 [overflow-wrap:anywhere]">{structure.name}</p>
         {system && (
@@ -182,7 +196,7 @@ function StructureRow({
           tone="danger"
           label={t('market.structures.remove', { name: structure.name })}
           icon={<Icon.Close aria-hidden />}
-          onClick={() => void setAdded(added.filter(({ id }) => id !== structure.id))}
+          onClick={() => onRemove(structure.id, rowRef.current)}
         />
       )}
     </li>

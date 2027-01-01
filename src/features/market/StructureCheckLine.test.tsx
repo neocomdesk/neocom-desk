@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import '@/i18n';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useAddedStructures } from './addedStructures';
 import { StructureCheckLine } from './StructureCheckLine';
 import type { CheckedStructure, StructureCheck } from './useStructureOrders';
 
@@ -79,5 +80,15 @@ describe('StructureCheckLine', () => {
     ]);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Check again' }));
     expect(recheck).toHaveBeenCalledOnce();
+  });
+
+  it('removes an added structure and moves focus to the next row', async () => {
+    const place = (id: number) => ({ id, name: `Keep ${id}`, systemId: 1 });
+    await useAddedStructures.getState().setValue([place(1), place(2)]);
+    show(check({ checked: [{ ...structure(1, 'ok', 3), added: true }, structure(2, 'ok', 1)] }));
+    await userEvent.click(screen.getByRole('button', { name: '2 player structures checked' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Keep 1' }));
+    await waitFor(() => expect(useAddedStructures.getState().value).toEqual([place(2)]));
+    expect(screen.getAllByRole('listitem')[1]).toHaveFocus();
   });
 });
