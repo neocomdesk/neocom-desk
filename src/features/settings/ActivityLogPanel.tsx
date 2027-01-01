@@ -41,8 +41,6 @@ export function ActivityLogPanel() {
     () => [
       {
         id: 'endpoint',
-        stickyStart: true,
-        stickyStartOnPanel: true,
         header: t('activityLog.columnEndpoint'),
         className: 'font-mono text-[0.6875rem] text-text-dim wrap-anywhere',
         sortValue: (entry) => ENDPOINT_ROUTES[entry.endpointId],
@@ -64,7 +62,7 @@ export function ActivityLogPanel() {
       {
         id: 'time',
         header: t('activityLog.columnTime'),
-        className: 'whitespace-nowrap text-text-dim',
+        className: 'text-text-dim sm:whitespace-nowrap',
         sortValue: (entry) => entry.timestamp,
         render: (entry) => formatTimestamp(new Date(entry.timestamp), timeZone),
       },
