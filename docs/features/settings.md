@@ -399,7 +399,13 @@ Rate limits: Settings makes no ESI calls except corp roles (cached 1 h) and Upda
 
 ### Can it fill in the reprocessing tax for me?
 
-Yes. Under Settings, Industry, Refining, set the tax source to NPC station. Docked at an NPC station, it uses that station's rate at your standing, or you can search for any other station. In a player structure you type the rate yourself, because its owner sets it.
+Yes. Open **Settings**, then **Industry**, and under **Refining** pick **NPC station**. It uses the station you are docked at, at your standing, or one you search for. In a player structure, pick **Manual** and type the rate.
+
+- Why: An NPC station's fee follows your standings, but a structure's owner sets their own.
+- Page: `/settings/industry`
+- Login: needed
+- Also asked as: reprocessing tax, refining tax, station tax, facility tax, refine fee
+- Answer id: `reprocessing-tax-station`
 
 ### Does it work on my phone?
 
