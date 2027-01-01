@@ -1,10 +1,11 @@
 name: Public data - Discord videos
 
-# Daily at 10:07 US Pacific, two hours after the usual upload, posts each new
+# Every 30 min (workers/public-data-dispatch starts it; the daily schedule is a
+# fallback), posts each new
 # public @neocomdesk video, Short and finished stream to the Discord #youtube
 # channel. A live or scheduled stream waits until it has ended. The posted video ids are kept in R2 (discord-videos/posted.json);
 # the first run records what is already published and posts nothing. GitHub can
-# start a scheduled run late. Pattern and secrets: public-data-job.yml.
+# start the scheduled fallback late. Pattern and secrets: public-data-job.yml.
 on:
   schedule:
     - cron: '7 10 * * *'
