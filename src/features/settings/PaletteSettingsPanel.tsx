@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Field, Fields, NativeSelect, Panel } from '@/components/ui';
+import { CollapsiblePanel, Field, Fields, NativeSelect } from '@/components/ui';
 import {
   ITEM_ACTION_CHOICES,
   SHIP_ACTION_CHOICES,
@@ -8,6 +9,7 @@ import {
 } from '@/features/commandPalette/actionSettings';
 import { ACTION_LABEL_KEYS, type ActionChoice } from '@/features/commandPalette/entityActions';
 import { useHydratedStore } from '@/lib/useHydratedStore';
+import { useIsNarrow } from '@/lib/useIsNarrow';
 import { SettingsFormLoading, SettingsHint } from './settingsFields';
 
 function ChoiceField({
@@ -54,8 +56,15 @@ export function PaletteSettingsPanel() {
   const item = useItemActionSetting((state) => state.value);
   const setItem = useItemActionSetting((state) => state.setValue);
   const hydrated = useHydratedStore(useShipActionSetting, useItemActionSetting);
+  const isNarrow = useIsNarrow();
+  const [expanded, setExpanded] = useState(false);
   return (
-    <Panel title={t('settings.palette.title')}>
+    <CollapsiblePanel
+      title={t('settings.palette.title')}
+      collapsible={isNarrow}
+      expanded={expanded}
+      onToggle={() => setExpanded((open) => !open)}
+    >
       {hydrated ? (
         <div className="space-y-4">
           <SettingsHint>{t('settings.palette.hint')}</SettingsHint>
@@ -79,6 +88,6 @@ export function PaletteSettingsPanel() {
       ) : (
         <SettingsFormLoading />
       )}
-    </Panel>
+    </CollapsiblePanel>
   );
 }

@@ -47,6 +47,18 @@ for (const section of SECTIONS) {
   });
 }
 
+test('Display folds the Search panel at 390px and opens it on tap', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await signInAndGoto(page, './settings/display');
+
+  const ship = page.getByRole('combobox', { name: 'Enter on a ship' });
+  const toggle = page.getByRole('button', { name: 'Search', exact: true });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(ship).toHaveCount(0);
+  await toggle.click();
+  await expect(ship).toBeVisible();
+});
+
 test('Travel folds Avoided systems and Also avoid at 390px; each opens on tap at the 36px floor', async ({
   page,
 }) => {
