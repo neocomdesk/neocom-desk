@@ -13,7 +13,7 @@ function columnsAt(now: number) {
   return buildColumns(
     t,
     0,
-    null,
+    new Map(),
     () => {},
     () => {},
     undefined,
