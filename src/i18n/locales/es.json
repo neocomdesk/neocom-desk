@@ -16851,13 +16851,13 @@
         "add": "Añadir {{name}}"
       }
     },
-    "verdicts": {
-      "above": "{{pct}} % sobre la mediana de {{window}} días",
-      "below": "{{pct}} % bajo la mediana de {{window}} días",
+    "itemFacts": {
+      "above": "Precio un {{pct}} % sobre la mediana de {{window}} días",
+      "below": "Precio un {{pct}} % bajo la mediana de {{window}} días",
       "usual": "Precio habitual: {{signed}} frente a la mediana de {{window}} días",
-      "priceWar": "Guerra de precios: {{recent}} de las {{total}} ventas más baratas cambiaron en {{hours}} h",
+      "priceWar": "Guerra de precios: {{recent}} de las {{total}} órdenes de venta más baratas publicadas o reajustadas en {{hours}} h",
       "daysOfStock": "Días de existencias: {{days}}",
-      "thin": "Poco comercio: días con ventas de los últimos {{window}}: {{days}}"
+      "thin": "Poco comercio: ventas en {{days}} de los últimos {{window}} días"
     },
     "priceHistory": {
       "chartLabel": "Rango de precios diario, promedio, volumen comerciado y número de órdenes de {{item}}",

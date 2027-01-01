@@ -15235,13 +15235,13 @@
         "add": "{{name}} 추가"
       }
     },
-    "verdicts": {
-      "above": "{{window}}일 중앙값보다 {{pct}}% 높음",
-      "below": "{{window}}일 중앙값보다 {{pct}}% 낮음",
+    "itemFacts": {
+      "above": "가격이 {{window}}일 중앙값보다 {{pct}}% 높음",
+      "below": "가격이 {{window}}일 중앙값보다 {{pct}}% 낮음",
       "usual": "평소 가격: {{window}}일 중앙값 대비 {{signed}}",
-      "priceWar": "가격 경쟁: 최저가 판매 주문 {{total}}건 중 {{recent}}건이 {{hours}}시간 내 변경",
+      "priceWar": "가격 경쟁: 최저가 판매 주문 {{total}}건 중 {{recent}}건이 {{hours}}시간 내 등록 또는 가격 변경",
       "daysOfStock": "재고 일수: {{days}}",
-      "thin": "거래 적음: 최근 {{window}}일 중 거래일: {{days}}"
+      "thin": "거래 적음: 최근 {{window}}일 중 {{days}}일 거래"
     },
     "priceHistory": {
       "chartLabel": "{{item}}의 일일 가격 범위, 평균, 거래량, 주문 수",

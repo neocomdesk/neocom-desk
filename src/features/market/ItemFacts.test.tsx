@@ -4,7 +4,7 @@ import '@/i18n';
 import { DAY_MS, HOUR_MS } from '@/lib/age';
 import { utcDay } from '@/engine/localDay';
 import { historyPoint } from '@/engine/market/__fixtures__/priceHistory';
-import { ItemVerdicts } from './ItemVerdicts';
+import { ItemFacts } from './ItemFacts';
 import { loadPriceHistory } from './priceHistory';
 
 vi.mock('./priceHistory', () => ({ loadPriceHistory: vi.fn() }));
@@ -31,22 +31,22 @@ function serve(points: ReturnType<typeof tradedDays>) {
   vi.mocked(loadPriceHistory).mockResolvedValue({ points, fetchedAt: Date.now() });
 }
 
-describe('ItemVerdicts', () => {
+describe('ItemFacts', () => {
   it('lists the price, price war and days of stock facts', async () => {
     serve(tradedDays(60, 130));
-    render(<ItemVerdicts regionId={1} typeId={34} sellOrders={freshSells} atStation />);
-    expect(await screen.findByText('30% above 90-day median')).toBeInTheDocument();
+    render(<ItemFacts regionId={1} typeId={34} sellOrders={freshSells} atStation />);
+    expect(await screen.findByText('Price 30% above 90-day median')).toBeInTheDocument();
     expect(
-      screen.getByText('Price war: 3 of the 3 cheapest sells changed in 6 h')
+      screen.getByText('Price war: 3 of the 3 cheapest sell orders listed or re-priced in 6 h')
     ).toBeInTheDocument();
     expect(screen.getByText('Days of stock: 1.0')).toBeInTheDocument();
   });
 
   it('says only that trading is thin', async () => {
     serve(tradedDays(12, 130));
-    render(<ItemVerdicts regionId={1} typeId={35} sellOrders={freshSells} atStation />);
+    render(<ItemFacts regionId={1} typeId={35} sellOrders={freshSells} atStation />);
     expect(
-      await screen.findByText('Thin trading: days traded in the last 90: 12')
+      await screen.findByText('Thin trading: traded on 12 of the last 90 days')
     ).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
   });

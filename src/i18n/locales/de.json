@@ -16072,13 +16072,13 @@
         "add": "{{name}} hinzufügen"
       }
     },
-    "verdicts": {
-      "above": "{{pct}} % über dem {{window}}-Tage-Median",
-      "below": "{{pct}} % unter dem {{window}}-Tage-Median",
+    "itemFacts": {
+      "above": "Preis {{pct}} % über dem {{window}}-Tage-Median",
+      "below": "Preis {{pct}} % unter dem {{window}}-Tage-Median",
       "usual": "Üblicher Preis: {{signed}} zum {{window}}-Tage-Median",
-      "priceWar": "Preiskampf: {{recent}} der {{total}} günstigsten Verkaufsaufträge in {{hours}} h geändert",
-      "daysOfStock": "Lagerreichweite in Tagen: {{days}}",
-      "thin": "Wenig Handel: Handelstage in den letzten {{window}}: {{days}}"
+      "priceWar": "Preiskampf: {{recent}} der {{total}} günstigsten Verkaufsaufträge in {{hours}} h eingestellt oder neu bepreist",
+      "daysOfStock": "Bestandsreichweite in Tagen: {{days}}",
+      "thin": "Wenig Handel: Handel an {{days}} der letzten {{window}} Tage"
     },
     "priceHistory": {
       "chartLabel": "Tägliche Preisspanne, Durchschnitt, gehandeltes Volumen und Auftragsanzahl für {{item}}",

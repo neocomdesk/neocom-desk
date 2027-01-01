@@ -94,13 +94,13 @@ Default tab (`/market` and unknown segments redirect here; `src/app/pageTabs.ts:
 
 Item tabs (`Tabs`, state `itemTab` in URL `browser.itemTab`): **Order book** | **Variations (N)** | **Price history**. Price history leads with the latest daily average and its change over the chosen range (`priceHeadline`, `src/engine/market/priceTrend.ts`); both come from the days the chart shows.
 
-Item verdicts (`ItemVerdicts`, `src/engine/market/itemVerdicts.ts`) sit between the scope bar and the item tabs, on every tab, and not in All regions:
+Item facts (`ItemFacts`, `src/engine/market/itemFacts.ts`) sit between the scope bar and the item tabs, on every tab, and not in All regions:
 
 | Line | Shown | Source |
 | --- | --- | --- |
 | Price above (amber) / below / usual against the 90-day median | latest traded day at most 2 days old; above and below from 20% (`priceVsMedian.ts`) | viewed region's daily history |
-| Price war | 3 or more of the 5 cheapest sell orders issued or re-priced in the last 6 h | sell orders of the Trade Hub station or Region, before the Browser filters; not while a Jump Range spans regions |
-| Days of stock | Trade Hub mode | units within 10% of best sell / 30-day sold per day (`daysOfStock.ts`) |
+| Price war | 3 or more of the 5 cheapest sell orders issued or re-priced in the last 6 h | sell orders of the Trade Hub station or Region, before the Browser filters; not while a Jump Range is set |
+| Days of stock | Trade Hub mode with no Jump Range; not for global-market items | units within 10% of best sell / 30-day sold per day (`daysOfStock.ts`) |
 | Thin trading | fewer than 30 traded days of 90; then the only line | daily history |
 
 ### 2.5 Order book tab
@@ -736,7 +736,7 @@ Open it in Market. Above the order book it says whether the price is above, belo
 - Page: `/market/browser`
 - Login: not needed
 - Also asked as: price high or low, should I sell now, 90 day, price war, how crowded, thin market, days of stock
-- Answer id: `market-item-verdicts`
+- Answer id: `market-item-facts`
 
 ### How do I find an item near me?
 

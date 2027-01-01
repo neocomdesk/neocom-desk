@@ -2,7 +2,7 @@
 
 _Recorded 2027-01-01 · issue #8041._
 
-- **The Market Browser item panel states the price against its 90-day median in all three cases, a dip included.** This amends `20261016-224608`'s "dips get no note" for this panel only. Same engine, windows and ±20% thresholds; no second measure.
+- **The Market Browser item panel states the price against its 90-day median in all three cases, a dip included.** "Is this a good moment" is answered by "usual" and "low" as much as by "high". Same engine, windows and ±20% thresholds; no second measure.
 - **Facts, not advice.** A low price is never called a deal, and there is no buy or sell verdict and no market-wide scanning.
 - **Under 30 traded days of 90, "thin trading" is the only line.**
 - **Price war is 3 or more of the 5 cheapest sell orders issued or re-priced within 6 hours**, sell side only. A day would flag nearly every busy hub item.

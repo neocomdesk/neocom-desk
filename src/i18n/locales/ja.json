@@ -15235,13 +15235,13 @@
         "add": "{{name}}を追加"
       }
     },
-    "verdicts": {
-      "above": "{{window}}日中央値より{{pct}}%高い",
-      "below": "{{window}}日中央値より{{pct}}%安い",
+    "itemFacts": {
+      "above": "価格は{{window}}日中央値より{{pct}}%高い",
+      "below": "価格は{{window}}日中央値より{{pct}}%安い",
       "usual": "通常の価格: {{window}}日中央値比{{signed}}",
-      "priceWar": "値下げ競争: 最安の売り注文{{total}}件中{{recent}}件が{{hours}}時間以内に変更",
+      "priceWar": "値下げ競争: 最安の売り注文{{total}}件中{{recent}}件が{{hours}}時間以内に出品または価格変更",
       "daysOfStock": "在庫日数: {{days}}",
-      "thin": "取引が少ない: 直近{{window}}日の取引日数: {{days}}"
+      "thin": "取引が少ない: 直近{{window}}日のうち取引があったのは{{days}}日"
     },
     "priceHistory": {
       "chartLabel": "{{item}}の日次価格帯、平均、取引量、注文数",

@@ -59,7 +59,7 @@ import { useMarketQuickbar } from '@/features/market/useMarketQuickbar';
 import { useMarketOrderTables } from '@/features/market/useMarketOrderTables';
 import { useMarketOrderBookView } from '@/features/market/useMarketOrderBookView';
 import { PriceHistoryPanel } from '@/features/market/PriceHistoryPanel';
-import { ItemVerdicts } from '@/features/market/ItemVerdicts';
+import { ItemFacts } from '@/features/market/ItemFacts';
 import { VariationsTable } from '@/features/market/VariationsTable';
 import { quickbarToPasteText } from '@/features/market/quickbar';
 import { usePageItemActions } from '@/features/market/usePageItemActions';
@@ -915,11 +915,11 @@ export function Market() {
                         note={scopeNote}
                       />
                       {!allRegions && resolvedRegion && (
-                        <ItemVerdicts
+                        <ItemFacts
                           regionId={resolvedRegion.regionId}
                           typeId={selectedTypeId}
                           sellOrders={placeSellOrders}
-                          atStation={effectiveLocation.mode === 'hub'}
+                          atStation={effectiveLocation.mode === 'hub' && !resolvedRegion.override}
                         />
                       )}
                     </div>

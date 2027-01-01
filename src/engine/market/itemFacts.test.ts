@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DAY_MS, HOUR_MS } from '@/lib/age';
 import { utcDay } from '../localDay';
-import { itemVerdicts, type VerdictOrder } from './itemVerdicts';
+import { itemFacts, type FactOrder } from './itemFacts';
 import type { MarketHistoryPoint } from './priceHistory';
 
 const NOW = Date.parse('2026-06-01T12:00:00Z');
@@ -22,7 +22,7 @@ function days(count: number, over: { latest?: number; volume?: number; endingAgo
   });
 }
 
-function order(price: number, ageHours: number, units = 10): VerdictOrder {
+function order(price: number, ageHours: number, units = 10): FactOrder {
   return {
     price,
     volume_remain: units,
@@ -32,8 +32,8 @@ function order(price: number, ageHours: number, units = 10): VerdictOrder {
 
 const quiet = [order(100, 40), order(101, 50), order(102, 60)];
 
-function verdicts(over: Partial<Parameters<typeof itemVerdicts>[0]> = {}) {
-  return itemVerdicts({
+function facts(over: Partial<Parameters<typeof itemFacts>[0]> = {}) {
+  return itemFacts({
     history: days(60),
     sellOrders: null,
     atStation: false,
@@ -42,32 +42,32 @@ function verdicts(over: Partial<Parameters<typeof itemVerdicts>[0]> = {}) {
   });
 }
 
-describe('itemVerdicts price position', () => {
+describe('itemFacts price position', () => {
   it('reads a latest day at the median as usual', () => {
-    expect(verdicts()).toEqual([{ kind: 'price', position: 'usual', pct: 0 }]);
+    expect(facts()).toEqual([{ kind: 'price', position: 'usual', pct: 0 }]);
   });
 
   it('flags a latest day 20% or more above the median', () => {
-    expect(verdicts({ history: days(60, { latest: 125 }) })).toEqual([
+    expect(facts({ history: days(60, { latest: 125 }) })).toEqual([
       { kind: 'price', position: 'above', pct: 25 },
     ]);
   });
 
   it('flags a latest day 20% or more below the median', () => {
-    expect(verdicts({ history: days(60, { latest: 75 }) })).toEqual([
+    expect(facts({ history: days(60, { latest: 75 }) })).toEqual([
       { kind: 'price', position: 'below', pct: -25 },
     ]);
   });
 
   it('drops the line when the latest traded day is stale', () => {
-    expect(verdicts({ history: days(60, { endingAgo: 10 }) })).toEqual([]);
+    expect(facts({ history: days(60, { endingAgo: 10 }) })).toEqual([]);
   });
 });
 
-describe('itemVerdicts thin history', () => {
+describe('itemFacts thin history', () => {
   it('says only that trading is thin under 30 traded days of 90', () => {
     expect(
-      verdicts({
+      facts({
         history: days(29, { latest: 500 }),
         sellOrders: [order(100, 1), order(101, 1), order(102, 1)],
         atStation: true,
@@ -76,21 +76,21 @@ describe('itemVerdicts thin history', () => {
   });
 
   it('counts an item with no trades at all as thin', () => {
-    expect(verdicts({ history: [] })).toEqual([{ kind: 'thin', tradedDays: 0 }]);
+    expect(facts({ history: [] })).toEqual([{ kind: 'thin', tradedDays: 0 }]);
   });
 
   it('is not thin at 30 traded days', () => {
-    expect(verdicts({ history: days(30) })).toEqual([{ kind: 'price', position: 'usual', pct: 0 }]);
+    expect(facts({ history: days(30) })).toEqual([{ kind: 'price', position: 'usual', pct: 0 }]);
   });
 
   it('says nothing about history that has not loaded', () => {
-    expect(verdicts({ history: null })).toEqual([]);
+    expect(facts({ history: null })).toEqual([]);
   });
 });
 
-describe('itemVerdicts price war', () => {
-  const war = (sellOrders: VerdictOrder[]) =>
-    verdicts({ history: null, sellOrders }).find((v) => v.kind === 'priceWar');
+describe('itemFacts price war', () => {
+  const war = (sellOrders: FactOrder[]) =>
+    facts({ history: null, sellOrders }).find((v) => v.kind === 'priceWar');
 
   it('counts the cheapest five sell orders changed in the last 6 hours', () => {
     expect(
@@ -114,9 +114,9 @@ describe('itemVerdicts price war', () => {
   });
 });
 
-describe('itemVerdicts days of stock', () => {
-  const stock = (over: Partial<Parameters<typeof itemVerdicts>[0]>) =>
-    verdicts({ atStation: true, ...over }).find((v) => v.kind === 'daysOfStock');
+describe('itemFacts days of stock', () => {
+  const stock = (over: Partial<Parameters<typeof itemFacts>[0]>) =>
+    facts({ atStation: true, ...over }).find((v) => v.kind === 'daysOfStock');
 
   it('divides the units within 10% of the best sell by the 30 day sold per day', () => {
     expect(
