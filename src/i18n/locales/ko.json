@@ -15559,7 +15559,9 @@
         "lpNoMatch": "일치 항목 없음",
         "lpCostNote": "각 보상에는 LP와 ISK도 필요합니다.",
         "lpOpenStore": "이 상점 열기"
-      }
+      },
+      "keyFigures": "주요 수치",
+      "moreAttributes": "추가 속성"
     },
     "orders": {
       "slots": {
@@ -18142,10 +18144,7 @@
       "unknown": "이 팩션을 찾을 수 없어요",
       "unknownHint": "Neocom Desk에 이 팩션의 기록이 없어요."
     },
-    "tabsLabel": "캐릭터, 코퍼레이션, 얼라이언스, 소속 이력",
-    "characterTab": "캐릭터",
-    "corporationTab": "코퍼레이션",
-    "allianceTab": "얼라이언스",
+    "tabsLabel": "개요, 소속 이력, 상호작용",
     "employmentTab": "소속 이력",
     "employmentEmptyTitle": "소속 이력이 없어요",
     "characterUnknownTitle": "이 캐릭터를 찾을 수 없어요",
@@ -18248,7 +18247,8 @@
         "none": "아직 없음",
         "openStore": "LP 상점 열기"
       }
-    }
+    },
+    "overviewTab": "개요"
   },
   "filters": {
     "title": "필터",
@@ -19251,7 +19251,8 @@
         "chartBySpace": ", 우주 종류별",
         "chartPeriod": "최근 6개월",
         "chartLabel": "우주별 월간 킬: {{summary}}",
-        "basis": "zKillboard의 최근 킬 {{count}}건 기준."
+        "basis": "zKillboard의 최근 킬 {{count}}건 기준.",
+        "emptyPeriod": "최근 6개월 동안 킬이 없어요."
       },
       "linesInvalid": "파일럿 이름처럼 보이지 않는 줄이 있어요. 이름에는 글자, 숫자, 공백, ' . -만 쓸 수 있어요",
       "resolving": "조회 중…",
@@ -19443,7 +19444,6 @@
       "profileFailedHint": "지금은 이 파일럿의 정보를 볼 수 없어요. 연결 상태를 확인하고 다시 시도하세요.",
       "corporation": "코퍼레이션",
       "alliance": "얼라이언스",
-      "noAlliance": "없음",
       "unnamed": "#{{id}}",
       "securityStatus": "보안 등급",
       "age": "캐릭터 나이",

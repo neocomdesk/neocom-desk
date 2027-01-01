@@ -214,7 +214,7 @@ describe('Mail', () => {
     await user.click(senderButton);
 
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('tab', { name: 'Character' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('tab', { name: 'Overview' })).toBeInTheDocument();
   });
 
   it('falls back to cached headers offline', async () => {

@@ -1,11 +1,11 @@
+import type { ReactNode } from 'react';
 import { formatCount } from '@/lib/formatCount';
-import { ExternalLink } from '@/components/ui/ExternalLink';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AtWarFact } from '@/features/wars/AtWarFact';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { allianceLogoUrl } from '@/lib/eveImages';
-import { allianceZkillUrl, fetchAllianceStats } from '@/lib/zkillboard';
+import { fetchAllianceStats } from '@/lib/zkillboard';
 import { useGroupReport } from '@/features/travel/useGroupReport';
 import { InfoFold } from '@/features/entities/systemInfo/InfoFold';
 import { NO_DATA } from '@/features/entities/systemInfo/StatTile';
@@ -22,7 +22,10 @@ export interface PublicInfoAllianceTabProps {
 
 const NO_NAMES: ReadonlyMap<number, string> = new Map();
 
-export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabProps) {
+export default function PublicInfoAllianceTab({
+  data,
+  link,
+}: PublicInfoAllianceTabProps & { link?: ReactNode }) {
   const { t } = useTranslation();
   const allianceId = data.alliance_id;
   const [now] = useState(() => new Date());
@@ -79,11 +82,7 @@ export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabPro
               <CorporationEntry id={executorId} name={name(executorId)} />
             </p>
           )}
-        </div>
-        <div className="flex w-full gap-2 sm:w-auto">
-          <ExternalLink href={allianceZkillUrl(allianceId)}>
-            {t('publicInfo.zkillboard')}
-          </ExternalLink>
+          {link}
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui';
 import { romanLevel } from '@/engine/projection';
 import type { TrainedSkill } from '@/engine/types';
 import type { RequiredSkill } from '@/features/skills/dogma';
@@ -29,21 +30,46 @@ export function RequiredSkillsSection({
   const { t } = useTranslation();
   if (requiredSkills.length === 0) return null;
 
+  const planEntries = targetPlanEntries(target);
+  const untrained = requiredSkills.filter(
+    (req) => (trainedSkills.get(req.skillTypeID)?.level ?? 0) < req.level
+  );
+  const unplanned = untrained.filter(
+    (req) => !isEntryCovered(planEntries, req.skillTypeID, req.level)
+  );
   const addLabel =
     target.plans?.length === 0
       ? t('skills.fitCheck.createPlanAndAdd')
-      : t('skills.requiredSkills.addToPlan');
-
-  const planEntries = targetPlanEntries(target);
-  const anyUntrained = requiredSkills.some(
-    (req) => (trainedSkills.get(req.skillTypeID)?.level ?? 0) < req.level
-  );
+      : unplanned.length > 1
+        ? t('skills.fitCheck.addAllToPlan')
+        : t('skills.requiredSkills.addToPlan');
 
   return (
     <div>
       <div className="flex items-center justify-between border-b border-line pb-1">
         <h3 className={eyebrowClassName}>{t('skills.requiredSkills.title')}</h3>
-        {hasCharacter && anyUntrained && <TargetPlanPicker target={target} />}
+        {hasCharacter && untrained.length > 0 && (
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <TargetPlanPicker target={target} />
+            {unplanned.length > 0 && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  void target.addEntries(
+                    unplanned.map((req) => ({
+                      skillTypeID: req.skillTypeID,
+                      targetLevel: req.level,
+                    })),
+                    itemName
+                  )
+                }
+              >
+                {addLabel}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
       <div className="mt-1 space-y-1">
         {requiredSkills.map((req) => {
@@ -70,13 +96,7 @@ export function RequiredSkillsSection({
               currentLevel={currentLevel}
               requiredLevel={req.level}
               plannedLevel={plannedLevelFor(planEntries, req.skillTypeID)}
-              addLabel={planned ? t('skills.requiredSkills.added') : addLabel}
-              onAdd={() =>
-                void target.addEntries(
-                  [{ skillTypeID: req.skillTypeID, targetLevel: req.level }],
-                  itemName
-                )
-              }
+              inPlanLabel={planned ? t('skills.requiredSkills.added') : undefined}
             />
           );
         })}

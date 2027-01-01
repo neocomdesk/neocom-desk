@@ -14,6 +14,12 @@ export function formatVolume(value: number): string {
   return VOLUME_FORMAT(value);
 }
 
+const ITEM_VOLUME_FORMAT = createNumberFormat({ maximumFractionDigits: 2 });
+
+export function formatItemVolume(value: number): string {
+  return ITEM_VOLUME_FORMAT(value);
+}
+
 export function formatSignedPct(value: number, digits: number): string {
   const rounded = Number(value.toFixed(digits));
   return `${rounded > 0 ? '+' : ''}${fixedFormat(digits)(rounded)}%`;

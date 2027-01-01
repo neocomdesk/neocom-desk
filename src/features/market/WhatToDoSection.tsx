@@ -78,7 +78,7 @@ function SellOption({ typeId, itemName, onNavigate, replace }: ItemProps & Leave
   const label = t('market.itemDetail.whatToDo.sell');
   if (COMPARED_HUBS.some((hub) => row.quotes[hub.id].loading)) {
     return (
-      <WhatToDoOption label={label} headline="…" defaultOpen>
+      <WhatToDoOption label={label} headline="…">
         {t('common.loading')}
       </WhatToDoOption>
     );
@@ -100,7 +100,28 @@ function SellOption({ typeId, itemName, onNavigate, replace }: ItemProps & Leave
           ? 'market.itemDetail.whatToDo.pricesUnavailable'
           : 'market.itemDetail.whatToDo.noOrders'
       )
-    : `${t(best.buy === null ? 'market.itemDetail.whatToDo.sellOrder' : 'market.itemDetail.whatToDo.sellNow')} ${formatIsk(best.buy ?? best.sell ?? 0, 0)} · ${best.hub.systemName}`;
+    : `${t(best.buy === null ? 'market.itemDetail.whatToDo.sellOrder' : 'market.itemDetail.whatToDo.sellNow')} ${formatIsk(best.buy ?? best.sell ?? 0, marketIskDecimals(best.buy ?? best.sell ?? 0))} · ${best.hub.systemName}`;
+
+  const jumpsKnown = quotes.some((quote) => quote.jumps !== null);
+  const jumpsColumn: DataTableColumn<HubQuote> = {
+    id: 'jumps',
+    header: t('market.itemDetail.whatToDo.jumpsColumn'),
+    align: 'right',
+    render: (quote) =>
+      quote.jumps === null ? (
+        '—'
+      ) : (
+        <JumpsLink
+          systemId={quote.hub.systemId}
+          stationId={quote.hub.stationId}
+          label={t('contractSearch.jumpsLinkLabel', { count: quote.jumps })}
+          replace={replace}
+          onNavigate={onNavigate}
+        >
+          {formatCount(quote.jumps)}
+        </JumpsLink>
+      ),
+  };
 
   const columns: DataTableColumn<HubQuote>[] = [
     {
@@ -120,25 +141,7 @@ function SellOption({ typeId, itemName, onNavigate, replace }: ItemProps & Leave
         </MarketItemLink>
       ),
     },
-    {
-      id: 'jumps',
-      header: t('market.itemDetail.whatToDo.jumpsColumn'),
-      align: 'right',
-      render: (quote) =>
-        quote.jumps === null ? (
-          '—'
-        ) : (
-          <JumpsLink
-            systemId={quote.hub.systemId}
-            stationId={quote.hub.stationId}
-            label={t('contractSearch.jumpsLinkLabel', { count: quote.jumps })}
-            replace={replace}
-            onNavigate={onNavigate}
-          >
-            {formatCount(quote.jumps)}
-          </JumpsLink>
-        ),
-    },
+    ...(jumpsKnown ? [jumpsColumn] : []),
     {
       id: 'buy',
       header: t('market.itemDetail.whatToDo.sellNow'),
@@ -156,7 +159,7 @@ function SellOption({ typeId, itemName, onNavigate, replace }: ItemProps & Leave
   ];
 
   return (
-    <WhatToDoOption label={label} headline={headline} defaultOpen>
+    <WhatToDoOption label={label} headline={headline}>
       {quotes.length > 0 && (
         <DataTable
           columns={columns}
