@@ -16855,9 +16855,9 @@
       "above": "Prix {{pct}} % au-dessus de la médiane sur {{window}} jours",
       "below": "Prix {{pct}} % sous la médiane sur {{window}} jours",
       "usual": "Prix habituel : {{signed}} par rapport à la médiane sur {{window}} jours",
-      "priceWar": "Guerre des prix : {{recent}} des {{total}} ordres de vente les moins chers publiés ou ajustés en {{hours}} h",
+      "priceWar": "Guerre des prix : {{recent}} des {{total}} ordres de vente les moins chers publiés ou réajustés en {{hours}} h",
       "daysOfStock": "Jours de stock : {{days}}",
-      "thin": "Peu d’échanges : des ventes {{days}} jours sur les {{window}} derniers"
+      "thin": "Peu d’échanges : jours avec ventes : {{days}} sur les {{window}} derniers"
     },
     "priceHistory": {
       "chartLabel": "Fourchette de prix quotidienne, moyenne, volume échangé et nombre d'ordres pour {{item}}",
