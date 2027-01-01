@@ -12,28 +12,10 @@ import {
   Line,
   type TooltipContentProps,
 } from 'recharts';
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
-import { useHydratedStore } from '@/lib/useHydratedStore';
+import { Fragment, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  DataAgeBadge,
-  DataTable,
-  InfoTooltip,
-  LegendFilterActions,
-  LegendToggle,
-  type DataTableColumn,
-  type LegendFilter,
-} from '@/components/ui';
-import { TableActionsMenu } from '@/components/ui/TableExport';
-import { useTableExport } from '@/components/ui/useTableExport';
-import { ColumnPickerMenu } from '@/components/ui/ColumnPickerMenu';
-import {
-  DEFAULT_VISIBLE_PRICE_HISTORY_COLUMNS,
-  PRICE_HISTORY_COLUMN_IDS,
-  leanPriceHistoryColumns,
-  useVisiblePriceHistoryColumns,
-  type PriceHistoryColumnId,
-} from './priceHistoryColumns';
+import { Button, InfoTooltip, type LegendFilter } from '@/components/ui';
+import { focusRingInsetClassName } from '@/components/ui/controlStyles';
 import {
   COMPACT_COUNT_Y_AXIS_WIDTH,
   COMPACT_ISK_Y_AXIS_WIDTH,
@@ -41,6 +23,7 @@ import {
   GROUPED_NUMBER_Y_AXIS_WIDTH,
 } from '@/lib/chartAxis';
 import { formatCompactNumber } from '@/lib/compactNumber';
+import { cx } from '@/lib/cx';
 import { formatDateTick, formatDateWithYear } from '@/lib/formatDateTick';
 import { formatIsk, formatIskCompact, formatMarketIsk } from '@/lib/isk';
 import { useIsPhone } from '@/lib/useIsPhone';
@@ -50,25 +33,33 @@ import {
   openPriceStroke,
   PRIMARY_REGION_STROKE,
 } from './compareRegionStrokes';
-import { chartOpenSideLabel, openSideLabel } from './priceHistoryLabels';
-import { priceHistoryCsvColumns, type PriceHistoryTableRow } from './priceHistoryCsv';
+import { chartOpenSideLabel } from './priceHistoryLabels';
 import type { MarketHistoryPoint, MovingAveragePoint } from '@/engine/market/priceHistory';
 import { joinRegionAverages } from '@/engine/market/priceHistoryCompare';
-import {
-  NEAR_BEST_BAND,
-  SOLD_PER_DAY_WINDOW_DAYS,
-  type DaysOfStockPoint,
-} from '@/engine/market/daysOfStock';
+import type { DaysOfStockPoint } from '@/engine/market/daysOfStock';
 import {
   joinOpenPrices,
   seriesShows,
-  type OpenPriceSide,
   type PriceSeriesChoice,
   type RegionOpenSeries,
 } from '@/engine/market/priceHistoryOpen';
-import { TableScroll } from '@/components/ui/TableScroll';
-import { destroyedAsOfDate, type DestroyedSeries } from './destroyedPerDay';
+import { calendarDates } from '@/engine/market/priceHistoryWindow';
+import type { DestroyedSeries } from './destroyedPerDay';
 import { chartPriceDomain, type ChartRow } from './priceHistoryDomain';
+import {
+  averageLabel,
+  BAND_FILL_OPACITY,
+  openKey,
+  regionKey,
+  SIDES,
+  STOCK_KEY,
+  STOCK_STROKE,
+  type OpenLine,
+} from './priceHistoryLines';
+import { PriceHistoryLegend } from './PriceHistoryLegend';
+import { PriceHistoryTable } from './PriceHistoryTable';
+import { PriceHistoryTimeline, type PriceHistoryTimelineProps } from './PriceHistoryTimeline';
+import { usePriceZoom } from './usePriceZoom';
 
 export interface ComparedRegionSeries {
   regionId: number;
@@ -98,44 +89,26 @@ interface PriceHistoryChartProps {
   openMissing?: ReadonlySet<number>;
   destroyed?: DestroyedSeries | null;
   daysOfStock?: DaysOfStockLine | null;
+  timeline?: PriceHistoryTimelineProps;
 }
 
 const NO_COMPARISONS: readonly ComparedRegionSeries[] = [];
 const NO_OPEN: readonly RegionOpenSeries[] = [];
 const NO_MISSING: ReadonlySet<number> = new Set();
 
-interface OpenLine {
-  regionId: number;
-  label: string | undefined;
-  region: { color: string; dash: string | undefined };
-  primary: boolean;
-}
-
-const SIDES: readonly OpenPriceSide[] = ['buy', 'sell'];
-
-const DASH = '—';
-
 const SYNC_ID = 'market-price-history';
-
-const BAND_FILL_OPACITY = 0.14;
 
 const CURVE_TYPE = 'linear';
 
 const PLOT_MARGIN_RIGHT = 8;
 
+const DAYS_PER_YEAR = 365;
+
 const AXIS_TICK = { fontSize: '0.6875rem', fill: 'var(--color-text-dim)' };
 
 const NO_HIDDEN: ReadonlySet<string> = new Set();
 
-const STOCK_KEY = 'daysOfStock';
-
 const STOCK_HIDDEN: ReadonlySet<string> = new Set([STOCK_KEY]);
-
-const STOCK_STROKE = { color: 'var(--color-text)', dash: '8 4', width: 1.5 };
-
-const openKey = (regionId: number, side: OpenPriceSide) => `${side}-${regionId}`;
-
-const regionKey = (regionId: number) => `region-${regionId}`;
 
 function priceTickDecimals(span: number): number {
   if (span < 1) return 3;
@@ -144,19 +117,9 @@ function priceTickDecimals(span: number): number {
   return 0;
 }
 
-function averageLabel(
-  t: (key: string, options?: Record<string, unknown>) => string,
-  region?: string
-) {
-  return region
-    ? t('market.priceHistory.regionAverage', { region })
-    : t('market.priceHistory.average');
-}
-
 export function HistoryTooltip({
   active,
   payload,
-  label,
   comparisons,
   primaryAverageLabel,
   comparedAverageLabel,
@@ -194,7 +157,7 @@ export function HistoryTooltip({
     );
   return (
     <ChartTooltipShell>
-      <p className="font-semibold text-text">{label}</p>
+      <p className="font-semibold text-text">{point.dateLabel}</p>
       {primaryOpen && sideRows(primaryOpen)}
       {point.average !== undefined && (
         <>
@@ -251,102 +214,6 @@ export function HistoryTooltip({
   );
 }
 
-interface LegendItemProps {
-  label: string;
-  shape: 'swatch' | 'line' | 'dashed';
-  color: string;
-  opacity?: number;
-  dash?: string;
-  width?: number;
-  note?: ReactNode;
-  filterKey?: string;
-  filter?: LegendFilter;
-}
-
-function LegendItem({
-  label,
-  shape,
-  color,
-  opacity = 1,
-  dash,
-  width = 2,
-  note,
-  filterKey,
-  filter,
-}: LegendItemProps) {
-  const toggles = filter !== undefined && filterKey !== undefined;
-  const shown = !toggles || !filter.hidden.has(filterKey);
-  const glyph = (
-    <>
-      <svg width="14" height="8" aria-hidden="true" className="shrink-0">
-        {shape === 'swatch' ? (
-          <rect
-            x="0.5"
-            y="0.5"
-            width="13"
-            height="7"
-            fill={color}
-            fillOpacity={shown ? opacity : 0}
-            stroke={color}
-          />
-        ) : (
-          <line
-            x1="0"
-            y1="4"
-            x2="14"
-            y2="4"
-            stroke={color}
-            strokeWidth={width}
-            strokeDasharray={dash ?? (shape === 'dashed' ? '4 3' : undefined)}
-          />
-        )}
-      </svg>
-      {label}
-    </>
-  );
-  return (
-    <span className="flex items-center gap-1.5">
-      {toggles ? (
-        <LegendToggle filterKey={filterKey} filter={filter}>
-          {glyph}
-        </LegendToggle>
-      ) : (
-        glyph
-      )}
-      {note}
-    </span>
-  );
-}
-
-function OpenLegend({
-  line,
-  series,
-  filter,
-}: {
-  line: OpenLine;
-  series: PriceSeriesChoice;
-  filter: LegendFilter;
-}) {
-  const { t } = useTranslation();
-  return (
-    <>
-      {SIDES.filter((side) => seriesShows(series, side)).map((side) => (
-        <li key={side}>
-          <LegendItem
-            label={chartOpenSideLabel(t, side, line.label)}
-            shape="line"
-            color={openPriceStroke(line.region, side).color}
-            dash={openPriceStroke(line.region, side).dash}
-            width={openPriceStroke(line.region, side).width}
-            filterKey={openKey(line.regionId, side)}
-            filter={filter}
-          />
-        </li>
-      ))}
-    </>
-  );
-}
-
 export default function PriceHistoryChart({
   points,
   itemName,
@@ -359,6 +226,7 @@ export default function PriceHistoryChart({
   openMissing = NO_MISSING,
   destroyed = null,
   daysOfStock = null,
+  timeline,
 }: PriceHistoryChartProps) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
@@ -437,23 +305,32 @@ export default function PriceHistoryChart({
 
   const stockSeries = daysOfStock?.shown ? daysOfStock.series : null;
   const chartData = useMemo<ChartRow[]>(() => {
+    const byDate = new Map(joined.map((day) => [day.date, day]));
+    const first = joined[0]?.date;
+    const last = joined.at(-1)?.date;
+    const dates = first && last ? calendarDates(first, last) : [];
+    const formatDate = dates.length > DAYS_PER_YEAR ? formatDateWithYear : formatDateTick;
     const maByDate = new Map(movingAverage.map((p) => [p.date, p.average]));
     const stockByDate = new Map(stockSeries?.points.map((p) => [p.date, p]));
-    return joined.map(({ date, primary, averages, buy, sell }) => ({
-      ...primary,
-      date,
-      dateLabel: formatDateTick(date),
-      range: primary ? [primary.lowest, primary.highest] : undefined,
-      movingAverage: maByDate.get(date),
-      comparison: averages,
-      buy,
-      sell,
-      destroyed:
-        destroyed && date >= destroyed.from && date <= destroyed.asOf
-          ? (destroyed.counts.get(date) ?? 0)
-          : undefined,
-      daysOfStock: stockByDate.get(date),
-    }));
+    return dates.map((date) => {
+      const day = byDate.get(date);
+      const primary = day?.primary;
+      return {
+        ...primary,
+        date,
+        dateLabel: formatDate(date),
+        range: primary ? [primary.lowest, primary.highest] : undefined,
+        movingAverage: maByDate.get(date),
+        comparison: day?.averages ?? {},
+        buy: day?.buy ?? {},
+        sell: day?.sell ?? {},
+        destroyed:
+          destroyed && date >= destroyed.from && date <= destroyed.asOf
+            ? (destroyed.counts.get(date) ?? 0)
+            : undefined,
+        daysOfStock: stockByDate.get(date),
+      };
+    });
   }, [joined, movingAverage, destroyed, stockSeries]);
   const drawsDestroyed = chartData.some((row) => row.destroyed !== undefined);
   const drawsStock = chartData.some((row) => row.daysOfStock !== undefined);
@@ -469,16 +346,6 @@ export default function PriceHistoryChart({
     ? t('market.priceHistory.daysOfStockAt', { station: daysOfStock.station })
     : '';
 
-  const tableRows = useMemo<PriceHistoryTableRow[]>(
-    () =>
-      joined.flatMap(({ date, primary, averages, buy, sell }) =>
-        primary || Object.keys(buy).length > 0 || Object.keys(sell).length > 0
-          ? [{ ...primary, date, comparison: averages, buy, sell }]
-          : []
-      ),
-    [joined]
-  );
-
   const shownSides = SIDES.filter((side) => seriesShows(series, side));
   const shownOpen = drawnOpenLines.flatMap((line) =>
     shownSides
@@ -491,13 +358,15 @@ export default function PriceHistoryChart({
   const shownComparisonIds = averagedComparisons
     .map((c) => c.regionId)
     .filter((id) => !hidden.has(regionKey(id)));
-  const priceDomain = chartPriceDomain(chartData, {
+  const fitDomain = chartPriceDomain(chartData, {
     range: shows('range'),
     average: !primaryOpen && shows('average'),
     movingAverage: !primaryOpen && shows('movingAverage'),
     comparisonIds: shownComparisonIds,
     open: shownOpen,
   });
+  const zoom = usePriceZoom(fitDomain, priceAxisWidth + GROUPED_NUMBER_Y_AXIS_MARGIN_LEFT);
+  const priceDomain = zoom.domain;
   const drawsPrice =
     shows('range') ||
     (!primaryOpen && shows('average')) ||
@@ -508,148 +377,6 @@ export default function PriceHistoryChart({
   const priceDecimals =
     priceDomain[0] >= 10_000 ? 0 : priceTickDecimals(priceDomain[1] - priceDomain[0]);
 
-  const storedColumns = useVisiblePriceHistoryColumns((state) => state.value);
-  const setStoredColumns = useVisiblePriceHistoryColumns((state) => state.setValue);
-  useHydratedStore(useVisiblePriceHistoryColumns);
-  const visibleColumns =
-    isPhone && storedColumns === DEFAULT_VISIBLE_PRICE_HISTORY_COLUMNS
-      ? leanPriceHistoryColumns(primaryHasOpen)
-      : storedColumns;
-
-  const dateColumn = useMemo<DataTableColumn<PriceHistoryTableRow>>(
-    () => ({
-      id: 'date',
-      header: t('market.priceHistory.date'),
-      stickyStart: true,
-      render: (p) => <span className="whitespace-nowrap">{p.date}</span>,
-      sortValue: (p) => p.date,
-    }),
-    [t]
-  );
-  const columnsById = useMemo<
-    Record<PriceHistoryColumnId, DataTableColumn<PriceHistoryTableRow>[]>
-  >(() => {
-    const priceCell = (value: number | undefined) =>
-      value === undefined ? t('market.priceHistory.noOrders') : formatMarketIsk(value);
-    const sideColumn = (
-      line: OpenLine,
-      side: OpenPriceSide
-    ): DataTableColumn<PriceHistoryTableRow> => ({
-      id: `${side}-${line.regionId}`,
-      header: openSideLabel(t, side, line.label),
-      render: (p) => priceCell(p[side]?.[line.regionId]),
-      sortValue: (p) => p[side]?.[line.regionId],
-    });
-    const primaryLine = openLines.find((l) => l.primary);
-    return {
-      average: [
-        {
-          id: 'average',
-          header: t('market.priceHistory.average'),
-          render: (p) => (p.average === undefined ? DASH : formatMarketIsk(p.average)),
-          sortValue: (p) => p.average,
-        },
-      ],
-      buy: primaryLine ? [sideColumn(primaryLine, 'buy')] : [],
-      sell: primaryLine ? [sideColumn(primaryLine, 'sell')] : [],
-      range: [
-        {
-          id: 'range',
-          header: t('market.priceHistory.priceRange'),
-          render: (p) =>
-            p.lowest === undefined || p.highest === undefined
-              ? DASH
-              : formatPriceRange(p.lowest, p.highest),
-          sortValue: (p) => p.highest,
-        },
-      ],
-      volume: [
-        {
-          id: 'volume',
-          header: t('market.priceHistory.volume'),
-          render: (p) => (p.volume === undefined ? DASH : formatVolume(p.volume)),
-          sortValue: (p) => p.volume,
-        },
-      ],
-      orderCount: [
-        {
-          id: 'orderCount',
-          header: t('market.priceHistory.orderCount'),
-          render: (p) => (p.orderCount === undefined ? DASH : formatVolume(p.orderCount)),
-          sortValue: (p) => p.orderCount,
-        },
-      ],
-      compared: drawnComparisons.flatMap((c): DataTableColumn<PriceHistoryTableRow>[] => {
-        const line = openLines.find((l) => l.regionId === c.regionId);
-        if (line) return SIDES.map((side) => sideColumn(line, side));
-        return [
-          {
-            id: `region-${c.regionId}`,
-            header: averageLabel(t, c.name),
-            render: (p) => {
-              const value = p.comparison?.[c.regionId];
-              return value === undefined
-                ? t('market.priceHistory.noTrades')
-                : formatMarketIsk(value);
-            },
-            sortValue: (p) => p.comparison?.[c.regionId],
-          },
-        ];
-      }),
-    };
-  }, [t, drawnComparisons, openLines]);
-  const availableColumns = useMemo(
-    () => PRICE_HISTORY_COLUMN_IDS.filter((id) => columnsById[id].length > 0),
-    [columnsById]
-  );
-  const columns = useMemo(
-    () => [
-      dateColumn,
-      ...availableColumns
-        .filter((id) => visibleColumns.includes(id))
-        .flatMap((id) => columnsById[id]),
-    ],
-    [dateColumn, availableColumns, visibleColumns, columnsById]
-  );
-  const pickerColumns = useMemo(() => {
-    const entries = availableColumns.map((id) => {
-      const first = columnsById[id][0]!;
-      return [
-        id,
-        id === 'compared' ? { ...first, header: t('market.priceHistory.columnCompared') } : first,
-      ] as const;
-    });
-    return Object.fromEntries(entries) as Record<
-      PriceHistoryColumnId,
-      DataTableColumn<PriceHistoryTableRow>
-    >;
-  }, [availableColumns, columnsById, t]);
-  function toggleColumn(id: PriceHistoryColumnId) {
-    void setStoredColumns(
-      visibleColumns.includes(id)
-        ? visibleColumns.filter((existing) => existing !== id)
-        : [...visibleColumns, id]
-    );
-  }
-
-  const csvColumns = useMemo(
-    () =>
-      priceHistoryCsvColumns(
-        t,
-        drawnComparisons.map(({ regionId, name }) => ({
-          regionId,
-          name,
-          open: openLines.some((l) => l.regionId === regionId),
-        })),
-        openLines.map((l) => ({ regionId: l.regionId, name: l.label }))
-      ),
-    [t, drawnComparisons, openLines]
-  );
-  const tableExport = useTableExport<PriceHistoryTableRow>({
-    surface: 'market-price-history',
-    rows: tableRows,
-    columns: csvColumns,
-  });
   const legendKeys = [
     'range',
     ...(primaryOpen ? [] : ['average']),
@@ -679,132 +406,150 @@ export default function PriceHistoryChart({
 
   return (
     <div>
-      <div role="img" aria-label={t('market.priceHistory.chartLabel', { item: itemName })}>
-        <div className={isPhone ? 'h-48 w-full' : 'h-56 w-full'}>
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart
-              data={chartData}
-              syncId={SYNC_ID}
-              margin={{
-                top: 8,
-                right: PLOT_MARGIN_RIGHT + (drawsStock ? 0 : ordersAxisWidth),
-                left: GROUPED_NUMBER_Y_AXIS_MARGIN_LEFT,
-                bottom: 0,
-              }}
-            >
-              <CartesianGrid stroke="var(--color-line)" strokeDasharray="3 3" />
-              <XAxis dataKey="dateLabel" height={0} tick={false} axisLine={false} />
-              <YAxis
-                stroke="var(--color-accent)"
-                tick={drawsPrice ? AXIS_TICK : false}
-                width={priceAxisWidth}
-                domain={priceDomain}
-                tickFormatter={(value: number) =>
-                  isPhone && priceDecimals === 0
-                    ? formatIskCompact(value)
-                    : formatIsk(value, priceDecimals)
-                }
-              />
-              {drawsStock && (
+      <div role="group" aria-label={t('market.priceHistory.chartLabel', { item: itemName })}>
+        <div className="relative">
+          {zoom.zoomed && (
+            <Button size="sm" className="absolute top-2 right-3 z-10" onClick={zoom.reset}>
+              {t('market.priceHistory.resetZoom')}
+            </Button>
+          )}
+          <div
+            {...zoom.surface}
+            role="group"
+            tabIndex={0}
+            aria-label={t('market.priceHistory.priceScale')}
+            className={cx(
+              'w-full cursor-grab touch-pan-y select-none active:cursor-grabbing',
+              focusRingInsetClassName,
+              isPhone ? 'h-60' : 'h-80'
+            )}
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart
+                data={chartData}
+                syncId={SYNC_ID}
+                margin={{
+                  top: 8,
+                  right: PLOT_MARGIN_RIGHT + (drawsStock ? 0 : ordersAxisWidth),
+                  left: GROUPED_NUMBER_Y_AXIS_MARGIN_LEFT,
+                  bottom: 0,
+                }}
+              >
+                <CartesianGrid stroke="var(--color-line)" strokeDasharray="3 3" />
+                <XAxis dataKey="date" height={0} tick={false} axisLine={false} />
                 <YAxis
-                  yAxisId={STOCK_KEY}
-                  orientation="right"
-                  hide={isPhone}
-                  stroke={STOCK_STROKE.color}
-                  tick={AXIS_TICK}
-                  width={ordersAxisWidth}
-                  domain={[0, 'auto']}
-                  tickFormatter={(value: number) => formatCompactNumber(value)}
+                  stroke="var(--color-accent)"
+                  allowDataOverflow
+                  tick={drawsPrice ? AXIS_TICK : false}
+                  width={priceAxisWidth}
+                  domain={priceDomain}
+                  tickFormatter={(value: number) =>
+                    isPhone && priceDecimals === 0
+                      ? formatIskCompact(value)
+                      : formatIsk(value, priceDecimals)
+                  }
                 />
-              )}
-              <Tooltip content={historyTooltip} />
-              {shows('range') && (
-                <Area
-                  isAnimationActive={false}
-                  type={CURVE_TYPE}
-                  dataKey="range"
-                  stroke="none"
-                  fill="var(--color-accent-dim)"
-                  fillOpacity={BAND_FILL_OPACITY}
-                  connectNulls
-                  name={tradedRangeLabel}
-                />
-              )}
-              {!primaryOpen && shows('average') && (
-                <Line
-                  isAnimationActive={false}
-                  type={CURVE_TYPE}
-                  dataKey="average"
-                  stroke={PRIMARY_REGION_STROKE.color}
-                  strokeWidth={2}
-                  dot={false}
-                  connectNulls
-                  name={primaryAverageLabel}
-                />
-              )}
-              {drawnOpenLines.flatMap((line) =>
-                shownSides
-                  .filter((side) => shows(openKey(line.regionId, side)))
-                  .map((side) => (
-                    <Line
-                      key={openKey(line.regionId, side)}
-                      isAnimationActive={false}
-                      type={CURVE_TYPE}
-                      dataKey={(row: ChartRow) => row[side][line.regionId]}
-                      stroke={openPriceStroke(line.region, side).color}
-                      strokeWidth={openPriceStroke(line.region, side).width}
-                      strokeDasharray={openPriceStroke(line.region, side).dash}
-                      dot={false}
-                      name={chartOpenSideLabel(t, side, line.label)}
-                    />
-                  ))
-              )}
-              {movingAverage.length > 0 && !primaryOpen && shows('movingAverage') && (
-                <Line
-                  isAnimationActive={false}
-                  type={CURVE_TYPE}
-                  dataKey="movingAverage"
-                  stroke="var(--color-text-dim)"
-                  strokeWidth={1.5}
-                  strokeDasharray="4 3"
-                  dot={false}
-                  connectNulls
-                  name={t('market.priceHistory.movingAverage')}
-                />
-              )}
-              {comparisons.map((c, slot) =>
-                c.status === 'ready' &&
-                shows(regionKey(c.regionId)) &&
-                !drawnOpenLines.some((l) => l.regionId === c.regionId) ? (
-                  <Line
-                    key={c.regionId}
+                {drawsStock && (
+                  <YAxis
+                    yAxisId={STOCK_KEY}
+                    orientation="right"
+                    hide={isPhone}
+                    stroke={STOCK_STROKE.color}
+                    tick={AXIS_TICK}
+                    width={ordersAxisWidth}
+                    domain={[0, 'auto']}
+                    tickFormatter={(value: number) => formatCompactNumber(value)}
+                  />
+                )}
+                <Tooltip content={historyTooltip} />
+                {shows('range') && (
+                  <Area
                     isAnimationActive={false}
                     type={CURVE_TYPE}
-                    dataKey={(row: ChartRow) => row.comparison[c.regionId]}
-                    stroke={compareRegionStroke(slot).color}
-                    strokeWidth={1.5}
-                    strokeDasharray={compareRegionStroke(slot).dash}
+                    dataKey="range"
+                    stroke="none"
+                    fill="var(--color-accent-dim)"
+                    fillOpacity={BAND_FILL_OPACITY}
+                    connectNulls
+                    name={tradedRangeLabel}
+                  />
+                )}
+                {!primaryOpen && shows('average') && (
+                  <Line
+                    isAnimationActive={false}
+                    type={CURVE_TYPE}
+                    dataKey="average"
+                    stroke={PRIMARY_REGION_STROKE.color}
+                    strokeWidth={2}
                     dot={false}
                     connectNulls
-                    name={comparedAverageLabel(c)}
+                    name={primaryAverageLabel}
                   />
-                ) : null
-              )}
-              {drawsStock && (
-                <Line
-                  isAnimationActive={false}
-                  yAxisId={STOCK_KEY}
-                  type={CURVE_TYPE}
-                  dataKey={(row: ChartRow) => row.daysOfStock?.days}
-                  stroke={STOCK_STROKE.color}
-                  strokeWidth={STOCK_STROKE.width}
-                  strokeDasharray={STOCK_STROKE.dash}
-                  dot={false}
-                  name={stockLabel}
-                />
-              )}
-            </ComposedChart>
-          </ResponsiveContainer>
+                )}
+                {drawnOpenLines.flatMap((line) =>
+                  shownSides
+                    .filter((side) => shows(openKey(line.regionId, side)))
+                    .map((side) => (
+                      <Line
+                        key={openKey(line.regionId, side)}
+                        isAnimationActive={false}
+                        type={CURVE_TYPE}
+                        dataKey={(row: ChartRow) => row[side][line.regionId]}
+                        stroke={openPriceStroke(line.region, side).color}
+                        strokeWidth={openPriceStroke(line.region, side).width}
+                        strokeDasharray={openPriceStroke(line.region, side).dash}
+                        dot={false}
+                        name={chartOpenSideLabel(t, side, line.label)}
+                      />
+                    ))
+                )}
+                {movingAverage.length > 0 && !primaryOpen && shows('movingAverage') && (
+                  <Line
+                    isAnimationActive={false}
+                    type={CURVE_TYPE}
+                    dataKey="movingAverage"
+                    stroke="var(--color-text-dim)"
+                    strokeWidth={1.5}
+                    strokeDasharray="4 3"
+                    dot={false}
+                    connectNulls
+                    name={t('market.priceHistory.movingAverage')}
+                  />
+                )}
+                {comparisons.map((c, slot) =>
+                  c.status === 'ready' &&
+                  shows(regionKey(c.regionId)) &&
+                  !drawnOpenLines.some((l) => l.regionId === c.regionId) ? (
+                    <Line
+                      key={c.regionId}
+                      isAnimationActive={false}
+                      type={CURVE_TYPE}
+                      dataKey={(row: ChartRow) => row.comparison[c.regionId]}
+                      stroke={compareRegionStroke(slot).color}
+                      strokeWidth={1.5}
+                      strokeDasharray={compareRegionStroke(slot).dash}
+                      dot={false}
+                      connectNulls
+                      name={comparedAverageLabel(c)}
+                    />
+                  ) : null
+                )}
+                {drawsStock && (
+                  <Line
+                    isAnimationActive={false}
+                    yAxisId={STOCK_KEY}
+                    type={CURVE_TYPE}
+                    dataKey={(row: ChartRow) => row.daysOfStock?.days}
+                    stroke={STOCK_STROKE.color}
+                    strokeWidth={STOCK_STROKE.width}
+                    strokeDasharray={STOCK_STROKE.dash}
+                    dot={false}
+                    name={stockLabel}
+                  />
+                )}
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         <div className={isPhone ? 'h-24 w-full' : 'h-28 w-full'}>
@@ -820,7 +565,14 @@ export default function PriceHistoryChart({
               }}
             >
               <CartesianGrid stroke="var(--color-line)" strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="dateLabel" stroke="var(--color-text-dim)" tick={AXIS_TICK} />
+              <XAxis
+                dataKey="date"
+                stroke="var(--color-text-dim)"
+                tick={AXIS_TICK}
+                tickFormatter={(date: string) =>
+                  chartData.length > DAYS_PER_YEAR ? formatDateWithYear(date) : formatDateTick(date)
+                }
+              />
               <Tooltip content={drawsPrice ? () => null : historyTooltip} />
               <YAxis
                 yAxisId="volume"
@@ -882,196 +634,36 @@ export default function PriceHistoryChart({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pr-3 md:flex-nowrap">
-        <ul className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 px-3 pt-2 pb-1 text-[0.6875rem] text-text-dim">
-          <li>
-            <LegendItem
-              label={tradedRangeLabel}
-              shape="swatch"
-              color="var(--color-accent-dim)"
-              opacity={BAND_FILL_OPACITY}
-              filterKey="range"
-              filter={legendFilter}
-              note={
-                <InfoTooltip
-                  label={t('common.aboutLabel', { label: tradedRangeLabel })}
-                  content={
-                    drawnOpenLines.length > 0
-                      ? t('market.priceHistory.tradedRangeAtCloseTip')
-                      : t('market.priceHistory.tradedRangeTip')
-                  }
-                />
-              }
-            />
-          </li>
-          {primaryOpen ? (
-            <OpenLegend
-              line={drawnOpenLines.find((l) => l.primary)!}
-              series={series}
-              filter={legendFilter}
-            />
-          ) : (
-            <li>
-              <LegendItem
-                label={primaryAverageLabel}
-                shape="line"
-                color={PRIMARY_REGION_STROKE.color}
-                filterKey="average"
-                filter={legendFilter}
-                note={noOrderDataTip(primaryRegionId, primaryAverageLabel)}
-              />
-            </li>
-          )}
-          {movingAverage.length > 0 && !primaryOpen && (
-            <li>
-              <LegendItem
-                label={t('market.priceHistory.movingAverage')}
-                shape="dashed"
-                color="var(--color-text-dim)"
-                filterKey="movingAverage"
-                filter={legendFilter}
-              />
-            </li>
-          )}
-          <li>
-            <LegendItem
-              label={t('market.priceHistory.volume')}
-              shape="swatch"
-              color="var(--color-line-bright)"
-              filterKey="volume"
-              filter={legendFilter}
-            />
-          </li>
-          <li>
-            <LegendItem
-              label={t('market.priceHistory.orderCount')}
-              shape="line"
-              color="var(--color-series-order-count)"
-              filterKey="orderCount"
-              filter={legendFilter}
-            />
-          </li>
-          {drawsDestroyed && destroyed && (
-            <li>
-              <LegendItem
-                label={t('market.priceHistory.destroyed')}
-                shape="dashed"
-                dash="1 3"
-                color="var(--color-text)"
-                filterKey="destroyed"
-                filter={legendFilter}
-                note={
-                  <>
-                    <InfoTooltip
-                      label={t('common.aboutLabel', { label: t('market.priceHistory.destroyed') })}
-                      content={t('market.priceHistory.destroyedTip')}
-                    />
-                    <DataAgeBadge date={destroyedAsOfDate(destroyed)} />
-                  </>
-                }
-              />
-            </li>
-          )}
-          {daysOfStock && stockFilter && (
-            <li>
-              <LegendItem
-                label={stockLabel}
-                shape="line"
-                color={STOCK_STROKE.color}
-                dash={STOCK_STROKE.dash}
-                width={STOCK_STROKE.width}
-                filterKey={STOCK_KEY}
-                filter={stockFilter}
-                note={
-                  daysOfStock.shown &&
-                  !daysOfStock.loading &&
-                  (daysOfStock.series ? (
-                    <>
-                      <span>
-                        {t('market.priceHistory.daysOfStockFrom', {
-                          date: formatDateWithYear(daysOfStock.series.from),
-                        })}
-                      </span>
-                      <InfoTooltip
-                        label={t('common.aboutLabel', { label: stockLabel })}
-                        content={t('market.priceHistory.daysOfStockTip', {
-                          station: daysOfStock.station,
-                          region: daysOfStock.region,
-                          percent: Math.round(NEAR_BEST_BAND * 100),
-                          window: SOLD_PER_DAY_WINDOW_DAYS,
-                        })}
-                      />
-                    </>
-                  ) : (
-                    <span>{t('market.priceHistory.daysOfStockNone')}</span>
-                  ))
-                }
-              />
-            </li>
-          )}
-          {comparisons.map((c, slot) => {
-            const stroke = compareRegionStroke(slot);
-            const open = drawnOpenLines.find((l) => l.regionId === c.regionId);
-            if (open)
-              return (
-                <OpenLegend key={c.regionId} line={open} series={series} filter={legendFilter} />
-              );
-            const label =
-              c.status === 'loading'
-                ? t('market.priceHistory.compareLoading', { region: c.name })
-                : c.status === 'error'
-                  ? t('market.priceHistory.compareFailed', { region: c.name })
-                  : c.points.length === 0
-                    ? t('market.priceHistory.compareEmpty', { region: c.name })
-                    : comparedAverageLabel(c);
-            const drawn = c.status === 'ready' && c.points.length > 0;
-            return (
-              <li key={c.regionId}>
-                <LegendItem
-                  label={label}
-                  shape="line"
-                  color={stroke.color}
-                  dash={stroke.dash}
-                  filterKey={drawn ? regionKey(c.regionId) : undefined}
-                  filter={legendFilter}
-                  note={drawn ? noOrderDataTip(c.regionId, label) : undefined}
-                />
-              </li>
-            );
-          })}
-        </ul>
-        <div className="ml-auto flex items-center gap-1">
-          <LegendFilterActions
-            keys={legendKeys}
-            filter={legendFilter}
-            className="mr-2 text-[0.6875rem]"
-          />
-          <ColumnPickerMenu
-            rows={tableRows}
-            available={availableColumns}
-            visible={visibleColumns}
-            columnsById={pickerColumns}
-            onToggle={toggleColumn}
-            buttonLabel={t('market.priceHistory.columnsButton')}
-            menuTitle={t('market.priceHistory.columnsMenuTitle')}
-            size="sm"
-          />
-          <TableActionsMenu name={t('market.tabHistory')} tableExport={tableExport} />
-        </div>
-      </div>
+      {timeline && <PriceHistoryTimeline {...timeline} />}
 
-      <TableScroll>
-        <DataTable
-          hideEmptyColumns
-          {...tableExport.tableProps}
-          columns={columns}
-          rows={tableRows}
-          rowKey={(p) => p.date}
-          label={t('market.priceHistory.chartLabel', { item: itemName })}
-          responsive="table"
-          defaultSort={{ columnId: 'date', direction: 'asc' }}
-        />
-      </TableScroll>
+      <PriceHistoryTable
+        itemName={itemName}
+        joined={joined}
+        openLines={openLines}
+        drawnComparisons={drawnComparisons}
+        primaryHasOpen={primaryHasOpen}
+        legendKeys={legendKeys}
+        legendFilter={legendFilter}
+        legend={
+          <PriceHistoryLegend
+            filter={legendFilter}
+            tradedRangeLabel={tradedRangeLabel}
+            openLines={drawnOpenLines}
+            series={series}
+            primaryOpen={primaryOpen}
+            primaryAverageLabel={primaryAverageLabel}
+            primaryAverageNote={noOrderDataTip(primaryRegionId, primaryAverageLabel)}
+            showsMovingAverage={movingAverage.length > 0 && !primaryOpen}
+            destroyed={drawsDestroyed ? destroyed : null}
+            daysOfStock={daysOfStock}
+            stockFilter={stockFilter}
+            stockLabel={stockLabel}
+            comparisons={comparisons}
+            comparedAverageLabel={comparedAverageLabel}
+            noOrderDataTip={noOrderDataTip}
+          />
+        }
+      />
     </div>
   );
 }

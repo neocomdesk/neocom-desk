@@ -1,6 +1,7 @@
 import { DAY_MS } from '@/lib/age';
+import { rangeWindow, type DateWindow } from './priceHistoryWindow';
 import { median } from '../math';
-import { utcDay } from '../localDay';
+import { shiftUtcDate, utcDay } from '../localDay';
 
 export interface MarketHistoryPoint {
   date: string;
@@ -15,26 +16,17 @@ export function sortPriceHistory(points: readonly MarketHistoryPoint[]): MarketH
   return [...points].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export type PriceHistoryRange = '7d' | '30d' | '90d' | '1y';
+export type PriceHistoryRange = '7d' | '30d' | '90d' | '1y' | 'all';
 
-export const PRICE_HISTORY_RANGES: readonly PriceHistoryRange[] = ['7d', '30d', '90d', '1y'];
-
-const RANGE_DAYS: Record<PriceHistoryRange, number> = {
-  '7d': 7,
-  '30d': 30,
-  '90d': 90,
-  '1y': 365,
-};
+export const PRICE_HISTORY_RANGES: readonly PriceHistoryRange[] = ['7d', '30d', '90d', '1y', 'all'];
 
 export function filterPriceHistoryRange<T extends { date: string }>(
   points: readonly T[],
   range: PriceHistoryRange,
   now: Date
 ): T[] {
-  const cutoff = new Date(now);
-  cutoff.setDate(cutoff.getDate() - RANGE_DAYS[range]);
-  const cutoffDate = utcDay(cutoff.getTime());
-  return points.filter((p) => p.date >= cutoffDate);
+  const { from } = rangeWindow(range, '', now);
+  return points.filter((p) => p.date >= from);
 }
 
 export function daysPriceReached(
@@ -59,14 +51,16 @@ export interface PriceHistorySummary {
 }
 
 export function orderCountWindowDays(
-  range: PriceHistoryRange,
+  { from, to }: DateWindow,
   firstDate: string,
   now: Date
 ): number {
-  const first = Date.parse(`${firstDate}T00:00:00Z`);
-  const today = Date.parse(`${utcDay(now.getTime())}T00:00:00Z`);
-  const sinceFirst = Number.isFinite(first) ? Math.round((today - first) / DAY_MS) : Infinity;
-  return Math.max(1, Math.min(RANGE_DAYS[range], sinceFirst));
+  const day = (date: string) => Date.parse(`${date}T00:00:00Z`);
+  const yesterday = shiftUtcDate(utcDay(now.getTime()), -1);
+  const first = firstDate > from ? firstDate : from;
+  const last = to < yesterday ? to : yesterday;
+  const days = Math.round((day(last) - day(first)) / DAY_MS) + 1;
+  return Number.isFinite(days) ? Math.max(1, days) : 1;
 }
 
 export function summarizePriceHistory(

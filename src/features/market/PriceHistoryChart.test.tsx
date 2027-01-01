@@ -84,7 +84,7 @@ describe('PriceHistoryChart', () => {
     const table = screen.getByRole('table');
     expect(within(table).getByRole('columnheader', { name: 'Daily range' })).toBeInTheDocument();
     expect(within(table).getByRole('columnheader', { name: 'Orders' })).toBeInTheDocument();
-    const firstRow = within(table).getAllByRole('row')[1];
+    const firstRow = within(table).getAllByRole('row').at(-1)!;
     expect(firstRow).toHaveTextContent('8.00 – 14.00');
     expect(firstRow).toHaveTextContent('12');
   });
@@ -132,10 +132,20 @@ describe('PriceHistoryChart', () => {
   it('names the item in the figure label so the chart is not an unlabelled image', () => {
     render(<PriceHistoryChart points={POINTS} itemName="Tritanium" />);
     expect(
-      screen.getByRole('img', {
+      screen.getByRole('group', {
         name: 'Daily price range, average, traded volume and order count for Tritanium',
       })
     ).toBeInTheDocument();
+  });
+
+  it('offers Reset zoom only once the price scale has been moved', async () => {
+    const user = userEvent.setup();
+    render(<PriceHistoryChart points={POINTS} itemName="Tritanium" />);
+    expect(screen.queryByRole('button', { name: 'Reset zoom' })).not.toBeInTheDocument();
+    screen.getByRole('group', { name: /^Price scale/ }).focus();
+    await user.keyboard('+');
+    await user.click(screen.getByRole('button', { name: 'Reset zoom' }));
+    expect(screen.queryByRole('button', { name: 'Reset zoom' })).not.toBeInTheDocument();
   });
 
   describe('with compared regions', () => {
@@ -524,8 +534,9 @@ describe('PriceHistoryChart', () => {
       );
       const rows = within(screen.getByRole('table')).getAllByRole('row');
       expect(rows).toHaveLength(4);
-      expect(within(rows[1]).getByText('2026-07-30')).toBeInTheDocument();
-      expect(within(rows[1]).getAllByText('—').length).toBeGreaterThan(0);
+      const oldest = rows.at(-1)!;
+      expect(within(oldest).getByText('2026-07-30')).toBeInTheDocument();
+      expect(within(oldest).getAllByText('—').length).toBeGreaterThan(0);
     });
 
     it('hides and shows table columns through the Columns menu, leaving the export whole', async () => {

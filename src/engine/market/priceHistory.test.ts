@@ -9,6 +9,7 @@ import {
   movingAverage,
   daysPriceReached,
 } from './priceHistory';
+import { rangeWindow } from './priceHistoryWindow';
 import { historyPoint as point } from './__fixtures__/priceHistory';
 
 describe('sortPriceHistory', () => {
@@ -222,7 +223,8 @@ describe('orderCountWindowDays', () => {
     }).reverse();
     for (const range of PRICE_HISTORY_RANGES) {
       const kept = filterPriceHistoryRange(points, range, today);
-      const windowDays = orderCountWindowDays(range, points[0].date, today);
+      const window = rangeWindow(range, points[0].date, today);
+      const windowDays = orderCountWindowDays(window, points[0].date, today);
       expect(summarizePriceHistory(kept, windowDays)?.meanOrderCount).toBe(7);
     }
   });
@@ -230,16 +232,22 @@ describe('orderCountWindowDays', () => {
   const now = new Date('2026-03-31T12:00:00Z');
 
   it('is the range\u2019s calendar days when the series reaches back that far', () => {
-    expect(orderCountWindowDays('30d', '2025-01-01', now)).toBe(30);
-    expect(orderCountWindowDays('1y', '2025-01-01', now)).toBe(365);
+    expect(orderCountWindowDays(rangeWindow('30d', '', now), '2025-01-01', now)).toBe(30);
+    expect(orderCountWindowDays(rangeWindow('1y', '', now), '2025-01-01', now)).toBe(365);
   });
 
   it('shrinks to the days since the first trade for a market newer than the range', () => {
-    expect(orderCountWindowDays('90d', '2026-03-21', now)).toBe(10);
+    expect(orderCountWindowDays(rangeWindow('90d', '', now), '2026-03-21', now)).toBe(10);
+  });
+
+  it('counts both ends of a window in the past', () => {
+    expect(orderCountWindowDays({ from: '2026-01-01', to: '2026-01-10' }, '2025-01-01', now)).toBe(
+      10
+    );
   });
 
   it('is at least one day', () => {
-    expect(orderCountWindowDays('7d', '2026-03-31', now)).toBe(1);
+    expect(orderCountWindowDays(rangeWindow('7d', '', now), '2026-03-31', now)).toBe(1);
   });
 });
 

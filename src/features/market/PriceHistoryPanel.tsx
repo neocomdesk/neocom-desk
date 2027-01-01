@@ -11,6 +11,17 @@ import {
 import { guarded } from '@/app/routeChunks';
 import { useTranslation } from 'react-i18next';
 import {
+  calendarDates,
+  filterDateWindow,
+  rangeWindow,
+  RANGE_DAYS,
+  windowIndices,
+  type DateWindow,
+} from '@/engine/market/priceHistoryWindow';
+import { utcDay } from '@/engine/localDay';
+import { formatDateWithYear } from '@/lib/formatDateTick';
+import type { PriceHistoryTimelineProps } from './PriceHistoryTimeline';
+import {
   EmptyState,
   IskAmount,
   SegmentedControl,
@@ -27,7 +38,6 @@ import { useNow } from '@/lib/useNow';
 import { formatMeanCount, formatVolume } from './format';
 import { loadPriceHistory } from './priceHistory';
 import {
-  filterPriceHistoryRange,
   orderCountWindowDays,
   summarizePriceHistory,
   movingAverage,
@@ -39,7 +49,6 @@ import { priceHeadline } from '@/engine/market/priceTrend';
 import { formatSignedPercent, percentDirection } from '@/lib/formatSignedPercent';
 import { normalizeCompareRegions } from '@/engine/market/priceHistoryCompare';
 import {
-  clipOpenPrices,
   openPricePoints,
   PRICE_SERIES_CHOICES,
   seriesShows,
@@ -63,10 +72,12 @@ import { CompareRegionsPicker } from './CompareRegionsPicker';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 
 const MOVING_AVERAGE_WINDOW_DAYS = 7;
-const MOVING_AVERAGE_WINDOW_DAYS_7D_RANGE = 3;
+const MOVING_AVERAGE_WINDOW_DAYS_SHORT = 3;
 
-function movingAverageWindowDays(range: PriceHistoryRange): number {
-  return range === '7d' ? MOVING_AVERAGE_WINDOW_DAYS_7D_RANGE : MOVING_AVERAGE_WINDOW_DAYS;
+function movingAverageWindowDays(shownDays: number): number {
+  return shownDays <= RANGE_DAYS['7d']
+    ? MOVING_AVERAGE_WINDOW_DAYS_SHORT
+    : MOVING_AVERAGE_WINDOW_DAYS;
 }
 
 const LazyPriceHistoryChart = lazy(() => guarded(() => import('./PriceHistoryChart')));
@@ -182,9 +193,10 @@ export function PriceHistoryPanel({
     () => normalizeCompareRegions(compare?.regionIds ?? NO_REGIONS, regionId),
     [compare?.regionIds, regionId]
   );
-  const [points, setPoints] = useState<MarketHistoryPoint[] | null>(null);
-  const [primaryCachedAt, setPrimaryCachedAt] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+  const loadPrimary = useCallback(() => loadPriceHistory(regionId, typeId), [regionId, typeId]);
+  const primary = useKeyedLoad(`${regionId}:${typeId}`, loadPrimary);
+  const points = primary.data?.points ?? null;
+  const primaryCachedAt = primary.data?.fromCache ? primary.data.fetchedAt : null;
   const comparedHistories = useComparedHistories(
     typeId,
     points && points.length > 0 ? compareIds : NO_REGIONS
@@ -200,32 +212,6 @@ export function PriceHistoryPanel({
   const range = usePriceHistoryRange((state) => state.value);
   const setRange = usePriceHistoryRange((state) => state.setValue);
   useHydratedStore(usePriceHistoryRange);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      setLoading(true);
-      setPoints(null);
-      setPrimaryCachedAt(null);
-      setError(false);
-      try {
-        const result = await loadPriceHistory(regionId, typeId);
-        if (!cancelled) {
-          setPoints(result.points);
-          setPrimaryCachedAt(result.fromCache ? result.fetchedAt : null);
-        }
-      } catch {
-        if (!cancelled) setError(true);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [regionId, typeId]);
-
   const cachedAt = comparedHistories.reduce<number | null>(
     (oldest, state) =>
       state.status === 'ready' &&
@@ -236,9 +222,9 @@ export function PriceHistoryPanel({
     primaryCachedAt
   );
 
-  if (loading) return <ChartFallback label={t('common.loading')} />;
+  if (primary.status === 'loading') return <ChartFallback label={t('common.loading')} />;
 
-  if (error) {
+  if (primary.status === 'failed') {
     return (
       <EmptyState
         title={t('market.priceHistory.errorTitle')}
@@ -337,6 +323,29 @@ function RangedHistory({
   const { t } = useTranslation();
   const stockShown = usePriceHistoryDaysOfStock((state) => state.value);
   const setStockShown = usePriceHistoryDaysOfStock((state) => state.setValue);
+  const [custom, setCustom] = useState<DateWindow | null>(null);
+  const calendar = useMemo(() => {
+    const open = openSeries.get(primaryRegionId);
+    const dates = [
+      ...points.map((p) => p.date),
+      ...(open ? openPricePoints(open.series).map((p) => p.date) : []),
+    ].sort();
+    return calendarDates(dates[0]!, dates.at(-1)!);
+  }, [points, openSeries, primaryRegionId]);
+  const today = utcDay(now.getTime());
+  const shownWindow = useMemo(
+    () => custom ?? rangeWindow(range, calendar[0]!, now),
+    [custom, range, calendar, now]
+  );
+  const selected = useMemo(() => windowIndices(calendar, shownWindow), [calendar, shownWindow]);
+  const timeline = useMemo<PriceHistoryTimelineProps>(() => {
+    const averages = new Map(points.map((p) => [p.date, p.average]));
+    return {
+      rows: calendar.map((date) => ({ date, average: averages.get(date) })),
+      selected,
+      onChange: ({ from, to }) => setCustom({ from, to: to === calendar.at(-1) ? today : to }),
+    };
+  }, [points, calendar, selected, today]);
   const daysOfStockLine = useMemo<DaysOfStockLine | null>(() => {
     if (!stockHub) return null;
     const open = openSeries.get(primaryRegionId);
@@ -352,7 +361,7 @@ function RangedHistory({
           ? null
           : {
               from: readings[0]!.date,
-              points: filterPriceHistoryRange(daysOfStock(readings, points), range, now),
+              points: filterDateWindow(daysOfStock(readings, points), shownWindow),
             },
     };
   }, [
@@ -363,8 +372,7 @@ function RangedHistory({
     stockShown,
     setStockShown,
     points,
-    range,
-    now,
+    shownWindow,
   ]);
   const series = usePriceHistorySeries((state) => state.value);
   const setSeries = usePriceHistorySeries((state) => state.setValue);
@@ -375,10 +383,10 @@ function RangedHistory({
         .map(([regionId, stored]) => ({
           regionId,
           station: TRADE_HUBS.find((hub) => hub.stationId === stored.stationId)?.stationLabel,
-          points: clipOpenPrices(openPricePoints(stored.series), range, now),
+          points: filterDateWindow(openPricePoints(stored.series), shownWindow),
         }))
         .filter((o) => o.points.length > 0),
-    [openSeries, range, now]
+    [openSeries, shownWindow]
   );
   const primaryOpen = useMemo(
     () => openPrices.find((o) => o.regionId === primaryRegionId),
@@ -397,25 +405,20 @@ function RangedHistory({
           regionId,
           name: regionNameOf(regions, regionId),
           status: state.status,
-          points: state.status === 'ready' ? filterPriceHistoryRange(state.points, range, now) : [],
+          points: state.status === 'ready' ? filterDateWindow(state.points, shownWindow) : [],
         };
       }),
-    [compareIds, comparedHistories, regions, range, now]
+    [compareIds, comparedHistories, regions, shownWindow]
   );
-  const filtered = useMemo(() => filterPriceHistoryRange(points, range, now), [points, range, now]);
+  const filtered = useMemo(() => filterDateWindow(points, shownWindow), [points, shownWindow]);
   const summary = useMemo(
-    () =>
-      summarizePriceHistory(
-        filtered,
-        points.length > 0 ? orderCountWindowDays(range, points[0].date, now) : 1
-      ),
-    [filtered, points, range, now]
+    () => summarizePriceHistory(filtered, orderCountWindowDays(shownWindow, points[0]!.date, now)),
+    [filtered, points, shownWindow, now]
   );
   const filteredMovingAverage = useMemo(() => {
-    const windowDays = movingAverageWindowDays(range);
-    const fullMovingAverage = movingAverage(points, windowDays);
-    return filterPriceHistoryRange(fullMovingAverage, range, now);
-  }, [points, range, now]);
+    const windowDays = movingAverageWindowDays(selected[1] - selected[0]);
+    return filterDateWindow(movingAverage(points, windowDays), shownWindow);
+  }, [points, selected, shownWindow]);
 
   const headline = useMemo(() => priceHeadline(filtered), [filtered]);
 
@@ -429,7 +432,13 @@ function RangedHistory({
       <div className="flex flex-col gap-2 px-1 pt-2 pb-2">
         {headline && (
           <p className="flex flex-wrap items-baseline gap-x-2 text-xs">
-            <span className="text-text-dim">{t('market.priceHistory.latest')}</span>
+            <span className="text-text-dim">
+              {filtered.at(-1)!.date === points.at(-1)!.date
+                ? t('market.priceHistory.latest')
+                : t('market.priceHistory.averageOn', {
+                    date: formatDateWithYear(filtered.at(-1)!.date),
+                  })}
+            </span>
             <IskAmount
               value={headline.average}
               decimals={marketIskDecimals(headline.average)}
@@ -442,10 +451,16 @@ function RangedHistory({
                   CHANGE_TONE[percentDirection(headline.change * 100)]
                 )}
               >
-                {t('market.priceHistory.change', {
-                  change: formatSignedPercent(headline.change * 100),
-                  range: t(`market.priceHistory.range${range}`),
-                })}
+                {custom || range === 'all'
+                  ? t('market.priceHistory.changeBetween', {
+                      change: formatSignedPercent(headline.change * 100),
+                      from: formatDateWithYear(filtered[0]!.date),
+                      to: formatDateWithYear(filtered.at(-1)!.date),
+                    })
+                  : t('market.priceHistory.change', {
+                      change: formatSignedPercent(headline.change * 100),
+                      range: t(`market.priceHistory.range${range}`),
+                    })}
               </span>
             )}
           </p>
@@ -496,8 +511,11 @@ function RangedHistory({
           <SegmentedControl
             label={t('market.priceHistory.range')}
             options={rangeOptions}
-            value={range}
-            onChange={onRangeChange}
+            value={custom ? ('' as PriceHistoryRange) : range}
+            onChange={(next) => {
+              setCustom(null);
+              onRangeChange(next);
+            }}
             uppercase={false}
             fill
             className="col-span-2 whitespace-nowrap @2xl:order-last @2xl:inline-flex @2xl:w-fit @2xl:shrink-0"
@@ -546,6 +564,7 @@ function RangedHistory({
           openMissing={openMissing}
           destroyed={destroyed}
           daysOfStock={daysOfStockLine}
+          timeline={timeline}
         />
       </Suspense>
     </div>
