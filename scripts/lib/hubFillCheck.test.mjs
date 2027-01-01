@@ -20,7 +20,7 @@ const side = (units, price = 1, vanishedUnits = 0) => [
   vanishedUnits,
 ];
 const day = (date, types, spanMinutes = 1440) => ({ day: date, spanMinutes, types });
-const esi = (volume, lowest = 1, highest = 20) => ({ volume, lowest, highest });
+const esi = (volume) => ({ volume });
 
 describe('isUsableDay', () => {
   it('needs at least half the day covered', () => {
@@ -59,48 +59,37 @@ describe('typeDays', () => {
   it('reads a day without the type or without a trade as zero', () => {
     const rows = typeDays([day('2026-12-03', {}, 720)], 7, new Map());
     expect(rows).toEqual([
-      {
-        coverage: 0.5,
-        sell: 0,
-        buy: 0,
-        sellIsk: 0,
-        buyIsk: 0,
-        vanished: 0,
-        volume: 0,
-        lowest: null,
-        highest: null,
-      },
+      { coverage: 0.5, sell: 0, buy: 0, sellIsk: 0, buyIsk: 0, vanished: 0, volume: 0 },
     ]);
   });
 });
 
 describe('windowStats', () => {
-  it('scales fills by covered minutes and averages volume over calendar days', () => {
+  it('scales per-day fills by covered minutes and averages volume over calendar days', () => {
     const days = [
       day('2026-12-03', { 7: [side(30, 10, 5), side(10, 8)] }, 720),
       day('2026-12-04', { 7: [side(30, 10), side(10, 8)] }, 1440),
     ];
     const history = new Map([
-      ['2026-12-03', esi(100, 7, 11)],
-      ['2026-12-04', esi(60, 8, 12)],
+      ['2026-12-03', esi(100)],
+      ['2026-12-04', esi(60)],
     ]);
     const stats = windowStats(typeDays(days, 7, history));
     expect(stats.sellPerDay).toBeCloseTo(40);
     expect(stats.buyPerDay).toBeCloseTo(40 / 3);
     expect(stats.slowerPerDay).toBeCloseTo(40 / 3);
-    expect(stats.volumePerDay).toBe(80);
     expect(stats.share).toBeCloseTo(0.5);
-    expect(stats.scaledShare).toBeCloseTo(2 / 3);
-    expect(stats.upperShare).toBeCloseTo(85 / 160);
+    expect(stats.vanished).toBe(5);
+    expect(stats.over).toBe(false);
     expect(stats.sellAboveBuy).toBe(true);
-    expect(stats.pricesInRange).toBe(true);
   });
 
-  it('flags a fill price outside the region range and a missing side', () => {
+  it('has no price order when a side is missing', () => {
     const days = [day('2026-12-03', { 7: [side(3, 30), side(0)] })];
-    const stats = windowStats(typeDays(days, 7, new Map([['2026-12-03', esi(10, 7, 11)]])));
+    const stats = windowStats(typeDays(days, 7, new Map()));
+    expect(stats.share).toBeNull();
+    expect(stats.over).toBe(true);
     expect(stats.sellAboveBuy).toBeNull();
-    expect(stats.pricesInRange).toBe(false);
   });
 });
 
@@ -125,15 +114,16 @@ describe('rankCorrelation', () => {
 });
 
 describe('summarize', () => {
+  const week = (sell, buy, volume) =>
+    windowStats(
+      typeDays(
+        [day('2026-12-03', { 7: [side(sell), side(buy)] })],
+        7,
+        new Map([['2026-12-03', esi(volume)]])
+      )
+    );
+
   it('counts over-counts and week to week change of the slower side', () => {
-    const week = (sell, buy, volume) =>
-      windowStats(
-        typeDays(
-          [day('2026-12-03', { 7: [side(sell), side(buy)] })],
-          7,
-          new Map([['2026-12-03', esi(volume)]])
-        )
-      );
     const summary = summarize([
       [week(10, 10, 100), week(30, 30, 100)],
       [week(90, 40, 100), week(90, 20, 400)],
@@ -145,5 +135,17 @@ describe('summarize', () => {
     expect(summary.pooledUpperShare).toBeCloseTo(320 / 700);
     expect(summary.slowerChangeMedian).toBeCloseTo(1.25);
     expect(summary.bothSidesRate).toBe(1);
+    expect(summary.lostRowRate).toBe(0);
+  });
+
+  it('ranks only the rows that exist in both weeks', () => {
+    const summary = summarize([
+      [week(10, 10, 100), week(20, 20, 100)],
+      [week(30, 30, 100), week(40, 40, 100)],
+      [week(50, 50, 100), week(50, 0, 100)],
+      [week(5, 0, 100), week(90, 90, 100)],
+    ]);
+    expect(summary.slowerRankCorrelation).toBeCloseTo(1);
+    expect(summary.lostRowRate).toBeCloseTo(1 / 3);
   });
 });

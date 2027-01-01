@@ -1,12 +1,11 @@
 const DAY_MINUTES = 1440;
 const MIN_COVERED_MINUTES = 720;
 const OVER_TOLERANCE = 1.05;
-const PRICE_TOLERANCE = 0.05;
 
 const FILL_UNITS = 0;
 const FILL_ISK = 1;
 const VANISHED_UNITS = 7;
-const PLEX_TYPE_ID = 44992;
+export const PLEX_TYPE_ID = 44992;
 
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 const rate = (values, test) => (values.length ? values.filter(test).length / values.length : null);
@@ -51,7 +50,6 @@ export function sampleTypes(days, count) {
 export function typeDays(days, typeId, history) {
   return days.map((day) => {
     const [sell, buy] = day.types[typeId] ?? [[], []];
-    const traded = history.get(day.day);
     return {
       coverage: day.spanMinutes / DAY_MINUTES,
       sell: sell[FILL_UNITS] ?? 0,
@@ -59,9 +57,7 @@ export function typeDays(days, typeId, history) {
       sellIsk: sell[FILL_ISK] ?? 0,
       buyIsk: buy[FILL_ISK] ?? 0,
       vanished: (sell[VANISHED_UNITS] ?? 0) + (buy[VANISHED_UNITS] ?? 0),
-      volume: traded?.volume ?? 0,
-      lowest: traded?.lowest ?? null,
-      highest: traded?.highest ?? null,
+      volume: history.get(day.day)?.volume ?? 0,
     };
   });
 }
@@ -74,31 +70,19 @@ export function windowStats(rows) {
   const volume = total('volume');
   const sellPerDay = sell / coverage;
   const buyPerDay = buy / coverage;
-  const volumePerDay = volume / rows.length;
-  const vwaps = [sell > 0 ? total('sellIsk') / sell : null, buy > 0 ? total('buyIsk') / buy : null];
-  const traded = rows.filter((row) => row.lowest !== null);
-  const low = Math.min(...traded.map((row) => row.lowest)) * (1 - PRICE_TOLERANCE);
-  const high = Math.max(...traded.map((row) => row.highest)) * (1 + PRICE_TOLERANCE);
-  const filled = vwaps.filter((price) => price !== null);
+  const sellVwap = sell > 0 ? total('sellIsk') / sell : null;
+  const buyVwap = buy > 0 ? total('buyIsk') / buy : null;
   return {
     sell,
     buy,
     volume,
+    vanished: total('vanished'),
     sellPerDay,
     buyPerDay,
     slowerPerDay: Math.min(sellPerDay, buyPerDay),
-    volumePerDay,
     share: volume > 0 ? (sell + buy) / volume : null,
-    scaledShare: volume > 0 ? (sellPerDay + buyPerDay) / volumePerDay : null,
-    vanished: total('vanished'),
-    upperShare: volume > 0 ? (sell + buy + total('vanished')) / volume : null,
     over: sell + buy > volume * OVER_TOLERANCE,
-    scaledOver: sellPerDay + buyPerDay > volumePerDay * OVER_TOLERANCE,
-    sellAboveBuy: filled.length === 2 ? vwaps[0] >= vwaps[1] : null,
-    pricesInRange:
-      filled.length > 0 && traded.length > 0
-        ? filled.every((price) => price >= low && price <= high)
-        : null,
+    sellAboveBuy: sellVwap !== null && buyVwap !== null ? sellVwap >= buyVwap : null,
   };
 }
 
@@ -128,39 +112,32 @@ export function rankCorrelation(left, right) {
 
 export function summarize(windowsByType) {
   const all = windowsByType.flat();
-  const traded = all.filter((w) => w.volume > 0);
   const pairs = windowsByType.flatMap((windows) => windows.slice(1).map((w, i) => [windows[i], w]));
-  const changes = pairs
-    .filter(([before]) => before.slowerPerDay > 0)
-    .map(([before, after]) => Math.abs(after.slowerPerDay / before.slowerPerDay - 1));
+  const shown = pairs.filter(([before]) => before.slowerPerDay > 0);
+  const kept = shown.filter(([, after]) => after.slowerPerDay > 0);
   const known = (key) => all.map((w) => w[key]).filter((value) => value !== null);
-  const shares = traded.map((w) => w.share);
+  const shares = known('share');
+  const pooled = (units) => sum(all.map(units)) / sum(all.map((w) => w.volume));
   return {
     windows: all.length,
     overRate: rate(all, (w) => w.over),
-    scaledOverRate: rate(all, (w) => w.scaledOver),
     shareP10: percentile(shares, 0.1),
     shareMedian: percentile(shares, 0.5),
     shareP90: percentile(shares, 0.9),
-    scaledShareMedian: percentile(
-      traded.map((w) => w.scaledShare),
+    pooledShare: pooled((w) => w.sell + w.buy),
+    pooledUpperShare: pooled((w) => w.sell + w.buy + w.vanished),
+    bothSidesRate: rate(all, (w) => w.slowerPerDay > 0),
+    lostRowRate: rate(shown, ([, after]) => after.slowerPerDay === 0),
+    slowerChangeMedian: percentile(
+      shown.map(([before, after]) => Math.abs(after.slowerPerDay / before.slowerPerDay - 1)),
       0.5
     ),
-    pooledShare: sum(all.map((w) => w.sell + w.buy)) / sum(all.map((w) => w.volume)),
-    pooledUpperShare:
-      sum(all.map((w) => w.sell + w.buy + w.vanished)) / sum(all.map((w) => w.volume)),
-    upperBelowVolumeRate: rate(traded, (w) => w.upperShare < 1),
-    upperOverRate: rate(traded, (w) => w.upperShare > OVER_TOLERANCE),
-    bothSidesRate: rate(all, (w) => w.slowerPerDay > 0),
-    slowerChangeMedian: percentile(changes, 0.5),
-    slowerChangeP90: percentile(changes, 0.9),
-    slowerRankCorrelation: pairs.length
+    slowerRankCorrelation: kept.length
       ? rankCorrelation(
-          pairs.map(([before]) => before.slowerPerDay),
-          pairs.map(([, after]) => after.slowerPerDay)
+          kept.map(([before]) => before.slowerPerDay),
+          kept.map(([, after]) => after.slowerPerDay)
         )
       : null,
     sellAboveBuyRate: rate(known('sellAboveBuy'), Boolean),
-    pricesInRangeRate: rate(known('pricesInRange'), Boolean),
   };
 }
