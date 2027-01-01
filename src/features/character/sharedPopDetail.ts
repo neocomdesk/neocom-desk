@@ -151,6 +151,8 @@ export function sharedPopDetail(
   const fullyMined = sharedPopMiningState(entry) === 'fullyMined';
   const synced = syncedNote(pop.syncedAt, nowMs, t);
   const title = sharedPopTitle(entry);
+  const shown = sharedPopShownKey(pop, pref);
+  const shownLabel = t(POP_TIME_KEY[shown === 'ready' ? 'ready' : 'auto-fracture']);
   const at = (ms: number) => formatWeekdayTimestamp(new Date(ms), zone);
   const facts: RowDetailModel['facts'] = [
     ...(bothTimes
@@ -158,7 +160,7 @@ export function sharedPopDetail(
           { label: t(POP_TIME_KEY.ready), value: at(Date.parse(bothTimes.ready)) },
           { label: t(POP_TIME_KEY['auto-fracture']), value: at(Date.parse(bothTimes.auto)) },
         ]
-      : [{ label: t(POP_TIME_KEY[pop.popTime]), value: at(popAtMs) }]),
+      : [{ label: shownLabel, value: at(popAtMs) }]),
     { label: t('calendar.sharedPop.expires'), value: at(Date.parse(pop.expiresAt)) },
     ...miningFacts(entry, popped, t, zone),
   ];
@@ -173,11 +175,11 @@ export function sharedPopDetail(
         ? t('calendar.sharedPop.fullyMined')
         : popped || fractured
           ? t(
-              fractured || pop.popTime === 'auto-fracture'
+              fractured || shown === 'autoFracture'
                 ? 'calendar.sharedPop.fractured'
                 : 'calendar.sharedPop.arrived'
             )
-          : t(COUNTDOWN_KEY[sharedPopShownKey(pop, pref)], {
+          : t(COUNTDOWN_KEY[shown], {
               duration: formatDuration((popAtMs - nowMs) / 1000),
             }),
     },
@@ -200,7 +202,7 @@ export function sharedPopDetail(
           place: {
             systemId: pop.solarSystemId,
             structureId: pop.structureId,
-            name: sharedPopTitle(entry),
+            name: title,
           },
         }),
     ...surveyLinks(entry, fullyMined, t),

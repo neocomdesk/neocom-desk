@@ -11205,7 +11205,7 @@
       "surveyFinished": "已完成",
       "surveyLeft": "剩余 {{percent}}%",
       "readyIn": "{{duration}} 后就绪",
-      "autoFracturesIn": "{{duration}} 后自动破碎",
+      "autoFracturesIn": "{{duration}} 后自动爆破",
       "taxLine": "向 {{name}} 缴纳 {{rate}}% 税"
     },
     "downloadIcs": "下载 .ics",

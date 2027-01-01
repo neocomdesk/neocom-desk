@@ -13068,7 +13068,7 @@
       "surveyFinished": "Завершена",
       "surveyLeft": "осталось {{percent}}%",
       "readyIn": "Готово через {{duration}}",
-      "autoFracturesIn": "Авторазлом через {{duration}}",
+      "autoFracturesIn": "Автораскол через {{duration}}",
       "taxLine": "Налог {{rate}}% в пользу {{name}}"
     },
     "downloadIcs": "Скачать .ics",

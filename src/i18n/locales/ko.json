@@ -11205,7 +11205,7 @@
       "surveyFinished": "완료",
       "surveyLeft": "{{percent}}% 남음",
       "readyIn": "준비까지 {{duration}}",
-      "autoFracturesIn": "자동 파쇄까지 {{duration}}",
+      "autoFracturesIn": "자동 분쇄까지 {{duration}}",
       "taxLine": "{{name}}에 세금 {{rate}}%"
     },
     "downloadIcs": ".ics 다운로드",

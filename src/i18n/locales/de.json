@@ -11826,7 +11826,7 @@
       "surveyFinished": "Abgeschlossen",
       "surveyLeft": "{{percent}} % übrig",
       "readyIn": "Bereit in {{duration}}",
-      "autoFracturesIn": "Automatischer Bruch in {{duration}}",
+      "autoFracturesIn": "Auto-Fracture in {{duration}}",
       "taxLine": "{{rate}} % Steuer an {{name}}"
     },
     "downloadIcs": ".ics herunterladen",

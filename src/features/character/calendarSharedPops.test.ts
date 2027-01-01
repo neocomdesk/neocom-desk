@@ -546,6 +546,27 @@ describe('Shared Pop start link and detail', () => {
     );
   });
 
+  it("words the status and the single time by the pilot's Pop Time, not the officer's", () => {
+    const between = entry({
+      popTime: 'auto-fracture',
+      popAt: iso(NOW + HOUR_MS),
+      readyAt: iso(NOW - 2 * HOUR_MS),
+      autoFractureAt: iso(NOW + HOUR_MS),
+    });
+    expect(sharedPopDetail(between, NOW, t, 'UTC', 'ready').status?.text).toBe(
+      'calendar.sharedPop.arrived'
+    );
+    const past = entry({
+      popTime: 'auto-fracture',
+      popAt: iso(NOW - HOUR_MS),
+      readyAt: iso(NOW - 4 * HOUR_MS),
+      autoFractureAt: iso(NOW - HOUR_MS),
+    });
+    expect(sharedPopDetail(past, NOW, t, 'UTC', 'ready').facts[0]?.label).toBe(
+      'calendar.sharedPop.popTime.ready'
+    );
+  });
+
   it('says fully mined and offers no new Survey for a moon an officer marked', () => {
     const marked = entry({
       popAt: iso(NOW - 3 * HOUR_MS),

@@ -11206,7 +11206,7 @@
       "surveyLeft": "残り{{percent}}%",
       "readyIn": "準備完了まで {{duration}}",
       "autoFracturesIn": "自動破砕まで {{duration}}",
-      "taxLine": "税率 {{rate}}%（{{name}}）"
+      "taxLine": "{{name}}への税率 {{rate}}%"
     },
     "downloadIcs": ".icsをダウンロード",
     "addToGoogleCalendar": "Googleカレンダーに追加",

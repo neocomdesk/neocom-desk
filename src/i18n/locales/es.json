@@ -12446,7 +12446,7 @@
       "survey": "Sondeo",
       "surveyFinished": "Terminado",
       "surveyLeft": "Queda un {{percent}}%",
-      "readyIn": "Listo en {{duration}}",
+      "readyIn": "Lista en {{duration}}",
       "autoFracturesIn": "Fractura automática en {{duration}}",
       "taxLine": "{{rate}} % de impuesto para {{name}}"
     },
