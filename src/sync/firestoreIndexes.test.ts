@@ -94,6 +94,7 @@ describe('firestore.indexes.json field overrides', () => {
       'miners',
       'feederObserved',
       'shortLinkLimits',
+      'feedbackLimits',
       'detectedLosses',
       ...SWEEP_GROUP_FIELDS.map(([group]) => group),
     ]);

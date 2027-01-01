@@ -23,7 +23,9 @@ describe('HelpPanel', () => {
     expect(link).toHaveAttribute('href', REPO_URL);
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
-    expect(screen.getByText(/report bugs and ideas on Discord, not GitHub/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/report bugs and ideas here or on Discord, not GitHub/i)
+    ).toBeInTheDocument();
   });
 
   it('names the pilot to thank', () => {

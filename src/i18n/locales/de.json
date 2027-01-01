@@ -17497,11 +17497,11 @@
       "tabChangelog": "Änderungen",
       "tabSupport": "Support",
       "communityTitle": "Fehler, Ideen und Chat",
-      "communityBody": "Alles läuft über <discord>Discord</discord>.",
+      "communityBody": "Sende einen Fehlerbericht oder eine Idee über den Button unten, oder schreib uns auf <discord>Discord</discord>.",
       "communityHint": "Geben Sie bei einem Fehler die Schritte und das erwartete Ergebnis an.",
       "sourceTitle": "Quellcode",
       "sourceBody": "Open Source auf <repo>GitHub</repo>. Pull Requests willkommen.",
-      "sourceHint": "Melden Sie Fehler und Ideen auf Discord, nicht auf GitHub.",
+      "sourceHint": "Melden Sie Fehler und Ideen hier oder auf Discord, nicht auf GitHub.",
       "thanksTitle": "Danke sagen",
       "thanksBody": "Im Spiel: <pilot>Mero Otichoda</pilot>.",
       "thanksHint": "Spenden willkommen, nie erwartet. Die App bleibt kostenlos.",
@@ -27111,5 +27111,33 @@
   "places": {
     "searching": "Strukturen werden gesucht…",
     "noMatch": "Keine passenden Orte"
+  },
+  "feedback": {
+    "title": "Feedback senden",
+    "kindLabel": "Art des Feedbacks",
+    "kind": {
+      "bug": "Fehler",
+      "idea": "Idee",
+      "other": "Sonstiges"
+    },
+    "prompt": {
+      "bug": "Was ist passiert?",
+      "idea": "Was würde dir helfen?",
+      "other": "Was möchtest du loswerden?"
+    },
+    "contact": "Discord-Name, falls du eine Antwort möchtest (optional)",
+    "page": "Seite:",
+    "removePage": "Seite nicht mitsenden",
+    "disclosure": "Geht mit der App-Version und deinem Browser an einen privaten Discord-Kanal.",
+    "cancel": "Abbrechen",
+    "send": "Senden",
+    "tryAgain": "Erneut versuchen",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "failed": "Senden fehlgeschlagen. Deine Nachricht ist noch hier.",
+    "limited": "Gerade zu viele Meldungen. Versuche es in ein paar Minuten erneut.",
+    "discordInstead": "Stattdessen auf Discord posten",
+    "sent": "Feedback gesendet. Danke."
   }
 }

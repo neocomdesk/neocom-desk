@@ -12,6 +12,7 @@ const WIRE_NAMES = [
   'alerts:registerDevice',
   'alerts:saveAlertGrant',
   'alerts:deleteAlertGrant',
+  'alerts:submitFeedback',
   'community:createCommunityCallable',
   'community:previewCommunityCallable',
   'community:joinCommunityCallable',

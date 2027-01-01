@@ -18323,11 +18323,11 @@
       "tabChangelog": "Nouveautés",
       "tabSupport": "Assistance",
       "communityTitle": "Bugs, idées et discussion",
-      "communityBody": "Tout passe par <discord>Discord</discord>.",
+      "communityBody": "Envoyez un bug ou une idée avec le bouton ci-dessous, ou discutez sur <discord>Discord</discord>.",
       "communityHint": "Pour un bug, indiquez les étapes et ce que vous attendiez.",
       "sourceTitle": "Code source",
       "sourceBody": "Open source sur <repo>GitHub</repo>. Les pull requests sont les bienvenues.",
-      "sourceHint": "Signalez bugs et idées sur Discord, pas sur GitHub.",
+      "sourceHint": "Signalez bugs et idées ici ou sur Discord, pas sur GitHub.",
       "thanksTitle": "Dire merci",
       "thanksBody": "En jeu : <pilot>Mero Otichoda</pilot>.",
       "thanksHint": "Les dons sont bienvenus, jamais attendus. L’application reste gratuite.",
@@ -28286,5 +28286,33 @@
   "places": {
     "searching": "Recherche de structures…",
     "noMatch": "Aucun lieu correspondant"
+  },
+  "feedback": {
+    "title": "Envoyer un avis",
+    "kindLabel": "Type d’avis",
+    "kind": {
+      "bug": "Bug",
+      "idea": "Idée",
+      "other": "Autre"
+    },
+    "prompt": {
+      "bug": "Que s’est-il passé ?",
+      "idea": "Qu’est-ce qui vous aiderait ?",
+      "other": "Que voulez-vous nous dire ?"
+    },
+    "contact": "Nom Discord, si vous voulez une réponse (facultatif)",
+    "page": "Page :",
+    "removePage": "Ne pas envoyer la page",
+    "disclosure": "Envoyé dans un salon Discord privé avec la version de l’application et votre navigateur.",
+    "cancel": "Annuler",
+    "send": "Envoyer",
+    "tryAgain": "Réessayer",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Échec de la copie",
+    "failed": "Envoi impossible. Votre message est toujours là.",
+    "limited": "Trop d’envois pour le moment. Réessayez dans quelques minutes.",
+    "discordInstead": "Le publier sur Discord",
+    "sent": "Avis envoyé. Merci."
   }
 }

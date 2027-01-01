@@ -1,6 +1,7 @@
 import { ExternalLink } from '@/components/ui/ExternalLink';
+import { useFeedback } from '@/features/feedback/store';
 import { Trans, useTranslation } from 'react-i18next';
-import { Panel } from '@/components/ui';
+import { Button, Panel } from '@/components/ui';
 import { DISCORD_URL, REPO_URL } from '@/lib/links';
 
 const PROSE = 'space-y-3 text-sm';
@@ -21,6 +22,9 @@ export function HelpPanel() {
             />
           </p>
           <p className="text-text-dim">{t('settings.help.communityHint')}</p>
+          <Button size="sm" onClick={() => useFeedback.getState().show()}>
+            {t('feedback.title')}
+          </Button>
         </div>
       </Panel>
 

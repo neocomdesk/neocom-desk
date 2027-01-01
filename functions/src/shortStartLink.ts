@@ -1,36 +1,27 @@
 import { DAY_MS, HOUR_MS } from './timeConstants.js';
 import { POP_ID } from './sharedPops.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { checkWindowLimit, type CallerState } from './windowLimit.js';
 
 export const SURVEY_START_SHARE_TYPE = 'survey-start';
 export const FLEET_OP_SHARE_TYPE = 'fleet-op';
 export const START_LINK_TTL_MS = 60 * DAY_MS;
 export const FLEET_LINK_TTL_MS = 90 * DAY_MS;
 export const NEW_LINK_GAP_MS = 30_000;
+export type { CallerState };
+
 export const SHORT_LINK_LIMITS = 'shortLinkLimits';
 export const NEW_LINKS_PER_WINDOW = 30;
 export const NEW_LINK_WINDOW_MS = HOUR_MS;
 
-export interface CallerState {
-  lastAt: number;
-  windowStart: number;
-  count: number;
-}
-
-export type LimitCheck =
-  { ok: true; next: CallerState } | { ok: false; limitedFor: number; reason: 'gap' | 'hour' };
-
-export function checkNewLink(state: CallerState | null, now: number): LimitCheck {
-  const fresh = state === null || now - state.windowStart >= NEW_LINK_WINDOW_MS;
-  const windowStart = fresh ? now : state.windowStart;
-  const count = fresh ? 0 : state.count;
-  if (state !== null && now - state.lastAt < NEW_LINK_GAP_MS) {
-    return { ok: false, limitedFor: NEW_LINK_GAP_MS - (now - state.lastAt), reason: 'gap' };
-  }
-  if (count >= NEW_LINKS_PER_WINDOW) {
-    return { ok: false, limitedFor: windowStart + NEW_LINK_WINDOW_MS - now, reason: 'hour' };
-  }
-  return { ok: true, next: { lastAt: now, windowStart, count: count + 1 } };
+export function checkNewLink(state: CallerState | null, now: number) {
+  const check = checkWindowLimit(state, now, {
+    gapMs: NEW_LINK_GAP_MS,
+    perWindow: NEW_LINKS_PER_WINDOW,
+    windowMs: NEW_LINK_WINDOW_MS,
+  });
+  if (check.ok) return check;
+  return { ...check, reason: check.reason === 'gap' ? ('gap' as const) : ('hour' as const) };
 }
 
 const MAX_PLACE = 120;

@@ -16613,11 +16613,11 @@
       "tabChangelog": "변경 내역",
       "tabSupport": "지원",
       "communityTitle": "버그, 아이디어, 채팅",
-      "communityBody": "모두 <discord>Discord</discord>에서 이뤄져요.",
+      "communityBody": "아래 버튼으로 버그나 아이디어를 보내거나 <discord>Discord</discord>에서 이야기해 주세요.",
       "communityHint": "버그는 재현 단계와 기대한 동작을 함께 적어주세요.",
       "sourceTitle": "소스 코드",
       "sourceBody": "<repo>GitHub</repo>의 오픈 소스예요. 풀 리퀘스트를 환영해요.",
-      "sourceHint": "버그와 아이디어는 GitHub가 아니라 Discord로 알려주세요.",
+      "sourceHint": "버그와 아이디어는 GitHub가 아니라 여기나 Discord로 알려주세요.",
       "thanksTitle": "감사 전하기",
       "thanksBody": "게임 내: <pilot>Mero Otichoda</pilot>.",
       "thanksHint": "후원은 환영하지만 기대하지는 않아요. 앱은 계속 무료예요.",
@@ -25880,5 +25880,33 @@
   "places": {
     "searching": "구조물 검색 중…",
     "noMatch": "일치하는 장소가 없어요"
+  },
+  "feedback": {
+    "title": "의견 보내기",
+    "kindLabel": "의견 종류",
+    "kind": {
+      "bug": "버그",
+      "idea": "아이디어",
+      "other": "기타"
+    },
+    "prompt": {
+      "bug": "무슨 일이 있었나요?",
+      "idea": "무엇이 있으면 도움이 될까요?",
+      "other": "하고 싶은 말을 적어 주세요"
+    },
+    "contact": "답장을 원하시면 Discord 이름 (선택)",
+    "page": "페이지:",
+    "removePage": "페이지 보내지 않기",
+    "disclosure": "앱 버전 및 브라우저 정보와 함께 비공개 Discord 채널로 전송됩니다.",
+    "cancel": "취소",
+    "send": "보내기",
+    "tryAgain": "다시 시도",
+    "copy": "복사",
+    "copied": "복사됨",
+    "copyFailed": "복사 실패",
+    "failed": "보내지 못했습니다. 작성한 내용은 그대로 있습니다.",
+    "limited": "지금은 보낸 의견이 너무 많습니다. 몇 분 후 다시 시도하세요.",
+    "discordInstead": "대신 Discord에 올리기",
+    "sent": "의견을 보냈습니다. 감사합니다."
   }
 }

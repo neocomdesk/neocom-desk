@@ -10,13 +10,13 @@ Command palette (`src/features/commandPalette`) is covered elsewhere; here only 
 | FAQ | `src/features/faq/FaqPanel.tsx` (+ `whatWeStore.ts`) | collapsible questions, one of them "How do I find skills to train?"; "what we store" commitments |
 | Videos | `src/features/videos/VideosPanel.tsx` | help video clips |
 | Change log | `src/features/help/ChangelogPanel.tsx` | release entries, newest open |
-| Support | `src/features/help/HelpPanel.tsx` | Discord, source, say thanks |
+| Support | `src/features/help/HelpPanel.tsx` | Send feedback, Discord, source, say thanks |
 
 ## Purpose and user goal
 
 "How do I do this faster, and what do you do with my data?" A pilot comes here for the keys and paste tricks, the "What we store" commitments, or how to report a bug. Help is not a setting (`20261002-145653-lp-store-under-market-pilot-lookup-its-own`).
 
-- **Top jobs (ranked):** 1. "Which keys and pastes does the app answer to?" (Shortcuts, the default tab). 2. "What syncs, what stays here, and what do you change in EVE?" (FAQ, `20260907-205018`). 3. "Where do I report a bug or idea?" (Support: Discord).
+- **Top jobs (ranked):** 1. "Which keys and pastes does the app answer to?" (Shortcuts, the default tab). 2. "What syncs, what stays here, and what do you change in EVE?" (FAQ, `20260907-205018`). 3. "Where do I report a bug or idea?" (Send feedback, or Discord).
 - **Device and cadence:** desktop primary (owner, 2026-10-11), occasional; the keyboard and the client paste routes it documents are desk tools. Phone parity: footer page with `mobileTab: false`; on a phone it is a More sheet row.
 - **Above the fold:** tab bar (Shortcuts, Videos, FAQ, Change log, Support) and the first panel of the open tab.
 - **Not for:** changing anything (Settings); per-page help (InfoTooltips on each surface).
@@ -66,9 +66,15 @@ Three panels (Keyboard shortcuts, Paste anywhere, On a page), definition lists (
 
 Three `Panel`s of prose with `Trans` (links mid-sentence):
 
-- "Bugs, ideas and chat": everything goes through Discord (`DISCORD_URL`, `ExternalLink`); hint to include steps and expected result.
-- "Source code": open source on GitHub (`REPO_URL`), pull requests welcome; hint to report bugs/ideas on Discord, not GitHub.
+- "Bugs, ideas and chat": a **Send feedback** button and a Discord link (`DISCORD_URL`, `ExternalLink`); hint to include steps and expected result.
+- "Source code": open source on GitHub (`REPO_URL`), pull requests welcome; hint to report bugs/ideas here or on Discord, not GitHub.
 - "Say thanks": in game "Mero Otichoda"; donations welcome, never expected; app stays free.
+
+## Send feedback
+
+`src/features/feedback`. A dialog (Bug, Idea or Other; message up to 1500 characters; optional Discord name; the page, which the sender can remove) opened from the rail footer, the phone More sheet, this tab, the command palette and the error screens. No login needed. The page is the route pattern, never a share code or id; from Help it is the last page visited before it, and none if there was none. Success closes with a toast; a failure keeps the text and offers Copy, Try again and Discord.
+
+Server: the `submitFeedback` action of `alertsCall` posts to the webhook in the `FEEDBACK_WEBHOOK` secret with mentions off. Limits: 5 per IP in ten minutes, 200 a day in total (`feedbackLimits`).
 
 ## Persistence, scopes and states
 
@@ -80,7 +86,7 @@ No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Stat
 
 ## Tests assert
 
-- `HelpPanel.test.tsx`: Support has the "Bugs, ideas and chat" panel with a Discord link (`DISCORD_URL`, `target=_blank`, `rel` has `noopener`); "Source code" links `REPO_URL` the same way and says report bugs and ideas on Discord not GitHub; "Say thanks" names Mero Otichoda and says donations are "never expected".
+- `HelpPanel.test.tsx`: Support has the "Bugs, ideas and chat" panel with a Discord link (`DISCORD_URL`, `target=_blank`, `rel` has `noopener`); "Source code" links `REPO_URL` the same way and says report bugs and ideas here or on Discord, not GitHub; "Say thanks" names Mero Otichoda and says donations are "never expected".
 - `FaqPanel.test.tsx` ("What We Store"): every synced collection in the registry maps to an existing FAQ line and every synced line maps to a collection; synced lines keep their reading order; every synced setting key has words in the FAQ; questions render closed (`aria-expanded=false`), exact question count, delete and update questions exist; opening renders every group and line once; how-to answers say where to go ("Update now", push kinds text); exactly two groups and no group listing things we do not hold; states the cases where something leaves the device (push, crash reports, writes to EVE); says when a removed character's synced copy leaves our servers; does not claim EVE data is uploaded; points to the Help Support tab.
 - `legacyPaths.test.ts`: `/settings/faq` -> `/help/faq`, `/settings/help` -> `/help/support`; unknown paths and prefix-only matches are left alone.
 
@@ -90,7 +96,7 @@ No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Stat
 - The "Single-key shortcuts" switch (Settings › Display) is the WCAG 2.1.4 answer for the `G` sequences and `?`; they are not remappable (decision `20261016-121137`).
 - Shortcut list is static (rendered from the `SHORTCUTS` array, no per-context filtering); the only page-level shortcuts documented are the "On a page" rows (the `G` sequences are global and listed in the first panel) (Mod+S and Mod+Shift+S are Fittings-only).
 - No search or anchor links within FAQ; open state is local (not in URL), so a specific answer cannot be linked (only the tab: `/help/faq`).
-- Support tab has no in-app bug-report form, version/build number or diagnostics copy; Discord only.
+- Support tab shows no version/build number or diagnostics copy.
 - No Help entry for per-page behaviour (e.g. what a card or column means); only InfoTooltips on individual surfaces.
 
 ## Interview Q&A
@@ -144,7 +150,7 @@ Start with the New to EVE part of the FAQ. Then use the ship tree to pick a ship
 
 ### Where can I get help or report a bug?
 
-Open **Help & FAQ** at the bottom of the menu for the FAQ, shortcuts and videos. Bugs and ideas go to our Discord, linked under **Support**.
+Press **Send feedback** at the bottom of the menu, or under More on a phone. You do not need to log in. You can also chat on our Discord, linked in **Help & FAQ** under **Support**, where the FAQ, shortcuts and videos are too.
 
 - Page: `/help/support`
 - Login: not needed

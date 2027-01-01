@@ -191,3 +191,14 @@ defaults (`https://login.eveonline.com/oauth/jwks`, issuer
 `https://login.eveonline.com` or `login.eveonline.com`, audience
 `EVE Online`). Do not set these in production. `EVE_CLIENT_ID` is different:
 it is **required** in every environment (see "Function configuration").
+
+## Feedback webhook
+
+"Send feedback" posts to a Discord channel. In that channel's settings create a webhook, then store its URL and deploy the router that uses it:
+
+```
+firebase functions:secrets:set FEEDBACK_WEBHOOK
+firebase deploy --only functions:alertsCall,firestore:indexes
+```
+
+`alertsCall` does not deploy until the secret exists.

@@ -22,6 +22,7 @@ const ALERTS: Record<CallableAction<'alerts'>, Posture> = {
   sendTestPush: 'signedIn',
   saveAlertGrant: 'public',
   deleteAlertGrant: 'signedIn',
+  submitFeedback: 'public',
 };
 
 const FLEET: Record<CallableAction<'fleet'>, Posture> = {
