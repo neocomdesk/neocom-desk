@@ -9,6 +9,7 @@ import {
   DataAgeBadge,
   DataTable,
   EmptyState,
+  IncompleteNotice,
   IskAmount,
   Panel,
   Spinner,
@@ -252,13 +253,13 @@ export function PriceZonesPanel({ characterId }: { characterId: number }) {
   }
   if (!data) return <Spinner block="panel" label={t('common.loading')} />;
 
+  const unread = data.unread > 0 ? t('market.zones.unread', { count: data.unread }) : null;
   const counts = [
     data.total > data.checked
       ? t('market.zones.capped', { checked: data.checked, total: data.total })
       : t('market.zones.checked', { count: data.checked }),
     data.quiet > 0 ? t('market.zones.quiet', { count: data.quiet }) : null,
     data.thin > 0 ? t('market.zones.thin', { count: data.thin }) : null,
-    data.unread > 0 ? t('market.zones.unread', { count: data.unread }) : null,
   ].filter((line) => line !== null);
 
   return (
@@ -272,10 +273,24 @@ export function PriceZonesPanel({ characterId }: { characterId: number }) {
         </div>
         <AlertToggle characterId={characterId} />
       </div>
+      {unread !== null && (
+        <IncompleteNotice
+          hint={unread}
+          action={
+            <Button size="sm" onClick={retry}>
+              {t('common.retry')}
+            </Button>
+          }
+        />
+      )}
       <ZoneTable
         title={t('market.zones.lowTitle')}
         source={t('market.zones.lowSource')}
-        empty={data.pinnedCount === 0 ? t('market.zones.lowNoPins') : t('market.zones.lowEmpty')}
+        empty={
+          data.pinnedCount === 0
+            ? t('market.zones.lowNoPins')
+            : (unread ?? t('market.zones.lowEmpty'))
+        }
         emptyAction={
           data.pinnedCount === 0 ? (
             <Link to="/market/browser" className={buttonClassName({ size: 'sm' })}>
@@ -290,19 +305,14 @@ export function PriceZonesPanel({ characterId }: { characterId: number }) {
       <ZoneTable
         title={t('market.zones.highTitle')}
         source={t('market.zones.highSource')}
-        empty={data.assetsRead ? t('market.zones.highEmpty') : t('market.zones.noAssets')}
+        empty={
+          data.assetsRead ? (unread ?? t('market.zones.highEmpty')) : t('market.zones.noAssets')
+        }
         rows={data.high}
         hubId={data.hub.id}
         held
       />
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="text-xs text-text-dim">{counts.join(' · ')}</p>
-        {data.unread > 0 && (
-          <Button size="sm" onClick={retry}>
-            {t('common.retry')}
-          </Button>
-        )}
-      </div>
+      <p className="text-xs text-text-dim">{counts.join(' · ')}</p>
     </div>
   );
 }

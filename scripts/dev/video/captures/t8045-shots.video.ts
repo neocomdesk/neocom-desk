@@ -30,11 +30,12 @@ const HIGH = new Map<number, number>([
 ]);
 const PINNED = [...LOW.keys(), T.drake, T.rifter, T.pyerite];
 
-async function moves(page: Page) {
+async function moves(page: Page, failing: number | null = null) {
   await page.route(/\/markets\/\d+\/history/, (route) => {
     const typeId = Number(new URL(route.request().url()).searchParams.get('type_id'));
     const days = history(REGIONS.forge, typeId);
     const last = days[days.length - 1];
+    if (typeId === failing) return route.fulfill({ status: 500, json: {} });
     const factor = LOW.get(typeId) ?? HIGH.get(typeId) ?? 1;
     return route.fulfill({
       json: [...days.slice(0, -1), { ...last, average: last.average * factor }],
@@ -64,11 +65,13 @@ for (const [size, { viewport, hasTouch }] of Object.entries(SIZES)) {
       await page.screenshot({ path: `${OUT}/market-${size}.png`, scale: 'css' });
     });
 
-    for (const state of ['zones', 'empty'] as const) {
+    for (const state of ['zones', 'empty', 'unread'] as const) {
       test(`${state} ${size}`, async ({ page }) => {
         await hideSandboxNoise(page);
-        await openWorld(page, './market/zones', { before: () => moves(page) });
-        if (state === 'zones') {
+        await openWorld(page, './market/zones', {
+          before: () => moves(page, state === 'unread' ? T.nanitePaste : null),
+        });
+        if (state !== 'empty') {
           await pin(page);
           await page.reload();
         }

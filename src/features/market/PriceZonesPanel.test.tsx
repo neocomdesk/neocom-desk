@@ -28,9 +28,11 @@ const item = (typeId: number, name: string, over: object) => ({
   ...over,
 });
 
+const result = vi.hoisted(() => ({ unread: 0, items: null as null | object[] }));
+
 vi.mock('./priceZonesData', () => ({
   loadPriceZoneItems: async () => ({
-    items: [
+    items: result.items ?? [
       item(1, 'Pinned low', { pinned: true, reading: reading('low', -30) }),
       item(2, 'Held low', { held: 3, reading: reading('low', -30) }),
       item(3, 'Held high', { held: 6, reading: reading('high', 30) }),
@@ -40,7 +42,7 @@ vi.mock('./priceZonesData', () => ({
     checked: 4,
     pinnedCount: 2,
     assetsRead: true,
-    unread: 0,
+    unread: result.unread,
     fetchedAt: 0,
     regionName: 'The Forge',
   }),
@@ -78,6 +80,14 @@ describe('PriceZonesPanel', () => {
     const cells = within(row).getAllByRole('cell');
     expect(cells[4]).toHaveTextContent(/^$/);
     expect(cells[5]).toHaveTextContent(/^$/);
+  });
+
+  it('does not say nothing is high when reads failed', async () => {
+    Object.assign(result, { unread: 2, items: [] });
+    open();
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.queryByText(/Nothing you hold/)).not.toBeInTheDocument();
+    Object.assign(result, { unread: 0, items: null });
   });
 
   it('keeps the alert off until it is ticked', async () => {
