@@ -58,7 +58,11 @@ import {
   useSpFarmCharacters,
   withToggledSpFarm,
 } from '@/features/character/spExtractionSettings';
-import { extractorCount, isSpExtractionReady } from '@/engine/skills/spExtraction';
+import {
+  extractorCount,
+  isSpExtractionReady,
+  readyExtractionTotals,
+} from '@/engine/skills/spExtraction';
 import { formatIskCompact } from '@/lib/isk';
 import { useExtractionPrices } from '@/features/character/useExtractionPrices';
 import {
@@ -153,7 +157,7 @@ export function Characters() {
   const setSpFarm = useSpFarmCharacters((state) => state.setValue);
   const spFarmHydrated = useHydratedStore(useSpFarmCharacters);
 
-  const extractionPrices = useExtractionPrices();
+  const extractionPrices = useExtractionPrices(spFarm);
   const alertCounts = useAlertCountsByCharacter();
   const notificationPrefs = useNotificationPreferences((state) => state.value);
   const notTrainingAlertEnabledFor = (characterId: number) =>
@@ -316,7 +320,7 @@ export function Characters() {
       buildColumns(
         t,
         spExtractionThreshold,
-        extractionPrices.net,
+        extractionPrices.netById,
         onToggleStar,
         onToggleSpFarm,
         timeZone,
@@ -329,7 +333,7 @@ export function Characters() {
     [
       t,
       spExtractionThreshold,
-      extractionPrices.net,
+      extractionPrices.netById,
       onToggleStar,
       onToggleSpFarm,
       timeZone,
@@ -353,7 +357,7 @@ export function Characters() {
         groupNameById: new Map(groupList.map((group) => [group.id, group.name])),
         spExtractionEnabled,
         spExtractionThresholdSp: spExtractionThreshold,
-        extractionNet: extractionPrices.net,
+        extractionNetById: extractionPrices.netById,
         achievements,
         lastSynced: (row) => characterLastSynced(row.stats, row.queue),
         corpColumns: corpColumnsShown,
@@ -364,7 +368,7 @@ export function Characters() {
       groupList,
       spExtractionEnabled,
       spExtractionThreshold,
-      extractionPrices.net,
+      extractionPrices.netById,
       achievements,
       corpColumnsShown,
     ]
@@ -375,28 +379,36 @@ export function Characters() {
     columns: csvColumns,
   });
 
-  const extractorsReady = tableRows.reduce(
-    (sum, row) =>
-      row.spFarm &&
-      row.totalSp !== undefined &&
-      isSpExtractionReady(row.totalSp, spExtractionThreshold)
-        ? sum + extractorCount(row.totalSp)
-        : sum,
-    0
+  const readyLots = tableRows.flatMap((row) =>
+    row.spFarm &&
+    row.totalSp !== undefined &&
+    isSpExtractionReady(row.totalSp, spExtractionThreshold)
+      ? [
+          {
+            net: extractionPrices.netById.get(row.character.characterId) ?? null,
+            count: extractorCount(row.totalSp),
+          },
+        ]
+      : []
   );
+  const readyTotals = readyExtractionTotals(readyLots);
+  const eachNet = (low: number, high: number) => {
+    const [from, to] = [formatIskCompact(low), formatIskCompact(high)];
+    return from === to ? from : t('characters.extractionRange', { low: from, high: to });
+  };
   const extractionSummary =
     spExtractionEnabled &&
     spFarmHydrated &&
     spFarm.length === 0 &&
     activeColumnIds.includes('spReady')
       ? t('characters.spFarmHint')
-      : !spExtractionEnabled || !extractionPrices.loaded || extractorsReady === 0
+      : !spExtractionEnabled || !extractionPrices.loaded || readyLots.length === 0
         ? null
-        : extractionPrices.net === null
+        : readyTotals === null
           ? t('characters.extractionUnpriced', { hub: extractionPrices.hubName })
           : t('characters.extractionTotal', {
-              isk: formatIskCompact(extractionPrices.net * extractorsReady),
-              each: formatIskCompact(extractionPrices.net),
+              isk: formatIskCompact(readyTotals.total),
+              each: eachNet(readyTotals.low, readyTotals.high),
               hub: extractionPrices.hubName,
             });
 

@@ -5729,7 +5729,8 @@
     "markSpFarmMenuLabel": "SPファームに設定",
     "unmarkSpFarmMenuLabel": "SPファーム設定を解除",
     "spFarmHint": "キャラクターをSPファームに設定すると、抽出できるタイミングが分かります。設定したキャラクターだけが抽出可能になります。",
-    "extractionTotal": "抽出可能な分の純利益は合計{{isk}} ISK(1件あたり{{each}})です。純利益は、{{hub}}でのインジェクターの売却価格からエクストラクターの購入価格を引いたもので、手数料は含みません。",
+    "extractionTotal": "抽出可能な分の純利益は合計{{isk}} ISK(1件あたり{{each}})です。純利益は、{{hub}}でのインジェクターの売却価格から各パイロットの販売税と仲介手数料を引き、さらにエクストラクター代を引いたものです。",
+    "extractionRange": "{{low}}～{{high}}",
     "extractionUnpriced": "抽出の利益を計算できません: {{hub}}に売り注文がありません",
     "achievement": {
       "points_other": "{{points}}ポイント",

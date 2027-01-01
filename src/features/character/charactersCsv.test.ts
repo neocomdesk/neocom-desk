@@ -48,7 +48,7 @@ function build(options: Partial<Parameters<typeof charactersCsvColumns>[1]> = {}
     groupNameById: new Map([['g1', 'Mains']]),
     spExtractionEnabled: true,
     spExtractionThresholdSp: 5_500_000,
-    extractionNet: 100,
+    extractionNetById: new Map([[row().character.characterId, 100]]),
     achievements: {
       partsOf: () => ({ title: 'Veteran', score: 1200 }),
       scoreOf: () => 1200,
@@ -203,7 +203,9 @@ describe('charactersCsvColumns', () => {
     );
     expect(unnamed['characters.csvPlaceKind']).toBe('characters.structure');
     expect(valuesOf(row({ whereabouts: undefined }))['characters.csvSystem']).toBeUndefined();
-    expect(valuesOf(row(), { extractionNet: null })['characters.csvSpReadyValue']).toBeNull();
+    expect(
+      valuesOf(row(), { extractionNetById: new Map() })['characters.csvSpReadyValue']
+    ).toBeNull();
   });
 
   it('marks SP ready only past the extraction threshold', () => {
