@@ -12440,7 +12440,6 @@
       "taxLine": "{{rate}} % de impuesto para {{name}}"
     },
     "downloadIcs": "Descargar .ics",
-    "addToGoogleCalendar": "Añadir a Google Calendar",
     "rsvpGrantTitle": "Permiso para responder a eventos",
     "rsvpAccept": "Aceptar",
     "rsvpDecline": "Rechazar",
@@ -12449,7 +12448,6 @@
     "rsvpUnconfirmed": "Se agotó el tiempo de conexión, así que tu respuesta puede no haberse guardado. Revisa el evento y vuelve a intentarlo.",
     "rsvpOffline": "Estás sin conexión — tu respuesta no se guardó. Vuelve a conectarte e inténtalo de nuevo.",
     "yourResponse": "Tu respuesta",
-    "export": "Exportar",
     "important": "Alta",
     "overdue": "Vencido",
     "fullyMined": "Minado por completo",
@@ -12595,7 +12593,21 @@
     },
     "sourcesNeedLogin": "Algunas fuentes necesitan un nuevo inicio de sesión: {{sources}}.",
     "detailLoadFailedHint": "Puede que estés sin conexión o que EVE esté ocupado. Si sigue fallando, puede que el evento se haya eliminado o que se haya retirado tu invitación.",
-    "reauthNoticeAction": "Iniciar sesión de nuevo"
+    "reauthNoticeAction": "Iniciar sesión de nuevo",
+    "eventTitle": "Evento del calendario",
+    "when": "Cuándo",
+    "host": "Anfitrión",
+    "priority": "Prioridad",
+    "details": "Detalles",
+    "eveTime": "{{time}} EVE",
+    "addToCalendar": "Añadir al calendario",
+    "googleCalendar": "Google Calendar",
+    "hostType": {
+      "character": "Personaje",
+      "corporation": "Corporación",
+      "alliance": "Alianza",
+      "faction": "Facción"
+    }
   },
   "clones": {
     "verdict": {
@@ -28061,10 +28073,8 @@
       "liveNow": "En vivo ahora",
       "inGameEvent": "Evento del juego",
       "eventHeading": "Operación de flota",
-      "makeFromEvent": "Crear una operación de flota a partir de este evento",
+      "makeFromEvent": "Crear operación de flota",
       "linkToOp": "Vincular a una operación de flota",
-      "linkPick": "Operación de flota a vincular",
-      "link": "Vincular",
       "openOp": "Abrir {{name}}",
       "community": {
         "columns": {

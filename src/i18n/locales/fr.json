@@ -12440,7 +12440,6 @@
       "taxLine": "{{rate}} % de taxe pour {{name}}"
     },
     "downloadIcs": "Télécharger le .ics",
-    "addToGoogleCalendar": "Ajouter à Google Agenda",
     "rsvpGrantTitle": "Permission de répondre aux événements",
     "rsvpAccept": "Accepter",
     "rsvpDecline": "Refuser",
@@ -12449,7 +12448,6 @@
     "rsvpUnconfirmed": "La connexion a expiré ; votre réponse n'a peut-être pas été enregistrée. Vérifiez l'événement, puis réessayez.",
     "rsvpOffline": "Vous êtes hors ligne — votre réponse n'a pas été enregistrée. Reconnectez-vous et réessayez.",
     "yourResponse": "Votre réponse",
-    "export": "Exporter",
     "important": "Haute",
     "overdue": "En retard",
     "fullyMined": "Entièrement extrait",
@@ -12595,7 +12593,21 @@
     },
     "sourcesNeedLogin": "Certaines sources nécessitent une nouvelle connexion : {{sources}}.",
     "detailLoadFailedHint": "Vous êtes peut-être hors ligne ou EVE est peut-être occupé. Si l'échec persiste, l'événement a peut-être été supprimé ou votre invitation retirée.",
-    "reauthNoticeAction": "Se reconnecter"
+    "reauthNoticeAction": "Se reconnecter",
+    "eventTitle": "Événement du calendrier",
+    "when": "Quand",
+    "host": "Organisateur",
+    "priority": "Priorité",
+    "details": "Détails",
+    "eveTime": "{{time}} EVE",
+    "addToCalendar": "Ajouter à l'agenda",
+    "googleCalendar": "Google Agenda",
+    "hostType": {
+      "character": "Personnage",
+      "corporation": "Corporation",
+      "alliance": "Alliance",
+      "faction": "Faction"
+    }
   },
   "clones": {
     "verdict": {
@@ -28061,10 +28073,8 @@
       "liveNow": "En cours maintenant",
       "inGameEvent": "Événement en jeu",
       "eventHeading": "Op de flotte",
-      "makeFromEvent": "Créer une op de flotte à partir de cet événement",
+      "makeFromEvent": "Créer une op de flotte",
       "linkToOp": "Lier à une op de flotte",
-      "linkPick": "Op de flotte à lier",
-      "link": "Lier",
       "openOp": "Ouvrir {{name}}",
       "community": {
         "columns": {

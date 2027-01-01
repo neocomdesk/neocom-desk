@@ -13061,7 +13061,6 @@
       "taxLine": "Налог {{rate}}% в пользу {{name}}"
     },
     "downloadIcs": "Скачать .ics",
-    "addToGoogleCalendar": "Добавить в Google Календарь",
     "rsvpGrantTitle": "Разрешение отвечать на события",
     "rsvpAccept": "Принять",
     "rsvpDecline": "Отклонить",
@@ -13070,7 +13069,6 @@
     "rsvpUnconfirmed": "Время соединения истекло, поэтому ваш ответ мог не сохраниться. Проверьте событие и попробуйте снова.",
     "rsvpOffline": "Вы не в сети — ответ не сохранён. Подключитесь и попробуйте снова.",
     "yourResponse": "Ваш ответ",
-    "export": "Экспорт",
     "important": "Высокая",
     "overdue": "Просрочено",
     "fullyMined": "Добыто полностью",
@@ -13220,7 +13218,21 @@
     },
     "sourcesNeedLogin": "Некоторым источникам нужен новый вход: {{sources}}.",
     "detailLoadFailedHint": "Возможно, вы не в сети или EVE перегружен. Если ошибка повторяется, событие могли удалить или ваше приглашение отозвать.",
-    "reauthNoticeAction": "Войти снова"
+    "reauthNoticeAction": "Войти снова",
+    "eventTitle": "Событие календаря",
+    "when": "Когда",
+    "host": "Организатор",
+    "priority": "Важность",
+    "details": "Подробности",
+    "eveTime": "{{time}} EVE",
+    "addToCalendar": "Добавить в календарь",
+    "googleCalendar": "Google Календарь",
+    "hostType": {
+      "character": "Персонаж",
+      "corporation": "Корпорация",
+      "alliance": "Альянс",
+      "faction": "Фракция"
+    }
   },
   "clones": {
     "verdict": {
@@ -29295,10 +29307,8 @@
       "liveNow": "Идёт сейчас",
       "inGameEvent": "Событие в игре",
       "eventHeading": "Операция флота",
-      "makeFromEvent": "Создать операцию флота из этого события",
+      "makeFromEvent": "Создать операцию флота",
       "linkToOp": "Привязать к операции флота",
-      "linkPick": "Операция флота для привязки",
-      "link": "Привязать",
       "openOp": "Открыть {{name}}",
       "community": {
         "columns": {

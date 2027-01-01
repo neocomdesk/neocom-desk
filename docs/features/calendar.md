@@ -2,7 +2,7 @@
 
 `/calendar` (nav: Social group, phone tab). The Character's "Coming Up" surface: the in-game calendar events plus every other clock the Character can read (skill queue, industry jobs, PI extractors, contracts, market orders), plus corporation deadlines (structure fuel, structure timers, moon chunks, corp jobs) for every corporation the account can read, shown as a **Calendar Map** (grid) beside the **Coming Up Rail** (list). Replaced the old Month/Week/Agenda tabs (scope decision `20260907-123312-calendar-becomes-the-characters-coming-up-surface`).
 
-Code: `src/routes/Calendar.tsx`; `src/features/character/{calendarBoardData,calendarBoardSources,calendar,calendarCorpDeadlines,calendarCorpFilter,calendarKindFilter,calendarKindLabels,calendarViewPref,calendarWeekStart,calendarCsv,calendarResponseTone}.ts`; components `CalendarMap`, `CalendarDayTicker`, `ComingUpRail`, `CharacterBoardRow`, `CalendarKindFilterMenu`, `EventDetailModal`; engine `src/engine/character/{board,deadlines,corpCalendar,calendarRetention}.ts`; grid math `src/lib/calendarGrid.ts`; export `src/lib/calendarExport.ts`.
+Code: `src/routes/Calendar.tsx`; `src/features/character/{calendarBoardData,calendarBoardSources,calendar,calendarCorpDeadlines,calendarCorpFilter,calendarKindFilter,calendarKindLabels,calendarViewPref,calendarWeekStart,calendarCsv,calendarResponseTone}.ts`; components `CalendarMap`, `CalendarDayTicker`, `ComingUpRail`, `CharacterBoardRow`, `CalendarKindFilterMenu`, `EventDetailModal`, `CalendarEventFacts`, `AddToCalendarMenu`; engine `src/engine/character/{board,deadlines,corpCalendar,calendarRetention}.ts`; grid math `src/lib/calendarGrid.ts`; export `src/lib/calendarExport.ts`.
 
 ## Summary
 
@@ -15,9 +15,9 @@ Code: `src/routes/Calendar.tsx`; `src/features/character/{calendarBoardData,cale
 | Period nav | Prev / Today / Next (month or fortnight; phone steps 14 days), URL `anchor=YYYY-MM-DD` | `Calendar.tsx:step` |
 | Density toggle | Month / Fortnight, device-local, desktop only | `useCalendarDensity` |
 | Event types filter | Checkbox menu per kind with counts, legend swatches, "Select all" / "Select none" | `CalendarKindFilterMenu.tsx` |
-| Event detail modal | Opens for calendar events: time, text, RSVP, export | `EventDetailModal.tsx` |
-| RSVP | Accept / Decline / Tentative (ESI write) | `respondToCalendarEvent` |
-| Add to calendar | `.ics` download, Google Calendar URL | `EventDetailModal.tsx`, `calendarExport.ts` |
+| Event detail modal | Opens for calendar events: countdown, time, host, text, RSVP, export | `EventDetailModal.tsx` |
+| RSVP | Accept / Tentative / Decline (ESI write) | `respondToCalendarEvent` |
+| Add to calendar | Google Calendar URL, `.ics` download | `AddToCalendarMenu.tsx`, `calendarExport.ts` |
 | CSV export | Calendar events only: date, title, response | `calendarCsv.ts`, `TableActionsMenu` |
 | Contract row link | Contract expiry rows link to `/contracts/history?highlight=<id>` | `CharacterBoardRow.tsx` |
 | Week start | Monday or Sunday, Settings > Display | `calendarWeekStart.ts`, `Settings.tsx:1057` |
@@ -106,11 +106,12 @@ Overdue rows show a kind-specific past label ("overdue" / "Started" / "ready to 
 
 ## Event detail modal (calendar events only)
 
-- `Modal` titled with the event title. Loads `GET /characters/{id}/calendar/{event_id}`. States: spinner; needs-reauth (`GrantBanner` for `getCharacterCalendarEvent`); failed (retry button); ready.
-- Ready: kind-colour bar, local date-time (`formatCalendarTimestamp`), "Important" when importance > 0, body text (EVE markup stripped).
-- Your response: three toggle buttons (Accept success tone, Decline danger, Tentative warning), `aria-pressed`, disabled while saving; "not responded" badge only while unanswered. Failure: inline `role="alert"` "rsvpFailed". 401/403 on write raises reauth (`putCharacterCalendarResponse`).
+- `Modal` named "Calendar event"; the event's title heads the body with a countdown ("Started" once it has begun), shown while the rest loads. Loads `GET /characters/{id}/calendar/{event_id}`. States: spinner; needs-reauth (`GrantBanner` for `getCharacterCalendarEvent`); failed (retry button); ready.
+- Ready, as labelled facts (`CalendarEventFacts.tsx`): When (start to end in the pilot's time zone with the length, and the same span in EVE time below unless that is already the zone), Host (`owner_name`, a Show Info link, and its type; plain text for `eve_server`), Priority "High" when importance > 0, Details (body text, EVE markup stripped). A fact the event lacks is left out.
+- Your response: Accept (success tone), Tentative (warning) and Decline (danger) toggle buttons in the dialog's pinned footer, `aria-pressed`, disabled while saving; none pressed means not answered. On a phone only the pressed button shows its icon. Failure: inline `role="alert"` "rsvpFailed". 401/403 on write raises reauth (`putCharacterCalendarResponse`).
 - RSVP effect: ESI `PUT .../calendar/{event_id}/` (`esi-calendar.respond_calendar_events.v1`, base grant); patches cached events, seen-events and detail rows; page keeps a local override until a snapshot that started after the RSVP replaces it.
-- Export: "Download .ics" (file `<eventId>.ics`, UTC, description = stripped text, duration) and "Add to Google Calendar" (opens prefilled URL in new tab, `noopener`). No location (ESI has none).
+- **Add to calendar** menu (`AddToCalendarMenu.tsx`): "Google Calendar" (opens prefilled URL in new tab, `noopener`) and "Download .ics" (file `<eventId>.ics`, UTC, description = stripped text, duration). No location (ESI has none).
+- Fleet op (`CalendarEventFleetOp.tsx`): a link to the op made from the event; else **Make fleet op**; where planned ops could be linked, a **Fleet op** menu holding both.
 
 ## Retention rule for started events
 
@@ -144,7 +145,7 @@ Corp kinds follow the same rules as every non-event kind: nothing is retained pa
 - No search, no sort, no per-item actions on non-calendar rows except the contract link; skill, job, extractor, moon-chunk, order rows are not links.
 - CSV covers calendar events only, ignoring kind/day filters and all other clocks.
 - Day-grid is not keyboard-navigable as a grid (each cell is a tab stop; up to 42).
-- Time zone setting (Local/EVE) is deliberately not applied to the Calendar grids (local-day buckets); event detail shows local time.
+- Time zone setting (Local/EVE) is deliberately not applied to the Calendar grids (local-day buckets); event detail follows it and always shows EVE time too.
 - Moon chunk kind needs corp scope + role and is silently hidden from the menu without them.
 - Week-start lives in Settings, not on the page; density is hidden on phone.
 - Event detail has no "open in game", no invitee list, and no location (ESI limitation).
@@ -190,7 +191,7 @@ Corp kinds follow the same rules as every non-event kind: nothing is retained pa
 - Export the merged board (ICS feed of all clocks) and apply kind filter to CSV.
 - Arrow-key grid navigation; keyboard shortcuts for prev/next/today.
 - Put week start and density in one popover on the page.
-- Show invitee/owner info when ESI detail provides it; add reminder lead time per kind.
+- Add reminder lead time per kind.
 
 ## What viewers ask
 
@@ -202,3 +203,12 @@ Your in-game events, plus skills, jobs, extractors, contracts and orders on the 
 - Login: needed
 - Also asked as: calendar, events, schedule
 - Answer id: `calendar`
+
+### Can I put an EVE event in my own calendar?
+
+Yes. Open the event on the Calendar page and press **Add to calendar**, then pick Google Calendar or download a file any calendar app reads. The event also shows who hosts it, how long it runs, and its start in your time and EVE time. **Make fleet op** turns it into a fleet op.
+
+- Page: `/calendar`
+- Login: needed
+- Also asked as: export event, google calendar, ics, event host
+- Answer id: `calendar-export`

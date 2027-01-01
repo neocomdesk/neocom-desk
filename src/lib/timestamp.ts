@@ -11,8 +11,10 @@ function hostZoneKey(): string {
   return `local ${january} ${july}`;
 }
 
-function format(date: Date, options: Intl.DateTimeFormatOptions, timeZone?: string): string {
-  if (Number.isNaN(date.getTime())) return 'Invalid Date';
+function formatterFor(
+  options: Intl.DateTimeFormatOptions,
+  timeZone: string | undefined
+): Intl.DateTimeFormat {
   const zoneKey = `${activeLocale() ?? ''}|${timeZone ?? hostZoneKey()}`;
   let byZone = formatters.get(options);
   if (!byZone) formatters.set(options, (byZone = new Map()));
@@ -25,7 +27,12 @@ function format(date: Date, options: Intl.DateTimeFormatOptions, timeZone?: stri
     });
     byZone.set(zoneKey, formatter);
   }
-  return formatter.format(date);
+  return formatter;
+}
+
+function format(date: Date, options: Intl.DateTimeFormatOptions, timeZone?: string): string {
+  if (Number.isNaN(date.getTime())) return 'Invalid Date';
+  return formatterFor(options, timeZone).format(date);
 }
 
 const TIMESTAMP_OPTIONS: Intl.DateTimeFormatOptions = {
@@ -119,6 +126,11 @@ const WEEKDAY_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
 
 export function formatWeekdayTimestamp(date: Date, timeZone?: string): string {
   return format(date, WEEKDAY_TIME_OPTIONS, timeZone);
+}
+
+export function formatTimeSpan(start: Date, end: Date, timeZone?: string): string {
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 'Invalid Date';
+  return formatterFor(WEEKDAY_TIME_OPTIONS, timeZone).formatRange(start, end);
 }
 
 const MONTH_YEAR_OPTIONS: Intl.DateTimeFormatOptions = { month: 'long', year: 'numeric' };

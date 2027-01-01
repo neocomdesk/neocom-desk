@@ -11819,7 +11819,6 @@
       "taxLine": "{{rate}} % Steuer an {{name}}"
     },
     "downloadIcs": ".ics herunterladen",
-    "addToGoogleCalendar": "Zu Google Kalender hinzufügen",
     "rsvpGrantTitle": "Berechtigung zum Antworten auf Termine",
     "rsvpAccept": "Zusagen",
     "rsvpDecline": "Absagen",
@@ -11828,7 +11827,6 @@
     "rsvpUnconfirmed": "Die Verbindung hat das Zeitlimit überschritten, daher wurde Ihre Antwort möglicherweise nicht gespeichert. Prüfen Sie den Termin und versuchen Sie es dann erneut.",
     "rsvpOffline": "Sie sind offline — Ihre Antwort wurde nicht gespeichert. Stellen Sie die Verbindung wieder her und versuchen Sie es erneut.",
     "yourResponse": "Ihre Antwort",
-    "export": "Exportieren",
     "important": "Hoch",
     "overdue": "Überfällig",
     "fullyMined": "Vollständig abgebaut",
@@ -11970,7 +11968,21 @@
     },
     "sourcesNeedLogin": "Einige Quellen erfordern eine neue Anmeldung: {{sources}}.",
     "detailLoadFailedHint": "Sie sind möglicherweise offline oder EVE ist ausgelastet. Falls es weiter fehlschlägt, wurde der Termin möglicherweise gelöscht oder Ihre Einladung zurückgezogen.",
-    "reauthNoticeAction": "Erneut anmelden"
+    "reauthNoticeAction": "Erneut anmelden",
+    "eventTitle": "Kalendertermin",
+    "when": "Wann",
+    "host": "Gastgeber",
+    "priority": "Priorität",
+    "details": "Details",
+    "eveTime": "{{time}} EVE",
+    "addToCalendar": "Zum Kalender hinzufügen",
+    "googleCalendar": "Google Kalender",
+    "hostType": {
+      "character": "Charakter",
+      "corporation": "Corporation",
+      "alliance": "Allianz",
+      "faction": "Fraktion"
+    }
   },
   "clones": {
     "verdict": {
@@ -26887,10 +26899,8 @@
       "liveNow": "Jetzt live",
       "inGameEvent": "Ereignis im Spiel",
       "eventHeading": "Flottenoperation",
-      "makeFromEvent": "Aus diesem Ereignis eine Flottenoperation erstellen",
+      "makeFromEvent": "Flottenoperation erstellen",
       "linkToOp": "Mit einer Flottenoperation verknüpfen",
-      "linkPick": "Zu verknüpfende Flottenoperation",
-      "link": "Verknüpfen",
       "openOp": "{{name}} öffnen",
       "community": {
         "columns": {
