@@ -13,6 +13,7 @@ import { KIND_LABEL } from './calendarKindLabels';
 import { KIND_ICON } from './calendarKindIcons';
 import { KIND_TEXT } from '@/components/ui/kindTone';
 import { boardItemHref } from './boardItemHref';
+import { sharedPopIdOf } from './calendarSharedPops';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 
 export interface CharacterBoardRowProps {
@@ -123,12 +124,7 @@ export function CharacterBoardRow({
     );
   }
 
-  const popId =
-    item.kind === 'sharedMoonPop'
-      ? (item.detailId ?? item.sourceId)
-      : item.kind === 'moonChunk'
-        ? item.detailId
-        : undefined;
+  const popId = sharedPopIdOf(item);
 
   const onSelectDetail =
     item.kind === 'skyhookRaid' && onSelectSkyhook !== undefined

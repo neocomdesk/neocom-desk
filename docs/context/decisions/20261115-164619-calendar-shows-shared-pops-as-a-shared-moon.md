@@ -3,7 +3,7 @@
 _Recorded 2026-11-15 · issue #6224._
 
 - **A Shared Pop is hidden when the pilot reads its refinery's drill as a corp moon chunk**, matched by refinery (structure id), since one refinery holds one moon's drill at a time. "Reads" is any extraction the corp read returned, arrived or not, so a pop does not reappear once the pilot's own row passes its arrival. The `?pop=` deep link still opens a hidden pop's detail: the notification fired for it.
-- **The winning moon chunk row opens that Shared Pop's detail**, when one covers the same Extraction (same refinery, the row's instant between the pop's start and expiry). Otherwise a pilot with corp access, usually an officer, would lose the ore, notes and start link that members get.
+- **The corp moon chunk row that hides a Shared Pop opens that pop's detail**, when one covers the same Extraction (same refinery, the row's instant between the pop's start and expiry). Otherwise a pilot with corp access, usually an officer, would lose the ore, notes and start link that members get.
 
 - **Sharing corporation is not the Corporation events filter.** A Shared Pop carries its corporation as `sharedBy`, not `corporation`, so "Hide corporation events" never hides it. Its own submenu ("Shared moon pops by") offers All and each sharing corporation, and only with two or more: with one, All is the only choice and the kind row already hides them all, so there is no Hide entry either.
 - **The fetch is held five minutes** (`calendarSharedPopsRead.ts`); Refresh within that window reuses it. A failed read leaves the kind unreadable and silent (no "Unavailable" row), like the opt-in corp kinds.

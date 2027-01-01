@@ -2,6 +2,7 @@ import type {
   BoardCalendarEventSource,
   BoardClockSource,
   BoardCorporation,
+  CharacterBoardItem,
 } from '@/engine/character/board';
 import { MINUTE_MS } from '@/lib/age';
 import type { SharedPopView } from '@/sync/sharedPops';
@@ -192,6 +193,11 @@ function chunksWithSharedPops(
     );
     return match ? { ...chunk, detailId: match.pop.id } : chunk;
   });
+}
+
+export function sharedPopIdOf(item: CharacterBoardItem): string | undefined {
+  if (item.kind === 'sharedMoonPop') return item.detailId ?? item.sourceId;
+  return item.kind === 'moonChunk' ? item.detailId : undefined;
 }
 
 export interface SharedPopBoardInput {
