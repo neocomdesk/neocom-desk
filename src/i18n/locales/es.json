@@ -17622,6 +17622,11 @@
     "quantityAffix": "×",
     "expiryAffix": "Cad. ",
     "zones": {
+      "unread_one": "{{count}} no se pudo leer",
+      "unread_many": "{{count}} no se pudieron leer",
+      "unread_other": "{{count}} no se pudieron leer",
+      "alertsOff": "Las notificaciones están desactivadas",
+      "browse": "Buscar objetos",
       "basis": "{{region}}: última media diaria frente a la mediana de 90 días",
       "alert": "Avisarme cuando un objeto entre en una zona",
       "lowTitle": "Bajo respecto a los precios recientes",

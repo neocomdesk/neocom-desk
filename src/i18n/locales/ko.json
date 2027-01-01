@@ -15948,6 +15948,9 @@
     "quantityAffix": "×",
     "expiryAffix": "만료 ",
     "zones": {
+      "unread_other": "{{count}}개는 읽을 수 없었어요",
+      "alertsOff": "알림이 꺼져 있어요",
+      "browse": "아이템 둘러보기",
       "basis": "{{region}}: 최근 일 평균과 90일 중앙값 비교",
       "alert": "아이템이 구간에 들어오면 알림",
       "lowTitle": "최근 가격보다 낮음",

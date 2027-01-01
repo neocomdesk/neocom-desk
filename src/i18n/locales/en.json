@@ -16815,6 +16815,10 @@
     "quantityAffix": "×",
     "expiryAffix": "Exp ",
     "zones": {
+      "unread_one": "{{count}} could not be read",
+      "unread_other": "{{count}} could not be read",
+      "alertsOff": "Notifications are off",
+      "browse": "Browse items",
       "basis": "{{region}}: latest daily average against the 90-day median",
       "alert": "Alert me when an item enters a zone",
       "lowTitle": "Low against recent prices",

@@ -15948,6 +15948,9 @@
     "quantityAffix": "×",
     "expiryAffix": "到期 ",
     "zones": {
+      "unread_other": "{{count}}件无法读取",
+      "alertsOff": "通知已关闭",
+      "browse": "浏览物品",
       "basis": "{{region}}：最新日均价对比90天中位数",
       "alert": "物品进入区间时提醒我",
       "lowTitle": "相对近期价格偏低",

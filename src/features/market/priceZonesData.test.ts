@@ -92,6 +92,14 @@ describe('loadPriceZoneItems', () => {
     expect(result.items).toHaveLength(1);
   });
 
+  it('counts the reads that failed and dates the oldest one', async () => {
+    await pin(1, 2);
+    mocks.history
+      .mockResolvedValueOnce({ points, fetchedAt: 5 })
+      .mockRejectedValueOnce(new Error('down'));
+    expect(await load()).toMatchObject({ unread: 1, fetchedAt: 5 });
+  });
+
   it('fails when no history could be read at all', async () => {
     await pin(1, 2);
     mocks.history.mockRejectedValue(new Error('down'));

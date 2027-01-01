@@ -32,6 +32,8 @@ export interface PriceZoneItems {
   checked: number;
   pinnedCount: number;
   assetsRead: boolean;
+  unread: number;
+  fetchedAt: number | null;
   regionName: string;
 }
 
@@ -87,12 +89,14 @@ export async function loadPriceZoneItems(
   const pinnedIds = new Set(pinned);
   const items: PriceZoneItem[] = [];
   let failed = 0;
+  const fetched: number[] = [];
   await mapWithConcurrencyLimit(typeIds, ESI_FANOUT_CONCURRENCY, async (typeId) => {
     let reading: PriceZoneReading | null = null;
     try {
-      const { points } = await loadPriceHistory(hub.regionId, typeId, {
+      const { points, fetchedAt } = await loadPriceHistory(hub.regionId, typeId, {
         staleAfterMs: HISTORY_STALE_MS,
       });
+      fetched.push(fetchedAt);
       reading = readPriceZone(points, nowMs);
     } catch (err) {
       if (!(err instanceof EsiError && err.status === 400)) failed += 1;
@@ -112,6 +116,8 @@ export async function loadPriceZoneItems(
     checked: typeIds.length,
     pinnedCount: pinned.length,
     assetsRead: held !== null,
+    unread: failed,
+    fetchedAt: fetched.length > 0 ? Math.min(...fetched) : null,
     regionName: regions.find((region) => region.id === hub.regionId)?.name ?? hub.name,
   };
 }

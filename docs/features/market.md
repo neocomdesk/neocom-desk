@@ -491,7 +491,7 @@ Price alert (`PriceAlertForm.tsx`, `PriceAlertDialog.tsx`, `ItemPriceAlertBell.t
 
 ## 4a. Price zones (`/market/zones`)
 
-`PriceZonesPanel` (`src/features/market/`), needs a pilot. Two tables for the active Character at the Market hub's region: Quickbar items **low**, and held items (loose, not assembled, not blueprint copies) **high**, with Paid and "vs paid" from `loadStockCostBases` (blank when unknown). Zone = `pricePosition` on the latest daily average (`engine/market/priceZones.ts`). History: at most 100 types, `loadPriceHistory` cached a day, Quickbar first then holdings by hub value (`priceZonesData.ts`); a footer counts usual and thin items or says the list was capped.
+`PriceZonesPanel` (`src/features/market/`), needs a pilot. Two tables for the active Character at the Market hub's region: Quickbar items **low**, and held items (loose, not assembled, not blueprint copies) **high**, with Paid and "vs paid" from `loadStockCostBases` (blank when unknown). Zone = `pricePosition` on the latest daily average (`engine/market/priceZones.ts`). History: at most 100 types, `loadPriceHistory` cached a day, Quickbar first then holdings by hub value (`priceZonesData.ts`); a footer counts the rest (nothing to act on, not enough history, unread with Retry) and says when the list was capped; a data age badge shows the oldest read.
 
 Alert `priceZoneEntered`: off by default (`defaultChannels: 'off'`), ticked on the tab or in Settings > Notifications, foreground poller only (slow domain, active Character only). Fires when a read price moves into a zone the pilot can act on; a failed read keeps the last one; a hub change starts afresh.
 

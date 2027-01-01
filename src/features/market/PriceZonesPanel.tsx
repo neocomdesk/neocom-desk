@@ -1,8 +1,12 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import {
+  buttonClassName,
   Button,
   Checkbox,
+  DataAgeBadge,
   DataTable,
   EmptyState,
   IskAmount,
@@ -66,7 +70,7 @@ async function loadZones(characterId: number, hubId: string) {
       };
     }),
     quiet: result.items.filter((item) => item.reading !== null).length - low.length - high.length,
-    thin: result.items.filter((item) => item.reading === null).length,
+    thin: result.items.filter((item) => item.reading === null).length - result.unread,
   };
 }
 
@@ -86,14 +90,21 @@ function AlertToggle({ characterId }: { characterId: number }) {
   }
 
   return (
-    <label className="inline-flex cursor-pointer items-center gap-2 text-xs touch:min-h-9">
-      <Checkbox
-        checked={on}
-        disabled={!hydrated || !prefs.masterEnabled}
-        onChange={(event) => change(event.target.checked)}
-      />
-      {t('market.zones.alert')}
-    </label>
+    <div className="flex flex-wrap items-center gap-x-3">
+      <label className="inline-flex cursor-pointer items-center gap-2 text-xs touch:min-h-9">
+        <Checkbox
+          checked={on}
+          disabled={!hydrated || !prefs.masterEnabled}
+          onChange={(event) => change(event.target.checked)}
+        />
+        {t('market.zones.alert')}
+      </label>
+      {!prefs.masterEnabled && (
+        <Link to="/settings/notifications" className={cx(inlineLinkClassName, 'text-xs')}>
+          {t('market.zones.alertsOff')}
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -189,6 +200,7 @@ function ZoneTable({
   title,
   source,
   empty,
+  emptyAction,
   rows,
   hubId,
   held,
@@ -196,6 +208,7 @@ function ZoneTable({
   title: string;
   source: string;
   empty: string;
+  emptyAction?: ReactNode;
   rows: ZoneRow[];
   hubId: string;
   held: boolean;
@@ -204,7 +217,10 @@ function ZoneTable({
   return (
     <Panel title={title} meta={source} padded={rows.length === 0}>
       {rows.length === 0 ? (
-        <EmptyState variant="inline" title={empty} />
+        <div className="flex flex-wrap items-center gap-2">
+          <EmptyState variant="inline" title={empty} />
+          {emptyAction}
+        </div>
       ) : (
         <DataTable
           label={title}
@@ -242,20 +258,31 @@ export function PriceZonesPanel({ characterId }: { characterId: number }) {
       : t('market.zones.checked', { count: data.checked }),
     data.quiet > 0 ? t('market.zones.quiet', { count: data.quiet }) : null,
     data.thin > 0 ? t('market.zones.thin', { count: data.thin }) : null,
+    data.unread > 0 ? t('market.zones.unread', { count: data.unread }) : null,
   ].filter((line) => line !== null);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-text-dim">
-          {t('market.zones.basis', { region: data.regionName })}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs text-text-dim">
+            {t('market.zones.basis', { region: data.regionName })}
+          </p>
+          {data.fetchedAt !== null && <DataAgeBadge date={new Date(data.fetchedAt)} />}
+        </div>
         <AlertToggle characterId={characterId} />
       </div>
       <ZoneTable
         title={t('market.zones.lowTitle')}
         source={t('market.zones.lowSource')}
         empty={data.pinnedCount === 0 ? t('market.zones.lowNoPins') : t('market.zones.lowEmpty')}
+        emptyAction={
+          data.pinnedCount === 0 ? (
+            <Link to="/market/browser" className={buttonClassName({ size: 'sm' })}>
+              {t('market.zones.browse')}
+            </Link>
+          ) : undefined
+        }
         rows={data.low}
         hubId={data.hub.id}
         held={false}
@@ -268,7 +295,14 @@ export function PriceZonesPanel({ characterId }: { characterId: number }) {
         hubId={data.hub.id}
         held
       />
-      <p className="text-xs text-text-dim">{counts.join(' · ')}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-xs text-text-dim">{counts.join(' · ')}</p>
+        {data.unread > 0 && (
+          <Button size="sm" onClick={retry}>
+            {t('common.retry')}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

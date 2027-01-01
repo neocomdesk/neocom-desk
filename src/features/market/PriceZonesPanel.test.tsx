@@ -40,6 +40,8 @@ vi.mock('./priceZonesData', () => ({
     checked: 4,
     pinnedCount: 2,
     assetsRead: true,
+    unread: 0,
+    fetchedAt: 0,
     regionName: 'The Forge',
   }),
 }));

@@ -15948,6 +15948,9 @@
     "quantityAffix": "×",
     "expiryAffix": "期限 ",
     "zones": {
+      "unread_other": "{{count}}件は読み込めませんでした",
+      "alertsOff": "通知はオフです",
+      "browse": "アイテムを探す",
       "basis": "{{region}}: 直近の日平均と90日中央値の比較",
       "alert": "アイテムがゾーンに入ったら通知",
       "lowTitle": "最近の価格より安い",
