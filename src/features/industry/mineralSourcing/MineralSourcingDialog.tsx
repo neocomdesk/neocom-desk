@@ -314,13 +314,18 @@ export function MineralSourcingDialog({
               {summary.minerals.spend === null && (
                 <p className="text-warning">{t('industry.minerals.unpriced')}</p>
               )}
-              <Step step={1} title={t('industry.minerals.supplyTitle')}>
-                <OwnedStockScopeControl
-                  scope={plan.ownedStockScope}
-                  detectedStock={model.detectedStock}
-                  detection={model.detection}
-                  onChange={onScopeChange}
-                />
+              <Step
+                step={1}
+                title={t('industry.minerals.supplyTitle')}
+                controls={
+                  <OwnedStockScopeControl
+                    scope={plan.ownedStockScope}
+                    detectedStock={model.detectedStock}
+                    detection={model.detection}
+                    onChange={onScopeChange}
+                  />
+                }
+              >
                 <SupplyTable
                   rows={supplyRows(required, option.coverage)}
                   name={name}
