@@ -19061,10 +19061,7 @@
       "unknown": "Can't find this faction",
       "unknownHint": "Neocom Desk has no record of this faction."
     },
-    "tabsLabel": "Character, corporation, alliance, and employment",
-    "characterTab": "Character",
-    "corporationTab": "Corporation",
-    "allianceTab": "Alliance",
+    "tabsLabel": "Overview, employment and interactions",
     "employmentTab": "Employment",
     "employmentEmptyTitle": "No employment history",
     "characterUnknownTitle": "This character couldn't be found",
@@ -19170,7 +19167,8 @@
         "none": "None yet",
         "openStore": "Open LP store"
       }
-    }
+    },
+    "overviewTab": "Overview"
   },
   "filters": {
     "title": "Filters",
@@ -20239,7 +20237,8 @@
         "chartBySpace": ", by kind of space",
         "chartPeriod": "Last 6 months",
         "chartLabel": "Kills per month by space: {{summary}}",
-        "basis": "From their latest {{count}} kills on zKillboard."
+        "basis": "From their latest {{count}} kills on zKillboard.",
+        "emptyPeriod": "No kills in the last 6 months."
       },
       "linesInvalid": "One of the lines doesn't look like a pilot name. Names use letters, numbers, spaces and ' . -",
       "resolving": "Looking up…",
@@ -20441,7 +20440,6 @@
       "profileFailedHint": "This pilot's details aren't available right now. Check your connection and try again.",
       "corporation": "Corporation",
       "alliance": "Alliance",
-      "noAlliance": "None",
       "unnamed": "#{{id}}",
       "securityStatus": "Security status",
       "age": "Character age",

@@ -19060,10 +19060,7 @@
       "unknown": "Diese Fraktion wurde nicht gefunden",
       "unknownHint": "Neocom Desk hat keinen Eintrag zu dieser Fraktion."
     },
-    "tabsLabel": "Charakter, Corporation, Allianz und Werdegang",
-    "characterTab": "Charakter",
-    "corporationTab": "Corporation",
-    "allianceTab": "Allianz",
+    "tabsLabel": "Übersicht, Beschäftigung und Interaktionen",
     "employmentTab": "Werdegang",
     "employmentEmptyTitle": "Kein Werdegang",
     "characterUnknownTitle": "Dieser Charakter wurde nicht gefunden",
@@ -19169,7 +19166,8 @@
         "none": "Noch keine",
         "openStore": "LP-Shop öffnen"
       }
-    }
+    },
+    "overviewTab": "Übersicht"
   },
   "filters": {
     "title": "Filter",
@@ -20238,7 +20236,8 @@
         "chartBySpace": ", nach Raumart",
         "chartPeriod": "Letzte 6 Monate",
         "chartLabel": "Kills pro Monat nach Raumart: {{summary}}",
-        "basis": "Aus den letzten {{count}} Kills auf zKillboard."
+        "basis": "Aus den letzten {{count}} Kills auf zKillboard.",
+        "emptyPeriod": "Keine Abschüsse in den letzten 6 Monaten."
       },
       "linesInvalid": "Eine der Zeilen sieht nicht nach einem Pilotennamen aus. Namen bestehen aus Buchstaben, Zahlen, Leerzeichen und ' . -",
       "resolving": "Wird gesucht…",
@@ -20440,7 +20439,6 @@
       "profileFailedHint": "Die Details dieses Piloten sind gerade nicht verfügbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "corporation": "Corporation",
       "alliance": "Allianz",
-      "noAlliance": "Keine",
       "unnamed": "#{{id}}",
       "securityStatus": "Sicherheitsstatus",
       "age": "Alter des Charakters",

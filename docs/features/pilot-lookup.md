@@ -22,7 +22,7 @@ Glossary (GLOSSARY.md): **Pilot Lookup** - portrait, corporation, alliance, char
 | Reading-from system | Above the pilot list | "Last API system" (`useHereSpace` over `useCurrentSystem`): ESI location or a picked system; picker never waits for ESI (`adoptGameBaseline`) |
 | Where they kill | Pilot profile (and Show Info) | 30-day kills per space with age, a labelled 6-month chart (month names, counts, colour legend), your standing as the Contacts page's `StandingIcon` (`PilotKillActivity.tsx`), resolved as EVE's Local does across your own, your corporation's and your alliance's contact lists (`src/features/character/contactStandings.ts`); the hulls flown and killed are `PilotShips`, and the latest kills a section below it; one zKillboard kills request (`fetchPilotKillHistory`) |
 | Shared report link | Report header, "Share link" | A `dscan` Share Link, 7 days, no revoke: scan text (max 50,000 chars), Local names, paste times, system. Never the ship, fleet, standings or contacts. `/s/<id>` shows the same report; Open Neocom Desk returns to `/travel/pilot?share=<id>` (`sharedDscanSeed.ts`). Older links hold only the scan and still open |
-| Show Info Character tab | `PublicInfoModal` | Same `PilotProfileView` reused (corp/alliance switch tabs) |
+| Show Info on a pilot | `PublicInfoModal` | Same `PilotProfileView` with `inDialog`: four figures first, all-time parts folded; corp/alliance names open their own dialog |
 | Command palette | Ctrl/Cmd+K | Page entry only |
 
 ## Scan report
@@ -106,7 +106,7 @@ Distinction rests on `publicInfoOrNull`: the cached loader folds "no such charac
 
 ## Profile view (`PilotProfileView.tsx`)
 
-Shared with `PublicInfoModal`'s Character tab (`src/components/PublicInfoModal.tsx:40`), which lazy-loads it and owns its own loading/failure; mount keyed by character id.
+Shared with `PublicInfoModal`'s pilot Overview (`src/components/PublicInfoModal.tsx`), which lazy-loads it and owns its own loading/failure; mount keyed by character id.
 
 - Identity: `CharacterAvatar` (lg) + name heading (hidden in the modal via `hideName`); definition list: Corporation (`CorporationLink` -> Show Info; inside the modal a button switching tabs), Alliance (`AllianceLink`, or "No alliance"), Security status (1 decimal, or Unknown), Age ("N years, M days" from birthday, to last anniversary, UTC; Unknown for unreadable/future). External "zKillboard" link to `characterZkillUrl`. corp/alliance links stay text height (they were 44 px hit areas in #2520; the compact header dropped that). Unresolved corp/alliance names show `#id`.
 - Loads `fetchPilotStats` on mount; fits section independent.
@@ -117,7 +117,7 @@ Shared with `PublicInfoModal`'s Character tab (`src/components/PublicInfoModal.t
 - Ratio meters (`ZkillRatioMeters`): Danger (Snuggly 0 ... Dangerous 100, always read "N% dangerous"), Gang (Solo 0 ... Gang 100) and Kills vs losses (`killerRatio`: kills / (kills + losses) by ship count, Victim 0 ... Killer 100); `role=meter`; the fill follows `ratioMeterColor` (gray, blue, green, then yellow past about half, orange, muted red; decision `20261009-092214`), the readout is plain text and names the end in words. They sit in one "How they fight" card: three narrow columns showing just the figure, stacked as full rows with the words beside the chart once the profile is `@3xl` wide. The Corporation and Alliance tabs draw the same card, always as columns.
 - All-time line (`ZkillStatsSection`): kills (green), losses (red), ISK destroyed and lost (`IskAmount`, compact with exact on hover), solo kills, then "All-time figures as zKillboard states them." The Corporation and Alliance tabs keep `StatTiles`. No ISK efficiency anywhere on a pilot: the danger ratio and the kills meter already are kills against losses.
 - Top ships (`ZkillTopShips`): up to `PILOT_TOP_SHIPS = 5` ranked rows: rank, `TypeIcon`, `ItemInfoLink` name, bar sized vs top hull, kill count. Half width on desktop. Names resolved with `loadTypeNames`. Corporation and Alliance tabs only; a pilot's profile draws `PilotShips` (two columns, no bars).
-- Parts exported for reuse: Corporation and Alliance tabs of Show Info reuse `StatTiles`, `ZkillRatioMeters`, `ZkillTopShips`, `ZkillStatsNote` with `fetchCorporationStats` / `fetchAllianceStats`.
+- Parts exported for reuse: Show Info on a corporation or alliance reuses `StatTiles`, `ZkillRatioMeters`, `ZkillTopShips`, `ZkillStatsNote` with `fetchCorporationStats` / `fetchAllianceStats`.
 
 ### Recent kills and losses (`PilotKillmailsSection.tsx`)
 
@@ -130,7 +130,7 @@ Shared with `PublicInfoModal`'s Character tab (`src/components/PublicInfoModal.t
 ## Other entry points
 
 - Command palette Pages group lists "Pilot Lookup" (`createPagesProvider`, `src/features/commandPalette/providers.ts:25`). A Pilots group (`createPilotsProvider`, `src/features/commandPalette/pilotsProvider.ts`) answers a typed name of 3+ characters after a pause: an exact name through `POST /universe/ids` for everyone, plus partial-name matches from the character search when the active character holds the search permission (`searchPilots`). Picking one opens `/travel/pilot?pilot=<id>`.
-- No other page links to `/pilot-lookup`; `CharacterLink`s elsewhere open the Show Info modal's Character tab, which renders the same profile view.
+- No other page links to `/pilot-lookup`; `CharacterLink`s elsewhere open the Show Info modal, which renders the same profile view.
 - Share: copy the URL (`?pilot=<id>`).
 
 ## Engine / helpers
@@ -233,7 +233,7 @@ Folder is `features/travel/`, where the tab lives.
 | --- | --- |
 | `20260929-234357-travel-section-route-safety-thera-turnur-pilot-lookup` | intel tools in scope; signed-in; numbers not verdicts |
 | `20261002-145653-lp-store-under-market-pilot-lookup-its-own` | own page `/pilot-lookup`, old links redirect |
-| `20260930-104922-public-infos-character-tab-is-pilot-lookups-view` | Show Info Character tab renders this view; caller owns corp/alliance links; live affiliation drives tabs |
+| `20260930-104922-public-infos-character-tab-is-pilot-lookups-view` | Show Info on a pilot renders this view; live affiliation wins |
 | `20260924-195833-fittings-load-reads-killmail-hashes-from-zkillboards-api` | zKillboard calls are plain browser fetches, no custom headers (avoids preflight) |
 | `20261002-163430-show-info-colours-zkillboards-figures-by-side-and` | kills green, losses red, meters coloured by lean |
 | `20260912-172628-courier-risk-flags-state-a-condition-never-a` | conditions, never verdicts |
@@ -251,7 +251,7 @@ Folder is `features/travel/`, where the tab lives.
 9. What does Open in Fittings do? Encodes the victim's fit as a share payload (`encodeFittingShare`) and navigates to the Fittings editor via `fittingEditLocation` (`KillmailInfoModal.tsx`).
 10. How do suggestions avoid stale results? Ticket counters (`latestSearch`, `latestLookup`), 300 ms debounce, `AbortController` on cleanup; typing clears suggestions and cancels exact lookup in flight (`PilotLookupPanel.tsx:82-110`).
 11. What happens to the previous result while typing a new name? It stays: typing resets only the search status and suggestions; the result changes only when a pilot is chosen and Show Info opens (`PilotLookupPanel.tsx:177-190`, `:51-56`).
-12. Who else reuses this? `PublicInfoModal`'s Character tab lazy-loads `PilotProfileView` and the stat parts for corporation/alliance (`PublicInfoModal.tsx:53,268`); corp/alliance links there switch tabs instead of opening Show Info.
+12. Who else reuses this? `PublicInfoModal` lazy-loads `PilotProfileView` and the stat parts for corporation/alliance (`PublicInfoModal.tsx`); corp/alliance links there switch tabs instead of opening Show Info.
 13. How is a kill row's "ship" chosen? The victim's hull (`detail.victim.ship_type_id`) on both kills and losses; the party column is the other side: victim for kills, final blow for losses (`PilotKillmailsSection.tsx:204-208`).
 14. Why are zKillboard requests plain `fetch` with no headers? A custom header would force a CORS preflight; decision `20260924-195833`; hence also no `X-User-Agent` (the CLAUDE.md ESI header rule covers ESI calls only).
 
@@ -267,7 +267,7 @@ Folder is `features/travel/`, where the tab lives.
 - Profile, stats and killmail failures each offer a Try again control (failures are not cached, so it refetches).
 - Killmail row shows only victim or final blow; no attacker count, damage, or location detail.
 - Top ships use zKillboard's all-time "ships used on kills" only; no losses-by-hull or recent-activity timeline.
-- Show Info Character tab and this page duplicate one view; Show Info does not link to `/travel/pilot`.
+- Show Info on a pilot and this page duplicate one view; Show Info does not link to `/travel/pilot`.
 - Orphaned i18n key `travel.pilotTab` remains in `en.json`; the tab label is `nav.pilotLookup`.
 - Opening a `?pilot=` link leaves the search box empty (query text is local state, never filled from the URL or the loaded profile).
 - Kill row shows the victim's hull for both kills and losses, so the pilot's own ship on a kill is not shown.

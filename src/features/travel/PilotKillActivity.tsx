@@ -116,6 +116,14 @@ export function PilotKillActivityView({
   }
 
   const { summary, months } = view;
+  if (months.every((m) => KILL_SPACES.every((space) => m[space] === 0))) {
+    return (
+      <section ref={resultRef} tabIndex={-1} className="space-y-2 outline-none">
+        {heading}
+        <p className="text-sm text-text-dim">{t('travel.pilot.activity.emptyPeriod')}</p>
+      </section>
+    );
+  }
   const spaces = KILL_SPACES.filter(
     (space) => space !== 'wormhole' || summary.bySpace.wormhole.lastMs !== null
   );

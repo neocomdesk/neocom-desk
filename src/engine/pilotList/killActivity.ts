@@ -74,6 +74,11 @@ function monthKey(date: Date): string {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
+export function countRecent(timesMs: readonly number[], nowMs: number): number {
+  const since = windowStart(nowMs);
+  return timesMs.filter((timeMs) => timeMs >= since).length;
+}
+
 export function monthlyBySpace(kills: readonly KillRecord[], nowMs: number): MonthBucket[] {
   const now = new Date(nowMs);
   const buckets: MonthBucket[] = [];

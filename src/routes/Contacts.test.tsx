@@ -336,7 +336,7 @@ describe('Contacts row click', () => {
 
     expect(usePublicInfoModalStore.getState().request).toEqual({ kind: 'character', id: 1001 });
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('tab', { name: 'Character' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('tab', { name: 'Overview' })).toBeInTheDocument();
   });
 
   it('has no More actions button or custom row menu: the row click is the one way in', async () => {

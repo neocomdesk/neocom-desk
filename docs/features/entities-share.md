@@ -6,7 +6,7 @@ Two cross-cutting surfaces: (1) the `?info=` entity layer — clickable names th
 
 | Feature | URL / trigger | Code | Data source | Scope |
 | --- | --- | --- | --- | --- |
-| `?info=character-<id>`, `corporation-<id>`, `alliance-<id>` -> Public info modal (tabs Character / Corporation / Alliance / Employment) | any page + query | `src/lib/entityInfo.ts`, `src/features/entities/EntityInfoRoute.tsx:28`, `src/components/PublicInfoModal.tsx:65` | ESI public (character, corporation, alliance, corp history, alliance history, alliance corporations), affiliation + names resolve, zKillboard | none |
+| `?info=character-<id>`, `corporation-<id>`, `alliance-<id>` -> Public info modal (a player pilot has tabs Overview / Employment / Interactions) | any page + query | `src/lib/entityInfo.ts`, `src/features/entities/EntityInfoRoute.tsx:28`, `src/components/PublicInfoModal.tsx:65` | ESI public (character, corporation, alliance, corp history, alliance history, alliance corporations), affiliation + names resolve, zKillboard | none |
 | `?info=killmail-<id>[-<hash>]` -> Killmail dialog | same | `src/features/travel/KillmailInfoModal.tsx` | zKillboard (hash, when the link has none), ESI `GET /killmails/{id}/{hash}` |
 | `?info=skill-<typeId>` -> Skill Detail modal | same | `src/components/SkillDetailModal.tsx:43` | SDE skill catalog; trained levels from the active Character's skills + queue | skills/queue are Core Grant; no extra |
 | `?info=type-<typeId>` -> Item Detail (Show info) | same | `src/features/entities/ItemInfoModal.tsx:22`, hosts `src/features/market/ItemDetailModal` | SDE types + market prices (see market doc) | none |
@@ -58,14 +58,13 @@ Why URL-backed: shareable/back-button-safe modals (`docs/adr/0015-tab-is-a-path-
 
 ## Public info modal (`src/components/PublicInfoModal.tsx`)
 
-Title: the entity's name once loaded, else "Public info". Wide dialog. Tabs appear only when their kind has entered the chain (so an alliance-less pilot never gets an Alliance tab): Character, Corporation, Alliance, plus Employment for a real, found, non-NPC character (`:154-164`).
+Title: the entity's name once loaded, else "Public info", with zKillboard and Open in EVE beside it. Wide dialog. Only a player pilot has tabs: Overview, Employment and, when a Character is signed in and this is not one of yours, Interactions. Corporation and alliance names are links that open their own Show Info; Back returns.
 
-- **Open with a character id**: `loadPilotProfile` (`src/features/travel/pilotLookup.ts:79`) = public character info (cached static, 404 -> "not found", other failures -> error) joined with the _live_ affiliation (affiliation wins over the cached corporation id, which can be stale); then corporation info, then alliance info load in sequence; corporation/alliance tab ids follow the live affiliation. **Corporation id / alliance id**: skip straight to that tab (alliance via the corp's `alliance_id`).
-- **Character tab**: Pilot Lookup's `PilotProfileView` (identity, security status, zKillboard stats from `src/lib/zkillboard.ts`, top ships, recent kills and losses; stats cached 10 min, `PILOT_STATS_CACHE_MS`, failures never cached). NPC agent (CCP id block, `isNpcCharacterId`): slim card — portrait, "NPC agent", corporation button (switches to Corporation tab), faction, hint "An agent run by CCP, not a player. There's no killboard or employment history to show." (`NpcCharacterCard`, `:327`). Unknown character: "This character couldn't be found" / "EVE has no character with this id."
-- **Corporation tab** (`src/features/character/PublicInfoCorporationTab.tsx`): logo, `[ticker]`, alliance (button -> Alliance tab; "since MMM YYYY" from alliance history), Player/NPC corporation, War eligible tag, zKillboard and Website external links; zKillboard Snuggly↔Dangerous / Solo↔Gang meters; tiles Members, Age (years/months), Tax (only if ESI states it), Kills, Losses, ISK destroyed (not for NPC corps); CEO and Founder (person links), Founded, Home station (name resolved), Faction, Shares; most-flown hulls; description (EVE markup, scrollable); alliance history timeline (each past alliance an `AllianceLink`, "ongoing" vs period). NPC corporation skips killboard and alliance history. Each part loads independently, so one failure never blanks the rest.
-- **Alliance tab** (`PublicInfoAllianceTab.tsx`): logo, ticker, executor, founder, founding corporation, founded, faction; zKillboard meters and figures; tiles Corporations, Pilots (zKillboard's count — ESI has no alliance headcount), Age; "Member corporations (N)" list, each opening in the modal.
+- **Character**: `loadPilotProfile` (`src/features/travel/pilotLookup.ts`) = public character info (cached static, 404 -> "not found") joined with the _live_ affiliation, which wins over the cached corporation id. Overview is Pilot Lookup's `PilotProfileView` in its dialog order: identity (alliance left out when there is none), four figures (security status, age, kills and losses in 30 days), threat band, ships, the six-month kill chart (one line when there were none), recent kills and losses, and an All time fold (meters, hours, figures). NPC agent (`isNpcCharacterId`): slim card. Unknown character: "This character couldn't be found".
+- **Corporation** (`src/features/character/PublicInfoCorporationTab.tsx`): logo, `[ticker]`, alliance link ("since MMM YYYY" from alliance history), War eligible tag, wars, figures, ships, where they fight, and folds (see `What viewers ask`). NPC corporation has its own view. Each part loads independently, so one failure never blanks the rest.
+- **Alliance** (`PublicInfoAllianceTab.tsx`): logo, ticker, executor, founder, founding corporation, founded, faction; zKillboard figures; "Member corporations (N)" list, each opening in the dialog.
 - **Employment tab** (`PublicInfoEmploymentTab.tsx`): corporation history (ESI public); empty: "No employment history" / "This character has no public corporation history to show."
-- States: per-tab spinner while loading; error `EmptyState` "load failed"; `unknown` for a missing character. A new request restarts all three tab states (`useEffect` on `request`, `:87-142`).
+- States: spinner while loading; "Could not load" with Try again; "not found" for a missing character. One keyed load (`useKeyedLoad`) per kind and id.
 - Scopes: none (all public ESI and zKillboard). Data source note: zKillboard is a third-party fetch from the browser (`https://zkillboard.com/api/...`, `src/lib/zkillboard.ts:216`).
 
 ## Skill Detail modal (`src/components/SkillDetailModal.tsx`)
@@ -103,7 +102,7 @@ Mounted while `?info=type-<id>` is set; lazy-loads `ItemDetailModal` (guarded ch
 
 ## Related docs
 
-Corporation pages that open Show Info links (`CorpRoster`): `docs/features/corp.md`; Item Detail: `docs/features/assets.md`; Pilot Lookup (same profile view as the Character tab): `docs/features/pilot-lookup.md`; share creation UX: `docs/features/share-links.md`. Shell-side hooks (where the modals are mounted and what closes them): `docs/features/app-shell.md`.
+Corporation pages that open Show Info links (`CorpRoster`): `docs/features/corp.md`; Item Detail: `docs/features/assets.md`; Pilot Lookup (same profile view as the dialog's Overview): `docs/features/pilot-lookup.md`; share creation UX: `docs/features/share-links.md`. Shell-side hooks (where the modals are mounted and what closes them): `docs/features/app-shell.md`.
 
 ## Observed gaps
 
@@ -111,7 +110,7 @@ Corporation pages that open Show Info links (`CorpRoster`): `docs/features/corp.
 - Share creation silently does nothing for Appraisal when no Character is active (`handleShare` early return, `src/features/market/AppraisalPanel.tsx:190`); the Share button is disabled when `!isSyncConfigured()` (`:591`), while the Fitting path instead shows "Couldn't create the Share Link" (`useFittingExport.ts:72-76`).
 - A Share Link cannot be revoked or extended: rules deny update/delete, TTL fixed 7 days (`firestore.rules:243`); reuse state is in memory only, so after a reload the same content mints a new doc.
 - The FAQ's "What We Store" does not list Share Links, though each stores the appraisal's items/prices or the fitting code in a public-by-id Firestore doc (`src/features/faq/whatWeStore.ts`).
-- zKillboard calls are made directly from the browser to `zkillboard.com` (`src/lib/zkillboard.ts`); a zKillboard outage degrades the Character/Corporation/Alliance stats to a note while ESI parts still render.
+- zKillboard calls are made directly from the browser to `zkillboard.com` (`src/lib/zkillboard.ts`); a zKillboard outage degrades the pilot, corporation and alliance stats to a note while ESI parts still render.
 - `?info=` opened cold with an unknown/invalid id shape is silently ignored (`src/lib/entityInfo.ts:27`), no error state.
 - Item name fallback "Type #{id}" is hardcoded English in code (`ItemInfoModal.tsx:42`), not an i18n key.
 
@@ -120,8 +119,8 @@ Corporation pages that open Show Info links (`CorpRoster`): `docs/features/corp.
 1. **Why is a click on a corp name a URL change, not component state?** So middle-click/new-tab/copy-link work and Back closes the modal with no extra code (`src/features/entities/EntityInfoRoute.tsx:28` header; DESIGN.md §6c "Real links").
 2. **How does Close avoid leaving the app on a cold link?** Close always replaces with the same URL minus `info`; it never calls Back (`EntityInfoRoute.tsx`).
 3. **Why drill-down replaces history?** One Back/Close must return to the page, not walk back through character -> corp -> alliance (`EntityInfoRoute.tsx:41`, `EntityLink.tsx:45`).
-4. **What does a pilot see for an NPC agent?** A slim card, no killboard/employment (`PublicInfoModal.tsx:154,327`).
-5. **Why is the corporation tab driven by live affiliation, not the cached record?** The cached public character info is static; affiliation moves (`src/features/travel/pilotLookup.ts:79`).
+4. **What does a pilot see for an NPC agent?** A slim card, no killboard/employment (`PublicInfoModal.tsx`).
+5. **Why does a pilot's corporation follow live affiliation, not the cached record?** The cached public character info is static; affiliation moves (`src/features/travel/pilotLookup.ts:79`).
 6. **What scopes does Show Info need?** None; all ESI public and zKillboard. Skill Detail reads the active Character's skills only if granted and skips the queue when its scope is missing (`SkillDetailModal.tsx`, `skipQueueWithoutScope`).
 7. **How long does a Share Link live and who can read it?** 7 days from creation, not extended by opening; anyone with the id can read all of it; no uid stored (`shareStore.ts:23`, `firestore.rules:243`).
 8. **Can someone enumerate links?** `list` is denied, keys are 6 chars of a 31-letter alphabet (~30 bits) (`firestore.rules:243`, `src/engine/share/shareId.ts`).

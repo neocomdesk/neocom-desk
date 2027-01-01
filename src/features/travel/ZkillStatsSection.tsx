@@ -128,7 +128,10 @@ export function ZkillRatioMeters({ stats }: { stats: PilotStats }) {
       aria-label={t('travel.pilot.fightTitle')}
       className="flex h-full flex-col gap-2.5 rounded-xs border border-line bg-panel px-3 py-2.5"
     >
-      <h3 className={termClassName}>{t('travel.pilot.fightTitle')}</h3>
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className={termClassName}>{t('travel.pilot.fightTitle')}</h3>
+        <span className={eyebrowClassName}>{t('publicInfo.allTime')}</span>
+      </div>
       <div className="grid flex-1 auto-cols-fr grid-flow-col grid-rows-[auto_auto_auto] gap-x-2.5 @3xl/profile:grid-flow-row @3xl/profile:grid-rows-none @3xl/profile:content-around @3xl/profile:gap-y-2.5">
         {stats.dangerRatio !== null && (
           <RatioMeter

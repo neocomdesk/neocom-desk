@@ -44,7 +44,7 @@ const CORP = {
 function renderTab(data: PublicCorporationInfo = CORP) {
   return render(
     <MemoryRouter>
-      <PublicInfoCorporationTab data={data} allianceId={null} />
+      <PublicInfoCorporationTab data={data} />
     </MemoryRouter>
   );
 }
