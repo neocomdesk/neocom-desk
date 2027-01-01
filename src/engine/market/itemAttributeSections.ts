@@ -81,24 +81,47 @@ function nameDamageGroup(group: AttributeGroup): AttributeGroup {
 export const KEY_FIGURES = 'Key figures';
 
 const HULL_KEY_IDS = [14, 13, 12, 1154, 101, 102, 48, 11, 37, 283, 1271];
-const ITEM_KEY_IDS = [
+const FEWEST_HULL_FIGURES = 2;
+const ITEM_LEAD_IDS = [
   114, 118, 117, 116, 64, 51, 54, 158, 160, 654, 653, 281, 68, 84, 77, 90, 97, 103, 105, 20, 73, 37,
-  1272, 50, 30, 6, 204,
+  1272, 204,
 ];
-const FEWEST_KEY_FIGURES = 2;
+const ITEM_FITTING_IDS = [50, 30, 6];
+const HULL_BODY_IDS = [4, 9, 109, 110, 111, 113, 161];
+const TIER_AND_SKILL_IDS = [422, 633, 790];
+const OVERLOAD_IDS = [
+  1181, 1205, 1206, 1208, 1210, 1222, 1223, 1225, 1226, 1230, 1231, 1486, 1935, 1936, 1937, 6543,
+  6545,
+];
+const BOILERPLATE_IDS: ReadonlySet<number> = new Set([
+  ...HULL_BODY_IDS,
+  ...TIER_AND_SKILL_IDS,
+  ...OVERLOAD_IDS,
+]);
+const BOILERPLATE_CATEGORIES: ReadonlySet<string> = new Set(['Heat', 'Required Skills']);
+
+function keyAttributes(sections: readonly AttributeSection[], kind: ItemKind): DisplayAttribute[] {
+  const groups = sections.flatMap((s) => (s.kind === 'group' ? [s.group] : []));
+  const byId = new Map(groups.flatMap((g) => g.attributes.map((a) => [a.attributeId, a] as const)));
+  const pick = (ids: readonly number[]) => ids.flatMap((id) => byId.get(id) ?? []);
+  if (kind === 'hull') {
+    const figures = pick(HULL_KEY_IDS);
+    return figures.length < FEWEST_HULL_FIGURES ? [] : figures;
+  }
+  const placed = new Set([...ITEM_LEAD_IDS, ...ITEM_FITTING_IDS]);
+  const others = groups
+    .filter((g) => !BOILERPLATE_CATEGORIES.has(g.category))
+    .flatMap((g) => g.attributes)
+    .filter((a) => !placed.has(a.attributeId) && !BOILERPLATE_IDS.has(a.attributeId));
+  return [...pick(ITEM_LEAD_IDS), ...others, ...pick(ITEM_FITTING_IDS)];
+}
 
 export function splitKeyFigures(
   sections: readonly AttributeSection[],
   kind: ItemKind
 ): { key: AttributeSection[]; rest: AttributeSection[] } {
-  const ids = kind === 'hull' ? HULL_KEY_IDS : ITEM_KEY_IDS;
-  const byId = new Map(
-    sections.flatMap((s) =>
-      s.kind === 'group' ? s.group.attributes.map((a) => [a.attributeId, a] as const) : []
-    )
-  );
-  const attributes = ids.flatMap((id) => byId.get(id) ?? []);
-  if (attributes.length < FEWEST_KEY_FIGURES) return { key: [], rest: [...sections] };
+  const attributes = keyAttributes(sections, kind);
+  if (attributes.length === 0) return { key: [], rest: [...sections] };
   const lifted = new Set(attributes.map((a) => a.attributeId));
   const rest: AttributeSection[] = [];
   const key: AttributeSection[] = [{ kind: 'group', group: { category: KEY_FIGURES, attributes } }];
