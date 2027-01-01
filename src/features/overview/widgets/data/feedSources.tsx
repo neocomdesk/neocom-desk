@@ -155,9 +155,12 @@ function SpExtrasSource() {
     useSpExtractionThresholdSp,
     useSpFarmCharacters
   );
-  const price = useExtractionPrices();
-
-  const { hubName, loaded, net } = price;
+  const pricedIds = useMemo(
+    () => (activeCharacterId === null ? [] : [activeCharacterId]),
+    [activeCharacterId]
+  );
+  const { hubName, loaded, netById } = useExtractionPrices(pricedIds);
+  const net = activeCharacterId === null ? null : (netById.get(activeCharacterId) ?? null);
   const extras = useMemo(
     () => (hydrated ? { monitoring, thresholdSp, price: { hubName, loaded, net } } : null),
     [hydrated, monitoring, thresholdSp, hubName, loaded, net]
