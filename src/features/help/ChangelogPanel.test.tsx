@@ -7,7 +7,7 @@ import { ChangelogPanel } from './ChangelogPanel';
 describe('ChangelogPanel', () => {
   it('opens the newest entry only, and opens an older one on request', async () => {
     render(<ChangelogPanel />);
-    const [newest, older] = await screen.findAllByRole('button', { name: /2026/ });
+    const [newest, older] = await screen.findAllByRole('button', { name: /, \d{4}$/ });
     expect(newest).toHaveAttribute('aria-expanded', 'true');
     expect(older).toHaveAttribute('aria-expanded', 'false');
 
