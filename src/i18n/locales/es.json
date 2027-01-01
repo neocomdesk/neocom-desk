@@ -28317,10 +28317,10 @@
     "copy": "Copiar",
     "copied": "Copiado",
     "copyFailed": "Error al copiar",
-    "failed": "No se ha podido enviar. Tu mensaje sigue aquí.",
+    "failed": "No se pudo enviar. Tu mensaje sigue aquí.",
     "limited": "Ahora no se puede enviar más. Inténtalo más tarde.",
     "discordInstead": "Publicarlo en Discord",
     "sent": "Comentarios enviados. Gracias.",
-    "unavailable": "No se ha podido abrir el formulario."
+    "unavailable": "No se pudo abrir el formulario."
   }
 }

@@ -16620,7 +16620,7 @@
       "tabChangelog": "更新日志",
       "tabSupport": "支持",
       "communityTitle": "错误、想法和交流",
-      "communityBody": "用下方按钮提交问题或建议，或在 <discord>Discord</discord> 上交流。",
+      "communityBody": "用下方按钮提交错误或想法，或在 <discord>Discord</discord> 上交流。",
       "communityHint": "报告错误时，请附上操作步骤和你预期发生的情况。",
       "sourceTitle": "源代码",
       "sourceBody": "在 <repo>GitHub</repo> 上开源。欢迎提交拉取请求。",
@@ -25890,8 +25890,8 @@
     "title": "发送反馈",
     "kindLabel": "反馈类型",
     "kind": {
-      "bug": "问题",
-      "idea": "建议",
+      "bug": "错误",
+      "idea": "想法",
       "other": "其他"
     },
     "prompt": {
