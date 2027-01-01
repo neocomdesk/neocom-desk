@@ -4,6 +4,11 @@ import {
   type StockBelowTargetFire,
 } from '@/engine/stockTargets/stockAlert';
 import {
+  diffPriceZoneEntered,
+  type PriceZoneEnteredFire,
+  type PriceZoneSnapshot,
+} from '@/engine/market/priceZones';
+import {
   diffIncursionNearby,
   type IncursionAlertSnapshot,
   type IncursionNearbyFire,
@@ -150,6 +155,7 @@ import {
   corpWalletCopy,
   priceAlertCopy,
   stockBelowTargetCopy,
+  priceZoneCopy,
   incursionNearbyCopy,
   skyhookRaidableNearbyCopy,
   type SkyhookNames,
@@ -211,6 +217,7 @@ export type AnyNotificationFire =
   | ShipLostFire
   | CharacterNeedsLoginFire
   | StockBelowTargetFire
+  | PriceZoneEnteredFire
   | IncursionNearbyFire
   | SkyhookRaidableNearbyFire
   | CommunityJoinRequestFire
@@ -257,6 +264,7 @@ export const SNAPSHOT_SOURCES = {
   corpWallet: source<CorpWalletSnapshot>('corpWallet'),
   priceAlert: source<PriceAlertSnapshot>('priceAlert'),
   stockTargets: source<StockAlertSnapshot>('stockTargets'),
+  priceZones: source<PriceZoneSnapshot>('priceZones'),
   kills: source<ShipLossSnapshot, ShipLostNames>('kills'),
   incursions: source<IncursionAlertSnapshot, IncursionNames>('incursions'),
   skyhooksNearby: source<SkyhookAlertSnapshot, SkyhookNames>('skyhooksNearby'),
@@ -628,6 +636,14 @@ export const NOTIFICATION_EVENT_ENTRIES = {
     source: SNAPSHOT_SOURCES.priceAlert,
     diff: diffPriceAlertTriggered,
     copy: priceAlertCopy,
+    projection: null,
+    thresholds: null,
+    rowHintKey: null,
+  }),
+  priceZoneEntered: defineEvent({
+    source: SNAPSHOT_SOURCES.priceZones,
+    diff: diffPriceZoneEntered,
+    copy: priceZoneCopy,
     projection: null,
     thresholds: null,
     rowHintKey: null,

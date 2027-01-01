@@ -1,6 +1,6 @@
 # Market, Hauling, LP Store, Contract search: feature inventory
 
-Scope: `/market` (Browser, Open orders, Stock, History, Appraisal, Hauling; back from Travel by `20261021-211648-hauling-moves-back-from-travel-to-market`, #4702), LP Store (now the Wallet tab `/wallet/lp-store`, `20261010-200446`, #3527), and the Item search + Courier tabs of `/contracts`. Source of truth is code; each section cites `path:line`. Glossary terms per `GLOSSARY.md`. Decisions: `docs/context/decisions/`. ADRs: 0002 (Fuzzwork prices), 0003 (Browser reads ESI order books), 0013 (public contract snapshot), 0015 (tab = path segment, URL holds view state), 0017 (DataTable stacks by class).
+Scope: `/market` (Browser, Open orders, Stock, History, Appraisal, Hauling, Price zones; back from Travel by `20261021-211648-hauling-moves-back-from-travel-to-market`, #4702), LP Store (now the Wallet tab `/wallet/lp-store`, `20261010-200446`, #3527), and the Item search + Courier tabs of `/contracts`. Source of truth is code; each section cites `path:line`. Glossary terms per `GLOSSARY.md`. Decisions: `docs/context/decisions/`. ADRs: 0002 (Fuzzwork prices), 0003 (Browser reads ESI order books), 0013 (public contract snapshot), 0015 (tab = path segment, URL holds view state), 0017 (DataTable stacks by class).
 
 ## Summary table
 
@@ -489,6 +489,12 @@ Price alert (`PriceAlertForm.tsx`, `PriceAlertDialog.tsx`, `ItemPriceAlertBell.t
 
 `src/app/GlobalPasteRouter.tsx`, mounted in Layout. Ctrl/Cmd+V anywhere not in a field (an open dialog or sidebar does not block it): `pasteDestination` (`engine/import/pasteDestination`) classifies the clipboard as an EFT fit (-> `FITTINGS_PATH` with `fittingLoadText`) or an item list (-> `/market/appraisal` with `appraiseText`); anything else is ignored. No confirm step; parsers and catalogue load lazily on first paste. Decisions: `20261001-211035-...`, `20261002-133425-...`. Observed gaps: no visible hint of the shortcut outside Help shortcuts; a failed classification gives no feedback.
 
+## 4a. Price zones (`/market/zones`)
+
+`PriceZonesPanel` (`src/features/market/`), needs a pilot. Two tables for the active Character at the Market hub's region: Quickbar items **low**, and held items (loose, not assembled, not blueprint copies) **high**, with Paid and "vs paid" from `loadStockCostBases` (blank when unknown). Zone = `pricePosition` on the latest daily average (`engine/market/priceZones.ts`). History: at most 100 types, `loadPriceHistory` cached a day, Quickbar first then holdings by hub value (`priceZonesData.ts`); a footer counts usual and thin items or says the list was capped.
+
+Alert `priceZoneEntered`: off by default (`defaultChannels: 'off'`), ticked on the tab or in Settings > Notifications, foreground poller only (slow domain, active Character only). Fires when a read price moves into a zone the pilot can act on; a failed read keeps the last one; a hub change starts afresh.
+
 ## 4b. Stock (`/market/stock`, Stock Lists)
 
 Issue #3521; scope decision `20261010-182330-stock-targets-v1-scope`. A tab entry with `deep: true`: `/market/stock` lists the markets the pilot stocks (or opens the only one), `/market/stock/<list id>` opens one. Entry `features/stockTargets/StockTab.tsx`. Terms per `GLOSSARY.md`: **Stock List** (a "market" in the UI), **Stock Target**, **Shortfall**.
@@ -737,6 +743,16 @@ Open it in Market. Above the order book it says whether the price is above, belo
 - Login: not needed
 - Also asked as: price high or low, should I sell now, 90 day, price war, how crowded, thin market, days of stock
 - Answer id: `market-item-facts`
+
+### What is cheap to buy or high enough to sell?
+
+Open **Price zones** in Market. It lists Quickbar items that are low and items you hold that are high against their last 90 days, with what you paid where it is known. Tick **Alert me when an item enters a zone** to hear about the next one while the app is open.
+
+- Why: Checking items one at a time misses the good moments.
+- Page: `/market/zones`
+- Login: needed
+- Also asked as: what should I sell, buy low, sell high, price zones, cheap items
+- Answer id: `market-price-zones`
 
 ### How do I find an item near me?
 

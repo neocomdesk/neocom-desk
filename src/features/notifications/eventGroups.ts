@@ -36,6 +36,7 @@ const GROUP_OF: Record<NotificationEventId, EventGroupKey | 'corp' | 'eve'> = {
   ordersLapsing: 'market',
   walletBalanceChanged: 'market',
   stockBelowTarget: 'market',
+  priceZoneEntered: 'market',
   priceAlertTriggered: 'market',
   newMail: 'mailCalendar',
   newCalendarEvent: 'mailCalendar',

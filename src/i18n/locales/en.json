@@ -14992,6 +14992,12 @@
       "pushTest": {
         "title": "Test alert",
         "body": "Closed-app alerts reach this device."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}} is low against recent prices",
+        "highTitle": "{{item}} is high against recent prices",
+        "lowBody": "{{pct}}% below its 90-day median, at {{price}} ISK.",
+        "highBody": "{{pct}}% above its 90-day median, at {{price}} ISK."
       }
     },
     "dailyDigest": {
@@ -15016,7 +15022,8 @@
       "orders": "Log in to see your open orders.",
       "history": "Log in to see your wallet transactions.",
       "stock": "Log in to track stock targets against your assets.",
-      "hauling": "Using the fees and order slots of a new pilot. Log in to use yours."
+      "hauling": "Using the fees and order slots of a new pilot. Log in to use yours.",
+      "zones": "Log in to see which of your items are low or high against recent prices."
     },
     "mutamarket": {
       "priceFrom": "Price from MutaMarket",
@@ -15190,7 +15197,8 @@
       "history": "History",
       "transactions": "Transactions",
       "appraisal": "Appraisal",
-      "hauling": "Hauling"
+      "hauling": "Hauling",
+      "zones": "Price zones"
     },
     "hauling": {
       "dataAgeNote": "EVE refreshes these market prices about every 5 minutes.",
@@ -16805,7 +16813,33 @@
       "count_other": "{{count}} skills"
     },
     "quantityAffix": "×",
-    "expiryAffix": "Exp "
+    "expiryAffix": "Exp ",
+    "zones": {
+      "basis": "{{region}}: latest daily average against the 90-day median",
+      "alert": "Alert me when an item enters a zone",
+      "lowTitle": "Low against recent prices",
+      "lowSource": "In your Quickbar",
+      "highTitle": "High against recent prices",
+      "highSource": "Held by this pilot",
+      "price": "Price",
+      "vsMedian": "vs median",
+      "range": "90-day range",
+      "held": "Held",
+      "paid": "Paid",
+      "vsPaid": "vs paid",
+      "lowEmpty": "Nothing in your Quickbar is low right now.",
+      "lowNoPins": "Add items to the Quickbar to watch for low prices.",
+      "highEmpty": "Nothing you hold is high right now.",
+      "noAssets": "Your assets could not be read.",
+      "checked_one": "{{count}} item checked",
+      "checked_other": "{{count}} items checked",
+      "usual_one": "{{count}} at a usual price",
+      "usual_other": "{{count}} at usual prices",
+      "thin_one": "{{count}} without enough recent history",
+      "thin_other": "{{count}} without enough recent history",
+      "capped": "Checked {{checked}} of {{total}}: Quickbar first, then what you hold by value.",
+      "error": "Price history could not be read."
+    }
   },
   "error": {
     "title": "Something went wrong",
@@ -17686,7 +17720,8 @@
         "fleetInviteSent": "Fleet invite sent",
         "priceAlertTriggered": "Quickbar price alert",
         "shipLost": "Ship lost",
-        "characterNeedsLogin": "Character needs to log in again"
+        "characterNeedsLogin": "Character needs to log in again",
+        "priceZoneEntered": "Price zone entered"
       },
       "vettingSharedHint": "Sent when a pilot shares a report with your corporation. Reaches reviewers who opened Vetting in the last 30 days.",
       "claimFiledHint": "Sent when a pilot files an SRP Claim, or a Loss Claim on a Fleet Op you created. SRP Claims reach SRP officers who opened SRP in the last 30 days.",

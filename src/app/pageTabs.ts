@@ -97,6 +97,7 @@ export const MARKET_TABS = definePageTabs('/market', [
   { id: 'history', labelKey: 'market.sections.history' },
   { id: 'appraisal', labelKey: 'market.sections.appraisal' },
   { id: 'hauling', labelKey: 'market.sections.hauling' },
+  { id: 'zones', labelKey: 'market.sections.zones' },
 ]);
 
 export const ASSETS_TABS = definePageTabs('/assets', [

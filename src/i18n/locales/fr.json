@@ -15726,6 +15726,12 @@
       "pushTest": {
         "title": "Alerte de test",
         "body": "Les alertes application fermée parviennent à cet appareil."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}} est bas par rapport aux prix récents",
+        "highTitle": "{{item}} est haut par rapport aux prix récents",
+        "lowBody": "{{pct}} % sous sa médiane sur 90 jours, à {{price}} ISK.",
+        "highBody": "{{pct}} % au-dessus de sa médiane sur 90 jours, à {{price}} ISK."
       }
     },
     "dailyDigest": {
@@ -15752,7 +15758,8 @@
       "orders": "Connectez-vous pour voir vos ordres ouverts.",
       "history": "Connectez-vous pour voir les transactions de votre portefeuille.",
       "stock": "Connectez-vous pour suivre vos objectifs de stock par rapport à vos possessions.",
-      "hauling": "Utilise les frais et les emplacements d'ordres d'un nouveau pilote. Connectez-vous pour utiliser les vôtres."
+      "hauling": "Utilise les frais et les emplacements d'ordres d'un nouveau pilote. Connectez-vous pour utiliser les vôtres.",
+      "zones": "Connectez-vous pour voir lesquels de vos objets sont bas ou hauts par rapport aux prix récents."
     },
     "mutamarket": {
       "priceFrom": "Prix de MutaMarket",
@@ -15932,7 +15939,8 @@
       "history": "Historique",
       "transactions": "Transactions",
       "appraisal": "Évaluation",
-      "hauling": "Transport"
+      "hauling": "Transport",
+      "zones": "Zones de prix"
     },
     "hauling": {
       "dataAgeNote": "EVE actualise ces prix du marché environ toutes les 5 minutes.",
@@ -17612,7 +17620,36 @@
       "count_other": "{{count}} compétences"
     },
     "quantityAffix": "×",
-    "expiryAffix": "Exp "
+    "expiryAffix": "Exp ",
+    "zones": {
+      "basis": "{{region}} : dernière moyenne quotidienne face à la médiane sur 90 jours",
+      "alert": "M’alerter quand un objet entre dans une zone",
+      "lowTitle": "Bas par rapport aux prix récents",
+      "lowSource": "Dans votre Barre rapide",
+      "highTitle": "Haut par rapport aux prix récents",
+      "highSource": "Détenus par ce pilote",
+      "price": "Prix",
+      "vsMedian": "vs médiane",
+      "range": "Plage sur 90 jours",
+      "held": "Détenu",
+      "paid": "Payé",
+      "vsPaid": "vs payé",
+      "lowEmpty": "Rien dans votre Barre rapide n’est bas pour le moment.",
+      "lowNoPins": "Ajoutez des objets à la Barre rapide pour surveiller les prix bas.",
+      "highEmpty": "Rien de ce que vous détenez n’est haut pour le moment.",
+      "noAssets": "Impossible de lire vos possessions.",
+      "checked_one": "{{count}} objet vérifié",
+      "checked_many": "{{count}} objets vérifiés",
+      "checked_other": "{{count}} objets vérifiés",
+      "usual_one": "{{count}} à un prix habituel",
+      "usual_many": "{{count}} à des prix habituels",
+      "usual_other": "{{count}} à des prix habituels",
+      "thin_one": "{{count}} sans historique récent suffisant",
+      "thin_many": "{{count}} sans historique récent suffisant",
+      "thin_other": "{{count}} sans historique récent suffisant",
+      "capped": "{{checked}} sur {{total}} vérifiés : la Barre rapide d’abord, puis vos possessions par valeur.",
+      "error": "L’historique des prix n’a pas pu être lu."
+    }
   },
   "error": {
     "title": "Une erreur s'est produite",
@@ -18515,7 +18552,8 @@
         "fleetInviteSent": "Invitation de flotte envoyée",
         "priceAlertTriggered": "Alerte de prix de la barre rapide",
         "shipLost": "Vaisseau perdu",
-        "characterNeedsLogin": "Le personnage doit se reconnecter"
+        "characterNeedsLogin": "Le personnage doit se reconnecter",
+        "priceZoneEntered": "Zone de prix atteinte"
       },
       "vettingSharedHint": "Envoyée quand un pilote partage un rapport avec votre corporation. Atteint les examinateurs qui ont ouvert Vérification dans les 30 derniers jours.",
       "claimFiledHint": "Envoyée quand un pilote dépose une demande SRP, ou une demande de perte sur une op de flotte que vous avez créée. Les demandes SRP atteignent les officiers SRP qui ont ouvert SRP dans les 30 derniers jours.",

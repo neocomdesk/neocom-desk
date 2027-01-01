@@ -1,0 +1,275 @@
+import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  Button,
+  Checkbox,
+  DataTable,
+  EmptyState,
+  IskAmount,
+  Panel,
+  Spinner,
+  TypeIcon,
+  type DataTableColumn,
+} from '@/components/ui';
+import { percentVsPaid } from '@/engine/market/paidVsPrice';
+import { loadStockCostBases } from '@/features/assets/stockCostBasis';
+import { useNotificationAsk } from '@/features/notifications/useNotificationAsk';
+import {
+  characterEventPrefs,
+  isEventEnabledFor,
+  setMutedForCharacters,
+  useNotificationPreferences,
+} from '@/features/notifications/preferences';
+import { getTradeHub, DEFAULT_TRADE_HUB } from '@/market/hubs';
+import { formatCount } from '@/lib/formatCount';
+import { cx } from '@/lib/cx';
+import { useHydratedStore } from '@/lib/useHydratedStore';
+import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { formatVsMedianPct } from './format';
+import { useHubFor } from './hub';
+import { MarketItemLink } from './MarketItemLink';
+import { loadPriceZoneItems, type PriceZoneItem } from './priceZonesData';
+
+interface ZoneRow extends PriceZoneItem {
+  reading: NonNullable<PriceZoneItem['reading']>;
+  paid: number | null;
+  vsPaid: number | null;
+}
+
+const ALERT = { kind: 'event', eventId: 'priceZoneEntered' } as const;
+
+async function loadZones(characterId: number, hubId: string) {
+  const hub = getTradeHub(hubId) ?? DEFAULT_TRADE_HUB;
+  const result = await loadPriceZoneItems(characterId, hub);
+  const inZone = (state: 'low' | 'high') =>
+    result.items.filter(
+      (item): item is PriceZoneItem & { reading: ZoneRow['reading'] } =>
+        item.reading?.state === state
+    );
+  const low = inZone('low').filter((item) => item.pinned);
+  const high = inZone('high').filter((item) => item.held > 0);
+  const bases = await loadStockCostBases(
+    characterId,
+    high.map((item) => ({ type_id: item.typeId, quantity: item.held }))
+  ).catch(() => new Map<number, { unitCost: number }>());
+  return {
+    ...result,
+    hub,
+    low: low.map((item): ZoneRow => ({ ...item, paid: null, vsPaid: null })),
+    high: high.map((item): ZoneRow => {
+      const paid = bases.get(item.typeId)?.unitCost ?? null;
+      return {
+        ...item,
+        paid,
+        vsPaid: paid === null ? null : percentVsPaid(item.reading.price, paid),
+      };
+    }),
+    usual: result.items.filter((item) => item.reading?.state === 'usual').length,
+    thin: result.items.filter((item) => item.reading === null).length,
+  };
+}
+
+function AlertToggle({ characterId }: { characterId: number }) {
+  const { t } = useTranslation();
+  const hydrated = useHydratedStore(useNotificationPreferences);
+  const prefs = useNotificationPreferences((state) => state.value);
+  const { permission, enable } = useNotificationAsk(true);
+  const events = characterEventPrefs(prefs, characterId);
+  const on =
+    isEventEnabledFor(events, ALERT.eventId, 'feed') ||
+    isEventEnabledFor(events, ALERT.eventId, 'browser');
+
+  function change(next: boolean) {
+    void setMutedForCharacters([characterId], ALERT, !next);
+    if (next && permission === 'default') void enable();
+  }
+
+  return (
+    <label className="inline-flex cursor-pointer items-center gap-2 text-xs touch:min-h-9">
+      <Checkbox
+        checked={on}
+        disabled={!hydrated}
+        onChange={(event) => change(event.target.checked)}
+      />
+      {t('market.zones.alert')}
+    </label>
+  );
+}
+
+function useZoneColumns(hubId: string, held: boolean): DataTableColumn<ZoneRow>[] {
+  const { t } = useTranslation();
+  return useMemo(() => {
+    const columns: DataTableColumn<ZoneRow>[] = [
+      {
+        id: 'item',
+        header: t('market.hauling.columns.item'),
+        primary: true,
+        sortValue: (row) => row.name,
+        render: (row) => (
+          <span className="flex min-w-0 items-center gap-2">
+            <TypeIcon typeId={row.typeId} size={32} className="size-6 shrink-0 max-sm:hidden" />
+            <MarketItemLink typeId={row.typeId} hubId={hubId}>
+              {row.name}
+            </MarketItemLink>
+          </span>
+        ),
+      },
+      {
+        id: 'price',
+        header: t('market.zones.price'),
+        align: 'right',
+        cardCorner: true,
+        sortValue: (row) => row.reading.price,
+        render: (row) => <IskAmount value={row.reading.price} />,
+      },
+      {
+        id: 'vsMedian',
+        header: t('market.zones.vsMedian'),
+        align: 'right',
+        stackAffix: { after: ` ${t('market.zones.vsMedian')}` },
+        sortValue: (row) => row.reading.pct,
+        render: (row) => formatVsMedianPct(row.reading.pct),
+      },
+    ];
+    if (held) {
+      columns.push(
+        {
+          id: 'held',
+          header: t('market.zones.held'),
+          align: 'right',
+          stackAffix: { before: `${t('market.zones.held')} ` },
+          sortValue: (row) => row.held,
+          render: (row) => formatCount(row.held),
+        },
+        {
+          id: 'paid',
+          header: t('market.zones.paid'),
+          align: 'right',
+          stackAffix: { before: `${t('market.zones.paid')} ` },
+          sortValue: (row) => row.paid ?? undefined,
+          render: (row) =>
+            row.paid === null ? <span data-dense-omit /> : <IskAmount value={row.paid} />,
+        },
+        {
+          id: 'vsPaid',
+          header: t('market.zones.vsPaid'),
+          align: 'right',
+          stackAffix: { after: ` ${t('market.zones.vsPaid')}` },
+          sortValue: (row) => row.vsPaid ?? undefined,
+          render: (row) =>
+            row.vsPaid === null ? (
+              <span data-dense-omit />
+            ) : (
+              <span
+                className={cx(row.vsPaid > 0 && 'text-success', row.vsPaid < 0 && 'text-danger')}
+              >
+                {formatVsMedianPct(row.vsPaid)}
+              </span>
+            ),
+        }
+      );
+    }
+    columns.push({
+      id: 'range',
+      header: t('market.zones.range'),
+      align: 'right',
+      stackAffix: { before: `${t('market.zones.range')} ` },
+      render: (row) => (
+        <span className="whitespace-nowrap">
+          <IskAmount value={row.reading.low} /> – <IskAmount value={row.reading.high} />
+        </span>
+      ),
+    });
+    return columns;
+  }, [t, hubId, held]);
+}
+
+function ZoneTable({
+  title,
+  source,
+  empty,
+  rows,
+  hubId,
+  held,
+}: {
+  title: string;
+  source: string;
+  empty: string;
+  rows: ZoneRow[];
+  hubId: string;
+  held: boolean;
+}) {
+  const columns = useZoneColumns(hubId, held);
+  return (
+    <Panel title={title} meta={source} padded={rows.length === 0}>
+      {rows.length === 0 ? (
+        <EmptyState variant="inline" title={empty} />
+      ) : (
+        <DataTable
+          label={title}
+          columns={columns}
+          rows={rows}
+          rowKey={(row) => row.typeId}
+          density="compact"
+          stackLayout="dense"
+          defaultSort={{ columnId: 'vsMedian', direction: held ? 'desc' : 'asc' }}
+        />
+      )}
+    </Panel>
+  );
+}
+
+export function PriceZonesPanel({ characterId }: { characterId: number }) {
+  const { t } = useTranslation();
+  const { hubId, hydrated } = useHubFor('market');
+  const load = useCallback(() => loadZones(characterId, hubId), [characterId, hubId]);
+  const { data, status, retry } = useKeyedLoad(hydrated ? `${characterId}:${hubId}` : null, load);
+
+  if (status === 'failed') {
+    return (
+      <EmptyState
+        title={t('market.zones.error')}
+        action={<Button onClick={retry}>{t('common.retry')}</Button>}
+      />
+    );
+  }
+  if (!data) return <Spinner block="panel" label={t('common.loading')} />;
+
+  const counts = [
+    t('market.zones.checked', { count: data.checked }),
+    data.usual > 0 ? t('market.zones.usual', { count: data.usual }) : null,
+    data.thin > 0 ? t('market.zones.thin', { count: data.thin }) : null,
+  ].filter((line) => line !== null);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-text-dim">
+          {t('market.zones.basis', { region: data.regionName })}
+        </p>
+        <AlertToggle characterId={characterId} />
+      </div>
+      <ZoneTable
+        title={t('market.zones.lowTitle')}
+        source={t('market.zones.lowSource')}
+        empty={data.pinnedCount === 0 ? t('market.zones.lowNoPins') : t('market.zones.lowEmpty')}
+        rows={data.low}
+        hubId={data.hub.id}
+        held={false}
+      />
+      <ZoneTable
+        title={t('market.zones.highTitle')}
+        source={t('market.zones.highSource')}
+        empty={data.assetsRead ? t('market.zones.highEmpty') : t('market.zones.noAssets')}
+        rows={data.high}
+        hubId={data.hub.id}
+        held
+      />
+      <p className="text-xs text-text-dim">
+        {data.total > data.checked
+          ? t('market.zones.capped', { checked: data.checked, total: data.total })
+          : counts.join(' · ')}
+      </p>
+    </div>
+  );
+}

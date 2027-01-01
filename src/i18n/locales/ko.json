@@ -14198,6 +14198,12 @@
       "pushTest": {
         "title": "테스트 알림",
         "body": "앱을 닫아도 이 기기에 알림이 도착합니다."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}}의 가격이 최근보다 낮아요",
+        "highTitle": "{{item}}의 가격이 최근보다 높아요",
+        "lowBody": "90일 중앙값보다 {{pct}}% 낮은 {{price}} ISK예요.",
+        "highBody": "90일 중앙값보다 {{pct}}% 높은 {{price}} ISK예요."
       }
     },
     "dailyDigest": {
@@ -14220,7 +14226,8 @@
       "orders": "로그인하면 내 열린 주문을 볼 수 있어요.",
       "history": "로그인하면 내 지갑 거래를 볼 수 있어요.",
       "stock": "로그인하면 내 자산 기준으로 재고 목표를 추적할 수 있어요.",
-      "hauling": "신규 파일럿의 수수료와 주문 슬롯을 사용 중이에요. 내 것을 쓰려면 로그인하세요."
+      "hauling": "신규 파일럿의 수수료와 주문 슬롯을 사용 중이에요. 내 것을 쓰려면 로그인하세요.",
+      "zones": "로그인하면 최근 가격 대비 싸거나 비싼 내 아이템을 볼 수 있어요."
     },
     "mutamarket": {
       "priceFrom": "MutaMarket 가격",
@@ -14388,7 +14395,8 @@
       "history": "내역",
       "transactions": "거래",
       "appraisal": "감정",
-      "hauling": "운송"
+      "hauling": "운송",
+      "zones": "가격 구간"
     },
     "hauling": {
       "dataAgeNote": "EVE는 이 시장 가격을 약 5분마다 갱신해요.",
@@ -15938,7 +15946,30 @@
       "count_other": "스킬 {{count}}개"
     },
     "quantityAffix": "×",
-    "expiryAffix": "만료 "
+    "expiryAffix": "만료 ",
+    "zones": {
+      "basis": "{{region}}: 최근 일 평균과 90일 중앙값 비교",
+      "alert": "아이템이 구간에 들어오면 알림",
+      "lowTitle": "최근 가격보다 낮음",
+      "lowSource": "내 퀵바",
+      "highTitle": "최근 가격보다 높음",
+      "highSource": "이 파일럿의 보유품",
+      "price": "가격",
+      "vsMedian": "중앙값 대비",
+      "range": "90일 범위",
+      "held": "보유",
+      "paid": "구매가",
+      "vsPaid": "구매가 대비",
+      "lowEmpty": "지금 퀵바에는 가격이 낮은 아이템이 없어요.",
+      "lowNoPins": "낮은 가격을 지켜보려면 퀵바에 아이템을 추가하세요.",
+      "highEmpty": "지금 보유품 중 가격이 높은 아이템이 없어요.",
+      "noAssets": "자산을 읽을 수 없었어요.",
+      "checked_other": "{{count}}개 확인",
+      "usual_other": "{{count}}개는 평소 가격",
+      "thin_other": "{{count}}개는 최근 기록 부족",
+      "capped": "{{total}}개 중 {{checked}}개 확인: 퀵바 먼저, 그다음 보유품을 가치순으로.",
+      "error": "가격 기록을 읽을 수 없었어요."
+    }
   },
   "error": {
     "title": "문제가 발생했어요",
@@ -16797,7 +16828,8 @@
         "fleetInviteSent": "함대 초대 전송됨",
         "priceAlertTriggered": "퀵바 가격 알림",
         "shipLost": "함선 손실",
-        "characterNeedsLogin": "캐릭터 재로그인 필요"
+        "characterNeedsLogin": "캐릭터 재로그인 필요",
+        "priceZoneEntered": "가격 구간 진입"
       },
       "vettingSharedHint": "파일럿이 코퍼레이션에 보고서를 공유하면 전송돼요. 최근 30일 안에 심사를 연 심사 담당자에게 도착해요.",
       "claimFiledHint": "파일럿이 SRP 청구를 하거나, 내가 만든 함대 작전에 손실 청구를 하면 전송돼요. SRP 청구는 최근 30일 안에 SRP를 연 SRP 임원에게 도착해요.",

@@ -98,7 +98,7 @@ Code: `src/routes/Alerts.tsx`; `src/features/notifications/*` (see below); `src/
 - Row hints: `extractorExpiringHint` (72 h projection horizon, open the app at least that often), `marketOrderUndercutStationOnlyHint` (own NPC station only, app open).
 - Threshold controls, listed per Character under the opened row's chips (`EventThresholdsList.tsx`; only Characters the event applies to and has on): select choices or ISK inputs (parsed with `parseIskAmount`, committed on blur/Enter), persisted per Character, synced, rebuild the Projection within 1 s (coalesced `PROJECTION_REBUILD_DELAY_MS = 1000`).
 - EVE notifications row expands to Families (Structures, War, Corp Governance, Bills, Moon Mining, PI, plus an Other group for seen types) with a tri-state per family and per type across Characters (`EveNotificationRow.tsx`); each type row opens inline to its Characters.
-- Defaults (absence means default, `eventSelection.ts`): ordinary events both channels on except `feedOnly` events (marketOrderFilled, contractCompleted, contractFailed, walletBalanceChanged) where Device defaults off. EVE types default Alerts-on / Device-off (`EVE_TYPE_DEFAULT`) except StructureUnderAttack, LostShields, LostArmor, Destroyed, OrbitalAttacked, OrbitalReinforced, CorpKicked which are Device-on too. Legacy bare boolean means both channels.
+- Defaults (absence means default, `eventSelection.ts`): ordinary events both channels on except `feedOnly` events (marketOrderFilled, contractCompleted, contractFailed, walletBalanceChanged) where Device defaults off, and `off` events (priceZoneEntered) where both do. EVE types default Alerts-on / Device-off (`EVE_TYPE_DEFAULT`) except StructureUnderAttack, LostShields, LostArmor, Destroyed, OrbitalAttacked, OrbitalReinforced, CorpKicked which are Device-on too. Legacy bare boolean means both channels.
 
 ## Notification Event catalog (27)
 
@@ -125,6 +125,7 @@ Scope of the ESI endpoint (derived from `ESI_REGISTRY`, never hand-copied). "Pus
 | newCalendarEvent | event id above high-water mark | both | `esi-calendar.read_calendar_events.v1` | no | - |
 | calendarEventStarting | event start newly in past (up to one poll late) | both | calendar | yes | - |
 | contractAccepted / contractCompleted / contractFailed | contract status transitions | both / feed only / feed only | `esi-contracts.read_character_contracts.v1` | no | - |
+| priceZoneEntered | a Quickbar item moves low, or a held one high, against its 90-day median (active Character only) | off (opt-in) | none (public history; held items need assets) | no | none; see Market, Price zones |
 | courierDeliveryDue | accepted courier deadline within lead | both | contracts | yes (hedged) | lead 24/12/6/1 h, default 6 |
 | contractExpiring | issued unaccepted contract expiry within lead | both | contracts | yes (hedged) | lead 48/24/12/6 h, default 24 |
 | ordersLapsing | open orders lapsing within lead, one batched alert | both | orders | yes (hedged) | lead 48/24/12/6 h, default 24 |

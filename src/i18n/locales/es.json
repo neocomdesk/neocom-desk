@@ -15726,6 +15726,12 @@
       "pushTest": {
         "title": "Alerta de prueba",
         "body": "Las alertas con la app cerrada llegan a este dispositivo."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}} está bajo respecto a los precios recientes",
+        "highTitle": "{{item}} está alto respecto a los precios recientes",
+        "lowBody": "Un {{pct}} % bajo su mediana de 90 días, a {{price}} ISK.",
+        "highBody": "Un {{pct}} % sobre su mediana de 90 días, a {{price}} ISK."
       }
     },
     "dailyDigest": {
@@ -15752,7 +15758,8 @@
       "orders": "Inicia sesión para ver tus órdenes abiertas.",
       "history": "Inicia sesión para ver las transacciones de tu cartera.",
       "stock": "Inicia sesión para seguir tus objetivos de existencias con tus activos.",
-      "hauling": "Se usan las tarifas y los espacios de órdenes de un piloto nuevo. Inicia sesión para usar los tuyos."
+      "hauling": "Se usan las tarifas y los espacios de órdenes de un piloto nuevo. Inicia sesión para usar los tuyos.",
+      "zones": "Inicia sesión para ver cuáles de tus objetos están baratos o caros respecto a los precios recientes."
     },
     "mutamarket": {
       "priceFrom": "Precio de MutaMarket",
@@ -15932,7 +15939,8 @@
       "history": "Historial",
       "transactions": "Transacciones",
       "appraisal": "Tasación",
-      "hauling": "Transporte"
+      "hauling": "Transporte",
+      "zones": "Zonas de precio"
     },
     "hauling": {
       "dataAgeNote": "EVE actualiza estos precios de mercado aproximadamente cada 5 minutos.",
@@ -17612,7 +17620,36 @@
       "count_other": "{{count}} habilidades"
     },
     "quantityAffix": "×",
-    "expiryAffix": "Cad. "
+    "expiryAffix": "Cad. ",
+    "zones": {
+      "basis": "{{region}}: última media diaria frente a la mediana de 90 días",
+      "alert": "Avisarme cuando un objeto entre en una zona",
+      "lowTitle": "Bajo respecto a los precios recientes",
+      "lowSource": "En tu Barra rápida",
+      "highTitle": "Alto respecto a los precios recientes",
+      "highSource": "En posesión de este piloto",
+      "price": "Precio",
+      "vsMedian": "vs. mediana",
+      "range": "Rango de 90 días",
+      "held": "Cantidad",
+      "paid": "Pagado",
+      "vsPaid": "vs. pagado",
+      "lowEmpty": "Nada de tu Barra rápida está bajo ahora.",
+      "lowNoPins": "Añade objetos a la Barra rápida para vigilar precios bajos.",
+      "highEmpty": "Nada de lo que tienes está alto ahora.",
+      "noAssets": "No se pudieron leer tus activos.",
+      "checked_one": "{{count}} objeto revisado",
+      "checked_many": "{{count}} objetos revisados",
+      "checked_other": "{{count}} objetos revisados",
+      "usual_one": "{{count}} a precio habitual",
+      "usual_many": "{{count}} a precios habituales",
+      "usual_other": "{{count}} a precios habituales",
+      "thin_one": "{{count}} sin historial reciente suficiente",
+      "thin_many": "{{count}} sin historial reciente suficiente",
+      "thin_other": "{{count}} sin historial reciente suficiente",
+      "capped": "Revisados {{checked}} de {{total}}: primero la Barra rápida, después lo que tienes por valor.",
+      "error": "No se pudo leer el historial de precios."
+    }
   },
   "error": {
     "title": "Algo salió mal",
@@ -18515,7 +18552,8 @@
         "fleetInviteSent": "Invitación a la flota enviada",
         "priceAlertTriggered": "Alerta de precio de la barra rápida",
         "shipLost": "Nave perdida",
-        "characterNeedsLogin": "El personaje debe iniciar sesión de nuevo"
+        "characterNeedsLogin": "El personaje debe iniciar sesión de nuevo",
+        "priceZoneEntered": "Zona de precio alcanzada"
       },
       "vettingSharedHint": "Se envía cuando un piloto comparte un informe con tu corporación. Llega a los revisores que abrieron Verificación en los últimos 30 días.",
       "claimFiledHint": "Se envía cuando un piloto presenta una Reclamación de SRP, o una Reclamación de pérdida en una operación de flota que creaste. Las Reclamaciones de SRP llegan a los oficiales de SRP que abrieron SRP en los últimos 30 días.",

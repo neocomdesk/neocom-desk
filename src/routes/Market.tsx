@@ -106,11 +106,13 @@ const TAB_LOADERS = {
   stock: named(() => import('@/features/stockTargets/StockTab'), 'StockTab'),
   history: named(() => import('@/features/market/TransactionsPanel'), 'TransactionsPanel'),
   appraisal: named(() => import('@/features/market/AppraisalPanel'), 'AppraisalPanel'),
+  zones: named(() => import('@/features/market/PriceZonesPanel'), 'PriceZonesPanel'),
 };
 const OrdersTab = lazy(TAB_LOADERS.orders);
 const StockTab = lazy(TAB_LOADERS.stock);
 const TransactionsPanel = lazy(TAB_LOADERS.history);
 const AppraisalPanel = lazy(TAB_LOADERS.appraisal);
+const PriceZonesPanel = lazy(TAB_LOADERS.zones);
 const preloadTab = preloadFrom(TAB_LOADERS);
 
 const ROW_CAP = 15;
@@ -138,7 +140,7 @@ export function Market() {
   }
   const isPhone = useIsPhone();
   const visitor = useVisitorMode();
-  const pilotTab = tab === 'orders' || tab === 'history' || tab === 'stock';
+  const pilotTab = tab === 'orders' || tab === 'history' || tab === 'stock' || tab === 'zones';
   const tabOwnsHeader = !visitor && (tab === 'orders' || tab === 'history');
   const { slots: headerSlots, metaSlot, scopeSlot, actionsSlot } = usePageHeaderSlots();
   const viewsTabsId = useTabsId();
@@ -561,7 +563,9 @@ export function Market() {
           scope={tabOwnsHeader ? scopeSlot : undefined}
           actionsOwnRow={tab === 'browser'}
           actions={
-            usesHubPicker(tab) ? (
+            tab === 'zones' && !visitor ? (
+              <HubField area="market" label={t('market.tradeHub')} className="w-32 sm:w-44" />
+            ) : usesHubPicker(tab) ? (
               <>
                 {tab === 'browser' && (
                   <SegmentedControl
@@ -645,6 +649,9 @@ export function Market() {
             {!visitor && tab === 'stock' && <StockTab activeCharacterId={activeCharacterId} />}
 
             {!visitor && tab === 'history' && <TransactionsPanel headerSlots={headerSlots} />}
+            {!visitor && tab === 'zones' && activeCharacterId !== null && (
+              <PriceZonesPanel characterId={activeCharacterId} />
+            )}
 
             {tab === 'appraisal' && (
               <AppraisalPanel

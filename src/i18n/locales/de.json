@@ -14991,6 +14991,12 @@
       "pushTest": {
         "title": "Testmeldung",
         "body": "Meldungen bei geschlossener App erreichen dieses Gerät."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}} ist im Vergleich zu den letzten Preisen niedrig",
+        "highTitle": "{{item}} ist im Vergleich zu den letzten Preisen hoch",
+        "lowBody": "{{pct}} % unter dem 90-Tage-Median, bei {{price}} ISK.",
+        "highBody": "{{pct}} % über dem 90-Tage-Median, bei {{price}} ISK."
       }
     },
     "dailyDigest": {
@@ -15015,7 +15021,8 @@
       "orders": "Melden Sie sich an, um Ihre offenen Aufträge zu sehen.",
       "history": "Melden Sie sich an, um Ihre Wallet-Transaktionen zu sehen.",
       "stock": "Melden Sie sich an, um Bestandsziele mit Ihren Assets zu verfolgen.",
-      "hauling": "Es werden die Gebühren und Auftragsplätze eines neuen Piloten verwendet. Melden Sie sich an, um Ihre zu nutzen."
+      "hauling": "Es werden die Gebühren und Auftragsplätze eines neuen Piloten verwendet. Melden Sie sich an, um Ihre zu nutzen.",
+      "zones": "Melden Sie sich an, um zu sehen, welche Ihrer Gegenstände gemessen an den letzten Preisen günstig oder teuer sind."
     },
     "mutamarket": {
       "priceFrom": "Preis von MutaMarket",
@@ -15189,7 +15196,8 @@
       "history": "Verlauf",
       "transactions": "Transaktionen",
       "appraisal": "Schätzung",
-      "hauling": "Transport"
+      "hauling": "Transport",
+      "zones": "Preiszonen"
     },
     "hauling": {
       "dataAgeNote": "EVE aktualisiert diese Marktpreise etwa alle 5 Minuten.",
@@ -16804,7 +16812,33 @@
       "count_other": "{{count}} Skills"
     },
     "quantityAffix": "×",
-    "expiryAffix": "Abl. "
+    "expiryAffix": "Abl. ",
+    "zones": {
+      "basis": "{{region}}: letzter Tagesdurchschnitt zum 90-Tage-Median",
+      "alert": "Benachrichtigen, wenn ein Gegenstand in eine Zone kommt",
+      "lowTitle": "Niedrig im Vergleich zu den letzten Preisen",
+      "lowSource": "In Ihrer Quickbar",
+      "highTitle": "Hoch im Vergleich zu den letzten Preisen",
+      "highSource": "Im Besitz dieses Piloten",
+      "price": "Preis",
+      "vsMedian": "zum Median",
+      "range": "90-Tage-Spanne",
+      "held": "Bestand",
+      "paid": "Bezahlt",
+      "vsPaid": "zum Kaufpreis",
+      "lowEmpty": "Derzeit ist nichts in Ihrer Quickbar niedrig.",
+      "lowNoPins": "Fügen Sie Gegenstände zur Quickbar hinzu, um niedrige Preise zu beobachten.",
+      "highEmpty": "Derzeit ist nichts in Ihrem Besitz hoch.",
+      "noAssets": "Ihre Assets konnten nicht gelesen werden.",
+      "checked_one": "{{count}} Gegenstand geprüft",
+      "checked_other": "{{count}} Gegenstände geprüft",
+      "usual_one": "{{count}} zum üblichen Preis",
+      "usual_other": "{{count}} zu üblichen Preisen",
+      "thin_one": "{{count}} ohne ausreichenden aktuellen Verlauf",
+      "thin_other": "{{count}} ohne ausreichenden aktuellen Verlauf",
+      "capped": "{{checked}} von {{total}} geprüft: zuerst die Quickbar, dann Ihr Bestand nach Wert.",
+      "error": "Der Preisverlauf konnte nicht gelesen werden."
+    }
   },
   "error": {
     "title": "Etwas ist schiefgelaufen",
@@ -17685,7 +17719,8 @@
         "fleetInviteSent": "Flotteneinladung gesendet",
         "priceAlertTriggered": "Preisalarm der Quickbar",
         "shipLost": "Schiff verloren",
-        "characterNeedsLogin": "Charakter muss sich erneut anmelden"
+        "characterNeedsLogin": "Charakter muss sich erneut anmelden",
+        "priceZoneEntered": "Preiszone erreicht"
       },
       "vettingSharedHint": "Wird gesendet, wenn ein Pilot einen Bericht mit Ihrer Corporation teilt. Erreicht Prüfer, die die Prüfung in den letzten 30 Tagen geöffnet haben.",
       "claimFiledHint": "Wird gesendet, wenn ein Pilot einen SRP-Antrag oder einen Verlustantrag zu einer von Ihnen erstellten Flotten-Op einreicht. SRP-Anträge erreichen SRP-Offiziere, die SRP in den letzten 30 Tagen geöffnet haben.",

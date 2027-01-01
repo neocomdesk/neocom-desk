@@ -47,6 +47,7 @@ export const NOTIFICATION_ROUTES: Record<NotificationEventId, string> = {
   corpMemberLeft: '/corp/members',
   corpWalletThreshold: '/corp/wallet',
   priceAlertTriggered: '/market/browser',
+  priceZoneEntered: '/market/zones',
   stockBelowTarget: '/market/stock',
   incursionNearby: '/travel/route',
   skyhookRaidableNearby: '/overview',

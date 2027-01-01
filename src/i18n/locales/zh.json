@@ -14198,6 +14198,12 @@
       "pushTest": {
         "title": "测试警报",
         "body": "应用关闭时的警报可以送达此设备。"
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}} 相对近期价格偏低",
+        "highTitle": "{{item}} 相对近期价格偏高",
+        "lowBody": "比90天中位数低{{pct}}%，现价 {{price}} ISK。",
+        "highBody": "比90天中位数高{{pct}}%，现价 {{price}} ISK。"
       }
     },
     "dailyDigest": {
@@ -14220,7 +14226,8 @@
       "orders": "登录以查看你的未完成订单。",
       "history": "登录以查看你的钱包交易。",
       "stock": "登录以对照你的资产追踪库存目标。",
-      "hauling": "正在使用新飞行员的费用和订单位。登录以使用你自己的。"
+      "hauling": "正在使用新飞行员的费用和订单位。登录以使用你自己的。",
+      "zones": "登录后可查看哪些物品相对近期价格偏低或偏高。"
     },
     "mutamarket": {
       "priceFrom": "MutaMarket 的价格",
@@ -14388,7 +14395,8 @@
       "history": "历史",
       "transactions": "交易",
       "appraisal": "估价",
-      "hauling": "运输"
+      "hauling": "运输",
+      "zones": "价格区间"
     },
     "hauling": {
       "dataAgeNote": "EVE 大约每 5 分钟刷新一次这些市场价格。",
@@ -15938,7 +15946,30 @@
       "count_other": "{{count}} 项技能"
     },
     "quantityAffix": "×",
-    "expiryAffix": "到期 "
+    "expiryAffix": "到期 ",
+    "zones": {
+      "basis": "{{region}}：最新日均价对比90天中位数",
+      "alert": "物品进入区间时提醒我",
+      "lowTitle": "相对近期价格偏低",
+      "lowSource": "快捷栏中",
+      "highTitle": "相对近期价格偏高",
+      "highSource": "该飞行员持有",
+      "price": "价格",
+      "vsMedian": "相对中位数",
+      "range": "90天范围",
+      "held": "持有",
+      "paid": "买入价",
+      "vsPaid": "相对买入价",
+      "lowEmpty": "快捷栏中目前没有价格偏低的物品。",
+      "lowNoPins": "将物品添加到快捷栏即可关注低价。",
+      "highEmpty": "你持有的物品目前没有价格偏高的。",
+      "noAssets": "无法读取你的资产。",
+      "checked_other": "已检查{{count}}件物品",
+      "usual_other": "{{count}}件价格正常",
+      "thin_other": "{{count}}件近期历史不足",
+      "capped": "已检查{{total}}件中的{{checked}}件：先查快捷栏，再按价值查持有物品。",
+      "error": "无法读取价格历史。"
+    }
   },
   "error": {
     "title": "出错了",
@@ -16797,7 +16828,8 @@
         "fleetInviteSent": "舰队邀请已发送",
         "priceAlertTriggered": "快捷栏价格警报",
         "shipLost": "舰船损失",
-        "characterNeedsLogin": "角色需要重新登录"
+        "characterNeedsLogin": "角色需要重新登录",
+        "priceZoneEntered": "进入价格区间"
       },
       "vettingSharedHint": "飞行员向你的军团分享报告时发送。会送达过去 30 天内打开过审查页面的审查员。",
       "claimFiledHint": "飞行员提交 SRP 申请，或对你创建的舰队行动提交损失申请时发送。SRP 申请会送达过去 30 天内打开过 SRP 的 SRP 军官。",

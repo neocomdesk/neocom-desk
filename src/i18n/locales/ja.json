@@ -14198,6 +14198,12 @@
       "pushTest": {
         "title": "テスト通知",
         "body": "アプリを閉じていてもこの端末に通知が届きます。"
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}}が最近の価格より安くなりました",
+        "highTitle": "{{item}}が最近の価格より高くなりました",
+        "lowBody": "90日中央値より{{pct}}%安い {{price}} ISKです。",
+        "highBody": "90日中央値より{{pct}}%高い {{price}} ISKです。"
       }
     },
     "dailyDigest": {
@@ -14220,7 +14226,8 @@
       "orders": "ログインすると、進行中の注文を確認できます。",
       "history": "ログインすると、ウォレットの取引を確認できます。",
       "stock": "ログインすると、アセットに対する在庫目標を追跡できます。",
-      "hauling": "新規パイロットの手数料と注文枠を使用しています。ログインすると、あなたのものを使用できます。"
+      "hauling": "新規パイロットの手数料と注文枠を使用しています。ログインすると、あなたのものを使用できます。",
+      "zones": "ログインすると、最近の価格と比べて安いアイテムや高いアイテムを確認できます。"
     },
     "mutamarket": {
       "priceFrom": "MutaMarketの価格",
@@ -14388,7 +14395,8 @@
       "history": "履歴",
       "transactions": "取引",
       "appraisal": "鑑定",
-      "hauling": "輸送"
+      "hauling": "輸送",
+      "zones": "価格ゾーン"
     },
     "hauling": {
       "dataAgeNote": "EVEは、これらのマーケット価格を約5分ごとに更新します。",
@@ -15938,7 +15946,30 @@
       "count_other": "スキル{{count}}個"
     },
     "quantityAffix": "×",
-    "expiryAffix": "期限 "
+    "expiryAffix": "期限 ",
+    "zones": {
+      "basis": "{{region}}: 直近の日平均と90日中央値の比較",
+      "alert": "アイテムがゾーンに入ったら通知",
+      "lowTitle": "最近の価格より安い",
+      "lowSource": "クイックバー内",
+      "highTitle": "最近の価格より高い",
+      "highSource": "このパイロットの所有品",
+      "price": "価格",
+      "vsMedian": "中央値比",
+      "range": "90日の値幅",
+      "held": "所持数",
+      "paid": "購入価格",
+      "vsPaid": "購入価格比",
+      "lowEmpty": "現在、クイックバーに安いアイテムはありません。",
+      "lowNoPins": "安値を監視するには、クイックバーにアイテムを追加してください。",
+      "highEmpty": "現在、所有品に高いアイテムはありません。",
+      "noAssets": "アセットを読み取れませんでした。",
+      "checked_other": "{{count}}件を確認",
+      "usual_other": "{{count}}件は通常の価格",
+      "thin_other": "{{count}}件は直近の履歴が不足",
+      "capped": "{{total}}件中{{checked}}件を確認: クイックバーを優先し、次に所有品を価値順。",
+      "error": "価格履歴を読み込めませんでした。"
+    }
   },
   "error": {
     "title": "問題が発生しました",
@@ -16797,7 +16828,8 @@
         "fleetInviteSent": "艦隊への招待",
         "priceAlertTriggered": "クイックバーの価格アラート",
         "shipLost": "艦船喪失",
-        "characterNeedsLogin": "キャラクターの再ログインが必要"
+        "characterNeedsLogin": "キャラクターの再ログインが必要",
+        "priceZoneEntered": "価格ゾーン到達"
       },
       "vettingSharedHint": "パイロットがコーポレーションにレポートを共有したときに送信されます。過去30日以内に審査を開いたレビュー担当者に届きます。",
       "claimFiledHint": "パイロットがSRP申請、または自分が作成した艦隊オペレーションの損失申請を提出したときに送信されます。SRP申請は、過去30日以内にSRPを開いたSRP役員に届きます。",

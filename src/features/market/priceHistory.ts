@@ -19,7 +19,8 @@ type MarketHistoryOutcome =
 
 export async function loadPriceHistory(
   regionId: number,
-  typeId: number
+  typeId: number,
+  { staleAfterMs = STALE_AFTER.default }: { staleAfterMs?: number } = {}
 ): Promise<PriceHistoryResult> {
   const expiresCapture: ExpiresCapture = { value: null };
   const cached = await loadWithCache<MarketHistoryOutcome>(
@@ -35,7 +36,7 @@ export async function loadPriceHistory(
         throw err;
       }
     },
-    { expiresCapture, staleAfterMs: STALE_AFTER.default }
+    { expiresCapture, staleAfterMs }
   );
   if (!cached) throw new Error(`Market history unavailable for type ${typeId}`);
   if (cached.data.kind === 'not-tradable') {

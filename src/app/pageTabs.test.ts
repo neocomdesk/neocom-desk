@@ -231,6 +231,7 @@ describe('Hauling, a Market tab again (issue #4702)', () => {
       'history',
       'appraisal',
       'hauling',
+      'zones',
     ]);
     expect(TRAVEL_TABS.tabs.map((tab) => tab.id)).toEqual([
       'route',
@@ -270,6 +271,7 @@ describe('History is Transactions only (issue #3692)', () => {
       'history',
       'appraisal',
       'hauling',
+      'zones',
     ]);
   });
 
