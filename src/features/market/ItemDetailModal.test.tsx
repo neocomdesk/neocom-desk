@@ -628,7 +628,7 @@ describe('ItemDetailModal', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Create Skill Plan and add' }));
 
-    expect(await screen.findByRole('button', { name: 'Added' })).toBeInTheDocument();
+    expect(await screen.findByText('Added')).toBeInTheDocument();
     const plans = await db.skillPlans.where('characterId').equals(CHARACTER_ID).toArray();
     expect(plans).toHaveLength(1);
     expect(plans[0].entries).toEqual([{ skillTypeID: 24241, targetLevel: 3 }]);
@@ -690,7 +690,7 @@ describe('ItemDetailModal', () => {
     );
 
     expect(await screen.findByText(/^Caldari Frigate [IV]+$/)).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Added' })).toBeInTheDocument();
+    expect(await screen.findByText('Added')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add to Skill Plan' })).not.toBeInTheDocument();
   });
 

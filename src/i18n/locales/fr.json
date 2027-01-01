@@ -17188,7 +17188,9 @@
         "lpNoMatch": "Aucun résultat",
         "lpCostNote": "Chaque récompense coûte aussi des LP et des ISK.",
         "lpOpenStore": "Ouvrir cette boutique"
-      }
+      },
+      "keyFigures": "Chiffres clés",
+      "moreAttributes": "Plus d’attributs"
     },
     "orders": {
       "slots": {

@@ -16400,7 +16400,9 @@
         "lpNoMatch": "Keine Treffer",
         "lpCostNote": "Jede Belohnung kostet außerdem LP und ISK.",
         "lpOpenStore": "Diesen Shop öffnen"
-      }
+      },
+      "keyFigures": "Wichtigste Werte",
+      "moreAttributes": "Weitere Attribute"
     },
     "orders": {
       "slots": {

@@ -15554,7 +15554,9 @@
         "lpNoMatch": "无匹配项",
         "lpCostNote": "每项奖励还需支付 LP 和 ISK。",
         "lpOpenStore": "打开此商店"
-      }
+      },
+      "keyFigures": "关键数值",
+      "moreAttributes": "更多属性"
     },
     "orders": {
       "slots": {

@@ -18,7 +18,11 @@ import {
   useTabsId,
 } from '@/components/ui';
 import { COMPARED_HUBS, DEFAULT_TRADE_HUB, TRADE_HUBS } from '@/market/hubs';
-import type { AttributeDictionary, AttributeReferenceNames } from '@/engine/market/itemAttributes';
+import type {
+  AttributeDictionary,
+  AttributeReferenceNames,
+  DisplayAttribute,
+} from '@/engine/market/itemAttributes';
 import {
   itemAttributeSections,
   itemKindOf,
@@ -48,9 +52,10 @@ import { useTargetPlan, type TargetPlan } from '@/features/skills/useTargetPlan'
 import { OpenInEveButton } from '@/features/openInEve/OpenInEveButton';
 import { loadRegionName } from '@/features/places/regions';
 import { loadAttributeReferenceNames } from './attributeReferenceNames';
-import { formatVolume } from './format';
+import { formatItemVolume } from './format';
 import { romanLevel } from '@/engine/projection';
-import { ItemAttributeSections } from './ItemAttributeSections';
+import { ItemAttributesBlock } from './ItemAttributesBlock';
+import { ShipBonusesSection } from './ShipBonusesSection';
 import { ItemStreamFacts } from './ItemStreamFacts';
 import { numberText, sectionsShowSkilled } from './skilledFigures';
 import { SkilledValuesNote } from './SkilledValuesNote';
@@ -290,6 +295,27 @@ export function ItemDetailModal({
       : [];
 
   const requiredSkillTypeIds = new Set((data?.requiredSkills ?? []).map((r) => r.skillTypeID));
+  const renderSkillList = (attribute: DisplayAttribute) => {
+    const modifiers = modifiersOf(attribute.attributeId);
+    return modifiers.length > 0 && data ? (
+      <AttributeModifierList
+        modifiers={modifiers}
+        skillNames={data.allSkillNames}
+        trainedSkills={trainedSkills}
+        target={targetPlan}
+        itemName={itemName}
+        figure={
+          attribute.displayValue === undefined
+            ? {
+                value: attribute.skilledValue ?? attribute.value,
+                unit: attribute.unit,
+                skillsApplied: attribute.skilledValue !== undefined,
+              }
+            : null
+        }
+      />
+    ) : null;
+  };
   const inRouter = useInRouterContext();
   const sellTableShowsPrices =
     inRouter &&
@@ -474,18 +500,34 @@ export function ItemDetailModal({
 
                 <div className="stream:hidden">{whatToDo}</div>
 
-                {data.type.description && category.status === 'ready' && (
-                  <ItemDescription
-                    markup={data.type.description}
-                    full={category.data === IMPLANT_CATEGORY_ID}
-                  />
-                )}
-
                 <AbyssalItemDetail
                   typeId={typeId}
                   dynamic={dynamic}
                   skilled={skilled.status === 'ready' ? skilled : undefined}
                 />
+
+                {!isStreamMode() && (
+                  <>
+                    {data.kind === 'hull' && (
+                      <ShipBonusesSection typeId={typeId} skillNames={data.allSkillNames} />
+                    )}
+                    {attributeSections.length > 0 && (
+                      <>
+                        <SkilledValuesNote
+                          state={skilled}
+                          changed={sectionsShowSkilled(attributeSections)}
+                          key={typeId}
+                        />
+                        <ItemAttributesBlock
+                          sections={attributeSections}
+                          kind={data.kind}
+                          skilledSources={skilled.status === 'ready' ? skilled.sources : undefined}
+                          renderSkillList={renderSkillList}
+                        />
+                      </>
+                    )}
+                  </>
+                )}
 
                 <div
                   className={cx('space-y-4 empty:hidden', data.kind === 'hull' && 'stream:hidden')}
@@ -499,6 +541,13 @@ export function ItemDetailModal({
                     itemName={itemName}
                   />
                 </div>
+
+                {data.type.description && category.status === 'ready' && (
+                  <ItemDescription
+                    markup={data.type.description}
+                    full={category.data === IMPLANT_CATEGORY_ID}
+                  />
+                )}
 
                 <PlanetaryProduction pi={pi} typeId={typeId} />
 
@@ -520,50 +569,20 @@ export function ItemDetailModal({
                 </div>
               </div>
 
-              <div className="space-y-4 empty:hidden stream:h-full stream:min-h-0">
-                {isStreamMode() && abyssalDetail}
-                {attributeSections.length > 0 && !isStreamMode() && (
-                  <SkilledValuesNote
-                    state={skilled}
-                    changed={sectionsShowSkilled(attributeSections)}
-                    key={typeId}
-                  />
-                )}
-
-                {attributeSections.length === 0 ? (
-                  !mutation && (
-                    <p className="text-xs text-text-dim">{t('market.itemDetail.noAttributes')}</p>
-                  )
-                ) : isStreamMode() ? (
-                  !mutation && <ItemStreamFacts sections={attributeSections} kind={data.kind} />
-                ) : (
-                  <ItemAttributeSections
-                    sections={attributeSections}
-                    skilledSources={skilled.status === 'ready' ? skilled.sources : undefined}
-                    renderSkillList={(attribute) => {
-                      const modifiers = modifiersOf(attribute.attributeId);
-                      return modifiers.length > 0 ? (
-                        <AttributeModifierList
-                          modifiers={modifiers}
-                          skillNames={data.allSkillNames}
-                          trainedSkills={trainedSkills}
-                          target={targetPlan}
-                          itemName={itemName}
-                          figure={
-                            attribute.displayValue === undefined
-                              ? {
-                                  value: attribute.skilledValue ?? attribute.value,
-                                  unit: attribute.unit,
-                                  skillsApplied: attribute.skilledValue !== undefined,
-                                }
-                              : null
-                          }
-                        />
-                      ) : null;
-                    }}
-                  />
-                )}
-              </div>
+              {isStreamMode() && (
+                <div className="space-y-4 empty:hidden stream:h-full stream:min-h-0">
+                  {abyssalDetail}
+                  {attributeSections.length === 0
+                    ? !mutation && (
+                        <p className="text-xs text-text-dim">
+                          {t('market.itemDetail.noAttributes')}
+                        </p>
+                      )
+                    : !mutation && (
+                        <ItemStreamFacts sections={attributeSections} kind={data.kind} />
+                      )}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -632,14 +651,14 @@ function VolumeLine({ type }: { type: TypeDetail }) {
   if (packaged === undefined || packaged === volume) {
     return (
       <p className="text-text-dim">
-        {t('market.itemDetail.volume', { volume: formatVolume(volume) })}
+        {t('market.itemDetail.volume', { volume: formatItemVolume(volume) })}
       </p>
     );
   }
   return (
     <p className="text-text-dim">
-      {t('market.itemDetail.volumePackaged', { volume: formatVolume(packaged) })}{' '}
-      {t('market.itemDetail.volumeAssembled', { volume: formatVolume(volume) })}
+      {t('market.itemDetail.volumePackaged', { volume: formatItemVolume(packaged) })}{' '}
+      {t('market.itemDetail.volumeAssembled', { volume: formatItemVolume(volume) })}
     </p>
   );
 }

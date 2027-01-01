@@ -15554,7 +15554,9 @@
         "lpNoMatch": "일치 항목 없음",
         "lpCostNote": "각 보상에는 LP와 ISK도 필요합니다.",
         "lpOpenStore": "이 상점 열기"
-      }
+      },
+      "keyFigures": "주요 수치",
+      "moreAttributes": "추가 속성"
     },
     "orders": {
       "slots": {

@@ -15554,7 +15554,9 @@
         "lpNoMatch": "該当なし",
         "lpCostNote": "各報酬にはLPとISKも必要です。",
         "lpOpenStore": "このストアを開く"
-      }
+      },
+      "keyFigures": "主な数値",
+      "moreAttributes": "その他の属性"
     },
     "orders": {
       "slots": {

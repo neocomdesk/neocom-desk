@@ -9,15 +9,13 @@ export interface LeaveProps {
 export function WhatToDoOption({
   label,
   headline,
-  defaultOpen = false,
   children,
 }: {
   label: string;
   headline?: ReactNode;
-  defaultOpen?: boolean;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(false);
   return (
     <Disclosure
       label={label}

@@ -4,6 +4,7 @@ import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { cx } from '@/lib/cx';
 import type { DisplayAttribute } from '@/engine/market/itemAttributes';
 import {
+  KEY_FIGURES,
   LAYER_ATTRIBUTES,
   type AttributeSection,
   type ResistLayer,
@@ -82,7 +83,11 @@ export function ItemAttributeSections({
       <ResistSection key="resists" layers={section.layers} sources={skilledSources} />
     ) : (
       <div key={section.group.category}>
-        <h3 className={SECTION_HEADING}>{section.group.category}</h3>
+        <h3 className={SECTION_HEADING}>
+          {section.group.category === KEY_FIGURES
+            ? t('market.itemDetail.keyFigures')
+            : section.group.category}
+        </h3>
         <dl className="mt-1 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-xs stream:gap-y-2 stream:text-base">
           {section.group.attributes.map((attribute) => {
             const change = skilledChange(attribute);
