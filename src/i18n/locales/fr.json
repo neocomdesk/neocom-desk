@@ -5364,7 +5364,7 @@
       "howRoute": "Le minerai et la glace s'achètent par portions entières. La liste est la meilleure trouvée, sans preuve qu'elle soit optimale.",
       "howStock": "Votre minerai et votre glace sont lus depuis les lieux de stock de ce plan. Ce qui est dans la soute d'un vaisseau n'est pas compté.",
       "copyBuy": "Copier la liste d'achat",
-      "addToHave": "Ajouter à Possédé",
+      "addToHave": "Compter les minéraux du minerai dans « En stock »",
       "copyReprocess": "Copier la liste de retraitement",
       "copied": "Copié",
       "copyFailed": "Échec de la copie",
@@ -5389,7 +5389,14 @@
       "fromOreColumn": "De votre minerai",
       "toBuyColumn": "À acheter",
       "covered": "Couvert",
-      "sellInstead": "Conseil : vendez au centre commercial et achetez plutôt des minéraux"
+      "sellingSaves": "Vendre fait économiser {{amount}} ISK par rapport au retraitement",
+      "betterSold_many": "{{count}} à vendre au marché central",
+      "betterSold_one": "{{count}} à vendre au marché central",
+      "betterSold_other": "{{count}} à vendre au marché central",
+      "inAssets": "{{amount}} dans les actifs",
+      "inAssetsColumn": "Dans les actifs",
+      "oreToSellHint": "Ce que rapporte le minerai à vendre, après la taxe de vente. Il n'est pas déduit du reste à dépenser.",
+      "oreToSell": "Minerai à vendre"
     },
     "errands": {
       "toBuy": "À acheter",

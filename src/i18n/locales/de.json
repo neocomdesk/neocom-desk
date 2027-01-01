@@ -5161,7 +5161,7 @@
       "howRoute": "Erz und Eis werden in ganzen Portionen gekauft. Die Liste ist die beste gefundene, nicht die nachweislich beste.",
       "howStock": "Ihr Erz und Eis werden von den Bestandsorten dieses Plans gelesen. Bestände im Frachtraum eines Schiffs werden nicht gezählt.",
       "copyBuy": "Kaufliste kopieren",
-      "addToHave": "Zu „Vorhanden“ addieren",
+      "addToHave": "Erz-Mineralien als Vorhanden zählen",
       "copyReprocess": "Wiederaufbereitungsliste kopieren",
       "copied": "Kopiert",
       "copyFailed": "Kopieren fehlgeschlagen",
@@ -5186,7 +5186,13 @@
       "fromOreColumn": "Aus Ihrem Erz",
       "toBuyColumn": "Zu kaufen",
       "covered": "Gedeckt",
-      "sellInstead": "Empfehlung: Am Handelsplatz verkaufen und stattdessen Mineralien kaufen"
+      "sellingSaves": "Verkaufen spart {{amount}} ISK gegenüber dem Wiederaufbereiten",
+      "betterSold_one": "{{count}} besser am Handelsplatz verkaufen",
+      "betterSold_other": "{{count}} besser am Handelsplatz verkaufen",
+      "inAssets": "{{amount}} im Bestand",
+      "inAssetsColumn": "Im Bestand",
+      "oreToSellHint": "Erlös des besser verkauften Erzes nach Verkaufssteuer. „Noch auszugeben“ zieht ihn nicht ab.",
+      "oreToSell": "Erz zum Verkaufen"
     },
     "errands": {
       "toBuy": "Zu kaufen",

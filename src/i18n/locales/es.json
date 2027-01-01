@@ -5364,7 +5364,7 @@
       "howRoute": "La mena y el hielo se compran en porciones completas. La lista es la mejor encontrada, no demostrada como la mejor.",
       "howStock": "Tu mena y tu hielo se leen de las ubicaciones de stock de este plan. Lo que haya en la bodega de una nave no se cuenta.",
       "copyBuy": "Copiar lista de compra",
-      "addToHave": "Añadir a «Tienes»",
+      "addToHave": "Contar minerales de la mena en «Tienes»",
       "copyReprocess": "Copiar lista de reprocesado",
       "copied": "Copiado",
       "copyFailed": "Error al copiar",
@@ -5389,7 +5389,14 @@
       "fromOreColumn": "De tu mena",
       "toBuyColumn": "Por comprar",
       "covered": "Cubierto",
-      "sellInstead": "Recomendación: vende en el centro comercial y compra minerales en su lugar"
+      "sellingSaves": "Vender ahorra {{amount}} ISK frente a reprocesar",
+      "betterSold_many": "{{count}} mejor vendidos en el centro",
+      "betterSold_one": "{{count}} mejor vendido en el centro",
+      "betterSold_other": "{{count}} mejor vendidos en el centro",
+      "inAssets": "{{amount}} en activos",
+      "inAssetsColumn": "En activos",
+      "oreToSellHint": "Lo que da el mineral mejor vendido tras el impuesto de venta. Lo que queda por gastar no lo resta.",
+      "oreToSell": "Mineral para vender"
     },
     "errands": {
       "toBuy": "Por comprar",

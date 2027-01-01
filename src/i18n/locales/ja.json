@@ -4958,7 +4958,7 @@
       "howRoute": "鉱石と氷は1ロット単位で購入します。リストは見つかった中での最良のものであり、最適であることは証明されていません。",
       "howStock": "所有する鉱石と氷は、このプランの在庫場所から読み取ります。艦船の貨物にあるものは数えません。",
       "copyBuy": "購入リストをコピー",
-      "addToHave": "「所有」に追加",
+      "addToHave": "鉱石の鉱物を所持に含める",
       "copyReprocess": "リプロセスリストをコピー",
       "copied": "コピーしました",
       "copyFailed": "コピーに失敗しました",
@@ -4983,7 +4983,12 @@
       "fromOreColumn": "手持ち鉱石から",
       "toBuyColumn": "要購入",
       "covered": "充足",
-      "sellInstead": "おすすめ：ハブで売却し、代わりにミネラルを購入"
+      "sellingSaves": "再処理より売却のほうが{{amount}} ISK得です",
+      "betterSold_other": "ハブで売った方が得：{{count}}件",
+      "inAssets": "資産に{{amount}}",
+      "inAssetsColumn": "資産内",
+      "oreToSellHint": "売却向きの鉱石の売上（販売税引き後）です。残りの支出からは差し引いていません。",
+      "oreToSell": "売却する鉱石"
     },
     "errands": {
       "toBuy": "購入するもの",

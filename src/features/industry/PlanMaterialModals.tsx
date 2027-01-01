@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import type { BuildPlanRecord } from '@/db';
 import type { BuildResult } from '@/engine/industry/types';
 import type { TradeHub } from '@/market/hubs';
@@ -49,6 +50,10 @@ export function PlanMaterialModals({
   onSearchBpcSourcing,
 }: PlanMaterialModalsProps) {
   const { acquisitionPickerTypeId } = modals;
+  const materialTypeIds = useMemo(
+    () => result.materials.map((material) => material.typeID),
+    [result.materials]
+  );
   const haveFor = (typeID: number) => plan.materialSourcing?.[typeID]?.ownedQuantity;
   const ownedBulk = useOwnedStockBulk({
     write: (changes, kind, restoreOreCounting) => {
@@ -75,6 +80,11 @@ export function PlanMaterialModals({
           haveFor={haveFor}
           claimsFor={groupClaimsFor}
           onApplyHave={ownedBulk.fill}
+          onUseHave={ownedBulk.fillOffers}
+          onClearHave={ownedBulk.clearAll}
+          onSetHave={(typeID, ownedQuantity) => changeOneSourcing(typeID, { ownedQuantity })}
+          onScopeChange={(ownedStockScope) => update({ ownedStockScope })}
+          scopeTypeIds={materialTypeIds}
         />
       )}
       {ownedBulk.toast}
