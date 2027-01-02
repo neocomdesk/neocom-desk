@@ -143,7 +143,7 @@ export function AssetsFilterRow({
   const searchBox = (
     <SearchInput
       ref={searchRef}
-      className="min-w-48 flex-1"
+      className="min-w-32 flex-1 md:min-w-48"
       value={search}
       onChange={(e) => setSearch(e.target.value)}
       placeholder={t('assets.searchPlaceholder')}

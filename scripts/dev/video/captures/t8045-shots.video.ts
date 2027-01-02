@@ -100,7 +100,7 @@ async function go(page: Page, path: string) {
 async function shot(page: Page, name: string, wait = 5000) {
   await page.waitForTimeout(wait);
   await page
-    .getByRole('button', { name: /dismiss/i })
+    .getByRole('button', { name: /^dismiss$/i })
     .first()
     .click({ timeout: 1000 })
     .catch(() => undefined);
@@ -129,11 +129,12 @@ for (const [size, { viewport, hasTouch }] of Object.entries(SIZES)) {
       }
       if (!BEFORE) {
         await go(page, '/market/station-trading');
-        await page.getByRole('button', { name: /, Trade hub$/ }).click();
-        await shot(page, `station-hubs-${size}`, 800);
+        await page.getByRole('button', { name: /, Trade hub$/i }).click();
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: `${OUT}/station-hubs-${size}.png`, scale: 'css' });
         await page.getByRole('button', { name: 'Rens VI-8' }).click();
         await shot(page, `station-rens-${size}`, 12_000);
-        await page.getByRole('button', { name: /, Trade hub$/ }).click();
+        await page.getByRole('button', { name: /, Trade hub$/i }).click();
         await page.getByRole('button', { name: 'Jita 4-4' }).click();
       }
       await go(page, `/market/browser?type=${T.gila}`);
@@ -155,13 +156,18 @@ for (const [size, { viewport, hasTouch }] of Object.entries(SIZES)) {
       test.skip(BEFORE);
       await open(page, './settings/notifications');
       await page.waitForTimeout(3000);
-      await page.getByRole('tab', { name: /^Market and contracts/ }).click();
+      await page
+        .getByRole(size === 'desktop' ? 'tab' : 'button', { name: /^Market and contracts/ })
+        .first()
+        .click({ timeout: 10_000 })
+        .catch(() => console.log('NO MARKET GROUP'));
       await page
         .getByText('Price zone entered')
         .first()
-        .scrollIntoViewIfNeeded({ timeout: 10_000 })
+        .evaluate((row) => row.scrollIntoView({ block: 'center' }), undefined, { timeout: 10_000 })
         .catch(() => console.log('NO ZONE ROW'));
-      await shot(page, `settings-${size}`, 1000);
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: `${OUT}/settings-${size}.png`, scale: 'css' });
     });
   });
 }
