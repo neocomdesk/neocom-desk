@@ -216,7 +216,8 @@ export function drawLabels(
     const width = textWidth(ctx, font, nameOf(s)) + figWidth;
     const x = frame.sx[i] + offset;
     const clips = policy.flipClipped && x + width > st.size.width;
-    const besideExits = s.id === st.selectedId && exits.selected.length > 0;
+    const besideExits =
+      s.id === st.selectedId && (model.exits ?? []).some((exit) => exit.from.id === s.id);
     const anySide = (policy.bothSides && strong) || besideExits;
     return {
       kind: 'system',

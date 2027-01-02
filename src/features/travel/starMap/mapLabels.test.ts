@@ -25,11 +25,13 @@ function drawn(
     hoverExit,
     selectedId = null,
     badge = null,
+    controls = null,
   }: {
     exits?: MapExit[];
     hoverExit?: MapExit;
     selectedId?: number | null;
     badge?: { text: string } | null;
+    controls?: FrameState['controls'];
   } = {}
 ) {
   const texts: { text: string; x: number }[] = [];
@@ -80,7 +82,7 @@ function drawn(
     hoverExit,
     overlays: [],
     depth: null,
-    controls: null,
+    controls,
   };
   const { exitLabels } = drawLabels(
     ctx,
@@ -126,6 +128,17 @@ describe('drawLabels', () => {
       const { labels } = drawn(false, { exits: [long], ...state });
       expect([...labels.keys()]).toContain('→ Far');
     }
+  });
+
+  it("keeps the selected system's name where it was when its exit is hovered", () => {
+    const beside = { ...EXIT, x: 212, y: 100 };
+    const controls = { x: 205, y: 108, w: 195, h: 192 };
+    const nameX = (hoverExit?: MapExit) =>
+      drawn(false, { exits: [beside], selectedId: beside.from.id, hoverExit, controls }).labels.get(
+        'Quiet'
+      );
+    expect(nameX()).toBeLessThan(SX[1]);
+    expect(nameX(beside)).toBe(nameX());
   });
 
   it('keeps an exit name off the whole circle drawn round a system, not just its dot', () => {
