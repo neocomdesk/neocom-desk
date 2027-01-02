@@ -257,7 +257,8 @@ export async function publishFleetOp(
   return { updatedAt, headerStamp: updatedAt };
 }
 
-export type SignUpAnswerOutcome = 'answered' | 'removed' | 'no-sign-up' | 'over' | 'gone';
+export type SignUpAnswerOutcome =
+  'answered' | 'removed' | 'no-sign-up' | 'over' | 'closed' | 'gone';
 
 export async function answerFleetSignUp(
   deps: Pick<FleetDeps, 'db' | 'now'>,
@@ -272,6 +273,7 @@ export async function answerFleetSignUp(
     const op = (await tx.get(ref)).data() as StoredFleetOp | undefined;
     if (!op || op.deletedAt !== null) return 'gone';
     if (endedAtOf(op, op.lastReadAt, deps.now()) !== null) return 'over';
+    if (answer !== null && !op.takesSignUps) return 'closed';
     const entries = (await tx.getAll(...entryRefs)).filter((snap) => snap.exists);
     if (entries.length === 0) return 'no-sign-up';
     const stamp = nextStamp(deps.now(), op.updatedAt);

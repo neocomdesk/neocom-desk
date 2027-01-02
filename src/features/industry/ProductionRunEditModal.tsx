@@ -9,6 +9,8 @@ import { DialogFooter } from '@/components/ui/DialogFooter';
 import { InlineError } from '@/components/ui/InlineError';
 import { Field, Fields } from '@/components/ui/Fields';
 import * as Icon from '@/components/ui/icons';
+import { BuiltInputs, type BuiltInput } from './BuiltInputs';
+import { sum } from '@/engine/math';
 import { SourcingInput } from './SourcingInput';
 import type { ProductionRunSummary } from './productionRunSummary';
 import { validateProductionRunInput, type ProductionRunInput } from './productionRunInput';
@@ -23,10 +25,16 @@ interface RunForm {
 
 const EMPTY_FORM: RunForm = { quantity: '', materialCost: '', jobFee: '' };
 
-function runForm(run: Pick<ProductionRunRecord, 'quantity' | 'materialCost' | 'jobFee'>): RunForm {
+type FormRun = Pick<ProductionRunRecord, 'quantity' | 'materialCost' | 'jobFee' | 'usedRuns'>;
+
+function builtCostOf(run: FormRun | null): number {
+  return sum(run?.usedRuns?.map((used) => used.cost) ?? []);
+}
+
+function runForm(run: FormRun): RunForm {
   return {
     quantity: String(run.quantity),
-    materialCost: String(Math.round(run.materialCost)),
+    materialCost: String(Math.round(run.materialCost - builtCostOf(run))),
     jobFee: String(Math.round(run.jobFee)),
   };
 }
@@ -95,6 +103,11 @@ export function ProductionRunEditModal({
             onDirtyChange={setDirty}
           />
           {saveFailed && <InlineError>{t('industry.productionRunSaveError')}</InlineError>}
+          {row.quantityUsed > 0 && (
+            <p className="text-[0.6875rem] text-text-dim">
+              {t('industry.usedCostNote', { cost: formatIsk(row.run.totalCost - row.netCost) })}
+            </p>
+          )}
           {(row.saleLinks.length > 0 || row.orderWatches.length > 0) && (
             <div className="space-y-1 border-t border-line pt-3">
               <p className={eyebrowClassName}>{t('industry.linkedSales')}</p>
@@ -167,9 +180,10 @@ interface ProductionRunFormProps {
   hint?: string;
   formId?: string;
   onDirtyChange?: (dirty: boolean) => void;
-  initial: Pick<ProductionRunRecord, 'quantity' | 'materialCost' | 'jobFee'> | null;
+  initial: FormRun | null;
   onSubmit: (input: ProductionRunInput) => void;
   submitLabel?: string;
+  builtInputs?: readonly BuiltInput[];
 }
 
 export function ProductionRunForm({
@@ -179,15 +193,22 @@ export function ProductionRunForm({
   initial,
   onSubmit,
   submitLabel,
+  builtInputs = [],
 }: ProductionRunFormProps) {
   const [form, onChange] = useState<RunForm>(() => (initial ? runForm(initial) : EMPTY_FORM));
   const { t } = useTranslation();
   const [attempted, setAttempted] = useState(false);
+  const [declined, setDeclined] = useState<ReadonlySet<number>>(new Set());
   const quantityErrorId = useId();
   const costErrorId = useId();
+  const picked = builtInputs.filter((offer) => !declined.has(offer.typeID));
+  const replaced = sum(picked.map((offer) => offer.replaced));
+  const builtCost = builtCostOf(initial) + sum(picked.map((offer) => offer.cost));
+  const typed = unmaskNumber(form.materialCost);
+  const otherCost = typed === undefined ? undefined : Math.max(0, Math.round(typed - replaced));
   const input: ProductionRunInput = {
     quantity: unmaskNumber(form.quantity) ?? 0,
-    materialCost: unmaskNumber(form.materialCost) ?? 0,
+    materialCost: (otherCost ?? 0) + builtCost,
     jobFee: unmaskNumber(form.jobFee) ?? 0,
   };
   const { materialCost, jobFee } = input;
@@ -196,12 +217,21 @@ export function ProductionRunForm({
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
   const errors = attempted ? validateProductionRunInput(input) : {};
+  const materialLabel = t(builtCost > 0 ? 'industry.otherMaterialCost' : 'industry.materialCost');
 
   function submit() {
     setAttempted(true);
     const found = validateProductionRunInput(input);
     if (found.quantity || found.cost) return;
-    onSubmit(input);
+    const usedRuns = picked.flatMap((offer) => offer.usedRuns);
+    onSubmit(usedRuns.length > 0 ? { ...input, usedRuns } : input);
+  }
+
+  function toggleBuilt(typeID: number, use: boolean) {
+    const next = new Set(declined);
+    if (use) next.delete(typeID);
+    else next.add(typeID);
+    setDeclined(next);
   }
 
   return (
@@ -215,6 +245,7 @@ export function ProductionRunForm({
       }}
     >
       {hint && <p className="text-[0.6875rem] text-text-dim">{hint}</p>}
+      <BuiltInputs offers={builtInputs} declined={declined} onToggle={toggleBuilt} />
       <div className="grid grid-cols-3 gap-3">
         <Fields variant="stacked">
           <Field label={t('industry.quantity')}>
@@ -238,17 +269,20 @@ export function ProductionRunForm({
           </Field>
         </Fields>
         <Fields variant="stacked">
-          <Field label={t('industry.materialCost')}>
+          <Field label={materialLabel}>
             <SourcingInput
-              value={unmaskNumber(form.materialCost)}
-              label={t('industry.materialCost')}
+              value={otherCost}
+              label={materialLabel}
               inputMode="numeric"
               widthClassName="w-full"
               invalid={errors.cost}
               describedBy={errors.cost ? costErrorId : undefined}
               parse={(raw) => unmaskNumber(raw)}
               onCommit={(value) =>
-                onChange({ ...form, materialCost: value === undefined ? '' : String(value) })
+                onChange({
+                  ...form,
+                  materialCost: value === undefined ? '' : String(value + replaced),
+                })
               }
             />
           </Field>
@@ -272,6 +306,12 @@ export function ProductionRunForm({
       </div>
       {errors.cost && (
         <FieldError id={costErrorId}>{t('industry.productionRunCostError')}</FieldError>
+      )}
+      {builtCost > 0 && (input.materialCost !== builtCost || jobFee > 0) && (
+        <div className="flex items-center justify-between gap-2 px-2.5 text-[0.6875rem] text-text-dim">
+          <span>{t('industry.builtCost')}</span>
+          <span className="tabular-nums">{formatIsk(builtCost)}</span>
+        </div>
       )}
       <div className="flex items-center justify-between gap-2 rounded-xs border border-line px-2.5 py-1.5 text-[0.6875rem]">
         <span className="font-semibold tracking-widest text-text-dim uppercase">

@@ -1,7 +1,10 @@
+import type { UsedRun } from '@/db';
+
 export interface ProductionRunInput {
   quantity: number;
   materialCost: number;
   jobFee: number;
+  usedRuns?: UsedRun[];
 }
 
 export interface ProductionRunInputErrors {

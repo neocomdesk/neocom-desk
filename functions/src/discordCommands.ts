@@ -24,6 +24,7 @@ import {
 import {
   LINK_BUTTON_ID,
   linkButtonHandler,
+  personalLinkHandler,
   postLinkButtonHandler,
 } from './discordLinkInteractions.js';
 import { MARKET_COMMANDS, marketHandlers, type PublicMarket } from './discordMarketCommands.js';
@@ -33,8 +34,8 @@ import {
   SRP_COMMAND,
   TAX_COMMAND,
   memberCommandHandlers,
-  rsvpButtonHandler,
 } from './discordMemberCommands.js';
+import { rsvpHandler } from './discordCommunityRsvp.js';
 import { RSVP_BUTTON_ID } from './discordPostMessages.js';
 import type { DiscordBot } from './discordRest.js';
 import type { Firestore } from 'firebase-admin/firestore';
@@ -43,12 +44,20 @@ export const COMMAND_NAME = 'neocomdesk';
 export const CONNECT = 'connect';
 export const POST_LINK_BUTTON = 'post-link-button';
 export const DISCONNECT = 'disconnect';
+export const LINK_COMMAND = 'link';
 export const DISCONNECT_BUTTON_ID = 'disconnect';
 
 const memberCommand = (name: string, description: string) =>
   ({ name, description, type: 1, dm_permission: false }) as const;
 
-export const DISCORD_COMMANDS = [
+const GUILD_INSTALL = 0;
+const USER_INSTALL = 1;
+const inServersOnly = <Command extends object>(command: Command) => ({
+  ...command,
+  integration_types: [GUILD_INSTALL],
+});
+
+const SERVER_COMMANDS = [
   {
     name: COMMAND_NAME,
     description: 'Neocom Desk',
@@ -89,6 +98,28 @@ export const DISCORD_COMMANDS = [
   ...MARKET_COMMANDS,
   ...ALERT_COMMANDS,
 ] as const;
+
+interface RegisteredCommand {
+  name: string;
+  description: string;
+  type: number;
+  dm_permission?: boolean;
+  default_member_permissions?: string;
+  options?: readonly { type: number; name: string; description: string; options?: unknown }[];
+  integration_types: number[];
+  contexts?: number[];
+}
+
+export const DISCORD_COMMANDS: readonly RegisteredCommand[] = [
+  ...SERVER_COMMANDS.map(inServersOnly),
+  {
+    name: LINK_COMMAND,
+    description: 'Get your own Neocom Desk alerts by DM',
+    type: 1,
+    integration_types: [GUILD_INSTALL, USER_INSTALL],
+    contexts: [0, 1, 2],
+  },
+];
 
 const reply = (content: string): InteractionResponse => ephemeralReply(content);
 
@@ -251,10 +282,11 @@ export function discordInteractionHandlers(deps: DiscordInteractionDeps): Intera
       ...memberCommandHandlers(deps),
       ...market.commands,
       [ALERT_COMMAND]: alerts.command,
+      [LINK_COMMAND]: personalLinkHandler(deps),
     },
     components: {
       [LINK_BUTTON_ID]: linkButtonHandler(deps),
-      [RSVP_BUTTON_ID]: rsvpButtonHandler(deps),
+      [RSVP_BUTTON_ID]: rsvpHandler(deps),
       [DISCONNECT_BUTTON_ID]: disconnectButtonHandler(deps.db),
     },
   };

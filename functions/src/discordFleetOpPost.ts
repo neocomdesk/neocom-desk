@@ -79,13 +79,14 @@ async function postToCommunity(
   if (header.discordSkip === true || header.endedAt !== null) return;
   const target = await communityTarget(deps, String(header.audience.id), 'fleetOps');
   if (!target) return;
-  await postCommunityOnce(deps, target, 'fleetOps', fleetOpKey(opId), async () =>
-    communityFleetOpMessage(
+  await postCommunityOnce(deps, target, 'fleetOps', fleetOpKey(opId), async () => ({
+    ...communityFleetOpMessage(
       await fleetOpFacts(deps, null, opId, header, bossName),
       target.install.options,
       target.appUrl
-    )
-  );
+    ),
+    ...(header.takesSignUps ? { components: rsvpComponents(opId) } : {}),
+  }));
 }
 
 export async function postFleetOpToDiscord(

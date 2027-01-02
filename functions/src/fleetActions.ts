@@ -1,6 +1,7 @@
 import { getMessaging } from 'firebase-admin/messaging';
 import { warn as logWarn } from 'firebase-functions/logger';
 import type { FleetOpDiscordPost } from './discordFleetOpPost.js';
+import type { PushSender } from './projectionStore.js';
 import { signedInCharacter, type Caller } from './actorAuth.js';
 import { firestoreAlertGrantStore } from './alertGrantStore.js';
 import { defineActionGroup } from './callableRouter.js';
@@ -49,6 +50,7 @@ export interface FleetActionsDeps {
   verifyToken: (accessToken: string) => Promise<EveTokenClaims>;
   releaseGrant: (characterId: number) => Promise<unknown>;
   discordPost?: FleetOpDiscordPost;
+  push?: () => PushSender;
 }
 
 async function fleetViewers(
@@ -79,7 +81,12 @@ async function fleetViewers(
   return [...viewers.values()];
 }
 
-export function fleetActions({ verifyToken, releaseGrant, discordPost }: FleetActionsDeps) {
+export function fleetActions({
+  verifyToken,
+  releaseGrant,
+  discordPost,
+  push = getMessaging,
+}: FleetActionsDeps) {
   const affiliations = esiAffiliations();
   const characterNames = esiCharacterNames();
   const isOfficer = liveOfficerCheck(esiIdentityReader());
@@ -95,7 +102,7 @@ export function fleetActions({ verifyToken, releaseGrant, discordPost }: FleetAc
   const fleetClaimDeps = (): FleetClaimDeps => ({
     ...fleetDeps(),
     killmails: srpKillmailSource(),
-    push: getMessaging(),
+    push: push(),
     log: logWarn,
   });
 
@@ -142,11 +149,7 @@ export function fleetActions({ verifyToken, releaseGrant, discordPost }: FleetAc
       recordFleetInviteCallable: {
         auth: 'signedIn',
         run: ({ caller, data }) =>
-          recordFleetInvite(
-            { ...fleetDeps(), push: getMessaging() },
-            caller,
-            parseInviteInput(data)
-          ),
+          recordFleetInvite({ ...fleetDeps(), push: push() }, caller, parseInviteInput(data)),
       },
       uploadFleetAttendanceCallable: {
         auth: 'signedIn',

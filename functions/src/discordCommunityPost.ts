@@ -11,7 +11,7 @@ import {
 import type { DiscordCommunityFeed } from './discordCommunityModel.js';
 import { communityInstallOf, type DiscordCommunityInstall } from './discordCommunityRecords.js';
 import { connectorStillAdmin } from './discordCommunityStore.js';
-import { postBody, type DiscordMessage } from './discordFormat.js';
+import { postBody, type DiscordMessage, type DiscordPostExtra } from './discordFormat.js';
 import { claimAndSend, DISCORD_POSTS, type DiscordFeedDeps } from './discordOfficerPost.js';
 import { postMessage, statusOf } from './discordRest.js';
 import { isPlainRecord } from './guards.js';
@@ -46,15 +46,15 @@ export async function postCommunityOnce(
   target: CommunityTarget,
   feed: DiscordCommunityFeed,
   key: string,
-  message: () => Promise<DiscordMessage> | DiscordMessage
+  message: () => Promise<DiscordMessage & DiscordPostExtra> | (DiscordMessage & DiscordPostExtra)
 ): Promise<void> {
   const { communityId, guildId } = target.install;
   await claimAndSend(
     postRef(deps.db, communityId, key),
     { communityId, guildId, channelId: target.channelId, feed, key, at: deps.now() },
     async () => {
-      const { content, embeds } = await message();
-      return postMessage(deps, target.app, target.channelId, content, { embeds });
+      const { content, ...extra } = await message();
+      return postMessage(deps, target.app, target.channelId, content, extra);
     },
     () => deps.log('Discord Community claim not released', { communityId, feed })
   );

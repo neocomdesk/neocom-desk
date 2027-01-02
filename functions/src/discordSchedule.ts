@@ -7,6 +7,7 @@ import { runPopPosts } from './discordPopRun.js';
 import { runDiscordRoleSync } from './discordRoleSync.js';
 import { runTimerReminders } from './discordStructureRun.js';
 import { runWeeklyDigest } from './discordWeeklyDigest.js';
+import { runDiscordZoneAlertsJob } from './discordZoneAlerts.js';
 
 export interface DiscordJob {
   name: string;
@@ -25,6 +26,7 @@ export const DISCORD_JOBS: readonly DiscordJob[] = [
 
 export const HOURLY_DISCORD_JOBS: readonly DiscordJob[] = [
   { name: 'Discord role sync', run: runDiscordRoleSync },
+  { name: 'Discord price zone alerts', run: runDiscordZoneAlertsJob },
 ];
 
 type ScheduleLog = (message: string, data: Record<string, unknown>) => void;

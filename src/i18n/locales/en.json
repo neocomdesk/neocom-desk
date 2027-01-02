@@ -4767,6 +4767,19 @@
     "csvUnresolvedReason": "Why unresolved",
     "csvUnpriced": "Unpriced",
     "csvQuantityLost": "Lost",
+    "builtInputs": "Use your own builds",
+    "otherMaterialCost": "Other materials",
+    "builtCost": "From your builds",
+    "builtUsedIn": "Used in builds",
+    "builtFrom": "Built from your builds",
+    "builtDeletedRun": "A deleted run",
+    "builtOffer": "{{available}} unsold · {{unit}} each",
+    "builtLinkCost": "{{cost}} cost",
+    "quantityLeftOf": "{{left}} of {{total}}",
+    "runsSummaryUsed": "{{count}} used in builds",
+    "runsSummaryBuilt": "built from your builds",
+    "usedCostNote": "−{{cost}} moved to builds",
+    "csvQuantityUsed": "Quantity used in builds",
     "csvErrand": "Section",
     "csvSubBuildRuns": "Build runs",
     "csvPriceSource": "Price source",
@@ -5344,25 +5357,30 @@
       "ownedNotSoldHint": "What the owned materials this job uses would sell for. You keep them unsold, so they count as a cost when profit uses resale value.",
       "profitIfSoldNow": "Profit if sold now",
       "profitIfSoldNowHint": "Selling straight into hub buy orders: no waiting and no broker fee, but a lower price. Profit above assumes you list a sell order.",
-      "noBuyOrders": "No buy orders at {{hub}}",
+      "noBuyOrders": "No buy orders",
       "iskToSpend": "ISK to spend",
-      "buyInstead": "Buying {{name}} instead",
-      "buyPartsInstead_one": "Buying the part built here instead",
-      "buyPartsInstead_other": "Buying the {{count}} parts built here instead",
-      "buyCostsMore": "+{{amount}} more",
-      "buyCostsLess": "{{amount}} less",
-      "ownedSellVia": "Your materials sell via",
+      "buyInstead": "Buy instead",
+      "buyPartsInstead_one": "Buy {{count}} part instead",
+      "buyPartsInstead_other": "Buy {{count}} parts instead",
+      "buyCostsMore": "+{{amount}}",
+      "buyCostsLess": "−{{amount}}",
+      "ownedSellVia": "Sell materials via",
       "ownedSellViaHint": "Switch between Sell now and Sell order",
       "cheaperNearby_one": "{{system}} ({{count}} jump) is {{index}}: about {{amount}} ISK less.",
       "cheaperNearby_other": "{{system}} ({{count}} jumps) is {{index}}: about {{amount}} ISK less.",
       "cheaperNearbyStructure_one": "{{system}} ({{count}} jump) is {{index}}: about {{amount}} ISK less on the index fee, at {{structure}}",
       "cheaperNearbyStructure_other": "{{system}} ({{count}} jumps) is {{index}}: about {{amount}} ISK less on the index fee, at {{structure}}",
       "quantityTimesPrice": "{{quantity}} × {{price}}",
-      "productSellsAt": "{{name}} priced at",
-      "hubLowestSell": "{{hub}} sell order price",
-      "wholePlanTime": "Whole plan, on free slots",
+      "productSellsAt": "Priced at",
+      "hubLowestSell": "{{hub}} sell",
+      "wholePlanTime": "Whole plan",
       "buildThere": "Build there",
-      "costIndex": "Cost index"
+      "costIndex": "Cost index",
+      "wholePlanTimeHint": "Time for every job, run on your free slots.",
+      "cheaperNearbyShort": "{{system}} −{{amount}}",
+      "noPrice": "No buy-now price",
+      "unpriced_one": "{{count}} unpriced",
+      "unpriced_other": "{{count}} unpriced"
     },
     "materialsOptions": {
       "button": "Options",
@@ -17663,7 +17681,7 @@
           "vetting": "Vetting: for a pilot who applied to a corporation or shared a review with it, a report of what one read of their Characters found. It holds each Character's name, corporation, age and skill points, the flags raised with up to 10 rows behind each (who a wallet, contract, contact or mail row was with, when, and the ISK), and every row the read returned, kept as it was read: the last 30 days of wallet journal and contracts, every contact, mail headers (who wrote to whom, never a subject or text), every trained skill, corporation history and kill history from zKillboard (the last 12 months of kills and losses, who was on them), which the corporation's officers can browse, the pilot's note and their answers to the corporation's questions, the invite link it started from, and who opened or decided it. No mail subject or text is kept, and no login is kept. The corporation's CEO, Directors and Personnel Managers read it; the pilot sees who opened it and can delete it. Also the corporation's watchlist, questions, invite links and settings, and which of its reviewers opened the vetting page in the last 30 days, used only to send the alert for a new report."
         },
         "notes": {
-          "push": "Push notifications, if on: this device's token, its character IDs, and the next 72 hours of alert text, so alerts arrive while the app is closed. The EVE token used to verify each character is discarded right after.",
+          "push": "Push notifications, if on: this device's token, its character IDs, and the next 72 hours of alert text, so alerts arrive while the app is closed. The EVE token used to verify each character is discarded right after. Alerts by Discord DM, if you link Discord for them: your Discord account ID and name, your Character's ID and name, the kinds you chose, the next 72 hours of their alert text and, for price zone alerts, the item IDs in your Quickbar. Unlinking deletes it.",
           "crashes": "Crash reports: the error, the page it happened on and the addresses of recent requests, which can include EVE character or item IDs. The app doesn't attach your IP address; request and response bodies are never captured; EVE tokens are stripped first. Usage statistics: each page you open, how long you stay and each feature or control you use (adding a widget, sorting or exporting a table, copying, changing a setting, adding a character, turning on an alert or sync grant) is counted in PostHog by its name only, never an ID, a search or a value you chose, and not tied to your character. Turn this off in Settings › Sync & privacy › Analytics.",
           "shareLinks": "Share Links: the appraisal, Fitting, D-Scan or Survey you shared (items, scan text, a Survey's location and notes, and the Character names of whoever started it or pasted a scan), under a random link ID with no account or Character ID. Anyone with the link can read it, and anyone with a Survey link can add scans. It stops working after 7 days and is then deleted automatically, up to a day later. It can't be deleted sooner.",
           "removal": "Removing a character clears it from this device only; adding it back restores its synced copy. That copy is deleted after 90 days with no device syncing it, or right away from Settings › Backup & removal › Delete all data.",
@@ -21282,6 +21300,8 @@
       "enabled": "Allow jump drive legs",
       "hint": "Uses the ship's jump range and fuel use, with Jump Drive Calibration and Jump Fuel Conservation at level V.",
       "hintSkills": "Uses the ship's jump range and fuel use, with your active Character's Jump Drive Calibration {{calibration}} and Jump Fuel Conservation {{conservation}}.",
+      "hintFreighter": "Uses the ship's jump range and fuel use, with Jump Drive Calibration, Jump Fuel Conservation and Jump Freighters at level V.",
+      "hintSkillsFreighter": "Uses the ship's jump range and fuel use, with your active Character's Jump Drive Calibration {{calibration}}, Jump Fuel Conservation {{conservation}} and Jump Freighters {{jumpFreighters}}.",
       "docks": "Land where I can dock",
       "docksHint": "Prefers jump landings with an NPC station, or a structure your ship can dock in: your corporation's, or one your Characters have seen. A landing with no dock is used only when it saves a lot.",
       "range": "Longest single jump",
@@ -27287,6 +27307,10 @@
         "expired": "This link has expired",
         "gone": "That Discord server is no longer connected",
         "hint": "Press Link your character in the Discord server again for a new link."
+      },
+      "personal": {
+        "intro": "Link the Discord account {{discordName}} to get this Character's alerts by DM. You choose which alerts next.",
+        "confirm": "Send {{character}}'s alerts to {{discordName}}?"
       }
     },
     "linked": {
@@ -27302,7 +27326,13 @@
       "applyHint": "Want to join the corporation?",
       "apply": "Apply now",
       "unlinkHint": "You can unlink at any time in",
-      "settings": "Settings, Discord"
+      "settings": "Settings, Discord",
+      "personal": {
+        "summary": "{{character}} is linked to {{discordName}}.",
+        "choose": "Choose alerts",
+        "refused": "Discord refused the first message. Add the app to your account, then send a test.",
+        "test": "Send a test in Settings"
+      }
     },
     "links": {
       "title": "Your linked servers",
@@ -27331,6 +27361,26 @@
       "pops": "Moon pops, next 7 days",
       "ops": "Corporation Fleet Ops",
       "corpOnly": "Corp members"
+    },
+    "alerts": {
+      "title": "Your alerts by DM",
+      "loading": "Checking your Discord link",
+      "unavailable": "Could not check your Discord link.",
+      "howTo": "In Discord, add the app to your account, open a message to it and run <cmd>/link</cmd>.",
+      "add": "Add to Discord",
+      "linkedAlready": "I have linked",
+      "sentTo": "Sent to {{discordName}} on Discord.",
+      "test": "Send test message",
+      "testSent": "Test message sent.",
+      "testFailed": "Could not send the test message.",
+      "unlink": "Unlink",
+      "unlinkFailed": "Could not unlink.",
+      "saveFailed": "Could not save that choice.",
+      "refused": "Discord refused the last message. Add the app to your account, or allow DMs from a server you share with it.",
+      "notLinkedYet": "Not linked yet.",
+      "stillRefused": "Still refused.",
+      "hintScheduled": "Open the app every 3 days to keep scheduled alerts coming.",
+      "hintZone": "Price zone alerts upload your Quickbar item IDs."
     }
   },
   "killReport": {
@@ -27400,7 +27450,6 @@
     "unavailable": "Couldn’t open the feedback form."
   },
   "skillFarm": {
-    "open": "Is farming worth it?",
     "title": "Skill farm",
     "subtitle": "{{name}}, 30 days, {{hub}} prices",
     "noOrders": "No sell orders at {{hub}}",

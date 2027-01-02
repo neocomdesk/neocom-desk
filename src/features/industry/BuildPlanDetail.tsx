@@ -161,7 +161,7 @@ export function BuildPlanDetail({
     pricesUnreachable,
     pricesReady,
     materials,
-    jobMaterialCost,
+    jobResult,
     materialCostPending,
   } = resolution;
   useFacilityMemoryRecall(plan, costIndexMissing, latestPlan, latestOnChange);
@@ -545,12 +545,13 @@ export function BuildPlanDetail({
           buildPlanId={plan.id}
           defaults={productionLogDefaults(
             jobLogSeed,
-            jobMaterialCost,
+            jobResult,
             blueprint?.products[0]?.quantity ?? 0,
             result,
             productQuantity
           )}
           defaultsPending={materialCostPending}
+          nameFor={(typeID) => nameForType(catalog, typeID)}
           productTypeID={entry.productTypeID}
           productName={entry.productName}
           skills={modifiers.skills}

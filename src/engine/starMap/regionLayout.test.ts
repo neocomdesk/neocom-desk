@@ -76,6 +76,7 @@ describe('regionModel', () => {
       size: 10_000,
       systems: [1, 0, 0, 20, 2, 1, 0, 20, 3, 2, 0, 21, 4, 5000, 0, 30],
       constellations: { 20: 'Kimotoro', 21: 'Okomon', 30: 'Far' },
+      regionFactions: {},
       regions: { 10: 'The Forge', 11: 'Lonetrek' },
     },
     [

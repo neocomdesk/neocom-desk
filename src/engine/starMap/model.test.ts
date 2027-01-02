@@ -5,6 +5,7 @@ const starMap = {
   size: 10_000,
   systems: [1, 0, 0, 20, 2, 100, 0, 20, 3, 100, 100, 21, 4, 2000, 0, 30, 5, 2100, 0, 31],
   constellations: { 20: 'Kimotoro', 21: 'Okomon', 30: 'Far', 31: 'Farther' },
+  regionFactions: { 10: 500001 },
   regions: { 10: 'The Forge', 11: 'Lonetrek', 12: 'Unused' },
 };
 const systems = [
@@ -50,6 +51,8 @@ describe('buildStarMapModel', () => {
     ]);
     expect(model.regionName(12)).toBe('Unused');
     expect(model.constellationName(21)).toBe('Okomon');
+    expect(model.regionFactionId(10)).toBe(500001);
+    expect(model.regionFactionId(11)).toBeUndefined();
   });
 });
 

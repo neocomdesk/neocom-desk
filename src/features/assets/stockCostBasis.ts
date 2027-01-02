@@ -1,4 +1,5 @@
 import { loadProductionRuns } from '@/features/industry/useProductionLedger';
+import { usedByRun } from '@/engine/industry/usedRuns';
 import { stockCostBasis } from '@/engine/market/stockCostBasis';
 import type { ProductionLot, WalletTrade } from '@/engine/market/walletCostBasis';
 import { hasWalletScope, loadWalletTransactionsHistory } from '@/features/character/wallet';
@@ -46,13 +47,15 @@ export async function loadStockCostBases(
     tradesByType.set(t.type_id, list);
   }
   const runsByType = new Map<number, ProductionLot[]>();
+  const used = usedByRun(runRecords);
   for (const r of runRecords) {
-    if (!(r.quantity > 0)) continue;
+    const quantity = r.quantity - (used.get(r.id)?.quantity ?? 0);
+    if (!(quantity > 0)) continue;
     const list = runsByType.get(r.productTypeID) ?? [];
     list.push({
       date: new Date(r.loggedAt).toISOString(),
       typeId: r.productTypeID,
-      quantity: r.quantity,
+      quantity,
       unitCost: r.totalCost / r.quantity,
     });
     runsByType.set(r.productTypeID, list);

@@ -76,7 +76,7 @@ Page needs none; reads wallet (`esi-wallet.read_character_wallet.v1`), skills/qu
 - Last synced = oldest of SP, wallet, queue fetch (`characterLastSynced`).
 - Select navigates to `location.state.from` unless `/characters`, else Overview (#1764).
 - SP extraction: readiness and value (`engine/skills/spExtraction.ts`: 5,000,000 floor, 500,000 per extractor, count = floor((total - 5M)/500k), raw `total_sp` which excludes unallocated SP). Net per extraction = Large Skill Injector hub sell less that Character's sales tax and broker fee (`orderFees`, as a listed sell order; NPC base rates when skills are unknown) less the extractor's hub sell; no price = no value. `useExtractionPrices` serves the row, the footer, the CSV and the Overview widget. Opt-in and threshold live on the "SP extraction ready" event in Settings › Notifications.
-- Skill farm check (`SkillFarmCheck`, opened by `SkillFarmButton` from this page and the Skill points widget; needs no opt-in): 30 days for one pilot, from `engine/skills/skillFarm.ts`: extractions from the skill training now above the floor, revenue after fees, extractors, Omega PLEX (500) at the PLEX sell price, break-even PLEX price, an extra training slot (350 PLEX, no Omega), profit per extraction with its "vs 90d" position, and a table of pilots (SP Farm marked ones, else all).
+- Skill farm check (`SkillFarmCheck`, opened from this page's ⋮ menu (`SkillFarmModal`) and by `SkillFarmButton` on the Skill points widget; needs no opt-in): 30 days for one pilot, from `engine/skills/skillFarm.ts`: extractions from the skill training now above the floor, revenue after fees, extractors, Omega PLEX (500) at the PLEX sell price, break-even PLEX price, an extra training slot (350 PLEX, no Omega), profit per extraction with its "vs 90d" position, and a table of pilots (SP Farm marked ones, else all).
 
 ## Remove character
 
@@ -138,7 +138,7 @@ Turn on the **SP extraction ready** notification, mark the pilot as **SP Farm** 
 
 ### Is skill farming worth it?
 
-Press **Is farming worth it?** on Characters or on the Skill points widget. It shows what 30 days of one pilot makes: injectors sold after fees, minus extractors and the PLEX for Omega. It also shows the highest PLEX price at which that still pays, and what one extra training slot would make.
+Pick **Skill farm** from Characters' ⋮ menu or the Skill points widget. It shows what 30 days of one pilot makes: injectors sold after fees, minus extractors and the PLEX for Omega. It also shows the highest PLEX price at which that still pays, and what one extra training slot would make.
 
 - Why: Omega is the biggest cost, so a farm can look profitable until it is counted. Change the PLEX numbers if you bought on sale.
 - Page: `/characters`

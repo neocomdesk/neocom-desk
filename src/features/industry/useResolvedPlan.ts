@@ -3,7 +3,7 @@ import type { BuildPlanRecord } from '@/db';
 import { depthPriceMap } from '@/engine/industry/depthPrice';
 import { hubPricesAtPercent } from '@/features/market/hubPricesAtPercent';
 import { usePricePercentFor } from '@/features/market/pagePricePercents';
-import type { HubPrices } from '@/engine/industry/types';
+import type { BuildResult, HubPrices } from '@/engine/industry/types';
 import type { TradeHub } from '@/market/hubs';
 import { planDepthNeeds, useDepthPrices } from './depthPriceLoader';
 import type { MarketSnapshot } from './marketData';
@@ -28,7 +28,7 @@ export interface UseResolvedPlanResult {
   depth: ReturnType<typeof useDepthPrices>['depth'];
   resolveAt: (candidate: BuildPlanRecord) => ResolvedBuildPlan;
   resolveQuantitiesAt: (candidate: BuildPlanRecord) => ResolvedBuildPlan;
-  jobMaterialCost: number | null;
+  jobResult: BuildResult | null;
   depthPending: boolean;
 }
 
@@ -136,8 +136,8 @@ export function useResolvedPlan({
     [resolveWith, walkDepth, depthNeedsOf, depthAt]
   );
 
-  const jobMaterialCost = useMemo(
-    () => (jobPlan ? (resolveAt(jobPlan).result?.materialCost ?? null) : null),
+  const jobResult = useMemo(
+    () => (jobPlan ? (resolveAt(jobPlan).result ?? null) : null),
     [jobPlan, resolveAt]
   );
 
@@ -146,7 +146,7 @@ export function useResolvedPlan({
     depth,
     resolveAt,
     resolveQuantitiesAt: resolveWith,
-    jobMaterialCost,
+    jobResult,
     depthPending,
   };
 }

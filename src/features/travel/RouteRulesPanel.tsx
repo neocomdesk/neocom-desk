@@ -30,7 +30,7 @@ import {
 } from '@/features/route/routeHoleSettings';
 import { useAvoidedSystems } from '@/features/route/avoidedSystems';
 import type { RouteBridgeQuery } from '@/features/route/routeBridgeSettings';
-import { hullJumpDrive } from '@/engine/route/jumpLegs';
+import { hullJumpDrive, isJumpFreighter } from '@/engine/route/jumpLegs';
 import type { JumpSkills } from '@/features/route/jumpSkills';
 import { SHORT_JUMP_SHARE, type RouteJumpRange } from '@/features/route/routeJumpSettings';
 import { ROUTE_PREFERENCE_LABEL_KEYS } from '@/features/route/routePreferences';
@@ -111,7 +111,15 @@ export interface RouteJumpFieldsProps {
   unavailable?: boolean;
 }
 
-function RouteJumpFields({ jump, maxLy }: { jump: RouteJumpFieldsProps; maxLy: number }) {
+function RouteJumpFields({
+  jump,
+  maxLy,
+  freighter,
+}: {
+  jump: RouteJumpFieldsProps;
+  maxLy: number;
+  freighter: boolean;
+}) {
   const { t } = useTranslation();
   return (
     <div className="space-y-1.5">
@@ -124,11 +132,12 @@ function RouteJumpFields({ jump, maxLy }: { jump: RouteJumpFieldsProps; maxLy: n
       </label>
       <p className="text-text-dim">
         {jump.skills && !jump.skills.assumed
-          ? t('travel.jumpDrive.hintSkills', {
+          ? t(freighter ? 'travel.jumpDrive.hintSkillsFreighter' : 'travel.jumpDrive.hintSkills', {
               calibration: jump.skills.calibration,
               conservation: jump.skills.conservation,
+              jumpFreighters: jump.skills.jumpFreighters,
             })
-          : t('travel.jumpDrive.hint')}
+          : t(freighter ? 'travel.jumpDrive.hintFreighter' : 'travel.jumpDrive.hint')}
       </p>
       {jump.enabled && (
         <>
@@ -279,8 +288,9 @@ export function RouteHoleFields({
       {jump && routeShip?.drive && (
         <RouteJumpFields
           jump={jump}
+          freighter={isJumpFreighter(routeShip.groupId)}
           maxLy={
-            hullJumpDrive(routeShip.groupId, routeShip.drive, jump.skills?.calibration).rangeLy
+            hullJumpDrive(routeShip.groupId, routeShip.drive, jump.skills ?? undefined).rangeLy
           }
         />
       )}

@@ -14,7 +14,7 @@ import type {
 
 export interface DiscordLinkBackend {
   preview(token: string): Promise<DiscordLinkPreview>;
-  link(characterId: number, token: string): Promise<DiscordLinkResult>;
+  link(characterId: number, token: string, personal?: boolean): Promise<DiscordLinkResult>;
   listMine(characterId: number): Promise<MyDiscordLink[]>;
   unlink(characterId: number, guildId: string): Promise<void>;
   setDmOff(characterId: number, guildId: string, kind: DmKind, off: boolean): Promise<void>;
@@ -36,7 +36,8 @@ const firebaseBackend: DiscordLinkBackend = {
       { token },
       undefined
     ),
-  link: async (characterId, token) => {
+  link: async (characterId, token, personal) => {
+    if (personal) return signedIn(characterId, 'linkDiscordAccountCallable', { token });
     try {
       const ids = (await db.characters.toCollection().primaryKeys()).filter(
         (id) => id !== characterId
