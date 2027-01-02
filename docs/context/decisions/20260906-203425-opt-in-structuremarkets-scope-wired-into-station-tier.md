@@ -2,7 +2,7 @@
 
 _Recorded 2026-09-06 · issue #538._
 
-- **The fetch is per-order-detail-open, per structure, never eager.** The
+- **In Open Orders the fetch is per-order-detail-open, per structure, never eager** (the Market Browser's order book has its own rule, `20270101-170545`). The
   structure-markets endpoint cannot be filtered by `type_id` — a busy trade
   tower's WHOLE book comes back — so it is only ever fetched when a detail
   view opens for an order sitting there, keyed by `locationId` so every order

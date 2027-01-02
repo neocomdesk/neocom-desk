@@ -110,6 +110,7 @@ Item tabs (`Tabs`, state `itemTab` in URL `browser.itemTab`): **Order book** | *
 | "Mine" highlight | `row-mine` class | Rows matching the active character's open order ids tinted + sr-only "my order"; from `loadAllCharactersOpenOrders` |
 | Row expand | `OrderRowDetail` | Click row: remaining/total + filled, issued, fill meter, order value, versus best, expiry + days left, min volume (buy), player-structure note, hidden-column facts, depth ("buying down to here" avg, `bookDepth`), Filter to station, Copy price |
 | Row context menu / ⋮ | `OrderRowContextMenu` | Copy location, Copy price (plain digits, #2294), Show info, Filter to this station, Set waypoint |
+| Player structures line | `StructureCheckLine` | "N player structures checked", then "N with no access", "N more not checked", "N didn't load" (amber). Reads "permission needed" without the structure markets permission. Opens a dialog: each structure, its system, its sell orders for this item or why there are none; Check again; Add a structure (by name, kept on this device). Hidden for a visitor, at one Trade Hub station, with NPC stations only, and for Global Market items |
 | Station filter banner | `Market.tsx:1147` | URL `browser.station`; "Filtered to X" + Clear. Cleared on any item/location change |
 | CSV export | `TableActionsMenu`, `useTableExport` surfaces `market-sell`, `market-buy`; `orderBookCsv.ts` | Per card |
 | Notes | `Market.tsx:1129-1146` | Global-market override note (PLEX etc trade in own region, `resolveOrderBookRegion`); jump-range note (`JumpRangeNote`: no Current System / loading); "N regions failed" warning status |
@@ -122,7 +123,7 @@ Engine / data:
 - `features/market/orderBook.ts`: in-memory 300s TTL cache (`ORDER_BOOK_TTL_MS`), coalesces concurrent callers; manual refresh bypasses. `truncated` when page cap bit.
 - All regions / range: fans out one request per Market Region at concurrency 4 (`ORDER_BOOK_FANOUT_CONCURRENCY`); with a Jump Range, only regions containing in-range systems (`regionsForSystems`, `useOrderBookFetch.ts`). Waits for hub/mode/filter hydration to avoid double fan-out. Per-region failures counted (`failedRegionCount`), partial book shown.
 - Filters (`engine/market/orderBookFilters.ts`): Jump Range and Security fold into one allowed-system set; Min quantity drops `volume_remain < n`; NPC-only drops orders at non-NPC `location_id`.
-- Player-structure orders: shown with system + security, never hidden (ADR 0003; ~18% of Tritanium Forge orders).
+- Player-structure orders: the region book holds only some of their buy orders, so `useStructureOrders` reads each structure's own book with the active Character's login (`structureBooks.ts`) and `withStructureOrders` merges it, skipping order ids the region book already has. Structures to ask: added by name, already resolved by the app, and the baked `marketStructures.json` (EVE Ref), limited to the region or Jump Range and to 20, the pilot's own first (`engine/market/structureCandidates.ts`). Decision `20270101-170545`.
 - Variations/Compare/Item Detail/Price History always read one region (hub's region) even under All regions (`useMarketBrowser.ts:304-307`).
 
 URL state (ADR 0015, `engine/market/urlState.ts`): `type`, `hub`, `region` (id or `all`), `group`, `browser.q`, `browser.itemTab`, `browser.jumps`, `browser.sec`, `browser.minQty`, `browser.npcOnly`, `browser.station`. Precedence: valid region > valid hub > device Location Mode. Each filter has a device-local remembered default (`browserFilterSetting.ts`) behind the URL, "use game location" tracks character's ESI location. Item/location changes push history entries. `marketNearbyParams`: "where's the closest one" link = All regions + `browser.jumps` (URL-only, never stored). Deep links: `/market/browser?type=`.
@@ -135,7 +136,8 @@ Browser decisions: `20260831-140406-market-browser-rebuild`, `20260831-140406-th
 - Order book fetch is one item at a time; Quickbar rows show no live price, only an alert target (`QuickbarList.tsx:94-96`).
 - Only first 15 rows per side render until "Show all" (CSV unaffected).
 - Region catalogue failure => All regions/region picks unavailable (`regionsUnavailable` failed state), no cached fallback.
-- Player-structure rows have no name (scope not taken); only structure markets scope opt-in elsewhere.
+- A structure nobody has listed or visited is not checked until the pilot adds it by name; ESI has no list of structures a pilot can use.
+- The item tree's "No orders in {region}" reads the public region list, so it can show for an item sold only in a structure.
 - Compare Set / Variations / Price History ignore All regions and Jump Range; header copy notes this via `allRegionsSecondaryNote`/`rangeSecondaryNote`.
 
 ## 3. Open orders and History (Market tabs)
@@ -671,7 +673,7 @@ Summary
 | Open-orders problem samples | Dexie, rolling 7 d | No |
 | Order book | memory 300 s; Fuzzwork hub prices 15 min memory + Dexie (`prices.ts:26`) | No |
 
-Scope matrix: Browser, Variations, Compare, Price History, Appraisal, Hauling = no scope (skills/standings/LP enrich when granted, absent otherwise). Orders + History = `esi-markets.read_character_orders.v1`; Transactions = `esi-wallet.read_character_wallet.v1`; both panel-level `GrantBanner`. Structure competition = optional `esi-markets.structure_markets.v1` (row shows "unavailable"). LP Store = loyalty scope, page-level gate (`routeScopes.ts:262`). Contract search = none; History tab needs contracts scope. Fill/undercut alerts = `getCharacterOrders` scope.
+Scope matrix: Browser, Variations, Compare, Price History, Appraisal, Hauling = no scope (the Browser also reads player structures with the optional `esi-markets.structure_markets.v1`; skills/standings/LP enrich when granted, absent otherwise). Orders + History = `esi-markets.read_character_orders.v1`; Transactions = `esi-wallet.read_character_wallet.v1`; both panel-level `GrantBanner`. Structure competition = optional `esi-markets.structure_markets.v1` (row shows "unavailable"). LP Store = loyalty scope, page-level gate (`routeScopes.ts:262`). Contract search = none; History tab needs contracts scope. Fill/undercut alerts = `getCharacterOrders` scope.
 
 ## 8. Interview Q&A
 
@@ -728,6 +730,16 @@ Go to Market, pick the item and set a jump range from your system. It searches a
 - Login: not needed
 - Also asked as: market, find item, buy near me, jump range, cheapest, where to buy
 - Answer id: `market-search`
+
+### Does it show orders in player structures?
+
+Yes, in the ones you can use. Log in, open an item in Market and pick a region or a jump range. Orders from player structures you have access to join the list, and a line above it says how many were checked. If one is missing, press that line and add it by name.
+
+- Why: Some of the best prices are in player structures, and EVE's public market data leaves out what they sell.
+- Page: `/market/browser`
+- Login: needed
+- Also asked as: citadel market, keepstar market, structure orders, Amamake, Perimeter, private market, freeport
+- Answer id: `market-player-structures`
 
 ### How do I search for an item by name?
 

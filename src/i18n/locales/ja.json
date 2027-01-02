@@ -14243,6 +14243,30 @@
     "allRegionsSecondaryNote": "バリエーション、比較、アイテム情報、価格履歴には{{regionName}}を使用します。注文一覧のみ、すべてのリージョンが対象です。",
     "rangeSecondaryNote": "バリエーション、比較、アイテム情報、価格履歴には{{scope}}を使用します。注文一覧のみ、範囲内のすべてのリージョンに及びます。",
     "regionsFailed_other": "{{count}}件のリージョンを読み込めなかったため、その注文が含まれていません。更新して再試行してください。",
+    "structures": {
+      "title": "プレイヤーストラクチャ",
+      "locked": "プレイヤーストラクチャは未確認 · 権限が必要です",
+      "checking": "プレイヤーストラクチャを確認中…",
+      "none": "確認したプレイヤーストラクチャはありません",
+      "checked_other": "プレイヤーストラクチャ{{count}}件を確認済み",
+      "noAccess_other": "{{count}}件はアクセス不可",
+      "notLoaded_other": "{{count}}件は読み込み失敗",
+      "more_other": "ほか{{count}}件は未確認",
+      "selling_other": "売り注文{{count}}件",
+      "notSelling": "このアイテムの販売なし",
+      "rowNoAccess": "アクセス不可",
+      "rowNotLoaded": "読み込み失敗",
+      "noneRead": "読み込めたプレイヤーストラクチャはありません",
+      "limit": "確認するストラクチャは最大{{limit}}件で、自分が使うものを優先します。",
+      "add": "ストラクチャを追加",
+      "addHint": "EVEは利用できるすべてのストラクチャを一覧にしません。足りないものを追加してください。",
+      "addPlaceholder": "ストラクチャ名",
+      "addOptions": "一致するストラクチャ",
+      "addedOutside": "{{name}}はこの検索の範囲外です。検索範囲に入ると確認されます。",
+      "addFailed": "このストラクチャを読み込めませんでした。もう一度お試しください。",
+      "remove": "{{name}}を削除",
+      "recheck": "再確認"
+    },
     "filterMinQuantity": "最小数量",
     "filterSecurity": "セキュリティ",
     "filterNpcOnly": "NPCステーションのみ",
@@ -16100,7 +16124,7 @@
     },
     "structureMarkets": {
       "label": "ストラクチャのマーケット",
-      "caption": "プレイヤーストラクチャにドッキングしたときの、そのストラクチャ独自のマーケット。"
+      "caption": "利用できるプレイヤーストラクチャの注文。"
     },
     "jumpFatigue": {
       "label": "ジャンプ疲労",

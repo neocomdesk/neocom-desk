@@ -79,7 +79,7 @@ export const PRUNE_RULES: readonly PruneRule[] = [
   { pattern: /^pilot-id:.+$/, maxAgeMs: STATIC_RETENTION_MS },
   { pattern: /^marketPrice:/, maxAgeMs: MARKET_RETENTION_MS },
   { pattern: /^market-history:\d+:\d+$/, maxAgeMs: MARKET_RETENTION_MS },
-  { pattern: /^structure-market:\d+$/, maxAgeMs: MARKET_RETENTION_MS },
+  { pattern: /^structure-market:\d+(?::refused)?$/, maxAgeMs: MARKET_RETENTION_MS },
   { pattern: /^marketHistory:/, maxAgeMs: MARKET_RETENTION_MS },
 ];
 

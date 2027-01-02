@@ -71,6 +71,12 @@ export interface MarketRegionEntry {
   name: string;
 }
 
+export interface MarketStructureEntry {
+  id: number;
+  name: string;
+  systemId: number;
+}
+
 export interface GlobalMarketEntry {
   typeId: number;
   regionId: number;

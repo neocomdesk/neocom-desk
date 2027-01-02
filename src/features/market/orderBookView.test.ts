@@ -10,6 +10,7 @@ import {
   loadOrderBookView,
   orderBookFailedOffline,
   orderBookLocationFor,
+  withStructureOrders,
   type OrderBookLocation,
 } from './orderBookView';
 import { ESI_FANOUT_CONCURRENCY } from '@/lib/concurrency';
@@ -473,5 +474,35 @@ describe('loadGlobalMarketOverrides', () => {
   it('degrades to no overrides on failure, never rejecting', async () => {
     vi.mocked(loadGlobalMarkets).mockRejectedValueOnce(new Error('network error'));
     await expect(loadGlobalMarketOverrides()).resolves.toEqual(new Map());
+  });
+});
+
+describe('withStructureOrders', () => {
+  const at = (order_id: number, price: number) => ({ order_id, price }) as RegionOrder;
+  const region = {
+    status: 'fetched' as const,
+    result: { orders: [at(1, 10)], truncated: false, fetchedAt: 500 },
+    failedRegionIds: [7],
+  };
+
+  it('adds structure orders, skips ones the region book already lists, and keeps the older read time', () => {
+    const merged = withStructureOrders(region, {
+      orders: [at(1, 99), at(2, 8)],
+      truncated: true,
+      fetchedAt: 300,
+    });
+    expect(merged).toEqual({
+      status: 'fetched',
+      result: { orders: [at(1, 10), at(2, 8)], truncated: true, fetchedAt: 300 },
+      failedRegionIds: [7],
+    });
+  });
+
+  it('leaves the book alone when no structure answered or the region read failed', () => {
+    expect(withStructureOrders(region, null)).toBe(region);
+    const failed = { status: 'failed' as const, error: new Error('down') };
+    expect(withStructureOrders(failed, { orders: [], truncated: false, fetchedAt: 1 })).toBe(
+      failed
+    );
   });
 });
