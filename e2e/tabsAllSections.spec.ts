@@ -69,12 +69,12 @@ test.describe('All sections on touch', () => {
 
     const scroller = page.locator('.tab-scroller').first();
     await scroller.evaluate((element) => element.scrollTo({ left: element.scrollWidth }));
-    await expect(marketTab(page, 'Hauling')).toBeInViewport({ ratio: 0.99 });
+    await expect(marketTab(page, 'Station trading')).toBeInViewport({ ratio: 0.99 });
 
     await marketTab(page, 'Market').focus();
     await page.keyboard.press('End');
-    await expect(page).toHaveURL(/\/market\/hauling/);
-    await expect(marketTab(page, 'Hauling')).toBeInViewport({ ratio: 0.99 });
+    await expect(page).toHaveURL(/\/market\/station-trading/);
+    await expect(marketTab(page, 'Station trading')).toBeInViewport({ ratio: 0.99 });
   });
 
   test('stays a plain strip when the tabs fit', async ({ page }) => {
