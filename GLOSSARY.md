@@ -32,7 +32,7 @@ here — they go one per file in `docs/context/decisions/`.
 - **Acquisition Verdict**: Whether a Build Plan's product costs less to build
   than to buy outright at the trade hub. A personal-use comparison — no
   sales tax or broker fee applies, because nothing is being sold. Stated in
-  Costs & revenue as "Buying <product> instead", not in the **Verdict Hero**.
+  Costs & revenue as "Buy instead", not in the **Verdict Hero**.
 - **Call**: The Build Plans list's short answer for a plan: **Sell** (profit after fees),
   **Own use** (cheaper to build than buy, but loses ISK if sold) or **Buy**.
 - **Sale price**: A Build Plan's own per-unit ISK price for its product, set in

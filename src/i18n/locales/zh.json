@@ -5129,7 +5129,7 @@
       "noBuyOrders": "无买单",
       "iskToSpend": "需花费的 ISK",
       "buyInstead": "改为购买",
-      "buyPartsInstead_other": "购买 {{count}} 个部件",
+      "buyPartsInstead_other": "改为购买 {{count}} 个部件",
       "buyCostsMore": "+{{amount}}",
       "buyCostsLess": "−{{amount}}",
       "ownedSellVia": "材料出售方式",
@@ -5143,7 +5143,7 @@
       "buildThere": "在那里制造",
       "costIndex": "成本指数",
       "wholePlanTimeHint": "在你的空闲槽位上完成全部作业的时间。",
-      "cheaperNearbyShort": "{{system}} −{{amount}}",
+      "cheaperNearbyShort": "更便宜：{{system}} −{{amount}}",
       "noPrice": "无即时买价",
       "unpriced_other": "{{count}} 项无价格"
     },

@@ -5129,7 +5129,7 @@
       "noBuyOrders": "구매 주문 없음",
       "iskToSpend": "지출할 ISK",
       "buyInstead": "대신 구매",
-      "buyPartsInstead_other": "부품 {{count}}개 구매",
+      "buyPartsInstead_other": "대신 부품 {{count}}개 구매",
       "buyCostsMore": "+{{amount}}",
       "buyCostsLess": "−{{amount}}",
       "ownedSellVia": "재료 판매 방식",
@@ -5143,7 +5143,7 @@
       "buildThere": "그곳에서 제작",
       "costIndex": "비용 지수",
       "wholePlanTimeHint": "빈 슬롯에서 모든 작업을 실행하는 시간.",
-      "cheaperNearbyShort": "{{system}} −{{amount}}",
+      "cheaperNearbyShort": "더 저렴: {{system}} −{{amount}}",
       "noPrice": "즉시 구매가 없음",
       "unpriced_other": "가격 없음 {{count}}"
     },
