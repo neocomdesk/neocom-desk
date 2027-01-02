@@ -5524,7 +5524,8 @@
     },
     "pricing": "正在计算价格",
     "logJobsAll": "选择全部作业",
-    "logJobsPlanHeading": "作业"
+    "logJobsPlanHeading": "作业",
+    "logJobsFeeHeading": "作业费用"
   },
   "login": {
     "button": "使用 EVE Online 登录",

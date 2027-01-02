@@ -5524,7 +5524,8 @@
     },
     "pricing": "가격 계산 중",
     "logJobsAll": "모든 작업 선택",
-    "logJobsPlanHeading": "작업"
+    "logJobsPlanHeading": "작업",
+    "logJobsFeeHeading": "작업 수수료"
   },
   "login": {
     "button": "EVE Online으로 로그인",

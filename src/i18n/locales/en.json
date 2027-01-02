@@ -5773,7 +5773,8 @@
     },
     "pricing": "Pricing",
     "logJobsAll": "Select all jobs",
-    "logJobsPlanHeading": "Job"
+    "logJobsPlanHeading": "Job",
+    "logJobsFeeHeading": "Job fee"
   },
   "login": {
     "button": "Log in with EVE Online",

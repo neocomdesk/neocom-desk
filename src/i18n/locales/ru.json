@@ -6275,7 +6275,8 @@
     },
     "pricing": "Расчёт цены",
     "logJobsAll": "Выбрать все работы",
-    "logJobsPlanHeading": "Работа"
+    "logJobsPlanHeading": "Работа",
+    "logJobsFeeHeading": "Сбор за работу"
   },
   "login": {
     "button": "Войти через EVE Online",

@@ -6020,7 +6020,8 @@
     },
     "pricing": "Calculando precio",
     "logJobsAll": "Seleccionar todos los trabajos",
-    "logJobsPlanHeading": "Trabajo"
+    "logJobsPlanHeading": "Trabajo",
+    "logJobsFeeHeading": "Tarifa del trabajo"
   },
   "login": {
     "button": "Iniciar sesión con EVE Online",

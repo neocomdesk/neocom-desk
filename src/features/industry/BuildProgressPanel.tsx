@@ -253,7 +253,7 @@ export function BuildProgressPanel({
   return (
     <CollapsiblePanel
       title={t('industry.progress.title')}
-      meta={<span className="text-xs tabular-nums">{summary}</span>}
+      meta={<span className="hidden text-xs tabular-nums sm:inline">{summary}</span>}
       expanded={expanded}
       onToggle={() => setOpened(!expanded)}
       labels={{ show: t('industry.progress.show'), hide: t('industry.progress.hide') }}
@@ -280,7 +280,9 @@ export function BuildProgressPanel({
           {visible.map(({ plan, progress, next }) => (
             <li key={plan.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-1.5">
               <span className="min-w-40 flex-1 font-medium text-text">{plan.name}</span>
-              <span className={cx('tabular-nums text-text-dim', visible.length === 1 && 'sr-only')}>
+              <span
+                className={cx('tabular-nums text-text-dim', visible.length === 1 && 'sm:sr-only')}
+              >
                 {t('industry.progress.summary', {
                   total: formatCount(plan.runs),
                   done: formatCount(progress.done),

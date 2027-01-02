@@ -5773,7 +5773,8 @@
     },
     "pricing": "Preise werden berechnet",
     "logJobsAll": "Alle Aufträge auswählen",
-    "logJobsPlanHeading": "Auftrag"
+    "logJobsPlanHeading": "Auftrag",
+    "logJobsFeeHeading": "Jobgebühr"
   },
   "login": {
     "button": "Mit EVE Online anmelden",

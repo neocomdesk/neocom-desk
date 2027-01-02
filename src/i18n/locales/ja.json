@@ -5524,7 +5524,8 @@
     },
     "pricing": "価格を計算中",
     "logJobsAll": "すべてのジョブを選択",
-    "logJobsPlanHeading": "ジョブ"
+    "logJobsPlanHeading": "ジョブ",
+    "logJobsFeeHeading": "ジョブ手数料"
   },
   "login": {
     "button": "EVE Onlineでログイン",

@@ -237,7 +237,7 @@ export function LogJobsDialog({
             </div>
             <div className={AMOUNT_COLUMNS} aria-hidden>
               <span>{t('industry.materialCost')}</span>
-              <span>{t('industry.jobFee')}</span>
+              <span>{t('industry.logJobsFeeHeading')}</span>
               <span className="text-right">{t('industry.progress.total')}</span>
             </div>
           </div>
