@@ -47,14 +47,16 @@ export function warRows(
   const near = (id: number) => model.neighbours.get(id) ?? [];
   const ownerOf = (id: number) => {
     if (systems.has(id)) return holder(id);
-    const regionId = model.byId.get(id)?.regionId;
-    const owner = empireFactionOf(regionId === undefined ? null : model.regionFactionId(regionId));
-    return owner !== null && sides.includes(owner) ? owner : undefined;
+    const system = model.byId.get(id);
+    return system && system.security > 0
+      ? empireFactionOf(model.regionFactionId(system.regionId))
+      : null;
   };
   const front = new Set(
-    [...inWar.keys()].filter((id) =>
-      near(id).some((n) => ownerOf(n) !== undefined && ownerOf(n) !== holder(id))
-    )
+    [...inWar.keys()].filter((id) => {
+      const enemy = sides.find((side) => side !== holder(id));
+      return near(id).some((n) => ownerOf(n) === enemy);
+    })
   );
   const positionOf = (id: number): WarZonePosition => {
     if (front.has(id)) return 'front';

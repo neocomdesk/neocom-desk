@@ -79,9 +79,9 @@ describe('warRows at the edge of the warzone', () => {
   const NORTH = WARZONE_SIDES['caldari-gallente'];
   const HOME = 10;
   const OUTSIDE = 20;
-  const edge = (outsideOwner: number | undefined) => {
+  const edge = (outsideOwner: number | undefined, security = 0.3) => {
     const inner = chain(3);
-    const outside = system(9, OUTSIDE);
+    const outside = { ...system(9, OUTSIDE), security };
     return {
       ...inner,
       byId: new Map([...inner.byId, [9, outside]]),
@@ -111,6 +111,9 @@ describe('warRows at the edge of the warzone', () => {
     ['a pirate faction', 500010],
   ])('ignores a gate to %s', (_name, owner) => {
     expect(positions(warRows(held('caldari'), NORTH, edge(owner), null))[1]).toBe('rear');
+  });
+  it('ignores a gate to nullsec, even in a region the SDE gives to the enemy empire', () => {
+    expect(positions(warRows(held('caldari'), NORTH, edge(500004, -0.1), null))[1]).toBe('rear');
   });
   it('ignores a gate into the other warzone', () => {
     const war = held('caldari').set(9, state('minmatar'));
