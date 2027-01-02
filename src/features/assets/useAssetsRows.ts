@@ -31,16 +31,11 @@ import {
   nextAssetSort,
   resolveAssetSort,
   useAssetSort,
-  type AssetSort,
   type AssetSortColumn,
 } from '@/features/assets/assetSortPreference';
 import { sortSearchHits } from '@/features/assets/searchHitSort';
-import { vsMedianOf, vsMedianTypeIds } from '@/features/assets/assetVsMedian';
-import { useHubFor } from '@/features/market/hub';
-import { useVsMedianScan } from '@/features/market/useVsMedianByType';
-import { PRICE_ZONE_ITEM_LIMIT } from '@/engine/market/priceZones';
-import { isPriceSpike } from '@/engine/market/priceVsMedian';
-import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
+import { vsMedianOf } from '@/features/assets/assetVsMedian';
+import { useAssetVsMedian } from '@/features/assets/useAssetVsMedian';
 import { useIsBelowDesktop } from '@/lib/useIsBelowDesktop';
 import { useIsXlUp } from '@/lib/useIsXlUp';
 import {
@@ -358,46 +353,15 @@ export function useAssetsRows(assetsData: AssetsData) {
     mergedTypeNames,
   ]);
 
-  const vsStacks = useMemo(() => {
-    if (flatModeActive) return filteredHits;
-    if (pathStationId === null) return [];
-    return resolved.children
-      .flatMap((node) => (node.kind === 'bay' ? node.children : [node]))
-      .flatMap((node) =>
-        node.kind === 'item'
-          ? [
-              {
-                asset: node.asset,
-                value: assetStackValue(node.asset, priceByTypeId, itemValueByItemId),
-              },
-            ]
-          : []
-      );
-  }, [flatModeActive, filteredHits, pathStationId, resolved, priceByTypeId, itemValueByItemId]);
-  const { hubId: marketHubId, hydrated: marketHubHydrated } = useHubFor('market');
-  const vsHub = getTradeHub(marketHubId) ?? DEFAULT_TRADE_HUB;
-  const [readyLimit, setReadyLimit] = useState(PRICE_ZONE_ITEM_LIMIT);
-  const vsScan = useVsMedianScan(
-    vsMedianTypeIds(vsStacks),
-    marketHubHydrated ? vsHub.regionId : null,
-    readyView ? readyLimit : PRICE_ZONE_ITEM_LIMIT
-  );
-  const vs90dByType = vsScan.byType;
-  const shownHits = useMemo(
-    () =>
-      readyView
-        ? filteredHits.filter((hit) => isPriceSpike(vsMedianOf(hit.asset, vs90dByType) ?? null))
-        : filteredHits,
-    [readyView, filteredHits, vs90dByType]
-  );
-  const readyScan = readyView
-    ? {
-        ...vsScan,
-        regionName: vsHub.regionName,
-        next: Math.min(PRICE_ZONE_ITEM_LIMIT, vsScan.total - readyLimit),
-        checkMore: () => setReadyLimit((limit) => limit + PRICE_ZONE_ITEM_LIMIT),
-      }
-    : null;
+  const { vs90dByType, shownHits, readyItemIds, readySort, setReadySort, vsScan } =
+    useAssetVsMedian({
+      flat: flatModeActive,
+      ready: readyView,
+      hits: filteredHits,
+      levelNodes: pathStationId === null ? null : resolved.children,
+      priceByTypeId,
+      itemValueByItemId,
+    });
 
   const hitStations = useMemo(() => {
     const ids = new Set(shownHits.map((hit) => nodeIndex.get(hit.asset.item_id)?.stationId));
@@ -406,7 +370,6 @@ export function useAssetsRows(assetsData: AssetsData) {
     );
   }, [shownHits, nodeIndex, fullTree, mergedLocationNames]);
   const nearestReady = hitStations.every((station) => jumpsAwayOf(station.locationId));
-  const [readySort, setReadySort] = useState<AssetSort>({ columnId: 'value', direction: 'desc' });
   const pickedSort = readyView ? readySort : wantedSort;
   const searchSort = pickedSort.columnId === 'jumps' && !nearestReady ? BY_NAME : pickedSort;
   const { columnId: searchSortColumn, direction: searchSortDirection } = searchSort;
@@ -661,7 +624,9 @@ export function useAssetsRows(assetsData: AssetsData) {
 
   return {
     vs90dByType,
-    readyScan,
+    vsScan,
+    readyView,
+    readyItemIds,
     levelSort,
     toggleLevelSort,
     pathStationId,

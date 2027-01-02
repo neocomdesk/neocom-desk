@@ -127,6 +127,15 @@ for (const [size, { viewport, hasTouch }] of Object.entries(SIZES)) {
         await page.evaluate(() => window.scrollTo(0, 0));
         await shot(page, `${view}-${size}`, view === 'station-trading' ? 12_000 : 5000);
       }
+      if (!BEFORE) {
+        await go(page, '/market/station-trading');
+        await page.getByRole('button', { name: /, Trade hub$/ }).click();
+        await shot(page, `station-hubs-${size}`, 800);
+        await page.getByRole('button', { name: 'Rens VI-8' }).click();
+        await shot(page, `station-rens-${size}`, 12_000);
+        await page.getByRole('button', { name: /, Trade hub$/ }).click();
+        await page.getByRole('button', { name: 'Jita 4-4' }).click();
+      }
       await go(page, `/market/browser?type=${T.gila}`);
       await shot(page, `item-${size}`);
     });
@@ -136,6 +145,10 @@ for (const [size, { viewport, hasTouch }] of Object.entries(SIZES)) {
       await shot(page, `assets-station-${size}`, 8000);
       await go(page, '/assets/items?all=1');
       await shot(page, `assets-all-${size}`, 8000);
+      if (!BEFORE) {
+        await page.getByRole('button', { name: 'Ready to sell' }).click();
+        await shot(page, `assets-ready-${size}`, 8000);
+      }
     });
 
     test(`settings ${size}`, async ({ page }) => {

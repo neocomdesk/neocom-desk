@@ -11532,7 +11532,13 @@
       "noHistory_one": "{{count}} hat zu wenig Handelsverlauf für ein Urteil.",
       "noHistory_other": "{{count}} haben zu wenig Handelsverlauf für ein Urteil.",
       "more_one": "{{count}} weiteren prüfen",
-      "more_other": "{{count}} weitere prüfen"
+      "more_other": "{{count}} weitere prüfen",
+      "unavailable": "Die Preise konnten nicht geprüft werden.",
+      "retry": "Erneut versuchen",
+      "capped_one": "vs 90d wird nur für Ihren {{count}} wertvollsten Item-Typ gelesen.",
+      "capped_other": "vs 90d wird nur für Ihre {{count}} wertvollsten Item-Typen gelesen.",
+      "failed_one": "{{count}} konnte nicht gelesen werden.",
+      "failed_other": "{{count}} konnten nicht gelesen werden."
     }
   },
   "mail": {
@@ -16309,7 +16315,7 @@
         "tooltip_other": "ggü. bezahlt: jetzt {{price}} gegenüber durchschnittlich {{paid}} pro Einheit bezahlt, vor Gebühren. Gilt für die {{units}} Einheiten, die Sie noch halten."
       },
       "order": {
-        "label": "Reihenfolge der Schnellleiste",
+        "label": "Reihenfolge der Quickbar",
         "mine": "Eigene",
         "vs90d": "vs. 90 T"
       },
@@ -16890,9 +16896,9 @@
         "buyAt": "Kaufen zu",
         "buyAtTip": "Einen Preisschritt über dem besten Kaufauftrag hier, nie unter dem Wochenschnitt. Der maximale Kaufpreis ist der höchste ohne Verlust.",
         "sellAt": "Verkaufen zu",
-        "sellAtTip": "Dein Verkaufsauftrag: einen Preisschritt unter dem günstigsten hier und nie über dem, was Verkaufsaufträge in dieser Woche im Schnitt erzielt haben.",
+        "sellAtTip": "Ihr Verkaufsauftrag: einen Preisschritt unter dem günstigsten hier und nie über dem, was Verkaufsaufträge in dieser Woche im Schnitt erzielt haben.",
         "spread": "Gewinn je Stück",
-        "spreadTip": "Pro Einheit nach deinen Maklergebühren und der Verkaufssteuer, mit der Marge auf den Kaufpreis.",
+        "spreadTip": "Pro Einheit nach Ihren Maklergebühren und der Verkaufssteuer, mit der Marge auf den Kaufpreis.",
         "bought": "Gekauft/Tag",
         "boughtTip": "An Kaufaufträge hier verkaufte Einheiten. Mindestens so viele pro Tag.",
         "sold": "Verkauft/Tag",
@@ -16901,7 +16907,7 @@
         "changesTip": "Preisänderungen pro Tag auf beiden Seiten. Mehr heißt: öfter nachziehen, weil unterboten wird.",
         "maxBuy": "Max. Kaufpreis",
         "profit": "Gewinn/Tag",
-        "profitTip": "Höchstwert: wenn du alles handelst, was die langsamere Seite umgesetzt hat, im Rahmen deines Budgets.",
+        "profitTip": "Höchstwert: wenn Sie alles handeln, was die langsamere Seite umgesetzt hat, im Rahmen Ihres Budgets.",
         "boughtShort": "Gekauft",
         "soldShort": "Verkauft",
         "changesShort": "Änderungen"
@@ -16923,16 +16929,16 @@
       "retry": "Erneut versuchen",
       "noFillsTitle": "Keine aktuellen Umsatzzahlen für {{hub}}",
       "noPricesTitle": "Keine aktuellen Preise für {{hub}}",
-      "noDataHint": "Sie werden aus öffentlichen Marktabbildern neu aufgebaut. Versuche es später noch einmal.",
-      "emptyTitle": "Kein Handel lohnt sich innerhalb deiner Grenzen",
-      "emptyHint": "Erhöhe das Budget oder nutze weniger Auftragsplätze, damit jeder Gegenstand einen größeren Anteil bekommt.",
+      "noDataHint": "Sie werden aus öffentlichen Marktabbildern neu aufgebaut. Versuchen Sie es später noch einmal.",
+      "emptyTitle": "Kein Handel lohnt sich innerhalb Ihrer Grenzen",
+      "emptyHint": "Erhöhen Sie das Budget oder nutzen Sie weniger Auftragsplätze, damit jeder Gegenstand einen größeren Anteil bekommt.",
       "how": {
         "open": "Wie der Stationshandel berechnet wird",
         "title": "So wird das berechnet",
-        "prices": "Du kaufst mit einem Kaufauftrag und stellst an derselben Station wieder ein. Beide Preise sind an das gebunden, was in der letzten Woche wirklich gehandelt wurde, damit ein einzelner Ausreißerauftrag keinen Gewinn vortäuscht. Maklergebühren und Verkaufssteuer folgen deinen Skills und deinem Ansehen. Gebühren für Preisänderungen sind nicht enthalten.",
+        "prices": "Sie kaufen mit einem Kaufauftrag und stellen an derselben Station wieder ein. Beide Preise sind an das gebunden, was in der letzten Woche wirklich gehandelt wurde, damit ein einzelner Ausreißerauftrag keinen Gewinn vortäuscht. Maklergebühren und Verkaufssteuer folgen Ihren Skills und Ihrem Ansehen. Gebühren für Preisänderungen sind nicht enthalten.",
         "fills": "Umsätze werden erkannt, indem öffentliche Orderbücher alle 30 Minuten verglichen werden, die echte Zahl ist also oft höher. Ein Gegenstand ohne Umsatz auf einer Seite wird nicht aufgeführt.",
-        "slots": "Jeder Gegenstand belegt 2 Auftragsplätze. Dein Budget wird gleichmäßig auf die Gegenstände verteilt, die deine freien Plätze tragen.",
-        "limits": "Der Gewinn pro Tag ist eine Obergrenze: Die Umsätze teilst du mit allen anderen Händlern. Gegenstände, deren Verkaufspreis mehr als das Zehnfache des Kaufpreises beträgt, gelten als Köder und fehlen, ebenso PLEX, das in ganz New Eden gehandelt wird.",
+        "slots": "Jeder Gegenstand belegt 2 Auftragsplätze. Ihr Budget wird gleichmäßig auf die Gegenstände verteilt, die Ihre freien Plätze tragen.",
+        "limits": "Der Gewinn pro Tag ist eine Obergrenze: Die Umsätze teilen Sie mit allen anderen Händlern. Gegenstände, deren Verkaufspreis mehr als das Zehnfache des Kaufpreises beträgt, gelten als Köder und fehlen, ebenso PLEX, das in ganz New Eden gehandelt wird.",
         "hubs": "Rens und Hek haben weniger Handel: Dort sind etwa 3 von 10 Zeilen eine Woche später verschwunden, in Jita, Amarr und Dodixie etwa 2 von 10."
       },
       "prices": "Preise",
@@ -16945,7 +16951,7 @@
       "find": "ISK finden",
       "findShort": "Finden",
       "views": {
-        "orders": "Orders",
+        "orders": "Aufträge",
         "station": "Station"
       },
       "browseShort": "Stöbern",
@@ -18043,7 +18049,7 @@
         "scope": "Ändert nur die Zustellung von Ereignissen, die auf diesem Gerät schon aktiv sind.",
         "needsTimed": "Zuerst „Geschlossen: Ereignisse mit festem Zeitpunkt“ einschalten."
       },
-      "priceZoneEnteredHint": "Meldet sich bei geöffneter App für den aktiven Charakter: Ein Artikel der Schnellleiste fällt oder einer in deinem Besitz steigt um 20 % gegenüber dem 90-Tage-Median."
+      "priceZoneEnteredHint": "Meldet sich bei geöffneter App für den aktiven Charakter: Ein Item der Quickbar fällt oder eines in Ihrem Besitz steigt um 20 % gegenüber dem 90-Tage-Median."
     },
     "dataTitle": "Zwischengespeicherte Daten",
     "cacheLabel": "EVE-Daten",

@@ -1,5 +1,5 @@
 import { FromWalletCrumb } from '@/features/netWorth/FromWalletCrumb';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { named, preloadFrom } from '@/app/routeChunks';
 import { useTranslation } from 'react-i18next';
@@ -7,13 +7,9 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { usePageTab } from '@/lib/usePageTab';
 import { MARKET_TABS } from '@/app/pageTabs';
 import { tabPath } from '@/lib/pageTabs';
-import {
-  MARKET_GROUPS,
-  MARKET_VIEW_LABEL_KEYS,
-  marketGroupOf,
-  type MarketView,
-} from '@/features/market/marketViews';
-import { useVsMedianByType } from '@/features/market/useVsMedianByType';
+import { MARKET_GROUPS, marketGroupOf, type MarketView } from '@/features/market/marketViews';
+import { useVsMedianScan } from '@/features/market/useVsMedianByType';
+import { useMarketViewSwitch } from '@/features/market/MarketViewSwitch';
 import { HaulingPanel, type HaulingRefreshInfo } from '@/features/market/HaulingPanel';
 import {
   Button,
@@ -155,12 +151,6 @@ export function Market() {
   const viewsTabsId = useTabsId();
   const itemTabsId = useTabsId();
   const group = marketGroupOf(tab);
-  const refocusView = useRef(false);
-  const focusSwitchedView = useCallback((node: HTMLDivElement | null) => {
-    if (!node || !refocusView.current) return;
-    refocusView.current = false;
-    node.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
-  }, []);
   const marketTabs = MARKET_GROUPS.map((item) => ({
     id: item.id,
     label: t(isPhone ? item.phoneLabelKey : item.labelKey),
@@ -435,7 +425,7 @@ export function Market() {
     variationRows: variationsResult?.rows ?? null,
   });
 
-  const quickbarVs90d = useVsMedianByType(
+  const { byType: quickbarVs90d } = useVsMedianScan(
     tab === 'browser' && hubHydrated ? quickbarItems.map((item) => item.typeId) : [],
     effectiveHub.regionId
   );
@@ -570,24 +560,7 @@ export function Market() {
     />
   );
 
-  const viewSwitch = group.views.length > 1 && (
-    <div ref={focusSwitchedView} className="contents">
-      <SegmentedControl
-        label={t(group.labelKey)}
-        size={group.id === 'trading' ? 'md' : 'sm'}
-        uppercase={false}
-        options={group.views.map((view) => ({
-          value: view,
-          label: t(MARKET_VIEW_LABEL_KEYS[view]!),
-        }))}
-        value={tab}
-        onChange={(next) => {
-          refocusView.current = true;
-          changeTab(next);
-        }}
-      />
-    </div>
-  );
+  const viewSwitch = useMarketViewSwitch(tab, changeTab);
 
   return (
     <ItemActionsProvider page={itemActions} detailLocation={orderBookLocation}>

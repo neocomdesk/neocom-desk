@@ -11533,7 +11533,13 @@
       "noHistory_one": "{{count}} has too little trade history to judge.",
       "noHistory_other": "{{count}} have too little trade history to judge.",
       "more_one": "Check {{count}} more",
-      "more_other": "Check {{count}} more"
+      "more_other": "Check {{count}} more",
+      "unavailable": "Prices could not be checked.",
+      "retry": "Retry",
+      "capped_one": "vs 90d is read for your {{count}} most valuable item type only.",
+      "capped_other": "vs 90d is read for your {{count}} most valuable item types only.",
+      "failed_one": "{{count}} could not be read.",
+      "failed_other": "{{count}} could not be read."
     }
   },
   "mail": {

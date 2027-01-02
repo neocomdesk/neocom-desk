@@ -10913,20 +10913,26 @@
       "placeName": "海关办公室，{{planet}}",
       "loading": "正在加载殖民地"
     },
-    "vs90dHigh": "比90天中位价高{{pct}}%",
+    "vs90dHigh": "比90天中位数高{{pct}}%",
     "ready": {
       "chip": "可以出售",
-      "tooltip": "所有地点中，目前比90天中位价高20%及以上的持有物品。",
+      "tooltip": "所有地点中，目前比90天中位数高20%及以上的持有物品。",
       "paid": "买入单价",
       "emptyTitle": "这里没有适合出售的物品",
-      "emptyHint": "适合出售指最新日均价比90天中位价高20%及以上。",
+      "emptyHint": "适合出售指最新日均价比90天中位数高20%及以上。",
       "checking": "正在查询价格：{{checked}}/{{total}}",
       "checked_one": "已在{{region}}查询{{count}}种物品中的{{checked}}种（按价值从高到低）。",
       "checked_other": "已在{{region}}查询{{count}}种物品中的{{checked}}种（按价值从高到低）。",
       "noHistory_one": "{{count}}种交易记录太少，无法判断。",
       "noHistory_other": "{{count}}种交易记录太少，无法判断。",
       "more_one": "再查询{{count}}种",
-      "more_other": "再查询{{count}}种"
+      "more_other": "再查询{{count}}种",
+      "unavailable": "无法查询价格。",
+      "retry": "重试",
+      "capped_one": "vs 90d 仅读取价值最高的{{count}}种物品。",
+      "capped_other": "vs 90d 仅读取价值最高的{{count}}种物品。",
+      "failed_one": "{{count}}种读取失败。",
+      "failed_other": "{{count}}种读取失败。"
     }
   },
   "mail": {
@@ -15467,7 +15473,7 @@
         "vs90d": "对比90天"
       },
       "vs90d": {
-        "tooltip": "比90天中位价低{{pct}}%",
+        "tooltip": "比90天中位数低{{pct}}%",
         "suffix": "90天"
       }
     },
@@ -16061,7 +16067,7 @@
         "fills": "成交量通过每 30 分钟比较公开订单簿得出，实际数量往往更高。任一侧没有成交的物品不会列出。",
         "slots": "每件物品占用 2 个订单位。预算平均分给空闲订单位能承载的物品。",
         "limits": "每日利润是上限：这些成交量要与所有其他交易者分享。卖出价超过买入价十倍的物品视为诱饵而排除，在整个新伊甸交易的 PLEX 也不列出。",
-        "hubs": "伦斯和赫克交易较少，一周后约三成条目会消失；吉他、艾玛和多迪克西约为两成。"
+        "hubs": "Rens 和 Hek 交易较少，一周后约三成条目会消失；Jita、Amarr 和 Dodixie 约为两成。"
       },
       "prices": "价格",
       "thinHub": "{{hub}}的数据可靠性较低：这里列出的物品约有三成一周后就不在榜上了。"
@@ -17131,7 +17137,7 @@
         "scope": "仅更改本设备上已开启事件的送达方式。",
         "needsTimed": "请先开启“关闭时：时间已知的事件”。"
       },
-      "priceZoneEnteredHint": "应用打开时向当前角色提醒：快捷栏物品比90天中位价下跌20%，或持有物品上涨20%。"
+      "priceZoneEnteredHint": "应用打开时向当前角色提醒：快捷栏物品比90天中位数下跌20%，或持有物品上涨20%。"
     },
     "dataTitle": "缓存数据",
     "cacheLabel": "EVE 数据",

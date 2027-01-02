@@ -317,6 +317,7 @@ export function useAssetsData() {
     spansCharacters || stockCosts?.key !== stockCostKey || stockCosts.costs.size === 0
       ? null
       : stockCosts.costs;
+  const ownStockCosts = stockCosts?.key === stockCostKey ? stockCosts.costs : null;
   const abyssal = useAbyssalAssetEstimates(
     mergedAssets,
     (itemId) => ownerByItemId.get(itemId) ?? activeCharacterId,
@@ -461,8 +462,9 @@ export function useAssetsData() {
     [nodeIndex]
   );
 
-  function buildCsvGroups() {
-    const searched = matchAssets(mergedAssets, mergedTypeNames, debouncedSearch, assetNames);
+  function buildCsvGroups(only?: ReadonlySet<number>) {
+    const named = matchAssets(mergedAssets, mergedTypeNames, debouncedSearch, assetNames);
+    const searched = only ? named.filter((m) => only.has(m.asset.item_id)) : named;
     const matches =
       kindFilter || minValueThreshold > 0
         ? searched.filter(
@@ -499,7 +501,9 @@ export function useAssetsData() {
   const { unitVolumeOf, isPackaged } = usePackagedVolumes(mergedAssets, volumeByTypeId);
   const placeNicknames = usePlaceNicknameMap();
   const assetsCsvColumnList = useMemo(() => assetsCsvColumns(t), [t]);
-  const assetsExport: TableExport<AssetCsvRow> = {
+  const assetsExport: Omit<TableExport<AssetCsvRow>, 'getRows'> & {
+    getRows: (only?: ReadonlySet<number>) => readonly AssetCsvRow[];
+  } = {
     surface: 'assets',
     columns: assetsCsvColumnList,
     truncated:
@@ -508,11 +512,11 @@ export function useAssetsData() {
       systemNames.pending ||
       crossCharacterPending,
     onExportIntent: () => setExportArmed(true),
-    getRows: () => {
+    getRows: (only?: ReadonlySet<number>) => {
       const characterNames = new Map(
         crossCharacterCandidates.map((c) => [c.characterId, c.characterName])
       );
-      return assetCsvRows(buildCsvGroups(), {
+      return assetCsvRows(buildCsvGroups(only), {
         assetsByItemId,
         typeNames: mergedTypeNames,
         gameNames: assetNames,
@@ -652,6 +656,7 @@ export function useAssetsData() {
     pinStateFor,
     handleTogglePin,
     buildCsvGroups,
+    ownStockCosts,
   };
 }
 

@@ -12141,7 +12141,15 @@
       "noHistory_many": "{{count}} ont trop peu d’historique pour être jugés.",
       "more_one": "Vérifier {{count}} de plus",
       "more_other": "Vérifier {{count}} de plus",
-      "more_many": "Vérifier {{count}} de plus"
+      "more_many": "Vérifier {{count}} de plus",
+      "unavailable": "Les prix n’ont pas pu être vérifiés.",
+      "retry": "Réessayer",
+      "capped_one": "vs 90d n’est lu que pour votre {{count}} type d’objet le plus précieux.",
+      "capped_many": "vs 90d n’est lu que pour vos {{count}} types d’objets les plus précieux.",
+      "capped_other": "vs 90d n’est lu que pour vos {{count}} types d’objets les plus précieux.",
+      "failed_one": "{{count}} n’a pas pu être lu.",
+      "failed_many": "{{count}} n’ont pas pu être lus.",
+      "failed_other": "{{count}} n’ont pas pu être lus."
     }
   },
   "mail": {

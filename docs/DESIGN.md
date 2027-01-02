@@ -405,6 +405,8 @@ One sanctioned view switch in `search`: a `SegmentedControl` before the search b
 
 A page tab that holds several views switches them with a `SegmentedControl` (`uppercase={false}`) inside the view's own toolbar row, never as a second strip under the tabs (Market's My trading and Find ISK). Where that row already has another segmented control, a 1px `bg-line` divider separates them.
 
+A view chip may also narrow the rows when what it picks is a view of its own with a different order and columns (Assets' Ready to sell: every location in one list, by total value, with what was paid).
+
 One sanctioned reorder: `trailing` view controls after the funnel, so the funnel sits right beside the search box, for a row where the filters narrow the list and the view controls only arrange it (the Ship Tree ladder: view switch and search in `search`, then the funnel, then Expand all / Collapse all and the Legend in `trailing`). Like `actions`, they act at once and never move into the sheet.
 
 A **status dot** (`size-2 rounded-full bg-current`, `aria-hidden`, phone only) may lead a dense card's title in the row's status tone, so a scan down the list reads outcome at a glance. It is never the only cue: the status word stays on the card's meta line.

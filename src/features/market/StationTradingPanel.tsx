@@ -8,6 +8,7 @@ import {
   IconButton,
   IskAmount,
   IskInput,
+  LoadFailedState,
   Modal,
   Panel,
   Spinner,
@@ -235,12 +236,7 @@ export function StationTradingPanel({ viewSwitch }: { viewSwitch?: React.ReactNo
 
   let body: React.ReactNode;
   if (loaded.status === 'failed') {
-    body = (
-      <EmptyState
-        title={t('market.stationTrading.errorTitle')}
-        action={<Button onClick={loaded.retry}>{t('market.stationTrading.retry')}</Button>}
-      />
-    );
+    body = <LoadFailedState title={t('market.stationTrading.errorTitle')} onRetry={loaded.retry} />;
   } else if (!data) {
     body = <Spinner block="panel" label={t('common.loading')} />;
   } else if (!data.fills || !data.books) {

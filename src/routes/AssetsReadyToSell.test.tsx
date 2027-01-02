@@ -13,7 +13,7 @@ vi.mock('@/sde/loadMarketSde', async () => ({
 }));
 vi.mock('@/features/market/priceVsMedian', () => ({
   DAILY_HISTORY_STALE_MS: 0,
-  loadPriceVsMedian: vi.fn(async (_region: number, typeId: number) => (typeId === 35 ? 31 : 4)),
+  readPriceVsMedian: vi.fn(async (_region: number, typeId: number) => (typeId === 35 ? 31 : 4)),
 }));
 
 installAssetsHarness({ warmApp: true });

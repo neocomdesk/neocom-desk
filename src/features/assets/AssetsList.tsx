@@ -46,6 +46,7 @@ import {
 import { assetNodeSegment } from '@/engine/assetPath';
 import { ItemColumnLabels, JumpsAwayText, SecurityValue } from '@/features/assets/assetBrowserRows';
 import { BrowseRowView } from '@/features/assets/AssetBrowseRows';
+import { AssetsVsMedianStatus } from '@/features/assets/AssetsVsMedianStatus';
 import { officeStock } from '@/engine/pi/customsOfficeStock';
 import { LinkCustomsOfficeDialog } from '@/features/assets/LinkCustomsOfficeDialog';
 import { StationHeading } from '@/features/assets/StationHeading';
@@ -136,7 +137,8 @@ export function AssetsList({
     showVolume,
     showCharacter,
     vs90dByType,
-    readyScan,
+    vsScan,
+    readyView,
     levelSort,
     toggleLevelSort,
     levelHeadingRef,
@@ -273,7 +275,7 @@ export function AssetsList({
     activeFilterCount === 0 &&
     !assetsResult?.fromCache &&
     truncatedHints.length === 0;
-  const emptyCopy = readyScan
+  const emptyCopy = readyView
     ? { title: t('assets.ready.emptyTitle'), hint: t('assets.ready.emptyHint') }
     : flatModeActive
       ? { title: t('assets.noResults') }
@@ -365,7 +367,13 @@ export function AssetsList({
         />
       )}
 
-      <AssetItemActionsContext.Provider value={assetItemActions}>
+      <AssetItemActionsContext.Provider
+        value={
+          readyView
+            ? { ...assetItemActions, stockCostByTypeId: assetsData.ownStockCosts }
+            : assetItemActions
+        }
+      >
         <Panel padded={false} fill className="flex min-h-0 flex-1 flex-col">
           {flatModeActive ? (
             <div className="flex min-h-9 shrink-0 flex-wrap items-center gap-x-2 border-b border-line bg-panel-2 px-3 py-1">
@@ -589,35 +597,11 @@ export function AssetsList({
             />
           )}
 
-          {readyScan && !othersLoading && (
-            <div
-              data-testid="assets-ready-status"
-              className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-1.5 text-[0.6875rem] text-text-dim tabular-nums"
-            >
-              <span role="status">
-                {readyScan.pending > 0
-                  ? t('assets.ready.checking', {
-                      checked: readyScan.checked,
-                      total: readyScan.checked + readyScan.pending,
-                    })
-                  : t('assets.ready.checked', {
-                      checked: readyScan.checked,
-                      count: readyScan.total,
-                      region: readyScan.regionName,
-                    })}
-                {readyScan.pending === 0 &&
-                  readyScan.checked > readyScan.byType.size &&
-                  ` ${t('assets.ready.noHistory', {
-                    count: readyScan.checked - readyScan.byType.size,
-                  })}`}
-              </span>
-              {readyScan.pending === 0 && readyScan.next > 0 && (
-                <Button size="sm" onClick={readyScan.checkMore}>
-                  {t('assets.ready.more', { count: readyScan.next })}
-                </Button>
-              )}
-            </div>
-          )}
+          {!othersLoading &&
+            flatModeActive &&
+            (readyView || (searchSort.columnId === 'vs90d' && vsScan.total > vsScan.checked)) && (
+              <AssetsVsMedianStatus scan={vsScan} ready={readyView} />
+            )}
 
           {!othersLoading && askSummary.stacks > 0 && (
             <p
@@ -650,7 +634,7 @@ export function AssetsList({
                 </Button>
               }
             />
-          ) : rows.length === 0 && readyScan && readyScan.pending > 0 ? (
+          ) : rows.length === 0 && readyView && (vsScan.loading || vsScan.pending > 0) ? (
             <Spinner block="panel" label={t('common.loading')} />
           ) : rows.length === 0 ? (
             <EmptyState
@@ -677,7 +661,7 @@ export function AssetsList({
                 <SearchColumnLabels
                   showVolume={showVolume}
                   showCharacter={showCharacter}
-                  showPaid={readyScan !== null}
+                  showPaid={readyView}
                   sort={searchSort}
                   onSort={sortSearchBy}
                   t={t}
@@ -732,7 +716,7 @@ export function AssetsList({
                         showVolume={showVolume}
                         showCharacter={showCharacter}
                         vs90dByType={vs90dByType}
-                        showPaid={readyScan !== null}
+                        showPaid={readyView}
                         pinStateFor={pinStateFor}
                         onTogglePin={(locationId) => void handleTogglePin(locationId)}
                         pathStationId={pathStationId}

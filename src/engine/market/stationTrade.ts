@@ -1,3 +1,4 @@
+import { DAY_MS, MINUTE_MS } from '@/lib/age';
 import { brokerFeePct, salesTax, salesTaxPct } from '@/engine/industry/fees';
 import { brokerFeeFor, type AppraisalNetFees } from './appraisal';
 import { outbidPrice, roundPriceDown, roundPriceUp, undercutPrice } from './priceTick';
@@ -77,7 +78,7 @@ export function stationTradeRow({
   const profitPerUnit = netSell - buyAt * (1 + brokerRate);
   if (maxBuy === null || !(profitPerUnit > 0)) return null;
 
-  const days = week.spanMinutes / 1440;
+  const days = week.spanMinutes / (DAY_MS / MINUTE_MS);
   const soldPerDay = week.sellUnits / days;
   const boughtPerDay = week.buyUnits / days;
   const affordable = itemBudget === null ? Infinity : Math.floor(itemBudget / buyAt);

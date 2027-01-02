@@ -1,3 +1,4 @@
+import { isSellableStack } from '@/engine/market/sellableStack';
 import { db } from '@/db';
 import type { CharacterAsset } from '@/esi/endpoints';
 import { EsiError } from '@/esi/errors';
@@ -41,9 +42,7 @@ async function sellableQuantities(
   } catch {
     return null;
   }
-  const loose = assets.map((asset) =>
-    asset.is_singleton || asset.is_blueprint_copy ? { ...asset, quantity: 0 } : asset
-  );
+  const loose = assets.map((asset) => (isSellableStack(asset) ? asset : { ...asset, quantity: 0 }));
   return new Map(
     [...ownedAnywhere([loose])].filter(([typeId, qty]) => qty > 0 && tradable.has(typeId))
   );
