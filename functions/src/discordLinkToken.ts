@@ -15,6 +15,8 @@ export interface DiscordLinkPayload {
   expiresAt: number;
 }
 
+export const isPersonalPayload = (payload: DiscordLinkPayload): boolean => payload.guildId === '';
+
 export type DiscordLinkRead =
   { ok: true; payload: DiscordLinkPayload } | { ok: false; reason: 'bad' | 'expired' };
 

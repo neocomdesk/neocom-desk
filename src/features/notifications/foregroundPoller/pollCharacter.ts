@@ -87,6 +87,14 @@ export async function pollCharacter(
     const enabledEvents = new Set(
       enabledEventsFor(run.domain.eventIds, scopes, eventPrefs, channels)
     );
+    for (const eventId of run.domain.eventIds) {
+      if (
+        deps.discordDmEventsFor?.(character.characterId).has(eventId) &&
+        hasEventScope(eventId, scopes)
+      ) {
+        enabledEvents.add(eventId);
+      }
+    }
     let foldForced = false;
     if (enabledEvents.has('walletBalanceChanged')) walletStandalone = true;
     else if (

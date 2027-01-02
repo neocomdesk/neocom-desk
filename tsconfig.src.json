@@ -41,6 +41,9 @@
     "functions/src/popSharing.ts",
     "functions/src/sharedPops.ts",
     "functions/src/guards.ts",
+    "functions/src/median.ts",
+    "functions/src/priceZoneRule.ts",
+    "functions/src/timeConstants.ts",
     "functions/src/locationIds.ts",
     "functions/src/npcCorporation.ts",
     "functions/src/chunk.ts",
@@ -59,7 +62,6 @@
     "functions/src/srpDoctrine.ts",
     "functions/src/sleep.ts",
     "functions/src/factionWarfareSnapshot.ts",
-    "functions/src/timeConstants.ts",
     "functions/src/verifyToken.ts",
     "functions/src/hubFillRollup.ts",
     "functions/src/hubOrderActivity.ts"

@@ -252,6 +252,16 @@ describe('chained hops', () => {
     expect(useJumpDriveRange.getState().originId).toBeNull();
   });
 
+  it("fuels a jump freighter's plan by Jump Freighters as well as Conservation", async () => {
+    const user = userEvent.setup();
+    useRouteShipTypeId.setState({ value: 1, hydrated: true });
+    useJumpDriveRange.getState().toggle(1);
+    renderChain();
+    await screen.findByText('JDC V assumed · 10.0 LY · 2 systems');
+    await user.click(screen.getByRole('button', { name: 'Jump to Nourvukaiken' }));
+    expect(await screen.findByText(/10,000 isotopes/)).toBeInTheDocument();
+  });
+
   it('cannot send while a ship class is picked instead of your ship', async () => {
     const user = userEvent.setup();
     useRouteShipTypeId.setState({ value: 2, hydrated: true });

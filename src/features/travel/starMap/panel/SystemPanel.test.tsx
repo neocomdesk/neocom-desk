@@ -26,6 +26,7 @@ const rens: MapSystem = {
 };
 const model = {
   regionName: () => 'Heimatar',
+  regionFactionId: () => undefined,
   constellationName: () => 'Frar',
 } as unknown as StarMapModel;
 const props = {

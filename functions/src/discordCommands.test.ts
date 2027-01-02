@@ -87,7 +87,7 @@ describe('disconnect command', () => {
 
 describe('neocomdesk command', () => {
   it('registers connect, post-link-button and disconnect as subcommands', () => {
-    expect(DISCORD_COMMANDS[0].options.map((o) => o.name)).toEqual([
+    expect(DISCORD_COMMANDS[0]?.options?.map((o) => o.name)).toEqual([
       'connect',
       POST_LINK_BUTTON,
       DISCONNECT,
@@ -120,5 +120,12 @@ describe('neocomdesk command', () => {
     );
     expect(seen).toEqual(['connect', 'post']);
     expect(unknown.data).toMatchObject({ flags: 64 });
+  });
+});
+
+describe('link command', () => {
+  it('is the only command offered to a user install, in servers and DMs', () => {
+    const userInstallable = DISCORD_COMMANDS.filter((c) => c.integration_types.includes(1));
+    expect(userInstallable.map((c) => [c.name, c.contexts])).toEqual([['link', [0, 1, 2]]]);
   });
 });

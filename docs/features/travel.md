@@ -93,7 +93,7 @@ Hauling is a Market tab again (`/market/hauling`, `20261021-211648-hauling-moves
 
 Component `src/features/travel/factionWarfare/FactionWarfareTab.tsx`. Works logged out. Four cards pick one war (`?war=amarr-minmatar|caldari-gallente|guristas|angel`); `?system=<id>` highlights a system in the list and on the map.
 
-- **Warzone:** map, Closest to capture (contested share, 24 h change, Frontline / Command operations / Rearguard worked out from gates, `src/engine/factionWarfare/warzone.ts`), and 30 days of systems held by the leading side.
+- **Warzone:** map, Closest to capture (contested share, 24 h change, Frontline / Command operations / Rearguard worked out from gates, including gates to enemy empire space outside the warzone, `src/engine/factionWarfare/warzone.ts`), and 30 days of systems held by the leading side.
 - **Insurgency:** Race to win, map, and corruption and suppression per system.
 - **Data:** holders and contested share come live from ESI `/fw/systems`. The 24 h change, held history and insurgencies come from `faction-warfare/latest.json` on R2, saved every 15 min by the lawless systems job. The change column needs about a day of snapshots and hides when they are over an hour old; the chart needs two days, and days we did not save can be filled from EVE Ref (`public-data-faction-warfare-history.yml`, run by hand). Figures over an hour old carry a notice.
 - Decision: `20261224-160059-faction-warfare-tab-and-its-snapshot-job`.
@@ -158,7 +158,7 @@ Two groups; waits for settings hydration (spinner) so a click cannot overwrite s
    - Security penalty 0-100 (disabled under Prefer shorter, with note).
    - Avoid EDENCOM systems / Triglavian minor-victory systems / systems with >= N pod kills in last hour (threshold 1-100, default 3; warning when pod-kill feed unavailable).
    - Avoided Systems switch + add picker + list with remove (per-row security).
-2. Route Safety only: Route through Thera / Turnur switch, in the panel itself; then, behind the closed More route options disclosure (`RouteHoleFields`; its "N on" counts Use jump bridges and jump drive legs), Browse open wormholes; My ship fits (Small..Capital; set from the route ship in Stops); Allow jump drive legs with range and Land where I can dock (only when the route ship has a jump drive); Skip holes with under N h left (0-24, default 1); Hubs (all / Thera / Turnur); Use jump bridges switch (device-local) + "Manage Ansiblex (N)" button opening the dialog. Changing one saves default and drops link override.
+2. Route Safety only: Route through Thera / Turnur switch, in the panel itself; then, behind the closed More route options disclosure (`RouteHoleFields`; its "N on" counts Use jump bridges and jump drive legs), Browse open wormholes; My ship fits (Small..Capital; set from the route ship in Stops); Allow jump drive legs with range and Land where I can dock (only when the route ship has a jump drive; its hint names the skill levels used: Jump Drive Calibration, Jump Fuel Conservation and, for a jump freighter, Jump Freighters, which also cuts its fuel); Skip holes with under N h left (0-24, default 1); Hubs (all / Thera / Turnur); Use jump bridges switch (device-local) + "Manage Ansiblex (N)" button opening the dialog. Changing one saves default and drops link override.
 
 Phone: panel folds with `ActiveRuleChips` summarising rules on (preference, penalty if not shortest, avoid chips, avoided count, hole hub, bridge count).
 

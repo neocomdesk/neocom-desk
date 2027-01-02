@@ -5,6 +5,7 @@ import { deleteAlertGrant as deleteAlertGrantFor, type AlertGrantDeps } from './
 import { deleteCorpKillmailGrantsHeldBy, type CorpKillmailDeps } from './corpKillmailGrant.js';
 import { deleteCorpSyncGrantsHeldBy, type CorpSyncDeps } from './corpSyncGrant.js';
 import { purgeCharacterCommunities } from './communitiesStore.js';
+import { removePersonalData } from './discordPersonalLink.js';
 import { purgeOwnFleetOps } from './fleetOpsStore.js';
 import { deletePlayerIfUnchanged, unlinkPlayerCharacter, type PlayerDoc } from './playerLayer.js';
 import { PLAYERS_COLLECTION, firestorePlayerLayerStore } from './playerLayerStore.js';
@@ -157,6 +158,17 @@ export async function runPurgeStaleAccounts({
       }
     } catch (err) {
       logWarn('Stale account purge: Player link cleanup failed, will retry', {
+        uid: ref.id,
+        error: err instanceof Error ? err.name : 'unknown',
+      });
+      continue;
+    }
+
+    try {
+      const characterId = characterIdForUid(ref.id);
+      if (characterId !== undefined) await removePersonalData(db, characterId);
+    } catch (err) {
+      logWarn('Stale account purge: Discord Link cleanup failed, will retry', {
         uid: ref.id,
         error: err instanceof Error ? err.name : 'unknown',
       });

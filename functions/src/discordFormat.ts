@@ -78,12 +78,15 @@ export const postBody = (content: string): DiscordPostBody => ({
   allowed_mentions: NO_MENTIONS,
 });
 
-export function cleanName(raw: string): string {
+export function cleanText(raw: string): string {
   return raw
-    .replace(/[\\*_~`|>@#<[\]()]/g, '')
+    .replace(/[\\*_~`|>@#<[\]]/g, '')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, NAME_MAX);
+    .trim();
+}
+
+export function cleanName(raw: string): string {
+  return cleanText(raw.replace(/[()]/g, '')).slice(0, NAME_MAX);
 }
 
 export function formatIsk(value: number | null): string {

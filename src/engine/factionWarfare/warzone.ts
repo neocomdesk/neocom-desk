@@ -1,4 +1,4 @@
-import { EMPIRE_FACTION_IDS, type EmpireFaction } from '@/engine/empireFactions';
+import { EMPIRE_FACTION_IDS, empireFactionOf, type EmpireFaction } from '@/engine/empireFactions';
 import { DAY_MS } from '@/lib/age';
 import { clamp } from '@/engine/math';
 import type { FwSystemState } from '@/engine/starMap/fwNearest';
@@ -45,10 +45,18 @@ export function warRows(
   const inWar = new Map([...systems].filter(([, s]) => sides.includes(s.faction)));
   const holder = (id: number) => inWar.get(id)?.faction;
   const near = (id: number) => model.neighbours.get(id) ?? [];
+  const ownerOf = (id: number) => {
+    if (systems.has(id)) return holder(id);
+    const system = model.byId.get(id);
+    return system && system.security > 0
+      ? empireFactionOf(model.regionFactionId(system.regionId))
+      : null;
+  };
   const front = new Set(
-    [...inWar.keys()].filter((id) =>
-      near(id).some((n) => holder(n) !== undefined && holder(n) !== holder(id))
-    )
+    [...inWar.keys()].filter((id) => {
+      const enemy = sides.find((side) => side !== holder(id));
+      return near(id).some((n) => ownerOf(n) === enemy);
+    })
   );
   const positionOf = (id: number): WarZonePosition => {
     if (front.has(id)) return 'front';

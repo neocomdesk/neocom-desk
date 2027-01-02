@@ -5,10 +5,9 @@ import { DISCORD_DMS, dmOffOf, type DmMessage, type QueuedDm, dmRef } from './di
 import { botFor, installOfCorporation } from './discordInstallStore.js';
 import type { DmKind, DmOff } from './discordInstallModel.js';
 import { DISCORD_LINKS } from './discordInstallTypes.js';
-import { cleanName, formatIsk, postBody } from './discordFormat.js';
+import { cleanName, formatIsk } from './discordFormat.js';
 import type { DiscordFeedDeps } from './discordOfficerPost.js';
-import { discordFailure, statusOf } from './discordRest.js';
-import { isPlainRecord } from './guards.js';
+import { discordFailure, statusOf, sendDirectMessage } from './discordRest.js';
 import { linkIsCurrent, type DiscordLink } from './discordLinkStore.js';
 import { PLAYER_CHARACTERS_COLLECTION, playerCharacterIds } from './playerLayerStore.js';
 import { sleep as defaultSleep } from './sleep.js';
@@ -108,17 +107,7 @@ async function deliver(
   if (recipient === 'dm-off') return 'dm-off';
   await pace();
   try {
-    const channel = await deps.rest(app, 'POST', '/users/@me/channels', {
-      recipient_id: recipient,
-    });
-    const channelId = isPlainRecord(channel) ? channel.id : undefined;
-    if (typeof channelId !== 'string') return 'failed';
-    await deps.rest(
-      app,
-      'POST',
-      `/channels/${channelId}/messages`,
-      postBody(dmContent(queued.message, appUrlOf(app)))
-    );
+    await sendDirectMessage(deps, app, recipient, dmContent(queued.message, appUrlOf(app)));
     return 'sent';
   } catch (err) {
     if (discordFailure(err) !== 'dm-closed') {
