@@ -873,7 +873,7 @@ describe('ProductionRunsPanel built inputs', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Log Production' }));
-    await user.click(await screen.findByRole('checkbox', { name: /2 × Type 2048/ }));
+    expect(await screen.findByRole('checkbox', { name: /2 × Type 2048/ })).toBeChecked();
     await user.click(screen.getByRole('button', { name: 'Save run' }));
 
     await waitFor(async () => {
@@ -911,7 +911,7 @@ describe('ProductionRunsPanel built inputs', () => {
     renderWithInput();
 
     await user.click(screen.getByRole('button', { name: 'Log Production' }));
-    await user.click(await screen.findByRole('checkbox', { name: /2 × Type 2048/ }));
+    expect(await screen.findByRole('checkbox', { name: /2 × Type 2048/ })).toBeChecked();
     const other = screen.getByRole('textbox', { name: 'Other materials' });
     await user.clear(other);
     await user.type(other, '10');
@@ -945,5 +945,22 @@ describe('ProductionRunsPanel built inputs', () => {
     await screen.findByRole('dialog', { name: 'Log Production' });
 
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('logs the plan charge when the built units are unticked', async () => {
+    const user = userEvent.setup();
+    await addRun({ id: 'input-run', buildPlanId: 'input-plan', productTypeID: INPUT_TYPE_ID });
+    renderWithInput();
+
+    await user.click(screen.getByRole('button', { name: 'Log Production' }));
+    await user.click(await screen.findByRole('checkbox', { name: /2 × Type 2048/ }));
+    await user.click(screen.getByRole('button', { name: 'Save run' }));
+
+    await waitFor(async () => {
+      expect(await db.productionRuns.count()).toBe(2);
+    });
+    const saved = (await db.productionRuns.toArray()).find((run) => run.id !== 'input-run');
+    expect(saved?.materialCost).toBe(1_000);
+    expect(saved?.usedRuns).toBeUndefined();
   });
 });

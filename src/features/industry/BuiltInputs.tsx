@@ -11,11 +11,11 @@ export type BuiltInput = BuiltInputOffer & { name: string };
 
 interface BuiltInputsProps {
   offers: readonly BuiltInput[];
-  ticked: ReadonlyMap<number, BuiltInput>;
-  onToggle: (offer: BuiltInput, use: boolean) => void;
+  declined: ReadonlySet<number>;
+  onToggle: (typeID: number, use: boolean) => void;
 }
 
-export function BuiltInputs({ offers, ticked, onToggle }: BuiltInputsProps) {
+export function BuiltInputs({ offers, declined, onToggle }: BuiltInputsProps) {
   const { t } = useTranslation();
   if (offers.length === 0) return null;
   return (
@@ -27,8 +27,8 @@ export function BuiltInputs({ offers, ticked, onToggle }: BuiltInputsProps) {
           className={cx(tappableRowClassName, 'flex cursor-pointer items-center gap-2 text-xs')}
         >
           <Checkbox
-            checked={ticked.has(offer.typeID)}
-            onChange={(event) => onToggle(offer, event.target.checked)}
+            checked={!declined.has(offer.typeID)}
+            onChange={(event) => onToggle(offer.typeID, event.target.checked)}
           />
           <span className="min-w-0 flex-1">
             <span className="block">

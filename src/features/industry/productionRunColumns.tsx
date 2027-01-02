@@ -1,3 +1,4 @@
+import type { Translate } from '@/lib/translate';
 import type { DataTableColumn } from '@/components/ui';
 import type { SkillLevels } from '@/engine/industry/types';
 import type { ResolvedStandings } from '@/engine/market/standings';
@@ -29,7 +30,9 @@ export function loggedAtColumn<Row extends { run: Pick<ProductionRunRecord, 'log
   };
 }
 
-export function quantityColumn<Row extends ProductionRunSummary>(t: T): DataTableColumn<Row> {
+export function quantityColumn<Row extends ProductionRunSummary>(
+  t: Translate
+): DataTableColumn<Row> {
   return {
     id: 'quantity',
     header: t('industry.quantity'),
@@ -37,7 +40,13 @@ export function quantityColumn<Row extends ProductionRunSummary>(t: T): DataTabl
     align: 'right',
     className: 'tabular-nums',
     sortValue: (r) => r.run.quantity,
-    render: (r) => formatCount(r.run.quantity),
+    render: (r) =>
+      r.quantityUsed > 0
+        ? t('industry.quantityLeftOf', {
+            left: formatCount(r.netQuantity),
+            total: formatCount(r.run.quantity),
+          })
+        : formatCount(r.run.quantity),
   };
 }
 

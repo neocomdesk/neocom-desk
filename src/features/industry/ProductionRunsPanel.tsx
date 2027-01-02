@@ -128,11 +128,18 @@ export function ProductionRunsPanel({
   }
 
   const rollup = rollupProductionRuns(rows);
-  const runsSummary = t('industry.runsSummary', {
-    count: rollup.count,
-    profit: formatIsk(rollup.realizedProfit),
-    open: rollup.openCount,
-  });
+  const unitsUsed = sum(rows.map((r) => r.quantityUsed));
+  const runsSummary = [
+    t('industry.runsSummary', {
+      count: rollup.count,
+      profit: formatIsk(rollup.realizedProfit),
+      open: rollup.openCount,
+    }),
+    unitsUsed > 0 && t('industry.runsSummaryUsed', { count: unitsUsed }),
+    runs.some((run) => run.usedRuns) && t('industry.runsSummaryBuilt'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const builtInputs = loggingModalOpen
     ? builtInputOffers(
@@ -275,12 +282,7 @@ export function ProductionRunsPanel({
             onRowClick={(r) => openEdit(r.run)}
           />
         )}
-        <BuiltLinks
-          runs={runs}
-          allRuns={allRuns}
-          nameFor={nameFor}
-          left={sum(rows.filter((r) => r.quantityUsed > 0).map((r) => r.remaining))}
-        />
+        <BuiltLinks runs={runs} allRuns={allRuns} nameFor={nameFor} />
       </CollapsiblePanel>
 
       <Modal

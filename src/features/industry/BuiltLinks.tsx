@@ -14,10 +14,9 @@ interface BuiltLinksProps {
   runs: readonly ProductionRunRecord[];
   allRuns: readonly ProductionRunRecord[];
   nameFor: (typeID: number) => string;
-  left: number;
 }
 
-export function BuiltLinks({ runs, allRuns, nameFor, left }: BuiltLinksProps) {
+export function BuiltLinks({ runs, allRuns, nameFor }: BuiltLinksProps) {
   const { t } = useTranslation();
   const timeZone = useTimeZone();
   const { usedIn, builtFrom } = builtLinks(runs, allRuns);
@@ -31,7 +30,7 @@ export function BuiltLinks({ runs, allRuns, nameFor, left }: BuiltLinksProps) {
         <p className={eyebrowClassName}>{title}</p>
         <ul className="space-y-1 text-xs">
           {links.map(({ run, quantity, cost }, index) => (
-            <li key={run?.id ?? index} className="flex items-baseline justify-between gap-3">
+            <li key={`${run?.id}:${index}`} className="flex items-baseline justify-between gap-3">
               <span className="min-w-0">
                 {formatCount(quantity)} ×{' '}
                 {!run ? (
@@ -50,7 +49,9 @@ export function BuiltLinks({ runs, allRuns, nameFor, left }: BuiltLinksProps) {
                   </span>
                 )}
               </span>
-              <span className="tabular-nums text-text-dim">{formatIsk(cost)}</span>
+              <span className="tabular-nums text-text-dim">
+                {t('industry.builtLinkCost', { cost: formatIsk(cost) })}
+              </span>
             </li>
           ))}
         </ul>
@@ -60,10 +61,7 @@ export function BuiltLinks({ runs, allRuns, nameFor, left }: BuiltLinksProps) {
   if (usedIn.length === 0 && builtFrom.length === 0) return null;
   return (
     <div className="mt-3 max-w-md space-y-3 border-t border-line pt-3">
-      {section(
-        `${t('industry.builtUsedIn')} · ${t('industry.builtLeft', { count: left })}`,
-        usedIn
-      )}
+      {section(t('industry.builtUsedIn'), usedIn)}
       {section(t('industry.builtFrom'), builtFrom)}
     </div>
   );

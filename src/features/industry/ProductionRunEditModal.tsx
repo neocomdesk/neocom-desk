@@ -198,18 +198,14 @@ export function ProductionRunForm({
   const [form, onChange] = useState<RunForm>(() => (initial ? runForm(initial) : EMPTY_FORM));
   const { t } = useTranslation();
   const [attempted, setAttempted] = useState(false);
-  const [ticked, setTicked] = useState<ReadonlyMap<number, BuiltInput>>(new Map());
+  const [declined, setDeclined] = useState<ReadonlySet<number>>(new Set());
   const quantityErrorId = useId();
   const costErrorId = useId();
-  const picked = [...ticked.values()];
+  const picked = builtInputs.filter((offer) => !declined.has(offer.typeID));
   const replaced = sum(picked.map((offer) => offer.replaced));
   const builtCost = builtCostOf(initial) + sum(picked.map((offer) => offer.cost));
   const typed = unmaskNumber(form.materialCost);
   const otherCost = typed === undefined ? undefined : Math.max(0, Math.round(typed - replaced));
-  const offers = [
-    ...builtInputs.map((offer) => ticked.get(offer.typeID) ?? offer),
-    ...picked.filter((offer) => !builtInputs.some((o) => o.typeID === offer.typeID)),
-  ];
   const input: ProductionRunInput = {
     quantity: unmaskNumber(form.quantity) ?? 0,
     materialCost: (otherCost ?? 0) + builtCost,
@@ -231,11 +227,11 @@ export function ProductionRunForm({
     onSubmit(usedRuns.length > 0 ? { ...input, usedRuns } : input);
   }
 
-  function toggleBuilt(offer: BuiltInput, use: boolean) {
-    const next = new Map(ticked);
-    if (use) next.set(offer.typeID, offer);
-    else next.delete(offer.typeID);
-    setTicked(next);
+  function toggleBuilt(typeID: number, use: boolean) {
+    const next = new Set(declined);
+    if (use) next.delete(typeID);
+    else next.add(typeID);
+    setDeclined(next);
   }
 
   return (
@@ -249,7 +245,7 @@ export function ProductionRunForm({
       }}
     >
       {hint && <p className="text-[0.6875rem] text-text-dim">{hint}</p>}
-      <BuiltInputs offers={offers} ticked={ticked} onToggle={toggleBuilt} />
+      <BuiltInputs offers={builtInputs} declined={declined} onToggle={toggleBuilt} />
       <div className="grid grid-cols-3 gap-3">
         <Fields variant="stacked">
           <Field label={t('industry.quantity')}>
@@ -311,7 +307,7 @@ export function ProductionRunForm({
       {errors.cost && (
         <FieldError id={costErrorId}>{t('industry.productionRunCostError')}</FieldError>
       )}
-      {builtCost > 0 && (
+      {builtCost > 0 && (input.materialCost !== builtCost || jobFee > 0) && (
         <div className="flex items-center justify-between gap-2 px-2.5 text-[0.6875rem] text-text-dim">
           <span>{t('industry.builtCost')}</span>
           <span className="tabular-nums">{formatIsk(builtCost)}</span>
