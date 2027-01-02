@@ -2,14 +2,21 @@ import { isPlainRecord } from './guards.js';
 import { findDiscordApp, type DiscordApp } from './discordApps.js';
 import { verifyDiscordSignature } from './discordSignature.js';
 
-export const InteractionType = { Ping: 1, Command: 2, Component: 3, ModalSubmit: 5 } as const;
-export const ResponseType = { Pong: 1, Message: 4, DeferredMessage: 5 } as const;
+export const InteractionType = {
+  Ping: 1,
+  Command: 2,
+  Component: 3,
+  Autocomplete: 4,
+  ModalSubmit: 5,
+} as const;
+export const ResponseType = { Pong: 1, Message: 4, DeferredMessage: 5, Autocomplete: 8 } as const;
 export const EPHEMERAL = 64;
 export const TIMESTAMP_WINDOW_SECONDS = 300;
 
 export interface InteractionOption {
   name: string;
   value?: string | number | boolean;
+  focused?: boolean;
   options?: InteractionOption[];
 }
 
@@ -19,6 +26,8 @@ export interface Interaction {
   application_id: string;
   guild_id?: string;
   channel_id?: string;
+  channel?: { type?: number };
+  app_permissions?: string;
   member?: {
     permissions?: string;
     nick?: string | null;
@@ -41,8 +50,19 @@ export type InteractionHandler = (
 
 export interface InteractionHandlers {
   commands?: Record<string, InteractionHandler>;
+  autocomplete?: Record<string, InteractionHandler>;
   components?: Record<string, InteractionHandler>;
   modals?: Record<string, InteractionHandler>;
+}
+
+export function subcommandHandler(
+  subcommands: Record<string, InteractionHandler>
+): InteractionHandler {
+  return async (interaction, app) => {
+    const name = interaction.data?.options?.[0]?.name ?? '';
+    const handler = Object.hasOwn(subcommands, name) ? subcommands[name] : undefined;
+    return handler ? handler(interaction, app) : ephemeralReply('That is not available yet.');
+  };
 }
 
 export interface SignedRequest {
@@ -77,6 +97,11 @@ export const ephemeralReply = (
 ): InteractionResponse => ({
   type: ResponseType.Message,
   data: { content, flags: EPHEMERAL, allowed_mentions: { parse: [] }, ...extra },
+});
+
+export const choicesReply = (choices: { name: string; value: string }[]): InteractionResponse => ({
+  type: ResponseType.Autocomplete,
+  data: { choices },
 });
 
 export const deferReply = (work: () => Promise<InteractionResponse>): InteractionResponse => ({
@@ -135,6 +160,7 @@ function findHandler(
 ): InteractionHandler | undefined {
   const { type, data } = interaction;
   if (type === InteractionType.Command) return handlers.commands?.[data?.name ?? ''];
+  if (type === InteractionType.Autocomplete) return handlers.autocomplete?.[data?.name ?? ''];
   if (type === InteractionType.Component)
     return handlers.components?.[customIdKey(data?.custom_id)];
   if (type === InteractionType.ModalSubmit) return handlers.modals?.[customIdKey(data?.custom_id)];
@@ -175,7 +201,13 @@ export async function answerInteraction(
     return { status: 200, body: { type: ResponseType.Pong } };
   }
   const handler = findHandler(interaction, handlers);
-  if (!handler) return { status: 200, body: ephemeralReply('That is not available yet.') };
+  if (!handler) {
+    const body =
+      interaction.type === InteractionType.Autocomplete
+        ? choicesReply([])
+        : ephemeralReply('That is not available yet.');
+    return { status: 200, body };
+  }
   let response: InteractionResponse;
   try {
     response = await handler(interaction, app);

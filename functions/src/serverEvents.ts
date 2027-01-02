@@ -214,7 +214,9 @@ export interface PriceAlertSnapshotEntry extends PriceAlertInput {
   price: number | null;
 }
 
-function priceAlertCrossed(entry: PriceAlertSnapshotEntry): boolean {
+export function priceAlertCrossed(
+  entry: Pick<PriceAlertSnapshotEntry, 'price' | 'direction' | 'targetPrice'>
+): boolean {
   if (entry.price === null) return false;
   return entry.direction === 'above'
     ? entry.price >= entry.targetPrice

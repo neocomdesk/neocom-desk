@@ -61,6 +61,7 @@ import {
 } from './discordInstallStore.js';
 import { parseApplicationId, parseDiscordInstallPatch } from './discordInstallTypes.js';
 import { answerInteraction } from './discordInteractions.js';
+import { createPublicMarket } from './discordMarketCommands.js';
 import { discordRequest, type DiscordBot } from './discordRest.js';
 import {
   postApplicationsToOfficers,
@@ -1896,6 +1897,8 @@ const shortLinkStore: ShortLinkStore = {
   },
 };
 
+const publicMarket = createPublicMarket();
+
 export const discordInteractions = onRequest(
   { maxInstances: 10, secrets: [DISCORD_APPS, ALERTS_TOKEN_KEY] },
   async (request, response) => {
@@ -1914,6 +1917,7 @@ export const discordInteractions = onRequest(
       },
       apps,
       discordInteractionHandlers({
+        market: publicMarket,
         db: firestore(),
         now: Date.now,
         linkKey: discordLinkKeyOf,
