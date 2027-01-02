@@ -20315,7 +20315,8 @@
         "winterNexus": "Winter Nexus",
         "manufacturingCost": "Manufacturing cost index",
         "npcJobFee": "NPC station manufacturing fee",
-        "reactionCost": "Reaction cost index"
+        "reactionCost": "Reaction cost index",
+        "metaliminalStorms": "Metaliminal storms"
       },
       "trip": {
         "jumps_one": "{{jumps}} jump",
@@ -20451,6 +20452,12 @@
         "older": "12–24 hours ago",
         "none": "No loss seen",
         "winterNexusNote": "Ships lost to storm Sansha in 24 hours. A storm covers systems up to 2 jumps from its centre"
+      },
+      "storms": {
+        "electric": "Electric: no cloaking",
+        "weakRing": "Ring: weak, 2–3 jumps",
+        "none": "No storm reported",
+        "source": "Last reported, EVE-Scout"
       }
     },
     "pilot": {
@@ -21620,6 +21627,20 @@
       },
       "cardFailed": "Couldn't load",
       "historyFailed": "Couldn't load the history"
+    },
+    "storms": {
+      "kind": {
+        "electric": "Electric",
+        "exotic": "Exotic",
+        "gamma": "Gamma",
+        "plasma": "Plasma"
+      },
+      "strong": "{{type}} strong",
+      "weak": "{{type}} weak",
+      "noCloaking": "{{storm}} · no cloaking",
+      "reported": "{{storm}}: last reported in {{system}}, {{age}} (EVE-Scout)",
+      "reportedUnplaced": "{{storm}}: last reported by EVE-Scout",
+      "unavailable": "Storms unavailable (EVE-Scout)"
     }
   },
   "stockTargets": {

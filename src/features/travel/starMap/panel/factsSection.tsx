@@ -1,3 +1,4 @@
+import { cx } from '@/lib/cx';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentSystem, useJumpRangeFilter } from '@/features/route/currentSystem';
@@ -12,11 +13,21 @@ export const order = 20;
 
 const NO_DATA = '—';
 
-function Fact({ caption, children }: { caption: string; children: ReactNode }) {
+function Fact({
+  caption,
+  wrap,
+  children,
+}: {
+  caption: string;
+  wrap?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className="min-w-0 px-2 sm:first:pl-0">
       <dt className="text-[0.6875rem] text-text-dim">{caption}</dt>
-      <dd className="truncate text-sm font-semibold tabular-nums">{children}</dd>
+      <dd className={cx('text-sm font-semibold tabular-nums', wrap ? 'break-words' : 'truncate')}>
+        {children}
+      </dd>
     </div>
   );
 }
@@ -32,7 +43,7 @@ export default function FactsSection({ system, layer, data }: PanelSectionProps)
       ? (layer.figure?.(system, data.values.get(system.id))?.text ??
         t(layer.noneKey ?? 'travel.starMap.panel.none'))
       : NO_DATA;
-  const cells = [
+  const cells: { key: string; caption: string; value: string; wrap?: boolean }[] = [
     ...(isStreamMode()
       ? []
       : [
@@ -50,7 +61,7 @@ export default function FactsSection({ system, layer, data }: PanelSectionProps)
           },
         ]),
     ...(layer.figure && !layer.figureInPanelHeader
-      ? [{ key: layer.id, caption: t(layer.labelKey), value: figure }]
+      ? [{ key: layer.id, caption: t(layer.labelKey), value: figure, wrap: layer.longFigure }]
       : []),
     ...[
       {
@@ -72,7 +83,7 @@ export default function FactsSection({ system, layer, data }: PanelSectionProps)
   return (
     <dl className="grid grid-cols-2 gap-y-2 border-y border-line py-2 sm:auto-cols-fr sm:grid-flow-col sm:divide-x sm:divide-line">
       {cells.map((c) => (
-        <Fact key={c.key} caption={c.caption}>
+        <Fact key={c.key} caption={c.caption} wrap={c.wrap}>
           {c.value}
         </Fact>
       ))}

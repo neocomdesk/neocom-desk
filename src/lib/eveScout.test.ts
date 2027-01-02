@@ -4,9 +4,12 @@ import { setupServer } from 'msw/node';
 import fixture from './__fixtures__/eveScoutSignatures.json';
 import {
   clearEveScoutCache,
+  EVE_SCOUT_OBSERVATIONS_URL,
   EVE_SCOUT_SIGNATURES_URL,
+  loadMetaliminalStorms,
   loadTheraConnections,
   parseEveScoutSignatures,
+  parseEveScoutStorms,
 } from './eveScout';
 
 describe('parseEveScoutSignatures (recorded 2026-09-30 response)', () => {
@@ -155,5 +158,87 @@ describe('loadTheraConnections when EVE-Scout never answers', () => {
     expect(hung).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(15_000);
     expect(await second).toEqual({ kind: 'unavailable' });
+  });
+});
+
+const observation = (overrides: Record<string, unknown> = {}) => ({
+  id: '6401',
+  created_at: '2026-12-31T11:13:23.000Z',
+  observation_type: 'electric_a',
+  observation_category: 'storm',
+  display_name: 'Electric Storm',
+  system_id: 30000533,
+  system_name: 'LP1M-Q',
+  ...overrides,
+});
+
+describe('parseEveScoutStorms', () => {
+  it('reads a storm, its type and where and when it was reported', () => {
+    expect(parseEveScoutStorms([observation()])).toEqual([
+      {
+        id: '6401',
+        kind: 'electric',
+        name: 'Electric Storm',
+        systemId: 30000533,
+        systemName: 'LP1M-Q',
+        reportedAt: Date.parse('2026-12-31T11:13:23.000Z'),
+      },
+    ]);
+  });
+
+  it("keeps a storm of an unknown type, under EVE-Scout's own name", () => {
+    const [storm] = parseEveScoutStorms([
+      observation({ observation_type: 'void_a', display_name: 'Void Storm' }),
+    ])!;
+    expect(storm).toMatchObject({ kind: null, name: 'Void Storm' });
+  });
+
+  it('leaves out observations that are not storms', () => {
+    expect(parseEveScoutStorms([observation({ observation_category: 'other' })])).toEqual([]);
+    expect(parseEveScoutStorms([])).toEqual([]);
+  });
+
+  it('refuses a body it cannot read, so it never reads as no storm', () => {
+    expect(parseEveScoutStorms({ error: 'nope' })).toBeNull();
+    expect(parseEveScoutStorms([observation({ system_id: 'LP1M-Q' })])).toBeNull();
+  });
+});
+
+describe('loadMetaliminalStorms', () => {
+  let requests = 0;
+  let status = 200;
+  const server = setupServer(
+    http.get(EVE_SCOUT_OBSERVATIONS_URL, () => {
+      requests += 1;
+      return status === 200
+        ? HttpResponse.json([observation()])
+        : new HttpResponse(null, { status });
+    })
+  );
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  beforeEach(() => {
+    requests = 0;
+    status = 200;
+    clearEveScoutCache();
+  });
+  afterEach(() => server.resetHandlers());
+  afterAll(() => server.close());
+
+  it('serves the answer from memory for an hour', async () => {
+    const first = await loadMetaliminalStorms(0);
+    expect(first.kind === 'ok' && first.storms).toHaveLength(1);
+    expect(await loadMetaliminalStorms(59 * 60_000)).toBe(first);
+    expect(requests).toBe(1);
+    await loadMetaliminalStorms(60 * 60_000 + 1);
+    expect(requests).toBe(2);
+  });
+
+  it('answers unavailable on a failed request, and keeps the last good list after one', async () => {
+    status = 503;
+    expect(await loadMetaliminalStorms(0)).toEqual({ kind: 'unavailable' });
+    status = 200;
+    const good = await loadMetaliminalStorms(1);
+    status = 503;
+    expect(await loadMetaliminalStorms(2 * 60 * 60_000)).toBe(good);
   });
 });

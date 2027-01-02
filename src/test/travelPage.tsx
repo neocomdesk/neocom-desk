@@ -10,7 +10,11 @@ import { clearSolarSystemIndex } from '@/sde/solarSystems';
 import { clearRouteKillCaches } from '@/features/travel/routeKillsData';
 import { Travel } from '@/routes/Travel';
 import * as routeChunks from '@/app/routeChunks';
-import { clearEveScoutCache, EVE_SCOUT_SIGNATURES_URL } from '@/lib/eveScout';
+import {
+  clearEveScoutCache,
+  EVE_SCOUT_OBSERVATIONS_URL,
+  EVE_SCOUT_SIGNATURES_URL,
+} from '@/lib/eveScout';
 import { mswServer, sdeRecords } from '@/test/msw';
 import { renderPageRoute } from '@/test/renderPage';
 import {
@@ -91,6 +95,11 @@ export const server = mswServer(
     },
   }),
   http.get(EVE_SCOUT_SIGNATURES_URL, () => HttpResponse.json(SIGNATURES)),
+  http.get(EVE_SCOUT_OBSERVATIONS_URL, () =>
+    travelState.storms === null
+      ? new HttpResponse(null, { status: 503 })
+      : HttpResponse.json(travelState.storms)
+  ),
   http.get('https://zkillboard.com/api/kills/regionID/:id/pastSeconds/3600/', ({ params }) => {
     if (Number(params.id) === PERIMETER_REGION) return new HttpResponse(null, { status: 429 });
     if (Number(params.id) !== UEDAMA_REGION) return HttpResponse.json([]);
@@ -139,6 +148,7 @@ export function installTravelHarness(): void {
   beforeEach(() => {
     travelState.lawlessSystems = new Set();
     travelState.incursions = [];
+    travelState.storms = [];
     return resetState();
   });
 }

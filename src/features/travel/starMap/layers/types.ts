@@ -45,6 +45,7 @@ export interface MapLayer<V = unknown> {
   noneKey?: string;
   nameIds?(data: LayerData<V>, systems: readonly MapSystem[]): readonly number[];
   figureInPanelHeader?: boolean;
+  longFigure?: boolean;
   badge?(system: MapSystem, value: V | undefined): { text: string; color?: string } | null;
   heat?(system: MapSystem, value: V | undefined): HeatSpot | null;
   regionTint?(data: LayerData<V>, systems: readonly MapSystem[]): ReadonlyMap<number, string>;

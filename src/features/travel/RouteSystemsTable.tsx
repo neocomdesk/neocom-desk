@@ -34,6 +34,8 @@ import { shipKillHeatColor } from '@/engine/route/killHeat';
 import { RecentKillsCell, RecentKillsDetail } from './RecentKillsCell';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { LawlessTag } from './LawlessTag';
+import { StormTag } from './StormTag';
+import type { StormReach } from './stormData';
 import { routeSystemName } from './routeSystemName';
 import type { RouteKillsCell } from './useRouteKills';
 import type { RouteSafetyTripRow } from './useRouteSafety';
@@ -187,6 +189,7 @@ function useColumns(
   killWindow: KillWindow,
   docksOf: DocksOf,
   waitOf: ReadonlyMap<number, string>,
+  storms: StormReach['values'] | undefined,
   noteOpen: number | null,
   setNoteOpen: Dispatch<SetStateAction<number | null>>
 ): DataTableColumn<TableRow>[] {
@@ -218,6 +221,7 @@ function useColumns(
             </HintText>
           )}
           {row.lawless && <LawlessTag />}
+          <StormTag storms={storms?.get(row.systemId)} />
         </DataTableDenseCell>
       ),
     },
@@ -345,9 +349,10 @@ function RowDetail({ row, cell }: { row: RouteSafetyRow; cell: RouteKillsCell })
   );
 }
 
-export interface HoleRowProps {
+export interface RouteFeedProps {
   holesFetchedAt?: Date | null;
   now?: number;
+  storms?: StormReach['values'];
 }
 
 export function RouteSystemsTable({
@@ -357,6 +362,7 @@ export function RouteSystemsTable({
   label,
   holesFetchedAt = null,
   now = 0,
+  storms,
   waits = [],
 }: {
   rows: readonly RouteSafetyTripRow[];
@@ -364,7 +370,7 @@ export function RouteSystemsTable({
   killWindow: KillWindow;
   avoidAction: (row: RouteSafetyRow) => (() => void) | null;
   label: string;
-} & HoleRowProps) {
+} & RouteFeedProps) {
   const { t } = useTranslation();
   const [noteOpen, setNoteOpen] = useState<number | null>(null);
   const { bySystem } = useRouteDocks();
@@ -375,7 +381,7 @@ export function RouteSystemsTable({
     const whole = Math.round(minutes);
     if (whole > 0) waitOf.set(systemId, formatDuration(whole * 60));
   }
-  const columns = useColumns(killWindow, docksOf, waitOf, noteOpen, setNoteOpen);
+  const columns = useColumns(killWindow, docksOf, waitOf, storms, noteOpen, setNoteOpen);
   useEffect(() => {
     void useSystemNotes.getState().hydrate();
   }, []);
@@ -383,6 +389,7 @@ export function RouteSystemsTable({
   const pinned = new Set([
     ...tableRows.flatMap((row) => (isHoleStep(row) ? [row.from.systemId, row.to.systemId] : [])),
     ...waitOf.keys(),
+    ...rows.flatMap((row) => (storms?.has(row.systemId) ? [row.systemId] : [])),
   ]);
   const stretches = foldQuietStretches(rows, (systemId) => zkillCountOf(killsOf(systemId)), pinned);
   const foldKey = new Map<number, string>();

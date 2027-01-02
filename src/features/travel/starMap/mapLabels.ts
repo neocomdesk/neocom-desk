@@ -179,6 +179,7 @@ export function drawLabels(
     const note = notes.get(s.id);
     return note ? `${s.name} · ${note}` : s.name;
   };
+  const shortName = (s: MapSystem) => (layer.longFigure ? nameOf(s) : s.name);
   const strongFont = mapFont('600 12px');
   const plainFont = mapFont('12px');
   const regionPx = Math.round(clamp(st.camera.z * 160, 11, Math.min(16, st.size.width / 28)));
@@ -210,9 +211,11 @@ export function drawLabels(
     const font = strong ? strongFont : plainFont;
     const fig = figureOf(i);
     const figWidth = fig ? textWidth(ctx, font, fig.text) + 4 : 0;
-    const offset =
+    const offset = Math.max(
       (8 + Math.max(gap.get(s.id) ?? 0, badges && layer.badges[i] ? BADGE_RADIUS - 2 : 0)) *
-      markScale(st);
+        markScale(st),
+      layer.longFigure ? dotRadius(layer.styles[i].r, dotScale(st)) + 4 : 0
+    );
     const width = textWidth(ctx, font, nameOf(s)) + figWidth;
     const x = frame.sx[i] + offset;
     const clips = policy.flipClipped && x + width > st.size.width;
@@ -224,13 +227,14 @@ export function drawLabels(
       id: s.id,
       x,
       leftX: anySide || clips ? frame.sx[i] - offset : undefined,
-      overDots: anySide ? 'last' : undefined,
+      overDots: anySide || (strong && layer.longFigure) ? 'last' : undefined,
       y: frame.sy[i],
       width,
-      shortWidth:
-        notes.has(s.id) && (s.id === st.hoverId || s.id === st.selectedId)
-          ? textWidth(ctx, font, s.name) + figWidth
-          : undefined,
+      shortWidth: (
+        layer.longFigure ? fig : notes.has(s.id) && (s.id === st.hoverId || s.id === st.selectedId)
+      )
+        ? textWidth(ctx, font, shortName(s)) + (layer.longFigure ? 0 : figWidth)
+        : undefined,
       strong,
     };
   };
@@ -312,9 +316,9 @@ export function drawLabels(
     const font = p.strong ? strongFont : plainFont;
     ctx.font = font;
     ctx.globalAlpha = focus && !focus.has(s.id) ? 0.3 : 1;
-    const name = p.short ? s.name : nameOf(s);
+    const name = p.short ? shortName(s) : nameOf(s);
     halo(ctx, name, p.x, p.y, p.strong ? TEXT : TEXT_DIM, st.dpr);
-    const fig = figureOf(i);
+    const fig = p.short && layer.longFigure ? null : figureOf(i);
     if (fig)
       halo(ctx, fig.text, p.x + textWidth(ctx, font, name) + 4, p.y, fig.color ?? TEXT, st.dpr);
   }

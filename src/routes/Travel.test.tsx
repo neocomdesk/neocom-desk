@@ -407,6 +407,41 @@ describe('Travel › Route Safety', () => {
   });
 });
 
+describe('Travel › Route Safety › metaliminal storms', () => {
+  it('tags each system inside a storm with its type and strength', async () => {
+    travelState.storms = [
+      {
+        id: '1',
+        observation_type: 'electric_a',
+        observation_category: 'storm',
+        display_name: 'Electric Storm',
+        system_id: JITA,
+        system_name: 'Jita',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    visit(`?from=${JITA}&to=${UEDAMA}`);
+
+    const table = await screen.findByRole('table', { name: 'Systems on the route' });
+    expect(await within(table).findAllByText('Electric strong · no cloaking')).toHaveLength(2);
+    expect(within(table).getAllByText('Electric weak · no cloaking')).toHaveLength(1);
+  });
+
+  it('says storms are unavailable, with a retry, and tags nothing', async () => {
+    const user = userEvent.setup({ delay: null });
+    travelState.storms = null;
+    visit(`?from=${JITA}&to=${UEDAMA}`);
+
+    expect(await screen.findByText(en.travel.storms.unavailable)).toBeInTheDocument();
+    expect(screen.queryByText(/no cloaking/)).not.toBeInTheDocument();
+    travelState.storms = [];
+    await user.click(screen.getByRole('button', { name: en.common.retry }));
+    await waitFor(() =>
+      expect(screen.queryByText(en.travel.storms.unavailable)).not.toBeInTheDocument()
+    );
+  });
+});
+
 describe('Travel › Route Safety › Incursions near you', () => {
   const stopsInLink = () => new URLSearchParams(window.location.search).get('stops');
   beforeEach(() => useIncursionsPanelOpen.setState({ value: false, hydrated: false }));

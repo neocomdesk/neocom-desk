@@ -23,6 +23,7 @@ Production base `https://neocomdesk.com`, develop `https://dev.neocomdesk.com`. 
 | Market order book | `/market/browser?type=<typeId>&hub=<hub>` | Market Browser at a Trade Hub: `jita`, `amarr`, `dodixie`, `rens`, `hek` |
 | Market order book, by region | `/market/browser?type=<typeId>&region=<regionId>` | Market Browser over one region (`region=all` for every region) |
 | Market price history | `/market/browser?type=<typeId>&hub=<hub>&browser.itemTab=history` | Price history tab |
+| Metaliminal storms | `/share/map?colorBy=metaliminalStorms` | Star Map: storms as last reported to EVE-Scout; add `&system=<id>` or `&region=<id>` |
 | Winter Nexus storms (event only) | `/share/map?colorBy=winterNexus` | Star Map: ships lost to storm Sansha in 24 hours; add `&system=<id>` or `&region=<id>` |
 | Battle Report | `/battle/<System>/<YYYY-MM-DD-HHMM>` | Travel › Battles: who fought, on which side, and what they lost. EVE time, any minute of the fight; spaces in a system name become `_`. Optional `&sides=<id>.<id>_<id>`: alliance or corporation ids, `_` between sides |
 | Faction warfare: one warzone | `/travel/faction-warfare?war=<war>` | `amarr-minmatar` or `caldari-gallente`; add `&system=<id>` to highlight a system |

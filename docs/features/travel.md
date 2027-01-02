@@ -20,6 +20,7 @@ Principle in every Route Safety scope decision: conditions, never verdicts (`202
 | Quiet-stretch fold | route table | 2+ consecutive middle systems with known-zero figures fold into one row; opens in place. |
 | Route table | route Panel | DataTable: System, Sec., Region, Last hour (ships · pods · jumps), zKillboard kills, Avoid. Row expands for NPC kills + off-route kill spots. |
 | System note | route table row | The pilot's own plain-text note (500 characters) on a solar system, with its updated date; an icon beside the name opens it, a "Note" button adds one. Synced, account-wide (`sync.systemNotes`); never an input to routing or Avoided Systems. |
+| Metaliminal storm tag | route table; Map's Color by | Type and strength on each system inside a storm, "no cloaking" for Electric; tooltip: centre and report age. |
 | Avoid system dialog | row action | Preview whole trip with system avoided; then save to Avoided Systems. |
 | Legs | multi-stop | Collapsible per-leg sections with own header, table, ways panel. |
 | Ways to fly | beside each leg | Gates only / Via Thera / Via Turnur / Via Ansiblex / planner's pick; clicking a box pins it (`pin`). |
@@ -83,6 +84,7 @@ Hauling is a Market tab again (`/market/hauling`, `20261021-211648-hauling-moves
 | Our kill store, `data.neocomdesk.com/kills/` (read first) | The same kills for the last hour and last 24 h, up to about 20 min old; zKillboard is asked only when the copy is over 30 min old, doesn't reach back far enough or fails | `killStore.ts` `readStoredRegionKills`/`readStoredSystemKills`, decision `20261224-044706` |
 | zKillboard `kills/regionID/{id}/pastSeconds/3600/` | Player kills last hour per region; concurrency 3, 5 min cache per region, paged (200/page, 5-page limit), per-system reads if region unknown or over the limit | `src/lib/zkillboard.ts` `readKillPages`, `useRouteKills.ts`, decisions `20261005-125019`, `20261224-041745` |
 | EVE-Scout `api.eve-scout.com/v2/public/signatures` | Thera/Turnur holes; 5 min memory cache; plain fetch, no custom headers; failed refresh keeps last good list | `src/lib/eveScout.ts` |
+| EVE-Scout `api.eve-scout.com/v2/public/observations` | Metaliminal storms (Route Safety tag, Star Map layer); 1 h memory cache; failed refresh keeps last good list, a first failure says unavailable | `src/lib/eveScout.ts`, `src/features/travel/stormData.ts` |
 | Dexie `ansiblexGates` | Known Ansiblex list; device-only, never synced/logged | `ansiblexGates.ts` |
 | Synced settings (Firestore via `createSyncedSetting`) | Route Preference, penalty, avoid rules, hole settings | `src/features/route/routeRules.ts`, `routeHoleSettings.ts` |
 | Local setting | Use jump bridges switch (`routeBridges`); picked Current System | `routeBridgeSettings.ts`, `currentSystem.ts` |
@@ -186,8 +188,9 @@ One row: the trip time (`TripTimeLine.tsx`; "Pick a route ship" with none; " · 
 | Avoid | Button per middle row (not start/stops/already-avoided) |
 
 - Row expand: NPC kills count; zKillboard kill locations off the route ("elsewhere in the system" pool for unnamed planets/moons/belts/structures).
-- Quiet stretch fold header: "N systems, A → B, lowest X.X"; opens in place. Hole/bridge neighbours never fold; unknown/loading/J-space systems never fold.
+- Quiet stretch fold header: "N systems, A → B, lowest X.X"; opens in place. Hole/bridge neighbours never fold; unknown/loading/J-space and storm systems never fold.
 - Hole row `HoleStepLine`: warp to system + signature (select-all) + Copy button (clipboard; falls back to selecting text), wormhole type, size, life left, "EVE-Scout, Xm ago". Phone keeps warp-to, size, life, Copy.
+- Storm tag `StormTag`: on the System cell, both names when two storms reach it, stronger first. Failed read: no tags, "Storms unavailable" with Retry. Rules: decision `20270102-022318`.
 - Bridge row `BridgeStepLine`: "Ansiblex · A → B · gate name".
 - Phone: dense cards; zero kill counts omitted.
 
@@ -445,6 +448,7 @@ Sequence = each leg's end Stop in flying order (optimized order, plus home with 
 | One feed null | facts that need it withheld; figures unknown never zero; "activity unavailable" status |
 | EVE-Scout loading (holes on) | gate route shown, status line says so; hole/hub pins show `no-list` |
 | EVE-Scout unreachable | gates only, said so; Thera modal shows Retry EmptyState |
+| EVE-Scout storms unreadable | no storm tags; "Storms unavailable" with Retry; Map layer shows its failed state |
 | zKillboard row fails / 429 | that row "unavailable"; walk continues; retry only on next walk |
 | Stop unreachable (multi) | that leg no-route, other legs draw, facts/strip wait, Optimize off |
 | Pod-kill feed unreadable with rule on | rule drops; warning in rules panel |
@@ -616,12 +620,22 @@ Yes. In **Route rules** on the Route Safety page, turn on routing through Thera 
 
 ### Where is the map?
 
-Go to Travel, then **Map**. Color it by security, kills, jumps, sovereignty, faction warfare, incursions or industry cost.
+Go to Travel, then **Map**. Color it by security, kills, jumps, sovereignty, faction warfare, incursions, metaliminal storms or industry cost.
 
 - Page: `/share/map`
 - Login: not needed
 - Also asked as: map, star map, kills map, sov map, faction warfare map, incursions
 - Answer id: `star-map`
+
+### Is there a storm where I'm going, and can I cloak in it?
+
+Plan the route in Travel. Systems inside a metaliminal storm are tagged with its type and strength, and Electric storms say no cloaking. On the **Map**, pick **Metaliminal storms** in **Color by**. Storms move every day or two, so this is where pilots last reported them.
+
+- Why: The positions are player reports from EVE-Scout. The game publishes none.
+- Page: `/share/map?colorBy=metaliminalStorms`
+- Login: not needed
+- Also asked as: metaliminal storm, electric storm, cloaking storm, gamma storm, plasma storm, exotic storm, storm tracker
+- Answer id: `metaliminal-storms`
 
 ### Where does this border gate lead?
 
