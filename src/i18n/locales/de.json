@@ -3929,7 +3929,6 @@
     "selectHint": "Wählen Sie einen Bauplan aus oder erstellen Sie einen.",
     "backToList": "Zurück zu den Bauplänen",
     "profitColumn": "Gewinn",
-    "typeColumn": "Typ",
     "iskPerHourColumn": "ISK/h",
     "marginColumn": "Marge",
     "sortBy": "Nach {{column}} sortieren",
@@ -3946,9 +3945,10 @@
         "bpc": "Ich besitze eine BPC",
         "none": "Ich besitze sie nicht"
       },
-      "verdict": "Urteil",
+      "verdict": "Fazit",
       "verdicts": {
-        "build": "Bauen",
+        "sell": "Verkaufen",
+        "ownUse": "Eigenbedarf",
         "buy": "Kaufen",
         "unknown": "Nicht bewertbar",
         "fixLocation": "Ort korrigieren"
@@ -3962,13 +3962,10 @@
       "group": "Gruppe",
       "groupAny": "Beliebig",
       "groupNone": "Ohne Gruppe",
-      "profit": "Gewinn",
-      "profitableOnly": "Nur profitable",
       "count": "{{shown}} von {{total}} Plänen",
       "noMatchTitle": "Keine Pläne passen zu diesen Filtern",
       "noMatchHint": "Lockern Sie einen Filter, um die übrigen zu sehen."
     },
-    "verdictColumn": "Urteil",
     "runsColumn": "Durchläufe",
     "verdictTagBuild": "Bauen",
     "verdictTagBuy": "Kaufen",
@@ -5652,7 +5649,30 @@
     "jobOfferBody_other": "{{quantity}} Einheiten stecken noch in Jobs. Wenn Sie einen Job abbrechen, passen Sie „Vorhanden“ manuell an. Andere Gruppen und unabhängige Pläne können denselben Output mitzählen.",
     "jobOfferAccept": "Job-Output einbeziehen",
     "productionLogGroupProfit": "Gewinn",
-    "productionLogGroupUnits": "Einheiten"
+    "productionLogGroupUnits": "Einheiten",
+    "callColumn": "Fazit",
+    "costColumn": "Kosten",
+    "sellsColumn": "Verkaufswert",
+    "jobColumn": "Auftrag",
+    "jobReady": "Fertig",
+    "jobLeft": "noch {{time}}",
+    "viewLabel": "Anzeigen",
+    "views": {
+      "all": "Alle",
+      "sell": "Verkaufswert positiv",
+      "jobs": "In Aufträgen"
+    },
+    "calls": {
+      "sell": "Verkaufen",
+      "ownUse": "Eigenbedarf",
+      "buy": "Kaufen"
+    },
+    "callWhy": {
+      "sell": "Bringt ISK nach Verkaufssteuer und Maklergebühr.",
+      "ownUse": "Bauen ist günstiger als Kaufen, der Verkauf macht aber Verlust.",
+      "buy": "Bauen kostet mehr als Kaufen."
+    },
+    "pricing": "Preise werden berechnet"
   },
   "login": {
     "button": "Mit EVE Online anmelden",

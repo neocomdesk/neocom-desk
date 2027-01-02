@@ -12,7 +12,8 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { Button, EmptyState, IconButton, Panel, Tooltip } from '@/components/ui';
+import { Button, EmptyState, IconButton, Panel, SegmentedControl, Tooltip } from '@/components/ui';
+import { useIsPhone } from '@/lib/useIsPhone';
 import * as Icon from '@/components/ui/icons';
 import { useStableCallback } from '@/lib/useStableCallback';
 import { useUrlFilter } from '@/lib/useUrlState';
@@ -23,6 +24,7 @@ import {
   DEFAULT_BUILD_PLAN_FILTER,
   GROUP_ANY,
   GROUP_NONE,
+  PLAN_VIEWS,
   activePlanFilterCount,
   filterPlans,
   type BuildPlanFilterState,
@@ -37,17 +39,21 @@ import { planDropId, planIdFromDropId, resolveGroupDrop } from './groupDrop';
 import type { BlueprintCatalog, BlueprintCatalogEntry } from './blueprintCatalog';
 import { BuildPlanSortHeader } from './BuildPlanSortHeader';
 import { useBuildPlanSort, sortPlans } from './buildPlanSort';
+import { planColumnClassName as col } from './planColumns';
+import type { PlanJobStatus } from './planJob';
+import type { PlanCall } from './planCall';
 import { collisionDetection } from './buildPlanDnd';
 import { PlanRow } from './BuildPlanRow';
 import { GroupHeader } from './BuildGroupHeader';
 
-export type PlanVerdictTag = 'build' | 'buy' | 'unknown' | 'fixLocation';
+export type PlanVerdictTag = PlanCall | 'fixLocation';
 
 export interface PlanRollupStats {
   profit: number | null;
   verdict: PlanVerdictTag;
   buildCost?: number | null;
   buyCost?: number | null;
+  loading?: boolean;
 }
 
 export interface PlanIndexStats extends PlanRollupStats {
@@ -85,6 +91,7 @@ interface BuildPlanListProps {
   statsByPlanId: ReadonlyMap<string, PlanIndexStats>;
   ownedBlueprints?: readonly CharacterBlueprint[];
   statsByGroupId: ReadonlyMap<string, PlanRollupStats>;
+  jobByPlanId?: ReadonlyMap<string, PlanJobStatus>;
 }
 
 export function BuildPlanList({
@@ -116,9 +123,11 @@ export function BuildPlanList({
   statsByPlanId,
   statsByGroupId,
   ownedBlueprints,
+  jobByPlanId,
 }: BuildPlanListProps) {
   const { t } = useTranslation();
   const reduced = usePrefersReducedMotion();
+  const isPhone = useIsPhone();
   const onSelect = useStableCallback(onSelectProp);
   const onDuplicate = useStableCallback(onDuplicateProp);
   const onDelete = useStableCallback(onDeleteProp);
@@ -134,10 +143,6 @@ export function BuildPlanList({
         : (catalog.byBlueprintTypeID.get(plan.blueprintTypeID)?.blueprint.activity ??
           'manufacturing'),
     [catalog]
-  );
-  const activityLabelOf = useCallback(
-    (plan: BuildPlanRecord) => t(`industry.activity.${activityOfPlan(plan)}`),
-    [t, activityOfPlan]
   );
   const [draggingPlanId, setDraggingPlanId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<{
@@ -181,8 +186,9 @@ export function BuildPlanList({
           catalog.byBlueprintTypeID.get(plan.blueprintTypeID)?.blueprint.activity,
         statsByPlanId,
         knownGroupIds: new Set(groups.map((group) => group.id)),
+        jobPlanIds: new Set(jobByPlanId?.keys()),
       }),
-    [plans, filter, ownedBlueprints, catalog, statsByPlanId, groups]
+    [plans, filter, ownedBlueprints, catalog, statsByPlanId, groups, jobByPlanId]
   );
 
   const { membersByGroup, ungrouped, groupOfPlan } = useMemo(() => {
@@ -202,14 +208,14 @@ export function BuildPlanList({
       else byGroup.set(groupId, [plan]);
     }
     for (const [groupId, members] of byGroup) {
-      byGroup.set(groupId, [...sortPlans(members, sort, statsByPlanId, activityLabelOf)]);
+      byGroup.set(groupId, [...sortPlans(members, sort, statsByPlanId)]);
     }
     return {
       membersByGroup: byGroup,
-      ungrouped: [...sortPlans(loose, sort, statsByPlanId, activityLabelOf)],
+      ungrouped: [...sortPlans(loose, sort, statsByPlanId)],
       groupOfPlan: ofPlan,
     };
-  }, [visiblePlans, groups, sort, statsByPlanId, activityLabelOf]);
+  }, [visiblePlans, groups, sort, statsByPlanId]);
 
   const draggingPlan =
     draggingPlanId === null ? undefined : plans.find((p) => p.id === draggingPlanId);
@@ -260,6 +266,11 @@ export function BuildPlanList({
       groups,
       onMovePlan,
       stats: statsByPlanId.get(plan.id),
+      job: jobByPlanId?.get(plan.id),
+      iconTypeId: isInventionPlan(plan)
+        ? plan.blueprintTypeID
+        : (catalog.byBlueprintTypeID.get(plan.blueprintTypeID)?.blueprint.products[0]?.typeID ??
+          plan.blueprintTypeID),
       locationHint: sharedNames.has(plan.name.trim().toLowerCase())
         ? (plan.buildLocationName ?? plan.buildSystemName)
         : undefined,
@@ -276,6 +287,18 @@ export function BuildPlanList({
       firstPlan={plans.length === 0 && groups.length === 0}
     />
   );
+
+  const viewControl = plans.length > 0 && (
+    <SegmentedControl
+      size="sm"
+      label={t('industry.viewLabel')}
+      value={filter.view}
+      onChange={(view) => setFilter({ ...filter, view })}
+      options={PLAN_VIEWS.map((value) => ({ value, label: t(`industry.views.${value}`) }))}
+    />
+  );
+  const shownGroups =
+    filter.view === 'all' ? groups : groups.filter((group) => membersByGroup.has(group.id));
 
   return (
     <Panel
@@ -299,6 +322,7 @@ export function BuildPlanList({
           </div>
         ) : (
           <div className="flex items-center gap-1">
+            {!isPhone && viewControl}
             <IconButton
               size="sm"
               icon={<Icon.ImportClipboard />}
@@ -325,6 +349,7 @@ export function BuildPlanList({
     >
       {note}
       <div className="space-y-2">
+        {isPhone && !compareMode && viewControl}
         {plans.length === 0 ? (
           picker
         ) : (
@@ -369,45 +394,49 @@ export function BuildPlanList({
             <div
               className={`${eyebrowClassName} flex items-center gap-2 border-b border-line bg-panel-2 px-2 py-1.5`}
             >
-              <span className="flex-1">{t('industry.comparePlanColumn')}</span>
+              <span className="min-w-0 flex-1">{t('industry.comparePlanColumn')}</span>
+              <span className={col.job}>{t('industry.jobColumn')}</span>
+              <span className={col.runs}>{t('industry.runsColumn')}</span>
               <BuildPlanSortHeader
-                sortKey="activity"
-                label={t('industry.typeColumn')}
+                sortKey="cost"
+                label={t('industry.costColumn')}
                 sort={sort}
                 onSort={cycleSort}
-                className="hidden w-32 shrink-0 sm:block"
+                className={col.cost}
+              />
+              <BuildPlanSortHeader
+                sortKey="sells"
+                label={t('industry.sellsColumn')}
+                sort={sort}
+                onSort={cycleSort}
+                className={col.sells}
               />
               <BuildPlanSortHeader
                 sortKey="profit"
                 label={t('industry.profitColumn')}
                 sort={sort}
                 onSort={cycleSort}
-                className="w-24 shrink-0 text-right"
+                className={col.profit}
               />
               <BuildPlanSortHeader
                 sortKey="iskPerHour"
                 label={t('industry.iskPerHourColumn')}
                 sort={sort}
                 onSort={cycleSort}
-                className="hidden w-24 shrink-0 text-right lg:block"
+                className={col.iskPerHour}
               />
               <BuildPlanSortHeader
                 sortKey="margin"
                 label={t('industry.marginColumn')}
                 sort={sort}
                 onSort={cycleSort}
-                className="hidden w-16 shrink-0 text-right lg:block"
+                className={col.margin}
               />
-              <span className="hidden w-24 shrink-0 justify-end sm:flex">
-                {t('industry.verdictColumn')}
-              </span>
-              <span className="hidden w-20 shrink-0 text-right sm:block">
-                {t('industry.runsColumn')}
-              </span>
+              <span className={col.call}>{t('industry.callColumn')}</span>
               <span className="w-9 shrink-0 md:w-7" aria-hidden="true" />
             </div>
             <ul className="rounded-xs border border-line">
-              {groups.map((group) => {
+              {shownGroups.map((group) => {
                 const members = membersByGroup.get(group.id) ?? [];
                 const comparable = members.filter(isManufacturingPlan);
                 const selectedCount = comparable.filter((p) => compareSelectedIds.has(p.id)).length;

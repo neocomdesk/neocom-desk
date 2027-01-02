@@ -1,10 +1,10 @@
 import { fixed1 } from '@/lib/fixedFormat';
+import { TypeIcon } from '@/components/ui/TypeIcon';
 import { selectedRowClassName, touchCheckboxLabelClassName } from '@/components/ui/controlStyles';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import {
-  IskAmount,
   isRowOwnEvent,
   DisabledMenuItem,
   MenuItem,
@@ -29,7 +29,10 @@ import type { BuildPlanRecord } from '@/db';
 import type { BuildGroup } from './buildGroups';
 import { planDropId } from './groupDrop';
 import type { PlanIndexStats } from './BuildPlanList';
-import { ProfitCell, RunsCell, VerdictTag } from './BuildPlanCells';
+import { MoneyCell, PricingBar, ProfitCell, RunsCell, VerdictTag } from './BuildPlanCells';
+import { planColumnClassName as col } from './planColumns';
+import type { PlanJobStatus } from './planJob';
+import { PlanJobPill } from './PlanJobPill';
 import { DROP_INTO_CLASS, DROP_OUT_CLASS } from './buildPlanDnd';
 import { planHref } from './planLinkClick';
 import { isInventionPlan } from './inventionPlan';
@@ -81,6 +84,8 @@ type PlanRowProps = {
   indented?: boolean;
   stats: PlanIndexStats | undefined;
   locationHint?: string;
+  iconTypeId: number;
+  job?: PlanJobStatus;
   onSelect: (id: string) => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
@@ -104,6 +109,8 @@ export const PlanRow = memo(function PlanRow({
   indented = false,
   stats,
   locationHint,
+  iconTypeId,
+  job,
 }: PlanRowProps) {
   const { t } = useTranslation();
   const [renaming, setRenaming] = useState(false);
@@ -124,6 +131,7 @@ export const PlanRow = memo(function PlanRow({
   }, [isDragging]);
 
   const invention = isInventionPlan(plan);
+  const loading = !invention && (stats?.loading ?? stats === undefined);
   const startRename = () => setTimeout(() => setRenaming(true), 0);
   const items = (
     <>
@@ -204,6 +212,7 @@ export const PlanRow = memo(function PlanRow({
               />
             </label>
           )}
+          <TypeIcon typeId={iconTypeId} size={32} width={24} height={24} />
           {renaming ? (
             <RenameField
               value={plan.name}
@@ -225,17 +234,44 @@ export const PlanRow = memo(function PlanRow({
               >
                 {plan.name}
               </button>
-              <IndustryActivityPill activity={activity} className="mt-0.5 self-start sm:hidden" />
+              {activity !== 'manufacturing' && (
+                <IndustryActivityPill activity={activity} className="mt-0.5 self-start" />
+              )}
               {locationHint && (
                 <span className="truncate text-[0.6875rem] text-text-dim">{locationHint}</span>
               )}
+              <span className="mt-0.5 flex flex-wrap items-center gap-1 empty:hidden xl:hidden">
+                {!invention && (
+                  <span className="flex sm:hidden">
+                    <VerdictTag
+                      verdict={stats?.verdict ?? 'unknown'}
+                      buildCost={stats?.buildCost}
+                      buyCost={stats?.buyCost}
+                      loading={loading}
+                    />
+                  </span>
+                )}
+                {job && <PlanJobPill job={job} />}
+              </span>
             </span>
           )}
-          <span className="hidden w-32 shrink-0 sm:flex">
-            <span className="sr-only">{t('industry.typeColumn')}: </span>
-            <IndustryActivityPill activity={activity} />
+          <span className={col.job}>
+            <span className="sr-only">{t('industry.jobColumn')}: </span>
+            {job && <PlanJobPill job={job} />}
           </span>
-          <span className="w-24 shrink-0 text-right">
+          <span className={col.runs}>
+            <span className="sr-only">{t('industry.runsColumn')}: </span>
+            <RunsCell runs={plan.invention?.copiesWanted ?? stats?.runs ?? plan.runs} />
+          </span>
+          <span className={`${col.cost} tabular-nums`}>
+            <span className="sr-only">{t('industry.costColumn')}: </span>
+            <MoneyCell value={stats?.buildCost ?? null} loading={loading} />
+          </span>
+          <span className={`${col.sells} tabular-nums`}>
+            <span className="sr-only">{t('industry.sellsColumn')}: </span>
+            <MoneyCell value={stats?.buyCost ?? null} loading={loading} />
+          </span>
+          <span className={col.profit}>
             <span className="sr-only">{t('industry.profitColumn')}: </span>
             {stats?.verdict === 'fixLocation' && (
               <Tooltip content={t('industry.reactionBlocked.profitNotReal')} openOnTap>
@@ -249,29 +285,36 @@ export const PlanRow = memo(function PlanRow({
                 </span>
               </Tooltip>
             )}
-            <ProfitCell profit={stats?.profit ?? null} muted={stats?.verdict === 'fixLocation'} />
+            {loading ? (
+              <PricingBar />
+            ) : (
+              <ProfitCell profit={stats?.profit ?? null} muted={stats?.verdict === 'fixLocation'} />
+            )}
           </span>
-          <span className="hidden w-24 shrink-0 text-right tabular-nums text-text-dim lg:block">
+          <span className={`${col.iskPerHour} tabular-nums text-text-dim`}>
             <span className="sr-only">{t('industry.iskPerHourColumn')}: </span>
-            {stats?.iskPerHour == null ? '—' : <IskAmount value={stats.iskPerHour} decimals={0} />}
+            <MoneyCell value={stats?.iskPerHour ?? null} loading={loading} />
           </span>
-          <span className="hidden w-16 shrink-0 text-right tabular-nums text-text-dim lg:block">
+          <span className={`${col.margin} tabular-nums text-text-dim`}>
             <span className="sr-only">{t('industry.marginColumn')}: </span>
-            {stats?.marginPct == null ? '—' : `${fixed1(stats.marginPct)}%`}
+            {loading ? (
+              <PricingBar />
+            ) : stats?.marginPct == null ? (
+              '—'
+            ) : (
+              `${fixed1(stats.marginPct)}%`
+            )}
           </span>
-          <span className="hidden w-24 shrink-0 justify-end sm:flex">
-            <span className="sr-only">{t('industry.verdictColumn')}: </span>
+          <span className={col.call}>
+            <span className="sr-only">{t('industry.callColumn')}: </span>
             {!invention && (
               <VerdictTag
                 verdict={stats?.verdict ?? 'unknown'}
                 buildCost={stats?.buildCost}
                 buyCost={stats?.buyCost}
+                loading={loading}
               />
             )}
-          </span>
-          <span className="hidden w-20 shrink-0 text-right sm:block">
-            <span className="sr-only">{t('industry.runsColumn')}: </span>
-            <RunsCell runs={plan.invention?.copiesWanted ?? stats?.runs ?? 0} />
           </span>
           {renaming ? (
             <span className="w-9 shrink-0 md:w-7" aria-hidden="true" />

@@ -104,7 +104,7 @@ Every other color scale in this app is **ordinal or semantic** — `securityStat
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `activity-manufacturing` | `#d9a46c` | The **Manufacturing** tag on Build Plans search results and Type column, and a Manufacturing stage heading in the Materials Run order. |
+| `activity-manufacturing` | `#d9a46c` | The **Manufacturing** tag on Build Plans search results and a reaction Build Plan's list row, and a Manufacturing stage heading in the Materials Run order. |
 | `activity-reaction` | `#7cd8c4` | The **Reaction** tag, same places. |
 | `activity-invention` | `#a3a6ff` | The **Invention** tag (Invention Plans), same places. |
 

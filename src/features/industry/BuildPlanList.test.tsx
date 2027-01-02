@@ -150,7 +150,7 @@ describe('BuildPlanList', () => {
               'a',
               {
                 profit: -125_200,
-                verdict: 'build',
+                verdict: 'sell',
                 buildCost: 1_000_000,
                 buyCost: 1_500_000,
                 runs: 1,
@@ -161,7 +161,7 @@ describe('BuildPlanList', () => {
       />
     );
 
-    await userEvent.hover(screen.getByText('Build'));
+    await userEvent.hover(screen.getAllByText('Sell')[0]!);
 
     const tip = await screen.findByRole('tooltip');
     expect(within(tip).getByRole('row', { name: /Build/ })).toHaveTextContent('1,000,000 ISK');
@@ -187,7 +187,7 @@ describe('BuildPlanList', () => {
               'a',
               {
                 profit: -125_200,
-                verdict: 'build',
+                verdict: 'sell',
                 buildCost: 1_000_000,
                 buyCost: 1_500_000,
                 runs: 1,
@@ -199,10 +199,13 @@ describe('BuildPlanList', () => {
     );
 
     const row = screen.getByText('Merlin run').closest('li') as HTMLElement;
-    for (const label of ['Profit', 'ISK/h', 'Margin', 'Verdict', 'Runs']) {
+    for (const label of ['Cost', 'Sells for', 'Profit', 'ISK/h', 'Margin', 'Call', 'Runs']) {
       expect(within(row).getByText(`${label}:`, { selector: '.sr-only' })).toBeInTheDocument();
     }
-    expect(within(row).getByRole('img', { name: /build.*1,000,000 ISK.*buy.*1,500,000 ISK/i }));
+    expect(
+      within(row).getAllByRole('img', { name: /sell.*build 1,000,000 ISK.*buy 1,500,000 ISK/i })
+        .length
+    ).toBeGreaterThan(0);
   });
 });
 
@@ -768,7 +771,7 @@ describe('BuildPlanList sort and owned tag', () => {
   ];
   const stat = (profit: number | null, iskPerHour: number | null, marginPct: number | null) => ({
     profit,
-    verdict: 'build' as const,
+    verdict: 'sell' as const,
     runs: 1,
     iskPerHour,
     marginPct,
@@ -877,7 +880,7 @@ describe('BuildPlanList sort and owned tag', () => {
 
 describe('BuildPlanList: "Fix location" figures (#3348)', () => {
   const PLANS = [plan({ id: 'a', name: 'Merlin run' }), plan({ id: 'b', name: 'Astero' })];
-  const stat = (verdict: 'build' | 'fixLocation', profit: number) => ({
+  const stat = (verdict: 'sell' | 'fixLocation', profit: number) => ({
     profit,
     verdict,
     runs: 1,
@@ -911,7 +914,7 @@ describe('BuildPlanList: "Fix location" figures (#3348)', () => {
     renderStats(
       new Map([
         ['a', stat('fixLocation', 125_000)],
-        ['b', stat('build', 300_000)],
+        ['b', stat('sell', 300_000)],
       ])
     );
 
@@ -934,7 +937,7 @@ describe('BuildPlanList: "Fix location" figures (#3348)', () => {
     renderStats(
       new Map([
         ['a', stat('fixLocation', 900_000)],
-        ['b', stat('build', 300_000)],
+        ['b', stat('sell', 300_000)],
       ])
     );
     const order = () =>
@@ -962,14 +965,13 @@ describe('BuildPlanList: "Fix location" figures (#3348)', () => {
         {...NOOP_GROUP_PROPS}
         statsByPlanId={
           new Map([
-            ['a', { profit: 500, verdict: 'build' as const, runs: 1 }],
+            ['a', { profit: 500, verdict: 'sell' as const, runs: 1 }],
             ['b', { profit: -20, verdict: 'buy' as const, runs: 1 }],
           ])
         }
       />
     );
-    await user.click(screen.getByRole('button', { name: /filter/i }));
-    await user.click(await screen.findByRole('button', { name: 'Profitable only' }));
+    await user.click(screen.getByRole('button', { name: 'Worth selling' }));
     expect(screen.getByText('Merlin run')).toBeInTheDocument();
     expect(screen.queryByText('Astero')).not.toBeInTheDocument();
     expect(screen.getByText('1 of 2 plans')).toBeInTheDocument();

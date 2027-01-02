@@ -3779,7 +3779,6 @@
     "selectHint": "제작 계획을 선택하거나 새로 만드세요.",
     "backToList": "제작 계획으로 돌아가기",
     "profitColumn": "이익",
-    "typeColumn": "유형",
     "iskPerHourColumn": "ISK/h",
     "marginColumn": "마진",
     "sortBy": "{{column}} 기준 정렬",
@@ -3796,9 +3795,10 @@
         "bpc": "BPC 보유",
         "none": "미보유"
       },
-      "verdict": "판정",
+      "verdict": "판단",
       "verdicts": {
-        "build": "제작",
+        "sell": "판매",
+        "ownUse": "자가 사용",
         "buy": "구매",
         "unknown": "가격 산정 불가",
         "fixLocation": "위치 수정"
@@ -3812,13 +3812,10 @@
       "group": "그룹",
       "groupAny": "전체",
       "groupNone": "그룹 없음",
-      "profit": "이익",
-      "profitableOnly": "이익이 나는 것만",
       "count": "계획 {{total}}개 중 {{shown}}개",
       "noMatchTitle": "필터에 맞는 계획이 없어요",
       "noMatchHint": "필터를 완화하면 나머지를 볼 수 있어요."
     },
-    "verdictColumn": "판정",
     "runsColumn": "횟수",
     "verdictTagBuild": "제작",
     "verdictTagBuy": "구매",
@@ -5412,7 +5409,30 @@
     "jobOfferBody_other": "{{quantity}}개가 아직 작업 중이에요. 작업을 취소하면 '보유'를 직접 수정하세요. 다른 그룹이나 관련 없는 계획도 같은 결과물을 셀 수 있어요.",
     "jobOfferAccept": "작업 결과물 포함",
     "productionLogGroupProfit": "수익",
-    "productionLogGroupUnits": "수량"
+    "productionLogGroupUnits": "수량",
+    "callColumn": "판단",
+    "costColumn": "비용",
+    "sellsColumn": "판매가",
+    "jobColumn": "작업",
+    "jobReady": "완료",
+    "jobLeft": "{{time}} 남음",
+    "viewLabel": "표시",
+    "views": {
+      "all": "전체",
+      "sell": "판매 이득",
+      "jobs": "작업 중"
+    },
+    "calls": {
+      "sell": "판매",
+      "ownUse": "자가 사용",
+      "buy": "구매"
+    },
+    "callWhy": {
+      "sell": "판매세와 중개 수수료를 빼고도 ISK가 남습니다.",
+      "ownUse": "구매보다 제작이 싸지만 팔면 ISK를 잃습니다.",
+      "buy": "제작 비용이 구매 비용보다 많습니다."
+    },
+    "pricing": "가격 계산 중"
   },
   "login": {
     "button": "EVE Online으로 로그인",

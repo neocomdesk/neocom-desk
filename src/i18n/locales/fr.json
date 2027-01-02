@@ -4079,7 +4079,6 @@
     "selectHint": "Sélectionnez un plan de production, ou créez-en un.",
     "backToList": "Retour aux plans de production",
     "profitColumn": "Profit",
-    "typeColumn": "Type",
     "iskPerHourColumn": "ISK/h",
     "marginColumn": "Marge",
     "sortBy": "Trier par {{column}}",
@@ -4096,9 +4095,10 @@
         "bpc": "Je possède un BPC",
         "none": "Je ne le possède pas"
       },
-      "verdict": "Verdict",
+      "verdict": "Conseil",
       "verdicts": {
-        "build": "Fabriquer",
+        "sell": "Vendre",
+        "ownUse": "Usage perso",
         "buy": "Acheter",
         "unknown": "Prix inconnu",
         "fixLocation": "Corriger le lieu"
@@ -4112,13 +4112,10 @@
       "group": "Groupe",
       "groupAny": "Tous",
       "groupNone": "Sans groupe",
-      "profit": "Profit",
-      "profitableOnly": "Rentables uniquement",
       "count": "{{shown}} plans sur {{total}}",
       "noMatchTitle": "Aucun plan ne correspond à ces filtres",
       "noMatchHint": "Assouplissez un filtre pour voir le reste."
     },
-    "verdictColumn": "Verdict",
     "runsColumn": "Cycles",
     "verdictTagBuild": "Fabriquer",
     "verdictTagBuy": "Acheter",
@@ -5892,7 +5889,30 @@
     "jobOfferBody_other": "{{quantity}} unités sont encore en tâche. Si vous annulez une tâche, mettez à jour Possédé manuellement. D'autres groupes et des plans sans lien peuvent compter la même production.",
     "jobOfferAccept": "Inclure la production",
     "productionLogGroupProfit": "Bénéfice",
-    "productionLogGroupUnits": "Unités"
+    "productionLogGroupUnits": "Unités",
+    "callColumn": "Conseil",
+    "costColumn": "Coût",
+    "sellsColumn": "Prix de vente",
+    "jobColumn": "Tâche",
+    "jobReady": "Prêt",
+    "jobLeft": "{{time}} restant",
+    "viewLabel": "Afficher",
+    "views": {
+      "all": "Tous",
+      "sell": "Rentables à la vente",
+      "jobs": "En fabrication"
+    },
+    "calls": {
+      "sell": "Vendre",
+      "ownUse": "Usage perso",
+      "buy": "Acheter"
+    },
+    "callWhy": {
+      "sell": "Rapporte des ISK après taxe de vente et frais de courtage.",
+      "ownUse": "Moins cher à fabriquer qu’à acheter, mais la vente perd des ISK.",
+      "buy": "Coûte plus cher à fabriquer qu’à acheter."
+    },
+    "pricing": "Calcul du prix"
   },
   "login": {
     "button": "Se connecter avec EVE Online",

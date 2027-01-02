@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { summarizeFilterValues, type ActiveFilter } from '@/components/ui';
 import type { BuildPlanRecord } from '@/db';
 import type { CharacterBlueprint } from '@/esi/endpoints';
-import { boolParam, defineUrlFilter, enumParam, enumSetParam, textParam } from '@/lib/urlState';
+import { defineUrlFilter, enumParam, enumSetParam, textParam } from '@/lib/urlState';
 import type { BuildGroup } from './buildGroups';
 import type { PlanIndexStats, PlanVerdictTag } from './BuildPlanList';
 
@@ -10,7 +10,8 @@ export const PLAN_OWNERSHIPS = ['any', 'owned', 'bpo', 'bpc', 'none'] as const;
 export type PlanOwnership = (typeof PLAN_OWNERSHIPS)[number];
 
 export const PLAN_VERDICTS = [
-  'build',
+  'sell',
+  'ownUse',
   'buy',
   'unknown',
   'fixLocation',
@@ -19,13 +20,16 @@ export const PLAN_VERDICTS = [
 export const PLAN_ACTIVITIES = ['any', 'manufacturing', 'reaction'] as const;
 export type PlanActivityFilter = (typeof PLAN_ACTIVITIES)[number];
 
+export const PLAN_VIEWS = ['all', 'sell', 'jobs'] as const;
+export type PlanView = (typeof PLAN_VIEWS)[number];
+
 export const GROUP_ANY = 'any';
 export const GROUP_NONE = 'none';
 
 export interface BuildPlanFilterState {
   ownership: PlanOwnership;
   verdicts: ReadonlySet<PlanVerdictTag>;
-  profitableOnly: boolean;
+  view: PlanView;
   activity: PlanActivityFilter;
   group: string;
 }
@@ -33,7 +37,7 @@ export interface BuildPlanFilterState {
 export const BUILD_PLAN_FILTER = defineUrlFilter<BuildPlanFilterState>({
   ownership: { key: 'plans.owns', codec: enumParam(PLAN_OWNERSHIPS, 'any') },
   verdicts: { key: 'plans.verdicts', codec: enumSetParam(PLAN_VERDICTS) },
-  profitableOnly: { key: 'plans.profitable', codec: boolParam() },
+  view: { key: 'plans.view', codec: enumParam(PLAN_VIEWS, 'all') },
   activity: { key: 'plans.activity', codec: enumParam(PLAN_ACTIVITIES, 'any') },
   group: { key: 'plans.group', codec: textParam({ defaultValue: GROUP_ANY }) },
 });
@@ -41,7 +45,7 @@ export const BUILD_PLAN_FILTER = defineUrlFilter<BuildPlanFilterState>({
 export const DEFAULT_BUILD_PLAN_FILTER: BuildPlanFilterState = {
   ownership: 'any',
   verdicts: new Set(PLAN_VERDICTS),
-  profitableOnly: false,
+  view: 'all',
   activity: 'any',
   group: GROUP_ANY,
 };
@@ -50,7 +54,7 @@ export function activePlanFilterCount(filter: BuildPlanFilterState): number {
   return [
     filter.ownership !== 'any',
     filter.verdicts.size !== PLAN_VERDICTS.length,
-    filter.profitableOnly,
+    filter.view !== 'all',
     filter.activity !== 'any',
     filter.group !== GROUP_ANY,
   ].filter(Boolean).length;
@@ -95,12 +99,6 @@ export function activePlanFilters(
       clear: (value) => ({ ...value, group: DEFAULT_BUILD_PLAN_FILTER.group }),
     });
   }
-  if (filter.profitableOnly)
-    active.push({
-      label: t('industry.planFilters.profit'),
-      value: t('industry.planFilters.profitableOnly'),
-      clear: (value) => ({ ...value, profitableOnly: DEFAULT_BUILD_PLAN_FILTER.profitableOnly }),
-    });
   return active;
 }
 
@@ -109,6 +107,7 @@ interface FilterContext {
   activityOf: (plan: BuildPlanRecord) => 'manufacturing' | 'reaction' | undefined;
   statsByPlanId: ReadonlyMap<string, PlanIndexStats>;
   knownGroupIds?: ReadonlySet<string>;
+  jobPlanIds?: ReadonlySet<string>;
 }
 
 export function filterPlans(
@@ -132,9 +131,8 @@ export function filterPlans(
     if (!owns) return false;
     const stats = ctx.statsByPlanId.get(plan.id);
     if (!filter.verdicts.has(stats?.verdict ?? 'unknown')) return false;
-    if (filter.profitableOnly) {
-      if (!stats || stats.verdict === 'fixLocation' || (stats.profit ?? 0) <= 0) return false;
-    }
+    if (filter.view === 'sell' && stats?.verdict !== 'sell') return false;
+    if (filter.view === 'jobs' && !ctx.jobPlanIds?.has(plan.id)) return false;
     if (filter.activity !== 'any' && ctx.activityOf(plan) !== filter.activity) return false;
     if (filter.group !== GROUP_ANY) {
       const groupId =

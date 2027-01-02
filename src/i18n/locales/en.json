@@ -3929,7 +3929,6 @@
     "selectHint": "Select a Build Plan, or create one.",
     "backToList": "Back to Build Plans",
     "profitColumn": "Profit",
-    "typeColumn": "Type",
     "iskPerHourColumn": "ISK/h",
     "marginColumn": "Margin",
     "sortBy": "Sort by {{column}}",
@@ -3946,9 +3945,10 @@
         "bpc": "I own a BPC",
         "none": "I don't own it"
       },
-      "verdict": "Verdict",
+      "verdict": "Call",
       "verdicts": {
-        "build": "Build",
+        "sell": "Sell",
+        "ownUse": "Own use",
         "buy": "Buy",
         "unknown": "Can't price",
         "fixLocation": "Fix location"
@@ -3962,13 +3962,10 @@
       "group": "Group",
       "groupAny": "Any",
       "groupNone": "Ungrouped",
-      "profit": "Profit",
-      "profitableOnly": "Profitable only",
       "count": "{{shown}} of {{total}} plans",
       "noMatchTitle": "No plans match these filters",
       "noMatchHint": "Loosen a filter to see the rest."
     },
-    "verdictColumn": "Verdict",
     "runsColumn": "Runs",
     "verdictTagBuild": "Build",
     "verdictTagBuy": "Buy",
@@ -5652,7 +5649,30 @@
     "bpAcqOriginalsTitle": "Original: {{name}}",
     "bpAcqNoOriginals": "No originals for sale in any region.",
     "productionLogGroupProfit": "Profit",
-    "productionLogGroupUnits": "Units"
+    "productionLogGroupUnits": "Units",
+    "callColumn": "Call",
+    "costColumn": "Cost",
+    "sellsColumn": "Sells for",
+    "jobColumn": "Job",
+    "jobReady": "Ready",
+    "jobLeft": "{{time}} left",
+    "viewLabel": "Show",
+    "views": {
+      "all": "All",
+      "sell": "Worth selling",
+      "jobs": "In jobs"
+    },
+    "calls": {
+      "sell": "Sell",
+      "ownUse": "Own use",
+      "buy": "Buy"
+    },
+    "callWhy": {
+      "sell": "Makes ISK after sales tax and broker fee.",
+      "ownUse": "Cheaper to build than to buy, but loses ISK if sold.",
+      "buy": "Costs more to build than to buy."
+    },
+    "pricing": "Pricing"
   },
   "login": {
     "button": "Log in with EVE Online",

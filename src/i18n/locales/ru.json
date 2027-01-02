@@ -4229,7 +4229,6 @@
     "selectHint": "Выберите план производства или создайте новый.",
     "backToList": "Назад к планам производства",
     "profitColumn": "Прибыль",
-    "typeColumn": "Тип",
     "iskPerHourColumn": "ISK/ч",
     "marginColumn": "Маржа",
     "sortBy": "Сортировать по: {{column}}",
@@ -4246,9 +4245,10 @@
         "bpc": "Есть BPC",
         "none": "Нет"
       },
-      "verdict": "Вердикт",
+      "verdict": "Вывод",
       "verdicts": {
-        "build": "Произвести",
+        "sell": "Продать",
+        "ownUse": "Для себя",
         "buy": "Купить",
         "unknown": "Нет цены",
         "fixLocation": "Исправить место"
@@ -4262,13 +4262,10 @@
       "group": "Группа",
       "groupAny": "Любая",
       "groupNone": "Без группы",
-      "profit": "Прибыль",
-      "profitableOnly": "Только прибыльные",
       "count": "{{shown}} из {{total}} планов",
       "noMatchTitle": "Нет планов, подходящих под фильтры",
       "noMatchHint": "Ослабьте фильтр, чтобы увидеть остальные."
     },
-    "verdictColumn": "Вердикт",
     "runsColumn": "Циклы",
     "verdictTagBuild": "Произвести",
     "verdictTagBuy": "Купить",
@@ -6132,7 +6129,30 @@
     "jobOfferBody_other": "Ещё в заданиях: {{quantity}} ед. Если отмените задание, обновите «Есть» вручную. Другие группы и несвязанные планы могут учитывать тот же выпуск.",
     "jobOfferAccept": "Учесть выпуск заданий",
     "productionLogGroupProfit": "Прибыль",
-    "productionLogGroupUnits": "Штуки"
+    "productionLogGroupUnits": "Штуки",
+    "callColumn": "Вывод",
+    "costColumn": "Затраты",
+    "sellsColumn": "Цена продажи",
+    "jobColumn": "Задание",
+    "jobReady": "Готово",
+    "jobLeft": "осталось {{time}}",
+    "viewLabel": "Показать",
+    "views": {
+      "all": "Все",
+      "sell": "Выгодно продать",
+      "jobs": "В производстве"
+    },
+    "calls": {
+      "sell": "Продать",
+      "ownUse": "Для себя",
+      "buy": "Купить"
+    },
+    "callWhy": {
+      "sell": "Приносит ISK после налога с продаж и брокерского сбора.",
+      "ownUse": "Производить дешевле, чем купить, но продажа даёт убыток.",
+      "buy": "Производить дороже, чем купить."
+    },
+    "pricing": "Расчёт цены"
   },
   "login": {
     "button": "Войти через EVE Online",

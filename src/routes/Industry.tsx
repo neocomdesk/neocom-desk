@@ -77,6 +77,8 @@ import { applyFitImport } from '@/features/industry/fitImport';
 import type { FitToBuildPlansResult } from '@/engine/import/fitToBuildPlans';
 import { useComparedBuildResults } from '@/features/industry/useComparedBuildResults';
 import { computeGroupIndexStats } from '@/features/industry/groupIndexStats';
+import { usePlanJobs } from '@/features/industry/usePlanJobs';
+import { planCall } from '@/features/industry/planCall';
 import { INDUSTRY_TABS, INDUSTRY_TABS_ID } from '@/features/industry/industryTabs';
 import type { IndustryFitImportState } from '@/lib/shortcuts';
 import { usePageTab } from '@/lib/usePageTab';
@@ -406,6 +408,7 @@ export function Industry() {
     modifiers,
     pricingInputs,
   });
+  const jobByPlanId = usePlanJobs(visitor ? null : activeCharacterId, plans);
   const statsByPlanId = useMemo(() => {
     const map = new Map<string, PlanIndexStats>();
     const runsByPlanId = new Map((plans ?? []).map((plan) => [plan.id, plan.runs]));
@@ -422,7 +425,14 @@ export function Industry() {
         profit: row.result?.profit ?? null,
         verdict: reactionsBlocked(row.planId)
           ? 'fixLocation'
-          : (row.result?.recommendation ?? 'unknown'),
+          : row.result?.unpriceable
+            ? 'unknown'
+            : planCall(
+                row.result?.profit ?? null,
+                row.result?.totalCost ?? null,
+                row.result?.buyCost ?? null
+              ),
+        loading: row.loading,
         buildCost: row.result?.unpriceable ? null : (row.result?.totalCost ?? null),
         buyCost: row.result?.unpriceable ? null : (row.result?.buyCost ?? null),
         runs: runsByPlanId.get(row.planId) ?? 0,
@@ -828,6 +838,7 @@ export function Industry() {
                       statsByPlanId={statsByPlanId}
                       ownedBlueprints={ownedBlueprints}
                       statsByGroupId={statsByGroupId}
+                      jobByPlanId={jobByPlanId}
                     />
                   )}
                 </Suspense>

@@ -12,6 +12,7 @@ import {
   Tooltip,
   Checkbox,
 } from '@/components/ui';
+import * as Icon from '@/components/ui/icons';
 import { rowStateClassName } from './planRowStyles';
 import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import { useLiftAfterHoldGuard } from '@/components/ui/liftAfterHold';
@@ -19,7 +20,8 @@ import { RowTappableContext } from '@/components/ui/tooltipHold';
 import type { BuildGroup } from './buildGroups';
 import { groupDropId } from './groupDrop';
 import type { PlanRollupStats } from './BuildPlanList';
-import { ProfitCell, VerdictTag } from './BuildPlanCells';
+import { MoneyCell, PricingBar, ProfitCell, VerdictTag } from './BuildPlanCells';
+import { planColumnClassName as col } from './planColumns';
 import { DROP_INTO_CLASS } from './buildPlanDnd';
 import { RenameField, CheckboxSpacer } from './BuildPlanRow';
 
@@ -101,6 +103,9 @@ export function GroupHeader({
             aria-expanded={expanded}
             onClick={onToggle}
           />
+          <span aria-hidden="true" className="flex w-6 shrink-0 justify-center text-text-faint">
+            <Icon.BuildGroup />
+          </span>
           {renaming ? (
             <RenameField
               value={group.name}
@@ -126,21 +131,31 @@ export function GroupHeader({
               </Tooltip>
             </span>
           )}
-          <span className="w-24 shrink-0 text-right">
-            <span className="sr-only">{t('industry.profitColumn')}: </span>
-            <ProfitCell profit={stats?.profit ?? null} />
+          <span className={col.job} aria-hidden="true" />
+          <span className={col.runs} aria-hidden="true" />
+          <span className={`${col.cost} tabular-nums`}>
+            <span className="sr-only">{t('industry.costColumn')}: </span>
+            <MoneyCell value={stats?.buildCost ?? null} loading={stats?.loading ?? false} />
           </span>
-          <span className="hidden w-24 shrink-0 lg:block" aria-hidden="true" />
-          <span className="hidden w-16 shrink-0 lg:block" aria-hidden="true" />
-          <span className="hidden w-24 shrink-0 justify-end sm:flex">
-            <span className="sr-only">{t('industry.verdictColumn')}: </span>
+          <span className={`${col.sells} tabular-nums`}>
+            <span className="sr-only">{t('industry.sellsColumn')}: </span>
+            <MoneyCell value={stats?.buyCost ?? null} loading={stats?.loading ?? false} />
+          </span>
+          <span className={col.profit}>
+            <span className="sr-only">{t('industry.profitColumn')}: </span>
+            {stats?.loading ? <PricingBar /> : <ProfitCell profit={stats?.profit ?? null} />}
+          </span>
+          <span className={col.iskPerHour} aria-hidden="true" />
+          <span className={col.margin} aria-hidden="true" />
+          <span className={col.call}>
+            <span className="sr-only">{t('industry.callColumn')}: </span>
             <VerdictTag
               verdict={stats?.verdict ?? 'unknown'}
               buildCost={stats?.buildCost}
               buyCost={stats?.buyCost}
+              loading={stats?.loading}
             />
           </span>
-          <span className="hidden w-20 shrink-0 sm:block" aria-hidden="true" />
           {renaming ? (
             <span className="w-9 shrink-0 md:w-7" aria-hidden="true" />
           ) : (
