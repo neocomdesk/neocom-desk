@@ -65,7 +65,10 @@ async function showAnswers(
 
 export function rsvpHandler(deps: RsvpDeps): InteractionHandler {
   const corporation = rsvpButtonHandler(deps);
-  const offerLink = personalLinkHandler(deps);
+  const offerLink = personalLinkHandler(
+    deps,
+    'To answer from Discord, open this link and log in with EVE, then press the button again.'
+  );
   return async (interaction, app) => {
     const rsvp = parseRsvpId(interaction.data?.custom_id);
     const communityId = rsvp ? await communityOf(deps.db, rsvp.opId) : null;

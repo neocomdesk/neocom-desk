@@ -49,10 +49,12 @@ export function linkButtonHandler(deps: {
   };
 }
 
-export function personalLinkHandler(deps: {
-  now: () => number;
-  linkKey: () => Buffer;
-}): InteractionHandler {
+const ALERTS_LINK_PROMPT = 'Open this link and log in with EVE to get your own alerts here.';
+
+export function personalLinkHandler(
+  deps: { now: () => number; linkKey: () => Buffer },
+  prompt = ALERTS_LINK_PROMPT
+): InteractionHandler {
   return async (interaction, app) => {
     const user = interaction.member?.user ?? interaction.user;
     if (!user?.id) return ephemeralReply('Use this command in Discord.');
@@ -67,10 +69,9 @@ export function personalLinkHandler(deps: {
         expiresAt: deps.now() + DISCORD_LINK_TTL_MS,
       })
     );
-    return ephemeralReply(
-      'Open this link and log in with EVE to get your own alerts here. It works once, for 15 minutes. Do not share it.',
-      { components: [{ type: 1, components: [{ type: 2, style: 5, label: BUTTON_LABEL, url }] }] }
-    );
+    return ephemeralReply(`${prompt} It works once, for 15 minutes. Do not share it.`, {
+      components: [{ type: 1, components: [{ type: 2, style: 5, label: BUTTON_LABEL, url }] }],
+    });
   };
 }
 

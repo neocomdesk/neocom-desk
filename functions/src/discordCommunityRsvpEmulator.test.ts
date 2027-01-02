@@ -74,6 +74,7 @@ emulatorSuite('Community RSVP buttons', () => {
       lastReadAt: null,
       updatedAt: T0,
       signUpCount: 1,
+      takesSignUps: true,
     });
     await entry().set({ characterId: PILOT, answer: 'coming' });
   });
@@ -81,7 +82,7 @@ emulatorSuite('Community RSVP buttons', () => {
 
   it('offers linking to an unlinked Discord account', async () => {
     const reply = await press('maybe');
-    expect(reply.data?.content).toContain('log in with EVE');
+    expect(reply.data?.content).toContain('press the button again');
     expect((await entry().get()).get('answer')).toBe('coming');
   });
 
@@ -99,6 +100,14 @@ emulatorSuite('Community RSVP buttons', () => {
     expect((await entry().get()).get('answer')).toBe('maybe');
     expect(JSON.stringify(patched[0])).toContain('0 coming');
     expect(JSON.stringify(patched[0])).toContain('1 maybe');
+  });
+
+  it('changes nothing once sign-ups are turned off', async () => {
+    await linkPilot();
+    await joinCommunity();
+    await opRef(db, OP).update({ takesSignUps: false });
+    await expect(said('maybe')).resolves.toContain('closed');
+    expect((await entry().get()).get('answer')).toBe('coming');
   });
 
   it('sends a Member with no sign-up into the app', async () => {
