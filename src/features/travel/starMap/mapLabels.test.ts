@@ -28,6 +28,7 @@ function drawn(
     controls = null,
     figure = null,
     longFigure,
+    overlays = [],
   }: {
     exits?: MapExit[];
     hoverExit?: MapExit;
@@ -36,6 +37,7 @@ function drawn(
     controls?: FrameState['controls'];
     figure?: { text: string } | null;
     longFigure?: boolean;
+    overlays?: FrameState['overlays'];
   } = {}
 ) {
   const texts: { text: string; x: number }[] = [];
@@ -85,7 +87,7 @@ function drawn(
     selectedId,
     hoverId: null,
     hoverExit,
-    overlays: [],
+    overlays,
     depth: null,
     controls,
   };
@@ -99,6 +101,14 @@ function drawn(
 }
 
 describe('drawLabels', () => {
+  it('keeps the note when it drops a long figure', () => {
+    const figure = { text: 'x'.repeat(60) };
+    const overlays = [{ labelNotes: new Map([[1, 'exit']]) }] as unknown as FrameState['overlays'];
+    const { labels } = drawn(false, { figure, longFigure: true, overlays, selectedId: 1 });
+
+    expect([...labels.keys()]).toContain('Hot · exit');
+  });
+
   it('drops a long figure rather than the name when both do not fit', () => {
     const figure = { text: 'x'.repeat(60) };
     const names = (longFigure?: boolean) => [...drawn(false, { figure, longFigure }).labels.keys()];

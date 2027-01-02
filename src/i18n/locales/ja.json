@@ -19442,7 +19442,7 @@
         "winterNexusNote": "24時間以内にストームのサンシャに撃沈された艦船。ストームは中心から2ジャンプ以内に広がります"
       },
       "storms": {
-        "electric": "電気: 遮蔽不可",
+        "electric": "電気: クローク不可",
         "weakRing": "輪: 弱、2～3ジャンプ",
         "none": "ストームの報告なし",
         "source": "最後の報告（EVE-Scout）"
@@ -20552,7 +20552,7 @@
       },
       "strong": "{{type}}（強）",
       "weak": "{{type}}（弱）",
-      "noCloaking": "{{storm}}・遮蔽不可",
+      "noCloaking": "{{storm}}・クローク不可",
       "reported": "{{storm}}: 最後の報告は{{system}}、{{age}}（EVE-Scout）",
       "reportedUnplaced": "{{storm}}: EVE-Scoutの最後の報告",
       "unavailable": "ストーム情報を取得できません（EVE-Scout）"

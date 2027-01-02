@@ -46,7 +46,7 @@ describe('Metaliminal storms layer', () => {
   it('names both storms and takes the colour of the first, the stronger', () => {
     const both = [hit('exotic', 1), hit('electric', 3)];
     expect(layer.figure?.(system(1), both)).toEqual({
-      text: 'Exotic strong, Electric weak · no cloaking',
+      text: 'Exotic strong and Electric weak · no cloaking',
       color: STORM_COLORS.exotic,
     });
   });

@@ -415,7 +415,7 @@ function RouteBody({
 } & Pick<LegWaysProps, 'bridges' | 'capitalShip' | 'onSetUpBridges' | 'startNote'>) {
   const { t } = useTranslation();
   const mass = useRouteShipMass();
-  const [routeRef, armRetryFocus] = useRetryFocus(
+  const [routeRef, armRetryFocus, holdRouteFocus] = useRetryFocus(
     mass.retrying ? 'busy' : mass.failed ? 'failed' : 'ok',
     'shipMass'
   );
@@ -551,7 +551,13 @@ function RouteBody({
                 <LiveNote className="text-sm text-text-dim">
                   {t('travel.storms.unavailable')}
                 </LiveNote>
-                <Button size="sm" onClick={storms.retry}>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    holdRouteFocus();
+                    storms.retry();
+                  }}
+                >
                   {t('common.retry')}
                 </Button>
               </div>

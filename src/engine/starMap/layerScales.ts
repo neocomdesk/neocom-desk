@@ -44,6 +44,7 @@ export const STORM_COLORS: Record<StormKind, string> = {
   plasma: '#ff7a4a',
 };
 export const UNKNOWN_STORM_COLOR = '#e6e9ef';
+export const STORM_WEAK_KEY_COLOR = OTHER_ALLIANCE_COLOR;
 
 export const SIGHTING_COLORS: Record<SightingFreshness, string> = {
   fresh: '#e6e9ef',

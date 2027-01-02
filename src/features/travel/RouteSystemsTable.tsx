@@ -185,17 +185,11 @@ function Activity({ row, day, cell }: { row: RouteSafetyRow; day: boolean; cell:
   );
 }
 
-type StormsHere = ReturnType<StormReach['values']['get']>;
-
-function RowStorms({ storms }: { storms: StormsHere }) {
-  return storms ? <StormTag storms={storms} /> : null;
-}
-
 function useColumns(
   killWindow: KillWindow,
   docksOf: DocksOf,
   waitOf: ReadonlyMap<number, string>,
-  stormsOf: (systemId: number) => StormsHere,
+  storms: StormReach['values'] | undefined,
   noteOpen: number | null,
   setNoteOpen: Dispatch<SetStateAction<number | null>>
 ): DataTableColumn<TableRow>[] {
@@ -227,7 +221,7 @@ function useColumns(
             </HintText>
           )}
           {row.lawless && <LawlessTag />}
-          <RowStorms storms={stormsOf(row.systemId)} />
+          <StormTag storms={storms?.get(row.systemId)} />
         </DataTableDenseCell>
       ),
     },
@@ -387,8 +381,7 @@ export function RouteSystemsTable({
     const whole = Math.round(minutes);
     if (whole > 0) waitOf.set(systemId, formatDuration(whole * 60));
   }
-  const stormsOf = (systemId: number) => storms?.get(systemId);
-  const columns = useColumns(killWindow, docksOf, waitOf, stormsOf, noteOpen, setNoteOpen);
+  const columns = useColumns(killWindow, docksOf, waitOf, storms, noteOpen, setNoteOpen);
   useEffect(() => {
     void useSystemNotes.getState().hydrate();
   }, []);
@@ -396,7 +389,7 @@ export function RouteSystemsTable({
   const pinned = new Set([
     ...tableRows.flatMap((row) => (isHoleStep(row) ? [row.from.systemId, row.to.systemId] : [])),
     ...waitOf.keys(),
-    ...rows.flatMap((row) => (stormsOf(row.systemId) ? [row.systemId] : [])),
+    ...rows.flatMap((row) => (storms?.has(row.systemId) ? [row.systemId] : [])),
   ]);
   const stretches = foldQuietStretches(rows, (systemId) => zkillCountOf(killsOf(systemId)), pinned);
   const foldKey = new Map<number, string>();

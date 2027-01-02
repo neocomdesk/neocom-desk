@@ -43,7 +43,7 @@ export default function FactsSection({ system, layer, data }: PanelSectionProps)
       ? (layer.figure?.(system, data.values.get(system.id))?.text ??
         t(layer.noneKey ?? 'travel.starMap.panel.none'))
       : NO_DATA;
-  const cells = [
+  const cells: { key: string; caption: string; value: string; wrap?: boolean }[] = [
     ...(isStreamMode()
       ? []
       : [
@@ -83,7 +83,7 @@ export default function FactsSection({ system, layer, data }: PanelSectionProps)
   return (
     <dl className="grid grid-cols-2 gap-y-2 border-y border-line py-2 sm:auto-cols-fr sm:grid-flow-col sm:divide-x sm:divide-line">
       {cells.map((c) => (
-        <Fact key={c.key} caption={c.caption} wrap={'wrap' in c && c.wrap}>
+        <Fact key={c.key} caption={c.caption} wrap={c.wrap}>
           {c.value}
         </Fact>
       ))}

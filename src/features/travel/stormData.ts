@@ -1,9 +1,11 @@
 import {
   blocksCloaking,
   stormsBySystem,
+  type MetaliminalStorm,
   type SystemStorm,
 } from '@/engine/starMap/metaliminalStorms';
 import { EVE_SCOUT_STORM_CACHE_MS, loadMetaliminalStorms } from '@/lib/eveScout';
+import { formatList } from '@/lib/listFormat';
 import type { Translate } from '@/lib/translate';
 import { useWindowedLoad, type AsyncLoad } from '@/lib/useAsyncLoad';
 import { loadJumpGraph } from '@/sde/jumpGraph';
@@ -24,12 +26,16 @@ export function useStormReach(on: boolean): AsyncLoad<StormReach> {
   return useWindowedLoad(on ? 'metaliminalStorms' : null, loadStormReach, EVE_SCOUT_STORM_CACHE_MS);
 }
 
+export function stormType(storm: MetaliminalStorm, t: Translate): string {
+  return storm.kind ? t(`travel.storms.kind.${storm.kind}`) : storm.name;
+}
+
 function stormLabel({ storm, strength }: SystemStorm, t: Translate): string {
-  const type = storm.kind ? t(`travel.storms.kind.${storm.kind}`) : storm.name;
+  const type = stormType(storm, t);
   const label = t(`travel.storms.${strength}`, { type });
   return blocksCloaking(storm) ? t('travel.storms.noCloaking', { storm: label }) : label;
 }
 
 export function stormsText(storms: readonly SystemStorm[], t: Translate): string {
-  return storms.map((hit) => stormLabel(hit, t)).join(', ');
+  return formatList(storms.map((hit) => stormLabel(hit, t)));
 }

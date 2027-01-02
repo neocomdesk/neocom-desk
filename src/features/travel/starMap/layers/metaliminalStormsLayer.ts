@@ -1,5 +1,9 @@
 import i18n from 'i18next';
-import { STORM_COLORS, UNKNOWN_STORM_COLOR } from '@/engine/starMap/layerScales';
+import {
+  STORM_COLORS,
+  STORM_WEAK_KEY_COLOR,
+  UNKNOWN_STORM_COLOR,
+} from '@/engine/starMap/layerScales';
 import {
   STORM_KINDS,
   type MetaliminalStorm,
@@ -9,8 +13,6 @@ import { loadStormReach, stormsText } from '../../stormData';
 import { ageNote } from './layerParts';
 import { FAINT_DOT } from './plain';
 import { defineLayer } from './types';
-
-const WEAK_KEY_COLOR = '#8a96a6';
 
 const colorOf = ({ kind }: MetaliminalStorm) => (kind ? STORM_COLORS[kind] : UNKNOWN_STORM_COLOR);
 
@@ -45,7 +47,7 @@ export default defineLayer<readonly SystemStorm[]>({
         ),
       })),
       ...[...unknown].map((name) => ({ color: UNKNOWN_STORM_COLOR, label: name })),
-      { color: WEAK_KEY_COLOR, ring: true, label: t('travel.starMap.storms.weakRing') },
+      { color: STORM_WEAK_KEY_COLOR, ring: true, label: t('travel.starMap.storms.weakRing') },
     ];
   },
   ageNote: ageNote('travel.starMap.storms.source'),

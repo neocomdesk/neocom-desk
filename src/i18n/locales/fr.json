@@ -21410,7 +21410,7 @@
         "winterNexusNote": "Vaisseaux perdus face aux Sansha des tempêtes en 24 heures. Une tempête s'étend jusqu'à 2 sauts de son centre"
       },
       "storms": {
-        "electric": "Électrique : pas d’occultation",
+        "electric": "Électrique : pas d’camouflage",
         "weakRing": "Anneau : faible, 2–3 sauts",
         "none": "Aucune tempête signalée",
         "source": "Dernier signalement, EVE-Scout"
@@ -22668,7 +22668,7 @@
       },
       "strong": "{{type}} forte",
       "weak": "{{type}} faible",
-      "noCloaking": "{{storm}} · pas d’occultation",
+      "noCloaking": "{{storm}} · pas d’camouflage",
       "reported": "{{storm}} : signalée en dernier à {{system}}, {{age}} (EVE-Scout)",
       "reportedUnplaced": "{{storm}} : dernier signalement EVE-Scout",
       "unavailable": "Tempêtes indisponibles (EVE-Scout)"
