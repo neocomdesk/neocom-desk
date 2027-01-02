@@ -39,10 +39,10 @@ export function useEndpointsGranted(endpoints: readonly EsiEndpointId[]): boolea
   }, [granted, endpoints]);
 }
 
-export function useCharacterEndpointsLack(
+export function useCharacterLacksEndpoints(
   characterId: number | null,
   endpoints: readonly EsiEndpointId[]
-): boolean | undefined {
+): boolean {
   const endpointsKey = endpoints.join(',');
   const answer = useLiveQuery(async () => {
     if (characterId === null) return undefined;
@@ -50,14 +50,7 @@ export function useCharacterEndpointsLack(
     const lacks = requiredScopesForEndpoints(endpoints).some((scope) => !held.has(scope));
     return { characterId, lacks };
   }, [characterId, endpointsKey]);
-  return answer?.characterId === characterId ? answer.lacks : undefined;
-}
-
-export function useCharacterLacksEndpoints(
-  characterId: number | null,
-  endpoints: readonly EsiEndpointId[]
-): boolean {
-  return useCharacterEndpointsLack(characterId, endpoints) === true;
+  return answer?.characterId === characterId && answer.lacks;
 }
 
 export { characterIdsWithScopes, useCharacterIdsWithScopes } from './characterIdsWithScopes';
