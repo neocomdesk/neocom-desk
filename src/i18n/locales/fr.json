@@ -16893,6 +16893,21 @@
         "add": "Ajouter {{name}}"
       }
     },
+    "itemFacts": {
+      "vs90d": "vs 90 j",
+      "vs90dHint": "Dernière moyenne quotidienne par rapport à la médiane des {{window}} derniers jours. En ambre à partir de +{{pct}} %.",
+      "priceWar": "Guerre des prix",
+      "priceWarValue": "{{recent}} sur {{total}}",
+      "priceWarHint": "Ordres de vente les moins chers publiés ou réajustés au cours des {{hours}} dernières heures.",
+      "stock": "Stock",
+      "stockValue_one": "{{days}} jour",
+      "stockValue_many": "{{days}} jours",
+      "stockValue_other": "{{days}} jours",
+      "stockHint": "Nombre de jours que dureraient les ordres de vente proches du meilleur prix au rythme moyen des ventes quotidiennes de la région.",
+      "traded": "Échangé",
+      "tradedValue": "{{days}} sur {{window}} jours",
+      "tradedHint": "Trop peu de jours d’échange pour juger le prix."
+    },
     "priceHistory": {
       "chartLabel": "Fourchette de prix quotidienne, moyenne, volume échangé et nombre d'ordres pour {{item}}",
       "date": "Date",
@@ -17606,8 +17621,6 @@
       "anywhereIn": "N'importe où dans {{region}}"
     },
     "summary": {
-      "bestSell": "Meilleure vente",
-      "bestBuy": "Meilleur achat",
       "spread": "Écart",
       "spreadHint": "Meilleure vente moins meilleur achat, et cet écart en part du meilleur achat.",
       "turnIn": "Remise"

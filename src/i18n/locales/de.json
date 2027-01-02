@@ -16109,6 +16109,20 @@
         "add": "{{name}} hinzufügen"
       }
     },
+    "itemFacts": {
+      "vs90d": "ggü. 90 T",
+      "vs90dHint": "Letzter Tagesdurchschnitt gegenüber dem Median der letzten {{window}} Tage. Bernstein ab +{{pct}} %.",
+      "priceWar": "Preiskampf",
+      "priceWarValue": "{{recent}} von {{total}}",
+      "priceWarHint": "Günstigste Verkaufsaufträge, in den letzten {{hours}} h eingestellt oder neu bepreist.",
+      "stock": "Bestand",
+      "stockValue_one": "{{days}} Tag",
+      "stockValue_other": "{{days}} Tage",
+      "stockHint": "Tage, die die Verkaufsaufträge nahe dem besten Preis beim durchschnittlichen Tagesabsatz der Region reichen würden.",
+      "traded": "Gehandelt",
+      "tradedValue": "{{days}} von {{window}} Tagen",
+      "tradedHint": "Zu wenige Handelstage, um den Preis zu beurteilen."
+    },
     "priceHistory": {
       "chartLabel": "Tägliche Preisspanne, Durchschnitt, gehandeltes Volumen und Auftragsanzahl für {{item}}",
       "date": "Datum",
@@ -16798,8 +16812,6 @@
       "jumpsAway_zero": "in {{system}}, Ihrem System"
     },
     "summary": {
-      "bestSell": "Bester Verkauf",
-      "bestBuy": "Bester Kauf",
       "spread": "Spanne",
       "spreadHint": "Bester Verkauf minus bester Kauf, und diese Lücke als Anteil des besten Kaufs.",
       "turnIn": "Abgeben"

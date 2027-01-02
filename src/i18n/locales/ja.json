@@ -15267,6 +15267,19 @@
         "add": "{{name}}を追加"
       }
     },
+    "itemFacts": {
+      "vs90d": "90日比",
+      "vs90dHint": "直近の日次平均と過去{{window}}日の中央値との比較。+{{pct}}%以上は琥珀色で表示します。",
+      "priceWar": "値下げ競争",
+      "priceWarValue": "{{total}}件中{{recent}}件",
+      "priceWarHint": "最安の売り注文のうち、過去{{hours}}時間以内に出品または価格変更されたもの。",
+      "stock": "在庫",
+      "stockValue_other": "{{days}}日分",
+      "stockHint": "リージョンの1日平均販売量で、最良価格付近の売り注文がなくなるまでの日数。",
+      "traded": "取引",
+      "tradedValue": "{{window}}日中{{days}}日",
+      "tradedHint": "取引日が少なすぎて価格を判断できません。"
+    },
     "priceHistory": {
       "chartLabel": "{{item}}の日次価格帯、平均、取引量、注文数",
       "date": "日付",
@@ -15932,8 +15945,6 @@
       "anywhereIn": "{{region}}内のどこでも"
     },
     "summary": {
-      "bestSell": "最良の売り",
-      "bestBuy": "最良の買い",
       "spread": "スプレッド",
       "spreadHint": "最良の売りから最良の買いを引いた値と、その差が最良の買いに占める割合です。",
       "turnIn": "納品"

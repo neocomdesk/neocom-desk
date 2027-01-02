@@ -15267,6 +15267,19 @@
         "add": "{{name}} 추가"
       }
     },
+    "itemFacts": {
+      "vs90d": "90일 대비",
+      "vs90dHint": "최근 일평균을 지난 {{window}}일 중앙값과 비교한 값이에요. +{{pct}}% 이상이면 주황색으로 표시돼요.",
+      "priceWar": "가격 경쟁",
+      "priceWarValue": "{{total}}건 중 {{recent}}건",
+      "priceWarHint": "지난 {{hours}}시간 내에 등록되거나 가격이 바뀐 최저가 판매 주문이에요.",
+      "stock": "재고",
+      "stockValue_other": "{{days}}일분",
+      "stockHint": "리전의 하루 평균 판매량 기준으로, 최적가 근처의 판매 주문이 소진되기까지 걸리는 일수예요.",
+      "traded": "거래",
+      "tradedValue": "{{window}}일 중 {{days}}일",
+      "tradedHint": "거래일이 너무 적어 가격을 판단할 수 없어요."
+    },
     "priceHistory": {
       "chartLabel": "{{item}}의 일일 가격 범위, 평균, 거래량, 주문 수",
       "date": "날짜",
@@ -15932,8 +15945,6 @@
       "jumpsAway_zero": "{{system}}에 있음, 내 시스템"
     },
     "summary": {
-      "bestSell": "최고 판매",
-      "bestBuy": "최고 구매",
       "spread": "차이",
       "spreadHint": "최고 판매에서 최고 구매를 뺀 값과, 그 차이가 최고 구매에서 차지하는 비율이에요.",
       "turnIn": "제출"

@@ -16893,6 +16893,21 @@
         "add": "Añadir {{name}}"
       }
     },
+    "itemFacts": {
+      "vs90d": "vs 90 d",
+      "vs90dHint": "Último promedio diario frente a la mediana de los últimos {{window}} días. En ámbar a partir de +{{pct}} %.",
+      "priceWar": "Guerra de precios",
+      "priceWarValue": "{{recent}} de {{total}}",
+      "priceWarHint": "Órdenes de venta más baratas publicadas o reajustadas en las últimas {{hours}} h.",
+      "stock": "Existencias",
+      "stockValue_one": "{{days}} día",
+      "stockValue_many": "{{days}} días",
+      "stockValue_other": "{{days}} días",
+      "stockHint": "Días que durarían las órdenes de venta cercanas al mejor precio al ritmo medio de ventas diarias de la región.",
+      "traded": "Comerciado",
+      "tradedValue": "{{days}} de {{window}} días",
+      "tradedHint": "Muy pocos días con ventas para valorar el precio."
+    },
     "priceHistory": {
       "chartLabel": "Rango de precios diario, promedio, volumen comerciado y número de órdenes de {{item}}",
       "date": "Fecha",
@@ -17606,8 +17621,6 @@
       "anywhereIn": "Cualquier lugar de {{region}}"
     },
     "summary": {
-      "bestSell": "Mejor venta",
-      "bestBuy": "Mejor compra",
       "spread": "Diferencial",
       "spreadHint": "Mejor venta menos mejor compra, y esa diferencia como proporción de la mejor compra.",
       "turnIn": "Entregar"

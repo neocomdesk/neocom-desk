@@ -16110,6 +16110,20 @@
         "add": "Add {{name}}"
       }
     },
+    "itemFacts": {
+      "vs90d": "vs 90d",
+      "vs90dHint": "Latest daily average against the median of the last {{window}} days. Amber at +{{pct}}% or more.",
+      "priceWar": "Price war",
+      "priceWarValue": "{{recent}} of {{total}}",
+      "priceWarHint": "Cheapest sell orders listed or re-priced in the last {{hours}} h.",
+      "stock": "Stock",
+      "stockValue_one": "{{days}} day",
+      "stockValue_other": "{{days}} days",
+      "stockHint": "Days the sell orders near the best price would last at the region's average daily sales.",
+      "traded": "Traded",
+      "tradedValue": "{{days}} of {{window}} days",
+      "tradedHint": "Too few trading days to judge the price."
+    },
     "priceHistory": {
       "chartLabel": "Daily price range, average, traded volume and order count for {{item}}",
       "date": "Date",
@@ -16799,8 +16813,6 @@
       "anywhereIn": "Anywhere in {{region}}"
     },
     "summary": {
-      "bestSell": "Best sell",
-      "bestBuy": "Best buy",
       "spread": "Spread",
       "spreadHint": "Best sell minus best buy, and that gap as a share of the best buy.",
       "turnIn": "Turn in"
