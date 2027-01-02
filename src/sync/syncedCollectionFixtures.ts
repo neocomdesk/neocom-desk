@@ -182,7 +182,6 @@ export const FULL_JOB_RECORD: Required<JobRecord> = {
   startedAt: UPDATED_AT - 4000,
   endsAt: UPDATED_AT - 3000,
   materials: [{ typeID: 34, quantity: 700, unitPrice: 5 }],
-  fromList: true,
   applied: true,
   cleared: true,
   groupId: 'group1',

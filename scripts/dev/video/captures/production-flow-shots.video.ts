@@ -100,7 +100,7 @@ for (const [size, use] of [
           await page.getByRole('button', { name: 'Show job list' }).click();
         }
         await page
-          .getByRole('button', { name: /^Save \d+ finished jobs?$/ })
+          .getByRole('button', { name: /^Log \d+ finished jobs?$/ })
           .first()
           .waitFor({
             timeout: 120_000,
@@ -109,13 +109,13 @@ for (const [size, use] of [
       });
       await step('dialog', async () => {
         await page
-          .getByRole('button', { name: /^Save \d+ finished jobs?$/ })
+          .getByRole('button', { name: /^Log \d+ finished jobs?$/ })
           .first()
           .click();
         await shoot(page, `2-save-dialog-${size}`, 6000);
         await page
           .getByRole('dialog')
-          .getByRole('button', { name: /^Save \d+ jobs?$/ })
+          .getByRole('button', { name: /^Log \d+ jobs?$/ })
           .click();
         await shoot(page, `3-saved-${size}`);
       });

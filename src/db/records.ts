@@ -373,7 +373,6 @@ export interface JobRecord {
   endsAt: number;
   materials: { typeID: number; quantity: number; unitPrice: number | null; target?: number }[];
   cleared?: boolean;
-  fromList?: boolean;
   groupId?: string;
   applied?: boolean;
   pilotId?: number;

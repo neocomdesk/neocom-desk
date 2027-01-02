@@ -33,7 +33,7 @@ vi.mock('./JobCostPricer', () => ({
         new Map(
           jobs.map((j) => [
             `${j.jobId}:${j.plan.id}:${j.runs}`,
-            { materialCost: j.runs * 100, materials: [] },
+            { materialCost: j.runs * 100, materials: [], reliable: true },
           ])
         )
       );
@@ -76,7 +76,7 @@ describe('LogJobsDialog', () => {
     const onLogged = vi.fn();
     render(<LogJobsDialog jobs={[job(1, 7), job(2, 5)]} onLogged={onLogged} onClose={vi.fn()} />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Save 2 jobs' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Log 2 jobs' }));
 
     await waitFor(() => expect(onLogged).toHaveBeenCalledWith(2));
     const runs = (await db.productionRuns.toArray()).sort((a, b) => a.quantity - b.quantity);
@@ -89,10 +89,10 @@ describe('LogJobsDialog', () => {
   it('leaves an unticked job unlogged', async () => {
     await db.buildPlans.add(PLAN);
     render(<LogJobsDialog jobs={[job(1, 7), job(2, 5)]} onLogged={vi.fn()} onClose={vi.fn()} />);
-    await screen.findByRole('button', { name: 'Save 2 jobs' });
+    await screen.findByRole('button', { name: 'Log 2 jobs' });
 
-    await userEvent.click(screen.getAllByRole('checkbox')[1]);
-    await userEvent.click(screen.getByRole('button', { name: 'Save 1 job' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: /5 runs/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Log 1 job' }));
 
     await waitFor(async () => expect(await db.productionRuns.count()).toBe(1));
     expect((await db.productionRuns.toArray())[0].sourceJobId).toBe(1);
@@ -102,7 +102,7 @@ describe('LogJobsDialog', () => {
     render(<LogJobsDialog jobs={[job(1, 7)]} onLogged={vi.fn()} onClose={vi.fn()} />);
 
     expect(await screen.findByRole('button', { name: 'Create Build Plan' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Save 0 jobs' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Log 0 jobs' })).toHaveAttribute(
       'aria-disabled',
       'true'
     );

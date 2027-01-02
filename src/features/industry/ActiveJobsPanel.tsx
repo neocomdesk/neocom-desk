@@ -57,7 +57,6 @@ import {
   visibleCorpJobs,
   type CorpJobsSnapshot,
 } from './corpJobs';
-import {} from './logProductionFromJob';
 import { LogJobsDialog } from './LogJobsDialog';
 import { JobRecorder } from './JobRecorder';
 import { isLoggableHistoryJob, unloggedDeliveries } from './jobHistory';
@@ -818,7 +817,7 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
             <div className="flex flex-wrap items-center justify-between gap-2">
               {unloggedCount > 0 && historyData.runs !== undefined && (
                 <span className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="primary" onClick={() => setJobsToLog(unloggedJobs)}>
+                  <Button size="sm" onClick={() => setJobsToLog(unloggedJobs)}>
                     {t('industry.logAllJobs', { count: unloggedCount })}
                   </Button>
                   <Button size="sm" onClick={() => void dismissAllUnlogged()}>
@@ -939,7 +938,7 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
               </span>
             )}
             {finishedJobs.length > 1 && (
-              <Button size="sm" variant="primary" onClick={() => setJobsToLog(finishedJobs)}>
+              <Button size="sm" onClick={() => setJobsToLog(finishedJobs)}>
                 {t('industry.logAllJobs', { count: finishedJobs.length })}
               </Button>
             )}

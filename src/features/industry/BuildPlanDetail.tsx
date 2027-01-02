@@ -23,7 +23,7 @@ import { offerableStock } from '@/engine/industry/ownedStockOffer';
 import { useVisitorMode } from '@/app/visitorMode';
 import { PlanVerdictHero } from './PlanVerdictHero';
 import { ProductionRunsPanel } from './ProductionRunsPanel';
-import { BuildProgressPanel } from './BuildProgressPanel';
+import { PlanProgressPanel } from './BuildProgressPanel';
 import type { MaterialsTableHandle } from './MaterialsTable';
 import { planBreakEvenRuns } from './planBreakEven';
 import { reactionCostsUnknown } from './reactionCostsUnknown';
@@ -442,7 +442,7 @@ export function BuildPlanDetail({
         />
       )}
 
-      {!visitor && <BuildProgressPanel plans={[plan]} />}
+      {!visitor && <PlanProgressPanel plan={plan} group={group} />}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
         <PlanMaterialsPanel

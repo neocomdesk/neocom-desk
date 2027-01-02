@@ -52,21 +52,16 @@ function PendingRecorder({
 }) {
   const catalog = useAsyncLoad(loadBlueprintCatalog).data;
   const saving = useRef(new Set<number>());
-  const byCharacter = useMemo(
-    () =>
-      [...new Set(pending.map(({ plan }) => plan.characterId))].map((characterId) => ({
-        characterId,
-        jobs: pending
-          .filter(({ plan }) => plan.characterId === characterId)
-          .map(({ job, plan }) => ({ jobId: job.job_id, runs: job.runs, plan })),
-      })),
+  const requests = useMemo(
+    () => pending.map(({ job, plan }) => ({ jobId: job.job_id, runs: job.runs, plan })),
     [pending]
   );
   const onPriced = useCallback(
     (costs: ReadonlyMap<string, JobCost>) => {
       for (const { job, plan } of pending) {
         const cost = costs.get(jobCostKey({ jobId: job.job_id, plan, runs: job.runs }));
-        if (!cost || cost.materials.length === 0 || saving.current.has(job.job_id)) continue;
+        if (!cost?.reliable || cost.materials.length === 0 || saving.current.has(job.job_id))
+          continue;
         saving.current.add(job.job_id);
         const list = records.find((r) => r.id === listRecordId(plan.id));
         const used = Date.parse(job.start_date) < since ? [] : cost.materials;
@@ -76,13 +71,5 @@ function PendingRecorder({
     [pending, records, since]
   );
   if (!catalog) return null;
-  return byCharacter.map(({ characterId, jobs }) => (
-    <JobCostPricer
-      key={characterId}
-      characterId={characterId}
-      jobs={jobs}
-      catalog={catalog}
-      onPriced={onPriced}
-    />
-  ));
+  return <JobCostPricer jobs={requests} catalog={catalog} onPriced={onPriced} />;
 }

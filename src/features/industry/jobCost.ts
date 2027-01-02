@@ -2,6 +2,7 @@ import type { BuildPlanRecord, JobRecord } from '@/db';
 
 export interface JobCost {
   materialCost: number | null;
+  reliable: boolean;
   materials: JobRecord['materials'];
 }
 

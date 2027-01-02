@@ -528,7 +528,6 @@ function jobRecordFields(r: JobRecord): JobRecord {
     startedAt: r.startedAt,
     endsAt: r.endsAt,
     materials: r.materials,
-    ...(r.fromList !== undefined ? { fromList: r.fromList } : {}),
     ...(r.applied !== undefined ? { applied: r.applied } : {}),
     ...(r.cleared !== undefined ? { cleared: r.cleared } : {}),
     ...(r.groupId !== undefined ? { groupId: r.groupId } : {}),

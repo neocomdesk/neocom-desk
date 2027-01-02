@@ -4620,12 +4620,12 @@
     "jobsLogProductionCreateFailed": "Für diese Blaupause konnte kein Bauplan erstellt werden.",
     "jobsLogged_one": "{{count}} fertiger Auftrag gespeichert",
     "jobsLogged_other": "{{count}} fertige Aufträge gespeichert",
-    "logAllJobs_one": "{{count}} fertigen Auftrag speichern",
-    "logAllJobs_other": "{{count}} fertige Aufträge speichern",
-    "logJobs_one": "{{count}} Auftrag speichern",
-    "logJobs_other": "{{count}} Aufträge speichern",
-    "logJobsTitle": "Fertige Aufträge speichern",
-    "logJobsHint": "Gespeicherte Aufträge zählen zu deinem Gewinn unter „Logs“.",
+    "logAllJobs_one": "{{count}} fertigen Auftrag erfassen",
+    "logAllJobs_other": "{{count}} fertige Aufträge erfassen",
+    "logJobs_one": "{{count}} Auftrag erfassen",
+    "logJobs_other": "{{count}} Aufträge erfassen",
+    "logJobsTitle": "Fertige Aufträge erfassen",
+    "logJobsHint": "Erfasste Aufträge zählen in den Logs zu deinem Gewinn.",
     "progress": {
       "title": "Baufortschritt",
       "show": "Baufortschritt anzeigen",
@@ -4638,8 +4638,7 @@
       "toBuy_other": "Für diese Durchläufe zu kaufen: {{count}} Materialien, etwa {{isk}} ISK",
       "includesStarted": "Diese Tabelle umfasst alle Durchläufe, auch {{started}} bereits gestartete. Was du jetzt kaufen musst, steht unter Baufortschritt.",
       "copyMoved": "Einige Durchläufe laufen schon. Kopiere stattdessen unter Baufortschritt.",
-      "totalCost": "Gesamtkosten",
-      "noPlan": "Noch kein Plan, daher nicht speicherbar.",
+      "noPlan": "Noch kein Plan, daher nicht erfassbar.",
       "fromStock": "Aus deinem Bestand: {{list}}",
       "copy": "Liste für nächste Durchläufe kopieren",
       "copyHint": "Kopieren, kaufen, dann diese Durchläufe im Spiel starten.",
@@ -4649,9 +4648,13 @@
       "share": "Gruppenbestand auf die Pläne aufteilen",
       "shared_one": "Gruppenbestand auf {{count}} Plan verteilt",
       "shared_other": "Gruppenbestand auf {{count}} Pläne verteilt",
-      "reset": "Fortschritt zurücksetzen"
+      "reset": "Fortschritt zurücksetzen",
+      "nextTotal": "Nächste Durchläufe über alle Pläne",
+      "wasReset": "Fortschritt zurückgesetzt",
+      "total": "Gesamt"
     },
-    "logJobsRowLabel": "{{name}} × {{runs}} Durchläufe",
+    "logJobsRowLabel_one": "{{name}} × {{count}} Durchlauf",
+    "logJobsRowLabel_other": "{{name}} × {{count}} Durchläufe",
     "logJobsPlanLabel": "Bauplan für {{name}}",
     "blueprintsTitle": "Eigene Blaupausen",
     "compareToggle": "Vergleichen",
@@ -5750,7 +5753,9 @@
       "ownUse": "Bauen ist günstiger als Kaufen, der Verkauf macht aber Verlust.",
       "buy": "Bauen kostet mehr als Kaufen."
     },
-    "pricing": "Preise werden berechnet"
+    "pricing": "Preise werden berechnet",
+    "logJobsAll": "Alle Aufträge auswählen",
+    "logJobsPlanHeading": "Auftrag"
   },
   "login": {
     "button": "Mit EVE Online anmelden",

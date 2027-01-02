@@ -4638,12 +4638,12 @@
     "jobsLogProductionCreateFailed": "Couldn't create a Build Plan for this blueprint.",
     "jobsLogged_one": "Saved {{count}} finished job",
     "jobsLogged_other": "Saved {{count}} finished jobs",
-    "logAllJobs_one": "Save {{count}} finished job",
-    "logAllJobs_other": "Save {{count}} finished jobs",
-    "logJobs_one": "Save {{count}} job",
-    "logJobs_other": "Save {{count}} jobs",
-    "logJobsTitle": "Save finished jobs",
-    "logJobsHint": "Saved jobs count toward your profit in Logs.",
+    "logAllJobs_one": "Log {{count}} finished job",
+    "logAllJobs_other": "Log {{count}} finished jobs",
+    "logJobs_one": "Log {{count}} job",
+    "logJobs_other": "Log {{count}} jobs",
+    "logJobsTitle": "Log finished jobs",
+    "logJobsHint": "Logged jobs count toward your profit in Logs.",
     "progress": {
       "title": "Build progress",
       "show": "Show build progress",
@@ -4656,8 +4656,7 @@
       "toBuy_other": "To buy for these runs: {{count}} materials, about {{isk}} ISK",
       "includesStarted": "This table covers every run, including {{started}} already started. For what to buy now, use Build progress.",
       "copyMoved": "Some runs already started. Copy from Build progress instead.",
-      "totalCost": "Total cost",
-      "noPlan": "No plan yet, so it can’t be saved.",
+      "noPlan": "No plan yet, so it can’t be logged.",
       "fromStock": "From your stock: {{list}}",
       "copy": "Copy list for next runs",
       "copyHint": "Copy, buy, then start these runs in game.",
@@ -4667,9 +4666,13 @@
       "share": "Split group stock between plans",
       "shared_one": "Group stock shared with {{count}} plan",
       "shared_other": "Group stock shared across {{count}} plans",
-      "reset": "Reset progress"
+      "reset": "Reset progress",
+      "nextTotal": "Runs to start next, across all plans",
+      "wasReset": "Progress reset",
+      "total": "Total"
     },
-    "logJobsRowLabel": "{{name}} × {{runs}} runs",
+    "logJobsRowLabel_one": "{{name}} × {{count}} run",
+    "logJobsRowLabel_other": "{{name}} × {{count}} runs",
     "logJobsPlanLabel": "Build Plan for {{name}}",
     "blueprintsTitle": "Owned blueprints",
     "compareToggle": "Compare",
@@ -5750,7 +5753,9 @@
       "ownUse": "Cheaper to build than to buy, but loses ISK if sold.",
       "buy": "Costs more to build than to buy."
     },
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "logJobsAll": "Select all jobs",
+    "logJobsPlanHeading": "Job"
   },
   "login": {
     "button": "Log in with EVE Online",

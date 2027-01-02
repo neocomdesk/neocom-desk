@@ -20,7 +20,7 @@ import type { BuildGroup } from './buildGroups';
 import type { CorpOwnedStockState } from './corpOwnedStock';
 import type { MaterialTableRow } from './subBuildPlan';
 import type { OwnedStockSnapshot } from './ownedStockDetection';
-import { useMaterialsInJobs } from './useMaterialsInJobs';
+import { useMaterialsInJobs } from './useJobRecords';
 import { materialTypeIdKey, ownedStockView, typeIdsFromKey } from './planMaterialsView';
 import { useOwnOreMinerals } from './useOwnOreMinerals';
 import { useDetectedOwnedStock } from './useDetectedOwnedStock';

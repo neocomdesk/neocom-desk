@@ -51,15 +51,28 @@ export function materialsUsed(jobs: readonly RecordedJob[]): Quantities {
   return used;
 }
 
+export function raiseToTargets(
+  stock: Readonly<Record<number, number>> | undefined,
+  list: Pick<SavedList, 'materials'>
+): Record<number, number> {
+  const next: Record<number, number> = { ...stock };
+  for (const { typeID, target } of list.materials) {
+    if (target !== undefined) next[typeID] = Math.max(next[typeID] ?? 0, target);
+  }
+  return next;
+}
+
 export function withList(
   sourcing: MaterialSourcingMap | undefined,
   list: Pick<SavedList, 'materials'>
 ): MaterialSourcingMap {
+  const owned = Object.fromEntries(
+    Object.entries(sourcing ?? {}).map(([id, entry]) => [id, entry.ownedQuantity ?? 0])
+  );
+  const raised = raiseToTargets(owned, list);
   const next: MaterialSourcingMap = { ...sourcing };
   for (const { typeID, target } of list.materials) {
-    if (target === undefined) continue;
-    const have = next[typeID]?.ownedQuantity ?? 0;
-    next[typeID] = { ...next[typeID], ownedQuantity: Math.max(have, target) };
+    if (target !== undefined) next[typeID] = { ...next[typeID], ownedQuantity: raised[typeID] };
   }
   return next;
 }
@@ -117,4 +130,65 @@ export function groupShares(
     shares.set(id, share);
   }
   return shares;
+}
+
+export function planNextRuns(
+  have: Quantities,
+  used: Quantities,
+  rows: readonly { id: string; lines: readonly RecordedMaterial[] }[]
+) {
+  const need = (lines: readonly RecordedMaterial[]) =>
+    new Map(lines.map((line) => [line.typeID, line.quantity]));
+  const taken = groupShares(
+    availableAfter(have, used),
+    rows.map((row) => ({ id: row.id, need: need(row.lines) }))
+  );
+  const short = rows.map((row) => {
+    const prices = new Map(row.lines.map((line) => [line.typeID, line.unitPrice]));
+    return {
+      id: row.id,
+      materials: [...shortfall(need(row.lines), taken.get(row.id)!)].map(([typeID, quantity]) => ({
+        typeID,
+        quantity,
+        unitPrice: prices.get(typeID) ?? null,
+      })),
+    };
+  });
+  const toBuy = totalMaterials(short.map((row) => row.materials));
+  const buys = new Map(
+    short.map((row) => [
+      row.id,
+      row.materials.map((material) => ({
+        ...material,
+        target:
+          Math.max(have.get(material.typeID) ?? 0, used.get(material.typeID) ?? 0) +
+          toBuy.get(material.typeID)!.quantity,
+      })),
+    ])
+  );
+  return { taken, buys };
+}
+
+export function totalMaterials(
+  lists: readonly (readonly RecordedMaterial[])[]
+): Map<number, { quantity: number; unitPrice: number | null }> {
+  const total = new Map<number, { quantity: number; unitPrice: number | null }>();
+  for (const { typeID, quantity, unitPrice } of lists.flat()) {
+    total.set(typeID, { quantity: (total.get(typeID)?.quantity ?? 0) + quantity, unitPrice });
+  }
+  return total;
+}
+
+export function spreadRuns(
+  total: number,
+  rows: readonly { id: string; left: number }[]
+): Map<string, number> {
+  let remaining = total;
+  return new Map(
+    rows.map(({ id, left }) => {
+      const runs = Math.max(0, Math.min(left, remaining));
+      remaining -= runs;
+      return [id, runs];
+    })
+  );
 }

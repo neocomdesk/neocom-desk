@@ -14,11 +14,9 @@ import {
 import { DialogFooter } from '@/components/ui/DialogFooter';
 import { InlineError } from '@/components/ui/InlineError';
 import { Spinner } from '@/components/ui/Spinner';
-import { Field, Fields } from '@/components/ui/Fields';
 import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
 import { db, type BuildPlanRecord } from '@/db';
-import { formatCount } from '@/lib/formatCount';
 import { formatIsk } from '@/lib/isk';
 import { unmaskNumber } from '@/lib/numberMask';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
@@ -57,12 +55,13 @@ async function moveJobRecords(
     await db.jobRecords.put({
       ...record,
       buildPlanId: plan.id,
-      characterId: plan.characterId,
       updatedAt: at,
     });
-    scheduleSync(plan.characterId, { collections: ['jobRecords'] });
+    scheduleSync(record.characterId, { collections: ['jobRecords'] });
   }
 }
+
+const AMOUNT_COLUMNS = 'grid grid-cols-3 gap-2 sm:w-96';
 
 function runRecordsFor(
   rows: readonly {
@@ -127,15 +126,10 @@ export function LogJobsDialog({
 
   const toPrice = useMemo(() => {
     const chosen = planIds.split(',');
-    const byCharacter = new Map<number, JobToPrice[]>();
-    choices.forEach(({ job, matches }, i) => {
+    return choices.flatMap(({ job, matches }, i): JobToPrice[] => {
       const plan = matches.find((m) => m.id === chosen[i]) ?? matches[0];
-      if (!plan) return;
-      const list = byCharacter.get(job.characterId) ?? [];
-      list.push({ jobId: job.job_id, runs: job.runs, plan });
-      byCharacter.set(job.characterId, list);
+      return plan ? [{ jobId: job.job_id, runs: job.runs, plan }] : [];
     });
-    return byCharacter;
   }, [choices, planIds]);
 
   const rows = choices.map(({ job, matches }) => {
@@ -185,7 +179,7 @@ export function LogJobsDialog({
     for (const characterId of new Set(records.map((r) => r.characterId))) {
       scheduleSync(characterId, { collections: ['productionRuns'] });
     }
-    await moveJobRecords(ticked);
+    await moveJobRecords(ticked).catch(() => undefined);
     onLogged(records.length);
   }
 
@@ -213,16 +207,7 @@ export function LogJobsDialog({
         </DialogFooter>
       }
     >
-      {catalog.data &&
-        [...toPrice].map(([characterId, list]) => (
-          <JobCostPricer
-            key={characterId}
-            characterId={characterId}
-            jobs={list}
-            catalog={catalog.data}
-            onPriced={onPriced}
-          />
-        ))}
+      {catalog.data && <JobCostPricer jobs={toPrice} catalog={catalog.data} onPriced={onPriced} />}
       {!plans || !catalog.data ? (
         <Spinner block="panel" label={t('common.loading')} />
       ) : (
@@ -236,6 +221,26 @@ export function LogJobsDialog({
           }}
         >
           <p className="text-text-dim">{t('industry.logJobsHint')}</p>
+          <div className="mt-2 flex flex-col gap-2 border-b border-line py-1 text-text-dim sm:flex-row sm:items-center sm:gap-4">
+            <div className="flex flex-1 items-center gap-2">
+              <label className={cx('flex items-center justify-center', tappableRowClassName)}>
+                <Checkbox
+                  checked={rows.every((row) => row.checked)}
+                  aria-label={t('industry.logJobsAll')}
+                  onChange={(event) => {
+                    for (const row of rows)
+                      edit(row.job.job_id, { skipped: !event.target.checked });
+                  }}
+                />
+              </label>
+              <span>{t('industry.logJobsPlanHeading')}</span>
+            </div>
+            <div className={AMOUNT_COLUMNS} aria-hidden>
+              <span>{t('industry.materialCost')}</span>
+              <span>{t('industry.jobFee')}</span>
+              <span className="text-right">{t('industry.progress.total')}</span>
+            </div>
+          </div>
           <ul className="divide-y divide-line">
             {rows.map(({ job, matches, plan, entry, materialCost, jobFee, pricing, checked }) => (
               <JobRowFields
@@ -283,7 +288,7 @@ function JobRowFields({
   const { t } = useTranslation();
   const [creating, setCreating] = useState(false);
   const [createFailed, setCreateFailed] = useState(false);
-  const label = t('industry.logJobsRowLabel', { name, runs: formatCount(job.runs) });
+  const label = t('industry.logJobsRowLabel', { name, count: job.runs });
 
   async function create() {
     setCreating(true);
@@ -295,23 +300,19 @@ function JobRowFields({
   }
 
   const money = (field: 'materialCost' | 'jobFee', value: number) => (
-    <Fields variant="stacked">
-      <Field label={t(`industry.${field}`)}>
-        <SourcingInput
-          value={Math.round(value)}
-          label={`${t(`industry.${field}`)}: ${label}`}
-          inputMode="numeric"
-          widthClassName="w-36"
-          parse={(raw) => unmaskNumber(raw)}
-          onCommit={(next) => onEdit({ [field]: next })}
-        />
-      </Field>
-    </Fields>
+    <SourcingInput
+      value={Math.round(value)}
+      label={`${t(`industry.${field}`)}: ${label}`}
+      inputMode="numeric"
+      widthClassName="w-full"
+      parse={(raw) => unmaskNumber(raw)}
+      onCommit={(next) => onEdit({ [field]: next })}
+    />
   );
 
   return (
-    <li className="flex flex-wrap items-end gap-x-4 gap-y-2 py-2">
-      <div className="flex min-w-48 flex-1 items-start gap-2 self-center">
+    <li className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-4">
+      <div className="flex min-w-48 flex-1 items-start gap-2">
         <label className={cx('flex items-start justify-center', tappableRowClassName)}>
           <Checkbox
             checked={checked && plan !== undefined}
@@ -356,17 +357,13 @@ function JobRowFields({
         (pricing ? (
           <Spinner size="sm" showLabel label={t('common.loading')} />
         ) : (
-          <>
+          <div className={AMOUNT_COLUMNS}>
             {money('materialCost', materialCost)}
             {money('jobFee', jobFee)}
-            <Fields variant="stacked">
-              <Field label={t('industry.progress.totalCost')}>
-                <span className="w-28 font-medium tabular-nums">
-                  {formatIsk(materialCost + jobFee)}
-                </span>
-              </Field>
-            </Fields>
-          </>
+            <span className="self-center text-right font-medium tabular-nums">
+              {formatIsk(materialCost + jobFee)}
+            </span>
+          </div>
         ))}
     </li>
   );

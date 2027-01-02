@@ -71,6 +71,12 @@ describe('jobsToRecord', () => {
     expect(jobsToRecord([job()], [done], plans, SINCE)[0]?.plan.id).toBe('b');
   });
 
+  it('spreads jobs started together across plans that still have runs', () => {
+    const jobs = [job({ runs: 19 }), job({ job_id: 8, runs: 19 })];
+    const plans = [plan('a', { updatedAt: 9 }), plan('b')];
+    expect(jobsToRecord(jobs, [], plans, SINCE).map((row) => row.plan.id)).toEqual(['a', 'b']);
+  });
+
   it('matches an alt’s job to the main’s plan rather than asking for a new one', () => {
     expect(jobsToRecord([job({ characterId: 92 })], [], [plan('a')], SINCE)[0]?.plan.id).toBe('a');
   });
@@ -85,7 +91,6 @@ describe('jobRecordFor', () => {
       list('a'),
       100
     );
-    expect(record.fromList).toBe(true);
     expect(record.materials).toEqual([{ typeID: 34, quantity: 700, unitPrice: 4 }]);
     expect(record.id).toBe('job-7');
   });

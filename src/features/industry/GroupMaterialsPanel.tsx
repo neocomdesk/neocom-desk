@@ -1,4 +1,4 @@
-import { useMaterialsInJobs } from './useMaterialsInJobs';
+import { useMaterialsInJobs } from './useJobRecords';
 import { materialJobs } from '@/engine/industry/materialJobs';
 import { pendingUnits, takeEveryOffer } from '@/engine/industry/ownedStockOffer';
 import { JobBreakdown, JobsElsewhere } from './MaterialJobOffer';

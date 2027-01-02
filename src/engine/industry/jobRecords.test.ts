@@ -4,6 +4,8 @@ import {
   jobProgress,
   materialsUsed,
   availableAfter,
+  planNextRuns,
+  spreadRuns,
   shortfall,
   withList,
 } from './jobRecords';
@@ -60,5 +62,33 @@ describe('groupShares', () => {
     ]);
     expect(shares.get('a')).toEqual(new Map([[34, 700]]));
     expect(shares.get('b')).toEqual(new Map([[34, 300]]));
+  });
+});
+
+describe('planNextRuns', () => {
+  const line = (quantity: number) => [{ typeID: 34, quantity, unitPrice: 5 }];
+
+  it('never counts materials already used as part of what a new list buys', () => {
+    const { buys } = planNextRuns(new Map(), new Map([[34, 700]]), [
+      { id: 'a', lines: line(1200) },
+    ]);
+    expect(buys.get('a')).toEqual([{ typeID: 34, quantity: 1200, unitPrice: 5, target: 1900 }]);
+  });
+});
+
+describe('spreadRuns', () => {
+  it('fills plans in order until the runs are used up', () => {
+    const rows = [
+      { id: 'a', left: 4 },
+      { id: 'b', left: 10 },
+      { id: 'c', left: 2 },
+    ];
+    expect(spreadRuns(7, rows)).toEqual(
+      new Map([
+        ['a', 4],
+        ['b', 3],
+        ['c', 0],
+      ])
+    );
   });
 });

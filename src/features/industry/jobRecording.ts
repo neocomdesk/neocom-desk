@@ -15,6 +15,10 @@ export interface TrackableJob {
   end_date: string;
 }
 
+export function isLiveJob(record: JobRecord): boolean {
+  return record.kind === 'job' && !record.cleared;
+}
+
 export function plansForProduction(
   job: Pick<TrackableJob, 'blueprint_type_id' | 'characterId'>,
   plans: readonly BuildPlanRecord[],
@@ -25,7 +29,7 @@ export function plansForProduction(
     live.filter((r) => r.kind === 'list' && !r.applied).map((r) => r.buildPlanId)
   );
   const hasRunsLeft = (plan: BuildPlanRecord) =>
-    live.reduce((sum, r) => sum + (r.kind === 'job' && r.buildPlanId === plan.id ? r.runs : 0), 0) <
+    live.reduce((sum, r) => sum + (isLiveJob(r) && r.buildPlanId === plan.id ? r.runs : 0), 0) <
     plan.runs;
   const rank = (plan: BuildPlanRecord) =>
     (listed.has(plan.id) ? 4 : 0) +
@@ -43,13 +47,16 @@ export function jobsToRecord<J extends TrackableJob>(
   since: number
 ): { job: J; plan: BuildPlanRecord }[] {
   const known = new Set(records.map((r) => r.id));
+  const assigned = [...records];
   return jobs.flatMap((job) => {
     if (!PRODUCTION_ACTIVITY_IDS.has(job.activity_id)) return [];
     if (job.status === 'cancelled' || job.status === 'reverted') return [];
     if (job.status === 'delivered' && Date.parse(job.start_date) < since) return [];
     if (known.has(jobRecordId(job.job_id))) return [];
-    const plan = plansForProduction(job, plans, records)[0];
-    return plan ? [{ job, plan }] : [];
+    const plan = plansForProduction(job, plans, assigned)[0];
+    if (!plan) return [];
+    assigned.push(jobRecordFor(job, plan, [], undefined, since));
+    return [{ job, plan }];
   });
 }
 
@@ -82,7 +89,6 @@ export function jobRecordFor(
       ...m,
       unitPrice: listPrices.get(m.typeID) ?? m.unitPrice,
     })),
-    fromList: list !== undefined,
     pilotId: job.characterId,
     blueprintTypeID: job.blueprint_type_id,
     ...(job.product_type_id !== undefined ? { productTypeID: job.product_type_id } : {}),
@@ -91,6 +97,7 @@ export function jobRecordFor(
   };
 }
 
-export function recordedCost(record: Pick<JobRecord, 'materials'>): number {
+export function recordedCost(record: Pick<JobRecord, 'materials'>): number | undefined {
+  if (record.materials.length === 0) return undefined;
   return record.materials.reduce((sum, m) => sum + m.quantity * (m.unitPrice ?? 0), 0);
 }

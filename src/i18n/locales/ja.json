@@ -4445,10 +4445,10 @@
     "jobsLogProductionCreatePlan": "製造プランを作成",
     "jobsLogProductionCreateFailed": "このブループリントの製造プランを作成できませんでした。",
     "jobsLogged_other": "完了したジョブを{{count}}件保存しました",
-    "logAllJobs_other": "完了したジョブ{{count}}件を保存",
-    "logJobs_other": "{{count}}件のジョブを保存",
-    "logJobsTitle": "完了したジョブを保存",
-    "logJobsHint": "保存したジョブはログの利益に反映されます。",
+    "logAllJobs_other": "完了したジョブ{{count}}件を記録",
+    "logJobs_other": "ジョブ{{count}}件を記録",
+    "logJobsTitle": "完了したジョブを記録",
+    "logJobsHint": "記録したジョブはログの利益に反映されます。",
     "progress": {
       "title": "製造の進捗",
       "show": "進捗を表示",
@@ -4460,8 +4460,7 @@
       "toBuy_other": "このランで購入: 素材{{count}}種、約{{isk}} ISK",
       "includesStarted": "この表は開始済みの{{started}}ランを含む全ランの分です。今買うものは「製造の進捗」を使ってください。",
       "copyMoved": "開始済みのランがあります。「製造の進捗」からコピーしてください。",
-      "totalCost": "合計コスト",
-      "noPlan": "プランがまだないため保存できません。",
+      "noPlan": "プランがまだないため記録できません。",
       "fromStock": "手持ちから: {{list}}",
       "copy": "次のラン分のリストをコピー",
       "copyHint": "コピーして購入し、ゲーム内でこのランを開始してください。",
@@ -4470,9 +4469,12 @@
       "copyFailed": "リストをコピーできませんでした",
       "share": "グループの在庫をプランに分ける",
       "shared_other": "グループの在庫を{{count}}件のプランに配分しました",
-      "reset": "進捗をリセット"
+      "reset": "進捗をリセット",
+      "nextTotal": "次に開始するラン数（全プラン合計）",
+      "wasReset": "進捗をリセットしました",
+      "total": "合計"
     },
-    "logJobsRowLabel": "{{name}} × {{runs}}ラン",
+    "logJobsRowLabel_other": "{{name}} × {{count}}ラン",
     "logJobsPlanLabel": "{{name}}の製造プラン",
     "blueprintsTitle": "所有ブループリント",
     "compareToggle": "比較",
@@ -5503,7 +5505,9 @@
       "ownUse": "買うより製造が安いですが、売るとISKを失います。",
       "buy": "製造は購入より高くつきます。"
     },
-    "pricing": "価格を計算中"
+    "pricing": "価格を計算中",
+    "logJobsAll": "すべてのジョブを選択",
+    "logJobsPlanHeading": "ジョブ"
   },
   "login": {
     "button": "EVE Onlineでログイン",

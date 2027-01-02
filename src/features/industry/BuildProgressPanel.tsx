@@ -4,15 +4,15 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { Button, TextInput, Toast } from '@/components/ui';
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel';
-import { db, type BuildPlanRecord, type JobRecord } from '@/db';
+import { db, type BuildPlanRecord } from '@/db';
 import {
-  availableAfter,
   groupShares,
   jobProgress,
   materialsUsed,
-  shortfall,
+  planNextRuns,
+  spreadRuns,
+  totalMaterials,
   withoutOwned,
-  type Quantities,
 } from '@/engine/industry/jobRecords';
 import { multibuyText } from '@/engine/market/haulingPlan';
 import { writeToClipboard } from '@/lib/clipboard';
@@ -21,12 +21,13 @@ import { formatIsk } from '@/lib/isk';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { useTicker } from '@/lib/ticker';
 import { MINUTE_MS } from '@/lib/age';
-import { scheduleSync } from '@/sync';
 import { patchBuildPlans } from './buildPlanStore';
 import { loadBlueprintCatalog } from './blueprintCatalog';
 import { JobCostPricer } from './JobCostPricer';
 import { jobCostKey, type JobCost } from './jobCost';
-import { listRecordId } from './jobRecording';
+import { isLiveJob, listRecordId } from './jobRecording';
+import { clearProgress, saveShoppingList } from './jobTracking';
+import { useJobRecords } from './useJobRecords';
 import { LogJobsDialog, type JobToLog } from './LogJobsDialog';
 
 export interface GroupStock {
@@ -42,86 +43,74 @@ const atMarket = (plan: BuildPlanRecord): BuildPlanRecord => ({
   materialSourcing: withoutOwned(plan.materialSourcing),
 });
 
-const quantitiesOf = (lines: JobRecord['materials']): Quantities =>
-  new Map(lines.map((line) => [line.typeID, line.quantity]));
+const wholeNumber = (raw: string): number => {
+  const value = Number(raw);
+  return Number.isInteger(value) && value > 0 ? value : 0;
+};
 
-async function saveShoppingList(
-  lines: readonly { plan: BuildPlanRecord; next: number; materials: JobRecord['materials'] }[],
-  have: Quantities,
-  toBuy: ReadonlyMap<number, { quantity: number }>,
-  groupId: string | undefined
-) {
-  const at = Date.now();
-  await db.jobRecords.bulkPut(
-    lines.map((row) => ({
-      id: listRecordId(row.plan.id),
-      characterId: row.plan.characterId,
-      buildPlanId: row.plan.id,
-      kind: 'list' as const,
-      runs: row.next,
-      startedAt: at,
-      endsAt: at,
-      materials: row.materials.map((material) => ({
-        ...material,
-        target: (have.get(material.typeID) ?? 0) + (toBuy.get(material.typeID)?.quantity ?? 0),
-      })),
-      ...(groupId ? { groupId } : {}),
-      updatedAt: at,
-    }))
+export function PlanProgressPanel({
+  plan,
+  group,
+}: {
+  plan: BuildPlanRecord;
+  group: GroupStock | null;
+}) {
+  const shared = group && Object.keys(group.ownedStock ?? {}).length > 0 ? group : null;
+  const members = useLiveQuery(
+    () => db.buildPlans.filter((other) => other.buildGroupId === shared?.id).toArray(),
+    [shared?.id]
   );
-  for (const characterId of new Set(lines.map((row) => row.plan.characterId))) {
-    scheduleSync(characterId, { collections: ['jobRecords'] });
+  if (!shared || !members?.some((member) => member.id === plan.id)) {
+    return <BuildProgressPanel plans={[plan]} />;
   }
-}
-
-async function clearRecords(records: readonly JobRecord[]) {
-  const at = Date.now();
-  await db.jobRecords.bulkPut(
-    records.map((record) => ({ ...record, cleared: true, updatedAt: at }))
-  );
-  for (const characterId of new Set(records.map((record) => record.characterId))) {
-    scheduleSync(characterId, { collections: ['jobRecords'] });
-  }
+  return <BuildProgressPanel plans={members} group={shared} only={plan.id} />;
 }
 
 export function BuildProgressPanel({
   plans,
   group,
+  only,
 }: {
   plans: readonly BuildPlanRecord[];
   group?: GroupStock;
+  only?: string;
 }) {
   const { t } = useTranslation();
   const now = useTicker(MINUTE_MS);
   const catalog = useAsyncLoad(loadBlueprintCatalog).data;
-  const ids = plans.map((plan) => plan.id).join(',');
-  const records = useLiveQuery(
-    () => db.jobRecords.where('buildPlanId').anyOf(ids.split(',')).toArray(),
-    [ids]
-  );
+  const records = useJobRecords(plans.map((plan) => plan.id));
   const runs = useLiveQuery(() => db.productionRuns.toArray(), []);
   const [saving, setSaving] = useState<readonly JobToLog[] | null>(null);
   const [opened, setOpened] = useState<boolean | null>(null);
   const [typed, setTyped] = useState<ReadonlyMap<string, string>>(new Map());
+  const [budget, setBudget] = useState('');
   const [costs, setCosts] = useState<ReadonlyMap<string, JobCost>>(new Map());
   const [toast, setToast] = useState<{ message: string; onUndo?: () => void } | null>(null);
   const hintId = useId();
 
   const ordered = useMemo(() => [...plans].sort((a, b) => a.id.localeCompare(b.id)), [plans]);
-  const rows = useMemo(
-    () =>
-      ordered.map((plan) => {
-        const jobs = (records ?? []).filter(
-          (r) => r.kind === 'job' && !r.cleared && r.buildPlanId === plan.id
-        );
-        const progress = jobProgress(plan.runs, jobs, now);
-        const wanted = Number(typed.get(plan.id) ?? progress.left);
-        const next = Number.isInteger(wanted) ? Math.min(Math.max(wanted, 0), progress.left) : 0;
-        const list = (records ?? []).find((r) => r.id === listRecordId(plan.id) && !r.cleared);
-        return { plan, jobs, progress, next, list };
-      }),
-    [ordered, records, typed, now]
-  );
+  const rows = useMemo(() => {
+    const states = ordered.map((plan) => {
+      const jobs = (records ?? []).filter((r) => isLiveJob(r) && r.buildPlanId === plan.id);
+      const list = (records ?? []).find((r) => r.id === listRecordId(plan.id) && !r.cleared);
+      return { plan, jobs, progress: jobProgress(plan.runs, jobs, now), list };
+    });
+    const spread =
+      budget === ''
+        ? undefined
+        : spreadRuns(
+            wholeNumber(budget),
+            states.map((row) => ({ id: row.plan.id, left: row.progress.left }))
+          );
+    return states.map((row) => {
+      const own = typed.get(row.plan.id);
+      const next =
+        own === undefined
+          ? (spread?.get(row.plan.id) ?? row.progress.left)
+          : Math.min(wholeNumber(own), row.progress.left);
+      return { ...row, next };
+    });
+  }, [ordered, records, typed, budget, now]);
 
   const requests = useMemo(
     () =>
@@ -131,22 +120,12 @@ export function BuildProgressPanel({
       ]),
     [rows, group]
   );
-  const byCharacter = useMemo(
-    () =>
-      [...new Set(requests.map((r) => r.plan.characterId))].map((characterId) => ({
-        characterId,
-        jobs: requests.filter((r) => r.plan.characterId === characterId),
-      })),
-    [requests]
-  );
   const onPriced = useCallback(
-    (priced: ReadonlyMap<string, JobCost>) =>
-      setCosts(
-        (prev) => new Map([...prev, ...[...priced].map(([key, cost]) => [key, cost] as const)])
-      ),
+    (priced: ReadonlyMap<string, JobCost>) => setCosts((prev) => new Map([...prev, ...priced])),
     []
   );
 
+  const visible = only === undefined ? rows : rows.filter((row) => row.plan.id === only);
   const used = materialsUsed(rows.flatMap((row) => row.jobs));
   const have = new Map<number, number>(
     group
@@ -159,36 +138,16 @@ export function BuildProgressPanel({
   const linesFor = (jobId: number, plan: BuildPlanRecord, runs: number) =>
     runs > 0 ? costs.get(jobCostKey({ jobId, plan, runs }))?.materials : [];
 
-  const needs = rows.map((row) => ({ ...row, lines: linesFor(NEXT, row.plan, row.next) }));
-  const pricing = needs.some((row) => row.lines === undefined);
-  const taken = groupShares(
-    availableAfter(have, used),
-    needs.map((row) => ({ id: row.plan.id, need: quantitiesOf(row.lines ?? []) }))
+  const pricing = rows.some((row) => linesFor(NEXT, row.plan, row.next) === undefined);
+  const { taken, buys } = planNextRuns(
+    have,
+    used,
+    rows.map((row) => ({ id: row.plan.id, lines: linesFor(NEXT, row.plan, row.next) ?? [] }))
   );
-  const buys = needs.map((row) => {
-    const prices = new Map(row.lines?.map((line) => [line.typeID, line.unitPrice]));
-    const short = shortfall(quantitiesOf(row.lines ?? []), taken.get(row.plan.id)!);
-    return {
-      ...row,
-      materials: [...short].map(([typeID, quantity]) => ({
-        typeID,
-        quantity,
-        unitPrice: prices.get(typeID) ?? null,
-      })),
-    };
-  });
-  const toBuy = new Map<number, { quantity: number; unitPrice: number | null }>();
-  for (const { materials } of buys) {
-    for (const { typeID, quantity, unitPrice } of materials) {
-      toBuy.set(typeID, {
-        quantity: (toBuy.get(typeID)?.quantity ?? 0) + quantity,
-        unitPrice,
-      });
-    }
-  }
+  const toBuy = totalMaterials(visible.map((row) => buys.get(row.plan.id)!));
   const total = [...toBuy.values()].reduce((sum, l) => sum + l.quantity * (l.unitPrice ?? 0), 0);
   const nameOf = (typeID: number) => catalog?.typesById[String(typeID)]?.name ?? `#${typeID}`;
-  const nextRuns = rows.reduce((sum, row) => sum + row.next, 0);
+  const nextRuns = visible.reduce((sum, row) => sum + row.next, 0);
 
   async function copyList() {
     try {
@@ -201,7 +160,10 @@ export function BuildProgressPanel({
       setToast({ message: t('industry.progress.copyFailed') });
       return;
     }
-    await saveShoppingList(buys, have, toBuy, group?.id);
+    await saveShoppingList(
+      visible.map((row) => ({ plan: row.plan, runs: row.next, materials: buys.get(row.plan.id)! })),
+      group?.id
+    );
     setToast({ message: t('industry.progress.copied') });
   }
 
@@ -214,7 +176,10 @@ export function BuildProgressPanel({
     }));
     const shares = groupShares(
       have,
-      whole.map(({ plan, lines }) => ({ id: plan.id, need: quantitiesOf(lines) }))
+      whole.map(({ plan, lines }) => ({
+        id: plan.id,
+        need: new Map(lines.map((l) => [l.typeID, l.quantity])),
+      }))
     );
     const planIds = whole.map(({ plan }) => plan.id);
     const before = new Map(whole.map(({ plan }) => [plan.id, plan.materialSourcing]));
@@ -236,12 +201,19 @@ export function BuildProgressPanel({
   }
 
   async function reset() {
-    await clearRecords(records ?? []);
+    const shown = new Set(visible.map((row) => row.plan.id));
+    const undo = await clearProgress(
+      visible.map((row) => row.plan),
+      (records ?? []).filter((r) => !r.cleared && shown.has(r.buildPlanId)),
+      have,
+      group?.id
+    );
+    setToast({ message: t('industry.progress.wasReset'), onUndo: () => void undo() });
   }
 
   const logged = new Set(runs?.map((run) => run.sourceJobId));
   const finished: JobToLog[] = runs
-    ? rows.flatMap((row) =>
+    ? visible.flatMap((row) =>
         row.jobs.flatMap((r) =>
           r.endsAt <= now &&
           r.jobId !== undefined &&
@@ -263,17 +235,20 @@ export function BuildProgressPanel({
       )
     : [];
 
-  if (rows.length === 0) return null;
+  if (visible.length === 0) return null;
   const sum = (pick: (p: ReturnType<typeof jobProgress>) => number) =>
-    rows.reduce((total_, row) => total_ + pick(row.progress), 0);
+    visible.reduce((count, row) => count + pick(row.progress), 0);
   const summary = t('industry.progress.summary', {
-    total: formatCount(rows.reduce((runs_, row) => runs_ + row.plan.runs, 0)),
+    total: formatCount(visible.reduce((count, row) => count + row.plan.runs, 0)),
     done: formatCount(sum((p) => p.done)),
     running: formatCount(sum((p) => p.running)),
     left: formatCount(sum((p) => p.left)),
   });
-  const expanded = opened ?? (records ?? []).some((r) => !r.cleared);
-  const saved = rows.some((row) => row.list && !row.list.applied);
+  const started = (records ?? []).some(
+    (r) => !r.cleared && visible.some((row) => row.plan.id === r.buildPlanId)
+  );
+  const expanded = opened ?? started;
+  const saved = visible.some((row) => row.list && !row.list.applied);
 
   return (
     <CollapsiblePanel
@@ -283,22 +258,29 @@ export function BuildProgressPanel({
       onToggle={() => setOpened(!expanded)}
       labels={{ show: t('industry.progress.show'), hide: t('industry.progress.hide') }}
     >
-      {catalog &&
-        byCharacter.map(({ characterId, jobs }) => (
-          <JobCostPricer
-            key={characterId}
-            characterId={characterId}
-            jobs={jobs}
-            catalog={catalog}
-            onPriced={onPriced}
-          />
-        ))}
+      {catalog && <JobCostPricer jobs={requests} catalog={catalog} onPriced={onPriced} />}
       <div className="space-y-3 text-xs">
+        {visible.length > 1 && (
+          <label className="flex flex-wrap items-center gap-2 text-text">
+            {t('industry.progress.nextTotal')}
+            <TextInput
+              size="sm"
+              className="w-16"
+              inputMode="numeric"
+              aria-label={t('industry.progress.nextTotal')}
+              value={budget}
+              onChange={(event) => {
+                setBudget(event.target.value);
+                setTyped(new Map());
+              }}
+            />
+          </label>
+        )}
         <ul className="divide-y divide-line">
-          {rows.map(({ plan, progress, next }) => (
+          {visible.map(({ plan, progress, next }) => (
             <li key={plan.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-1.5">
               <span className="min-w-40 flex-1 font-medium text-text">{plan.name}</span>
-              <span className={cx('tabular-nums text-text-dim', rows.length === 1 && 'sr-only')}>
+              <span className={cx('tabular-nums text-text-dim', visible.length === 1 && 'sr-only')}>
                 {t('industry.progress.summary', {
                   total: formatCount(plan.runs),
                   done: formatCount(progress.done),
@@ -355,7 +337,6 @@ export function BuildProgressPanel({
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 size="sm"
-                variant="primary"
                 aria-describedby={hintId}
                 aria-disabled={pricing || undefined}
                 onClick={() => {
@@ -372,15 +353,11 @@ export function BuildProgressPanel({
         )}
         <div className="flex flex-wrap justify-end gap-2">
           {finished.length > 0 && (
-            <Button
-              size="sm"
-              variant={nextRuns > 0 ? undefined : 'primary'}
-              onClick={() => setSaving(finished)}
-            >
+            <Button size="sm" onClick={() => setSaving(finished)}>
               {t('industry.logAllJobs', { count: finished.length })}
             </Button>
           )}
-          {group && Object.keys(group.ownedStock ?? {}).length > 0 && (
+          {only === undefined && group && Object.keys(group.ownedStock ?? {}).length > 0 && (
             <Button
               size="sm"
               aria-disabled={!wholePriced || undefined}
@@ -391,7 +368,7 @@ export function BuildProgressPanel({
               {t('industry.progress.share')}
             </Button>
           )}
-          {(records ?? []).some((r) => !r.cleared) && (
+          {started && (
             <Button size="sm" variant="ghost" onClick={() => void reset()}>
               {t('industry.progress.reset')}
             </Button>
