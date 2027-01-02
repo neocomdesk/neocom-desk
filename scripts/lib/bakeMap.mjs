@@ -26,7 +26,9 @@ export function mapSystems(records) {
 }
 
 export function mapRegions(records) {
-  return records.map((r) => ({ id: r._key, name: r.name.en })).sort((a, b) => a.id - b.id);
+  return records
+    .map((r) => ({ id: r._key, name: r.name.en, factionId: r.factionID ?? null }))
+    .sort((a, b) => a.id - b.id);
 }
 
 export const STAR_MAP_SIZE = 10_000;
@@ -54,6 +56,9 @@ export function bakeStarMap(systems, constellationRecords, regions) {
     systems: flat,
     constellations,
     regions: Object.fromEntries(regions.map((r) => [r.id, r.name])),
+    regionFactions: Object.fromEntries(
+      regions.filter((r) => r.factionId).map((r) => [r.id, r.factionId])
+    ),
   };
 }
 
