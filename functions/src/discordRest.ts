@@ -103,6 +103,23 @@ export async function discordRequest(
   }
 }
 
+export async function sendDirectMessage(
+  deps: Pick<DiscordBot, 'rest'>,
+  app: DiscordApp,
+  userId: string,
+  content: string,
+  knownChannelId?: string
+): Promise<string> {
+  let channelId = knownChannelId;
+  if (channelId === undefined) {
+    const channel = await deps.rest(app, 'POST', '/users/@me/channels', { recipient_id: userId });
+    channelId = isPlainRecord(channel) && typeof channel.id === 'string' ? channel.id : undefined;
+    if (channelId === undefined) throw new Error('Discord opened no DM channel');
+  }
+  await deps.rest(app, 'POST', `/channels/${channelId}/messages`, postBody(content));
+  return channelId;
+}
+
 export type SendOutcome = 'sent' | 'channel-gone' | 'failed';
 
 export async function postMessage(

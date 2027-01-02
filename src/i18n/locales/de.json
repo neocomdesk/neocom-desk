@@ -27300,7 +27300,9 @@
       "settings": "Einstellungen, Discord",
       "personal": {
         "summary": "{{character}} ist mit {{discordName}} verknüpft.",
-        "choose": "Benachrichtigungen wählen"
+        "choose": "Benachrichtigungen wählen",
+        "refused": "Discord hat die erste Nachricht abgelehnt. Füge die App deinem Konto hinzu und sende dann eine Testnachricht.",
+        "test": "Test in den Einstellungen senden"
       }
     },
     "links": {
@@ -27335,7 +27337,7 @@
       "title": "Deine Benachrichtigungen per DM",
       "loading": "Discord-Verknüpfung wird geprüft",
       "unavailable": "Deine Discord-Verknüpfung konnte nicht geprüft werden.",
-      "howTo": "Füge die App in Discord deinem Konto hinzu, öffne eine Nachricht an sie und führe /link aus.",
+      "howTo": "Füge die App in Discord deinem Konto hinzu, öffne eine Nachricht an sie und führe <cmd>/link</cmd> aus.",
       "add": "Zu Discord hinzufügen",
       "linkedAlready": "Ich habe verknüpft",
       "sentTo": "Gesendet an {{discordName}} auf Discord.",
@@ -27345,8 +27347,11 @@
       "unlink": "Verknüpfung aufheben",
       "unlinkFailed": "Verknüpfung konnte nicht aufgehoben werden.",
       "saveFailed": "Diese Auswahl konnte nicht gespeichert werden.",
-      "refused": "Discord hat die letzte Nachricht abgelehnt. Füge die App deinem Discord-Konto hinzu, oder tritt einem Server mit ihr bei und erlaube Direktnachrichten von Servermitgliedern, und sende dann eine Testnachricht.",
-      "hint": "Geplante Benachrichtigungen werden auf diesem Gerät berechnet: Öffne Neocom Desk mindestens alle drei Tage, damit sie weiter ankommen. Preiszonen-Benachrichtigungen laden die Gegenstands-IDs deiner Quickbar hoch."
+      "refused": "Discord hat die letzte Nachricht abgelehnt. Füge die App deinem Konto hinzu oder erlaube DMs von einem Server, auf dem ihr beide seid.",
+      "notLinkedYet": "Noch nicht verknüpft.",
+      "stillRefused": "Weiterhin abgelehnt.",
+      "hintScheduled": "Öffne die App alle 3 Tage, damit geplante Benachrichtigungen weiter ankommen.",
+      "hintZone": "Preiszonen-Benachrichtigungen laden die Gegenstands-IDs deiner Quickbar hoch."
     }
   },
   "killReport": {

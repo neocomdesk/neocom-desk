@@ -3,7 +3,11 @@ import { verifyCallerToken, type Caller } from './actorAuth.js';
 import { appUrlOf, findDiscordApp } from './discordApps.js';
 import { sendPersonalDm } from './discordDmPush.js';
 import { cleanName } from './discordFormat.js';
-import type { DiscordAlertsState, DiscordDmCheck } from './discordInstallModel.js';
+import type {
+  DiscordAlertsSaved,
+  DiscordAlertsState,
+  DiscordDmCheck,
+} from './discordInstallModel.js';
 import type { DiscordLinkDeps } from './discordLinkStore.js';
 import type { DiscordLinkPayload } from './discordLinkToken.js';
 import {
@@ -40,11 +44,7 @@ async function greet(
   const content =
     `Linked to ${cleanName(link.characterName) || 'your Character'}. ` +
     `Choose which alerts arrive here: ${appUrlOf(app)}/settings/discord`;
-  try {
-    return (await sendPersonalDm(deps, ref, link, app, content)) === 'sent';
-  } catch {
-    return false;
-  }
+  return (await sendPersonalDm(deps, ref, link, app, content)) === 'sent';
 }
 
 export async function linkPersonalAccount(
@@ -58,6 +58,14 @@ export async function linkPersonalAccount(
   }
   const ref = personalLinkRef(deps.db, payload.applicationId, actor.characterId);
   const used = deps.db.collection(DISCORD_USED_LINKS).doc(digestId(token));
+  await deps.db.runTransaction(async (tx) => {
+    if ((await tx.get(used)).exists) {
+      throw new HttpsError('failed-precondition', 'That link was already used', {
+        reason: 'link-expired',
+      });
+    }
+    tx.create(used, { expiresAt: payload.expiresAt });
+  });
   const previous = (await ref.get()).data() as PersonalLink | undefined;
   const sameAccount =
     previous?.discordUserId === payload.discordUserId &&
@@ -73,16 +81,8 @@ export async function linkPersonalAccount(
     linkedAt: deps.now(),
     events: sameAccount ? previous.events : [],
   };
-  await deps.db.runTransaction(async (tx) => {
-    if ((await tx.get(used)).exists) {
-      throw new HttpsError('failed-precondition', 'That link was already used', {
-        reason: 'link-expired',
-      });
-    }
-    tx.create(used, { expiresAt: payload.expiresAt });
-    tx.set(ref, link);
-  });
-  return greet(deps, ref, link);
+  await ref.set(link);
+  return greet(deps, ref, link).catch(() => true);
 }
 
 const tokenOf = (data: unknown): string | undefined => {
@@ -132,8 +132,8 @@ function parseUpload(characterId: number, data: Record<string, unknown>, nowMs: 
   try {
     return parseRegisterDeviceInput(
       {
-        deviceId: dmDeviceId(characterId),
-        fcmToken: dmToken(characterId),
+        deviceId: 'dm',
+        fcmToken: 'dm',
         quietHours: data.quietHours ?? null,
         routeRules: data.routeRules,
         characters: [
@@ -157,22 +157,24 @@ export async function saveDiscordAlerts(
   deps: DiscordLinkDeps,
   caller: Caller,
   data: unknown
-): Promise<void> {
+): Promise<DiscordAlertsSaved> {
   const body = isPlainRecord(data) ? data : {};
-  const events = parseEvents(body.events);
+  const chosen = body.events === undefined ? undefined : parseEvents(body.events);
   const { actor, links } = await ownLinks(deps, caller, data);
-  if (links.length === 0) throw notLinked();
-  await Promise.all(links.map(({ ref }) => ref.update({ events })));
+  const newest = links[0];
+  if (!newest) throw notLinked();
+  if (chosen) await Promise.all(links.map(({ ref }) => ref.update({ events: chosen })));
+  const events = chosen ?? newest.link.events;
   if (events.length === 0) {
     await removeDmRegistration(deps.db, actor.characterId);
-    return;
+    return { events };
   }
   const input = parseUpload(actor.characterId, body, deps.now());
   const character = input.characters[0]!;
   const wanted = new Set(events);
   await writeDeviceRegistration(deps.db, {
-    deviceId: input.deviceId,
-    fcmToken: input.fcmToken,
+    deviceId: dmDeviceId(actor.characterId),
+    fcmToken: dmToken(actor.characterId),
     characterIds: [actor.characterId],
     projections:
       body.rows === undefined
@@ -192,11 +194,11 @@ export async function saveDiscordAlerts(
     routeRules: input.routeRules,
     now: deps.now(),
   });
-  await saveZoneWatch(
-    deps.db,
-    actor.characterId,
-    wanted.has('priceZoneEntered') ? parseZoneInput(body.zone) : null
-  );
+  const zone = wanted.has('priceZoneEntered') ? body.zone : null;
+  if (zone !== undefined) {
+    await saveZoneWatch(deps.db, actor.characterId, parseZoneInput(zone));
+  }
+  return { events };
 }
 
 export async function testDiscordDm(

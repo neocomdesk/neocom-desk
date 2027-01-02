@@ -62,7 +62,7 @@ export function personalLinkHandler(deps: {
         applicationId: app.id,
         guildId: '',
         discordUserId: user.id,
-        discordName: discordNick(user.global_name || user.username || 'you'),
+        discordName: discordNick(user.username || user.global_name || 'you'),
         guildName: '',
         expiresAt: deps.now() + DISCORD_LINK_TTL_MS,
       })

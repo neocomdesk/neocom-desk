@@ -26061,7 +26061,9 @@
       "settings": "설정 › Discord",
       "personal": {
         "summary": "{{character}}이(가) {{discordName}}에 연결되었습니다.",
-        "choose": "알림 선택"
+        "choose": "알림 선택",
+        "refused": "Discord가 첫 메시지를 거부했습니다. 앱을 계정에 추가한 뒤 테스트를 보내세요.",
+        "test": "설정에서 테스트 보내기"
       }
     },
     "links": {
@@ -26096,7 +26098,7 @@
       "title": "DM으로 받는 알림",
       "loading": "Discord 연결 확인 중",
       "unavailable": "Discord 연결을 확인할 수 없습니다.",
-      "howTo": "Discord에서 앱을 계정에 추가하고, 앱과의 메시지를 열어 /link를 실행하세요.",
+      "howTo": "Discord에서 앱을 계정에 추가하고, 앱과의 메시지를 열어 <cmd>/link</cmd>를 실행하세요.",
       "add": "Discord에 추가",
       "linkedAlready": "연결했습니다",
       "sentTo": "Discord의 {{discordName}}에게 전송됩니다.",
@@ -26106,8 +26108,11 @@
       "unlink": "연결 해제",
       "unlinkFailed": "연결을 해제할 수 없습니다.",
       "saveFailed": "선택을 저장할 수 없습니다.",
-      "refused": "Discord가 마지막 메시지를 거부했습니다. 앱을 Discord 계정에 추가하거나, 앱과 같은 서버에 참여해 해당 서버 멤버의 다이렉트 메시지를 허용한 다음 테스트 메시지를 보내세요.",
-      "hint": "예약 알림은 이 기기에서 계산됩니다. 계속 받으려면 최소 3일에 한 번 Neocom Desk를 여세요. 가격 구간 알림은 퀵바의 아이템 ID를 업로드합니다."
+      "refused": "Discord가 마지막 메시지를 거부했습니다. 앱을 계정에 추가하거나, 앱과 함께 있는 서버의 DM을 허용하세요.",
+      "notLinkedYet": "아직 연결되지 않았습니다.",
+      "stillRefused": "여전히 거부됩니다.",
+      "hintScheduled": "예약 알림을 계속 받으려면 3일마다 앱을 여세요.",
+      "hintZone": "가격 구간 알림은 퀵바의 아이템 ID를 업로드합니다."
     }
   },
   "killReport": {

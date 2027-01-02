@@ -3,7 +3,10 @@ import { VettingPublicFrame } from '@/features/corp/vetting/VettingPublicFrame';
 import { Panel } from '@/components/ui';
 import { DiscordLinkPage, LinkedPanel } from './DiscordLinkPage';
 import { DiscordLinksList } from './DiscordLinksPanel';
-import type { DiscordLinkResult } from '../../../functions/src/discordInstallModel';
+import type {
+  DiscordLinkResult,
+  DiscordServerLinkResult,
+} from '../../../functions/src/discordInstallModel';
 import { setDiscordLinkBackend, type DiscordLinkBackend } from './discordLinkClient';
 
 const PREVIEW = { discordName: 'Ripley', guildName: 'Halcyon Forge', expiresAt: 0 };
@@ -51,14 +54,14 @@ interface StoryProps {
     | 'settings';
 }
 
-const CORP: DiscordLinkResult = {
+const CORP: DiscordServerLinkResult = {
   guildName: 'Halcyon Forge',
   role: 'corpMember',
   renamed: true,
   roleSet: true,
   apply: null,
 };
-const OUTSIDER: DiscordLinkResult = {
+const OUTSIDER: DiscordServerLinkResult = {
   guildName: 'Halcyon Forge',
   role: 'public',
   renamed: false,

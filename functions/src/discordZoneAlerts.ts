@@ -1,8 +1,10 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { ESI_BASE, esiGet } from './esiClient.js';
 import { DISCORD_ZONE_WATCHES, dmDeviceId, dmToken } from './discordPersonalLink.js';
+import { withDiscordDms } from './discordDmPush.js';
+import type { DiscordFeedDeps } from './discordOfficerPost.js';
 import { esiNames } from './esiNames.js';
-import { isFiniteNumber, isPlainRecord } from './guards.js';
+import { isFiniteNumber, isId, isPlainRecord } from './guards.js';
 import { readZone, type ZoneHistoryPoint, type ZoneReading } from './priceZoneRule.js';
 import {
   DEVICE_REGISTRATIONS_COLLECTION,
@@ -10,6 +12,7 @@ import {
   type PushSender,
 } from './projectionStore.js';
 import { suppressPush } from './quietHours.js';
+import { utcDay } from './timeConstants.js';
 
 export const ZONE_TYPES_PER_CHARACTER = 100;
 export const ZONE_HISTORY_READS_PER_RUN = 200;
@@ -27,12 +30,9 @@ interface ZoneWatch extends ZoneInput {
   checkedDay: string;
 }
 
-const id = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
-
 export function parseZoneInput(raw: unknown): ZoneInput | null {
-  if (!isPlainRecord(raw) || !id(raw.regionId) || !Array.isArray(raw.typeIds)) return null;
-  const typeIds = [...new Set(raw.typeIds.filter(id))]
+  if (!isPlainRecord(raw) || !isId(raw.regionId) || !Array.isArray(raw.typeIds)) return null;
+  const typeIds = [...new Set(raw.typeIds.filter(isId))]
     .slice(0, ZONE_TYPES_PER_CHARACTER)
     .sort((a, b) => a - b);
   return typeIds.length === 0 ? null : { regionId: raw.regionId, typeIds };
@@ -62,7 +62,10 @@ export async function saveZoneWatch(
   });
 }
 
-export type HistoryRead = ZoneHistoryPoint[] | 'stop' | null;
+export interface HistoryRead {
+  points: ZoneHistoryPoint[] | null;
+  stop: boolean;
+}
 
 export async function fetchRegionHistory(
   regionId: number,
@@ -72,14 +75,13 @@ export async function fetchRegionHistory(
   const got = await esiGet(`${ESI_BASE}/markets/${regionId}/history/?type_id=${typeId}`, {
     fetchImpl,
   });
-  if (got.kind === 'backoff') return 'stop';
-  if (got.kind !== 'ok') return null;
-  if (!Array.isArray(got.body)) return null;
+  if (got.kind === 'backoff') return { points: null, stop: true };
+  if (got.kind !== 'ok' || !Array.isArray(got.body)) return { points: null, stop: false };
   const points = got.body.filter(
     (p): p is ZoneHistoryPoint =>
       isPlainRecord(p) && typeof p.date === 'string' && isFiniteNumber(p.average)
   );
-  return got.budgetLow && points.length === 0 ? 'stop' : points;
+  return { points, stop: got.budgetLow };
 }
 
 export interface ZoneRunDeps {
@@ -120,9 +122,9 @@ async function readingsFor(
       continue;
     }
     budget.left--;
-    const points = await deps.history(watch.regionId, typeId);
-    if (points === 'stop') {
-      budget.stopped = true;
+    const { points, stop } = await deps.history(watch.regionId, typeId);
+    if (stop) budget.stopped = true;
+    if (stop && points === null) {
       complete = false;
       continue;
     }
@@ -162,7 +164,7 @@ async function sendZoneFires(
 
 export async function runDiscordZoneAlerts(deps: ZoneRunDeps): Promise<ZoneRunSummary> {
   const now = deps.now();
-  const today = new Date(now).toISOString().slice(0, 10);
+  const today = utcDay(now);
   const due = await deps.db
     .collection(DISCORD_ZONE_WATCHES)
     .where('checkedDay', '<', today)
@@ -205,4 +207,20 @@ export async function runDiscordZoneAlerts(deps: ZoneRunDeps): Promise<ZoneRunSu
   }
   summary.reads = ZONE_HISTORY_READS_PER_RUN - budget.left;
   return summary;
+}
+
+const noDevicePush: PushSender = {
+  send: async () => {
+    throw new Error('Price zone alerts send only Discord DMs');
+  },
+};
+
+export function runDiscordZoneAlertsJob(deps: DiscordFeedDeps): Promise<ZoneRunSummary> {
+  return runDiscordZoneAlerts({
+    db: deps.db,
+    now: deps.now,
+    push: withDiscordDms(noDevicePush, () => deps),
+    history: (regionId, typeId) => fetchRegionHistory(regionId, typeId, deps.fetchImpl),
+    log: deps.log,
+  });
 }

@@ -169,7 +169,6 @@ async function rebuildOnce(
       return (eventId) => dmEvents(characterId).has(eventId) && hasEventScope(eventId, scopes);
     }
   );
-  if (dmRows.size > 0) await deps.uploadDiscordDm?.(dmRows);
 
   const rowsByCharacter = await rowsWhere(characters, async (characterId) => {
     if (!browserEnabled || timedOff) return () => false;
@@ -185,4 +184,5 @@ async function rebuildOnce(
     await enabledEveTypesByCharacter(deps),
     await serverRegistrationsByCharacter(deps)
   );
+  if (dmRows.size > 0) await deps.uploadDiscordDm?.(dmRows);
 }

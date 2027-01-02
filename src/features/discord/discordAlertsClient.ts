@@ -36,7 +36,6 @@ const firebaseBackend: DiscordAlertsBackend = {
   save: async (characterId, events) => {
     const { saveDiscordDm } = await import('@/features/notifications/discordDmUpload');
     await saveDiscordDm(characterId, events);
-    rememberDiscordDmEvents(characterId, events);
     scheduleProjectionRebuild(Promise.resolve());
   },
   test: (characterId) => signedIn(characterId, 'testDiscordDmCallable'),

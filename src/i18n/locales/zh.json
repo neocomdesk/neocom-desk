@@ -26061,7 +26061,9 @@
       "settings": "设置 › Discord",
       "personal": {
         "summary": "{{character}} 已关联到 {{discordName}}。",
-        "choose": "选择提醒"
+        "choose": "选择提醒",
+        "refused": "Discord 拒绝了第一条消息。请将应用添加到你的账号，然后发送测试。",
+        "test": "在设置中发送测试"
       }
     },
     "links": {
@@ -26096,7 +26098,7 @@
       "title": "通过私信接收提醒",
       "loading": "正在检查 Discord 关联",
       "unavailable": "无法检查你的 Discord 关联。",
-      "howTo": "在 Discord 中将应用添加到你的账号，打开与它的私信并运行 /link。",
+      "howTo": "在 Discord 中将应用添加到你的账号，打开与它的私信并运行 <cmd>/link</cmd>。",
       "add": "添加到 Discord",
       "linkedAlready": "我已关联",
       "sentTo": "发送给 Discord 上的 {{discordName}}。",
@@ -26106,8 +26108,11 @@
       "unlink": "取消关联",
       "unlinkFailed": "无法取消关联。",
       "saveFailed": "无法保存该选择。",
-      "refused": "Discord 拒绝了上一条消息。请将应用添加到你的 Discord 账号，或与它加入同一个服务器并允许该服务器成员发送私信，然后发送测试消息。",
-      "hint": "定时提醒在本设备上计算：请至少每三天打开一次 Neocom Desk，以便继续接收。价格区间提醒会上传快捷栏中物品的 ID。"
+      "refused": "Discord 拒绝了上一条消息。请将应用添加到你的账号，或允许来自你与它共同服务器的私信。",
+      "notLinkedYet": "尚未关联。",
+      "stillRefused": "仍被拒绝。",
+      "hintScheduled": "每 3 天打开一次应用，以继续接收定时提醒。",
+      "hintZone": "价格区间提醒会上传快捷栏中物品的 ID。"
     }
   },
   "killReport": {

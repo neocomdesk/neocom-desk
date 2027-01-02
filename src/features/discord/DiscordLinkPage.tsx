@@ -1,3 +1,4 @@
+import { AddDiscordAppLink } from './DiscordAlertsPanel';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -140,11 +141,13 @@ function LinkPanel({ token, preview, characters, signingIn, onSignIn }: LinkPane
   return (
     <Panel title={t('discord.link.panelTitle', { discordName: preview.discordName })}>
       <div className="space-y-4 text-sm">
-        <p className="text-text-dim">
-          {preview.personal
-            ? t('discord.link.personal.intro', { discordName: preview.discordName })
-            : t('discord.link.intro', { discordName: preview.discordName, guildName })}
-        </p>
+        {(!preview.personal || characters?.length === 0) && (
+          <p className="text-text-dim">
+            {preview.personal
+              ? t('discord.link.personal.intro', { discordName: preview.discordName })
+              : t('discord.link.intro', { discordName: preview.discordName, guildName })}
+          </p>
+        )}
         {characters?.length === 0 && (
           <div className="flex flex-col items-start gap-2">
             <EveSsoButton
@@ -217,7 +220,7 @@ interface LinkedPanelProps {
 
 export function LinkedPanel({ discordName, name, result }: LinkedPanelProps) {
   const { t } = useTranslation();
-  if (result.personal) {
+  if ('personal' in result) {
     return (
       <PersonalLinkedPanel
         discordName={discordName}
@@ -275,15 +278,21 @@ function PersonalLinkedPanel({
         <p>{t('discord.linked.personal.summary', { discordName, character: name })}</p>
         {!delivered && (
           <Well tone="warning" as="p">
-            {t('discord.alerts.refused')}
+            {t('discord.linked.personal.refused')}
           </Well>
         )}
-        <Link
-          to="/settings/discord"
-          className={buttonClassName({ variant: 'primary', size: 'sm' })}
-        >
-          {t('discord.linked.personal.choose')}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {!delivered && <AddDiscordAppLink />}
+          <Link
+            to="/settings/discord"
+            className={buttonClassName({
+              variant: delivered ? 'primary' : 'ghost',
+              size: 'sm',
+            })}
+          >
+            {t(delivered ? 'discord.linked.personal.choose' : 'discord.linked.personal.test')}
+          </Link>
+        </div>
       </div>
     </Panel>
   );

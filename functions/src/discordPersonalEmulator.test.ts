@@ -21,7 +21,7 @@ import {
   unlinkDiscordAlerts,
 } from './discordPersonalStore.js';
 import { DiscordApiError } from './discordRest.js';
-import { runDiscordZoneAlerts, type HistoryRead } from './discordZoneAlerts.js';
+import { runDiscordZoneAlerts } from './discordZoneAlerts.js';
 import { DEVICE_REGISTRATIONS_COLLECTION, PROJECTIONS_COLLECTION } from './projectionStore.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
 
@@ -87,7 +87,14 @@ const push = () =>
 
 const fire = (eventId: string, occurrenceKey: string, fireAt = String(now)) => ({
   token: dmToken(PILOT),
-  data: { eventId, occurrenceKey, fireAt, title: 'Job done', body: 'Rifter is ready' },
+  data: {
+    characterId: String(PILOT),
+    eventId,
+    occurrenceKey,
+    fireAt,
+    title: 'Job done',
+    body: 'Rifter is ready',
+  },
 });
 
 const registration = () =>
@@ -181,7 +188,7 @@ emulatorSuite('personal Discord alerts', () => {
     await link(PILOT);
     await save(['priceZoneEntered'], { zone: { regionId: 10000002, typeIds: [34] } });
     messages.length = 0;
-    const history = (latest: number): HistoryRead =>
+    const history = (latest: number) =>
       Array.from({ length: 40 }, (_, i) => ({
         date: new Date(now - (i + 1) * DAY).toISOString().slice(0, 10),
         average: i === 0 ? latest : 100,
@@ -192,7 +199,7 @@ emulatorSuite('personal Discord alerts', () => {
         db,
         now: () => now,
         push: push(),
-        history: async () => history(latest),
+        history: async () => ({ points: history(latest), stop: false }),
         names: async () => new Map([[34, 'Tritanium']]),
         log: () => undefined,
       });
@@ -203,5 +210,31 @@ emulatorSuite('personal Discord alerts', () => {
     await expect(run()).resolves.toMatchObject({ watches: 0, sent: 0 });
     expect(messages).toHaveLength(1);
     expect(messages[0]).toContain('Tritanium is low');
+  });
+
+  it('sends nothing for another Character addressed to the same token', async () => {
+    await link(PILOT);
+    await save(['industryJobComplete']);
+    messages.length = 0;
+    const forged = fire('industryJobComplete', '12:job:1');
+    await push().send({ ...forged, data: { ...forged.data, characterId: String(STRANGER) } });
+    expect(messages).toHaveLength(0);
+  });
+
+  it('keeps the choices when another device uploads rows from a stale list', async () => {
+    await link(PILOT);
+    await save(['newMail']);
+    await expect(
+      saveDiscordAlerts(deps(), caller(PILOT), { accessToken: `tok-${PILOT}`, rows: [] })
+    ).resolves.toEqual({ events: ['newMail'] });
+  });
+
+  it('leaves the current link alone when a used address is opened again', async () => {
+    const first = personalToken();
+    await link(PILOT, first);
+    await link(PILOT, personalToken('700000000000000002'));
+    await expect(link(PILOT, first)).rejects.toThrow('already used');
+    const [held] = await personalLinksOf(db, PILOT);
+    expect(held?.link.discordUserId).toBe('700000000000000002');
   });
 });

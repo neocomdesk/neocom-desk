@@ -58,7 +58,6 @@ import {
   testDiscordDm,
   unlinkDiscordAlerts,
 } from './discordPersonalStore.js';
-import { fetchRegionHistory, runDiscordZoneAlerts } from './discordZoneAlerts.js';
 import { purgeDiscordDmRecords } from './discordDmPurge.js';
 import {
   getDiscordInstall,
@@ -598,20 +597,6 @@ export const dispatchProjections = onSchedule(
     else logInfo('Server event poll finished', { ...polled.value, ...serverStats.snapshot() });
     const hourly = isHourlyTick(Date.now());
     await runDiscordSchedule(discordFeedDeps(), { hourly, info: logInfo, error: logError });
-    if (hourly) {
-      try {
-        const summary = await runDiscordZoneAlerts({
-          db,
-          now: () => Date.now(),
-          push: messaging,
-          history: fetchRegionHistory,
-          log: (message, data) => logWarn(message, data),
-        });
-        logInfo('Discord price zone alerts finished', { ...summary });
-      } catch (error) {
-        logError('Discord price zone alerts failed', { error: String(error) });
-      }
-    }
     if (hourly) {
       try {
         const summary = await bookVersioned(() => finalizeDueRemovals(corpSyncDeps()));

@@ -61,6 +61,7 @@ Settings > Discord, per Character, no corporation needed (issue #8049). The pilo
 - Kinds: everything the server can time or watch (`DM_EVENT_IDS`): server-pushed kinds, kinds with a projection, and price zone entry. EVE in-game notification types and alerts the app can only see live (undercuts, price alerts) are not offered.
 - Server: the link is a `discordPersonalLinks` doc; sending reuses the push pipeline through a per-Character registration whose token is `discord:<characterId>` (`discordDmPush.ts`). One DM per occurrence key. A refused DM is recorded and shown with how to fix it.
 - Scheduled kinds come from this device's 72-hour projections, whatever the browser notification settings say. Price zone alerts upload the Quickbar type ids (at most 100, never owned items); the server reads region history once a day (`discordZoneAlerts.ts`).
+- Only a ticked box changes the choices; a device uploading rows reads them back. `registerDevice` refuses the `discord:` token and `discord-` device id, and a DM goes out only when the push names the same Character.
 - Quiet hours apply. Unlink, account purge or a new owner of the Character deletes the link, registration, rows and watch.
 
 ## Alerts page (`/alerts`)

@@ -3,8 +3,10 @@ import { db } from '@/db';
 import { soonestRows, type ProjectionRow } from '@/engine/projection';
 import { HOUR_MS } from '@/lib/age';
 import { callSignedIn } from '@/sync/signedInCallable';
+import { callableErrorReason } from '@/lib/callableError';
+import type { DiscordAlertsSaved } from '../../../functions/src/discordInstallModel';
 import type { NotificationEventId } from './events';
-import { discordDmEvents } from './discordDmState';
+import { DM_EVENT_IDS, discordDmEvents, rememberDiscordDmEvents } from './discordDmState';
 import { routeRulesForServer } from './nearbyRouteRules';
 import { currentHub } from './pollDomains/priceAlerts';
 import { hydrateNotificationPreferences, useNotificationPreferences } from './preferencesStore';
@@ -32,7 +34,7 @@ async function payload(
     new Map([[characterId, { serverEvents, serverInputs }]])
   );
   return {
-    events: [...events].sort(),
+    ...(rows ? {} : { events: [...events].sort() }),
     serverEvents,
     serverInputs,
     quietHours: quietHoursPayload(useNotificationPreferences.getState().value),
@@ -55,7 +57,15 @@ export async function saveDiscordDm(
   if (rows && last?.body === body && Date.now() - last.at < HOUR_MS) return;
   lastUpload.delete(characterId);
   const accessToken = await getValidAccessToken(characterId);
-  await callSignedIn(characterId, 'saveDiscordAlertsCallable', { ...data, accessToken });
+  const saved = await callSignedIn<unknown, DiscordAlertsSaved>(
+    characterId,
+    'saveDiscordAlertsCallable',
+    { ...data, accessToken }
+  );
+  rememberDiscordDmEvents(
+    characterId,
+    DM_EVENT_IDS.filter((id) => saved.events.includes(id))
+  );
   if (rows) lastUpload.set(characterId, { body, at: Date.now() });
 }
 
@@ -66,6 +76,10 @@ export async function uploadDiscordDmRows(
     try {
       await saveDiscordDm(characterId, discordDmEvents(characterId), rows);
     } catch (err) {
+      if (callableErrorReason(err) === 'not-linked') {
+        rememberDiscordDmEvents(characterId, []);
+        continue;
+      }
       console.error('Discord alert upload failed', err);
     }
   }

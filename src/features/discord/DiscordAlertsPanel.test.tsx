@@ -31,7 +31,9 @@ describe('DiscordAlerts', () => {
   it('says how to link when not linked', async () => {
     setDiscordAlertsBackend(backend({ linked: false }));
     render(<DiscordAlerts characterId={10} />);
-    expect(await screen.findByText(t.howTo)).toBeInTheDocument();
+    expect(await screen.findByText('/link')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: t.linkedAlready }));
+    expect(await screen.findByText(t.notLinkedYet)).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 

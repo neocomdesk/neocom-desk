@@ -18,6 +18,7 @@ import {
   type DiscordInstall,
   type DiscordLinkPreview,
   type DiscordLinkResult,
+  type DiscordServerLinkResult,
   type DiscordRoleKey,
   type DmKind,
   type DmOff,
@@ -198,7 +199,7 @@ async function writeLink(
 async function discordVettingInvite(
   deps: DiscordLinkDeps,
   install: DiscordInstall
-): Promise<DiscordLinkResult['apply']> {
+): Promise<DiscordServerLinkResult['apply']> {
   const corporationId = install.corporationId;
   const remembered = install.vettingInviteCode;
   if (remembered !== undefined) {
@@ -231,14 +232,7 @@ export async function linkDiscordAccount(
   const payload = readToken(deps, input.token);
   if (isPersonalPayload(payload)) {
     const delivered = await linkPersonalAccount(deps, actor, payload, input.token as string);
-    return {
-      guildName: '',
-      role: 'public',
-      renamed: false,
-      roleSet: false,
-      apply: null,
-      personal: { delivered },
-    };
+    return { personal: { delivered } };
   }
   const { install, app, guildName } = await installFor(deps, payload);
   const characterIds = await playerCharacterIds(

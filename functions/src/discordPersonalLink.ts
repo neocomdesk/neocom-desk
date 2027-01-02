@@ -7,6 +7,7 @@ export const DISCORD_PERSONAL_LINKS = 'discordPersonalLinks';
 export const DISCORD_USED_LINKS = 'discordUsedLinks';
 export const DISCORD_DM_SENT = 'discordDmSent';
 export const DISCORD_ZONE_WATCHES = 'discordZoneWatches';
+export const DISCORD_DEVICE_PREFIX = 'discord-';
 export const DISCORD_TOKEN_PREFIX = 'discord:';
 
 export interface PersonalLink {
@@ -22,7 +23,7 @@ export interface PersonalLink {
   refused?: { at: number; code: number | null };
 }
 
-export const dmDeviceId = (characterId: number): string => `discord-${characterId}`;
+export const dmDeviceId = (characterId: number): string => `${DISCORD_DEVICE_PREFIX}${characterId}`;
 export const dmToken = (characterId: number): string => `${DISCORD_TOKEN_PREFIX}${characterId}`;
 
 export const digestId = (value: string): string =>

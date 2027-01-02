@@ -28487,7 +28487,9 @@
       "settings": "Ajustes, Discord",
       "personal": {
         "summary": "{{character}} está vinculado a {{discordName}}.",
-        "choose": "Elegir alertas"
+        "choose": "Elegir alertas",
+        "refused": "Discord rechazó el primer mensaje. Añade la aplicación a tu cuenta y envía una prueba.",
+        "test": "Enviar una prueba en Ajustes"
       }
     },
     "links": {
@@ -28522,7 +28524,7 @@
       "title": "Tus alertas por MD",
       "loading": "Comprobando tu vínculo de Discord",
       "unavailable": "No se pudo comprobar tu vínculo de Discord.",
-      "howTo": "En Discord, añade la aplicación a tu cuenta, abre un mensaje con ella y ejecuta /link.",
+      "howTo": "En Discord, añade la aplicación a tu cuenta, abre un mensaje con ella y ejecuta <cmd>/link</cmd>.",
       "add": "Añadir a Discord",
       "linkedAlready": "Ya he vinculado",
       "sentTo": "Se envían a {{discordName}} en Discord.",
@@ -28532,8 +28534,11 @@
       "unlink": "Desvincular",
       "unlinkFailed": "No se pudo desvincular.",
       "saveFailed": "No se pudo guardar esa opción.",
-      "refused": "Discord rechazó el último mensaje. Añade la aplicación a tu cuenta de Discord, o comparte un servidor con ella y permite los mensajes directos de los miembros de ese servidor, y envía después un mensaje de prueba.",
-      "hint": "Las alertas programadas se calculan en este dispositivo: abre Neocom Desk al menos cada tres días para seguir recibiéndolas. Las alertas de zona de precio suben los ID de los objetos de tu Quickbar."
+      "refused": "Discord rechazó el último mensaje. Añade la aplicación a tu cuenta o permite los MD de un servidor que compartas con ella.",
+      "notLinkedYet": "Aún no está vinculado.",
+      "stillRefused": "Sigue rechazado.",
+      "hintScheduled": "Abre la aplicación cada 3 días para seguir recibiendo las alertas programadas.",
+      "hintZone": "Las alertas de zona de precio suben los ID de los objetos de tu Quickbar."
     }
   },
   "killReport": {

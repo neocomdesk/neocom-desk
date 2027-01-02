@@ -90,8 +90,13 @@ export interface DiscordDmCheck {
   delivered: boolean;
 }
 
-export interface DiscordLinkResult {
-  personal?: DiscordDmCheck;
+export interface DiscordAlertsSaved {
+  events: string[];
+}
+
+export type DiscordLinkResult = DiscordServerLinkResult | { personal: DiscordDmCheck };
+
+export interface DiscordServerLinkResult {
   guildName: string;
   role: DiscordRoleKey;
   renamed: boolean;

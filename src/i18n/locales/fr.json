@@ -28487,7 +28487,9 @@
       "settings": "Paramètres, Discord",
       "personal": {
         "summary": "{{character}} est lié à {{discordName}}.",
-        "choose": "Choisir les alertes"
+        "choose": "Choisir les alertes",
+        "refused": "Discord a refusé le premier message. Ajoutez l'application à votre compte, puis envoyez un test.",
+        "test": "Envoyer un test dans les réglages"
       }
     },
     "links": {
@@ -28522,7 +28524,7 @@
       "title": "Vos alertes en MP",
       "loading": "Vérification de votre liaison Discord",
       "unavailable": "Impossible de vérifier votre liaison Discord.",
-      "howTo": "Dans Discord, ajoutez l'application à votre compte, ouvrez un message avec elle et lancez /link.",
+      "howTo": "Dans Discord, ajoutez l'application à votre compte, ouvrez un message avec elle et lancez <cmd>/link</cmd>.",
       "add": "Ajouter à Discord",
       "linkedAlready": "J'ai lié mon compte",
       "sentTo": "Envoyées à {{discordName}} sur Discord.",
@@ -28532,8 +28534,11 @@
       "unlink": "Délier",
       "unlinkFailed": "Impossible de délier.",
       "saveFailed": "Impossible d'enregistrer ce choix.",
-      "refused": "Discord a refusé le dernier message. Ajoutez l'application à votre compte Discord, ou partagez un serveur avec elle et autorisez les messages privés des membres de ce serveur, puis envoyez un message test.",
-      "hint": "Les alertes planifiées sont calculées sur cet appareil : ouvrez Neocom Desk au moins tous les trois jours pour continuer à les recevoir. Les alertes de zone de prix envoient les ID des objets de votre Quickbar."
+      "refused": "Discord a refusé le dernier message. Ajoutez l'application à votre compte ou autorisez les MP d'un serveur que vous partagez avec elle.",
+      "notLinkedYet": "Pas encore lié.",
+      "stillRefused": "Toujours refusé.",
+      "hintScheduled": "Ouvrez l'application tous les 3 jours pour continuer à recevoir les alertes planifiées.",
+      "hintZone": "Les alertes de zone de prix envoient les ID des objets de votre Quickbar."
     }
   },
   "killReport": {

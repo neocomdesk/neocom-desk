@@ -1,6 +1,6 @@
 import { FieldValue, type DocumentReference, type Firestore } from 'firebase-admin/firestore';
 import { appUrlOf, findDiscordApp, type DiscordApp } from './discordApps.js';
-import { cleanText, postBody } from './discordFormat.js';
+import { cleanText } from './discordFormat.js';
 import {
   DISCORD_DM_SENT,
   DISCORD_TOKEN_PREFIX,
@@ -8,8 +8,13 @@ import {
   personalLinksOf,
   type PersonalLink,
 } from './discordPersonalLink.js';
-import { DiscordApiError, discordFailure, statusOf, type DiscordBot } from './discordRest.js';
-import { isPlainRecord } from './guards.js';
+import {
+  DiscordApiError,
+  discordFailure,
+  sendDirectMessage,
+  statusOf,
+  type DiscordBot,
+} from './discordRest.js';
 import type { PushSender } from './projectionStore.js';
 import { HOUR_MS } from './timeConstants.js';
 
@@ -31,15 +36,13 @@ export async function sendPersonalDm(
   content: string
 ): Promise<DmResult> {
   try {
-    let channelId = link.channelId;
-    if (channelId === undefined) {
-      const channel = await deps.rest(app, 'POST', '/users/@me/channels', {
-        recipient_id: link.discordUserId,
-      });
-      channelId = isPlainRecord(channel) && typeof channel.id === 'string' ? channel.id : undefined;
-      if (channelId === undefined) throw new Error('Discord opened no DM channel');
-    }
-    await deps.rest(app, 'POST', `/channels/${channelId}/messages`, postBody(content));
+    const channelId = await sendDirectMessage(
+      deps,
+      app,
+      link.discordUserId,
+      content,
+      link.channelId
+    );
     await ref.update({ channelId, refused: FieldValue.delete() });
     return 'sent';
   } catch (err) {
@@ -90,6 +93,10 @@ async function claimDm(
 
 async function deliverDm(deps: DmPushDeps, token: string, data: Record<string, string>) {
   const characterId = Number(token.slice(DISCORD_TOKEN_PREFIX.length));
+  if (data.characterId !== String(characterId)) {
+    deps.log('Discord DM dropped: Character does not match', { characterId });
+    return;
+  }
   const links = await personalLinksOf(deps.db, characterId);
   if (links.length === 0) throw deadToken();
   for (const { ref, link } of links) {

@@ -27303,7 +27303,9 @@
       "settings": "Settings, Discord",
       "personal": {
         "summary": "{{character}} is linked to {{discordName}}.",
-        "choose": "Choose alerts"
+        "choose": "Choose alerts",
+        "refused": "Discord refused the first message. Add the app to your account, then send a test.",
+        "test": "Send a test in Settings"
       }
     },
     "links": {
@@ -27338,7 +27340,7 @@
       "title": "Your alerts by DM",
       "loading": "Checking your Discord link",
       "unavailable": "Could not check your Discord link.",
-      "howTo": "In Discord, add the app to your account, open a message to it and run /link.",
+      "howTo": "In Discord, add the app to your account, open a message to it and run <cmd>/link</cmd>.",
       "add": "Add to Discord",
       "linkedAlready": "I have linked",
       "sentTo": "Sent to {{discordName}} on Discord.",
@@ -27348,8 +27350,11 @@
       "unlink": "Unlink",
       "unlinkFailed": "Could not unlink.",
       "saveFailed": "Could not save that choice.",
-      "refused": "Discord refused the last message. Add the app to your Discord account, or share a server with it and allow direct messages from that server's members, then send a test message.",
-      "hint": "Scheduled alerts are worked out on this device: open Neocom Desk at least every three days to keep them coming. Price zone alerts upload the item IDs in your Quickbar."
+      "refused": "Discord refused the last message. Add the app to your account, or allow DMs from a server you share with it.",
+      "notLinkedYet": "Not linked yet.",
+      "stillRefused": "Still refused.",
+      "hintScheduled": "Open the app every 3 days to keep scheduled alerts coming.",
+      "hintZone": "Price zone alerts upload your Quickbar item IDs."
     }
   },
   "killReport": {
