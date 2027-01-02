@@ -207,30 +207,33 @@ async function ownedHullPlaces(loaded: Loaded, hullTypeIds: ReadonlySet<number>)
   );
   const distance = new Map<string, number | null>();
   try {
-    const basis = await loadJumpBasis();
     const owners = [...new Set(copies.map((c) => c.characterId))];
+    const bases = new Map(
+      await Promise.all(owners.map(async (id) => [id, await loadJumpBasis(id)] as const))
+    );
     const origins = new Map(
       await Promise.all(
         owners.map(async (id) => [id, await loadCurrentSystemId(id).catch(() => null)] as const)
       )
     );
-    const pairs = new Map<string, { origin: number; systemId: number }>();
+    const pairs = new Map<string, { owner: number; origin: number; systemId: number }>();
     for (const c of copies) {
       const origin = origins.get(c.characterId) ?? null;
       const systemId = systemOf.get(c.locationId);
       if (origin !== null && systemId != null)
-        pairs.set(`${origin}:${systemId}`, { origin, systemId });
+        pairs.set(`${c.characterId}:${systemId}`, { owner: c.characterId, origin, systemId });
     }
     await Promise.all(
-      [...pairs].map(async ([key, { origin, systemId }]) => {
-        const result = await jumpsBetween(origin, systemId, basis);
+      [...pairs].map(async ([key, { owner, origin, systemId }]) => {
+        const result = await jumpsBetween(origin, systemId, bases.get(owner)!);
         distance.set(key, result.kind === 'known' ? result.jumps : null);
       })
     );
-    return nearestOwnedHulls(copies, systemOf, (characterId, systemId) => {
-      const origin = origins.get(characterId) ?? null;
-      return origin === null ? null : (distance.get(`${origin}:${systemId}`) ?? null);
-    });
+    return nearestOwnedHulls(
+      copies,
+      systemOf,
+      (characterId, systemId) => distance.get(`${characterId}:${systemId}`) ?? null
+    );
   } catch {
     return nearestOwnedHulls(copies, systemOf, () => null);
   }

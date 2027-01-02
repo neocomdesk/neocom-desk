@@ -8,12 +8,13 @@ import {
   gatesOverLongerHoles,
   planLegAlternatives,
   routeSafetyNetwork,
+  type TripNetwork,
   type LegAlternatives,
   type RouteSafetyAssembly,
 } from '@/engine/route/routeSafetyTrip';
-import type { HoleEnds, HoleNetwork } from '@/engine/route/routeHoles';
+import type { HoleEnds } from '@/engine/route/routeHoles';
 import type { TheraConnection } from '@/engine/route/theraConnections';
-import type { AnsiblexGate } from '@/engine/route/ansiblex';
+import type { AnsiblexHop } from '@/engine/route/ansiblex';
 import type { JumpStart } from '@/engine/route/jumpLegs';
 import type { TripOptions } from '@/engine/route/tripPlan';
 import { planLocalTrip, type LocalTripResult } from '@/features/route/localRoute';
@@ -63,7 +64,7 @@ export interface RouteSafetyRequest {
   holes?: readonly TheraConnection[];
   pins?: readonly string[];
   listed?: readonly TheraConnection[] | null;
-  bridges?: readonly AnsiblexGate[] | null;
+  bridges?: readonly AnsiblexHop[] | null;
   jump?: RouteJumpSetup | null;
   jumpStart?: JumpStart | null;
 }
@@ -86,8 +87,8 @@ async function planRouteSafetyTrip(request: {
   stops: readonly number[];
   rules: RouteRules;
   tripOptions: TripOptions;
-  network: HoleNetwork;
-  networkEnds: { holes: readonly HoleEnds[]; bridges: readonly AnsiblexGate[] };
+  network: TripNetwork;
+  networkEnds: { holes: readonly HoleEnds[]; bridges: readonly AnsiblexHop[] };
   pins: Parameters<typeof planLegAlternatives>[2];
   jump: RouteJumpSetup | null;
 }): Promise<{

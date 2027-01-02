@@ -1,4 +1,9 @@
-import { crossesHole, findFlownRoute, flownJumpDistancesFrom } from '@/engine/route/holeDetour';
+import {
+  crossesHole,
+  findFlownRoute,
+  flownJumpDistancesFrom,
+  reversedOptions,
+} from '@/engine/route/holeDetour';
 import {
   highsecClosed,
   type FindJumpRouteOptions,
@@ -18,7 +23,7 @@ export type LocalRouteRules = Partial<RouteRules>;
 
 export type RouteGraphExtras = Pick<
   FindJumpRouteOptions,
-  'extraConnections' | 'freeSystems' | 'passThroughZarzakh'
+  'extraConnections' | 'oneWayConnections' | 'freeSystems' | 'passThroughZarzakh'
 >;
 
 function engineOptions(
@@ -32,6 +37,7 @@ function engineOptions(
     securityOf,
     avoid: new Set(rules.avoid ?? []),
     extraConnections: extras.extraConnections,
+    oneWayConnections: extras.oneWayConnections,
     freeSystems: extras.freeSystems,
     passThroughZarzakh: extras.passThroughZarzakh,
     closed: rules.barredFromHighsec && securityOf ? highsecClosed(securityOf) : undefined,
@@ -115,7 +121,7 @@ export async function localRoutesFromOrigin(
     securityLookupFor(rules.preference ?? 'shortest', rules.barredFromHighsec),
   ]);
   if (!graph) return { kind: 'unknown' };
-  const options = engineOptions(rules, securityOf, extras);
+  const options = reversedOptions(engineOptions(rules, securityOf, extras));
   const sweep = routeSweepFrom(graph, originSystemId, options);
   const holes = Boolean(options.freeSystems?.size);
   const routes = new Map<number, number[] | null>();

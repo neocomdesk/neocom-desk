@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { RoutePreferenceKind } from '@/engine/route/jumpRoute';
 import type { TheraConnection } from '@/engine/route/theraConnections';
 import { useAnsiblexGates } from './ansiblexGates';
+import { useBridgeHops } from './bridgeAccess';
 import { useRouteBridgeQuery } from './routeBridgeSettings';
 import { NO_HOLE_OVERRIDES, useRouteHoleQuery, type RouteHoleOverrides } from './routeHoleSettings';
 import { useRouteQuery, type RouteQuery } from './routeRules';
@@ -12,6 +13,7 @@ interface JumpBasisOptions {
   holeOverrides?: RouteHoleOverrides;
   bridgeOverride?: boolean | null;
   barredFromHighsec?: boolean;
+  shipGroupId?: number | null;
 }
 
 const NO_HOLES: readonly TheraConnection[] = [];
@@ -21,6 +23,7 @@ export function useJumpBasisInputs({
   holeOverrides = NO_HOLE_OVERRIDES,
   bridgeOverride = null,
   barredFromHighsec = false,
+  shipGroupId = null,
 }: JumpBasisOptions) {
   const baseQuery = useRouteQuery(preference);
   const routeQuery = useMemo(
@@ -40,7 +43,9 @@ export function useJumpBasisInputs({
   const listed = holesState.kind === 'ready' ? holesState.listed : null;
   const bridgeQuery = useRouteBridgeQuery(bridgeOverride);
   const gateRecords = useAnsiblexGates();
-  const bridges =
-    bridgeQuery.enabled && bridgeQuery.hydrated && gateRecords !== undefined ? gateRecords : null;
+  const bridges = useBridgeHops(
+    bridgeQuery.enabled && bridgeQuery.hydrated && gateRecords !== undefined ? gateRecords : null,
+    shipGroupId
+  );
   return { routeQuery, holeQuery, holesState, holes, listed, bridgeQuery, gateRecords, bridges };
 }

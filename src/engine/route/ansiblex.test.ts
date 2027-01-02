@@ -3,12 +3,17 @@ import { findJumpRoute, routeCost, type JumpGraph } from './jumpRoute';
 import {
   ANSIBLEX_SEARCH,
   ANSIBLEX_TYPE_ID,
+  barredFromAnsiblex,
+  bridgeAccess,
   bridgeBetween,
   bridgeConnections,
+  bridgeHopKey,
   foundGate,
   parseAnsiblexName,
   parseGateList,
+  usableBridges,
   type AnsiblexGate,
+  type AnsiblexHop,
   type SystemLookup,
 } from './ansiblex';
 
@@ -46,6 +51,7 @@ const lookup: SystemLookup = (name) => {
 };
 
 const AD: AnsiblexGate = { fromId: A, toId: D, name: 'A-1 » 1DQ1-A - Highway' };
+const AD_HOP: AnsiblexHop = { ...AD, unchecked: false };
 
 describe('the structure search term', () => {
   it('is » with a space either side, since ESI will not search fewer than three characters', () => {
@@ -166,15 +172,17 @@ describe('foundGate', () => {
 });
 
 describe('bridgeConnections', () => {
-  it('is each pair of systems once, for the search to cross both ways', () => {
+  it('is each directed hop once', () => {
     expect(
       bridgeConnections([
-        AD,
-        { fromId: D, toId: A, name: 'back' },
-        { fromId: B, toId: E, name: '' },
+        AD_HOP,
+        { ...AD_HOP, name: 'twin' },
+        { fromId: D, toId: A, name: 'back', unchecked: false },
+        { fromId: B, toId: E, name: '', unchecked: false },
       ])
     ).toEqual([
       [A, D],
+      [D, A],
       [B, E],
     ]);
   });
@@ -182,7 +190,7 @@ describe('bridgeConnections', () => {
 
 describe('routing over a bridge', () => {
   it('takes the bridge when it is cheaper, as one jump', () => {
-    expect(findJumpRoute(GRAPH, A, E, { extraConnections: bridgeConnections([AD]) })).toEqual({
+    expect(findJumpRoute(GRAPH, A, E, { oneWayConnections: bridgeConnections([AD_HOP]) })).toEqual({
       kind: 'route',
       systems: [A, D, E],
     });
@@ -192,25 +200,122 @@ describe('routing over a bridge', () => {
     const options = {
       preference: 'prefer-highsec' as const,
       securityOf: (id: number) => (id === D ? -0.5 : 0.5),
-      extraConnections: bridgeConnections([AD]),
+      oneWayConnections: bridgeConnections([AD_HOP]),
     };
     expect(findJumpRoute(GRAPH, A, D, options)).toEqual({ kind: 'route', systems: [A, D] });
     const bridgeStep = routeCost(GRAPH, [A, D], options);
-    expect(bridgeStep).toBe(routeCost(GRAPH, [C, D], { ...options, extraConnections: undefined }));
+    expect(bridgeStep).toBe(routeCost(GRAPH, [C, D], { ...options, oneWayConnections: undefined }));
     expect(bridgeStep).toBeGreaterThan(1);
   });
 });
 
 describe('bridgeBetween', () => {
-  it('finds the gate a step crosses, either way it is flown', () => {
-    expect(bridgeBetween([AD], A, D)).toBe(AD);
-    expect(bridgeBetween([AD], D, A)).toBe(AD);
-    expect(bridgeBetween([AD], A, B)).toBeNull();
+  it('finds the hop a step crosses, only the way it goes', () => {
+    const DA: AnsiblexHop = { fromId: D, toId: A, name: 'D » A', unchecked: false };
+    expect(bridgeBetween([DA, AD_HOP], A, D)).toBe(AD_HOP);
+    expect(bridgeBetween([AD_HOP, DA], D, A)).toBe(DA);
+    expect(bridgeBetween([AD_HOP], D, A)).toBeNull();
+    expect(bridgeBetween([AD_HOP], A, B)).toBeNull();
+  });
+});
+
+const MINE = 99000001;
+const THEIRS = 99000002;
+
+function holders(entries: [number, number | null][]) {
+  return new Map(entries);
+}
+
+const ways = (hops: readonly AnsiblexHop[]) => hops.map((hop) => [hop.fromId, hop.toId]);
+
+describe('bridgeAccess', () => {
+  it.each([
+    ['my alliance holds the start', MINE, holders([[A, MINE]]), 'open'],
+    ['another alliance holds the start', MINE, holders([[A, THEIRS]]), 'closed'],
+    ['nobody claims the start', MINE, holders([[A, null]]), 'closed'],
+    ['the start is not in the sov data', MINE, holders([[B, MINE]]), 'unchecked'],
+    ['the sov data is not here', MINE, null, 'unchecked'],
+    ['the alliance is not known', undefined, holders([[A, THEIRS]]), 'unchecked'],
+    ['the Character has no alliance', null, null, 'closed'],
+  ])('reads %s', (_name, allianceId, held, access) => {
+    expect(bridgeAccess(A, { allianceId, holders: held })).toBe(access);
+  });
+});
+
+describe('usableBridges', () => {
+  it('judges the two directions apart, by who holds the system each jump starts in', () => {
+    const held = holders([
+      [A, THEIRS],
+      [D, MINE],
+    ]);
+    expect(usableBridges([AD], { allianceId: MINE, holders: held })).toEqual([
+      { fromId: D, toId: A, name: AD.name, unchecked: false },
+    ]);
   });
 
-  it('prefers the gate standing in the system the step leaves', () => {
-    const DA: AnsiblexGate = { fromId: D, toId: A, name: 'D » A' };
-    expect(bridgeBetween([DA, AD], A, D)).toBe(AD);
-    expect(bridgeBetween([AD, DA], D, A)).toBe(DA);
+  it('keeps both directions, marked unchecked, while access is not known', () => {
+    expect(usableBridges([AD], { allianceId: undefined, holders: null })).toEqual([
+      { ...AD, unchecked: true },
+      { fromId: D, toId: A, name: AD.name, unchecked: true },
+    ]);
+  });
+
+  it('names each direction by the gate listed for it, when both ends are listed', () => {
+    const back: AnsiblexGate = { fromId: D, toId: A, name: '1DQ1-A » A-1 - Back' };
+    const held = holders([
+      [A, MINE],
+      [D, MINE],
+    ]);
+    expect(usableBridges([AD, back], { allianceId: MINE, holders: held })).toEqual([
+      AD_HOP,
+      { ...back, unchecked: false },
+    ]);
+  });
+
+  it('gives a Character with no alliance no bridges', () => {
+    expect(usableBridges([AD], { allianceId: null, holders: null })).toEqual([]);
+  });
+
+  it.each([547, 485, 1538, 4594, 5120, 659, 30])('gives a group %i hull no bridges', (group) => {
+    expect(barredFromAnsiblex(group)).toBe(true);
+    expect(
+      usableBridges([AD], { allianceId: undefined, holders: null, shipGroupId: group })
+    ).toEqual([]);
+  });
+
+  it.each([
+    ['Rorqual', 883],
+    ['freighter', 513],
+    ['jump freighter', 902],
+  ])('lets a %s use them', (_name, group) => {
+    expect(barredFromAnsiblex(group)).toBe(false);
+    expect(
+      ways(usableBridges([AD], { allianceId: undefined, holders: null, shipGroupId: group }))
+    ).toEqual([
+      [A, D],
+      [D, A],
+    ]);
+  });
+
+  it('routes a hop only the way it goes', () => {
+    const held = holders([
+      [A, MINE],
+      [D, THEIRS],
+    ]);
+    const hops = usableBridges([AD], { allianceId: MINE, holders: held });
+    const options = { oneWayConnections: bridgeConnections(hops) };
+    expect(findJumpRoute(GRAPH, A, E, options)).toEqual({ kind: 'route', systems: [A, D, E] });
+    expect(findJumpRoute(GRAPH, E, A, options)).toEqual({
+      kind: 'route',
+      systems: [E, D, C, B, A],
+    });
+    expect(bridgeBetween(hops, A, D)).toEqual(AD_HOP);
+    expect(bridgeBetween(hops, D, A)).toBeNull();
+  });
+});
+
+describe('bridgeHopKey', () => {
+  it('keys a hop by its direction', () => {
+    expect(bridgeHopKey(1, 2)).not.toBe(bridgeHopKey(2, 1));
   });
 });

@@ -1,4 +1,5 @@
 import { securityBand } from '../securityStatus';
+import { CAPITAL_GROUP_IDS, SUPERCAPITAL_GROUP_IDS } from './docks';
 import { isWormholeSystem } from './routeSafety';
 
 export const ANSIBLEX_TYPE_ID = 35841;
@@ -44,6 +45,10 @@ export interface GateListError {
 
 export function bridgePairKey(a: number, b: number): string {
   return a < b ? `${a}:${b}` : `${b}:${a}`;
+}
+
+export function bridgeHopKey(fromId: number, toId: number): string {
+  return `${fromId}>${toId}`;
 }
 
 type ReadGate = { kind: 'gate'; gate: AnsiblexGate } | Omit<GateListError, 'line' | 'text'>;
@@ -112,26 +117,57 @@ export function foundGate(
   return read.reason === 'unknown' ? { kind: 'unknown', names: read.names } : { kind: 'skip' };
 }
 
-export function bridgeConnections(gates: readonly AnsiblexGate[]): [number, number][] {
-  const seen = new Set<string>();
-  const pairs: [number, number][] = [];
-  for (const gate of gates) {
-    const key = bridgePairKey(gate.fromId, gate.toId);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    pairs.push([gate.fromId, gate.toId]);
-  }
-  return pairs;
+export type AnsiblexHop = AnsiblexGate & { unchecked: boolean };
+
+const BARRED_GROUP_IDS: ReadonlySet<number> = new Set([
+  ...CAPITAL_GROUP_IDS,
+  ...SUPERCAPITAL_GROUP_IDS,
+]);
+
+export function barredFromAnsiblex(shipGroupId: number): boolean {
+  return BARRED_GROUP_IDS.has(shipGroupId);
 }
 
-export function bridgeBetween(
-  gates: readonly AnsiblexGate[],
+export interface BridgePilot {
+  allianceId: number | null | undefined;
+  holders: ReadonlyMap<number, number | null> | null;
+  shipGroupId?: number | null;
+}
+
+export type BridgeAccess = 'open' | 'closed' | 'unchecked';
+
+export function bridgeAccess(startSystemId: number, pilot: BridgePilot): BridgeAccess {
+  if (pilot.allianceId === null) return 'closed';
+  const holder = pilot.holders?.get(startSystemId);
+  if (pilot.allianceId === undefined || holder === undefined) return 'unchecked';
+  return holder === pilot.allianceId ? 'open' : 'closed';
+}
+
+export function usableBridges(gates: readonly AnsiblexGate[], pilot: BridgePilot): AnsiblexHop[] {
+  if (pilot.shipGroupId != null && barredFromAnsiblex(pilot.shipGroupId)) return [];
+  const hops = new Map<string, AnsiblexHop>();
+  const add = (fromId: number, toId: number, name: string) => {
+    const key = bridgeHopKey(fromId, toId);
+    if (hops.has(key)) return;
+    const access = bridgeAccess(fromId, pilot);
+    if (access === 'closed') return;
+    hops.set(key, { fromId, toId, name, unchecked: access === 'unchecked' });
+  };
+  for (const { fromId, toId, name } of gates) add(fromId, toId, name);
+  for (const { fromId, toId, name } of gates) add(toId, fromId, name);
+  return [...hops.values()];
+}
+
+export function bridgeConnections(hops: readonly AnsiblexHop[]): [number, number][] {
+  const pairs = new Map<string, [number, number]>();
+  for (const { fromId, toId } of hops) pairs.set(bridgeHopKey(fromId, toId), [fromId, toId]);
+  return [...pairs.values()];
+}
+
+export function bridgeBetween<T extends AnsiblexHop>(
+  hops: readonly T[],
   from: number,
   to: number
-): AnsiblexGate | null {
-  return (
-    gates.find((gate) => gate.fromId === from && gate.toId === to) ??
-    gates.find((gate) => gate.fromId === to && gate.toId === from) ??
-    null
-  );
+): T | null {
+  return hops.find((hop) => hop.fromId === from && hop.toId === to) ?? null;
 }

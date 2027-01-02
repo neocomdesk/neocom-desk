@@ -51,7 +51,7 @@ export const skyhookNearbyDomain = defineDomain<
     });
     if (windows.length === 0) return [];
     const { skyhookRaidableNearbyJumps: withinJumps } = await currentThresholds(characterId);
-    const basis = await loadJumpBasis();
+    const basis = await loadJumpBasis(characterId);
     const distances = await localJumpDistances(originSystemId, basis.rules, basis.network);
     if (distances.kind === 'unknown') return null;
     return windows.map((hook) => ({

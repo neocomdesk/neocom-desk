@@ -21,6 +21,7 @@ import { cx } from '@/lib/cx';
 import { formatCountdown, formatDuration } from '@/lib/duration';
 import { useIsPhone } from '@/lib/useIsPhone';
 import type { RouteHolesState } from '@/features/route/useRouteHoles';
+import { BridgeAccessMark } from './BridgeAccessMark';
 import type { RouteSafetyLeg, RouteSafetyWay } from './useRouteSafety';
 import { useTripFuelCost, type TripFuelInput } from './TripFuel';
 import { formatNumber } from '@/lib/numberLocale';
@@ -352,6 +353,7 @@ function WayBox({
           >
             <Icon.BridgeHop size={Icon.ICON_SIZE.sm} aria-hidden="true" />
             <span>{t('travel.ways.bridge', { from: nameOf(from), to: nameOf(bridgeTo) })}</span>
+            {gate.unchecked && <BridgeAccessMark system={nameOf(from)} />}
             {gate.name !== '' && (
               <>
                 <Dot />
@@ -396,6 +398,7 @@ export interface LegWaysProps {
   now: number;
   holes: RouteHolesState['kind'];
   bridges: 'off' | 'none' | 'known';
+  capitalShip?: string;
   onSetUpBridges: (mode: 'search' | 'paste') => void;
   startNote?: string;
   fuel?: TripFuelInput;
@@ -439,6 +442,7 @@ function LegWaysPanel({
   now,
   holes,
   bridges,
+  capitalShip,
   onSetUpBridges,
   startNote,
   fuel,
@@ -464,7 +468,7 @@ function LegWaysPanel({
   const others = (
     <>
       {leg.ways.filter((way) => !way.inUse).map(box)}
-      {bridges === 'none' && <BridgeSetupBox onSetUpBridges={onSetUpBridges} />}
+      {bridges === 'none' && !capitalShip && <BridgeSetupBox onSetUpBridges={onSetUpBridges} />}
     </>
   );
   return (
@@ -539,25 +543,45 @@ function PhoneLine({
   );
 }
 
+function pinNoteKey(
+  leg: RouteSafetyLeg,
+  holes: LegWaysProps['holes'],
+  bridges: LegWaysProps['bridges'],
+  capital: boolean
+): string | null {
+  const { pin, pinNote, rows } = leg;
+  if (pinNote === 'no-list') return holes === 'loading' ? null : `no-list-${holes}`;
+  const overBridges = pin === 'ansiblex' && (pinNote === 'no-bridge' || pinNote === 'no-route');
+  if (!overBridges || (pinNote === 'no-route' && rows === null)) return pinNote;
+  if (capital && bridges !== 'off') return 'capital';
+  return bridges === 'known' ? 'no-usable-bridge' : pinNote;
+}
+
 export function LegBody({ children, ...props }: LegWaysProps & { children: ReactNode }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
   const [open, setOpen] = useState(false);
-  const { leg, holes, bridges, nameOf } = props;
-  const showWays = leg.ways.length > 1 || bridges === 'none';
+  const { leg, holes, bridges, capitalShip, nameOf } = props;
+  const showWays = leg.ways.length > 1 || (bridges === 'none' && !capitalShip);
   const lone = showWays ? undefined : leg.ways.find((way) => way.inUse);
-  const noteKey =
-    leg.pinNote === 'no-list' ? (holes === 'loading' ? null : `no-list-${holes}`) : leg.pinNote;
+  const noteKey = pinNoteKey(leg, holes, bridges, Boolean(capitalShip));
   const note =
     noteKey === null
       ? null
       : t(`travel.ways.pinNote.${noteKey}`, {
           to: nameOf(leg.to),
           hub: t(`travel.thera.hub.${leg.pin === 'turnur' ? 'turnur' : 'thera'}`),
+          ship: capitalShip,
         });
   return (
     <div className="space-y-2">
-      {note && <LiveNote className="text-sm text-text-dim">{note}</LiveNote>}
+      {note && (
+        <LiveNote
+          className={cx('text-sm', noteKey === 'capital' ? 'text-warning' : 'text-text-dim')}
+        >
+          {note}
+        </LiveNote>
+      )}
       {lone?.jump ? (
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1 space-y-2">

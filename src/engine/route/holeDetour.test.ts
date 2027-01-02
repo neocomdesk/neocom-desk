@@ -56,7 +56,7 @@ describe('findFlownRoute', () => {
   it('keeps the known bridges on the route it falls back to', () => {
     const options = {
       ...SAFER,
-      ...routeSafetyNetwork(HOLES, [{ fromId: W1, toId: W4, name: '' }]),
+      ...routeSafetyNetwork(HOLES, [{ fromId: W1, toId: W4, name: '', unchecked: false }]),
     };
     expect(findFlownRoute(GRAPH, START, END, options)).toEqual({
       kind: 'route',
