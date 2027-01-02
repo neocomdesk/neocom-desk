@@ -1,4 +1,5 @@
 import { securityBand } from '../securityStatus';
+import { CAPITAL_GROUP_IDS, SUPERCAPITAL_GROUP_IDS } from './docks';
 import { isWormholeSystem } from './routeSafety';
 
 export const ANSIBLEX_TYPE_ID = 35841;
@@ -44,6 +45,10 @@ export interface GateListError {
 
 export function bridgePairKey(a: number, b: number): string {
   return a < b ? `${a}:${b}` : `${b}:${a}`;
+}
+
+export function bridgeHopKey(fromId: number, toId: number): string {
+  return `${fromId}>${toId}`;
 }
 
 type ReadGate = { kind: 'gate'; gate: AnsiblexGate } | Omit<GateListError, 'line' | 'text'>;
@@ -112,9 +117,12 @@ export function foundGate(
   return read.reason === 'unknown' ? { kind: 'unknown', names: read.names } : { kind: 'skip' };
 }
 
-export type AnsiblexHop = AnsiblexGate & { unchecked?: boolean };
+export type AnsiblexHop = AnsiblexGate & { unchecked: boolean };
 
-const BARRED_GROUP_IDS: ReadonlySet<number> = new Set([547, 485, 1538, 4594, 5120, 659, 30]);
+const BARRED_GROUP_IDS: ReadonlySet<number> = new Set([
+  ...CAPITAL_GROUP_IDS,
+  ...SUPERCAPITAL_GROUP_IDS,
+]);
 
 export function barredFromAnsiblex(shipGroupId: number): boolean {
   return BARRED_GROUP_IDS.has(shipGroupId);
@@ -139,25 +147,24 @@ export function usableBridges(gates: readonly AnsiblexGate[], pilot: BridgePilot
   if (pilot.shipGroupId != null && barredFromAnsiblex(pilot.shipGroupId)) return [];
   const hops = new Map<string, AnsiblexHop>();
   const add = (fromId: number, toId: number, name: string) => {
-    const key = `${fromId}>${toId}`;
+    const key = bridgeHopKey(fromId, toId);
     if (hops.has(key)) return;
     const access = bridgeAccess(fromId, pilot);
     if (access === 'closed') return;
-    const hop = { fromId, toId, name };
-    hops.set(key, access === 'unchecked' ? { ...hop, unchecked: true } : hop);
+    hops.set(key, { fromId, toId, name, unchecked: access === 'unchecked' });
   };
   for (const { fromId, toId, name } of gates) add(fromId, toId, name);
   for (const { fromId, toId, name } of gates) add(toId, fromId, name);
   return [...hops.values()];
 }
 
-export function bridgeConnections(hops: readonly AnsiblexGate[]): [number, number][] {
+export function bridgeConnections(hops: readonly AnsiblexHop[]): [number, number][] {
   const pairs = new Map<string, [number, number]>();
-  for (const { fromId, toId } of hops) pairs.set(`${fromId}>${toId}`, [fromId, toId]);
+  for (const { fromId, toId } of hops) pairs.set(bridgeHopKey(fromId, toId), [fromId, toId]);
   return [...pairs.values()];
 }
 
-export function bridgeBetween<T extends AnsiblexGate>(
+export function bridgeBetween<T extends AnsiblexHop>(
   hops: readonly T[],
   from: number,
   to: number

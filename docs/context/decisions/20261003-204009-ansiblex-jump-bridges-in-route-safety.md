@@ -39,7 +39,7 @@ _Recorded 2026-10-03 · issue #2478._
   box offers Find with a character or paste a list. A leg pinned `ansiblex`
   while the switch is off (or with no gate known) says so and flies the
   planner's pick.
-- **A bridge is used in a direction only when the active Character's alliance
+- **A bridge is used in a direction only when the Character's alliance
   holds the system that jump starts in** (patch 24.01, 2026-09-22.1; issue
   #8073). Access lists no longer grant it. The holder comes from public
   `GET /sovereignty/systems`, fetched only while bridges are on and a gate is
@@ -47,8 +47,9 @@ _Recorded 2026-10-03 · issue #2478._
   failed, a system missing from it, no Character, or an alliance not yet known:
   the bridge is used and marked unchecked, because dropping it would silently
   lengthen routes that work. A system listed with no alliance claim, or a
-  Character known to have no alliance: not used. Set waypoints for a named
-  Character judges that Character's alliance.
+  Character known to have no alliance: not used. A count made for a named
+  Character judges that Character's alliance; one with no single Character, such
+  as a haul plan flown by several, judges the active one.
 - **A capital Route Ship takes no bridge**: groups 547, 485, 1538, 4594, 659,
   30 and 5120 (Command Carrier). The Rorqual, freighters and jump freighters
   do. With no Route Ship, and on pages that have none, any hull is assumed.

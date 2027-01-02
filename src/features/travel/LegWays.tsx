@@ -532,6 +532,20 @@ function PhoneLine({
   );
 }
 
+function pinNoteKey(
+  leg: RouteSafetyLeg,
+  holes: LegWaysProps['holes'],
+  bridges: LegWaysProps['bridges'],
+  capital: boolean
+): string | null {
+  const { pin, pinNote, rows } = leg;
+  if (pinNote === 'no-list') return holes === 'loading' ? null : `no-list-${holes}`;
+  const overBridges = pin === 'ansiblex' && (pinNote === 'no-bridge' || pinNote === 'no-route');
+  if (!overBridges || (pinNote === 'no-route' && rows === null)) return pinNote;
+  if (capital && bridges !== 'off') return 'capital';
+  return bridges === 'known' ? 'no-usable-bridge' : pinNote;
+}
+
 export function LegBody({ children, ...props }: LegWaysProps & { children: ReactNode }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
@@ -539,24 +553,21 @@ export function LegBody({ children, ...props }: LegWaysProps & { children: React
   const { leg, holes, bridges, capitalShip, nameOf } = props;
   const showWays = leg.ways.length > 1 || (bridges === 'none' && !capitalShip);
   const lone = showWays ? undefined : leg.ways.find((way) => way.inUse);
-  const barredShip = leg.pin === 'ansiblex' && bridges !== 'off' ? capitalShip : undefined;
-  let noteKey: string | null = leg.pinNote;
-  if (leg.pinNote === 'no-list') noteKey = holes === 'loading' ? null : `no-list-${holes}`;
-  else if (leg.pinNote === 'no-bridge' && barredShip) noteKey = 'capital';
-  else if (leg.pin === 'ansiblex' && bridges === 'known' && leg.pinNote !== null)
-    noteKey = 'no-usable-bridge';
+  const noteKey = pinNoteKey(leg, holes, bridges, Boolean(capitalShip));
   const note =
     noteKey === null
       ? null
       : t(`travel.ways.pinNote.${noteKey}`, {
           to: nameOf(leg.to),
           hub: t(`travel.thera.hub.${leg.pin === 'turnur' ? 'turnur' : 'thera'}`),
-          ship: barredShip,
+          ship: capitalShip,
         });
   return (
     <div className="space-y-2">
       {note && (
-        <LiveNote className={cx('text-sm', barredShip ? 'text-warning' : 'text-text-dim')}>
+        <LiveNote
+          className={cx('text-sm', noteKey === 'capital' ? 'text-warning' : 'text-text-dim')}
+        >
           {note}
         </LiveNote>
       )}

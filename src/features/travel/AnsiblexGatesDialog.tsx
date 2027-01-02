@@ -118,18 +118,18 @@ function CharacterSearchRow({
   );
 }
 
+function closedEnds(gate: { fromId: number; toId: number }, pilot: BridgePilot): number[] {
+  return [gate.fromId, gate.toId].filter((id) => bridgeAccess(id, pilot) === 'closed');
+}
+
 function ClosedBridgeMark({
-  gate,
-  pilot,
+  shut,
   nameOfSystem,
 }: {
-  gate: { fromId: number; toId: number };
-  pilot: BridgePilot;
+  shut: readonly number[];
   nameOfSystem: (id: number) => string;
 }) {
   const { t } = useTranslation();
-  const shut = [gate.fromId, gate.toId].filter((id) => bridgeAccess(id, pilot) === 'closed');
-  if (shut.length === 0) return null;
   return (
     <Tooltip content={t('travel.bridges.closedHint')} openOnTap>
       <span tabIndex={0} className={cx('rounded-xs', focusRingClassName)}>
@@ -316,34 +316,46 @@ export function AnsiblexGatesDialog({
           {gates.length === 0 ? (
             <p className="text-text-dim">{t('travel.bridges.none')}</p>
           ) : (
-            <ul className="space-y-1">
-              {gates.map((gate) => (
-                <li key={gate.id} className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-semibold">
-                    {t('travel.bridges.ends', {
-                      from: nameOfSystem(gate.fromId),
-                      to: nameOfSystem(gate.toId),
-                    })}
-                  </span>
-                  <ClosedBridgeMark gate={gate} pilot={pilot} nameOfSystem={nameOfSystem} />
-                  <span className="min-w-0 truncate">{gate.name}</span>
-                  <span className="text-text-dim">
-                    {gate.source === 'paste'
-                      ? t('travel.bridges.pasted')
-                      : t('travel.bridges.foundBy', {
-                          names: gate.foundBy.map(nameOfCharacter).join(', '),
-                        })}
-                  </span>
-                  <button
-                    type="button"
-                    className={textActionClassName()}
-                    aria-label={t('travel.bridges.removeLabel', { name: gate.name })}
-                    onClick={() => void removeAnsiblexGate(gate.id)}
-                  >
-                    {t('travel.bridges.remove')}
-                  </button>
-                </li>
-              ))}
+            <ul className="space-y-3">
+              {gates.map((gate) => {
+                const shut = closedEnds(gate, pilot);
+                return (
+                  <li key={gate.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="font-semibold">
+                      {t('travel.bridges.ends', {
+                        from: nameOfSystem(gate.fromId),
+                        to: nameOfSystem(gate.toId),
+                      })}
+                    </span>
+                    {shut.length > 0 && (
+                      <ClosedBridgeMark shut={shut} nameOfSystem={nameOfSystem} />
+                    )}
+                    <span
+                      className={cx(
+                        'flex min-w-0 flex-wrap items-baseline gap-x-2',
+                        shut.length > 0 && 'basis-full'
+                      )}
+                    >
+                      <span className="min-w-0 truncate">{gate.name}</span>
+                      <span className="text-text-dim">
+                        {gate.source === 'paste'
+                          ? t('travel.bridges.pasted')
+                          : t('travel.bridges.foundBy', {
+                              names: gate.foundBy.map(nameOfCharacter).join(', '),
+                            })}
+                      </span>
+                      <button
+                        type="button"
+                        className={textActionClassName()}
+                        aria-label={t('travel.bridges.removeLabel', { name: gate.name })}
+                        onClick={() => void removeAnsiblexGate(gate.id)}
+                      >
+                        {t('travel.bridges.remove')}
+                      </button>
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import type { RouteSafetySummary } from '@/engine/route/routeSafety';
-import type { AnsiblexGate, AnsiblexHop } from '@/engine/route/ansiblex';
+import type { AnsiblexHop } from '@/engine/route/ansiblex';
 import { LegBody, TripJumpTotals } from './LegWays';
 import { TripLegs } from './TripLegs';
 import type { RouteSafetyLeg, RouteSafetyWay } from './useRouteSafety';
@@ -39,7 +39,7 @@ const JUMP = {
   arriveMinutes: 7,
   waits: [],
 };
-const BRIDGE = { from: 1, to: 2, gate: { name: '' } as AnsiblexGate };
+const BRIDGE = { from: 1, to: 2, gate: { name: '' } as AnsiblexHop };
 
 const legOf = (ways: RouteSafetyWay[], from = 1, to = 2): RouteSafetyLeg => ({
   from,
@@ -253,11 +253,12 @@ describe('LegBody › Ansiblex access', () => {
   function renderPinned(
     bridges: 'known' | 'none',
     capitalShip?: string,
-    pinNote: RouteSafetyLeg['pinNote'] = 'no-bridge'
+    pinNote: RouteSafetyLeg['pinNote'] = 'no-bridge',
+    rows: RouteSafetyLeg['rows'] = []
   ) {
     render(
       <LegBody
-        leg={{ ...legOf([way({ inUse: true })]), pin: 'ansiblex', pinNote }}
+        leg={{ ...legOf([way({ inUse: true })]), pin: 'ansiblex', pinNote, rows }}
         number={1}
         multiStop={false}
         nameOf={(id) => `S${id}`}
@@ -286,6 +287,12 @@ describe('LegBody › Ansiblex access', () => {
   it('says so too when no usable Ansiblex is on the way', () => {
     renderPinned('known', undefined, 'no-route');
     expect(screen.getByText(/No Ansiblex this Character can use/)).toBeInTheDocument();
+  });
+
+  it('keeps the plain no-route note when the destination cannot be reached at all', () => {
+    renderPinned('known', undefined, 'no-route', null);
+    expect(screen.queryByText(/No Ansiblex this Character can use/)).toBeNull();
+    expect(screen.getByText(/pinned way doesn't reach/)).toBeInTheDocument();
   });
 
   it('offers no bridge setup to a capital', () => {

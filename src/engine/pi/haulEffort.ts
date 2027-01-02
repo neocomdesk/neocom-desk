@@ -13,7 +13,7 @@ export function volumeOf(typeId: number, pi: PiData): number {
 export function legJumps(from: FlowEnd, to: FlowEnd, jumps: JumpsFn | undefined): number | null {
   if (from === to) return 0;
   if (!jumps) return null;
-  if (from === 'hub') return to === 'hub' ? 0 : jumps(to, 'hub');
+  if (from === 'hub') return to === 'hub' ? 0 : jumps('hub', to);
   return jumps(from, to);
 }
 

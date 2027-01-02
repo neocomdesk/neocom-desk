@@ -50,7 +50,10 @@ const HOLE: RouteStep = {
     expiresAt: 0,
   },
 };
-const BRIDGE: RouteStep = { kind: 'bridge', gate: { fromId: UEDAMA, toId: THERA, name: 'gate' } };
+const BRIDGE: RouteStep = {
+  kind: 'bridge',
+  gate: { fromId: UEDAMA, toId: THERA, name: 'gate', unchecked: false },
+};
 const WAYPOINT_SCOPE = 'esi-ui.write_waypoint.v1';
 
 function leg(systems: number[], last: RouteStep = { kind: 'gate' }): RouteSafetyLeg {

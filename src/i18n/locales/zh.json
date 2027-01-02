@@ -20015,8 +20015,8 @@
         "no-list-off": "“经由 Thera / Turnur 路线”已关闭，因此无法检查固定的方式。这一段使用规划器推荐的路线。",
         "no-list-unavailable": "无法连接 EVE-Scout，因此无法检查固定的方式。这一段使用规划器推荐的路线。",
         "no-bridge": "“使用跳跃桥”已关闭，或没有已知的 Ansiblex，因此这一段使用规划器推荐的路线。",
-        "capital": "{{ship}}是旗舰级舰船，旗舰无法使用 Ansiblex，因此本段按规划器的选择飞行。",
-        "no-usable-bridge": "前往{{to}}的路上没有该角色可用的 Ansiblex，因此本段按规划器的选择飞行。"
+        "capital": "{{ship}}是旗舰级舰船，旗舰无法使用 Ansiblex，因此这一段使用规划器推荐的路线。",
+        "no-usable-bridge": "前往{{to}}的路上没有该角色可用的 Ansiblex，因此这一段使用规划器推荐的路线。"
       },
       "pickDestination": "添加一个停靠点，即可通过固定的虫洞飞往那里。"
     },

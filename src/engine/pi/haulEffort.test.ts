@@ -50,7 +50,7 @@ describe('legJumps', () => {
   it('measures a hub-to-colony leg from the colony', () => {
     const jumps = vi.fn<JumpsFn>(() => 9);
     expect(legJumps('hub', 3, jumps)).toBe(9);
-    expect(jumps).toHaveBeenCalledWith(3, 'hub');
+    expect(jumps).toHaveBeenCalledWith('hub', 3);
   });
 });
 
@@ -68,11 +68,11 @@ describe('haulEffortOf', () => {
     expect(effort.unknownLegs).toBe(0);
   });
 
-  it('counts a hub leg from either side', () => {
+  it('counts a hub-to-colony leg from the hub', () => {
     const effort = haulEffortOf(
       [{ from: 'hub', to: 4, typeId: WATER, unitsPerHour: 10 }],
       pi,
-      table({ '4>hub': 2 })
+      table({ 'hub>4': 2, '4>hub': 9 })
     );
     expect(effort.m3JumpsPerHour).toBeCloseTo(10 * 0.19 * 2);
   });

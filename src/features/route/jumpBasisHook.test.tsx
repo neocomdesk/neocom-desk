@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { db } from '@/db';
+import { STALE_AFTER } from '@/esi/cache';
 import type { TheraConnectionsResult } from '@/lib/eveScout';
 import { BASIS_HOLE_EXIT, gateRecord, resetBasisStores, theraHole } from '@/test/routeBasis';
 import type { RouteHolesState } from './useRouteHoles';
@@ -264,6 +265,21 @@ describe('Ansiblex access in the jump basis', () => {
   it('uses the Character it is asked about over the active one', async () => {
     sovHeld();
     expect((await loadJumpBasis(ALT)).network.oneWayConnections).toEqual([[BRIDGED, HUB]]);
+  });
+
+  it('reads sov and alliance again on a tab left open', async () => {
+    sovHeld();
+    const { result } = await settled();
+    await waitFor(() => expect(result.current.network.oneWayConnections).toEqual([[HUB, BRIDGED]]));
+
+    sov.load.mockResolvedValue({
+      data: { solar_systems: [claim(HUB, THEIRS), claim(BRIDGED, MINE)] },
+      fetchedAt: new Date(0),
+    });
+    const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 2 * STALE_AFTER.default);
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    await waitFor(() => expect(result.current.network.oneWayConnections).toEqual([[BRIDGED, HUB]]));
+    later.mockRestore();
   });
 
   it('keeps the bridge, unchecked, while the sov data is still loading', async () => {

@@ -1,4 +1,4 @@
-import { bridgeBetween, bridgeConnections, type AnsiblexGate, type AnsiblexHop } from './ansiblex';
+import { bridgeBetween, bridgeConnections, type AnsiblexHop } from './ansiblex';
 import { lightYearDistance, type SystemPosition } from './jumpDrive';
 import {
   jumpWayFacts,
@@ -118,16 +118,18 @@ export function gatesOverLongerHoles<T extends PlannedTrip>(trip: T): T {
   return { ...trip, plan: { ...plan, legs, reordered } };
 }
 
+export type TripNetwork = HoleNetwork & { oneWayConnections: [number, number][] };
+
 export function routeSafetyNetwork(
   holes: readonly HoleEnds[],
-  bridges: readonly AnsiblexGate[]
-): HoleNetwork {
+  bridges: readonly AnsiblexHop[]
+): TripNetwork {
   return { ...holeNetwork(holes), oneWayConnections: bridgeConnections(bridges) };
 }
 
 export function planLegAlternatives(
   trip: PlannedTrip,
-  network: { holes: readonly HoleEnds[]; bridges: readonly AnsiblexGate[] },
+  network: { holes: readonly HoleEnds[]; bridges: readonly AnsiblexHop[] },
   pins: { tokens: readonly string[]; listed: readonly PinnableHole[] | null },
   jump: JumpContext | null = null
 ): { legs: LegAlternatives[]; systemIds: number[] } {

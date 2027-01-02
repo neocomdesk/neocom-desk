@@ -1,7 +1,7 @@
 import { HOUR_MS } from '@/lib/age';
 import { describe, expect, it } from 'vitest';
 import type { FindJumpRouteOptions, JumpGraph } from './jumpRoute';
-import type { AnsiblexGate } from './ansiblex';
+import type { AnsiblexHop } from './ansiblex';
 import type { PinnableHole } from './legWays';
 import { HUB_SYSTEM_IDS, type TheraConnection } from './theraConnections';
 import { planTrip, type TripPlan } from './tripPlan';
@@ -83,7 +83,7 @@ const THROUGH_THERA = [START, ENTRY, THERA, EXIT, END];
 const THROUGH_TURNUR = [START, W1, W2, TURNUR, TEXIT, END];
 const THROUGH_FAR = [START, F1, F2, FAR, THERA, EXIT, END];
 
-const BRIDGE: AnsiblexGate = { fromId: W1, toId: W4, name: 'W1 » W4 - Shortcut' };
+const BRIDGE: AnsiblexHop = { fromId: W1, toId: W4, name: 'W1 » W4 - Shortcut', unchecked: false };
 
 const ends = ({ id, exitSystemId, hub }: TheraConnection): PinnableHole => ({
   id,
@@ -106,7 +106,7 @@ interface Scenario {
   returnToStart?: boolean;
   holes?: TheraConnection[];
   listed?: TheraConnection[] | null;
-  bridges?: AnsiblexGate[] | null;
+  bridges?: AnsiblexHop[] | null;
   pins?: string[];
   activity?: RouteSafetyActivity | null;
 }
@@ -126,7 +126,12 @@ function plan({
   tripPlan: TripPlan;
 } {
   const holeEnds = holes.map(({ exitSystemId, hub }) => ({ exitSystemId, hub }));
-  const bridgeEnds = (bridges ?? []).map(({ fromId, toId }) => ({ fromId, toId, name: '' }));
+  const bridgeEnds = (bridges ?? []).map(({ fromId, toId }) => ({
+    fromId,
+    toId,
+    name: '',
+    unchecked: false,
+  }));
   const options: FindJumpRouteOptions = {
     preference: 'shortest',
     ...routeSafetyNetwork(holeEnds, bridgeEnds),
@@ -429,7 +434,7 @@ describe('assembleRouteSafety', () => {
   });
 
   it('reads a bridge flown back as its hop the other way', () => {
-    const home = { fromId: W4, toId: W1, name: BRIDGE.name };
+    const home = { ...BRIDGE, fromId: W4, toId: W1 };
     const state = route(plan({ bridges: [BRIDGE, home], returnToStart: true }).state);
     expect(systemsOf(state.legs[1].rows)).toEqual([END, W4, W1, START]);
     expect(entryOf(state.legs[1].rows, W4, W1)).toEqual({
@@ -440,13 +445,13 @@ describe('assembleRouteSafety', () => {
   });
 
   it('prefers the Ansiblex standing in the system the step leaves', () => {
-    const back: AnsiblexGate = { fromId: W4, toId: W1, name: 'W4 » W1 - Back' };
+    const back: AnsiblexHop = { fromId: W4, toId: W1, name: 'W4 » W1 - Back', unchecked: false };
     const state = route(plan({ bridges: [back, BRIDGE] }).state);
     expect(entryOf(state.legs[0].rows, W1, W4)).toEqual({ kind: 'bridge', gate: BRIDGE });
   });
 
   it('shows a gate where a gate and a bridge join the same two systems', () => {
-    const twin: AnsiblexGate = { fromId: W1, toId: W2, name: 'W1 » W2 - Twin' };
+    const twin: AnsiblexHop = { fromId: W1, toId: W2, name: 'W1 » W2 - Twin', unchecked: false };
     const state = route(plan({ bridges: [twin], pins: ['gates'] }).state);
     expect(entryOf(state.legs[0].rows, W1, W2)).toEqual(GATE);
     expect(state.legs[0].ways[0].bridges).toEqual([]);

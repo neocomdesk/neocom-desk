@@ -11,7 +11,7 @@ import {
   routeOverBridges,
   routeThroughHoles,
 } from './legWays';
-import { bridgeConnections, type AnsiblexGate } from './ansiblex';
+import { bridgeConnections, type AnsiblexHop } from './ansiblex';
 
 const START = 30000001;
 const W1 = 30000002;
@@ -309,7 +309,7 @@ describe('pinnedLegRoute', () => {
   });
 });
 
-const BRIDGE: AnsiblexGate = { fromId: W1, toId: W4, name: 'W1 » W4 - Bridge' };
+const BRIDGE: AnsiblexHop = { fromId: W1, toId: W4, name: 'W1 » W4 - Bridge', unchecked: false };
 const BY_BRIDGE = [START, W1, W4, END];
 
 describe('routeOverBridges', () => {
@@ -321,7 +321,7 @@ describe('routeOverBridges', () => {
   });
 
   it('is no-route when no bridge is crossed: that is the gate way, not a way over bridges', () => {
-    const offTheWay: AnsiblexGate = { fromId: F1, toId: FAR, name: 'F1 » FAR' };
+    const offTheWay: AnsiblexHop = { fromId: F1, toId: FAR, name: 'F1 » FAR', unchecked: false };
     expect(routeOverBridges(GRAPH, START, END, [offTheWay], {})).toEqual({ kind: 'no-route' });
     expect(routeOverBridges(GRAPH, START, END, [], {})).toEqual({ kind: 'no-route' });
   });

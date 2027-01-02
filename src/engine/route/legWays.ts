@@ -7,7 +7,7 @@ import {
   type JumpRouteResult,
   type RouteSweep,
 } from './jumpRoute';
-import { bridgeConnections, type AnsiblexGate } from './ansiblex';
+import { bridgeConnections, type AnsiblexHop } from './ansiblex';
 import type { JumpSystem } from './jumpDrive';
 import { routeWithJumps, type JumpDriveOptions } from './jumpLegs';
 import { gatesOnlyOptions, longerThanGates, reversedOptions } from './holeDetour';
@@ -108,7 +108,7 @@ export function routeOverBridges(
   graph: JumpGraph,
   from: number,
   to: number,
-  bridges: readonly AnsiblexGate[],
+  bridges: readonly AnsiblexHop[],
   options: FindJumpRouteOptions
 ): JumpRouteResult {
   if (bridges.length === 0) return { kind: 'no-route' };
@@ -156,7 +156,7 @@ export function legWays(
   to: number,
   options: FindJumpRouteOptions,
   holes: readonly HoleEnds[],
-  bridges: readonly AnsiblexGate[] = [],
+  bridges: readonly AnsiblexHop[] = [],
   jump: JumpContext | null = null
 ): LegWay[] {
   const gates = findJumpRoute(graph, from, to, gatesOnlyOptions(options));
@@ -211,7 +211,7 @@ export function pinnedLegRoute<T extends PinnableHole>(
   lists: {
     qualifying: readonly T[];
     listed: readonly T[];
-    bridges?: readonly AnsiblexGate[];
+    bridges?: readonly AnsiblexHop[];
     jump?: JumpContext | null;
   }
 ): PinnedLegRoute<T> {

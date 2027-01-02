@@ -1,7 +1,7 @@
-import type { AnsiblexGate } from '@/engine/route/ansiblex';
+import { bridgeHopKey, type AnsiblexHop } from '@/engine/route/ansiblex';
 import { parseLegPin, pinWaitsOnHoleList, type PinnableHole } from '@/engine/route/legWays';
-import type { HoleEnds, HoleNetwork } from '@/engine/route/routeHoles';
-import { routeSafetyNetwork } from '@/engine/route/routeSafetyTrip';
+import type { HoleEnds } from '@/engine/route/routeHoles';
+import { routeSafetyNetwork, type TripNetwork } from '@/engine/route/routeSafetyTrip';
 import type { TheraConnection } from '@/engine/route/theraConnections';
 
 export function holeNetworkKey(holes: readonly HoleEnds[]): string {
@@ -16,15 +16,17 @@ export function holeEndsFromKey(key: string): HoleEnds[] {
   });
 }
 
-export function bridgeKey(gates: readonly AnsiblexGate[]): string {
-  return [...new Set(gates.map((hop) => `${hop.fromId}>${hop.toId}`))].sort().join(',');
+export function bridgeKey(hops: readonly AnsiblexHop[]): string {
+  return [...new Set(hops.map((hop) => bridgeHopKey(hop.fromId, hop.toId)))].sort().join(',');
 }
 
-export function bridgeEndsFromKey(key: string): AnsiblexGate[] {
+export function bridgeEndsFromKey(key: string): AnsiblexHop[] {
   if (key === '') return [];
   return key.split(',').flatMap((part) => {
     const [fromId, toId] = part.split('>').map(Number);
-    return Number.isFinite(fromId) && Number.isFinite(toId) ? [{ fromId, toId, name: '' }] : [];
+    return Number.isFinite(fromId) && Number.isFinite(toId)
+      ? [{ fromId, toId, name: '', unchecked: false }]
+      : [];
   });
 }
 
@@ -35,7 +37,7 @@ export interface NetworkKeys {
 
 export function networkKeys(
   holes: readonly HoleEnds[],
-  bridges: readonly AnsiblexGate[] | null
+  bridges: readonly AnsiblexHop[] | null
 ): NetworkKeys {
   return {
     holesKey: holeNetworkKey(holes),
@@ -45,12 +47,12 @@ export function networkKeys(
 
 export function networkEndsFromKeys({ holesKey, bridgesKey }: NetworkKeys): {
   holes: HoleEnds[];
-  bridges: AnsiblexGate[];
+  bridges: AnsiblexHop[];
 } {
   return { holes: holeEndsFromKey(holesKey), bridges: bridgeEndsFromKey(bridgesKey) };
 }
 
-export function networkFromKeys(keys: NetworkKeys): HoleNetwork {
+export function networkFromKeys(keys: NetworkKeys): TripNetwork {
   const ends = networkEndsFromKeys(keys);
   return routeSafetyNetwork(ends.holes, ends.bridges);
 }

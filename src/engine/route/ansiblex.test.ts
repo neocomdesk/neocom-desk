@@ -7,11 +7,13 @@ import {
   bridgeAccess,
   bridgeBetween,
   bridgeConnections,
+  bridgeHopKey,
   foundGate,
   parseAnsiblexName,
   parseGateList,
   usableBridges,
   type AnsiblexGate,
+  type AnsiblexHop,
   type SystemLookup,
 } from './ansiblex';
 
@@ -49,6 +51,7 @@ const lookup: SystemLookup = (name) => {
 };
 
 const AD: AnsiblexGate = { fromId: A, toId: D, name: 'A-1 » 1DQ1-A - Highway' };
+const AD_HOP: AnsiblexHop = { ...AD, unchecked: false };
 
 describe('the structure search term', () => {
   it('is » with a space either side, since ESI will not search fewer than three characters', () => {
@@ -172,10 +175,10 @@ describe('bridgeConnections', () => {
   it('is each directed hop once', () => {
     expect(
       bridgeConnections([
-        AD,
-        { ...AD, name: 'twin' },
-        { fromId: D, toId: A, name: 'back' },
-        { fromId: B, toId: E, name: '' },
+        AD_HOP,
+        { ...AD_HOP, name: 'twin' },
+        { fromId: D, toId: A, name: 'back', unchecked: false },
+        { fromId: B, toId: E, name: '', unchecked: false },
       ])
     ).toEqual([
       [A, D],
@@ -187,7 +190,7 @@ describe('bridgeConnections', () => {
 
 describe('routing over a bridge', () => {
   it('takes the bridge when it is cheaper, as one jump', () => {
-    expect(findJumpRoute(GRAPH, A, E, { oneWayConnections: bridgeConnections([AD]) })).toEqual({
+    expect(findJumpRoute(GRAPH, A, E, { oneWayConnections: bridgeConnections([AD_HOP]) })).toEqual({
       kind: 'route',
       systems: [A, D, E],
     });
@@ -197,7 +200,7 @@ describe('routing over a bridge', () => {
     const options = {
       preference: 'prefer-highsec' as const,
       securityOf: (id: number) => (id === D ? -0.5 : 0.5),
-      oneWayConnections: bridgeConnections([AD]),
+      oneWayConnections: bridgeConnections([AD_HOP]),
     };
     expect(findJumpRoute(GRAPH, A, D, options)).toEqual({ kind: 'route', systems: [A, D] });
     const bridgeStep = routeCost(GRAPH, [A, D], options);
@@ -208,11 +211,11 @@ describe('routing over a bridge', () => {
 
 describe('bridgeBetween', () => {
   it('finds the hop a step crosses, only the way it goes', () => {
-    const DA: AnsiblexGate = { fromId: D, toId: A, name: 'D » A' };
-    expect(bridgeBetween([DA, AD], A, D)).toBe(AD);
-    expect(bridgeBetween([AD, DA], D, A)).toBe(DA);
-    expect(bridgeBetween([AD], D, A)).toBeNull();
-    expect(bridgeBetween([AD], A, B)).toBeNull();
+    const DA: AnsiblexHop = { fromId: D, toId: A, name: 'D » A', unchecked: false };
+    expect(bridgeBetween([DA, AD_HOP], A, D)).toBe(AD_HOP);
+    expect(bridgeBetween([AD_HOP, DA], D, A)).toBe(DA);
+    expect(bridgeBetween([AD_HOP], D, A)).toBeNull();
+    expect(bridgeBetween([AD_HOP], A, B)).toBeNull();
   });
 });
 
@@ -223,7 +226,7 @@ function holders(entries: [number, number | null][]) {
   return new Map(entries);
 }
 
-const ways = (hops: readonly AnsiblexGate[]) => hops.map((hop) => [hop.fromId, hop.toId]);
+const ways = (hops: readonly AnsiblexHop[]) => hops.map((hop) => [hop.fromId, hop.toId]);
 
 describe('bridgeAccess', () => {
   it.each([
@@ -246,7 +249,7 @@ describe('usableBridges', () => {
       [D, MINE],
     ]);
     expect(usableBridges([AD], { allianceId: MINE, holders: held })).toEqual([
-      { fromId: D, toId: A, name: AD.name },
+      { fromId: D, toId: A, name: AD.name, unchecked: false },
     ]);
   });
 
@@ -263,7 +266,10 @@ describe('usableBridges', () => {
       [A, MINE],
       [D, MINE],
     ]);
-    expect(usableBridges([AD, back], { allianceId: MINE, holders: held })).toEqual([AD, back]);
+    expect(usableBridges([AD, back], { allianceId: MINE, holders: held })).toEqual([
+      AD_HOP,
+      { ...back, unchecked: false },
+    ]);
   });
 
   it('gives a Character with no alliance no bridges', () => {
@@ -303,7 +309,13 @@ describe('usableBridges', () => {
       kind: 'route',
       systems: [E, D, C, B, A],
     });
-    expect(bridgeBetween(hops, A, D)).toEqual(AD);
+    expect(bridgeBetween(hops, A, D)).toEqual(AD_HOP);
     expect(bridgeBetween(hops, D, A)).toBeNull();
+  });
+});
+
+describe('bridgeHopKey', () => {
+  it('keys a hop by its direction', () => {
+    expect(bridgeHopKey(1, 2)).not.toBe(bridgeHopKey(2, 1));
   });
 });

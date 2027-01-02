@@ -11,9 +11,9 @@ export type DockPlace =
       source: 'corp' | 'seen';
     };
 
-const CAPITAL_GROUP_IDS: ReadonlySet<number> = new Set([547, 485, 1538, 4594, 5120]);
+export const CAPITAL_GROUP_IDS: ReadonlySet<number> = new Set([547, 485, 1538, 4594, 5120]);
 const RORQUAL_GROUP_ID = 883;
-const SUPERCAPITAL_GROUP_IDS: ReadonlySet<number> = new Set([659, 30]);
+export const SUPERCAPITAL_GROUP_IDS: ReadonlySet<number> = new Set([659, 30]);
 
 const KEEPSTAR_TYPE_IDS: ReadonlySet<number> = new Set([35834, 40340]);
 const CAPITAL_STRUCTURE_TYPE_IDS: ReadonlySet<number> = new Set([

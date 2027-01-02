@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { STALE_AFTER } from '@/esi/cache';
 import { sovHolders } from '@/engine/corp/sovereignty';
 import {
   usableBridges,
@@ -9,7 +10,7 @@ import {
 import { loadGlobalCached } from '@/esi/globalCache';
 import { getSovereigntySystems } from '@/esi/endpoints';
 import { resolveCurrentAffiliations } from '@/features/character/affiliations';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { useWindowedLoad } from '@/lib/useAsyncLoad';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 
 async function loadSovHolders(): Promise<ReadonlyMap<number, number | null>> {
@@ -23,17 +24,27 @@ async function loadAllianceOf(characterId: number): Promise<number | null> {
   return affiliation.alliance_id ?? null;
 }
 
+const UNKNOWN_PILOT: BridgePilot = { allianceId: undefined, holders: null };
+
+async function loadBridgePilot(characterId: number | null): Promise<BridgePilot> {
+  if (characterId === null) return UNKNOWN_PILOT;
+  const [allianceId, holders] = await Promise.all([
+    loadAllianceOf(characterId).catch(() => undefined),
+    loadSovHolders().catch(() => null),
+  ]);
+  return { allianceId, holders };
+}
+
 export function useBridgePilot(needed: boolean): BridgePilot {
   const characterId = useActiveCharacter((s) => (s.hydrated ? s.activeCharacterId : null));
-  const wanted = needed && characterId !== null;
-  const alliance = useKeyedLoad(
-    wanted ? `alliance:${characterId}` : null,
-    useCallback(() => loadAllianceOf(characterId as number), [characterId])
+  const wanted = needed ? characterId : null;
+  const load = useCallback(() => loadBridgePilot(wanted), [wanted]);
+  const pilot = useWindowedLoad(
+    wanted === null ? null : `bridge-pilot:${wanted}`,
+    load,
+    STALE_AFTER.default
   );
-  const sov = useKeyedLoad(wanted ? 'sov' : null, loadSovHolders);
-  const allianceId = alliance.data;
-  const holders = sov.data ?? null;
-  return useMemo(() => ({ allianceId, holders }), [allianceId, holders]);
+  return pilot.data ?? UNKNOWN_PILOT;
 }
 
 export function useBridgeHops(
@@ -51,12 +62,5 @@ export async function loadBridgeHops(
   gates: readonly AnsiblexGate[],
   characterId: number | null
 ): Promise<AnsiblexHop[]> {
-  if (gates.length === 0 || characterId === null) {
-    return usableBridges(gates, { allianceId: undefined, holders: null });
-  }
-  const [allianceId, holders] = await Promise.all([
-    loadAllianceOf(characterId).catch(() => undefined),
-    loadSovHolders().catch(() => null),
-  ]);
-  return usableBridges(gates, { allianceId, holders });
+  return usableBridges(gates, await loadBridgePilot(gates.length > 0 ? characterId : null));
 }
