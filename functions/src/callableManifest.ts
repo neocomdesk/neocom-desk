@@ -35,6 +35,11 @@ export const CALLABLE_ACTIONS = {
     'removeCommunityPledgeCallable',
     'listCommunityPopSharersCallable',
     'setCommunityPopSharingBlockCallable',
+    'getCommunityDiscordCallable',
+    'startCommunityDiscordCallable',
+    'listCommunityDiscordGuildCallable',
+    'saveCommunityDiscordCallable',
+    'removeCommunityDiscordCallable',
   ],
   corpTaxBook: [
     'createCorpTaxBookFeederInviteCallable',

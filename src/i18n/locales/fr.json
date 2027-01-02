@@ -14830,6 +14830,28 @@
         "clearFailed": "Impossible d'effacer le devis. Réessayez.",
         "stale": "Le rachat a changé depuis votre devis : ce prix est peut-être périmé. Collez de nouveau pour obtenir un devis à jour."
       }
+    },
+    "discord": {
+      "menu": "Discord",
+      "body": "Publiez les nouvelles Demandes, les opérations de flotte de la Communauté et les demandes d'adhésion sur votre serveur Discord. Rien n'est publié tant que vous n'avez pas choisi un salon.",
+      "needs": "Vous devez être administrateur de la Communauté et avoir « Gérer le serveur » sur ce serveur Discord.",
+      "addBotHint": "Discord demande sur quel serveur l'ajouter. Choisissez celui de votre Communauté et validez.",
+      "readers": "Toute personne pouvant lire un salon voit ce qui y est publié, Membre ou non.",
+      "paused": "Publication en pause : {{name}} a connecté ce serveur et n'est plus administrateur. Déconnectez-le puis reconnectez-le.",
+      "feeds": {
+        "requests": "Nouvelles Demandes",
+        "fleetOps": "Opérations de flotte",
+        "joinRequests": "Demandes d'adhésion"
+      },
+      "joinRequestsHint": "Choisissez un salon lisible par les seuls administrateurs.",
+      "off": "Désactivé",
+      "include": "Les messages incluent",
+      "options": {
+        "pledges": "Promesses (le message de la Demande est mis à jour)",
+        "names": "Noms des pilotes",
+        "locations": "Lieux de livraison et de rassemblement"
+      },
+      "removeBody": "La publication s'arrête et ces réglages sont supprimés. Le bot quitte le serveur sauf si une corporation l'utilise aussi. Les messages déjà publiés restent."
     }
   },
   "contacts": {
@@ -27888,7 +27910,8 @@
         "not-boss": "{{name}} n'est pas le chef de flotte. Seul le chef peut lire la flotte.",
         "no-access": "EVE a refusé la lecture. Accordez la permission de flotte, puis réessayez.",
         "unreachable": "EVE n'a pas répondu. Réessayez dans une minute."
-      }
+      },
+      "discordPostCommunityHint": "Si votre Communauté a configuré un salon Discord pour les opérations de flotte, celle-ci y est publiée une fois."
     },
     "signups": {
       "title": "Inscriptions",

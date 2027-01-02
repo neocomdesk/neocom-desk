@@ -2,21 +2,26 @@ import { useCallback, useState } from 'react';
 import { MINUTE_MS } from '@/lib/age';
 import { useTicker } from '@/lib/ticker';
 import { useWindowedLoad } from '@/lib/useAsyncLoad';
-import type {
-  DiscordInstall,
-  DiscordInstallView,
-  DiscordStarted,
-} from '../../../../functions/src/discordInstallModel';
-import { discordBackend } from './discordBackend';
+import type { DiscordStarted } from '../../../../functions/src/discordInstallModel';
 import type { DiscordPendingCode } from './DiscordConnect';
 
 export const DISCORD_POLL_MS = 5000;
 const IDLE_REFRESH_MS = 60 * MINUTE_MS;
 
-const sameInstall = (a: DiscordInstall | null, b: DiscordInstall | null) =>
+interface InstallStamp {
+  guildId: string;
+  updatedAt: number;
+}
+
+export interface DiscordViewOf<I> {
+  install: I | null;
+  pending: { code: string; expiresAt: number } | null;
+}
+
+const sameInstall = (a: InstallStamp | null, b: InstallStamp | null) =>
   a !== null && b !== null && a.guildId === b.guildId && a.updatedAt === b.updatedAt;
 
-function newer(saved: DiscordInstall | null, loaded: DiscordInstall | null) {
+function newer<I extends InstallStamp>(saved: I | null, loaded: I | null) {
   return saved !== null &&
     loaded !== null &&
     saved.guildId === loaded.guildId &&
@@ -25,23 +30,18 @@ function newer(saved: DiscordInstall | null, loaded: DiscordInstall | null) {
     : loaded;
 }
 
-export function useDiscordInstall(characterId: number, corporationId: number) {
+export function useDiscordInstall<I extends InstallStamp>(
+  key: string,
+  load: () => Promise<DiscordViewOf<I>>
+) {
   const [started, setStarted] = useState<DiscordStarted | null>(null);
-  const [saved, setSaved] = useState<DiscordInstall | null>(null);
-  const [dropped, setDropped] = useState<DiscordInstall | null>(null);
-  const [lastView, setLastView] = useState<DiscordInstallView | null>(null);
+  const [saved, setSaved] = useState<I | null>(null);
+  const [dropped, setDropped] = useState<I | null>(null);
+  const [lastView, setLastView] = useState<DiscordViewOf<I> | null>(null);
   const [pollDeadline, setPollDeadline] = useState(0);
   const now = useTicker(pollDeadline > 0 ? 1000 : MINUTE_MS);
 
-  const load = useCallback(
-    () => discordBackend().get(characterId, corporationId),
-    [characterId, corporationId]
-  );
-  const view = useWindowedLoad(
-    'discord-install',
-    load,
-    now < pollDeadline ? DISCORD_POLL_MS : IDLE_REFRESH_MS
-  );
+  const view = useWindowedLoad(key, load, now < pollDeadline ? DISCORD_POLL_MS : IDLE_REFRESH_MS);
   if (view.status === 'ready' && view.data !== lastView) setLastView(view.data);
   const data = view.status === 'ready' ? view.data : lastView;
 

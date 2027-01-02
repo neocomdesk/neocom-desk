@@ -14127,6 +14127,28 @@
         "clearFailed": "Couldn't clear the quote. Try again.",
         "stale": "The buyback changed since you quoted, so this price may be out of date. Paste again for a current quote."
       }
+    },
+    "discord": {
+      "menu": "Discord",
+      "body": "Post new Requests, Community Fleet Ops and join requests to your Discord server. Nothing posts until you pick a channel.",
+      "needs": "You need to be the Community admin and have Manage Server in that Discord server.",
+      "addBotHint": "Discord asks which server to add it to. Pick your Community's server and approve.",
+      "readers": "Anyone who can read a channel sees what is posted there, Member or not.",
+      "paused": "Posting is paused: {{name}} connected this server and is no longer the admin. Disconnect, then connect again.",
+      "feeds": {
+        "requests": "New Requests",
+        "fleetOps": "Fleet Ops",
+        "joinRequests": "Join requests"
+      },
+      "joinRequestsHint": "Pick a channel only admins can read.",
+      "off": "Off",
+      "include": "Posts include",
+      "options": {
+        "pledges": "Pledges (the Request's post is updated)",
+        "names": "Pilot names",
+        "locations": "Delivery and form-up locations"
+      },
+      "removeBody": "Posting stops and these settings are deleted. The bot leaves the server unless a corporation also uses it. Messages already posted stay."
     }
   },
   "contacts": {
@@ -26719,7 +26741,8 @@
         "not-boss": "{{name}} is not the fleet boss. Only the boss can read the fleet.",
         "no-access": "EVE refused the read. Grant the fleet Permission, then try again.",
         "unreachable": "EVE did not answer. Try again in a minute."
-      }
+      },
+      "discordPostCommunityHint": "If your Community set up a Discord channel for Fleet Ops, this op is posted there once."
     },
     "signups": {
       "title": "Sign-ups",

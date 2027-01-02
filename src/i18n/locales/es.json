@@ -14830,6 +14830,28 @@
         "clearFailed": "No se pudo borrar la cotización. Inténtalo de nuevo.",
         "stale": "La recompra cambió desde que cotizaste, así que este precio puede estar desactualizado. Pega de nuevo para una cotización actual."
       }
+    },
+    "discord": {
+      "menu": "Discord",
+      "body": "Publica las Solicitudes nuevas, las operaciones de flota de la Comunidad y las peticiones de ingreso en tu servidor de Discord. No se publica nada hasta que elijas un canal.",
+      "needs": "Debes ser administrador de la Comunidad y tener «Gestionar servidor» en ese servidor de Discord.",
+      "addBotHint": "Discord pregunta a qué servidor añadirlo. Elige el de tu Comunidad y aprueba.",
+      "readers": "Quien pueda leer un canal verá lo que se publique en él, sea Miembro o no.",
+      "paused": "La publicación está en pausa: {{name}} conectó este servidor y ya no es el administrador. Desconéctalo y vuelve a conectarlo.",
+      "feeds": {
+        "requests": "Solicitudes nuevas",
+        "fleetOps": "Operaciones de flota",
+        "joinRequests": "Peticiones de ingreso"
+      },
+      "joinRequestsHint": "Elige un canal que solo lean los administradores.",
+      "off": "Desactivado",
+      "include": "Las publicaciones incluyen",
+      "options": {
+        "pledges": "Compromisos (se actualiza la publicación de la Solicitud)",
+        "names": "Nombres de pilotos",
+        "locations": "Lugares de entrega y de reunión"
+      },
+      "removeBody": "Se deja de publicar y se borran estos ajustes. El bot sale del servidor salvo que una corporación también lo use. Los mensajes ya publicados se quedan."
     }
   },
   "contacts": {
@@ -27888,7 +27910,8 @@
         "not-boss": "{{name}} no es el jefe de flota. Solo el jefe puede leer la flota.",
         "no-access": "EVE rechazó la lectura. Concede el permiso de flota e inténtalo de nuevo.",
         "unreachable": "EVE no respondió. Inténtalo de nuevo en un minuto."
-      }
+      },
+      "discordPostCommunityHint": "Si tu Comunidad configuró un canal de Discord para operaciones de flota, esta se publica allí una vez."
     },
     "signups": {
       "title": "Inscripciones",

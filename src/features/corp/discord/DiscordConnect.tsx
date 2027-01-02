@@ -11,6 +11,47 @@ import { formatSeconds } from '@/lib/duration';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { discordErrorKey } from './discordSettingsForm';
 
+type DiscordOwner = 'corp' | 'community';
+
+const OWNER_COPY = {
+  corp: {
+    body: 'corp.discord.connect.body',
+    needs: 'corp.discord.connect.needs',
+    addBotHint: 'corp.discord.pending.addBotHint',
+  },
+  community: {
+    body: 'communities.discord.body',
+    needs: 'communities.discord.needs',
+    addBotHint: 'communities.discord.addBotHint',
+  },
+} as const;
+
+function Frame({
+  bare,
+  title,
+  meta,
+  children,
+}: {
+  bare: boolean;
+  title: string;
+  meta?: ReactNode;
+  children: ReactNode;
+}) {
+  if (!bare) {
+    return (
+      <Panel title={title} meta={meta}>
+        {children}
+      </Panel>
+    );
+  }
+  return (
+    <div className="grid gap-3">
+      {meta && <p className="text-xs text-text-dim">{meta}</p>}
+      {children}
+    </div>
+  );
+}
+
 export interface DiscordPendingCode {
   code: string;
   expiresAt: number;
@@ -43,7 +84,9 @@ export function DiscordNotConnected({
   available,
   notice,
   onStart,
+  owner = 'corp',
 }: {
+  owner?: DiscordOwner;
   available: boolean;
   notice: string | null;
   onStart: () => Promise<void>;
@@ -51,11 +94,11 @@ export function DiscordNotConnected({
   const { t } = useTranslation();
   const { busy, error, start } = useStart(onStart);
   return (
-    <Panel title={t('corp.discord.connect.title')}>
+    <Frame bare={owner === 'community'} title={t('corp.discord.connect.title')}>
       <div className="grid max-w-2xl gap-3 text-sm">
         {notice && <Well tone="warning">{notice}</Well>}
-        <p>{t('corp.discord.connect.body')}</p>
-        <SettingsHint>{t('corp.discord.connect.needs')}</SettingsHint>
+        <p>{t(OWNER_COPY[owner].body)}</p>
+        <SettingsHint>{t(OWNER_COPY[owner].needs)}</SettingsHint>
         {available ? (
           <div>
             <Button
@@ -72,7 +115,7 @@ export function DiscordNotConnected({
         )}
         {error && <ActionResult kind="error">{error}</ActionResult>}
       </div>
-    </Panel>
+    </Frame>
   );
 }
 
@@ -104,7 +147,9 @@ export function DiscordPending({
   pending,
   now,
   onNewCode,
+  owner = 'corp',
 }: {
+  owner?: DiscordOwner;
   pending: DiscordPendingCode;
   now: number;
   onNewCode: () => Promise<void>;
@@ -134,19 +179,20 @@ export function DiscordPending({
 
   if (expired) {
     return (
-      <Panel title={t('corp.discord.connect.title')}>
+      <Frame bare={owner === 'community'} title={t('corp.discord.connect.title')}>
         <div className="grid max-w-2xl gap-3 text-sm">
           <p>{t('corp.discord.pending.expired')}</p>
           <div>{newCode}</div>
           {error && <ActionResult kind="error">{error}</ActionResult>}
         </div>
-      </Panel>
+      </Frame>
     );
   }
 
   const step1Current = pending.installUrl !== null && !botAdded;
   return (
-    <Panel
+    <Frame
+      bare={owner === 'community'}
       title={t('corp.discord.connect.title')}
       meta={
         <span className="tabular-nums">
@@ -163,7 +209,7 @@ export function DiscordPending({
             </div>
           ) : (
             <>
-              <SettingsHint>{t('corp.discord.pending.addBotHint')}</SettingsHint>
+              <SettingsHint>{t(OWNER_COPY[owner].addBotHint)}</SettingsHint>
               <div>
                 <ExternalLink
                   href={pending.installUrl}
@@ -201,6 +247,6 @@ export function DiscordPending({
         </div>
         {error && <ActionResult kind="error">{error}</ActionResult>}
       </div>
-    </Panel>
+    </Frame>
   );
 }
