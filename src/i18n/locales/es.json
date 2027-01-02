@@ -18500,7 +18500,7 @@
           "vetting": "Verificación: de un piloto que solicitó entrar en una corporación o compartió una revisión con ella, un informe de lo que encontró una lectura de sus personajes. Contiene el nombre, la corporación, la edad y los puntos de habilidad de cada personaje, las banderas alzadas con hasta 10 filas detrás de cada una (con quién fue una fila de cartera, contrato, contacto o correo, cuándo, y los ISK), y todas las filas que devolvió la lectura, guardadas como se leyeron: los últimos 30 días de diario de cartera y contratos, todos los contactos, cabeceras de correo (quién escribió a quién, nunca un asunto ni un texto), todas las habilidades entrenadas, historial de corporaciones e historial de bajas de zKillboard (los últimos 12 meses de bajas y pérdidas, quién participó), que los oficiales de la corporación pueden explorar, la nota del piloto y sus respuestas a las preguntas de la corporación, el enlace de invitación del que partió, y quién lo abrió o decidió. No se guarda ningún asunto ni texto de correo, ni ningún inicio de sesión. El CEO, los directores y los gestores de personal de la corporación lo leen; el piloto ve quién lo abrió y puede borrarlo. También la lista de vigilancia, las preguntas, los enlaces de invitación y los ajustes de la corporación, y cuáles de sus revisores abrieron la página de verificación en los últimos 30 días, usado solo para enviar la alerta de un informe nuevo."
         },
         "notes": {
-          "push": "Notificaciones push, si están activadas: el token de este dispositivo, los IDs de sus personajes y las próximas 72 horas de texto de alertas, para que las alertas lleguen con la app cerrada. El token de EVE usado para verificar cada personaje se descarta justo después.",
+          "push": "Notificaciones push, si están activadas: el token de este dispositivo, los IDs de sus personajes y las próximas 72 horas de texto de alertas, para que las alertas lleguen con la app cerrada. El token de EVE usado para verificar cada personaje se descarta justo después. Alertas por MD de Discord, si vinculas Discord para ello: el ID y nombre de tu cuenta de Discord, el ID y nombre de tu Character, los tipos que elegiste, el texto de sus alertas de las próximas 72 horas y, para las alertas de zona de precio, los ID de los objetos de tu Quickbar. Al desvincular se borra.",
           "crashes": "Informes de fallos: el error, la página donde ocurrió y las direcciones de las solicitudes recientes, que pueden incluir IDs de personajes u objetos de EVE. La app no adjunta tu dirección IP; nunca se capturan los cuerpos de solicitudes y respuestas; los tokens de EVE se eliminan antes. Estadísticas de uso: cada página que abres, cuánto tiempo te quedas y cada función o control que usas (añadir un widget, ordenar o exportar una tabla, copiar, cambiar un ajuste, añadir un personaje, activar una alerta o una concesión de sincronización) se cuenta en PostHog solo por su nombre, nunca un ID, una búsqueda o un valor que elegiste, y sin vincularlo a tu personaje. Desactívalo en Ajustes › Sincronización y privacidad › Analíticas.",
           "shareLinks": "Enlaces compartidos: la tasación, el fitting, el D-Scan o la prospección que compartiste (objetos, texto del escaneo, la ubicación y las notas de una prospección, y los nombres de los personajes de quien la inició o pegó un escaneo), bajo un ID de enlace aleatorio sin cuenta ni ID de personaje. Cualquiera con el enlace puede leerlo, y cualquiera con un enlace de prospección puede añadir escaneos. Deja de funcionar tras 7 días y luego se borra automáticamente, hasta un día después. No se puede borrar antes.",
           "removal": "Quitar un personaje lo borra solo de este dispositivo; volver a añadirlo restaura su copia sincronizada. Esa copia se borra tras 90 días sin que ningún dispositivo la sincronice, o de inmediato desde Ajustes › Copia de seguridad y borrado › Borrar todos los datos.",
@@ -28465,6 +28465,10 @@
         "expired": "Este enlace ha caducado",
         "gone": "Ese servidor de Discord ya no está conectado",
         "hint": "Vuelve a pulsar «Link your character» en el servidor de Discord para obtener un enlace nuevo."
+      },
+      "personal": {
+        "intro": "Vincula la cuenta de Discord {{discordName}} para recibir por MD las alertas de este Character. Después eliges qué alertas.",
+        "confirm": "¿Enviar las alertas de {{character}} a {{discordName}}?"
       }
     },
     "linked": {
@@ -28480,7 +28484,13 @@
       "applyHint": "¿Quieres unirte a la corporación?",
       "apply": "Solicitar ingreso",
       "unlinkHint": "Puedes desvincular cuando quieras en",
-      "settings": "Ajustes, Discord"
+      "settings": "Ajustes, Discord",
+      "personal": {
+        "summary": "{{character}} está vinculado a {{discordName}}.",
+        "choose": "Elegir alertas",
+        "refused": "Discord rechazó el primer mensaje. Añade la aplicación a tu cuenta y envía una prueba.",
+        "test": "Enviar una prueba en Ajustes"
+      }
     },
     "links": {
       "title": "Tus servidores vinculados",
@@ -28509,6 +28519,26 @@
       "pops": "Explosiones lunares, próximos 7 días",
       "ops": "Operaciones de flota de la corp",
       "corpOnly": "Miembros de la corp"
+    },
+    "alerts": {
+      "title": "Tus alertas por MD",
+      "loading": "Comprobando tu vínculo de Discord",
+      "unavailable": "No se pudo comprobar tu vínculo de Discord.",
+      "howTo": "En Discord, añade la aplicación a tu cuenta, abre un mensaje con ella y ejecuta <cmd>/link</cmd>.",
+      "add": "Añadir a Discord",
+      "linkedAlready": "Ya he vinculado",
+      "sentTo": "Se envían a {{discordName}} en Discord.",
+      "test": "Enviar mensaje de prueba",
+      "testSent": "Mensaje de prueba enviado.",
+      "testFailed": "No se pudo enviar el mensaje de prueba.",
+      "unlink": "Desvincular",
+      "unlinkFailed": "No se pudo desvincular.",
+      "saveFailed": "No se pudo guardar esa opción.",
+      "refused": "Discord rechazó el último mensaje. Añade la aplicación a tu cuenta o permite los MD de un servidor que compartas con ella.",
+      "notLinkedYet": "Aún no está vinculado.",
+      "stillRefused": "Sigue rechazado.",
+      "hintScheduled": "Abre la aplicación cada 3 días para seguir recibiendo las alertas programadas.",
+      "hintZone": "Las alertas de zona de precio suben los ID de los objetos de tu Quickbar."
     }
   },
   "killReport": {

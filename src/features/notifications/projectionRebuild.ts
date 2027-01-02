@@ -8,7 +8,7 @@ import {
   isEventEnabledFor,
   type EventEnabledMap,
 } from './eventSelection';
-import type { PollDependencies } from './foregroundPoller';
+import type { CharacterRef, PollDependencies } from './foregroundPoller';
 import { POLL_DOMAINS, type PollDomain } from './pollDomains';
 import type { PollerState } from './pollerState';
 import { useSeenEveTypesStore } from './seenEveTypes';
@@ -28,8 +28,11 @@ export type ProjectionRebuildDependencies = Pick<
   | 'permission'
   | 'uploadProjection'
   | 'serverInputsFor'
+  | 'discordDmEventsFor'
+  | 'uploadDiscordDm'
 >;
 
+const NO_EVENTS: ReadonlySet<NotificationEventId> = new Set();
 const PROJECTING_DOMAINS = POLL_DOMAINS.filter((domain) => domain.projection);
 
 function mayProject(
@@ -133,33 +136,53 @@ async function rebuildOnce(
   );
   const timedOff = (await deps.pathsOff?.())?.has('timed') ?? false;
   const nowMs = deps.now();
-  const rowsByCharacter = new Map<number, ProjectionRow[]>();
 
-  await mapWithConcurrencyLimit(characters, ESI_FANOUT_CONCURRENCY, async (character) => {
-    const rows: ProjectionRow[] = [];
-    rowsByCharacter.set(character.characterId, rows);
-    if (!browserEnabled || timedOff) return;
-    const [scopes, eventPrefs] = await Promise.all([
-      deps.grantedScopes(character.characterId),
-      deps.eventPrefsFor(character.characterId),
-    ]);
-    for (const [domain, baseline] of domainBaselines) {
-      const snapshot = baseline?.[character.characterId];
-      if (snapshot === undefined) continue;
-      if (!domain.eventIds.some((eventId) => mayProject(eventId, scopes, eventPrefs))) continue;
-      const domainRows = await domain.projection!(
-        character.characterId,
-        character.name,
-        snapshot,
-        nowMs
-      );
-      rows.push(...domainRows.filter((row) => mayProject(row.eventId, scopes, eventPrefs)));
+  async function rowsWhere(
+    among: readonly CharacterRef[],
+    allowedFor: (characterId: number) => Promise<(eventId: NotificationEventId) => boolean>
+  ): Promise<Map<number, ProjectionRow[]>> {
+    const rowsByCharacter = new Map<number, ProjectionRow[]>();
+    await mapWithConcurrencyLimit(among, ESI_FANOUT_CONCURRENCY, async (character) => {
+      const rows: ProjectionRow[] = [];
+      rowsByCharacter.set(character.characterId, rows);
+      const allowed = await allowedFor(character.characterId);
+      for (const [domain, baseline] of domainBaselines) {
+        const snapshot = baseline?.[character.characterId];
+        if (snapshot === undefined || !domain.eventIds.some(allowed)) continue;
+        const domainRows = await domain.projection!(
+          character.characterId,
+          character.name,
+          snapshot,
+          nowMs
+        );
+        rows.push(...domainRows.filter((row) => allowed(row.eventId)));
+      }
+    });
+    return keepOneRowPerSharedEvent(rowsByCharacter);
+  }
+
+  const dmEvents = (characterId: number) => deps.discordDmEventsFor?.(characterId) ?? NO_EVENTS;
+  const dmRows = await rowsWhere(
+    characters.filter((c) => dmEvents(c.characterId).size > 0),
+    async (characterId) => {
+      const scopes = await deps.grantedScopes(characterId);
+      return (eventId) => dmEvents(characterId).has(eventId) && hasEventScope(eventId, scopes);
     }
+  );
+
+  const rowsByCharacter = await rowsWhere(characters, async (characterId) => {
+    if (!browserEnabled || timedOff) return () => false;
+    const [scopes, eventPrefs] = await Promise.all([
+      deps.grantedScopes(characterId),
+      deps.eventPrefsFor(characterId),
+    ]);
+    return (eventId) => mayProject(eventId, scopes, eventPrefs);
   });
 
   await deps.uploadProjection(
-    keepOneRowPerSharedEvent(rowsByCharacter),
+    rowsByCharacter,
     await enabledEveTypesByCharacter(deps),
     await serverRegistrationsByCharacter(deps)
   );
+  if (dmRows.size > 0) await deps.uploadDiscordDm?.(dmRows);
 }

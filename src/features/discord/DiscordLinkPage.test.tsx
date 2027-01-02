@@ -74,7 +74,7 @@ describe('DiscordLinkPage', () => {
     await userEvent.click(screen.getByRole('radio', { name: /Mira Voskane/ }));
     expect(screen.getByText('Link Ripley in Mining Co to Mira Voskane?')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: t.link.action }));
-    expect(api.link).toHaveBeenCalledWith(90000011, 'tok');
+    expect(api.link).toHaveBeenCalledWith(90000011, 'tok', undefined);
     expect(await screen.findByText(t.linked.role.corpMember)).toBeInTheDocument();
     expect(screen.getByText('Ripley is linked to Mira Voskane in Mining Co.')).toBeInTheDocument();
   });
