@@ -763,7 +763,7 @@ Open it in Market. On the Order book tab, next to the spread, it shows the price
 
 ### What is cheap to buy or high enough to sell?
 
-In Market's Browse tab, a Quickbar item that is 20% or more under its 90 day median says so on its row, and **vs 90d** above the list puts the lowest first. In Assets, the **vs 90d** column marks what you hold that is 20% or more over. To be told, tick **Price zone entered** in Settings, Notifications; it works while the app is open.
+In Browse, a Quickbar item 20% or more under its 90 day median says so, and **vs 90d** above the list puts the lowest first. In Assets, the **vs 90d** column marks what you hold that is 20% or more over. To be told, tick **Price zone entered** in Settings, Notifications; it works while the app is open.
 
 - Why: Checking items one at a time misses the good moments.
 - Page: `/market/browser`
