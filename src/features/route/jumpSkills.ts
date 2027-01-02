@@ -4,14 +4,12 @@ import {
   JUMP_FREIGHTERS_SKILL_ID,
   JUMP_FUEL_CONSERVATION_SKILL_ID,
 } from '@/engine/route/jumpDriveReach';
+import type { JumpSkillLevels } from '@/engine/route/jumpLegs';
 import { loadCorrectedSkills } from '@/features/skills/correctedSkills';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 
-export interface JumpSkills {
-  calibration: number;
-  conservation: number;
-  jumpFreighters: number;
+export interface JumpSkills extends JumpSkillLevels {
   assumed: boolean;
 }
 

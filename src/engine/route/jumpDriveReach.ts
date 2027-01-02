@@ -27,7 +27,10 @@ export function jumpDriveClassRangeLy(
   let best: number | null = null;
   for (const hull of hulls) {
     if (!hull.drive || !shipClass.groupIds.includes(hull.groupId)) continue;
-    best = Math.max(best ?? 0, hullJumpDrive(hull.groupId, hull.drive, calibrationLevel).rangeLy);
+    best = Math.max(
+      best ?? 0,
+      hullJumpDrive(hull.groupId, hull.drive, { calibration: calibrationLevel }).rangeLy
+    );
   }
   return best;
 }

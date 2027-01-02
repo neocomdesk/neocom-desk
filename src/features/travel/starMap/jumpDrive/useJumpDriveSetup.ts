@@ -80,7 +80,8 @@ export function useJumpDriveSetup(): JumpDriveSetup {
   const level = calibration?.level ?? null;
   const rangeLy = useMemo(() => {
     if (!hulls || level === null) return null;
-    if (hull && shipClass === 'hull') return hullJumpDrive(hull.groupId, hull.drive, level).rangeLy;
+    if (hull && shipClass === 'hull')
+      return hullJumpDrive(hull.groupId, hull.drive, { calibration: level }).rangeLy;
     return jumpDriveClassRangeLy(
       JUMP_DRIVE_CLASSES.find((c) => c.id === shipClass)!,
       hulls,
@@ -90,13 +91,7 @@ export function useJumpDriveSetup(): JumpDriveSetup {
   const drive = useMemo((): PlanDrive | null => {
     if (skills === null) return null;
     if (hull && shipClass === 'hull') {
-      const { fuelPerLy, distanceFactor } = hullJumpDrive(
-        hull.groupId,
-        hull.drive,
-        skills.calibration,
-        skills.conservation,
-        skills.jumpFreighters
-      );
+      const { fuelPerLy, distanceFactor } = hullJumpDrive(hull.groupId, hull.drive, skills);
       return { fuelPerLy, distanceFactor, hasFuel: true };
     }
     return {

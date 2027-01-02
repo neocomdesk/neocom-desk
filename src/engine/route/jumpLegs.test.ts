@@ -131,7 +131,7 @@ describe('hullJumpDrive', () => {
   });
 
   it("takes the pilot's own Jump Drive Calibration and Jump Fuel Conservation levels", () => {
-    const drive = hullJumpDrive(547, [3.5, 16274, 3000], 4, 2);
+    const drive = hullJumpDrive(547, [3.5, 16274, 3000], { calibration: 4, conservation: 2 });
     expect(drive.rangeLy).toBeCloseTo(6.3);
     expect(drive.fuelPerLy).toBeCloseTo(2400);
   });
@@ -139,8 +139,8 @@ describe('hullJumpDrive', () => {
   it('cuts jump freighter fuel again by 10% a Jump Freighters level', () => {
     const rhea = [5, 17888, 10_000] as const;
     expect(hullJumpDrive(902, rhea).fuelPerLy).toBeCloseTo(2500);
-    expect(hullJumpDrive(902, rhea, 5, 5, 1).fuelPerLy).toBeCloseTo(4500);
-    expect(hullJumpDrive(902, rhea, 5, 5, 0).fuelPerLy).toBeCloseTo(5000);
+    expect(hullJumpDrive(902, rhea, { jumpFreighters: 1 }).fuelPerLy).toBeCloseTo(4500);
+    expect(hullJumpDrive(902, rhea, { jumpFreighters: 0 }).fuelPerLy).toBeCloseTo(5000);
   });
 
   it.each([
@@ -148,8 +148,8 @@ describe('hullJumpDrive', () => {
     ['dreadnought', 485],
     ['black ops', 898],
   ])('leaves %s fuel to Jump Fuel Conservation alone', (_name, groupId) => {
-    expect(hullJumpDrive(groupId, [4, 1, 1000], 5, 5, 5).fuelPerLy).toBeCloseTo(500);
-    expect(hullJumpDrive(groupId, [4, 1, 1000], 5, 5, 0).fuelPerLy).toBeCloseTo(500);
+    expect(hullJumpDrive(groupId, [4, 1, 1000], { jumpFreighters: 5 }).fuelPerLy).toBeCloseTo(500);
+    expect(hullJumpDrive(groupId, [4, 1, 1000], { jumpFreighters: 0 }).fuelPerLy).toBeCloseTo(500);
   });
 
   it('counts less of a Black Ops or Jump Freighter jump toward fatigue', () => {

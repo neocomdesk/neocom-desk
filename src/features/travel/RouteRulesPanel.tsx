@@ -121,7 +121,6 @@ function RouteJumpFields({
   freighter: boolean;
 }) {
   const { t } = useTranslation();
-  const hull = freighter ? 'Freighter' : '';
   return (
     <div className="space-y-1.5">
       <LiveStatus>
@@ -133,12 +132,12 @@ function RouteJumpFields({
       </label>
       <p className="text-text-dim">
         {jump.skills && !jump.skills.assumed
-          ? t(`travel.jumpDrive.hintSkills${hull}`, {
+          ? t(freighter ? 'travel.jumpDrive.hintSkillsFreighter' : 'travel.jumpDrive.hintSkills', {
               calibration: jump.skills.calibration,
               conservation: jump.skills.conservation,
               jumpFreighters: jump.skills.jumpFreighters,
             })
-          : t(`travel.jumpDrive.hint${hull}`)}
+          : t(freighter ? 'travel.jumpDrive.hintFreighter' : 'travel.jumpDrive.hint')}
       </p>
       {jump.enabled && (
         <>
@@ -291,7 +290,7 @@ export function RouteHoleFields({
           jump={jump}
           freighter={isJumpFreighter(routeShip.groupId)}
           maxLy={
-            hullJumpDrive(routeShip.groupId, routeShip.drive, jump.skills?.calibration).rangeLy
+            hullJumpDrive(routeShip.groupId, routeShip.drive, jump.skills ?? undefined).rangeLy
           }
         />
       )}

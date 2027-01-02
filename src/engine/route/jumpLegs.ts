@@ -24,6 +24,12 @@ export interface JumpDriveOptions {
   distanceFactor: number;
 }
 
+export interface JumpSkillLevels {
+  calibration: number;
+  conservation: number;
+  jumpFreighters: number;
+}
+
 export type HullJumpDrive = readonly [number, number, number];
 
 const BLACK_OPS_GROUP_ID = 898;
@@ -36,27 +42,25 @@ export function isJumpFreighter(groupId: number): boolean {
 }
 
 export function distanceFactorOf(groupId: number): number {
-  return groupId === BLACK_OPS_GROUP_ID ? 0.25 : groupId === JUMP_FREIGHTER_GROUP_ID ? 0.1 : 1;
+  return groupId === BLACK_OPS_GROUP_ID ? 0.25 : isJumpFreighter(groupId) ? 0.1 : 1;
 }
 
 export function hullJumpDrive(
   groupId: number,
   [rangeLy, fuelTypeId, fuelPerLy]: HullJumpDrive,
-  calibrationLevel = 5,
-  conservationLevel = 5,
-  jumpFreightersLevel = 5
+  { calibration = 5, conservation = 5, jumpFreighters = 5 }: Partial<JumpSkillLevels> = {}
 ): JumpDriveOptions & { fuelTypeId: number } {
-  const hullFuelShare = isJumpFreighter(groupId) ? 1 - FUEL_CUT_PER_LEVEL * jumpFreightersLevel : 1;
+  const hullFuelShare = isJumpFreighter(groupId) ? 1 - FUEL_CUT_PER_LEVEL * jumpFreighters : 1;
   return {
-    rangeLy: rangeLy * (1 + RANGE_GAIN_PER_LEVEL * calibrationLevel),
+    rangeLy: rangeLy * (1 + RANGE_GAIN_PER_LEVEL * calibration),
     fuelTypeId,
-    fuelPerLy: fuelPerLy * (1 - FUEL_CUT_PER_LEVEL * conservationLevel) * hullFuelShare,
+    fuelPerLy: fuelPerLy * (1 - FUEL_CUT_PER_LEVEL * conservation) * hullFuelShare,
     distanceFactor: distanceFactorOf(groupId),
   };
 }
 
 export function barredFromHighsec(groupId: number, hasDrive: boolean): boolean {
-  return hasDrive && groupId !== BLACK_OPS_GROUP_ID && groupId !== JUMP_FREIGHTER_GROUP_ID;
+  return hasDrive && groupId !== BLACK_OPS_GROUP_ID && !isJumpFreighter(groupId);
 }
 
 export type JumpHop =
