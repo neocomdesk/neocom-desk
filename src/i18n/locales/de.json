@@ -5653,14 +5653,14 @@
     "callColumn": "Fazit",
     "costColumn": "Kosten",
     "sellsColumn": "Verkaufswert",
-    "jobColumn": "Auftrag",
+    "jobColumn": "Job",
     "jobReady": "Fertig",
     "jobLeft": "noch {{time}}",
     "viewLabel": "Anzeigen",
     "views": {
       "all": "Alle",
-      "sell": "Verkaufswert positiv",
-      "jobs": "In Aufträgen"
+      "sell": "Verkauf lohnt sich",
+      "jobs": "In Jobs"
     },
     "calls": {
       "sell": "Verkaufen",

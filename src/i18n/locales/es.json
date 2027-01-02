@@ -5908,7 +5908,7 @@
       "buy": "Comprar"
     },
     "callWhy": {
-      "sell": "Da ISK tras el impuesto de venta y la comisión del corredor.",
+      "sell": "Da ISK tras el impuesto de ventas y la comisión de corretaje.",
       "ownUse": "Fabricar es más barato que comprar, pero al vender se pierde ISK.",
       "buy": "Fabricar cuesta más que comprar."
     },

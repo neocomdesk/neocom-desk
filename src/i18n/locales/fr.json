@@ -5900,7 +5900,7 @@
     "views": {
       "all": "Tous",
       "sell": "Rentables à la vente",
-      "jobs": "En fabrication"
+      "jobs": "En tâches"
     },
     "calls": {
       "sell": "Vendre",

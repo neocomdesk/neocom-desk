@@ -67,6 +67,12 @@ for (const [size, use] of [
       await expect(page.getByText('Hurricane').first()).toBeVisible({ timeout: 120_000 });
       await page.waitForTimeout(8000);
       await page.screenshot({ path: `${OUT}/list-${size}.png`, scale: 'css', fullPage: true });
+      const sell = page.getByRole('button', { name: 'Worth selling' });
+      if ((await sell.count()) > 0) {
+        await sell.click();
+        await page.waitForTimeout(1000);
+        await page.screenshot({ path: `${OUT}/sell-${size}.png`, scale: 'css', fullPage: true });
+      }
     });
   });
 }

@@ -38,13 +38,27 @@ import type { BuildGroup } from './buildGroups';
 import { planDropId, planIdFromDropId, resolveGroupDrop } from './groupDrop';
 import type { BlueprintCatalog, BlueprintCatalogEntry } from './blueprintCatalog';
 import { BuildPlanSortHeader } from './BuildPlanSortHeader';
-import { useBuildPlanSort, sortPlans } from './buildPlanSort';
+import { useBuildPlanSort, sortPlans, type BuildPlanSortKey } from './buildPlanSort';
 import { planColumnClassName as col } from './planColumns';
 import type { PlanJobStatus } from './planJob';
 import type { PlanCall } from './planCall';
 import { collisionDetection } from './buildPlanDnd';
 import { PlanRow } from './BuildPlanRow';
 import { GroupHeader } from './BuildGroupHeader';
+
+const HIDDEN_SORT: Record<
+  string,
+  {
+    key: BuildPlanSortKey;
+    label: 'iskPerHourColumn' | 'marginColumn' | 'costColumn' | 'sellsColumn';
+    className: string;
+  }
+> = {
+  iskPerHour: { key: 'iskPerHour', label: 'iskPerHourColumn', className: 'lg:hidden' },
+  margin: { key: 'margin', label: 'marginColumn', className: 'lg:hidden' },
+  cost: { key: 'cost', label: 'costColumn', className: 'xl:hidden' },
+  sells: { key: 'sells', label: 'sellsColumn', className: 'xl:hidden' },
+};
 
 export type PlanVerdictTag = PlanCall | 'fixLocation';
 
@@ -92,6 +106,7 @@ interface BuildPlanListProps {
   ownedBlueprints?: readonly CharacterBlueprint[];
   statsByGroupId: ReadonlyMap<string, PlanRollupStats>;
   jobByPlanId?: ReadonlyMap<string, PlanJobStatus>;
+  canShowJobs?: boolean;
 }
 
 export function BuildPlanList({
@@ -124,6 +139,7 @@ export function BuildPlanList({
   statsByGroupId,
   ownedBlueprints,
   jobByPlanId,
+  canShowJobs = true,
 }: BuildPlanListProps) {
   const { t } = useTranslation();
   const reduced = usePrefersReducedMotion();
@@ -167,7 +183,7 @@ export function BuildPlanList({
       group: knownGroup ? urlFilter.group : GROUP_ANY,
     };
   }, [urlFilter, ownedBlueprints, groups]);
-  const filtering = activePlanFilterCount(filter) > 0;
+  const filtering = filter.view !== 'all' || activePlanFilterCount(filter) > 0;
   const sharedNames = useMemo(() => {
     const seen = new Set<string>();
     const shared = new Set<string>();
@@ -186,7 +202,7 @@ export function BuildPlanList({
           catalog.byBlueprintTypeID.get(plan.blueprintTypeID)?.blueprint.activity,
         statsByPlanId,
         knownGroupIds: new Set(groups.map((group) => group.id)),
-        jobPlanIds: new Set(jobByPlanId?.keys()),
+        jobPlanIds: jobByPlanId,
       }),
     [plans, filter, ownedBlueprints, catalog, statsByPlanId, groups, jobByPlanId]
   );
@@ -294,11 +310,21 @@ export function BuildPlanList({
       label={t('industry.viewLabel')}
       value={filter.view}
       onChange={(view) => setFilter({ ...filter, view })}
-      options={PLAN_VIEWS.map((value) => ({ value, label: t(`industry.views.${value}`) }))}
+      options={PLAN_VIEWS.filter((value) => value !== 'jobs' || canShowJobs).map((value) => ({
+        value,
+        label: t(`industry.views.${value}`),
+      }))}
     />
   );
+  const hiddenSort = sort && HIDDEN_SORT[sort.columnId];
   const shownGroups =
-    filter.view === 'all' ? groups : groups.filter((group) => membersByGroup.has(group.id));
+    filter.view === 'all'
+      ? groups
+      : groups.filter(
+          (group) =>
+            membersByGroup.has(group.id) ||
+            (filter.view === 'sell' && statsByGroupId.get(group.id)?.verdict === 'sell')
+        );
 
   return (
     <Panel
@@ -306,6 +332,7 @@ export function BuildPlanList({
       actions={
         compareMode ? (
           <div className="flex items-center gap-2">
+            {!isPhone && viewControl}
             <Button size="sm" onClick={onToggleCompareMode}>
               {t('industry.compareCancel')}
             </Button>
@@ -349,7 +376,7 @@ export function BuildPlanList({
     >
       {note}
       <div className="space-y-2">
-        {isPhone && !compareMode && viewControl}
+        {isPhone && viewControl}
         {plans.length === 0 ? (
           picker
         ) : (
@@ -411,6 +438,15 @@ export function BuildPlanList({
                 onSort={cycleSort}
                 className={col.sells}
               />
+              {sort && hiddenSort && (
+                <BuildPlanSortHeader
+                  sortKey={hiddenSort.key}
+                  label={t(`industry.${hiddenSort.label}`)}
+                  sort={sort}
+                  onSort={cycleSort}
+                  className={hiddenSort.className}
+                />
+              )}
               <BuildPlanSortHeader
                 sortKey="profit"
                 label={t('industry.profitColumn')}

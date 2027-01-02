@@ -17,15 +17,12 @@ export function VerdictTag({
   verdict,
   buildCost,
   buyCost,
-  loading = false,
 }: {
   verdict: PlanVerdictTag;
   buildCost?: number | null;
   buyCost?: number | null;
-  loading?: boolean;
 }) {
   const { t } = useTranslation();
-  if (loading) return <PricingBar />;
   const call = verdict === 'sell' || verdict === 'ownUse' || verdict === 'buy' ? verdict : null;
   const label = call
     ? t(`industry.calls.${call}`)
@@ -96,8 +93,7 @@ export function PricingBar() {
   );
 }
 
-export function MoneyCell({ value, loading }: { value: number | null; loading: boolean }) {
-  if (loading) return <PricingBar />;
+export function MoneyCell({ value }: { value: number | null }) {
   if (value === null) return <>—</>;
   return <IskAmount value={value} decimals={0} />;
 }

@@ -421,20 +421,17 @@ export function Industry() {
       return planReactionLocation(plan, activity)?.state === 'highsec';
     };
     for (const row of [...groupedRows, ...ungroupedRows]) {
+      const priced = row.result?.unpriceable ? null : row.result;
+      const buildCost = priced?.totalCost ?? null;
+      const buyCost = priced?.buyCost ?? null;
       map.set(row.planId, {
         profit: row.result?.profit ?? null,
         verdict: reactionsBlocked(row.planId)
           ? 'fixLocation'
-          : row.result?.unpriceable
-            ? 'unknown'
-            : planCall(
-                row.result?.profit ?? null,
-                row.result?.totalCost ?? null,
-                row.result?.buyCost ?? null
-              ),
+          : planCall(row.result?.profit ?? null, buildCost, buyCost),
+        buildCost,
+        buyCost,
         loading: row.loading,
-        buildCost: row.result?.unpriceable ? null : (row.result?.totalCost ?? null),
-        buyCost: row.result?.unpriceable ? null : (row.result?.buyCost ?? null),
         runs: runsByPlanId.get(row.planId) ?? 0,
         iskPerHour: row.result?.iskPerHour ?? null,
         marginPct: row.result?.marginPct ?? null,
@@ -839,6 +836,7 @@ export function Industry() {
                       ownedBlueprints={ownedBlueprints}
                       statsByGroupId={statsByGroupId}
                       jobByPlanId={jobByPlanId}
+                      canShowJobs={!visitor}
                     />
                   )}
                 </Suspense>

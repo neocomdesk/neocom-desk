@@ -30,7 +30,7 @@ import type { BuildGroup } from './buildGroups';
 import { planDropId } from './groupDrop';
 import type { PlanIndexStats } from './BuildPlanList';
 import { MoneyCell, PricingBar, ProfitCell, RunsCell, VerdictTag } from './BuildPlanCells';
-import { planColumnClassName as col } from './planColumns';
+import { PlanCell } from './PlanCell';
 import type { PlanJobStatus } from './planJob';
 import { PlanJobPill } from './PlanJobPill';
 import { DROP_INTO_CLASS, DROP_OUT_CLASS } from './buildPlanDnd';
@@ -243,36 +243,44 @@ export const PlanRow = memo(function PlanRow({
               <span className="mt-0.5 flex flex-wrap items-center gap-1 empty:hidden xl:hidden">
                 {!invention && (
                   <span className="flex sm:hidden">
-                    <VerdictTag
-                      verdict={stats?.verdict ?? 'unknown'}
-                      buildCost={stats?.buildCost}
-                      buyCost={stats?.buyCost}
-                      loading={loading}
-                    />
+                    {loading ? (
+                      <PricingBar />
+                    ) : (
+                      <VerdictTag
+                        verdict={stats?.verdict ?? 'unknown'}
+                        buildCost={stats?.buildCost}
+                        buyCost={stats?.buyCost}
+                      />
+                    )}
                   </span>
                 )}
                 {job && <PlanJobPill job={job} />}
               </span>
             </span>
           )}
-          <span className={col.job}>
-            <span className="sr-only">{t('industry.jobColumn')}: </span>
+          <PlanCell column="job" label={t('industry.jobColumn')}>
             {job && <PlanJobPill job={job} />}
-          </span>
-          <span className={col.runs}>
-            <span className="sr-only">{t('industry.runsColumn')}: </span>
-            <RunsCell runs={plan.invention?.copiesWanted ?? stats?.runs ?? plan.runs} />
-          </span>
-          <span className={`${col.cost} tabular-nums`}>
-            <span className="sr-only">{t('industry.costColumn')}: </span>
-            <MoneyCell value={stats?.buildCost ?? null} loading={loading} />
-          </span>
-          <span className={`${col.sells} tabular-nums`}>
-            <span className="sr-only">{t('industry.sellsColumn')}: </span>
-            <MoneyCell value={stats?.buyCost ?? null} loading={loading} />
-          </span>
-          <span className={col.profit}>
-            <span className="sr-only">{t('industry.profitColumn')}: </span>
+          </PlanCell>
+          <PlanCell column="runs" label={t('industry.runsColumn')}>
+            <RunsCell runs={plan.invention?.copiesWanted ?? plan.runs} />
+          </PlanCell>
+          <PlanCell
+            column="cost"
+            label={t('industry.costColumn')}
+            loading={loading}
+            className="tabular-nums"
+          >
+            <MoneyCell value={stats?.buildCost ?? null} />
+          </PlanCell>
+          <PlanCell
+            column="sells"
+            label={t('industry.sellsColumn')}
+            loading={loading}
+            className="tabular-nums"
+          >
+            <MoneyCell value={stats?.buyCost ?? null} />
+          </PlanCell>
+          <PlanCell column="profit" label={t('industry.profitColumn')} loading={loading}>
             {stats?.verdict === 'fixLocation' && (
               <Tooltip content={t('industry.reactionBlocked.profitNotReal')} openOnTap>
                 <span
@@ -285,37 +293,33 @@ export const PlanRow = memo(function PlanRow({
                 </span>
               </Tooltip>
             )}
-            {loading ? (
-              <PricingBar />
-            ) : (
-              <ProfitCell profit={stats?.profit ?? null} muted={stats?.verdict === 'fixLocation'} />
-            )}
-          </span>
-          <span className={`${col.iskPerHour} tabular-nums text-text-dim`}>
-            <span className="sr-only">{t('industry.iskPerHourColumn')}: </span>
-            <MoneyCell value={stats?.iskPerHour ?? null} loading={loading} />
-          </span>
-          <span className={`${col.margin} tabular-nums text-text-dim`}>
-            <span className="sr-only">{t('industry.marginColumn')}: </span>
-            {loading ? (
-              <PricingBar />
-            ) : stats?.marginPct == null ? (
-              '—'
-            ) : (
-              `${fixed1(stats.marginPct)}%`
-            )}
-          </span>
-          <span className={col.call}>
-            <span className="sr-only">{t('industry.callColumn')}: </span>
+            <ProfitCell profit={stats?.profit ?? null} muted={stats?.verdict === 'fixLocation'} />
+          </PlanCell>
+          <PlanCell
+            column="iskPerHour"
+            label={t('industry.iskPerHourColumn')}
+            loading={loading}
+            className="tabular-nums text-text-dim"
+          >
+            <MoneyCell value={stats?.iskPerHour ?? null} />
+          </PlanCell>
+          <PlanCell
+            column="margin"
+            label={t('industry.marginColumn')}
+            loading={loading}
+            className="tabular-nums text-text-dim"
+          >
+            {stats?.marginPct == null ? '—' : `${fixed1(stats.marginPct)}%`}
+          </PlanCell>
+          <PlanCell column="call" label={t('industry.callColumn')} loading={!invention && loading}>
             {!invention && (
               <VerdictTag
                 verdict={stats?.verdict ?? 'unknown'}
                 buildCost={stats?.buildCost}
                 buyCost={stats?.buyCost}
-                loading={loading}
               />
             )}
-          </span>
+          </PlanCell>
           {renaming ? (
             <span className="w-9 shrink-0 md:w-7" aria-hidden="true" />
           ) : (

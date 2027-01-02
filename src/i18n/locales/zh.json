@@ -5413,14 +5413,14 @@
     "callColumn": "结论",
     "costColumn": "成本",
     "sellsColumn": "售价",
-    "jobColumn": "作业",
+    "jobColumn": "任务",
     "jobReady": "已完成",
     "jobLeft": "剩余 {{time}}",
     "viewLabel": "显示",
     "views": {
       "all": "全部",
       "sell": "值得出售",
-      "jobs": "作业中"
+      "jobs": "任务中"
     },
     "calls": {
       "sell": "出售",
@@ -5428,7 +5428,7 @@
       "buy": "购买"
     },
     "callWhy": {
-      "sell": "扣除销售税和中介费后仍能赚取 ISK。",
+      "sell": "扣除销售税和经纪人费用后仍能赚取 ISK。",
       "ownUse": "制造比购买便宜，但出售会亏损 ISK。",
       "buy": "制造成本高于购买。"
     },

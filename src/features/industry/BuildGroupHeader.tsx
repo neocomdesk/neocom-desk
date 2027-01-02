@@ -20,8 +20,9 @@ import { RowTappableContext } from '@/components/ui/tooltipHold';
 import type { BuildGroup } from './buildGroups';
 import { groupDropId } from './groupDrop';
 import type { PlanRollupStats } from './BuildPlanList';
-import { MoneyCell, PricingBar, ProfitCell, VerdictTag } from './BuildPlanCells';
+import { MoneyCell, ProfitCell, VerdictTag } from './BuildPlanCells';
 import { planColumnClassName as col } from './planColumns';
+import { PlanCell } from './PlanCell';
 import { DROP_INTO_CLASS } from './buildPlanDnd';
 import { RenameField, CheckboxSpacer } from './BuildPlanRow';
 
@@ -114,7 +115,7 @@ export function GroupHeader({
               onDone={() => setRenaming(false)}
             />
           ) : (
-            <span className="flex min-w-0 flex-1">
+            <span className="flex min-w-0 flex-1 flex-col items-start">
               <Tooltip content={group.name}>
                 <button
                   type="button"
@@ -129,33 +130,47 @@ export function GroupHeader({
                   {group.name}
                 </button>
               </Tooltip>
+              {stats && !stats.loading && stats.verdict !== 'unknown' && (
+                <span className="mt-0.5 flex sm:hidden">
+                  <VerdictTag
+                    verdict={stats.verdict}
+                    buildCost={stats.buildCost}
+                    buyCost={stats.buyCost}
+                  />
+                </span>
+              )}
             </span>
           )}
           <span className={col.job} aria-hidden="true" />
           <span className={col.runs} aria-hidden="true" />
-          <span className={`${col.cost} tabular-nums`}>
-            <span className="sr-only">{t('industry.costColumn')}: </span>
-            <MoneyCell value={stats?.buildCost ?? null} loading={stats?.loading ?? false} />
-          </span>
-          <span className={`${col.sells} tabular-nums`}>
-            <span className="sr-only">{t('industry.sellsColumn')}: </span>
-            <MoneyCell value={stats?.buyCost ?? null} loading={stats?.loading ?? false} />
-          </span>
-          <span className={col.profit}>
-            <span className="sr-only">{t('industry.profitColumn')}: </span>
-            {stats?.loading ? <PricingBar /> : <ProfitCell profit={stats?.profit ?? null} />}
-          </span>
+          <PlanCell
+            column="cost"
+            label={t('industry.costColumn')}
+            loading={stats?.loading}
+            className="tabular-nums"
+          >
+            <MoneyCell value={stats?.buildCost ?? null} />
+          </PlanCell>
+          <PlanCell
+            column="sells"
+            label={t('industry.sellsColumn')}
+            loading={stats?.loading}
+            className="tabular-nums"
+          >
+            <MoneyCell value={stats?.buyCost ?? null} />
+          </PlanCell>
+          <PlanCell column="profit" label={t('industry.profitColumn')} loading={stats?.loading}>
+            <ProfitCell profit={stats?.profit ?? null} />
+          </PlanCell>
           <span className={col.iskPerHour} aria-hidden="true" />
           <span className={col.margin} aria-hidden="true" />
-          <span className={col.call}>
-            <span className="sr-only">{t('industry.callColumn')}: </span>
+          <PlanCell column="call" label={t('industry.callColumn')} loading={stats?.loading}>
             <VerdictTag
               verdict={stats?.verdict ?? 'unknown'}
               buildCost={stats?.buildCost}
               buyCost={stats?.buyCost}
-              loading={stats?.loading}
             />
-          </span>
+          </PlanCell>
           {renaming ? (
             <span className="w-9 shrink-0 md:w-7" aria-hidden="true" />
           ) : (

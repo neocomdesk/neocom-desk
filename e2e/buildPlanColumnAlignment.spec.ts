@@ -66,7 +66,7 @@ for (const width of [1440, 1024]) {
     await expect(groupRow).toBeVisible();
 
     const edge = (scope: ReturnType<Page['locator']>, column: string) =>
-      rightEdge(scope, 'w-24', column === 'Sells for' ? 0 : column === 'Profit' ? 1 : -1);
+      rightEdge(scope, column === 'Call' ? 'w-28' : 'w-24', column === 'Profit' ? 1 : 0);
     const columns = width >= 1440 ? ['Sells for', 'Profit', 'Call'] : ['Call'];
     for (const column of columns) {
       const label = await edge(strip, column);

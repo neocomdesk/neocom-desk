@@ -4,6 +4,9 @@
 > `docs/context/decisions/20261024-163816-build-plan-page-reads-verdict-first-on-a.md`:
 > both questions are still answered, but the Acquisition Verdict moved to Costs &
 > revenue and the plan page shows Net only, with no gross/net toggle.
+>
+> The Build Plans list shows one call (Sell, Own use or Buy) instead of a verdict:
+> `docs/context/decisions/20270101-201630-build-plans-list-says-sell-own-use-or.md`.
 
 Manufacturing a Build Plan's product can be evaluated two ways: is it cheaper
 than buying it outright (an acquisition question — no market-selling fees

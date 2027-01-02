@@ -98,7 +98,7 @@ describe('URL codec', () => {
         view: 'sell',
         verdicts: new Set(['sell']),
       })
-    ).toBe(3);
+    ).toBe(2);
   });
 });
 

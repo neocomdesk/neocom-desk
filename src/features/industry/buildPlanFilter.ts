@@ -54,7 +54,6 @@ export function activePlanFilterCount(filter: BuildPlanFilterState): number {
   return [
     filter.ownership !== 'any',
     filter.verdicts.size !== PLAN_VERDICTS.length,
-    filter.view !== 'all',
     filter.activity !== 'any',
     filter.group !== GROUP_ANY,
   ].filter(Boolean).length;
@@ -107,7 +106,7 @@ interface FilterContext {
   activityOf: (plan: BuildPlanRecord) => 'manufacturing' | 'reaction' | undefined;
   statsByPlanId: ReadonlyMap<string, PlanIndexStats>;
   knownGroupIds?: ReadonlySet<string>;
-  jobPlanIds?: ReadonlySet<string>;
+  jobPlanIds?: Pick<ReadonlyMap<string, unknown>, 'has'>;
 }
 
 export function filterPlans(
@@ -115,7 +114,7 @@ export function filterPlans(
   filter: BuildPlanFilterState,
   ctx: FilterContext
 ): readonly BuildPlanRecord[] {
-  if (activePlanFilterCount(filter) === 0) return plans;
+  if (filter.view === 'all' && activePlanFilterCount(filter) === 0) return plans;
   const hasBpo = new Set<number>();
   const hasBpc = new Set<number>();
   for (const b of ctx.owned) (b.runs === -1 ? hasBpo : hasBpc).add(b.type_id);
@@ -130,9 +129,10 @@ export function filterPlans(
     }[filter.ownership];
     if (!owns) return false;
     const stats = ctx.statsByPlanId.get(plan.id);
-    if (!filter.verdicts.has(stats?.verdict ?? 'unknown')) return false;
-    if (filter.view === 'sell' && stats?.verdict !== 'sell') return false;
-    if (filter.view === 'jobs' && !ctx.jobPlanIds?.has(plan.id)) return false;
+    const pricing = stats?.loading ?? false;
+    if (!pricing && !filter.verdicts.has(stats?.verdict ?? 'unknown')) return false;
+    if (filter.view === 'sell' && !pricing && stats?.verdict !== 'sell') return false;
+    if (filter.view === 'jobs' && ctx.jobPlanIds && !ctx.jobPlanIds.has(plan.id)) return false;
     if (filter.activity !== 'any' && ctx.activityOf(plan) !== filter.activity) return false;
     if (filter.group !== GROUP_ANY) {
       const groupId =
