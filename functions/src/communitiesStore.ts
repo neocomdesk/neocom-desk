@@ -28,7 +28,7 @@ import {
   REQUESTS_COLLECTION as ITEM_REQUESTS_COLLECTION,
 } from './communityRequests.js';
 
-import { deleteCommunityDiscord } from './discordCommunityRecords.js';
+import { deleteCommunityDiscord, forgetCommunityConnector } from './discordCommunityRecords.js';
 import { FLEET_PAYOUTS_COLLECTION } from './communityFleetPayouts.js';
 import { deleteFleetOpsOfAudience } from './fleetOpsDocs.js';
 import { ADMITTED_FROM_REQUEST } from './communityPush.js';
@@ -419,6 +419,7 @@ export async function removeMemberData(
     tx.delete(requestRef(db, communityId, uid));
   });
   await deleteMemberShares(db, communityId, uid);
+  await forgetCommunityConnector(db, communityId, uid);
 }
 
 export async function leaveCommunity(

@@ -8,4 +8,5 @@ _Recorded 2027-01-01 · issue #8050._
 - **Posts are new Requests, new Community Fleet Ops and join requests,** once each, mentioning nobody. With Pledge updates on, a new Pledge edits the Request's post. A later change to a Pledge, or an edit or close of a Request, does not edit it until the next new Pledge. A post record lives 30 days from its last edit; after that the post is left as it is.
 - **Community Fleet Op posts have no sign-up buttons,** because buttons need a Discord Link to a corporation.
 - **Delivery progress and a weekly summary of shared libraries are deferred:** nothing reliably says what is newly shared.
-- **The bot leaves a server only when neither a corporation nor a Community uses it.**
+- **The bot leaves a server only when neither a corporation nor a Community uses it,** on disconnect in the app or when the Community is deleted. When the connection goes another way (the connector leaves the Community or deletes their data, or `/neocomdesk disconnect`), the bot stays in the server.
+- **Two Pledges at the same moment can leave the post one behind** until the next Pledge. Accepted.

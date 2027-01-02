@@ -1,4 +1,4 @@
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Button,
@@ -8,6 +8,7 @@ import {
   FieldsHeading,
   LoadFailedState,
   Spinner,
+  Toast,
 } from '@/components/ui';
 import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -26,8 +27,8 @@ import {
   DISCORD_COMMUNITY_OPTIONS,
   type DiscordCommunityInstallView,
   type DiscordCommunityPatch,
-  type DiscordGuildLists,
 } from '../../../functions/src/discordCommunityModel';
+import type { DiscordGuildLists } from '../../../functions/src/discordInstallModel';
 import { communityDiscordAvailable, communityDiscordBackend } from './communityDiscordBackend';
 
 function Editor({
@@ -35,7 +36,9 @@ function Editor({
   guild,
   onSave,
   onRemove,
+  onDirty,
 }: {
+  onDirty: (dirty: boolean) => void;
   install: DiscordCommunityInstallView;
   guild: AsyncLoad<DiscordGuildLists>;
   onSave: (patch: DiscordCommunityPatch) => Promise<void>;
@@ -56,6 +59,15 @@ function Editor({
   const dirty =
     DISCORD_COMMUNITY_FEEDS.some((feed) => channelOf(feed) !== (install.channels[feed] ?? null)) ||
     DISCORD_COMMUNITY_OPTIONS.some((option) => options[option] !== install.options[option]);
+
+  useEffect(() => {
+    onDirty(dirty);
+    return () => onDirty(false);
+  }, [dirty, onDirty]);
+  const edit = (next: DiscordCommunityPatch) => {
+    setFailed(null);
+    setDraft(next);
+  };
 
   const save = async () => {
     setSaving(true);
@@ -107,7 +119,7 @@ function Editor({
                 missingLabel={t('corp.discord.connected.missingChannel')}
                 noneLabel={t('communities.discord.off')}
                 onChange={(value) =>
-                  setDraft({ ...draft, channels: { ...draft.channels, [feed]: value } })
+                  edit({ ...draft, channels: { ...draft.channels, [feed]: value } })
                 }
               />
             </Field>
@@ -122,7 +134,7 @@ function Editor({
                 <Checkbox
                   checked={options[option]}
                   onChange={() =>
-                    setDraft({
+                    edit({
                       ...draft,
                       options: { ...draft.options, [option]: !options[option] },
                     })
@@ -164,25 +176,41 @@ function Editor({
 export function CommunityDiscordSettings({
   characterId,
   communityId,
+  onDirty,
 }: {
   characterId: number;
   communityId: string;
+  onDirty: (dirty: boolean) => void;
 }) {
   const { t } = useTranslation();
   const load = useCallback(
     () => communityDiscordBackend().get(characterId, communityId),
     [characterId, communityId]
   );
+  const [notice, setNotice] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const discord = useDiscordInstall(`discord-community:${characterId}:${communityId}`, load);
   const { install, pending, now, forget } = discord;
+  const serverName = install?.guildName ?? t('corp.discord.connected.unnamedServer');
+  const explainBotLeft = useCallback(
+    (err: unknown) => {
+      if (callableErrorReason(err) === 'bot-removed') {
+        setNotice(t('corp.discord.connected.botLeft', { server: serverName }));
+        forget();
+      }
+      throw err;
+    },
+    [t, serverName, forget]
+  );
   const loadGuild = useCallback(
-    () => communityDiscordBackend().guild(characterId, communityId),
-    [characterId, communityId]
+    () => communityDiscordBackend().guild(characterId, communityId).catch(explainBotLeft),
+    [characterId, communityId, explainBotLeft]
   );
   const guild = useKeyedLoad(install === null ? null : install.guildId, loadGuild);
 
   const start = async () => {
     discord.started(await communityDiscordBackend().start(characterId, communityId));
+    setNotice(null);
   };
 
   if (discord.status === 'failed') {
@@ -193,18 +221,33 @@ export function CommunityDiscordSettings({
   }
   if (install !== null) {
     return (
-      <Editor
-        key={install.updatedAt}
-        install={install}
-        guild={guild}
-        onSave={async (patch) => {
-          discord.adopt(await communityDiscordBackend().save(characterId, communityId, patch));
-        }}
-        onRemove={async () => {
-          await communityDiscordBackend().remove(characterId, communityId);
-          forget();
-        }}
-      />
+      <>
+        <Editor
+          key={install.updatedAt}
+          install={install}
+          guild={guild}
+          onDirty={onDirty}
+          onSave={async (patch) => {
+            discord.adopt(
+              await communityDiscordBackend()
+                .save(characterId, communityId, patch)
+                .catch(explainBotLeft)
+            );
+            setSaved(true);
+          }}
+          onRemove={async () => {
+            await communityDiscordBackend().remove(characterId, communityId);
+            forget();
+          }}
+        />
+        {saved && (
+          <Toast
+            message={t('corp.discord.connected.saved')}
+            tone="success"
+            onClose={() => setSaved(false)}
+          />
+        )}
+      </>
     );
   }
   if (pending !== null) {
@@ -222,7 +265,7 @@ export function CommunityDiscordSettings({
     <DiscordNotConnected
       owner="community"
       available={communityDiscordAvailable()}
-      notice={null}
+      notice={notice}
       onStart={start}
     />
   );

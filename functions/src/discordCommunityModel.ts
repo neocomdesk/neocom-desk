@@ -1,5 +1,3 @@
-import type { DiscordGuildLists, DiscordStarted } from './discordInstallModel.js';
-
 export const DISCORD_COMMUNITY_FEEDS = ['requests', 'fleetOps', 'joinRequests'] as const;
 export type DiscordCommunityFeed = (typeof DISCORD_COMMUNITY_FEEDS)[number];
 
@@ -36,5 +34,3 @@ export interface DiscordCommunityView {
   install: DiscordCommunityInstallView | null;
   pending: { code: string; expiresAt: number } | null;
 }
-
-export type { DiscordGuildLists, DiscordStarted };

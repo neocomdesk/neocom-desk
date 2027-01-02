@@ -14834,10 +14834,10 @@
     "discord": {
       "menu": "Discord",
       "body": "Publiez les nouvelles Demandes, les opérations de flotte de la Communauté et les demandes d'adhésion sur votre serveur Discord. Rien n'est publié tant que vous n'avez pas choisi un salon.",
-      "needs": "Vous devez être administrateur de la Communauté et avoir « Gérer le serveur » sur ce serveur Discord.",
+      "needs": "Vous devez avoir « Gérer le serveur » sur ce serveur Discord.",
       "addBotHint": "Discord demande sur quel serveur l'ajouter. Choisissez celui de votre Communauté et validez.",
       "readers": "Toute personne pouvant lire un salon voit ce qui y est publié, Membre ou non.",
-      "paused": "Publication en pause : {{name}} a connecté ce serveur et n'est plus administrateur. Déconnectez-le puis reconnectez-le.",
+      "paused": "Publication en pause : {{name}} a connecté ce serveur et n'est plus admin. Déconnectez-le puis reconnectez-le.",
       "feeds": {
         "requests": "Nouvelles Demandes",
         "fleetOps": "Opérations de flotte",
@@ -14847,7 +14847,7 @@
       "off": "Désactivé",
       "include": "Les messages incluent",
       "options": {
-        "pledges": "Promesses (le message de la Demande est mis à jour)",
+        "pledges": "Engagements (le message de la Demande est mis à jour)",
         "names": "Noms des pilotes",
         "locations": "Lieux de livraison et de rassemblement"
       },

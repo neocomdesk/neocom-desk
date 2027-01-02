@@ -135,6 +135,7 @@ export function CommunityDetail({
     );
   }, [shownRequests, characterId, community.id]);
   const manageMenu = useOpenAfterMenu();
+  const [discordDirty, setDiscordDirty] = useState(false);
 
   const [sharingOpen, setSharingOpen] = useState(initialSharing && isContentTab(tab));
   const [contentKey, setContentKey] = useState(0);
@@ -477,10 +478,15 @@ export function CommunityDetail({
         open={shownPanel === 'discord'}
         onClose={() => setPanel(null)}
         title={t('communities.discord.menu')}
+        dirty={discordDirty}
         placement={isPhone ? 'sheet-full' : 'center'}
       >
         {shownPanel === 'discord' && (
-          <CommunityDiscordSettings characterId={characterId} communityId={community.id} />
+          <CommunityDiscordSettings
+            characterId={characterId}
+            communityId={community.id}
+            onDirty={setDiscordDirty}
+          />
         )}
       </Modal>
       <ConfirmDialog

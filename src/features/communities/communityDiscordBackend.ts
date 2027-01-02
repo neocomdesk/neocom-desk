@@ -6,9 +6,8 @@ import type {
   DiscordCommunityInstallView,
   DiscordCommunityPatch,
   DiscordCommunityView,
-  DiscordGuildLists,
-  DiscordStarted,
 } from '../../../functions/src/discordCommunityModel';
+import type { DiscordGuildLists, DiscordStarted } from '../../../functions/src/discordInstallModel';
 
 export interface CommunityDiscordBackend {
   get: (characterId: number, communityId: string) => Promise<DiscordCommunityView>;

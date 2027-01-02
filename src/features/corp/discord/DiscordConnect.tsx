@@ -15,11 +15,13 @@ type DiscordOwner = 'corp' | 'community';
 
 const OWNER_COPY = {
   corp: {
+    bare: false,
     body: 'corp.discord.connect.body',
     needs: 'corp.discord.connect.needs',
     addBotHint: 'corp.discord.pending.addBotHint',
   },
   community: {
+    bare: true,
     body: 'communities.discord.body',
     needs: 'communities.discord.needs',
     addBotHint: 'communities.discord.addBotHint',
@@ -27,17 +29,17 @@ const OWNER_COPY = {
 } as const;
 
 function Frame({
-  bare,
+  owner,
   title,
   meta,
   children,
 }: {
-  bare: boolean;
+  owner: DiscordOwner;
   title: string;
   meta?: ReactNode;
   children: ReactNode;
 }) {
-  if (!bare) {
+  if (!OWNER_COPY[owner].bare) {
     return (
       <Panel title={title} meta={meta}>
         {children}
@@ -94,7 +96,7 @@ export function DiscordNotConnected({
   const { t } = useTranslation();
   const { busy, error, start } = useStart(onStart);
   return (
-    <Frame bare={owner === 'community'} title={t('corp.discord.connect.title')}>
+    <Frame owner={owner} title={t('corp.discord.connect.title')}>
       <div className="grid max-w-2xl gap-3 text-sm">
         {notice && <Well tone="warning">{notice}</Well>}
         <p>{t(OWNER_COPY[owner].body)}</p>
@@ -179,7 +181,7 @@ export function DiscordPending({
 
   if (expired) {
     return (
-      <Frame bare={owner === 'community'} title={t('corp.discord.connect.title')}>
+      <Frame owner={owner} title={t('corp.discord.connect.title')}>
         <div className="grid max-w-2xl gap-3 text-sm">
           <p>{t('corp.discord.pending.expired')}</p>
           <div>{newCode}</div>
@@ -192,7 +194,7 @@ export function DiscordPending({
   const step1Current = pending.installUrl !== null && !botAdded;
   return (
     <Frame
-      bare={owner === 'community'}
+      owner={owner}
       title={t('corp.discord.connect.title')}
       meta={
         <span className="tabular-nums">

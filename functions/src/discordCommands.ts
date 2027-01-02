@@ -105,11 +105,12 @@ const disconnectButton = (label: string, target: string) => ({
 async function offerDisconnect(
   db: Firestore,
   guildId: string,
-  question: string
+  question: string,
+  only?: 'corporation' | 'community'
 ): Promise<InteractionResponse> {
   const [corporationId, communityId] = await Promise.all([
-    corporationOfGuild(db, guildId),
-    communityOfGuild(db, guildId),
+    only === 'community' ? null : corporationOfGuild(db, guildId),
+    only === 'corporation' ? null : communityOfGuild(db, guildId),
   ]);
   const buttons = [
     ...(corporationId === null
@@ -165,26 +166,42 @@ export function connectCommandHandler(db: Firestore, now: () => number): Interac
     }
     const input = { code, guildId, applicationId: app.id, discordUserId: userId };
     const result = await connectDiscordGuild({ db, now }, input);
-    if (result.status === 'bad-code') {
-      const community = await connectCommunityGuild({ db, now }, input);
-      if (community === 'connected') {
-        return reply('Connected. Choose what to post in Neocom Desk.');
-      }
-      if (community !== 'bad-code') {
-        const refusal = COMMUNITY_REPLIES[community];
-        return community === 'guild-taken'
-          ? offerDisconnect(db, guildId, `${refusal} Disconnect it, then run connect again.`)
-          : reply(refusal);
-      }
-    }
     if (result.status === 'connected') {
       return reply('Connected. Finish setting up channels and roles in Neocom Desk.');
     }
+    if (result.status === 'bad-code') {
+      const community = await connectCommunity(db, now, input);
+      if (community) return community;
+    }
     const refusal = CONNECT_REPLIES[result.status];
     return result.status === 'guild-taken'
-      ? offerDisconnect(db, guildId, `${refusal} Disconnect it, then run connect again.`)
+      ? offerDisconnect(
+          db,
+          guildId,
+          `${refusal} Disconnect it, then run connect again.`,
+          'corporation'
+        )
       : reply(refusal);
   };
+}
+
+async function connectCommunity(
+  db: Firestore,
+  now: () => number,
+  input: Parameters<typeof connectCommunityGuild>[1]
+): Promise<InteractionResponse | null> {
+  const status = await connectCommunityGuild({ db, now }, input);
+  if (status === 'bad-code') return null;
+  if (status === 'connected') return reply('Connected. Choose what to post in Neocom Desk.');
+  const refusal = COMMUNITY_REPLIES[status];
+  return status === 'guild-taken'
+    ? offerDisconnect(
+        db,
+        input.guildId,
+        `${refusal} Disconnect it, then run connect again.`,
+        'community'
+      )
+    : reply(refusal);
 }
 
 export function disconnectCommandHandler(db: Firestore): InteractionHandler {

@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, expect, it } from 'vitest';
 import type { Caller } from './actorAuth.js';
-import { deleteCommunityData } from './communitiesStore.js';
+import { deleteCommunityData, removeMemberData } from './communitiesStore.js';
 import { connectCommandHandler, disconnectButtonHandler } from './discordCommands.js';
 import {
   postCommunityJoinRequest,
@@ -14,6 +14,7 @@ import {
 } from './discordCommunityRecords.js';
 import {
   getCommunityDiscord,
+  leavingCommunityDiscord,
   listCommunityDiscordGuild,
   removeCommunityDiscord,
   saveCommunityDiscord,
@@ -22,6 +23,7 @@ import {
 import { postFleetOpToDiscord } from './discordFleetOpPost.js';
 import type { Interaction } from './discordInteractions.js';
 import type { DiscordFeedDeps } from './discordOfficerPost.js';
+import { DiscordApiError } from './discordRest.js';
 import type { FleetOpHeader } from './fleetModel.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
 
@@ -38,6 +40,7 @@ const MEMBER: Caller = { uid: 'char:2', ownerHash: 'h2' };
 const OWNER = { ownerHash: 'h1', characterName: 'Ada Admin' };
 
 let calls: { method: string; path: string; body: unknown }[] = [];
+let failPosts = false;
 
 const deps = (): DiscordFeedDeps => ({
   db,
@@ -48,6 +51,7 @@ const deps = (): DiscordFeedDeps => ({
   fetchImpl: (async () => Response.json([])) as typeof fetch,
   rest: async (_app, method, path, body) => {
     calls.push({ method, path, body });
+    if (failPosts && method === 'POST') throw new DiscordApiError(500, undefined, 'x');
     if (path.endsWith('/channels')) return [{ id: CHANNEL, name: 'board', type: 0 }];
     if (path.endsWith('/roles')) return [];
     if (path === `/guilds/${GUILD}`) return { name: 'Haulers' };
@@ -121,6 +125,7 @@ emulatorSuite('Discord for a Community', () => {
   beforeEach(async () => {
     await clearEmulator();
     calls = [];
+    failPosts = false;
     await community().set({ name: 'Haulers', adminUid: ADMIN.uid });
     await community().collection('members').doc(ADMIN.uid).set(OWNER);
     await community()
@@ -260,6 +265,47 @@ emulatorSuite('Discord for a Community', () => {
     );
     expect((await db.collection(DISCORD_COMMUNITY_INSTALLS).get()).size).toBe(0);
     expect((await db.collection(DISCORD_COMMUNITY_GUILDS).get()).size).toBe(0);
+  });
+
+  it('offers to disconnect only the Community when its server is taken', async () => {
+    await db
+      .collection('discordGuilds')
+      .doc(GUILD)
+      .set({ corporationId: 98000001, applicationId: APP.id });
+    await connect();
+    await db.collection(DISCORD_COMMUNITY_INSTALLS).doc(COMMUNITY).delete();
+    const { code } = await startCommunityDiscord(deps(), ADMIN, COMMUNITY, APP.id);
+    const reply = await connectCommandHandler(db, () => T0)(command(code), APP);
+    const offered = JSON.stringify(reply.data?.components);
+    expect(offered).toContain('Disconnect Community');
+    expect(offered).not.toContain('Disconnect corporation');
+  });
+
+  it('leaves the server when the Community is deleted', async () => {
+    await connect();
+    await leavingCommunityDiscord(deps(), COMMUNITY, () =>
+      deleteCommunityData(db, COMMUNITY, ADMIN.uid)
+    );
+    expect(calls.at(-1)).toMatchObject({ method: 'DELETE', path: `/users/@me/guilds/${GUILD}` });
+  });
+
+  it("forgets a former admin's connection when their data goes", async () => {
+    await connect();
+    await community().update({ adminUid: MEMBER.uid });
+    await removeMemberData(db, COMMUNITY, ADMIN.uid);
+    expect((await db.collection(DISCORD_COMMUNITY_INSTALLS).get()).size).toBe(0);
+    expect((await db.collection(DISCORD_COMMUNITY_GUILDS).get()).size).toBe(0);
+  });
+
+  it('retries a post that Discord failed to take', async () => {
+    await connect();
+    await turnOn();
+    await postRequestDoc();
+    failPosts = true;
+    await postCommunityRequest(deps(), COMMUNITY, 'r1');
+    failPosts = false;
+    await postCommunityRequest(deps(), COMMUNITY, 'r1');
+    expect(posts()).toHaveLength(2);
   });
 
   it('drops the connection and its codes with the Community', async () => {

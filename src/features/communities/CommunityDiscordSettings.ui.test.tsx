@@ -34,7 +34,7 @@ it('warns who can read the channels and saves only what changed', async () => {
     remove: unused,
   });
   const user = userEvent.setup();
-  render(<CommunityDiscordSettings characterId={1} communityId="c1" />);
+  render(<CommunityDiscordSettings characterId={1} communityId="c1" onDirty={() => undefined} />);
   expect(await screen.findByText(/Member or not/)).toBeInTheDocument();
   await user.click(await screen.findByRole('checkbox', { name: 'Pilot names' }));
   await user.click(screen.getByRole('button', { name: 'Save' }));

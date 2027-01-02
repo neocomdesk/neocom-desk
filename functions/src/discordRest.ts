@@ -105,22 +105,29 @@ export async function discordRequest(
 
 export type SendOutcome = 'sent' | 'channel-gone' | 'failed';
 
-export async function sendMessage(
+export async function postMessage(
   deps: Pick<DiscordBot, 'rest' | 'log'>,
   app: DiscordApp,
   channelId: string,
   content: string,
   extra: DiscordPostExtra = {}
-): Promise<SendOutcome> {
+): Promise<{ outcome: SendOutcome; messageId?: string }> {
   try {
-    await deps.rest(app, 'POST', `/channels/${channelId}/messages`, {
+    const sent = await deps.rest(app, 'POST', `/channels/${channelId}/messages`, {
       ...postBody(content),
       ...extra,
     });
-    return 'sent';
+    return {
+      outcome: 'sent',
+      ...(isPlainRecord(sent) && typeof sent.id === 'string' ? { messageId: sent.id } : {}),
+    };
   } catch (err) {
     const failure = discordFailure(err);
     deps.log('Discord message not sent', { channelId, status: statusOf(err) });
-    return failure === 'gone' || failure === 'denied' ? 'channel-gone' : 'failed';
+    return { outcome: failure === 'gone' || failure === 'denied' ? 'channel-gone' : 'failed' };
   }
+}
+
+export async function sendMessage(...args: Parameters<typeof postMessage>): Promise<SendOutcome> {
+  return (await postMessage(...args)).outcome;
 }

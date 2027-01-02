@@ -62,17 +62,14 @@ import {
 import { parseApplicationId, parseDiscordInstallPatch } from './discordInstallTypes.js';
 import {
   getCommunityDiscord,
+  leavingCommunityDiscord,
   listCommunityDiscordGuild,
   parseDiscordCommunityPatch,
   removeCommunityDiscord,
   saveCommunityDiscord,
   startCommunityDiscord,
 } from './discordCommunityStore.js';
-import {
-  postCommunityJoinRequest,
-  postCommunityRequest,
-  updateCommunityRequestPost,
-} from './discordCommunityPost.js';
+import { postCommunityChild, updateCommunityRequestPost } from './discordCommunityPost.js';
 import { answerInteraction } from './discordInteractions.js';
 import { createPublicMarket } from './discordMarketCommands.js';
 import { discordRequest, type DiscordBot } from './discordRest.js';
@@ -342,7 +339,6 @@ import {
   revokeInvite,
   setRequireApproval,
   transferAdmin,
-  JOIN_REQUESTS_COLLECTION,
 } from './communitiesStore.js';
 import {
   parseEditRequestInput,
@@ -350,7 +346,6 @@ import {
   parseRemovePledgeInput,
   parseRequestIdInput,
   parseSetClosedInput,
-  REQUESTS_COLLECTION,
 } from './communityRequests.js';
 import {
   confirmPledgeMail,
@@ -622,12 +617,6 @@ export const pushCommunityAlert = onDocumentCreated(
     const data = event.data?.data();
     if (!data) return;
     const { communityId, collection, docId } = event.params;
-    const discord =
-      collection === REQUESTS_COLLECTION
-        ? () => postCommunityRequest(discordFeedDeps(), communityId, docId)
-        : collection === JOIN_REQUESTS_COLLECTION
-          ? () => postCommunityJoinRequest(discordFeedDeps(), communityId, docId, data)
-          : null;
     await Promise.all([
       onCommunityChildCreated(
         firestore(),
@@ -637,7 +626,9 @@ export const pushCommunityAlert = onDocumentCreated(
         Date.now(),
         logWarn
       ),
-      discord && communityDiscordPost(discord),
+      communityDiscordPost(() =>
+        postCommunityChild(discordFeedDeps, { communityId, collection, docId }, data)
+      ),
     ]);
   }
 );
@@ -873,10 +864,9 @@ communityAction('regenerateCommunityInviteCallable', (request) =>
 );
 
 communityAction('deleteCommunityCallable', async (request) => {
-  await deleteCommunity(
-    firestore(),
-    callerOf(request),
-    parseCommunityIdInput(request.data).communityId
+  const communityId = communityIdOf(request);
+  await leavingCommunityDiscord(communityDiscordDeps(), communityId, () =>
+    deleteCommunity(firestore(), callerOf(request), communityId)
   );
 });
 

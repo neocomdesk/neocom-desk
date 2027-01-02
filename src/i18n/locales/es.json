@@ -14834,7 +14834,7 @@
     "discord": {
       "menu": "Discord",
       "body": "Publica las Solicitudes nuevas, las operaciones de flota de la Comunidad y las peticiones de ingreso en tu servidor de Discord. No se publica nada hasta que elijas un canal.",
-      "needs": "Debes ser administrador de la Comunidad y tener «Gestionar servidor» en ese servidor de Discord.",
+      "needs": "Necesitas «Gestionar servidor» en ese servidor de Discord.",
       "addBotHint": "Discord pregunta a qué servidor añadirlo. Elige el de tu Comunidad y aprueba.",
       "readers": "Quien pueda leer un canal verá lo que se publique en él, sea Miembro o no.",
       "paused": "La publicación está en pausa: {{name}} conectó este servidor y ya no es el administrador. Desconéctalo y vuelve a conectarlo.",

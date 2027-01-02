@@ -5,8 +5,6 @@ import {
   DISCORD_FEEDS,
   DISCORD_ROLE_KEYS,
   isSnowflake,
-  type DiscordFeature,
-  type DiscordFeatures,
   type DiscordInstall,
   type DiscordInstallPatch,
 } from './discordInstallModel.js';
@@ -33,10 +31,7 @@ export function parseApplicationId(data: unknown): string {
   return value;
 }
 
-const isDiscordFeature = (key: string): key is DiscordFeature =>
-  (DISCORD_FEATURES as readonly string[]).includes(key);
-
-function strictMap<K extends string>(
+export function strictMap<K extends string>(
   value: unknown,
   field: string,
   keys: readonly K[]
@@ -57,37 +52,48 @@ function strictMap<K extends string>(
   return out;
 }
 
-export function parseDiscordInstallPatch(data: unknown): DiscordInstallPatch {
+export function strictFlags<K extends string>(
+  value: unknown,
+  field: string,
+  keys: readonly K[]
+): Partial<Record<K, boolean>> {
+  if (!isPlainRecord(value)) {
+    throw new HttpsError('invalid-argument', `${field} must be an object`);
+  }
+  for (const [key, raw] of Object.entries(value)) {
+    if (!(keys as readonly string[]).includes(key)) {
+      throw new HttpsError('invalid-argument', `${field}.${key} is not a setting`);
+    }
+    if (typeof raw !== 'boolean') {
+      throw new HttpsError('invalid-argument', `${field}.${key} must be true or false`);
+    }
+  }
+  return value as Partial<Record<K, boolean>>;
+}
+
+export function settingGroups(data: unknown, groups: readonly string[]): Record<string, unknown> {
   if (!isPlainRecord(data)) throw new HttpsError('invalid-argument', 'patch must be an object');
-  const patch: DiscordInstallPatch = {};
   for (const key of Object.keys(data)) {
-    if (!['channels', 'roles', 'features'].includes(key)) {
+    if (!groups.includes(key)) {
       throw new HttpsError('invalid-argument', `${key} is not a setting group`);
     }
   }
+  return data;
+}
+
+export function parseDiscordInstallPatch(input: unknown): DiscordInstallPatch {
+  const data = settingGroups(input, ['channels', 'roles', 'features']);
+  const patch: DiscordInstallPatch = {};
   if (data.channels !== undefined)
     patch.channels = strictMap(data.channels, 'channels', DISCORD_FEEDS);
   if (data.roles !== undefined) patch.roles = strictMap(data.roles, 'roles', DISCORD_ROLE_KEYS);
   if (data.features !== undefined) {
-    if (!isPlainRecord(data.features)) {
-      throw new HttpsError('invalid-argument', 'features must be an object');
-    }
-    const features: Partial<DiscordFeatures> = {};
-    for (const [key, raw] of Object.entries(data.features)) {
-      if (!isDiscordFeature(key)) {
-        throw new HttpsError('invalid-argument', `features.${key} is not a setting`);
-      }
-      if (typeof raw !== 'boolean') {
-        throw new HttpsError('invalid-argument', `features.${key} must be true or false`);
-      }
-      features[key] = raw;
-    }
-    patch.features = features;
+    patch.features = strictFlags(data.features, 'features', DISCORD_FEATURES);
   }
   return patch;
 }
 
-function mergeMap<K extends string>(
+export function mergeMap<K extends string>(
   current: Partial<Record<K, string>>,
   patch: Partial<Record<K, string | null>> | undefined
 ): Partial<Record<K, string>> {

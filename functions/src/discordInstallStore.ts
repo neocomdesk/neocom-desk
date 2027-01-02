@@ -295,17 +295,20 @@ export async function recordGuildName(
   await installRef(deps.db, corporationId).update({ guildName });
 }
 
-async function withGuildName(
-  deps: DiscordInstallDeps,
-  install: DiscordInstall
-): Promise<DiscordInstall> {
-  const app = botFor(deps.apps, install);
+export async function withGuildName<
+  I extends { guildId: string; applicationId: string; guildName?: string },
+>(
+  deps: Pick<DiscordBot, 'apps' | 'rest' | 'log'>,
+  install: I,
+  record: (guildName: string) => Promise<unknown>
+): Promise<I> {
+  const app = findDiscordApp(deps.apps, install.applicationId);
   if (install.guildName !== undefined || !app) return install;
   try {
     const guild = await deps.rest(app, 'GET', `/guilds/${install.guildId}`);
     const name = isPlainRecord(guild) ? guild.name : undefined;
     if (typeof name !== 'string') return install;
-    await recordGuildName(deps, install.corporationId, name);
+    await record(name);
     return { ...install, guildName: name };
   } catch (err) {
     deps.log('Discord server name could not be read', {
@@ -323,7 +326,12 @@ export async function getDiscordInstall(
 ): Promise<DiscordInstallView> {
   await authorizeDirector(deps, caller, call);
   const install = await installOfCorporation(deps.db, call.corporationId);
-  if (install) return { install: await withGuildName(deps, install), pending: null };
+  if (install) {
+    const named = await withGuildName(deps, install, (name) =>
+      recordGuildName(deps, install.corporationId, name)
+    );
+    return { install: named, pending: null };
+  }
   const claims = await deps.db
     .collection(DISCORD_CLAIMS)
     .where('corporationId', '==', call.corporationId)

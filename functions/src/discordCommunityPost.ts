@@ -1,7 +1,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { COMMUNITY_MEMBERS_COLLECTION } from './communities.js';
 import { PLEDGES_COLLECTION, REQUESTS_COLLECTION } from './communityRequests.js';
-import { communityRef } from './communitiesStore.js';
+import { communityRef, JOIN_REQUESTS_COLLECTION } from './communitiesStore.js';
 import { appUrlOf, findDiscordApp, type DiscordApp } from './discordApps.js';
 import {
   communityJoinMessage,
@@ -12,9 +12,8 @@ import type { DiscordCommunityFeed } from './discordCommunityModel.js';
 import { communityInstallOf, type DiscordCommunityInstall } from './discordCommunityRecords.js';
 import { connectorStillAdmin } from './discordCommunityStore.js';
 import { postBody, type DiscordMessage } from './discordFormat.js';
-import { DISCORD_POSTS, type DiscordFeedDeps } from './discordOfficerPost.js';
-import { statusOf } from './discordRest.js';
-import { isAlreadyExists } from './firestoreErrors.js';
+import { claimAndSend, DISCORD_POSTS, type DiscordFeedDeps } from './discordOfficerPost.js';
+import { postMessage, statusOf } from './discordRest.js';
 import { isPlainRecord } from './guards.js';
 
 export interface CommunityTarget {
@@ -50,33 +49,15 @@ export async function postCommunityOnce(
   message: () => Promise<DiscordMessage> | DiscordMessage
 ): Promise<void> {
   const { communityId, guildId } = target.install;
-  const ref = postRef(deps.db, communityId, key);
-  const body = messageBody(await message());
-  try {
-    await ref.create({
-      communityId,
-      guildId,
-      channelId: target.channelId,
-      feed,
-      key,
-      at: deps.now(),
-    });
-  } catch (err) {
-    if (isAlreadyExists(err)) return;
-    throw err;
-  }
-  try {
-    const sent = await deps.rest(
-      target.app,
-      'POST',
-      `/channels/${target.channelId}/messages`,
-      body
-    );
-    if (isPlainRecord(sent) && typeof sent.id === 'string')
-      await ref.update({ messageId: sent.id });
-  } catch (err) {
-    deps.log('Discord Community post not sent', { communityId, feed, status: statusOf(err) });
-  }
+  await claimAndSend(
+    postRef(deps.db, communityId, key),
+    { communityId, guildId, channelId: target.channelId, feed, key, at: deps.now() },
+    async () => {
+      const { content, embeds } = await message();
+      return postMessage(deps, target.app, target.channelId, content, { embeds });
+    },
+    () => deps.log('Discord Community claim not released', { communityId, feed })
+  );
 }
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -194,4 +175,16 @@ export async function postCommunityJoinRequest(
         target.appUrl
       )
   );
+}
+
+export async function postCommunityChild(
+  deps: () => DiscordFeedDeps,
+  { communityId, collection, docId }: { communityId: string; collection: string; docId: string },
+  data: Record<string, unknown>
+): Promise<void> {
+  if (collection === REQUESTS_COLLECTION) {
+    await postCommunityRequest(deps(), communityId, docId);
+  } else if (collection === JOIN_REQUESTS_COLLECTION) {
+    await postCommunityJoinRequest(deps(), communityId, docId, data);
+  }
 }

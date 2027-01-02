@@ -71,3 +71,20 @@ export async function deleteCommunityDiscord(db: Firestore, communityId: string)
   }
   await batch.commit();
 }
+
+export async function forgetCommunityConnector(
+  db: Firestore,
+  communityId: string,
+  uid: string
+): Promise<void> {
+  const install = await communityInstallOf(db, communityId);
+  const claims = await claimsOfCommunity(db, communityId);
+  if (install?.connectedBy.uid === uid) await deleteCommunityDiscord(db, communityId);
+  else {
+    await Promise.all(
+      claims
+        .filter((doc) => (doc.data() as DiscordCommunityClaim).startedBy.uid === uid)
+        .map((doc) => doc.ref.delete())
+    );
+  }
+}
