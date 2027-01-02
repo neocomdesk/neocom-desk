@@ -176,6 +176,7 @@ describe('QuickbarList vs 90d', () => {
     });
     await user.click(screen.getByRole('button', { name: 'vs 90d' }));
     expect(names()[0]).toContain('Item 36');
+    expect(names()[1]).toContain('−5% 90d');
     expect(names()[2]).toContain('Item 34');
     await user.click(screen.getByRole('button', { name: 'More actions for Item 35' }));
     expect(screen.queryByRole('menuitem', { name: 'Move up' })).not.toBeInTheDocument();

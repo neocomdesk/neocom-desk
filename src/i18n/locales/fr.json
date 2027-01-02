@@ -12129,13 +12129,12 @@
     "ready": {
       "chip": "À vendre",
       "tooltip": "Objets désormais à 20 % ou plus au-dessus de leur médiane sur 90 jours, où qu’ils soient.",
-      "paid": "Payé l’unité",
       "emptyTitle": "Rien ici n’est à vendre au bon prix",
       "emptyHint": "À vendre signifie que la dernière moyenne quotidienne dépasse d’au moins 20 % la médiane sur 90 jours.",
       "checking": "Vérification des prix : {{checked}} sur {{total}}",
-      "checked_one": "{{checked}} type d’objet vérifié sur {{count}} à {{region}}, les plus précieux d’abord.",
-      "checked_other": "{{checked}} types d’objets vérifiés sur {{count}} à {{region}}, les plus précieux d’abord.",
-      "checked_many": "{{checked}} types d’objets vérifiés sur {{count}} à {{region}}, les plus précieux d’abord.",
+      "checked_one": "Au moins 20 % au-dessus de la médiane sur 90 jours. {{checked}} type d’objet vérifié sur {{count}} à {{region}}, les plus précieux d’abord.",
+      "checked_other": "Au moins 20 % au-dessus de la médiane sur 90 jours. {{checked}} types d’objets vérifiés sur {{count}} à {{region}}, les plus précieux d’abord.",
+      "checked_many": "Au moins 20 % au-dessus de la médiane sur 90 jours. {{checked}} types d’objets vérifiés sur {{count}} à {{region}}, les plus précieux d’abord.",
       "noHistory_one": "{{count}} a trop peu d’historique pour être jugé.",
       "noHistory_other": "{{count}} ont trop peu d’historique pour être jugés.",
       "noHistory_many": "{{count}} ont trop peu d’historique pour être jugés.",
@@ -17759,10 +17758,10 @@
         "fills": "Les volumes sont observés en comparant les carnets d’ordres publics toutes les 30 minutes, le chiffre réel est donc souvent plus élevé. Un objet sans volume d’un côté n’est pas listé.",
         "slots": "Chaque objet occupe 2 emplacements d’ordres. Votre budget est réparti à parts égales entre les objets que vos emplacements libres peuvent porter.",
         "limits": "Le profit par jour est un plafond : vous partagez ces volumes avec tous les autres marchands. Les objets vendus plus de dix fois leur prix d’achat sont écartés comme appâts, tout comme le PLEX, qui s’échange dans tout New Eden.",
-        "hubs": "Rens et Hek ont moins d’échanges : environ 3 lignes sur 10 y disparaissent en une semaine, contre environ 2 sur 10 à Jita, Amarr et Dodixie."
+        "hubs": "Rens et Hek ont moins d’échanges : environ 3 lignes sur 10 sortent de la liste en une semaine, contre environ 2 sur 10 à Jita, Amarr et Dodixie."
       },
       "prices": "Prix",
-      "thinHub": "Moins fiable à {{hub}} : environ 3 objets sur 10 de cette liste ont disparu une semaine plus tard."
+      "thinHub": "Moins fiable à {{hub}} : environ 3 objets sur 10 de cette liste en sortent une semaine plus tard."
     },
     "groups": {
       "browse": "Parcourir",

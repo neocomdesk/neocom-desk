@@ -11524,12 +11524,11 @@
     "ready": {
       "chip": "Ready to sell",
       "tooltip": "Items now 20% or more above their 90-day median, everywhere you hold them.",
-      "paid": "Paid each",
       "emptyTitle": "Nothing here is ready to sell",
       "emptyHint": "Ready means the latest daily average is 20% or more above the 90-day median.",
       "checking": "Checking prices: {{checked}} of {{total}}",
-      "checked_one": "Checked {{checked}} of {{count}} item type in {{region}}, most valuable first.",
-      "checked_other": "Checked {{checked}} of {{count}} item types in {{region}}, most valuable first.",
+      "checked_one": "20% or more above the 90-day median. Checked {{checked}} of {{count}} item type in {{region}}, most valuable first.",
+      "checked_other": "20% or more above the 90-day median. Checked {{checked}} of {{count}} item types in {{region}}, most valuable first.",
       "noHistory_one": "{{count}} has too little trade history to judge.",
       "noHistory_other": "{{count}} have too little trade history to judge.",
       "more_one": "Check {{count}} more",
@@ -16940,10 +16939,10 @@
         "fills": "Fills are seen by comparing public order books every 30 minutes, so the real number is often higher. An item with no fill on one side is not listed.",
         "slots": "Each item takes 2 order slots. Your budget is split evenly across the items your free slots can carry.",
         "limits": "Profit a day is a ceiling: you share those fills with every other trader. Items with a sale price over ten times the buy price are left out as bait, and so is PLEX, which trades across all of New Eden.",
-        "hubs": "Rens and Hek trade less, so about 3 in 10 rows there are gone a week later, against about 2 in 10 at Jita, Amarr and Dodixie."
+        "hubs": "Rens and Hek trade less, so about 3 in 10 rows there drop off the list a week later, against about 2 in 10 at Jita, Amarr and Dodixie."
       },
       "prices": "Prices",
-      "thinHub": "Less reliable at {{hub}}: about 3 in 10 items listed here are gone a week later."
+      "thinHub": "Less reliable at {{hub}}: about 3 in 10 items listed here drop off the list a week later."
     },
     "groups": {
       "browse": "Browse",

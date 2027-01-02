@@ -147,7 +147,7 @@ Item rows and search results show how the item's latest daily average price sits
 
 ## Ready to sell
 
-A chip beside the search box (`?ready=1`). It swaps the page to the flat list of every location, keeping only stacks whose type is 20% or more above its 90-day median, sorted by total value (a header re-sorts for this visit only). A **Paid each** column shows the cost basis for the active Character's own stacks, a dash where unknown. Types are checked 100 at a time, the ones you hold most ISK of first; a line above the list says how many of how many were checked, how many had too little history, and offers the next 100. Nothing held is dropped silently. The Character filter, search text, category and minimum value still narrow it. Uses the Market hub's region.
+A chip beside the search box (`?ready=1`). It swaps the page to the flat list of every location, keeping only stacks whose type is 20% or more above its 90-day median, sorted by total value (a header re-sorts for this visit only). A **Cost basis** column shows the unit cost for the active Character's own stacks, blank where unknown. Types are checked 100 at a time, the ones you hold most ISK of first; a line above the list says how many of how many were checked, how many had too little history, and offers the next 100. Nothing held is dropped silently. The Character filter, search text, category and minimum value still narrow it. Uses the Market hub's region.
 
 ## Value model (`engine/assetTree.ts`)
 

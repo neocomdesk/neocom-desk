@@ -1,6 +1,6 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { IskAmount, RowMoreActions, TypeIcon } from '@/components/ui';
+import { InfoTooltip, IskAmount, RowMoreActions, TypeIcon } from '@/components/ui';
 import {
   focusRingInsetClassName,
   hitAreaBelowClassName,
@@ -37,7 +37,7 @@ const QUANTITY_CELL = cx(FIGURE_CELL, 'w-20');
 const VOLUME_CELL = cx(FIGURE_CELL, 'w-24');
 const VALUE_CELL = cx(FIGURE_CELL, 'w-20');
 const VS90D_CELL = cx(FIGURE_CELL, 'w-20');
-const PAID_CELL = cx(FIGURE_CELL, 'w-24');
+const PAID_CELL = cx(FIGURE_CELL, 'w-28');
 const MENU_CELL = 'flex w-7 shrink-0 justify-end';
 
 export function SearchColumnLabels({
@@ -84,7 +84,16 @@ export function SearchColumnLabels({
       {showVolume && figure('volume', t('assets.columns.volume'), VOLUME_CELL)}
       {figure('value', t('assets.sort.value'), VALUE_CELL)}
       {figure('vs90d', t('assets.sort.vs90d'), VS90D_CELL)}
-      {showPaid && <span className={cx(PAID_CELL, 'uppercase')}>{t('assets.ready.paid')}</span>}
+      {showPaid && (
+        <span className={cx(PAID_CELL, 'flex items-center justify-end gap-1.5 uppercase')}>
+          {t('assets.columns.cost')}
+          <InfoTooltip
+            label={t('assets.columns.costAria')}
+            content={t('assets.columns.costHelp')}
+            glyph="info"
+          />
+        </span>
+      )}
       <span className={MENU_CELL} />
     </div>
   );
@@ -253,11 +262,9 @@ function TableCells(props: LayoutProps) {
       </span>
       {props.showPaid && (
         <span className={cx(PAID_CELL, 'text-text-dim')}>
-          {props.paidEach === undefined ? (
-            t('assets.unknownValue')
-          ) : (
+          {props.paidEach !== undefined && (
             <span className="relative z-10">
-              <IskAmount value={props.paidEach} />
+              <IskAmount value={props.paidEach} /> {t('assets.cost.each')}
             </span>
           )}
         </span>
@@ -307,7 +314,8 @@ function CardLines(props: LayoutProps) {
         </span>
         {props.paidEach !== undefined && (
           <span className="relative z-10 text-[0.6875rem] text-text-dim tabular-nums">
-            {props.t('assets.ready.paid')} <IskAmount value={props.paidEach} />
+            {props.t('assets.columns.cost')} <IskAmount value={props.paidEach} />{' '}
+            {props.t('assets.cost.each')}
           </span>
         )}
       </span>

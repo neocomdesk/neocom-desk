@@ -156,6 +156,12 @@ function QuickbarRow({
             )}
           </button>
         </div>
+        {fixed && drop === null && vs90d !== undefined && (
+          <span className="hidden shrink-0 text-text-dim tabular-nums @[15rem]:inline">
+            {formatVsMedianPct(vs90d)} {t('market.quickbar.vs90d.suffix')}
+            <span className="sr-only"> {item.name}</span>
+          </span>
+        )}
         {drop !== null && (
           <HintText
             className="hidden shrink-0 font-semibold text-success tabular-nums @[15rem]:inline"
@@ -166,7 +172,7 @@ function QuickbarRow({
             <span className="sr-only"> {item.name}</span>
           </HintText>
         )}
-        {drop === null && vsPaid && (
+        {!fixed && drop === null && vsPaid && (
           <HintText
             className={cx(
               'hidden shrink-0 font-semibold tabular-nums @[15rem]:inline',
