@@ -1,5 +1,5 @@
 import { createLocalSetting } from '@/lib/useLocalSetting';
-import { PRICE_HISTORY_RANGES, type PriceHistoryRange } from '@/engine/market/priceHistory';
+import { PRICE_HISTORY_RANGES, type PriceHistoryRange } from '@/engine/market/priceHistoryWindow';
 
 export const PRICE_HISTORY_RANGE_KEY = 'marketPriceHistoryRange';
 

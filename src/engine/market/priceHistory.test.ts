@@ -2,13 +2,12 @@ import { describe, it, expect } from 'vitest';
 import {
   type MarketHistoryPoint,
   sortPriceHistory,
-  filterPriceHistoryRange,
-  PRICE_HISTORY_RANGES,
   orderCountWindowDays,
   summarizePriceHistory,
   movingAverage,
   daysPriceReached,
 } from './priceHistory';
+import { filterDateWindow, PRICE_HISTORY_RANGES, rangeWindow } from './priceHistoryWindow';
 import { historyPoint as point } from './__fixtures__/priceHistory';
 
 describe('sortPriceHistory', () => {
@@ -37,35 +36,6 @@ describe('sortPriceHistory', () => {
 
   it('returns an empty array for no history', () => {
     expect(sortPriceHistory([])).toEqual([]);
-  });
-});
-
-describe('filterPriceHistoryRange', () => {
-  const points = [
-    point({ date: '2026-01-01', average: 1, volume: 1 }),
-    point({ date: '2026-01-20', average: 2, volume: 2 }),
-    point({ date: '2026-02-15', average: 3, volume: 3 }),
-    point({ date: '2026-02-28', average: 4, volume: 4 }),
-  ];
-  const now = new Date('2026-03-01T00:00:00Z');
-
-  it('keeps only points within the last 7 days', () => {
-    expect(filterPriceHistoryRange(points, '7d', now).map((p) => p.date)).toEqual(['2026-02-28']);
-  });
-
-  it('keeps only points within the last 30 days', () => {
-    expect(filterPriceHistoryRange(points, '30d', now).map((p) => p.date)).toEqual([
-      '2026-02-15',
-      '2026-02-28',
-    ]);
-  });
-
-  it('keeps every point within a 1y range', () => {
-    expect(filterPriceHistoryRange(points, '1y', now)).toHaveLength(4);
-  });
-
-  it('returns an empty array when nothing falls in range', () => {
-    expect(filterPriceHistoryRange([], '30d', now)).toEqual([]);
   });
 });
 
@@ -200,19 +170,6 @@ describe('movingAverage', () => {
   });
 });
 
-describe('filterPriceHistoryRange with a moving-average series', () => {
-  it('filters moving-average points by date the same way it filters price points', () => {
-    const maPoints = [
-      { date: '2026-01-01', average: 15 },
-      { date: '2026-02-28', average: 25 },
-    ];
-    const now = new Date('2026-03-01T00:00:00Z');
-    expect(filterPriceHistoryRange(maPoints, '7d', now)).toEqual([
-      { date: '2026-02-28', average: 25 },
-    ]);
-  });
-});
-
 describe('orderCountWindowDays', () => {
   it('keeps a market that traded every day at its daily figure through the real range filter', () => {
     const today = new Date('2026-03-31T12:00:00Z');
@@ -221,8 +178,9 @@ describe('orderCountWindowDays', () => {
       return point({ date: d.toISOString().slice(0, 10), orderCount: 7 });
     }).reverse();
     for (const range of PRICE_HISTORY_RANGES) {
-      const kept = filterPriceHistoryRange(points, range, today);
-      const windowDays = orderCountWindowDays(range, points[0].date, today);
+      const kept = filterDateWindow(points, rangeWindow(range, points[0].date, today));
+      const window = rangeWindow(range, points[0].date, today);
+      const windowDays = orderCountWindowDays(window, points[0].date, today);
       expect(summarizePriceHistory(kept, windowDays)?.meanOrderCount).toBe(7);
     }
   });
@@ -230,16 +188,22 @@ describe('orderCountWindowDays', () => {
   const now = new Date('2026-03-31T12:00:00Z');
 
   it('is the range\u2019s calendar days when the series reaches back that far', () => {
-    expect(orderCountWindowDays('30d', '2025-01-01', now)).toBe(30);
-    expect(orderCountWindowDays('1y', '2025-01-01', now)).toBe(365);
+    expect(orderCountWindowDays(rangeWindow('30d', '', now), '2025-01-01', now)).toBe(30);
+    expect(orderCountWindowDays(rangeWindow('1y', '', now), '2025-01-01', now)).toBe(365);
   });
 
   it('shrinks to the days since the first trade for a market newer than the range', () => {
-    expect(orderCountWindowDays('90d', '2026-03-21', now)).toBe(10);
+    expect(orderCountWindowDays(rangeWindow('90d', '', now), '2026-03-21', now)).toBe(10);
+  });
+
+  it('counts both ends of a window in the past', () => {
+    expect(orderCountWindowDays({ from: '2026-01-01', to: '2026-01-10' }, '2025-01-01', now)).toBe(
+      10
+    );
   });
 
   it('is at least one day', () => {
-    expect(orderCountWindowDays('7d', '2026-03-31', now)).toBe(1);
+    expect(orderCountWindowDays(rangeWindow('7d', '', now), '2026-03-31', now)).toBe(1);
   });
 });
 
