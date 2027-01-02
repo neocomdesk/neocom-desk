@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Camera } from '@/engine/starMap/camera';
-
-export const SETTLE_MS = 150;
+import { SETTLE_MS } from './canvasKit';
 
 type ReadRegion = () => number | null;
 

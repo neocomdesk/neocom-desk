@@ -78,10 +78,11 @@ import {
   type StarMapApi,
 } from './starMapContext';
 import { prepareLayer } from './mapBake';
+import { SETTLE_MS } from './canvasKit';
 import type { ExitBox } from './mapLabels';
 import { renderFrame, type DepthFrame, type FrameState, type StaticCache } from './starMapRender';
 import { menuAnchorX } from './systemMenuWidth';
-import { SETTLE_MS, useSettledRegion } from './useSettledRegion';
+import { useSettledRegion } from './useSettledRegion';
 import { useTouchHold } from './useTouchHold';
 
 const FLY_MS = 350;
@@ -101,6 +102,8 @@ export interface SystemMenuTarget {
   anchorX: number;
   anchorY: number;
 }
+
+type MapHit = { kind: 'system'; at: MapSystem } | { kind: 'exit'; at: MapExit };
 
 interface Viewport extends Size {
   dpr: number;
@@ -601,14 +604,17 @@ export function StarMap({
     (): readonly (MapSystem | MapExit)[] => [...model.systems, ...(model.exits ?? [])],
     [model]
   );
-  const pickAt = (px: number, py: number): { system?: MapSystem; exit?: MapExit } => {
+  const pickAt = (px: number, py: number): MapHit | null => {
     const c = cam.current;
-    if (!c || regionAt(px, py) !== null) return {};
-    const point = nearestPoint(points, c, px, py);
-    if (!point) return { exit: boxAt(exitLabels.current, px, py)?.exit };
-    return 'from' in point ? { exit: point } : { system: point };
+    if (!c || regionAt(px, py) !== null) return null;
+    const point = nearestPoint(points, c, px, py) ?? boxAt(exitLabels.current, px, py)?.exit;
+    if (!point) return null;
+    return 'from' in point ? { kind: 'exit', at: point } : { kind: 'system', at: point };
   };
-  const systemAt = (px: number, py: number) => pickAt(px, py).system;
+  const systemAt = (px: number, py: number) => {
+    const hit = pickAt(px, py);
+    return hit?.kind === 'system' ? hit.at : undefined;
+  };
   const openMenuFor = (system: MapSystem | undefined, clientX: number, clientY: number) => {
     if (!system || !systemMenu) return false;
     pendingMenuSystem.current = system;
@@ -652,10 +658,7 @@ export function StarMap({
           const [px, py] = pointAt(e.clientX, e.clientY);
           const region = regionAt(px, py);
           if (region !== null) onOpenRegion?.(region);
-          else {
-            const { system, exit } = pickAt(px, py);
-            onSelect((system ?? exit)?.id ?? null);
-          }
+          else onSelect(pickAt(px, py)?.at.id ?? null);
           return;
         }
         if (turning && !(event as PointerEvent).shiftKey) turn(dx, dy);
@@ -666,9 +669,10 @@ export function StarMap({
         if (!c || dragging) return;
         const e = event as PointerEvent;
         const [px, py] = pointAt(e.clientX, e.clientY);
-        const { system, exit = null } = pickAt(px, py);
-        const id = system?.id ?? null;
-        const clickable = regionAt(px, py) !== null || id !== null || exit !== null;
+        const hit = pickAt(px, py);
+        const id = hit?.kind === 'system' ? hit.at.id : null;
+        const exit = hit?.kind === 'exit' ? hit.at : null;
+        const clickable = hit !== null || regionAt(px, py) !== null;
         canvasRef.current!.style.cursor = clickable ? 'pointer' : '';
         if (id === hover.current && exit === hoverExit.current) return;
         hover.current = id;

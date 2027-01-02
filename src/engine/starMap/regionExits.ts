@@ -30,7 +30,7 @@ const COST = {
   stemCrossesGate: 3,
   stemCrossesExit: 8,
   noRoomForName: 14,
-  stemUnderName: 1,
+  markerUnderName: 1,
 };
 
 const distance = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
@@ -77,7 +77,11 @@ interface Spot extends Point {
   name: Box | null;
 }
 
-const lettersOf = (gate: Gate): number => gate.name.length + gate.regionName.length + 3;
+export const exitTarget = ({ regionName }: Pick<MapExit, 'regionName'>): string =>
+  `→ ${regionName}`;
+
+export const exitLabel = (exit: Pick<MapExit, 'name' | 'regionName'>): string =>
+  `${exit.name} ${exitTarget(exit)}`;
 
 function gatesOut(model: StarMapModel, systems: readonly MapSystem[]): Gate[] {
   const inside = new Set(systems.map((s) => s.id));
@@ -105,7 +109,7 @@ function costOf(p: Point, gate: Gate, around: Surroundings): { cost: number; nam
   const stem: Link = [from, p];
   const count = <T>(list: readonly T[], test: (item: T) => boolean) => list.filter(test).length;
   const outside = [-p.x, -p.y, p.x - size, p.y - size].reduce((sum, d) => sum + Math.max(0, d), 0);
-  const letters = lettersOf(gate);
+  const letters = exitLabel(gate).length;
   const name =
     [nameRight(p, letters), nameLeft(p, letters)].find(
       (box) =>
@@ -126,7 +130,7 @@ function costOf(p: Point, gate: Gate, around: Surroundings): { cost: number; nam
         exits,
         (e) => crosses(stem, [e.from, e.spot]) || distanceToLink(e.spot, stem) < STEM_CLEARANCE
       ) +
-    COST.stemUnderName *
+    COST.markerUnderName *
       count(exits, (e) => e.spot.name !== null && overlaps(dotBox(p), e.spot.name)) +
     (name ? 0 : COST.noRoomForName);
   return { cost, name };

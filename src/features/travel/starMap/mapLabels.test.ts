@@ -20,7 +20,17 @@ const EXIT = {
 
 function drawn(
   warzoneView: boolean,
-  { exits, hoverExit }: { exits?: MapExit[]; hoverExit?: MapExit } = {}
+  {
+    exits,
+    hoverExit,
+    selectedId = null,
+    badge = null,
+  }: {
+    exits?: MapExit[];
+    hoverExit?: MapExit;
+    selectedId?: number | null;
+    badge?: { text: string } | null;
+  } = {}
 ) {
   const texts: { text: string; x: number }[] = [];
   const ctx = new Proxy({} as CanvasRenderingContext2D, {
@@ -52,7 +62,7 @@ function drawn(
   } as unknown as StarMapModel;
   const layer = {
     nameIds: [1],
-    badges: [null, null],
+    badges: [badge, badge],
     figures: [null, null],
     styles: [
       { fill: '#fff', r: 4 },
@@ -65,7 +75,7 @@ function drawn(
     size: { width: 400, height: 300 },
     dpr: 1,
     camera: { x: 0, y: 0, z: 1 },
-    selectedId: null,
+    selectedId,
     hoverId: null,
     hoverExit,
     overlays: [],
@@ -108,6 +118,24 @@ describe('drawLabels', () => {
     expect([...labels.keys()]).toContain('→ Far');
     expect([...labels.keys()]).not.toContain(`${long.name} `);
     expect(exitLabels[0].w).toBe('→ Far'.length * 8);
+  });
+
+  it('never shows less for an exit once it is hovered or its border system is selected', () => {
+    const long = { ...EXIT, name: 'A system with a name far too long for this narrow little map' };
+    for (const state of [{ hoverExit: long }, { selectedId: long.from.id }]) {
+      const { labels } = drawn(false, { exits: [long], ...state });
+      expect([...labels.keys()]).toContain('→ Far');
+    }
+  });
+
+  it('keeps an exit name off the whole circle drawn round a system, not just its dot', () => {
+    const beside = { ...EXIT, x: 98, y: 100 };
+    const right = (badge: { text: string } | null) => {
+      const [box] = drawn(false, { exits: [beside], badge }).exitLabels;
+      return box.x + box.w;
+    };
+    expect(right(null)).toBeGreaterThan(beside.x);
+    expect(right({ text: '0.2' })).toBeLessThan(beside.x);
   });
 
   it('keeps an exit name inside the map', () => {

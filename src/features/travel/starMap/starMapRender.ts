@@ -1,13 +1,11 @@
 import { blitPlan, CACHE_MARGIN_PX, type BlitPlan } from '@/engine/starMap/blitPlan';
 import { toScreen, type Camera, type Size } from '@/engine/starMap/camera';
 import type { MapExit, StarMapModel } from '@/engine/starMap/model';
-import { MAP_BG, markScale, TEXT, TEXT_DIM } from './canvasKit';
+import { MAP_BG, markScale, RING_RADIUS, TEXT, TEXT_DIM } from './canvasKit';
 import type { PreparedLayer } from './mapBake';
 import { drawLabels, type DrawnLabels } from './mapLabels';
 import { drawExits, drawStatic } from './mapStatic';
 import type { MapView, OverlayFrame } from './overlays/types';
-
-const RING_RADIUS = 11;
 
 const CULL_PX = 40;
 const SELECTION_DIM = 0.45;

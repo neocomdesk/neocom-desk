@@ -3,6 +3,7 @@ import { toScreen } from '@/engine/starMap/camera';
 import type { EdgeKind, MapExit } from '@/engine/starMap/model';
 import {
   circlesPath,
+  DOT_RING_GAP,
   dotRadius,
   dotScale,
   EXIT_RADIUS,
@@ -13,6 +14,11 @@ import {
 import { GLOW_CORE, softSprite } from './mapBake';
 import type { MapView } from './overlays/types';
 import type { Bright, FrameState, Projection } from './starMapRender';
+
+interface Point {
+  x: number;
+  y: number;
+}
 
 const CLOUD_FULL_Z = 0.1;
 const CLOUD_GONE_Z = 0.22;
@@ -25,6 +31,12 @@ const EDGE_STYLE: Record<EdgeKind, { color: string; width: number }> = {
   cross: { color: 'rgba(88,108,134,0.55)', width: 1 },
   inner: { color: 'rgba(58,70,86,0.55)', width: 0.8 },
 };
+interface Line {
+  a: Point;
+  b: Point;
+  kind: EdgeKind;
+}
+
 const EDGE_ORDER: EdgeKind[] = ['long', 'region', 'cross', 'inner'];
 
 const zoomFade = (z: number, full: number, gone: number): number =>
@@ -81,13 +93,18 @@ export function drawStatic(
     ctx.drawImage(layer.regions, cam.x, cam.y, worldPx, worldPx);
   }
 
-  const stems = (model.exits ?? []).map((exit) => ({ a: exit.from, b: exit, kind: 'region' }));
+  const stems = (model.exits ?? []).map((exit): Line => ({
+    a: exit.from,
+    b: exit,
+    kind: 'region',
+  }));
+  const lines: readonly Line[] = stems.length > 0 ? [...model.edges, ...stems] : model.edges;
   ctx.globalAlpha = bright ? 0.55 : 1;
   for (const kind of EDGE_ORDER) {
     ctx.strokeStyle = EDGE_STYLE[kind].color;
     ctx.lineWidth = EDGE_STYLE[kind].width;
     ctx.beginPath();
-    for (const e of [...model.edges, ...stems]) {
+    for (const e of lines) {
       if (e.kind !== kind) continue;
       const { x: ax, y: ay } = toScreen(cam, e.a);
       const { x: bx, y: by } = toScreen(cam, e.b);
@@ -166,7 +183,7 @@ export function drawStatic(
       ctx.arc(
         sx[i],
         sy[i],
-        style.fill ? r + 2.5 : r,
+        style.fill ? r + DOT_RING_GAP : r,
         -Math.PI / 2,
         -Math.PI / 2 + Math.PI * 2 * (style.arc ?? 1)
       );

@@ -23,16 +23,6 @@ export function nearestPoint<P extends { x: number; y: number }>(
   return best;
 }
 
-export function nearestSystem(
-  systems: readonly { id: number; x: number; y: number }[],
-  cam: Camera,
-  px: number,
-  py: number,
-  radiusPx = HIT_RADIUS_PX
-): number | null {
-  return nearestPoint(systems, cam, px, py, radiusPx)?.id ?? null;
-}
-
 export function regionAtCentre(
   model: Pick<StarMapModel, 'systems'>,
   cam: Camera,

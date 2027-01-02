@@ -9,6 +9,7 @@ import {
   type LabelCandidate,
 } from '@/engine/starMap/labels';
 import type { LabelBox } from '@/engine/starMap/hitTest';
+import { exitLabel, exitTarget } from '@/engine/starMap/regionExits';
 import type { MapExit, MapSystem } from '@/engine/starMap/model';
 import {
   ACCENT,
@@ -18,11 +19,13 @@ import {
   badgeRadius,
   dotRadius,
   dotScale,
+  DOT_RING_GAP,
   drawBadge,
   EXIT_RADIUS,
   halo,
   mapFont,
   markScale,
+  RING_RADIUS,
   TEXT,
   TEXT_DIM,
 } from './canvasKit';
@@ -31,10 +34,23 @@ import type { FrameState, Projection } from './starMapRender';
 const REGION_EDGE_PX = 4;
 const NAME_ONLY_BELOW_PX = 640;
 const EXIT_LABEL_GAP = 7;
+const CIRCLE_LINE = 1;
 
-const MAP_LABELS = { regionsWithNames: false, rest: true, bothSides: false, edges: false };
-const REGION_LABELS = { ...MAP_LABELS, edges: true };
-const WARZONE_LABELS = { regionsWithNames: true, rest: false, bothSides: true, edges: true };
+const MAP_LABELS = {
+  regionsWithNames: false,
+  rest: true,
+  bothSides: false,
+  edges: false,
+  flipClipped: false,
+};
+const REGION_LABELS = { ...MAP_LABELS, edges: true, flipClipped: true };
+const WARZONE_LABELS = {
+  regionsWithNames: true,
+  rest: false,
+  bothSides: true,
+  edges: true,
+  flipClipped: false,
+};
 
 type MapLabel = LabelCandidate &
   ({ kind: 'system' } | { kind: 'region'; text: string } | { kind: 'exit'; exit: MapExit });
@@ -84,15 +100,13 @@ function regionCandidates(
       y: clamp(y, height / 2, size.height - height / 2),
       width: w,
       strong: false,
-      overDots: st.model.warzoneView,
+      overDots: st.model.warzoneView ? 'last' : undefined,
       height,
       text,
     });
   }
   return out;
 }
-
-const exitTarget = (exit: MapExit) => `→ ${exit.regionName}`;
 
 function exitCandidates(
   ctx: CanvasRenderingContext2D,
@@ -107,7 +121,6 @@ function exitCandidates(
     const hovered = exit === st.hoverExit;
     const strong = hovered || exit.from.id === st.selectedId;
     const font = strong ? fonts.strong : fonts.plain;
-    const target = textWidth(ctx, font, exitTarget(exit));
     const list = hovered ? out.hovered : strong ? out.selected : out.rest;
     list.push({
       kind: 'exit',
@@ -117,14 +130,22 @@ function exitCandidates(
       leftX: x - offset,
       level: !strong,
       y,
-      width: textWidth(ctx, font, `${exit.name} `) + target,
-      shortWidth: strong ? undefined : target,
+      width: textWidth(ctx, font, exitLabel(exit)),
+      shortWidth: textWidth(ctx, font, exitTarget(exit)),
       strong,
-      overDots: strong,
+      overDots: strong ? 'first' : undefined,
+      clearCircles: true,
     });
   }
   return out;
 }
+
+const boxAround = (x: number, y: number, r: number) => ({
+  x: x - r,
+  y: y - r,
+  w: 2 * r,
+  h: 2 * r,
+});
 
 const edges = ({ width, height }: FrameState['size']) => [
   { x: -200, y: 0, w: 200, h: height },
@@ -181,6 +202,7 @@ export function drawLabels(
     zoomIds,
     room
   );
+  const exits = exitCandidates(ctx, st, { strong: strongFont, plain: plainFont });
   const systemCandidate = (id: number): MapLabel => {
     const i = model.indexOf.get(id)!;
     const s = systems[i];
@@ -193,13 +215,15 @@ export function drawLabels(
       markScale(st);
     const width = textWidth(ctx, font, nameOf(s)) + figWidth;
     const x = frame.sx[i] + offset;
-    const clips = policy === REGION_LABELS && x + width > st.size.width;
+    const clips = policy.flipClipped && x + width > st.size.width;
+    const besideExits = s.id === st.selectedId && exits.selected.length > 0;
+    const anySide = (policy.bothSides && strong) || besideExits;
     return {
       kind: 'system',
       id: s.id,
       x,
-      leftX: (policy.bothSides && strong) || clips ? frame.sx[i] - offset : undefined,
-      overDots: policy.bothSides && strong,
+      leftX: anySide || clips ? frame.sx[i] - offset : undefined,
+      overDots: anySide ? 'last' : undefined,
       y: frame.sy[i],
       width,
       shortWidth:
@@ -214,39 +238,48 @@ export function drawLabels(
       ? []
       : regionCandidates(ctx, st, regionFont, regionPx);
   const scale = dotScale(st);
+  const exitsShown = (model.exits ?? []).length > 0;
   const dots = room
     ? frame.visible.map((i) => {
-        const r = dotRadius(layer.styles[i].r, scale);
-        return {
-          x: frame.sx[i] - r,
-          y: frame.sy[i] - r,
-          w: 2 * r,
-          h: 2 * r,
-          soft: !rank.has(systems[i].id),
-        };
+        const box = boxAround(frame.sx[i], frame.sy[i], dotRadius(layer.styles[i].r, scale));
+        return { ...box, soft: exitsShown || !rank.has(systems[i].id) };
       })
     : [];
+  ctx.font = badgeFont();
+  const circleRadius = (i: number): number => {
+    const { id } = systems[i];
+    const style = layer.styles[i];
+    const badge = badges || inDot.has(id) ? layer.badges[i] : null;
+    const drawn = badge
+      ? badgeRadius(ctx, badge.text, markScale(st))
+      : dotRadius(style.r, scale) + (style.ring && style.fill ? DOT_RING_GAP : 0);
+    const ringed = id === st.selectedId || id === st.hoverId ? RING_RADIUS * markScale(st) : 0;
+    return Math.max(drawn, ringed) + CIRCLE_LINE;
+  };
   const exitDots = (model.exits ?? []).map((exit) => {
-    const r = dotRadius(EXIT_RADIUS, scale);
     const { x, y } = toScreen(st.camera, exit);
-    return { x: x - r, y: y - r, w: 2 * r, h: 2 * r, soft: true };
+    return { ...boxAround(x, y, dotRadius(EXIT_RADIUS, scale)), soft: true };
   });
-  const exits = exitCandidates(ctx, st, { strong: strongFont, plain: plainFont });
+  const circles = (exitsShown ? frame.visible : []).map((i) => ({
+    ...boxAround(frame.sx[i], frame.sy[i], circleRadius(i)),
+    soft: true,
+    circle: true,
+  }));
+  const plain = (policy.rest ? rest : []).map(systemCandidate);
   const placed = placeLabels(
     [
       ...exits.hovered,
-      ...important.map(systemCandidate),
       ...exits.selected,
+      ...important.map(systemCandidate),
       ...regions,
-      ...(narrow ? exits.rest : []),
-      ...(policy.rest ? rest : []).map(systemCandidate),
-      ...(narrow ? [] : exits.rest),
+      ...(narrow ? [...exits.rest, ...plain] : [...plain, ...exits.rest]),
     ],
     [
       ...(st.controls ? [st.controls] : []),
       ...(policy.edges ? edges(st.size) : []),
       ...dots,
       ...exitDots,
+      ...circles,
     ]
   );
   const regionLabels: LabelBox[] = [];

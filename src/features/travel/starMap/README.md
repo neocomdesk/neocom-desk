@@ -48,7 +48,8 @@ length in every direction and takes the cheapest spot that keeps `EXIT_CLEARANCE
 system and other exit, weighing stem length, lines and systems crossed, and whether "System →
 Region" has room beside it. The direction means nothing. `extent` includes them, so Fit does.
 `drawExits` draws the hollow marker and `mapLabels.ts` the name: in full, else the region alone,
-else nothing until the pointer is on it or its border system is selected. On a narrow map exit
+else nothing until the pointer is on it or its border system is selected (then it is placed
+first and may cover a circle rather than lose its name; otherwise it clears each whole circle). On a narrow map exit
 names go before plain system names. A click on the marker or the name calls `onSelect` with the
 outside system, the same path as a search pick, so its region opens. Like the systems, exits are
 canvas only; the keyboard way in is Find a system or region.
