@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Modal } from '@/components/ui';
+import { Button } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
-import { SkillFarmCheck } from './SkillFarmCheck';
+import { SkillFarmModal } from './SkillFarmModal';
 
 export function SkillFarmButton({ characterId }: { characterId?: number }) {
   const { t } = useTranslation();
@@ -11,11 +11,9 @@ export function SkillFarmButton({ characterId }: { characterId?: number }) {
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
         <Icon.SpFarm size={Icon.ICON_SIZE.sm} aria-hidden="true" />
-        {t('skillFarm.open')}
+        {t('skillFarm.title')}
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} title={t('skillFarm.title')}>
-        <SkillFarmCheck characterId={characterId} />
-      </Modal>
+      <SkillFarmModal characterId={characterId} open={open} onClose={() => setOpen(false)} />
     </>
   );
 }

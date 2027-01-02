@@ -63,6 +63,8 @@ function order(overrides: Partial<MarketOrder> = {}): MarketOrder {
   };
 }
 
+const nameFor = (typeID: number) => `Type ${typeID}`;
+
 async function addRun(overrides: Partial<Parameters<typeof db.productionRuns.add>[0]> = {}) {
   const now = Date.now();
   await db.productionRuns.add({
@@ -102,6 +104,7 @@ function renderPanel(
       defaults={defaults}
       productTypeID={PRODUCT_TYPE_ID}
       productName="Rifter"
+      nameFor={nameFor}
       skills={{}}
     />
   );
@@ -663,6 +666,7 @@ describe('ProductionRunsPanel', () => {
         defaults={null}
         productTypeID={PRODUCT_TYPE_ID}
         productName="Rifter"
+        nameFor={nameFor}
         skills={{}}
         logRequest={0}
       />
@@ -675,6 +679,7 @@ describe('ProductionRunsPanel', () => {
         defaults={null}
         productTypeID={PRODUCT_TYPE_ID}
         productName="Rifter"
+        nameFor={nameFor}
         skills={{}}
         logRequest={1}
       />
@@ -833,5 +838,129 @@ describe('ProductionRunsPanel input validation', () => {
         totalCost: 300_000,
       });
     });
+  });
+});
+
+describe('ProductionRunsPanel built inputs', () => {
+  const INPUT_TYPE_ID = 2048;
+
+  it('moves the cost of built units from their run to the new one', async () => {
+    const user = userEvent.setup();
+    await addRun({
+      id: 'input-run',
+      buildPlanId: 'input-plan',
+      productTypeID: INPUT_TYPE_ID,
+      quantity: 4,
+      materialCost: 380,
+      jobFee: 20,
+      totalCost: 400,
+    });
+    render(
+      <ProductionRunsPanel
+        characterId={CHARACTER_ID}
+        buildPlanId={BUILD_PLAN_ID}
+        defaults={{
+          quantity: 1,
+          materialCost: 1_000,
+          jobFee: 50,
+          materials: [{ typeID: INPUT_TYPE_ID, quantity: 2, remainingQuantity: 2, lineCost: 300 }],
+        }}
+        productTypeID={PRODUCT_TYPE_ID}
+        productName="Rifter"
+        nameFor={nameFor}
+        skills={{}}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Log Production' }));
+    expect(await screen.findByRole('checkbox', { name: /2 × Type 2048/ })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Save run' }));
+
+    await waitFor(async () => {
+      expect(await db.productionRuns.count()).toBe(2);
+    });
+    const saved = (await db.productionRuns.toArray()).find((run) => run.id !== 'input-run');
+    expect(saved).toMatchObject({
+      materialCost: 900,
+      totalCost: 950,
+      usedRuns: [{ runId: 'input-run', quantity: 2, cost: 200 }],
+    });
+  });
+
+  const renderWithInput = () =>
+    render(
+      <ProductionRunsPanel
+        characterId={CHARACTER_ID}
+        buildPlanId={BUILD_PLAN_ID}
+        defaults={{
+          quantity: 1,
+          materialCost: 1_000,
+          jobFee: 50,
+          materials: [{ typeID: INPUT_TYPE_ID, quantity: 2, remainingQuantity: 2, lineCost: 300 }],
+        }}
+        productTypeID={PRODUCT_TYPE_ID}
+        productName="Rifter"
+        nameFor={nameFor}
+        skills={{}}
+      />
+    );
+
+  it('keeps the built cost when the other material cost is typed over', async () => {
+    const user = userEvent.setup();
+    await addRun({ id: 'input-run', buildPlanId: 'input-plan', productTypeID: INPUT_TYPE_ID });
+    renderWithInput();
+
+    await user.click(screen.getByRole('button', { name: 'Log Production' }));
+    expect(await screen.findByRole('checkbox', { name: /2 × Type 2048/ })).toBeChecked();
+    const other = screen.getByRole('textbox', { name: 'Other materials' });
+    await user.clear(other);
+    await user.type(other, '10');
+    await user.tab();
+    await user.click(screen.getByRole('button', { name: 'Save run' }));
+
+    await waitFor(async () => {
+      expect(await db.productionRuns.count()).toBe(2);
+    });
+    const saved = (await db.productionRuns.toArray()).find((run) => run.id !== 'input-run');
+    expect(saved?.materialCost).toBe(128_010);
+  });
+
+  it('does not offer units still listed on a watched sell order', async () => {
+    const user = userEvent.setup();
+    await addRun({ id: 'input-run', buildPlanId: 'input-plan', productTypeID: INPUT_TYPE_ID });
+    await db.productionOrderWatches.add({
+      id: 'watch-1',
+      characterId: CHARACTER_ID,
+      runId: 'input-run',
+      orderId: 8001,
+      unitPrice: 100_000,
+      initialVolumeRemain: 5,
+      lastKnownVolumeRemain: 5,
+      closed: false,
+      updatedAt: Date.now(),
+    } as Parameters<typeof db.productionOrderWatches.add>[0]);
+    renderWithInput();
+
+    await user.click(screen.getByRole('button', { name: 'Log Production' }));
+    await screen.findByRole('dialog', { name: 'Log Production' });
+
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('logs the plan charge when the built units are unticked', async () => {
+    const user = userEvent.setup();
+    await addRun({ id: 'input-run', buildPlanId: 'input-plan', productTypeID: INPUT_TYPE_ID });
+    renderWithInput();
+
+    await user.click(screen.getByRole('button', { name: 'Log Production' }));
+    await user.click(await screen.findByRole('checkbox', { name: /2 × Type 2048/ }));
+    await user.click(screen.getByRole('button', { name: 'Save run' }));
+
+    await waitFor(async () => {
+      expect(await db.productionRuns.count()).toBe(2);
+    });
+    const saved = (await db.productionRuns.toArray()).find((run) => run.id !== 'input-run');
+    expect(saved?.materialCost).toBe(1_000);
+    expect(saved?.usedRuns).toBeUndefined();
   });
 });

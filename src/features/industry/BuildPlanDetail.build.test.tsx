@@ -570,7 +570,7 @@ describe('BuildPlanDetail with an unreachable price source (offline)', () => {
 
     expect(await screen.findByText('Tritanium')).toBeInTheDocument();
     expect((await screen.findAllByText('Prices unavailable right now')).length).toBeGreaterThan(0);
-    expect(screen.queryByText(/have no price on the chosen side/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^About \d+ unpriced/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/Try again shortly/)).not.toBeInTheDocument();
   });
 });
@@ -610,6 +610,6 @@ describe('BuildPlanDetail profit if sold now (issue #5007)', () => {
     render(<Harness />);
     await user.click(await screen.findByRole('button', { name: 'Show details' }));
 
-    expect(await screen.findByText('No buy orders at Jita')).toBeInTheDocument();
+    expect(await screen.findByText('No buy orders')).toBeInTheDocument();
   });
 });
