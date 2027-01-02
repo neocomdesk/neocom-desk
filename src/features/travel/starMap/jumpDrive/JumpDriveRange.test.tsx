@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
+import { configureClipboard } from '@/lib/clipboard';
 import type { MapSystem, StarMapModel } from '@/engine/starMap/model';
 import { useRouteShipTypeId } from '@/features/route/routeShip';
 import { loadCorrectedSkills, type CorrectedSkills } from '@/features/skills/correctedSkills';
@@ -236,6 +237,18 @@ describe('chained hops', () => {
     await user.click(screen.getByRole('button', { name: 'Undo last jump' }));
     expect(useJumpDriveRange.getState()).toMatchObject({ originId: 1, hops: [] });
     expect(screen.queryByRole('list', { name: 'Jump plan' })).toBeNull();
+  });
+
+  it('copies the landing systems of the plan, without the start', async () => {
+    const write = vi.fn(async () => {});
+    configureClipboard(write);
+    const user = userEvent.setup();
+    useJumpDriveRange.getState().toggle(1);
+    renderChain();
+    await user.click(await screen.findByRole('button', { name: 'Jump to Nourvukaiken' }));
+    await user.click(await screen.findByRole('button', { name: 'Copy systems' }));
+    expect(write).toHaveBeenCalledWith('Nourvukaiken');
+    configureClipboard(null);
   });
 
   it('sends the hops to Route Safety with your ship, then clears the range', async () => {

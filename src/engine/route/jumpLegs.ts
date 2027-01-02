@@ -185,6 +185,7 @@ export interface JumpWayFacts {
   fatigueMinutes: number;
   arriveMinutes: number;
   waits: JumpWait[];
+  landings: number[];
 }
 
 export interface JumpWait {
@@ -260,5 +261,6 @@ export function jumpWayFacts(
     fatigueMinutes: fatigue,
     arriveMinutes: minutes + gateMinutes,
     waits,
+    landings: hops.flatMap((hop) => (hop.kind === 'jump' ? [hop.to] : [])),
   };
 }

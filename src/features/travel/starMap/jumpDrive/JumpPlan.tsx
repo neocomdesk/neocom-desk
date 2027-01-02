@@ -1,9 +1,11 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui';
+import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { formatDuration } from '@/lib/duration';
 import { fixed1 } from '@/lib/fixedFormat';
 import { formatNumber } from '@/lib/numberLocale';
+import { CopySystemsButton } from '../../CopySystemsButton';
 
 export interface JumpPlanRow {
   key: number;
@@ -27,6 +29,10 @@ export function JumpPlan({ rows, canSend, onUndo, onSend }: JumpPlanProps) {
   const reasonId = useId();
   return (
     <div className="basis-full space-y-1.5 border-t border-line pt-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className={eyebrowClassName}>{t('travel.starMap.jumpDrive.plan')}</span>
+        <CopySystemsButton names={rows.map((row) => row.to)} />
+      </div>
       <ol
         aria-label={t('travel.starMap.jumpDrive.plan')}
         className="max-h-40 space-y-1 overflow-y-auto"

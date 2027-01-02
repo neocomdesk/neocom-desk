@@ -199,6 +199,8 @@ Multi-stop trips: `ol` of legs; header button "Leg N · A → B · J jumps · lo
 
 Per leg: boxes for Gates only (always), Via Thera / Via Turnur (hub has qualifying hole), Via Ansiblex (bridges on and a known gate on the way), planner's pick when different, any pinned way. Each box: jumps, lowest security, lowsec/nullsec counts, chokepoints passed; hole lines (from→to, fits, life left); bridge lines (from→to, gate name). The in-use box (badge "In use") also states how it is flown when not all by gate: By gate, Jump drive N · ly, Wormhole, Ansiblex, Fuel, Arrive, then, on leg 1, the jump fatigue note when there is something to say (a running jump timer, a stale or failed read, or no read). With only one way the box is not drawn and those costs are one line above the systems, only when something other than gates is used. Clicking another box pins it. With bridges on and no gates known, Via Ansiblex box offers "Find with a character" / "paste a list". With holes off, hint on how to compare. Pin note when a pinned way cannot be flown (hole closed, no qualifying hole, no route, list unavailable, no bridge, capital hull, no bridge this Character can use). Panel sits beside rows at container >= `@5xl`, above them (2-3 across) when narrower; on a phone the in-use box always shows and the other ways sit behind one Compare/Hide line.
 
+**Copy systems** (`CopySystemsButton`): on the in-use way when it has a jump drive hop, and in the Star Map's jump plan header. Copies the landing systems in order, one name per line, without the start or gate hops.
+
 ### Avoid system dialog (`AvoidSystemDialog.tsx`)
 
 Modal opened from a row's Avoid button. Preview = the page's trip planned again with one more avoid (same planner, pins/holes/bridges/optimize; `planWithAvoid`), saves nothing. States new jump count, signed delta ("+3", "-2", "+0"), lowest security; "no way around" when the trip still crosses it (avoidance is a cost, never a wall). Footnote: app-wide effect. Confirm adds to Avoided Systems. With the Avoided Systems switch off: explains, previews as if on, offers "Switch on and avoid" and plain "Add only" (with list-only outcome). Cancel.
@@ -613,6 +615,15 @@ Yes. In **Route rules** on the Route Safety page, turn on routing through Thera 
 - Login: not needed
 - Also asked as: thera, turnur, wormhole shortcut, ansiblex, jump bridge
 - Answer id: `thera`
+
+### How do I tell my cyno pilot which systems I need?
+
+Plan the route with jump drive legs on Route Safety, or a jump plan on the Map, then choose the **Copy systems** button. It copies each landing system, one per line.
+
+- Page: `/travel/route`
+- Login: not needed
+- Also asked as: cyno, cyno alt, jump route, jump freighter, midpoints, copy jump plan
+- Answer id: `cyno-systems`
 
 ### Where is the map?
 

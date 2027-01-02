@@ -23448,7 +23448,10 @@
       "arriveByLate": "Прибытие {{arrive}} EVE, опоздание {{late}}",
       "arriveByTip": "{{eve}} EVE — это {{local}} по вашему времени. Если вылететь сейчас, прибытие {{arrive}} EVE, на {{early}} раньше, с усталостью {{fatigueNow}}. Если вылететь в {{eve}}, прибытие вовремя с усталостью {{fatigueLater}}.",
       "arriveByLateTip": "Даже при вылете сейчас вы не успеете к {{target}} EVE. К этому времени усталость составит {{fatigue}}.",
-      "arriveByAssumesNone": "Время рассчитано без усталости от прыжков."
+      "arriveByAssumesNone": "Время рассчитано без усталости от прыжков.",
+      "copySystems": "Копировать системы",
+      "systemsCopied": "Системы скопированы",
+      "copyFailed": "Не удалось скопировать"
     },
     "bridges": {
       "enabled": "Использовать jump-мосты",

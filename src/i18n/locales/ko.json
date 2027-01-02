@@ -20262,7 +20262,10 @@
       "arriveByLate": "EVE {{arrive}} 도착, {{late}} 늦음",
       "arriveByTip": "EVE {{eve}}은(는) 내 시간으로 {{local}}(이)에요. 지금 출발하면 EVE {{arrive}}에 {{early}} 일찍 도착하고, 피로도는 {{fatigueNow}}(이)에요. EVE {{eve}}에 출발하면 정시에 도착하고 피로도는 {{fatigueLater}}(이)에요.",
       "arriveByLateTip": "지금 출발해도 EVE {{target}}을(를) 놓쳐요. 그때 도착하면 피로도는 {{fatigue}}이에요.",
-      "arriveByAssumesNone": "시간은 점프 피로도가 없다고 가정해요."
+      "arriveByAssumesNone": "시간은 점프 피로도가 없다고 가정해요.",
+      "copySystems": "성계 복사",
+      "systemsCopied": "성계를 복사했습니다",
+      "copyFailed": "복사하지 못했습니다"
     },
     "bridges": {
       "enabled": "점프 브리지 사용",

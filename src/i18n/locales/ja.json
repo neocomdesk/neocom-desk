@@ -20262,7 +20262,10 @@
       "arriveByLate": "EVE {{arrive}} に到着、{{late}}遅れ",
       "arriveByTip": "EVE {{eve}} は現地時間の {{local}} です。今出発すると EVE {{arrive}} に到着し、{{early}}早く、疲労は {{fatigueNow}} です。EVE {{eve}} に出発すると時間どおりに到着し、疲労は {{fatigueLater}} です。",
       "arriveByLateTip": "今出発しても EVE {{target}} に間に合いません。その時刻に到着すると、疲労は {{fatigue}} になります。",
-      "arriveByAssumesNone": "時刻はジャンプ疲労なしと仮定しています。"
+      "arriveByAssumesNone": "時刻はジャンプ疲労なしと仮定しています。",
+      "copySystems": "星系をコピー",
+      "systemsCopied": "星系をコピーしました",
+      "copyFailed": "コピーできませんでした"
     },
     "bridges": {
       "enabled": "ジャンプブリッジを使う",

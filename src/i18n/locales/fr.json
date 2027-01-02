@@ -22358,7 +22358,10 @@
       "arriveByLate": "Arrive à {{arrive}} EVE, {{late}} de retard",
       "arriveByTip": "{{eve}} EVE correspond à {{local}} chez vous. Partir maintenant donne une arrivée à {{arrive}} EVE, {{early}} d'avance, avec {{fatigueNow}} de fatigue. Partir à {{eve}} donne une arrivée à l'heure avec {{fatigueLater}} de fatigue.",
       "arriveByLateTip": "Même en partant maintenant, {{target}} EVE est manqué. Arriver à ce moment laisse {{fatigue}} de fatigue.",
-      "arriveByAssumesNone": "Les heures supposent aucune fatigue de saut."
+      "arriveByAssumesNone": "Les heures supposent aucune fatigue de saut.",
+      "copySystems": "Copier les systèmes",
+      "systemsCopied": "Systèmes copiés",
+      "copyFailed": "Échec de la copie"
     },
     "bridges": {
       "enabled": "Utiliser les ponts de saut",
