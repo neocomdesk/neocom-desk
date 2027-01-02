@@ -20262,7 +20262,8 @@
       "arriveByLateTip": "即使现在出发也赶不上 EVE {{target}}。按那时抵达，疲劳为 {{fatigue}}。",
       "arriveByAssumesNone": "时间假定没有跳跃疲劳。",
       "copySystems": "复制星系",
-      "systemsCopied": "已复制星系"
+      "systemsCopied": "已复制星系",
+      "copyFailed": "复制失败"
     },
     "bridges": {
       "enabled": "使用跳跃桥",

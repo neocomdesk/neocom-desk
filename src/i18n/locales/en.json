@@ -21337,7 +21337,8 @@
       "arriveByLateTip": "Even leaving now misses {{target}} EVE. Arriving then leaves {{fatigue}} fatigue.",
       "arriveByAssumesNone": "Times assume no jump fatigue.",
       "copySystems": "Copy systems",
-      "systemsCopied": "Systems copied"
+      "systemsCopied": "Systems copied",
+      "copyFailed": "Couldn't copy"
     },
     "bridges": {
       "enabled": "Use jump bridges",

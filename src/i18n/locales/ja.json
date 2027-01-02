@@ -20262,7 +20262,8 @@
       "arriveByLateTip": "今出発しても EVE {{target}} に間に合いません。その時刻に到着すると、疲労は {{fatigue}} になります。",
       "arriveByAssumesNone": "時刻はジャンプ疲労なしと仮定しています。",
       "copySystems": "星系をコピー",
-      "systemsCopied": "星系をコピーしました"
+      "systemsCopied": "星系をコピーしました",
+      "copyFailed": "コピーできませんでした"
     },
     "bridges": {
       "enabled": "ジャンプブリッジを使う",

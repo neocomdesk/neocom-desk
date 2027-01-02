@@ -273,6 +273,17 @@ describe('LegBody › copy systems', () => {
     expect(write).toHaveBeenCalledWith('S2\nS3\nS4');
   });
 
+  it('says so when the copy is refused', async () => {
+    configureClipboard(async () => {
+      throw new Error('refused');
+    });
+    const user = userEvent.setup();
+    renderLeg([way({ kind: 'planner', jump: JUMP, inUse: true })]);
+    await user.click(screen.getByRole('button', { name: 'Copy systems' }));
+    expect(await screen.findByRole('button', { name: "Couldn't copy" })).toBeInTheDocument();
+    configureClipboard(null);
+  });
+
   it('has no button when the leg has no jump', () => {
     renderLeg([way({ inUse: true })]);
     expect(screen.queryByRole('button', { name: 'Copy systems' })).toBeNull();

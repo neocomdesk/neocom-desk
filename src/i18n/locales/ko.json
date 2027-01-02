@@ -20262,7 +20262,8 @@
       "arriveByLateTip": "지금 출발해도 EVE {{target}}을(를) 놓쳐요. 그때 도착하면 피로도는 {{fatigue}}이에요.",
       "arriveByAssumesNone": "시간은 점프 피로도가 없다고 가정해요.",
       "copySystems": "성계 복사",
-      "systemsCopied": "성계를 복사했습니다"
+      "systemsCopied": "성계를 복사했습니다",
+      "copyFailed": "복사하지 못했습니다"
     },
     "bridges": {
       "enabled": "점프 브리지 사용",

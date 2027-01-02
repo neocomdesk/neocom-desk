@@ -22358,7 +22358,8 @@
       "arriveByLateTip": "Même en partant maintenant, {{target}} EVE est manqué. Arriver à ce moment laisse {{fatigue}} de fatigue.",
       "arriveByAssumesNone": "Les heures supposent aucune fatigue de saut.",
       "copySystems": "Copier les systèmes",
-      "systemsCopied": "Systèmes copiés"
+      "systemsCopied": "Systèmes copiés",
+      "copyFailed": "Échec de la copie"
     },
     "bridges": {
       "enabled": "Utiliser les ponts de saut",

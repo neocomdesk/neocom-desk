@@ -275,7 +275,7 @@ function WayBox({
   way: RouteSafetyWay;
   number: number;
   to: string;
-  nameOf: (systemId: number) => string;
+  nameOf: LegWaysProps['nameOf'];
   now: number;
   startNote?: string;
   fuel?: TripFuelInput;
@@ -558,13 +558,15 @@ export function LegBody({ children, ...props }: LegWaysProps & { children: React
   return (
     <div className="space-y-2">
       {note && <LiveNote className="text-sm text-text-dim">{note}</LiveNote>}
-      {lone && (
+      {lone?.jump ? (
         <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 space-y-2">
             <InUseCosts way={lone} startNote={props.startNote} fuel={props.fuel} />
           </div>
           <CopyWaySystems way={lone} nameOf={nameOf} />
         </div>
+      ) : (
+        lone && <InUseCosts way={lone} startNote={props.startNote} fuel={props.fuel} />
       )}
       <div className="@container">
         <div
