@@ -78,6 +78,22 @@ describe('planReactionMix', () => {
     expect(mix.jobs.map((job) => job.runs)).toEqual([10, 5]);
   });
 
+  it('says why slots are left idle', () => {
+    const idle = (over: Partial<ReactionMixInput>) => planReactionMix(input(over)).idle;
+    const many = formula({ copies: 9 });
+    expect(idle({ formulas: [many], slots: 3 })).toBeNull();
+    expect(idle({ formulas: [many], budget: 1500 })).toBe('budget');
+    expect(idle({ formulas: [formula({ copies: 9, dailyUnits: 100 })] })).toBe('sales');
+    expect(idle({ formulas: [formula()] })).toBe('formulas');
+    expect(idle({ formulas: [formula(), formula({ key: 'loss', revenuePerRun: 50 })] })).toBe(
+      'unprofitable'
+    );
+  });
+
+  it('counts the slots it could fill', () => {
+    expect(planReactionMix(input({ slots: 11, freeSlots: new Map([[1, 4]]) })).slots).toBe(4);
+  });
+
   it('keeps a separate market cap for each region', () => {
     const mix = planReactionMix(
       input({

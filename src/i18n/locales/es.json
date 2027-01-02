@@ -4007,17 +4007,15 @@
       "unskilled_other": "{{count}} fórmulas excluidas: faltan habilidades.",
       "enterDays": "Introduce un número de días.",
       "cappedBy": {
-        "budget": "Limitada por presupuesto",
-        "sales": "Limitada por ventas"
+        "budget": "Presupuesto",
+        "sales": "Ventas"
       },
-      "open": "Mezcla de reacciones",
-      "title": "Mezcla de reacciones",
+      "title": "¿Qué debería reaccionar?",
       "budget": "Presupuesto (ISK)",
       "slots": "Ranuras ({{free}} libres)",
       "days": "Días (máx. {{max}})",
-      "share": "Cuota de ventas diarias",
+      "share": "Vender como máximo el <share/> del volumen diario",
       "reaction": "Reacción",
-      "runs": "Ejecuciones",
       "spend": "Gasto",
       "profit": "Beneficio",
       "copy": "Copiar lista de compra",
@@ -4034,7 +4032,21 @@
       "needsPrices": "Los precios están desactualizados.",
       "unreadable": "Sin datos de trabajos de {{names}}: se excluye.",
       "unpriced_one": "{{count}} fórmula excluida: sin datos de precio o ventas.",
-      "unpriced_other": "{{count}} fórmulas excluidas: sin datos de precio o ventas."
+      "unpriced_other": "{{count}} fórmulas excluidas: sin datos de precio o ventas.",
+      "shareLabel": "Parte del volumen diario a vender",
+      "result_one": "Gasta <spend/> y gana <profit/> en {{count}} día",
+      "result_other": "Gasta <spend/> y gana <profit/> en {{count}} días",
+      "uses_one": "Usa {{used}} de {{count}} ranura.",
+      "uses_other": "Usa {{used}} de {{count}} ranuras.",
+      "idle": {
+        "budget": "El resto queda libre: presupuesto agotado.",
+        "sales": "El resto queda libre: límite de ventas alcanzado.",
+        "unprofitable": "El resto queda libre: nada más da beneficio.",
+        "formulas": "El resto queda libre: no quedan fórmulas."
+      },
+      "slotsColumn": "Ranuras",
+      "runsEach": "Ejec. c/u",
+      "limit": "Límite"
     },
     "visitorAssumptions": "Se usan precios públicos y valores de piloto nuevo: reputaciones base, sin habilidades, sin planos propios. Inicia sesión para usar los tuyos.",
     "visitorOwnedRanking": "Inicia sesión para clasificar las fabricaciones según los planos y habilidades que tienes.",

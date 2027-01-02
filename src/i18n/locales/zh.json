@@ -3707,17 +3707,15 @@
       "unskilled_other": "{{count}} 个公式因缺少技能被排除。",
       "enterDays": "请输入天数。",
       "cappedBy": {
-        "budget": "受预算限制",
-        "sales": "受销量限制"
+        "budget": "预算",
+        "sales": "销量"
       },
-      "open": "反应组合",
-      "title": "反应组合",
+      "title": "我该运行什么反应？",
       "budget": "预算（ISK）",
       "slots": "槽位（空闲 {{free}}）",
       "days": "天数（最多 {{max}}）",
-      "share": "占日销量比例",
+      "share": "最多出售日成交量的<share/>",
       "reaction": "反应",
-      "runs": "运行次数",
       "spend": "支出",
       "profit": "利润",
       "copy": "复制购物清单",
@@ -3734,7 +3732,19 @@
       "needsPrices": "价格已过期。",
       "unreadable": "缺少 {{names}} 的工作数据，已排除。",
       "unpriced_one": "{{count}} 个公式因缺少价格或销量数据被排除。",
-      "unpriced_other": "{{count}} 个公式因缺少价格或销量数据被排除。"
+      "unpriced_other": "{{count}} 个公式因缺少价格或销量数据被排除。",
+      "shareLabel": "可出售的日成交量比例",
+      "result_other": "支出 <spend/>，{{count}} 天内利润 <profit/>",
+      "uses_other": "使用 {{count}} 个槽位中的 {{used}} 个。",
+      "idle": {
+        "budget": "其余槽位空闲：预算已用完。",
+        "sales": "其余槽位空闲：已达销量上限。",
+        "unprofitable": "其余槽位空闲：没有其他能盈利的反应。",
+        "formulas": "其余槽位空闲：没有更多公式。"
+      },
+      "slotsColumn": "槽位",
+      "runsEach": "每个运行次数",
+      "limit": "限制"
     },
     "visitorAssumptions": "使用公开价格和新手默认值：基础声望、无技能、无蓝图。登录后使用你自己的数据。",
     "visitorOwnedRanking": "登录后，可按你拥有的蓝图和技能对建造方案排名。",

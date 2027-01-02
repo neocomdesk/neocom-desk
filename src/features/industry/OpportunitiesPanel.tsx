@@ -702,7 +702,7 @@ export function OpportunitiesPanel({
           {pricingActions}
           {isDesktop && ownsReactions && (
             <Button size="sm" onClick={() => setMixOpen(true)}>
-              {t('industry.reactionMix.open')}
+              {t('industry.reactionMix.title')}
             </Button>
           )}
           {isDesktop && selectedRows.length > 1 && (
@@ -731,7 +731,7 @@ export function OpportunitiesPanel({
             >
               {!isDesktop && ownsReactions && (
                 <DropdownMenuItem onSelect={() => setMixOpen(true)}>
-                  {t('industry.reactionMix.open')}
+                  {t('industry.reactionMix.title')}
                 </DropdownMenuItem>
               )}
             </TableActionsMenu>

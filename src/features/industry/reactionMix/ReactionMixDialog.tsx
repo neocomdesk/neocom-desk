@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import {
   Button,
   DataTable,
@@ -18,7 +18,6 @@ import {
   SelectValue,
   Spinner,
   TextInput,
-  eyebrowClassName,
   type DataTableColumn,
 } from '@/components/ui';
 import {
@@ -27,12 +26,14 @@ import {
   type ReactionJob,
   type ReactionMix,
 } from '@/engine/industry/reactionMix';
+import { DEFAULT_SALES_SHARE_PCT, SALES_SHARE_PCTS } from '@/engine/industry/iskPerDay';
 import { multibuyText } from '@/engine/market/haulingPlan';
 import { DialogFooter } from '@/components/ui/DialogFooter';
 import type { SkillLevels } from '@/engine/industry/types';
 import { sum } from '@/engine/math';
 import type { CharacterBlueprint } from '@/esi/endpoints';
 import { writeToClipboard } from '@/lib/clipboard';
+import { DAY_MS } from '@/lib/age';
 import { formatDuration } from '@/lib/duration';
 import { parseIskAmount } from '@/lib/isk';
 import { iskToneClass } from '@/features/character/format';
@@ -40,7 +41,6 @@ import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { nameForType, type BlueprintCatalog } from '../blueprintCatalog';
 import type { ActivityFacilityDefaults } from '../facilityDefaults';
 import type { OpportunityRow } from '../opportunities';
-import { SALES_SHARE_OPTIONS, useSalesShare } from '../salesSharePref';
 import { reactionMixDataKey } from './loadReactionMixData';
 import { reactionFormulas } from './reactionFormulas';
 import { useReactionMixData } from './useReactionMixData';
@@ -52,10 +52,12 @@ interface JobGroup {
   count: number;
 }
 
+const groupKey = (job: ReactionJob): string => `${job.formulaKey}:${job.runs}:${job.cappedBy}`;
+
 function groupJobs(jobs: readonly ReactionJob[]): JobGroup[] {
   const groups = new Map<string, JobGroup>();
   for (const job of jobs) {
-    const key = `${job.formulaKey}:${job.runs}`;
+    const key = groupKey(job);
     const group = groups.get(key);
     if (group) group.count += 1;
     else groups.set(key, { job, count: 1 });
@@ -97,8 +99,7 @@ export function ReactionMixDialog({
   const [budgetText, setBudgetText] = useState('');
   const [slotsText, setSlotsText] = useState<string | null>(null);
   const [daysText, setDaysText] = useState(DEFAULT_DAYS);
-  const share = useSalesShare((s) => s.value);
-  const setShare = useSalesShare((s) => s.setValue);
+  const [share, setShare] = useState(String(DEFAULT_SALES_SHARE_PCT));
   const { copied, flash } = useCopyFeedback<'ok' | 'failed'>(2000);
 
   const placed = rows.filter((row) => !row.reactionLocation);
@@ -156,21 +157,24 @@ export function ReactionMixDialog({
           {showCharacter && (
             <span className="text-[0.6875rem]">{characterNames.get(job.characterId)}</span>
           )}
-          {job.cappedBy && (
-            <span className="text-[0.6875rem] text-warning">
-              {t(`industry.reactionMix.cappedBy.${job.cappedBy}`)}
-            </span>
-          )}
         </span>
       ),
     },
     {
+      id: 'slots',
+      header: t('industry.reactionMix.slotsColumn'),
+      width: '6ch',
+      align: 'right',
+      className: 'tabular-nums',
+      render: ({ count }) => count,
+    },
+    {
       id: 'runs',
-      header: t('industry.reactionMix.runs'),
+      header: t('industry.reactionMix.runsEach'),
       width: '8ch',
       align: 'right',
       className: 'tabular-nums',
-      render: ({ job, count }) => (count > 1 ? `${count} × ${job.runs}` : job.runs),
+      render: ({ job }) => job.runs,
     },
     {
       id: 'time',
@@ -200,6 +204,17 @@ export function ReactionMixDialog({
           <IskAmount value={job.profit * count} decimals={0} />
         </span>
       ),
+    },
+    {
+      id: 'limit',
+      header: t('industry.reactionMix.limit'),
+      width: '8ch',
+      render: ({ job }) =>
+        job.cappedBy ? (
+          <span className="text-warning">{t(`industry.reactionMix.cappedBy.${job.cappedBy}`)}</span>
+        ) : (
+          <span className="text-text-dim">–</span>
+        ),
     },
   ];
 
@@ -232,7 +247,7 @@ export function ReactionMixDialog({
 
     return (
       <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Fields variant="stacked">
             <Field label={t('industry.reactionMix.budget')} htmlFor={`${ids}-budget`}>
               <IskInput
@@ -271,22 +286,29 @@ export function ReactionMixDialog({
               />
             </Field>
           </Fields>
-          <Fields variant="stacked">
-            <Field label={t('industry.reactionMix.share')} htmlFor={`${ids}-share`}>
-              <Select value={share} onValueChange={(next) => void setShare(next)}>
-                <SelectTrigger id={`${ids}-share`} size="sm" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SALES_SHARE_OPTIONS.map((pct) => (
-                    <SelectItem key={pct} value={pct}>
-                      {pct}%
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-          </Fields>
+        </div>
+
+        <div className="-mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
+          <Trans
+            t={t}
+            i18nKey="industry.reactionMix.share"
+            components={{
+              share: (
+                <Select value={share} onValueChange={setShare}>
+                  <SelectTrigger size="sm" aria-label={t('industry.reactionMix.shareLabel')}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SALES_SHARE_PCTS.map((pct) => (
+                      <SelectItem key={pct} value={String(pct)}>
+                        {pct}%
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ),
+            }}
+          />
         </div>
 
         {data.unreadable.length > 0 && (
@@ -322,32 +344,32 @@ export function ReactionMixDialog({
           <EmptyState title={t('industry.reactionMix.nothingFits')} />
         ) : (
           <>
-            <dl className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  ['spend', <IskAmount key="v" value={mix.spend} decimals={0} />],
-                  [
-                    'profit',
-                    <span key="v" className={iskToneClass(mix.profit)}>
-                      <IskAmount value={mix.profit} decimals={0} />
-                    </span>,
-                  ],
-                  ['time', formatDuration(mix.seconds)],
-                ] as const
-              ).map(([key, value]) => (
-                <div key={key}>
-                  <dt className={eyebrowClassName}>
-                    {key === 'time' ? t('industry.time') : t(`industry.reactionMix.${key}`)}
-                  </dt>
-                  <dd className="text-base font-semibold tabular-nums">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="flex flex-col gap-1">
+              <p className="text-base font-semibold tabular-nums">
+                <Trans
+                  t={t}
+                  i18nKey="industry.reactionMix.result"
+                  count={Math.ceil(mix.seconds / (DAY_MS / 1000))}
+                  components={{
+                    spend: <IskAmount value={mix.spend} decimals={0} />,
+                    profit: (
+                      <span className={iskToneClass(mix.profit)}>
+                        <IskAmount value={mix.profit} decimals={0} />
+                      </span>
+                    ),
+                  }}
+                />
+              </p>
+              <p className="text-xs text-text-dim">
+                {t('industry.reactionMix.uses', { used: mix.jobs.length, count: mix.slots })}
+                {mix.idle && ` ${t(`industry.reactionMix.idle.${mix.idle}`)}`}
+              </p>
+            </div>
             <DataTable
               label={t('industry.reactionMix.title')}
               columns={columns}
               rows={groupJobs(mix.jobs)}
-              rowKey={({ job }) => `${job.formulaKey}:${job.runs}`}
+              rowKey={({ job }) => groupKey(job)}
               density="compact"
               responsive="table"
             />

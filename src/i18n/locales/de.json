@@ -3857,17 +3857,15 @@
       "unskilled_other": "{{count}} Formeln ausgelassen: fehlende Skills.",
       "enterDays": "Gib eine Anzahl von Tagen ein.",
       "cappedBy": {
-        "budget": "Durch Budget begrenzt",
-        "sales": "Durch Absatz begrenzt"
+        "budget": "Budget",
+        "sales": "Absatz"
       },
-      "open": "Reaktionsmix",
-      "title": "Reaktionsmix",
+      "title": "Was soll ich reagieren?",
       "budget": "Budget (ISK)",
       "slots": "Slots ({{free}} frei)",
       "days": "Tage (max. {{max}})",
-      "share": "Anteil der Tagesverkäufe",
+      "share": "Höchstens <share/> des Tagesvolumens verkaufen",
       "reaction": "Reaktion",
-      "runs": "Durchläufe",
       "spend": "Ausgaben",
       "profit": "Gewinn",
       "copy": "Einkaufsliste kopieren",
@@ -3884,7 +3882,21 @@
       "needsPrices": "Die Preise sind veraltet.",
       "unreadable": "Keine Auftragsdaten für {{names}}, daher ausgelassen.",
       "unpriced_one": "{{count}} Formel ausgelassen: keine Preis- oder Verkaufsdaten.",
-      "unpriced_other": "{{count}} Formeln ausgelassen: keine Preis- oder Verkaufsdaten."
+      "unpriced_other": "{{count}} Formeln ausgelassen: keine Preis- oder Verkaufsdaten.",
+      "shareLabel": "Anteil des Tagesvolumens zum Verkauf",
+      "result_one": "<spend/> ausgeben, <profit/> Gewinn in {{count}} Tag",
+      "result_other": "<spend/> ausgeben, <profit/> Gewinn in {{count}} Tagen",
+      "uses_one": "Nutzt {{used}} von {{count}} Slot.",
+      "uses_other": "Nutzt {{used}} von {{count}} Slots.",
+      "idle": {
+        "budget": "Der Rest bleibt frei: Budget aufgebraucht.",
+        "sales": "Der Rest bleibt frei: Absatzgrenze erreicht.",
+        "unprofitable": "Der Rest bleibt frei: nichts anderes bringt Gewinn.",
+        "formulas": "Der Rest bleibt frei: keine Formeln mehr."
+      },
+      "slotsColumn": "Slots",
+      "runsEach": "Durchläufe je",
+      "limit": "Grenze"
     },
     "visitorAssumptions": "Es gelten öffentliche Preise und Standardwerte für neue Piloten: Basis-Ansehen, keine Skills, keine eigenen Blaupausen. Melden Sie sich an, um Ihre eigenen zu verwenden.",
     "visitorOwnedRanking": "Melden Sie sich an, um Bauvorhaben nach Ihren Blaupausen und Skills zu ordnen.",

@@ -3707,17 +3707,15 @@
       "unskilled_other": "スキル不足のため{{count}}件のフォーミュラを除外しました。",
       "enterDays": "日数を入力してください。",
       "cappedBy": {
-        "budget": "予算で制限",
-        "sales": "販売量で制限"
+        "budget": "予算",
+        "sales": "販売量"
       },
-      "open": "リアクション配分",
-      "title": "リアクション配分",
+      "title": "何を反応させる？",
       "budget": "予算（ISK）",
       "slots": "スロット（空き{{free}}）",
       "days": "日数（最大{{max}}）",
-      "share": "日次販売量に占める割合",
+      "share": "販売量は1日の取引量の<share/>まで",
       "reaction": "リアクション",
-      "runs": "ラン",
       "spend": "支出",
       "profit": "利益",
       "copy": "買い物リストをコピー",
@@ -3734,7 +3732,19 @@
       "needsPrices": "価格が古くなっています。",
       "unreadable": "{{names}}はジョブ情報がないため除外しました。",
       "unpriced_one": "価格または販売データがないため{{count}}件のフォーミュラを除外しました。",
-      "unpriced_other": "価格または販売データがないため{{count}}件のフォーミュラを除外しました。"
+      "unpriced_other": "価格または販売データがないため{{count}}件のフォーミュラを除外しました。",
+      "shareLabel": "販売する1日の取引量の割合",
+      "result_other": "支出<spend/>、利益<profit/>（{{count}}日間）",
+      "uses_other": "{{count}}スロット中{{used}}スロットを使用。",
+      "idle": {
+        "budget": "残りは空き：予算を使い切りました。",
+        "sales": "残りは空き：販売量の上限です。",
+        "unprofitable": "残りは空き：ほかに利益の出るものがありません。",
+        "formulas": "残りは空き：フォーミュラがもうありません。"
+      },
+      "slotsColumn": "スロット",
+      "runsEach": "各ラン",
+      "limit": "制限"
     },
     "visitorAssumptions": "公開価格と新人パイロットの初期設定(基本スタンディング、スキルなし、所有ブループリントなし)で計算しています。ログインすると自分のデータを使えます。",
     "visitorOwnedRanking": "ログインすると、所有ブループリントとスキルで製造をランク付けできます。",

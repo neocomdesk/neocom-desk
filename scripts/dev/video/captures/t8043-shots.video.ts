@@ -98,12 +98,12 @@ async function shot(page: Page, name: string): Promise<void> {
 async function openMix(page: Page, width: number): Promise<boolean> {
   const desktop = width > 900;
   const trigger = desktop
-    ? page.getByRole('button', { name: 'Reaction mix' })
+    ? page.getByRole('button', { name: 'What should I react?' })
     : page.getByRole('button', { name: /Build Opportunities/ }).last();
   if ((await trigger.count()) === 0) return false;
   await trigger.click();
   if (desktop) return true;
-  const item = page.getByRole('menuitem', { name: 'Reaction mix' });
+  const item = page.getByRole('menuitem', { name: 'What should I react?' });
   if ((await item.count()) === 0) return false;
   await shot(page, `menu-${width}`);
   await item.click();
