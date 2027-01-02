@@ -127,7 +127,7 @@ function LinkPanel({ token, preview, characters, signingIn, onSignIn }: LinkPane
     try {
       setResult({
         name: character.name,
-        result: await discordLinkBackend().link(character.characterId, token),
+        result: await discordLinkBackend().link(character.characterId, token, preview.personal),
       });
     } catch (err) {
       const dead = deadLinkOf(err);
@@ -141,7 +141,9 @@ function LinkPanel({ token, preview, characters, signingIn, onSignIn }: LinkPane
     <Panel title={t('discord.link.panelTitle', { discordName: preview.discordName })}>
       <div className="space-y-4 text-sm">
         <p className="text-text-dim">
-          {t('discord.link.intro', { discordName: preview.discordName, guildName })}
+          {preview.personal
+            ? t('discord.link.personal.intro', { discordName: preview.discordName })
+            : t('discord.link.intro', { discordName: preview.discordName, guildName })}
         </p>
         {characters?.length === 0 && (
           <div className="flex flex-col items-start gap-2">
@@ -181,7 +183,7 @@ function LinkPanel({ token, preview, characters, signingIn, onSignIn }: LinkPane
               </fieldset>
             )}
             <p className="font-semibold">
-              {t('discord.link.confirm', {
+              {t(preview.personal ? 'discord.link.personal.confirm' : 'discord.link.confirm', {
                 discordName: preview.discordName,
                 guildName,
                 character: chosen.name,
@@ -215,6 +217,15 @@ interface LinkedPanelProps {
 
 export function LinkedPanel({ discordName, name, result }: LinkedPanelProps) {
   const { t } = useTranslation();
+  if (result.personal) {
+    return (
+      <PersonalLinkedPanel
+        discordName={discordName}
+        name={name}
+        delivered={result.personal.delivered}
+      />
+    );
+  }
   const guildName = guildLabel(result.guildName, t);
   return (
     <Panel title={t('discord.linked.title')}>
@@ -243,6 +254,36 @@ export function LinkedPanel({ discordName, name, result }: LinkedPanelProps) {
             {t('discord.linked.settings')}
           </Link>
         </p>
+      </div>
+    </Panel>
+  );
+}
+
+function PersonalLinkedPanel({
+  discordName,
+  name,
+  delivered,
+}: {
+  discordName: string;
+  name: string;
+  delivered: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Panel title={t('discord.linked.title')}>
+      <div className="space-y-3 text-sm" role="status">
+        <p>{t('discord.linked.personal.summary', { discordName, character: name })}</p>
+        {!delivered && (
+          <Well tone="warning" as="p">
+            {t('discord.alerts.refused')}
+          </Well>
+        )}
+        <Link
+          to="/settings/discord"
+          className={buttonClassName({ variant: 'primary', size: 'sm' })}
+        >
+          {t('discord.linked.personal.choose')}
+        </Link>
       </div>
     </Panel>
   );

@@ -27,6 +27,9 @@ import { decideDiscordRole, discordNick } from './discordLinkRoles.js';
 import { readDiscordLinkToken, type DiscordLinkPayload } from './discordLinkToken.js';
 import { dmOffOf, isDmKind } from './discordDmQueue.js';
 import { cleanName } from './discordFormat.js';
+import { isPersonalPayload } from './discordLinkToken.js';
+import { removeSoldPersonalLinks } from './discordPersonalLink.js';
+import { linkPersonalAccount } from './discordPersonalStore.js';
 import { memberStep, noteOfficers, setRoles } from './discordGuildMember.js';
 import { isPlainRecord } from './guards.js';
 import { playerCharacterIds } from './playerLayerStore.js';
@@ -66,6 +69,7 @@ export async function noteDiscordOwner(
     const link = doc.data() as DiscordLink;
     return link.ownerChanged !== true && link.ownerHash !== ownerHash;
   });
+  await removeSoldPersonalLinks(db, characterId, ownerHash);
   if (sold.length === 0) return 0;
   const batch = db.batch();
   sold.forEach((doc) => batch.update(doc.ref, { ownerChanged: true }));
@@ -136,6 +140,10 @@ export async function previewDiscordLink(
   token: unknown
 ): Promise<DiscordLinkPreview> {
   const payload = readToken(deps, token);
+  if (isPersonalPayload(payload)) {
+    const { discordName, expiresAt } = payload;
+    return { personal: true, discordName, guildName: '', expiresAt };
+  }
   const { guildName } = await installFor(deps, payload);
   return { discordName: payload.discordName, guildName, expiresAt: payload.expiresAt };
 }
@@ -221,6 +229,17 @@ export async function linkDiscordAccount(
 ): Promise<DiscordLinkResult> {
   const actor = await verifyCallerToken(deps, caller, input.accessToken);
   const payload = readToken(deps, input.token);
+  if (isPersonalPayload(payload)) {
+    const delivered = await linkPersonalAccount(deps, actor, payload, input.token as string);
+    return {
+      guildName: '',
+      role: 'public',
+      renamed: false,
+      roleSet: false,
+      apply: null,
+      personal: { delivered },
+    };
+  }
   const { install, app, guildName } = await installFor(deps, payload);
   const characterIds = await playerCharacterIds(
     deps.db,

@@ -107,6 +107,13 @@ export interface ProjectionRow {
   readonly digestAt?: number;
 }
 
+export const MAX_PROJECTION_ROWS_PER_CHARACTER = 500;
+
+export function soonestRows(rows: readonly ProjectionRow[]): readonly ProjectionRow[] {
+  if (rows.length <= MAX_PROJECTION_ROWS_PER_CHARACTER) return rows;
+  return [...rows].sort((a, b) => a.fireAt - b.fireAt).slice(0, MAX_PROJECTION_ROWS_PER_CHARACTER);
+}
+
 function inHorizon(fireAt: number, nowMs: number, horizonMs: number): boolean {
   return fireAt > nowMs && fireAt <= nowMs + horizonMs;
 }

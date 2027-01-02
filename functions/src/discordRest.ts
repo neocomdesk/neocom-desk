@@ -8,7 +8,7 @@ export const DISCORD_USER_AGENT = 'DiscordBot (https://neocomdesk.com, 1)';
 const MAX_RATE_LIMIT_RETRIES = 2;
 const MAX_WAIT_MS = 5_000;
 const TIMEOUT_MS = 10_000;
-const DMS_CLOSED = 50007;
+const DMS_CLOSED = [50007, 50278];
 
 export class DiscordApiError extends Error {
   constructor(
@@ -42,7 +42,7 @@ export const statusOf = (err: unknown): number | undefined =>
 
 export function discordFailure(err: unknown): DiscordFailure {
   if (!(err instanceof DiscordApiError)) return 'other';
-  if (err.code === DMS_CLOSED) return 'dm-closed';
+  if (err.code !== undefined && DMS_CLOSED.includes(err.code)) return 'dm-closed';
   if (err.status === 404) return 'gone';
   if (err.status === 403) return 'denied';
   return 'other';

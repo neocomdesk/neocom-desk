@@ -1,0 +1,127 @@
+import { FieldValue, type DocumentReference, type Firestore } from 'firebase-admin/firestore';
+import { appUrlOf, findDiscordApp, type DiscordApp } from './discordApps.js';
+import { cleanText, postBody } from './discordFormat.js';
+import {
+  DISCORD_DM_SENT,
+  DISCORD_TOKEN_PREFIX,
+  digestId,
+  personalLinksOf,
+  type PersonalLink,
+} from './discordPersonalLink.js';
+import { DiscordApiError, discordFailure, statusOf, type DiscordBot } from './discordRest.js';
+import { isPlainRecord } from './guards.js';
+import type { PushSender } from './projectionStore.js';
+import { HOUR_MS } from './timeConstants.js';
+
+export const DM_REPEAT_WINDOW_MS = HOUR_MS;
+export const REFUSED_RETRY_MS = HOUR_MS;
+
+export interface DmPushDeps extends DiscordBot {
+  db: Firestore;
+  now: () => number;
+}
+
+export type DmResult = 'sent' | 'refused';
+
+export async function sendPersonalDm(
+  deps: DmPushDeps,
+  ref: DocumentReference,
+  link: PersonalLink,
+  app: DiscordApp,
+  content: string
+): Promise<DmResult> {
+  try {
+    let channelId = link.channelId;
+    if (channelId === undefined) {
+      const channel = await deps.rest(app, 'POST', '/users/@me/channels', {
+        recipient_id: link.discordUserId,
+      });
+      channelId = isPlainRecord(channel) && typeof channel.id === 'string' ? channel.id : undefined;
+      if (channelId === undefined) throw new Error('Discord opened no DM channel');
+    }
+    await deps.rest(app, 'POST', `/channels/${channelId}/messages`, postBody(content));
+    await ref.update({ channelId, refused: FieldValue.delete() });
+    return 'sent';
+  } catch (err) {
+    if (discordFailure(err) !== 'dm-closed') {
+      deps.log('Discord DM failed', { characterId: link.characterId, status: statusOf(err) });
+      throw err;
+    }
+    const code = err instanceof DiscordApiError ? (err.code ?? null) : null;
+    await ref.update({ refused: { at: deps.now(), code } });
+    return 'refused';
+  }
+}
+
+export function dmAlertContent(
+  link: Pick<PersonalLink, 'characterName'>,
+  data: Record<string, string>,
+  appUrl: string
+): string {
+  const who = cleanText(link.characterName);
+  const title = cleanText(data.title ?? '') || 'Neocom Desk';
+  const heading = who ? `**${title}** (${who})` : `**${title}**`;
+  return [heading, cleanText(data.body ?? ''), appUrl].filter(Boolean).join('\n');
+}
+
+const deadToken = () =>
+  Object.assign(new Error('Discord Link is gone'), {
+    code: 'messaging/registration-token-not-registered',
+  });
+
+async function claimDm(
+  deps: DmPushDeps,
+  link: PersonalLink,
+  data: Record<string, string>
+): Promise<DocumentReference | null> {
+  const ref = deps.db
+    .collection(DISCORD_DM_SENT)
+    .doc(digestId(`${link.applicationId}:${link.characterId}:${data.occurrenceKey}`));
+  return deps.db.runTransaction(async (tx) => {
+    const held = (await tx.get(ref)).data();
+    const now = deps.now();
+    if (held && (held.fireAt === data.fireAt || now - (held.at as number) < DM_REPEAT_WINDOW_MS)) {
+      return null;
+    }
+    tx.set(ref, { characterId: link.characterId, at: now, fireAt: data.fireAt ?? '' });
+    return ref;
+  });
+}
+
+async function deliverDm(deps: DmPushDeps, token: string, data: Record<string, string>) {
+  const characterId = Number(token.slice(DISCORD_TOKEN_PREFIX.length));
+  const links = await personalLinksOf(deps.db, characterId);
+  if (links.length === 0) throw deadToken();
+  for (const { ref, link } of links) {
+    const app = findDiscordApp(deps.apps, link.applicationId);
+    if (!link.events.includes(data.eventId ?? '')) continue;
+    if (!app) {
+      deps.log('Discord DM dropped: application not configured', { characterId });
+      continue;
+    }
+    if (link.refused && deps.now() - link.refused.at < REFUSED_RETRY_MS) continue;
+    const claim = await claimDm(deps, link, data);
+    if (!claim) continue;
+    try {
+      await sendPersonalDm(deps, ref, link, app, dmAlertContent(link, data, appUrlOf(app)));
+    } catch (err) {
+      await claim.delete();
+      throw err;
+    }
+  }
+}
+
+export function withDiscordDms<Message extends Parameters<PushSender['send']>[0]>(
+  push: { send(message: Message): Promise<string> },
+  deps: () => DmPushDeps
+): { send(message: Message): Promise<string> } {
+  let queue: Promise<unknown> = Promise.resolve();
+  return {
+    send(message) {
+      if (!message.token.startsWith(DISCORD_TOKEN_PREFIX)) return push.send(message);
+      const sent = queue.then(() => deliverDm(deps(), message.token, message.data));
+      queue = sent.catch(() => undefined);
+      return sent.then(() => 'discord');
+    },
+  };
+}

@@ -51,6 +51,15 @@ import {
   type DiscordLinkDeps,
 } from './discordLinkStore.js';
 import { discordLinkKey, readDiscordLinkToken } from './discordLinkToken.js';
+import { withDiscordDms } from './discordDmPush.js';
+import {
+  getDiscordAlerts,
+  saveDiscordAlerts,
+  testDiscordDm,
+  unlinkDiscordAlerts,
+} from './discordPersonalStore.js';
+import { fetchRegionHistory, runDiscordZoneAlerts } from './discordZoneAlerts.js';
+import { purgeDiscordDmRecords } from './discordDmPurge.js';
 import {
   getDiscordInstall,
   listDiscordGuild,
@@ -493,6 +502,8 @@ const discordBot = (): DiscordBot => ({
   rest: discordRequest,
   log: (message, data) => logWarn(message, data),
 });
+const dmPushDeps = () => ({ ...discordBot(), db: firestore(), now: () => Date.now() });
+const serverPush = () => withDiscordDms(getMessaging(), dmPushDeps);
 const discordFeedDeps = (): DiscordFeedDeps => ({
   ...discordBot(),
   db: firestore(),
@@ -560,7 +571,7 @@ export const dispatchProjections = onSchedule(
   },
   async () => {
     const db = firestore();
-    const messaging = getMessaging();
+    const messaging = serverPush();
     const serverStats = createRunStats(SERVER_POLL_STATS_KEYS);
     const [projected, polled] = await Promise.allSettled([
       dispatchDueProjections(db, messaging, Date.now(), logError),
@@ -587,6 +598,20 @@ export const dispatchProjections = onSchedule(
     else logInfo('Server event poll finished', { ...polled.value, ...serverStats.snapshot() });
     const hourly = isHourlyTick(Date.now());
     await runDiscordSchedule(discordFeedDeps(), { hourly, info: logInfo, error: logError });
+    if (hourly) {
+      try {
+        const summary = await runDiscordZoneAlerts({
+          db,
+          now: () => Date.now(),
+          push: messaging,
+          history: fetchRegionHistory,
+          log: (message, data) => logWarn(message, data),
+        });
+        logInfo('Discord price zone alerts finished', { ...summary });
+      } catch (error) {
+        logError('Discord price zone alerts failed', { error: String(error) });
+      }
+    }
     if (hourly) {
       try {
         const summary = await bookVersioned(() => finalizeDueRemovals(corpSyncDeps()));
@@ -620,7 +645,7 @@ export const pushCommunityAlert = onDocumentCreated(
     await Promise.all([
       onCommunityChildCreated(
         firestore(),
-        getMessaging(),
+        serverPush(),
         { communityId, collection, docId },
         data,
         Date.now(),
@@ -645,7 +670,7 @@ export const pushCommunityPledge = onDocumentCreated(
     await Promise.all([
       onPledgeCreated(
         firestore(),
-        getMessaging(),
+        serverPush(),
         { communityId, requestId, pledgerUid },
         data,
         Date.now(),
@@ -666,7 +691,7 @@ export const pollEveNotifications = onSchedule(
     maxInstances: 1,
   },
   async () => {
-    const messaging = getMessaging();
+    const messaging = serverPush();
     const stats = createRunStats(ALERTS_POLL_STATS_KEYS);
     const registrations = createRegistrationReader(firestore(), stats);
     const once = <T>(read: () => Promise<T>): (() => Promise<T>) => {
@@ -1001,7 +1026,7 @@ function corpSyncDeps(): CorpSyncDeps {
     openPrices: r2OpenPrices,
     corporationAlliance: esiCorporationAlliance(),
     log: (message, data) => logWarn(message, data),
-    push: getMessaging(),
+    push: serverPush(),
   };
 }
 
@@ -1223,7 +1248,7 @@ corpTaxBookAction('revokeCorpTaxBookSyncGrantCallable', (request) =>
 export const syncCorpTaxBooks = onSchedule(
   {
     ...SYNC_CORP_TAX_BOOKS_SCHEDULE,
-    secrets: FEEDER_VIEW_SECRETS,
+    secrets: [...FEEDER_VIEW_SECRETS, DISCORD_APPS],
     timeoutSeconds: 540,
     maxInstances: 1,
   },
@@ -1292,7 +1317,7 @@ const srpDeps = (): SrpDeps => ({
 const srpFileDeps = (): SrpFileDeps => ({
   ...srpDeps(),
   killmails: srpKillmailSource(),
-  push: getMessaging(),
+  push: serverPush(),
   log: logWarn,
   officerPost: (corporationId, claim) =>
     postClaimToOfficers(discordFeedDeps(), corporationId, claim),
@@ -1462,6 +1487,22 @@ corpTaxBookAction('setDiscordDmOffCallable', (request) =>
   setDiscordDmOff(discordLinkDeps(), callerOf(request), parseDiscordDmOffInput(request.data))
 );
 
+corpTaxBookAction('getDiscordAlertsCallable', (request) =>
+  getDiscordAlerts(discordLinkDeps(), callerOf(request), request.data)
+);
+
+corpTaxBookAction('saveDiscordAlertsCallable', (request) =>
+  saveDiscordAlerts(discordLinkDeps(), callerOf(request), request.data)
+);
+
+corpTaxBookAction('testDiscordDmCallable', (request) =>
+  testDiscordDm(discordLinkDeps(), callerOf(request), request.data)
+);
+
+corpTaxBookAction('unlinkDiscordAlertsCallable', (request) =>
+  unlinkDiscordAlerts(discordLinkDeps(), callerOf(request), request.data)
+);
+
 corpTaxBookAction('listDiscordLinksCallable', (request) =>
   listDiscordLinks(discordLinkDeps(), callerOf(request), parseBookCall(request.data))
 );
@@ -1619,7 +1660,7 @@ const vettingDeps = (): VettingDeps => ({
   ...srpDeps(),
   esi: esiVettingReader(),
   kills: zkillVettingReader(),
-  push: getMessaging(),
+  push: serverPush(),
   logWarn,
 });
 
@@ -1636,6 +1677,7 @@ const releaseFleetGrant = (characterId: number) =>
 const fleetGroup = fleetActions({
   verifyToken: (accessToken) => verifyEveAccessToken(accessToken, verifyOptions),
   releaseGrant: releaseFleetGrant,
+  push: () => serverPush(),
   discordPost: (opId, header, creatorCorporationId, bossName) =>
     postFleetOpToDiscord(discordFeedDeps(), opId, header, creatorCorporationId, bossName),
 });
@@ -1666,8 +1708,9 @@ export const trackFleetOps = onSchedule(
   }
 );
 
-export const vettingCall = onCall<unknown>({ maxInstances: 10, timeoutSeconds: 120 }, (request) =>
-  vettingActions.route(request)
+export const vettingCall = onCall<unknown>(
+  { maxInstances: 10, timeoutSeconds: 120, secrets: [DISCORD_APPS] },
+  (request) => vettingActions.route(request)
 );
 
 vettingAction('getVettingCorpCallable', (request) =>
@@ -1780,6 +1823,10 @@ export const dailyHousekeeping = onSchedule(
       [
         { name: 'purgeNotificationFeed', run: runPurgeNotificationFeed },
         { name: 'purgeDiscordPosts', run: () => purgeDiscordPosts(firestore(), Date.now()) },
+        {
+          name: 'purgeDiscordDmRecords',
+          run: () => purgeDiscordDmRecords(firestore(), Date.now()),
+        },
         {
           name: 'purgeFiredProjections',
           run: async () => {

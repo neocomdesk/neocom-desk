@@ -54,6 +54,15 @@ Code: `src/routes/Alerts.tsx`; `src/features/notifications/*` (see below); `src/
 - **Flow queries:** `ios: turn on push notifications from settings through the system permission prompt`.
 - **Mobbin won't help with:** EVE notification families and their allow-list, corp-role gating hints, and what the scheduled-push badge promises. Those come from ESI and the EVE client's own notification settings.
 
+## Discord DM alerts
+
+Settings > Discord, per Character, no corporation needed (issue #8049). The pilot adds the app to their Discord account and runs `/link` (`applications.commands`, user install); the signed-in confirm page (`/discord/link`) links that Discord account to the Character. Every kind is off until chosen.
+
+- Kinds: everything the server can time or watch (`DM_EVENT_IDS`): server-pushed kinds, kinds with a projection, and price zone entry. EVE in-game notification types and alerts the app can only see live (undercuts, price alerts) are not offered.
+- Server: the link is a `discordPersonalLinks` doc; sending reuses the push pipeline through a per-Character registration whose token is `discord:<characterId>` (`discordDmPush.ts`). One DM per occurrence key. A refused DM is recorded and shown with how to fix it.
+- Scheduled kinds come from this device's 72-hour projections, whatever the browser notification settings say. Price zone alerts upload the Quickbar type ids (at most 100, never owned items); the server reads region history once a day (`discordZoneAlerts.ts`).
+- Quiet hours apply. Unlink, account purge or a new owner of the Character deletes the link, registration, rows and watch.
+
 ## Alerts page (`/alerts`)
 
 - Route gate: `UNGATED` (`routeScopes.ts:89`): it reads Dexie only; a Character with no grants simply has an empty feed. Not shown until preferences have hydrated (`!prefsHydrated -> null`).
@@ -259,6 +268,16 @@ Open Settings, then **Notifications**, and turn on the events you want for each 
 - Login: needed
 - Also asked as: alerts, notifications, set up alerts, push, notify me
 - Answer id: `alerts-setup`
+
+### Can I get alerts as a Discord message?
+
+Yes, with no corporation server. In Discord, add the app to your account and run /link, then sign in and confirm. In **Settings**, then **Discord**, under **Your alerts by DM**, tick what you want. Scheduled ones need Neocom Desk opened at least every three days.
+
+- Why: Finish times are worked out on your device and handed to the server.
+- Page: `/settings/discord`
+- Login: needed
+- Also asked as: discord alerts, discord DM, discord notifications, message me on discord
+- Answer id: `alerts-discord-dm`
 
 ### Do alerts work with the app closed?
 
