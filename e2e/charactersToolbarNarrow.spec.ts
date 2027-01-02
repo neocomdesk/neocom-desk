@@ -37,32 +37,25 @@ test('picking a Character from the More sheet returns to the page you switched f
   await expect(page).toHaveURL(walletUrl);
 });
 
-test('New Group, text size, and view-mode controls share one row at 390px', async ({ page }) => {
+test('the toolbar takes two rows at 390px, actions above view controls', async ({ page }) => {
   await landOnCharactersAtPhoneWidth(page);
 
-  const newGroup = page.getByRole('button', { name: 'New group' });
-  const density = page.getByRole('combobox', { name: 'Text size' });
-  const cards = page.getByRole('button', { name: 'Cards' });
-  const table = page.getByRole('button', { name: 'Table' });
-  await expect(newGroup).toBeVisible();
-  await expect(density).toBeVisible();
-  await expect(cards).toBeVisible();
-  await expect(table).toBeVisible();
+  const centreY = async (role: 'button' | 'combobox', name: string) => {
+    const control = page.getByRole(role, { name });
+    await expect(control).toBeVisible();
+    const box = (await control.boundingBox())!;
+    return box.y + box.height / 2;
+  };
+  const newGroup = await centreY('button', 'New group');
+  const farming = await centreY('button', 'Is farming worth it?');
+  const density = await centreY('combobox', 'Text size');
+  const cards = await centreY('button', 'Cards');
+  const table = await centreY('button', 'Table');
 
-  const [newGroupBox, densityBox, cardsBox] = await Promise.all([
-    newGroup.boundingBox(),
-    density.boundingBox(),
-    cards.boundingBox(),
-  ]);
-  expect(newGroupBox).not.toBeNull();
-  expect(densityBox).not.toBeNull();
-  expect(cardsBox).not.toBeNull();
-  expect(
-    Math.abs(newGroupBox!.y + newGroupBox!.height / 2 - (densityBox!.y + densityBox!.height / 2))
-  ).toBeLessThan(4);
-  expect(
-    Math.abs(densityBox!.y + densityBox!.height / 2 - (cardsBox!.y + cardsBox!.height / 2))
-  ).toBeLessThan(4);
+  expect(Math.abs(newGroup - farming)).toBeLessThan(4);
+  expect(Math.abs(density - cards)).toBeLessThan(4);
+  expect(Math.abs(density - table)).toBeLessThan(4);
+  expect(density).toBeGreaterThan(newGroup);
 
   const doc = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
