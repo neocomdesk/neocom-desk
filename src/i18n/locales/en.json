@@ -21280,6 +21280,8 @@
       "enabled": "Allow jump drive legs",
       "hint": "Uses the ship's jump range and fuel use, with Jump Drive Calibration and Jump Fuel Conservation at level V.",
       "hintSkills": "Uses the ship's jump range and fuel use, with your active Character's Jump Drive Calibration {{calibration}} and Jump Fuel Conservation {{conservation}}.",
+      "hintFreighter": "Uses the ship's jump range and fuel use, with Jump Drive Calibration, Jump Fuel Conservation and Jump Freighters at level V.",
+      "hintSkillsFreighter": "Uses the ship's jump range and fuel use, with your active Character's Jump Drive Calibration {{calibration}}, Jump Fuel Conservation {{conservation}} and Jump Freighters {{jumpFreighters}}.",
       "docks": "Land where I can dock",
       "docksHint": "Prefers jump landings with an NPC station, or a structure your ship can dock in: your corporation's, or one your Characters have seen. A landing with no dock is used only when it saves a lot.",
       "range": "Longest single jump",

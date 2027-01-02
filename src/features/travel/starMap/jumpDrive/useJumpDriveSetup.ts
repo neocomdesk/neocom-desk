@@ -87,15 +87,15 @@ export function useJumpDriveSetup(): JumpDriveSetup {
       level
     );
   }, [hulls, level, shipClass, hull]);
-  const conservation = skills?.conservation ?? null;
   const drive = useMemo((): PlanDrive | null => {
-    if (conservation === null || level === null) return null;
+    if (skills === null) return null;
     if (hull && shipClass === 'hull') {
       const { fuelPerLy, distanceFactor } = hullJumpDrive(
         hull.groupId,
         hull.drive,
-        level,
-        conservation
+        skills.calibration,
+        skills.conservation,
+        skills.jumpFreighters
       );
       return { fuelPerLy, distanceFactor, hasFuel: true };
     }
@@ -104,7 +104,7 @@ export function useJumpDriveSetup(): JumpDriveSetup {
       distanceFactor: shipClass === 'hull' ? 1 : classDistanceFactor(shipClass),
       hasFuel: false,
     };
-  }, [conservation, level, hull, shipClass]);
+  }, [skills, hull, shipClass]);
   const dockHull =
     shipClass === 'hull' ? dockHullOf(hull?.groupId ?? null) : CLASS_DOCK_HULL[shipClass];
   return {

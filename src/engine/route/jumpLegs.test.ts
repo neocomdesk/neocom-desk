@@ -136,6 +136,22 @@ describe('hullJumpDrive', () => {
     expect(drive.fuelPerLy).toBeCloseTo(2400);
   });
 
+  it('cuts jump freighter fuel again by 10% a Jump Freighters level', () => {
+    const rhea = [5, 17888, 10_000] as const;
+    expect(hullJumpDrive(902, rhea).fuelPerLy).toBeCloseTo(2500);
+    expect(hullJumpDrive(902, rhea, 5, 5, 1).fuelPerLy).toBeCloseTo(4500);
+    expect(hullJumpDrive(902, rhea, 5, 5, 0).fuelPerLy).toBeCloseTo(5000);
+  });
+
+  it.each([
+    ['Rorqual', 883],
+    ['dreadnought', 485],
+    ['black ops', 898],
+  ])('leaves %s fuel to Jump Fuel Conservation alone', (_name, groupId) => {
+    expect(hullJumpDrive(groupId, [4, 1, 1000], 5, 5, 5).fuelPerLy).toBeCloseTo(500);
+    expect(hullJumpDrive(groupId, [4, 1, 1000], 5, 5, 0).fuelPerLy).toBeCloseTo(500);
+  });
+
   it('counts less of a Black Ops or Jump Freighter jump toward fatigue', () => {
     expect(hullJumpDrive(898, [4, 1, 100]).distanceFactor).toBe(0.25);
     expect(hullJumpDrive(902, [5, 1, 100]).distanceFactor).toBe(0.1);

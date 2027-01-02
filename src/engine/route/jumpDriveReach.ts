@@ -3,6 +3,7 @@ import { hullJumpDrive, type HullJumpDrive } from './jumpLegs';
 
 export const JUMP_DRIVE_CALIBRATION_SKILL_ID = 21611;
 export const JUMP_FUEL_CONSERVATION_SKILL_ID = 21610;
+export const JUMP_FREIGHTERS_SKILL_ID = 29029;
 
 export interface JumpDriveClass {
   id: string;
