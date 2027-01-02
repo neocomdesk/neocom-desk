@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { realizedMarginReport } from './realizedMargin';
-import { marginsByItem, sumBrokerFees, sumMargins, type SaleFill } from './tradingProfit';
+import { marginsByItem, sumFees, sumMargins, type SaleFill } from './tradingProfit';
 import type { RealizedMargin } from './realizedMargin';
 import type { WalletTrade } from './walletCostBasis';
 
@@ -46,7 +46,7 @@ describe('marginsByItem', () => {
   });
 });
 
-describe('sumBrokerFees', () => {
+describe('sumFees', () => {
   const entry = (ref_type: string, amount: number | undefined, date: string) => ({
     ref_type,
     amount,
@@ -60,7 +60,9 @@ describe('sumBrokerFees', () => {
       entry('brokers_fee', -7, '2025-12-01T00:00:00Z'),
       entry('brokers_fee', undefined, '2026-01-02T00:00:00Z'),
     ];
-    expect(sumBrokerFees(journal, Date.parse('2026-01-01'), Date.parse('2026-01-31'))).toBe(150);
+    expect(
+      sumFees(journal, 'brokers_fee', Date.parse('2026-01-01'), Date.parse('2026-01-31'))
+    ).toBe(150);
   });
 });
 
@@ -89,12 +91,14 @@ describe('pooled FIFO', () => {
   });
 });
 
-describe('sumBrokerFees malformed dates', () => {
+describe('sumFees malformed dates', () => {
   it('skips a fee line whose date does not parse', () => {
     const journal = [
       { ref_type: 'brokers_fee', amount: -100, date: '2026-01-02T00:00:00Z' },
       { ref_type: 'brokers_fee', amount: -50, date: 'garbage' },
     ];
-    expect(sumBrokerFees(journal, Date.parse('2026-01-01'), Date.parse('2026-01-31'))).toBe(100);
+    expect(
+      sumFees(journal, 'brokers_fee', Date.parse('2026-01-01'), Date.parse('2026-01-31'))
+    ).toBe(100);
   });
 });
