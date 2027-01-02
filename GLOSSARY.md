@@ -33,6 +33,8 @@ here — they go one per file in `docs/context/decisions/`.
   than to buy outright at the trade hub. A personal-use comparison — no
   sales tax or broker fee applies, because nothing is being sold. Stated in
   Costs & revenue as "Buying <product> instead", not in the **Verdict Hero**.
+- **Call**: The Build Plans list's short answer for a plan: **Sell** (profit after fees),
+  **Own use** (cheaper to build than buy, but loses ISK if sold) or **Buy**.
 - **Sale price**: A Build Plan's own per-unit ISK price for its product, set in
   Plan setup > Prices. It replaces the trade hub's lowest sell in revenue,
   margin, break-even and the **Acquisition Verdict**; blank means the hub price.
@@ -182,7 +184,8 @@ here — they go one per file in `docs/context/decisions/`.
   blueprint original or copy the chosen Character(s) own by ISK/hour,
   owned-materials-adjusted, at the default Trade Hub — the same costing a
   hand-made Build Plan gets, run over every owned blueprint. Reaction
-  blueprints are excluded. Selecting rows seeds them into **Build Plan
+  formulas are ranked per run, and the **Reaction mix** dialog (button **What should I react?**) picks which to
+  run for a budget, slot count and number of days. Selecting rows seeds them into **Build Plan
   Compare** as ordinary Build Plans. Sits beside **Market-Wide Build
   Opportunities**, the tab's ownership-independent sibling panel. Its panel
   is titled "Build" and has three views: Ranked, All owned and **Corp
@@ -302,6 +305,7 @@ here — they go one per file in `docs/context/decisions/`.
 - **Discord ping**: The text a **Fleet Op**'s creator copies from the op menu to post in Discord: name, type, start as Discord timestamps (each reader sees their own time and a countdown) plus EVE time, form-up, doctrine ships and the op's link. Mentions and markdown in names are defused.
 - **Discord Link**: The proven pairing of one Discord account with one **Character**, made by logging in with EVE from the Discord server. One Discord account per Character per server; it counts only while the owner who linked still holds the Character. It sets the member's Discord display name to that Character's name, and the membership role.
 - **Discord Install**: One Discord server connected to one corporation, with the channels its officers chose for each kind of post.
+- **Community Discord Connection**: One Discord server connected to one Community by its admin, with the channels chosen for new Requests, Community Fleet Ops and join requests. Separate from a Discord Install.
 - **Channel Alert**: A price watch or daily report line one Discord channel holds for one item at one Trade Hub, set with `/alert`. Not a price alert, which is a pilot's own.
 - **Attendance**: The time each pilot was seen in a **Fleet Op**'s fleet while tracking ran, with their ship and system. It covers every pilot in the fleet, whether or not they use the app, and is kept 1 year.
 - **Fleet boss**: The Character who holds fleet boss in game. Only the boss can read who is in the fleet, so tracking needs the boss.

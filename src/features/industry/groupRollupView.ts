@@ -5,16 +5,17 @@ import {
   type BuildGroupMember,
   type BuildGroupRollup,
 } from '@/engine/industry/groupRollup';
-import type { PlanVerdictTag } from './BuildPlanList';
 import type { BuildGroup } from './buildGroups';
 import { flattenBuildResult } from './resultFlattenCache';
 import type { ComparedBuildRow } from './useComparedBuildResults';
+
+export type SavingsVerdict = 'build' | 'buy' | 'unknown';
 
 export function profitOf(totalCost: number, buyCost: number | null): number | null {
   return buyCost === null ? null : buyCost - totalCost;
 }
 
-export function verdictOf(profit: number | null, unpriceable = false): PlanVerdictTag {
+export function verdictOf(profit: number | null, unpriceable = false): SavingsVerdict {
   if (profit === null || unpriceable) return 'unknown';
   return profit >= 0 ? 'build' : 'buy';
 }
@@ -26,7 +27,7 @@ export interface GroupRollupView {
   complete: boolean;
   savings: number | null;
   profit: number | null;
-  verdict: PlanVerdictTag;
+  verdict: SavingsVerdict;
   buildCost: number | null;
   buyCost: number | null;
 }

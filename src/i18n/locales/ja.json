@@ -3701,6 +3701,51 @@
     "differingOnlyEmptyHint": "差はありません。これらのキャラクターは同じスキルを同じレベルで習得しています。"
   },
   "industry": {
+    "reactionMix": {
+      "unplaced": "{{names}}はリアクション場所がないため除外しました。",
+      "unskilled_one": "スキル不足のため{{count}}件のフォーミュラを除外しました。",
+      "unskilled_other": "スキル不足のため{{count}}件のフォーミュラを除外しました。",
+      "enterDays": "日数を入力してください。",
+      "cappedBy": {
+        "budget": "予算",
+        "sales": "販売量"
+      },
+      "title": "何を反応させる？",
+      "budget": "予算（ISK）",
+      "slots": "スロット（空き{{free}}）",
+      "days": "日数（最大{{max}}）",
+      "share": "販売量は1日の取引量の<share/>まで",
+      "reaction": "リアクション",
+      "spend": "支出",
+      "profit": "利益",
+      "copy": "買い物リストをコピー",
+      "copied": "コピーしました",
+      "copyFailed": "コピーできませんでした",
+      "buysAll": "材料はすべて購入する前提です。手持ちの在庫は含みません。",
+      "enterBudget": "予算を入力すると、実行すべきリアクションが表示されます。",
+      "nothingFits": "この条件で利益の出る所有リアクションはありません。",
+      "noFreeSlots": "リアクションスロットはすべて使用中です。",
+      "noFormulas": "所有しているリアクションのフォーミュラはありません。",
+      "noLocation": "リアクション場所が未設定です",
+      "noLocationHint": "リアクションにはローセクかヌルセクの精製所が必要です。リアクションの製造プランで選択してください。",
+      "planToSetLocation": "リアクションプランを開く",
+      "needsPrices": "価格が古くなっています。",
+      "unreadable": "{{names}}はジョブ情報がないため除外しました。",
+      "unpriced_one": "価格または販売データがないため{{count}}件のフォーミュラを除外しました。",
+      "unpriced_other": "価格または販売データがないため{{count}}件のフォーミュラを除外しました。",
+      "shareLabel": "販売する1日の取引量の割合",
+      "result_other": "支出<spend/>、利益<profit/>（{{count}}日間）",
+      "uses_other": "{{count}}スロット中{{used}}スロットを使用。",
+      "idle": {
+        "budget": "残りは空き：予算を使い切りました。",
+        "sales": "残りは空き：販売量の上限です。",
+        "unprofitable": "残りは空き：ほかに利益の出るものがありません。",
+        "formulas": "残りは空き：フォーミュラがもうありません。"
+      },
+      "slotsColumn": "スロット",
+      "runsEach": "各ラン",
+      "limit": "制限"
+    },
     "visitorAssumptions": "公開価格と新人パイロットの初期設定(基本スタンディング、スキルなし、所有ブループリントなし)で計算しています。ログインすると自分のデータを使えます。",
     "visitorOwnedRanking": "ログインすると、所有ブループリントとスキルで製造をランク付けできます。",
     "visitorJobs": "ログインすると、実行中のジョブと空きジョブスロットを確認できます。",
@@ -3779,7 +3824,6 @@
     "selectHint": "製造プランを選択するか、新しく作成してください。",
     "backToList": "製造プランに戻る",
     "profitColumn": "利益",
-    "typeColumn": "種類",
     "iskPerHourColumn": "ISK/時",
     "marginColumn": "マージン",
     "sortBy": "{{column}}で並べ替え",
@@ -3798,7 +3842,8 @@
       },
       "verdict": "判定",
       "verdicts": {
-        "build": "製造",
+        "sell": "販売",
+        "ownUse": "自家用",
         "buy": "購入",
         "unknown": "価格不明",
         "fixLocation": "場所を修正"
@@ -3812,13 +3857,10 @@
       "group": "グループ",
       "groupAny": "すべて",
       "groupNone": "グループなし",
-      "profit": "利益",
-      "profitableOnly": "黒字のみ",
       "count": "{{total}}件中{{shown}}件のプラン",
       "noMatchTitle": "条件に合うプランがありません",
       "noMatchHint": "条件を緩めると残りが表示されます。"
     },
-    "verdictColumn": "判定",
     "runsColumn": "ラン",
     "verdictTagBuild": "製造",
     "verdictTagBuy": "購入",
@@ -5412,7 +5454,30 @@
     "jobOfferBody_other": "{{quantity}}個はまだジョブ中です。ジョブをキャンセルした場合は、「所有」を手動で更新してください。他のグループや無関係のプランも同じ産出物を数えることがあります。",
     "jobOfferAccept": "ジョブの産出物を含める",
     "productionLogGroupProfit": "利益",
-    "productionLogGroupUnits": "数量"
+    "productionLogGroupUnits": "数量",
+    "callColumn": "判定",
+    "costColumn": "コスト",
+    "sellsColumn": "販売額",
+    "jobColumn": "ジョブ",
+    "jobReady": "完了",
+    "jobLeft": "残り{{time}}",
+    "viewLabel": "表示",
+    "views": {
+      "all": "すべて",
+      "sell": "売る価値あり",
+      "jobs": "ジョブ中"
+    },
+    "calls": {
+      "sell": "販売",
+      "ownUse": "自家用",
+      "buy": "購入"
+    },
+    "callWhy": {
+      "sell": "売上税とブローカー手数料を引いてもISKが得られます。",
+      "ownUse": "買うより製造が安いですが、売るとISKを失います。",
+      "buy": "製造は購入より高くつきます。"
+    },
+    "pricing": "価格を計算中"
   },
   "login": {
     "button": "EVE Onlineでログイン",
@@ -13385,6 +13450,28 @@
         "clearFailed": "見積を消去できませんでした。もう一度お試しください。",
         "stale": "見積を取得したあとに買取の内容が変更されたため、この価格は古い可能性があります。もう一度貼り付けて最新の見積を取得してください。"
       }
+    },
+    "discord": {
+      "menu": "Discord",
+      "body": "新しいリクエスト、コミュニティの艦隊オペレーション、参加申請をDiscordサーバーに投稿します。チャンネルを選ぶまでは何も投稿されません。",
+      "needs": "そのDiscordサーバーで「サーバー管理」権限が必要です。",
+      "addBotHint": "追加先のサーバーを聞かれます。コミュニティのサーバーを選んで承認してください。",
+      "readers": "チャンネルを読める人は、メンバーでなくても投稿内容を見られます。",
+      "paused": "投稿は一時停止中です。このサーバーを接続した{{name}}は管理者ではなくなりました。切断してから接続し直してください。",
+      "feeds": {
+        "requests": "新しいリクエスト",
+        "fleetOps": "艦隊オペレーション",
+        "joinRequests": "参加申請"
+      },
+      "joinRequestsHint": "管理者だけが読めるチャンネルを選んでください。",
+      "off": "オフ",
+      "include": "投稿に含める内容",
+      "options": {
+        "pledges": "申し出（リクエストの投稿を更新）",
+        "names": "パイロット名",
+        "locations": "納品場所と集合場所"
+      },
+      "removeBody": "投稿が停止し、この設定は削除されます。コーポレーションも利用していない限り、ボットはサーバーから退出します。投稿済みのメッセージは残ります。"
     }
   },
   "contacts": {
@@ -25609,7 +25696,8 @@
         "not-boss": "{{name}}はフリートボスではありません。フリートを読み取れるのはボスだけです。",
         "no-access": "EVEが読み取りを拒否しました。フリートの権限を付与してから、もう一度お試しください。",
         "unreachable": "EVEが応答しませんでした。1分後にもう一度お試しください。"
-      }
+      },
+      "discordPostCommunityHint": "コミュニティが艦隊オペレーション用のDiscordチャンネルを設定している場合、このオペはそこに一度だけ投稿されます。"
     },
     "signups": {
       "title": "参加登録",
@@ -26062,5 +26150,46 @@
     "discordInstead": "代わりに Discord に投稿する",
     "sent": "フィードバックを送信しました。ありがとうございます。",
     "unavailable": "フィードバックフォームを開けませんでした。"
+  },
+  "skillFarm": {
+    "open": "ファーミングは得？",
+    "title": "スキルファーム",
+    "subtitle": "{{name}}、30日間、{{hub}}の価格",
+    "noOrders": "{{hub}}に売り注文がありません",
+    "noTraining": "トレーニング中のスキルがありません",
+    "pricesFailed": "価格を読み込めませんでした",
+    "unreadable": "このパイロットのスキルを読み込めませんでした",
+    "slotPays": "黒字<0/>",
+    "slotLoses": "赤字<0/>",
+    "noPlex": "PLEXの価格がありません",
+    "sell": "インジェクター{{amount}}個を売却",
+    "buy": "エクストラクター{{amount}}個を購入",
+    "omega": "オメガ",
+    "slot": "追加トレーニング枠",
+    "plex": "PLEX",
+    "omegaEdit": "オメガのPLEXコストを編集",
+    "omegaInput": "オメガ30日分のPLEX",
+    "slotEdit": "トレーニング枠のPLEXコストを編集",
+    "slotInput": "追加トレーニング枠30日分のPLEX",
+    "slotHint": "すでにオメガを支払っているアカウントで、もう1キャラクターをトレーニングした場合の利益です。",
+    "at": "単価<0/>",
+    "atLessFees": "単価<0/>、手数料を差し引き",
+    "breakEven": "PLEXがこの価格未満なら黒字",
+    "perExtraction": "抽出1回あたり",
+    "vs90dHint": "直近の完了した1日の抽出1回あたりの利益（リージョン平均価格）を、90日間の中央値と比較します。",
+    "adviceLoses": "抽出しないでください。1回ごとにISKが減ります。",
+    "adviceBelow": "待つのがおすすめです。今は抽出の利益が普段より低めです。",
+    "pilots": "パイロット",
+    "verdict": {
+      "pays": "ファーミングは黒字",
+      "loses": "ファーミングは赤字",
+      "unknown": "このファームは計算できません"
+    },
+    "column": {
+      "pilot": "パイロット",
+      "ready": "抽出可能",
+      "worthNow": "現在の価値",
+      "month": "30日間"
+    }
   }
 }

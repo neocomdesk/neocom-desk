@@ -28,6 +28,7 @@ import { useIsPhone } from '@/lib/useIsPhone';
 import { uidForCharacter } from '@/sync/uid';
 import { useOnline, useReconnectCount } from '@/stores/network';
 import { deleteCommunitySnapshot, loadWithSnapshot } from './communityCache';
+import { CommunityDiscordSettings } from './CommunityDiscordSettings';
 import { CommunityHeader } from './CommunityHeader';
 import { CommunityLibrary } from './CommunityLibrary';
 import { CommunitySharedFittings } from './CommunitySharedFittings';
@@ -73,7 +74,7 @@ type Dialog =
   | { kind: 'regenerate' | 'revoke' | 'leave' | 'delete' }
   | { kind: 'remove' | 'makeAdmin'; member: CommunityMember };
 
-type ManagePanel = 'invites' | 'transfer';
+type ManagePanel = 'invites' | 'transfer' | 'discord';
 
 export function CommunityDetail({
   community,
@@ -134,6 +135,7 @@ export function CommunityDetail({
     );
   }, [shownRequests, characterId, community.id]);
   const manageMenu = useOpenAfterMenu();
+  const [discordDirty, setDiscordDirty] = useState(false);
 
   const [sharingOpen, setSharingOpen] = useState(initialSharing && isContentTab(tab));
   const [contentKey, setContentKey] = useState(0);
@@ -252,6 +254,9 @@ export function CommunityDetail({
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => manageMenu.run(() => setPanel('transfer'))}>
                   {t('communities.manage.transfer')}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => manageMenu.run(() => setPanel('discord'))}>
+                  {t('communities.discord.menu')}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -469,6 +474,21 @@ export function CommunityDetail({
         </div>
       </Modal>
 
+      <Modal
+        open={shownPanel === 'discord'}
+        onClose={() => setPanel(null)}
+        title={t('communities.discord.menu')}
+        dirty={discordDirty}
+        placement={isPhone ? 'sheet-full' : 'center'}
+      >
+        {shownPanel === 'discord' && (
+          <CommunityDiscordSettings
+            characterId={characterId}
+            communityId={community.id}
+            onDirty={setDiscordDirty}
+          />
+        )}
+      </Modal>
       <ConfirmDialog
         open={dialog?.kind === 'regenerate'}
         title={t('communities.regenerateTitle')}

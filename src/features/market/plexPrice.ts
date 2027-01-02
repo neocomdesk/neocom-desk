@@ -26,7 +26,11 @@ export async function loadPlexPrice(): Promise<number | null> {
   return (await loadPlexQuote())?.price ?? null;
 }
 
-export function usePlexPrice(enabled = true): number | null {
+export function usePlexLoad(enabled = true) {
   const loader = useCallback(() => loadPlexPrice().catch(() => null), []);
-  return useKeyedLoad('plex', loader, !enabled).data ?? null;
+  return useKeyedLoad('plex', loader, !enabled);
+}
+
+export function usePlexPrice(enabled = true): number | null {
+  return usePlexLoad(enabled).data ?? null;
 }

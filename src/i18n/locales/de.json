@@ -3851,6 +3851,53 @@
     "differingOnlyEmptyHint": "Keine Unterschiede. Diese Charaktere haben dieselben Skills auf denselben Stufen."
   },
   "industry": {
+    "reactionMix": {
+      "unplaced": "Kein Reaktionsort für {{names}}, daher ausgelassen.",
+      "unskilled_one": "{{count}} Formel ausgelassen: fehlende Skills.",
+      "unskilled_other": "{{count}} Formeln ausgelassen: fehlende Skills.",
+      "enterDays": "Gib eine Anzahl von Tagen ein.",
+      "cappedBy": {
+        "budget": "Budget",
+        "sales": "Absatz"
+      },
+      "title": "Was soll ich reagieren?",
+      "budget": "Budget (ISK)",
+      "slots": "Slots ({{free}} frei)",
+      "days": "Tage (max. {{max}})",
+      "share": "Höchstens <share/> des Tagesvolumens verkaufen",
+      "reaction": "Reaktion",
+      "spend": "Ausgaben",
+      "profit": "Gewinn",
+      "copy": "Einkaufsliste kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "buysAll": "Alle Materialien werden gekauft: Bestände zählen nicht.",
+      "enterBudget": "Gib ein Budget ein, um die Auswahl zu sehen.",
+      "nothingFits": "Keine eigene Reaktion bringt innerhalb dieser Grenzen Gewinn.",
+      "noFreeSlots": "Alle Reaktionsslots sind belegt.",
+      "noFormulas": "Keine eigenen Reaktionsformeln.",
+      "noLocation": "Kein Reaktionsort festgelegt",
+      "noLocationHint": "Reaktionen brauchen eine Raffinerie im Lowsec oder Nullsec. Wähle sie in einem Reaktions-Bauplan.",
+      "planToSetLocation": "Reaktionsplan öffnen",
+      "needsPrices": "Die Preise sind veraltet.",
+      "unreadable": "Keine Auftragsdaten für {{names}}, daher ausgelassen.",
+      "unpriced_one": "{{count}} Formel ausgelassen: keine Preis- oder Verkaufsdaten.",
+      "unpriced_other": "{{count}} Formeln ausgelassen: keine Preis- oder Verkaufsdaten.",
+      "shareLabel": "Anteil des Tagesvolumens zum Verkauf",
+      "result_one": "<spend/> ausgeben, <profit/> Gewinn in {{count}} Tag",
+      "result_other": "<spend/> ausgeben, <profit/> Gewinn in {{count}} Tagen",
+      "uses_one": "Nutzt {{used}} von {{count}} Slot.",
+      "uses_other": "Nutzt {{used}} von {{count}} Slots.",
+      "idle": {
+        "budget": "Der Rest bleibt frei: Budget aufgebraucht.",
+        "sales": "Der Rest bleibt frei: Absatzgrenze erreicht.",
+        "unprofitable": "Der Rest bleibt frei: nichts anderes bringt Gewinn.",
+        "formulas": "Der Rest bleibt frei: keine Formeln mehr."
+      },
+      "slotsColumn": "Slots",
+      "runsEach": "Durchläufe je",
+      "limit": "Grenze"
+    },
     "visitorAssumptions": "Es gelten öffentliche Preise und Standardwerte für neue Piloten: Basis-Ansehen, keine Skills, keine eigenen Blaupausen. Melden Sie sich an, um Ihre eigenen zu verwenden.",
     "visitorOwnedRanking": "Melden Sie sich an, um Bauvorhaben nach Ihren Blaupausen und Skills zu ordnen.",
     "visitorJobs": "Melden Sie sich an, um Ihre laufenden Jobs und freien Job-Slots zu sehen.",
@@ -3929,7 +3976,6 @@
     "selectHint": "Wählen Sie einen Bauplan aus oder erstellen Sie einen.",
     "backToList": "Zurück zu den Bauplänen",
     "profitColumn": "Gewinn",
-    "typeColumn": "Typ",
     "iskPerHourColumn": "ISK/h",
     "marginColumn": "Marge",
     "sortBy": "Nach {{column}} sortieren",
@@ -3946,9 +3992,10 @@
         "bpc": "Ich besitze eine BPC",
         "none": "Ich besitze sie nicht"
       },
-      "verdict": "Urteil",
+      "verdict": "Fazit",
       "verdicts": {
-        "build": "Bauen",
+        "sell": "Verkaufen",
+        "ownUse": "Eigenbedarf",
         "buy": "Kaufen",
         "unknown": "Nicht bewertbar",
         "fixLocation": "Ort korrigieren"
@@ -3962,13 +4009,10 @@
       "group": "Gruppe",
       "groupAny": "Beliebig",
       "groupNone": "Ohne Gruppe",
-      "profit": "Gewinn",
-      "profitableOnly": "Nur profitable",
       "count": "{{shown}} von {{total}} Plänen",
       "noMatchTitle": "Keine Pläne passen zu diesen Filtern",
       "noMatchHint": "Lockern Sie einen Filter, um die übrigen zu sehen."
     },
-    "verdictColumn": "Urteil",
     "runsColumn": "Durchläufe",
     "verdictTagBuild": "Bauen",
     "verdictTagBuy": "Kaufen",
@@ -5652,7 +5696,30 @@
     "jobOfferBody_other": "{{quantity}} Einheiten stecken noch in Jobs. Wenn Sie einen Job abbrechen, passen Sie „Vorhanden“ manuell an. Andere Gruppen und unabhängige Pläne können denselben Output mitzählen.",
     "jobOfferAccept": "Job-Output einbeziehen",
     "productionLogGroupProfit": "Gewinn",
-    "productionLogGroupUnits": "Einheiten"
+    "productionLogGroupUnits": "Einheiten",
+    "callColumn": "Fazit",
+    "costColumn": "Kosten",
+    "sellsColumn": "Verkaufswert",
+    "jobColumn": "Job",
+    "jobReady": "Fertig",
+    "jobLeft": "noch {{time}}",
+    "viewLabel": "Anzeigen",
+    "views": {
+      "all": "Alle",
+      "sell": "Verkauf lohnt sich",
+      "jobs": "In Jobs"
+    },
+    "calls": {
+      "sell": "Verkaufen",
+      "ownUse": "Eigenbedarf",
+      "buy": "Kaufen"
+    },
+    "callWhy": {
+      "sell": "Bringt ISK nach Verkaufssteuer und Maklergebühr.",
+      "ownUse": "Bauen ist günstiger als Kaufen, der Verkauf macht aber Verlust.",
+      "buy": "Bauen kostet mehr als Kaufen."
+    },
+    "pricing": "Preise werden berechnet"
   },
   "login": {
     "button": "Mit EVE Online anmelden",
@@ -14147,6 +14214,28 @@
       },
       "summary_zero": "Sie haben keine offenen Anfragen.",
       "summaryRequests_zero": "keine offenen Anfragen"
+    },
+    "discord": {
+      "menu": "Discord",
+      "body": "Posten Sie neue Anfragen, Community-Flottenoperationen und Beitrittsanfragen auf Ihrem Discord-Server. Es wird nichts gepostet, bis Sie einen Kanal wählen.",
+      "needs": "Sie brauchen „Server verwalten“ auf diesem Discord-Server.",
+      "addBotHint": "Discord fragt, zu welchem Server. Wählen Sie den Server Ihrer Community und bestätigen Sie.",
+      "readers": "Wer einen Kanal lesen kann, sieht alles darin, ob Mitglied oder nicht.",
+      "paused": "Posten ist pausiert: {{name}} hat diesen Server verbunden und ist nicht mehr Admin. Trennen Sie die Verbindung und verbinden Sie neu.",
+      "feeds": {
+        "requests": "Neue Anfragen",
+        "fleetOps": "Flottenoperationen",
+        "joinRequests": "Beitrittsanfragen"
+      },
+      "joinRequestsHint": "Wählen Sie einen Kanal, den nur Admins lesen können.",
+      "off": "Aus",
+      "include": "Beiträge enthalten",
+      "options": {
+        "pledges": "Zusagen (der Beitrag zur Anfrage wird aktualisiert)",
+        "names": "Pilotennamen",
+        "locations": "Liefer- und Sammelorte"
+      },
+      "removeBody": "Das Posten endet und diese Einstellungen werden gelöscht. Der Bot verlässt den Server, außer eine Corporation nutzt ihn auch. Bereits gepostete Nachrichten bleiben."
     }
   },
   "contacts": {
@@ -26836,7 +26925,8 @@
         "not-boss": "{{name}} ist nicht der Flottenboss. Nur der Boss kann die Flotte lesen.",
         "no-access": "EVE hat den Lesevorgang abgelehnt. Erteilen Sie die Flotten-Berechtigung und versuchen Sie es erneut.",
         "unreachable": "EVE hat nicht geantwortet. Versuchen Sie es in einer Minute erneut."
-      }
+      },
+      "discordPostCommunityHint": "Wenn Ihre Community einen Discord-Kanal für Flottenoperationen eingerichtet hat, wird diese Operation dort einmal gepostet."
     },
     "signups": {
       "title": "Anmeldungen",
@@ -27299,5 +27389,46 @@
     "discordInstead": "Stattdessen auf Discord posten",
     "sent": "Feedback gesendet. Danke.",
     "unavailable": "Das Feedback-Formular konnte nicht geöffnet werden."
+  },
+  "skillFarm": {
+    "open": "Lohnt sich das Farmen?",
+    "title": "Skillfarm",
+    "subtitle": "{{name}}, 30 Tage, Preise in {{hub}}",
+    "noOrders": "Keine Verkaufsaufträge in {{hub}}",
+    "noTraining": "Kein Skill im Training",
+    "pricesFailed": "Preise konnten nicht geladen werden",
+    "unreadable": "Skills dieses Piloten nicht lesbar",
+    "slotPays": "Bringt <0/>",
+    "slotLoses": "Verliert <0/>",
+    "noPlex": "Kein PLEX-Preis",
+    "sell": "{{amount}} Injektoren verkaufen",
+    "buy": "{{amount}} Extraktoren kaufen",
+    "omega": "Omega",
+    "slot": "Zusätzlicher Trainingsplatz",
+    "plex": "PLEX",
+    "omegaEdit": "PLEX-Kosten für Omega bearbeiten",
+    "omegaInput": "PLEX für 30 Tage Omega",
+    "slotEdit": "PLEX-Kosten eines Trainingsplatzes bearbeiten",
+    "slotInput": "PLEX für 30 Tage zusätzlichen Trainingsplatz",
+    "slotHint": "Gewinn durch einen weiteren trainierenden Charakter auf einem Account, der bereits Omega bezahlt.",
+    "at": "zu <0/>",
+    "atLessFees": "zu <0/>, abzüglich Gebühren",
+    "breakEven": "Lohnt sich nur bei PLEX unter",
+    "perExtraction": "Pro Extraktion",
+    "vs90dHint": "Gewinn pro Extraktion am letzten vollen Tag, aus Durchschnittspreisen der Region, im Vergleich zum 90-Tage-Median.",
+    "adviceLoses": "Nicht extrahieren: Jede Extraktion macht Verlust.",
+    "adviceBelow": "Abwarten: Eine Extraktion bringt gerade weniger als üblich.",
+    "pilots": "Piloten",
+    "verdict": {
+      "pays": "Farmen lohnt sich",
+      "loses": "Farmen macht Verlust",
+      "unknown": "Farm nicht berechenbar"
+    },
+    "column": {
+      "pilot": "Pilot",
+      "ready": "Bereit",
+      "worthNow": "Aktueller Wert",
+      "month": "30 Tage"
+    }
   }
 }

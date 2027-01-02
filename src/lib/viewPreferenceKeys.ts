@@ -8,6 +8,7 @@ export const VIEW_PREFERENCE_KEYS: readonly string[] = [
   'characterFilterPicks',
   'corp.assetsExpanded',
   'industryLastOpenedPlan',
+  'industryPlanSort',
   'industryProfitBasis',
   'loyaltyStorePriceBasis',
   'mailFolders',

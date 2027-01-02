@@ -10,9 +10,9 @@ Prior docs this expands: ADR 0006 (`docs/adr/0006-build-plan-dual-verdict-and-pr
 
 | Feature | Where | Notes |
 | --- | --- | --- |
-| Plan list (ungrouped + groups) | `/industry/plans` `BuildPlanList.tsx` | One flat `<ul>`; groups collapsed by default; per-row Profit / ISK/h / Margin / Verdict / Runs |
+| Plan list (ungrouped + groups) | `/industry/plans` `BuildPlanList.tsx` | One flat `<ul>`; groups collapsed by default; per-row item icon, Job, Runs, Cost, Sells for, Profit, ISK/h, Margin, Call; All / Worth selling / In jobs |
 | Create plan by blueprint search | `BlueprintPicker.tsx` over list | Product-name substring, 20 results, "Owned" tag; stays on index |
-| Sort columns | list header `SortHeader` | Profit, ISK/h, Margin; desc, asc, manual; within section only |
+| Sort columns | list header `SortHeader` | Cost, Sells for, Profit, ISK/h, Margin; desc, asc, manual; default ISK/h desc, remembered on this device; within section only |
 | Drag plan into/out of group | `BuildPlanList.tsx`, `groupDrop.ts` | dnd-kit, pointer only; handle appears after first group exists |
 | Row menu (also right-click / long-press / Shift+F10) | `PlanRow`, `GroupHeader` | Plan: Move to group, Rename, Duplicate, Delete. Group: Rename, Delete group |
 | Inline rename | double-click name or menu | Enter/blur commits, Esc cancels, blank ignored |
@@ -128,14 +128,17 @@ Header strip (`BuildPlanList.tsx:979`): not a table (flat `<ul>` so screen reade
 | Column | Plan row | Group row | Breakpoint | Sort |
 | --- | --- | --- | --- | --- |
 | Name | name button (click opens, double-click renames), tooltip full name | name button + caret toggle | always | no |
+| Job | `usePlanJobs`: time left or Ready for the viewed Character's matching job | blank | `xl` up, under the name below | no |
+| Cost | `totalCost` (blank when unpriceable) | group build cost | `xl` up | yes |
+| Sells for | `revenue` at the hub sell price | group buy cost | `xl` up | yes |
 | Profit | `result.profit` after fees (same as plan hero), sign + tone, `IskAmount` | sum of members' profit (`BuildGroupRollup.profit` via `computeGroupIndexStats`) | always | yes |
 | ISK/h | `iskPerHour` | blank | `lg` up | yes |
 | Margin | `marginPct` 1 decimal | blank | `lg` up | yes |
-| Verdict | Build/Buy/Unknown tag from `result.recommendation` (Acquisition Verdict); tooltip build vs buy totals (tap opens) | same, group rollup verdict | `sm` up | no |
+| Call | Sell / Own use / Buy tag (`planCall`); tooltip says why, with build vs buy totals (tap opens); under the name on a phone | same, from the group rollup | all | no |
 | Runs | plan's own `runs` input ("—" when 0), not logged runs | blank | `sm` up | no |
 | Trailing | `RowMoreActions` ⋮ | ⋮ | always |  |
 
-- Sort cycle per column: desc, asc, back to manual order (`cycleSort`, `BuildPlanList.tsx:782`). Unpriced rows sink either direction. Sorts members within each group and the ungrouped block; group rows keep manual order. Sort state is component state (lost on navigation).
+- Sort cycle per column: desc, asc, back to manual order (`cycleSort`, `BuildPlanList.tsx:782`). Unpriced rows sink either direction. Sorts members within each group and the ungrouped block; group rows keep manual order. The sort is a local setting (`industryPlanSort`). Figures show a placeholder bar while a row is pricing; "—" means it cannot be priced. Reaction and invention rows carry an activity tag.
 - Group row order = `sync.industryBuildGroups` order; no UI to reorder groups. Plan manual order = Dexie return order; there is no plan reorder UI, only group moves.
 - Row click opens plan page; whole row is tappable (`isRowOwnEvent`, `useLiftAfterHoldGuard` swallows the click after a hold that opened the menu). `aria-current` never set (`selectedId={null}`).
 - Dangling `buildGroupId` renders as ungrouped (`BuildPlanList.tsx:813-830`).
@@ -588,7 +591,7 @@ Plan page
 
 ### How do I plan a build?
 
-Go to Industry, choose **Add Build Plan** and pick a blueprint. It shows materials, fees, job time and profit, and whether to build or buy each part. **Copy shopping list** goes straight into the in-game multibuy.
+Go to Industry, choose **Add Build Plan** and pick a blueprint. It shows materials, fees, job time and profit, and whether to build or buy each part. The plan list marks each one **Sell** (makes ISK), **Own use** (cheaper to build than buy, but loses ISK if sold) or **Buy**. **Copy shopping list** goes straight into the in-game multibuy.
 
 - Page: `/industry/plans`
 - Login: not needed

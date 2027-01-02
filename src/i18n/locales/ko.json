@@ -3701,6 +3701,51 @@
     "differingOnlyEmptyHint": "다른 점이 없어요. 이 캐릭터들은 같은 스킬을 같은 레벨로 갖고 있어요."
   },
   "industry": {
+    "reactionMix": {
+      "unplaced": "{{names}}은(는) 반응 위치가 없어 제외했어요.",
+      "unskilled_one": "스킬이 부족해 공식 {{count}}개를 제외했어요.",
+      "unskilled_other": "스킬이 부족해 공식 {{count}}개를 제외했어요.",
+      "enterDays": "일수를 입력해 주세요.",
+      "cappedBy": {
+        "budget": "예산",
+        "sales": "판매량"
+      },
+      "title": "무엇을 반응시킬까요?",
+      "budget": "예산 (ISK)",
+      "slots": "슬롯 (여유 {{free}})",
+      "days": "일수 (최대 {{max}})",
+      "share": "일일 거래량의 <share/>까지만 판매",
+      "reaction": "반응",
+      "spend": "지출",
+      "profit": "수익",
+      "copy": "쇼핑 목록 복사",
+      "copied": "복사됨",
+      "copyFailed": "복사하지 못했어요",
+      "buysAll": "모든 재료를 구매하는 기준이에요. 보유 재고는 반영하지 않아요.",
+      "enterBudget": "예산을 입력하면 실행할 반응이 표시돼요.",
+      "nothingFits": "이 조건에서 수익이 나는 보유 반응이 없어요.",
+      "noFreeSlots": "모든 반응 슬롯이 사용 중이에요.",
+      "noFormulas": "보유한 반응 공식이 없어요.",
+      "noLocation": "반응 위치가 설정되지 않았어요",
+      "noLocationHint": "반응에는 로우섹이나 널섹의 정제소가 필요해요. 반응 제작 계획에서 선택하세요.",
+      "planToSetLocation": "반응 계획 열기",
+      "needsPrices": "가격 정보가 오래됐어요.",
+      "unreadable": "{{names}}의 작업 정보가 없어 제외했어요.",
+      "unpriced_one": "가격 또는 판매 데이터가 없어 공식 {{count}}개를 제외했어요.",
+      "unpriced_other": "가격 또는 판매 데이터가 없어 공식 {{count}}개를 제외했어요.",
+      "shareLabel": "판매할 일일 거래량 비중",
+      "result_other": "지출 <spend/>, 수익 <profit/> ({{count}}일)",
+      "uses_other": "슬롯 {{count}}개 중 {{used}}개를 사용해요.",
+      "idle": {
+        "budget": "나머지는 비어 있어요: 예산을 다 썼어요.",
+        "sales": "나머지는 비어 있어요: 판매량 한도에 도달했어요.",
+        "unprofitable": "나머지는 비어 있어요: 더 수익이 나는 반응이 없어요.",
+        "formulas": "나머지는 비어 있어요: 남은 공식이 없어요."
+      },
+      "slotsColumn": "슬롯",
+      "runsEach": "각 횟수",
+      "limit": "제한"
+    },
     "visitorAssumptions": "공개 가격과 신규 파일럿 기본값(기본 평판, 스킬 없음, 보유 블루프린트 없음)을 사용해요. 로그인하면 내 정보로 계산해요.",
     "visitorOwnedRanking": "로그인하면 보유한 블루프린트와 스킬 기준으로 제작 순위를 볼 수 있어요.",
     "visitorJobs": "로그인하면 진행 중인 작업과 남은 작업 슬롯을 볼 수 있어요.",
@@ -3779,7 +3824,6 @@
     "selectHint": "제작 계획을 선택하거나 새로 만드세요.",
     "backToList": "제작 계획으로 돌아가기",
     "profitColumn": "이익",
-    "typeColumn": "유형",
     "iskPerHourColumn": "ISK/h",
     "marginColumn": "마진",
     "sortBy": "{{column}} 기준 정렬",
@@ -3796,9 +3840,10 @@
         "bpc": "BPC 보유",
         "none": "미보유"
       },
-      "verdict": "판정",
+      "verdict": "판단",
       "verdicts": {
-        "build": "제작",
+        "sell": "판매",
+        "ownUse": "자가 사용",
         "buy": "구매",
         "unknown": "가격 산정 불가",
         "fixLocation": "위치 수정"
@@ -3812,13 +3857,10 @@
       "group": "그룹",
       "groupAny": "전체",
       "groupNone": "그룹 없음",
-      "profit": "이익",
-      "profitableOnly": "이익이 나는 것만",
       "count": "계획 {{total}}개 중 {{shown}}개",
       "noMatchTitle": "필터에 맞는 계획이 없어요",
       "noMatchHint": "필터를 완화하면 나머지를 볼 수 있어요."
     },
-    "verdictColumn": "판정",
     "runsColumn": "횟수",
     "verdictTagBuild": "제작",
     "verdictTagBuy": "구매",
@@ -5412,7 +5454,30 @@
     "jobOfferBody_other": "{{quantity}}개가 아직 작업 중이에요. 작업을 취소하면 '보유'를 직접 수정하세요. 다른 그룹이나 관련 없는 계획도 같은 결과물을 셀 수 있어요.",
     "jobOfferAccept": "작업 결과물 포함",
     "productionLogGroupProfit": "수익",
-    "productionLogGroupUnits": "수량"
+    "productionLogGroupUnits": "수량",
+    "callColumn": "판단",
+    "costColumn": "비용",
+    "sellsColumn": "판매가",
+    "jobColumn": "작업",
+    "jobReady": "완료",
+    "jobLeft": "{{time}} 남음",
+    "viewLabel": "표시",
+    "views": {
+      "all": "전체",
+      "sell": "판매 이득",
+      "jobs": "작업 중"
+    },
+    "calls": {
+      "sell": "판매",
+      "ownUse": "자가 사용",
+      "buy": "구매"
+    },
+    "callWhy": {
+      "sell": "판매세와 중개 수수료를 빼고도 ISK가 남습니다.",
+      "ownUse": "구매보다 제작이 싸지만 팔면 ISK를 잃습니다.",
+      "buy": "제작 비용이 구매 비용보다 많습니다."
+    },
+    "pricing": "가격 계산 중"
   },
   "login": {
     "button": "EVE Online으로 로그인",
@@ -13385,6 +13450,28 @@
       },
       "summary_zero": "열린 요청이 없어요.",
       "summaryRequests_zero": "열린 요청 없음"
+    },
+    "discord": {
+      "menu": "Discord",
+      "body": "새 요청, 커뮤니티 함대 작전, 가입 신청을 Discord 서버에 게시해요. 채널을 고르기 전에는 아무것도 게시하지 않아요.",
+      "needs": "해당 Discord 서버에서 '서버 관리' 권한이 필요해요.",
+      "addBotHint": "어느 서버에 추가할지 물어봐요. 커뮤니티 서버를 고르고 승인하세요.",
+      "readers": "채널을 읽을 수 있는 사람은 멤버가 아니어도 게시된 내용을 볼 수 있어요.",
+      "paused": "게시가 일시 중지됐어요. 이 서버를 연결한 {{name}}님은 더 이상 관리자가 아니에요. 연결을 끊고 다시 연결하세요.",
+      "feeds": {
+        "requests": "새 요청",
+        "fleetOps": "함대 작전",
+        "joinRequests": "가입 신청"
+      },
+      "joinRequestsHint": "관리자만 읽을 수 있는 채널을 고르세요.",
+      "off": "끔",
+      "include": "게시물에 포함",
+      "options": {
+        "pledges": "약속 (요청 게시물 업데이트)",
+        "names": "조종사 이름",
+        "locations": "납품 및 집결 위치"
+      },
+      "removeBody": "게시가 중단되고 이 설정은 삭제돼요. 코퍼레이션도 사용하지 않으면 봇이 서버에서 나가요. 이미 게시한 메시지는 남아요."
     }
   },
   "contacts": {
@@ -25609,7 +25696,8 @@
         "not-boss": "{{name}}은(는) 함대 보스가 아니에요. 보스만 함대를 읽을 수 있어요.",
         "no-access": "EVE가 읽기를 거부했어요. 함대 권한을 부여한 뒤 다시 시도하세요.",
         "unreachable": "EVE가 응답하지 않았어요. 1분 뒤에 다시 시도하세요."
-      }
+      },
+      "discordPostCommunityHint": "커뮤니티가 함대 작전용 Discord 채널을 설정했다면 이 작전이 그곳에 한 번 게시돼요."
     },
     "signups": {
       "title": "참가 신청",
@@ -26062,5 +26150,46 @@
     "discordInstead": "대신 Discord에 올리기",
     "sent": "의견을 보냈어요. 감사해요.",
     "unavailable": "의견 양식을 열 수 없어요."
+  },
+  "skillFarm": {
+    "open": "파밍할 가치가 있나요?",
+    "title": "스킬 파밍",
+    "subtitle": "{{name}}, 30일, {{hub}} 시세",
+    "noOrders": "{{hub}}에 판매 주문이 없습니다",
+    "noTraining": "훈련 중인 스킬이 없습니다",
+    "pricesFailed": "시세를 불러오지 못했습니다",
+    "unreadable": "이 파일럿의 스킬을 읽지 못했습니다",
+    "slotPays": "<0/> 이익",
+    "slotLoses": "<0/> 손해",
+    "noPlex": "PLEX 시세 없음",
+    "sell": "인젝터 {{amount}}개 판매",
+    "buy": "추출기 {{amount}}개 구매",
+    "omega": "오메가",
+    "slot": "추가 훈련 슬롯",
+    "plex": "PLEX",
+    "omegaEdit": "오메가 PLEX 비용 수정",
+    "omegaInput": "오메가 30일에 필요한 PLEX",
+    "slotEdit": "훈련 슬롯 PLEX 비용 수정",
+    "slotInput": "추가 훈련 슬롯 30일에 필요한 PLEX",
+    "slotHint": "이미 오메가를 결제한 계정에서 캐릭터를 하나 더 훈련할 때의 이익입니다.",
+    "at": "개당 <0/>",
+    "atLessFees": "개당 <0/>, 수수료 차감",
+    "breakEven": "PLEX가 이 가격 미만이어야 이익",
+    "perExtraction": "추출 1회당",
+    "vs90dHint": "마지막으로 집계된 하루의 추출 1회당 이익(지역 평균가)을 90일 중앙값과 비교합니다.",
+    "adviceLoses": "추출하지 마세요. 할 때마다 ISK를 잃습니다.",
+    "adviceBelow": "보류하세요. 지금은 추출 이익이 평소보다 낮습니다.",
+    "pilots": "파일럿",
+    "verdict": {
+      "pays": "파밍이 이익입니다",
+      "loses": "파밍이 손해입니다",
+      "unknown": "이 파밍은 계산할 수 없습니다"
+    },
+    "column": {
+      "pilot": "파일럿",
+      "ready": "추출 가능",
+      "worthNow": "현재 가치",
+      "month": "30일"
+    }
   }
 }

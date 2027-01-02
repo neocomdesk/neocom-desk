@@ -9,6 +9,10 @@ import type { Widget as WidgetModel } from './layout';
 import { Widget } from './Widget';
 import { WidgetMenu } from './WidgetMenu';
 
+vi.mock('@/features/character/SkillFarmCheck', () => ({
+  SkillFarmCheck: () => <p>farm check body</p>,
+}));
+
 const widget: WidgetModel = {
   id: 'w1',
   kind: 'mail',
@@ -49,6 +53,31 @@ const itemTexts = (menu: HTMLElement) =>
 const where = () => screen.getByTestId('where').textContent;
 
 describe('Overview widget card', () => {
+  it('stays put for clicks inside the skill farm dialog', async () => {
+    const sp: WidgetModel = { ...widget, kind: 'sp' };
+    render(
+      <MemoryRouter>
+        <OverviewRefreshContext.Provider value={{ epoch: 0, refresh: vi.fn() }}>
+          <Widget
+            widget={sp}
+            previewView={{ ...sampleView('sp', i18n.t.bind(i18n))!, to: '/characters' }}
+            menu={(card, { to }) => (
+              <WidgetMenu widget={sp} to={to}>
+                {card}
+              </WidgetMenu>
+            )}
+          />
+          <Where />
+        </OverviewRefreshContext.Provider>
+      </MemoryRouter>
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Is farming worth it?' }));
+    await userEvent.click(screen.getByText('farm check body'));
+    fireEvent.contextMenu(screen.getByText('farm check body'));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(where()).toBe('/');
+  });
+
   it('goes to the widget page on a click in plain card space', async () => {
     const card = setup();
     await userEvent.click(card);

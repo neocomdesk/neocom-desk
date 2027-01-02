@@ -25,6 +25,7 @@ import {
   patchedIds,
   type DiscordClaim,
 } from './discordInstallTypes.js';
+import { communityGuildRef } from './discordCommunityRecords.js';
 import { discordFailure, statusOf, type DiscordBot } from './discordRest.js';
 import type { SrpDeps } from './srpStore.js';
 import { CORPS_COLLECTION } from './srpTypes.js';
@@ -182,7 +183,7 @@ export function canManageGuild(permissions: string | undefined): boolean {
   }
 }
 
-function appOrFail(deps: DiscordInstallDeps, applicationId: string): DiscordApp {
+export function appOrFail(deps: Pick<DiscordBot, 'apps'>, applicationId: string): DiscordApp {
   const app = findDiscordApp(deps.apps, applicationId);
   if (!app) throw new HttpsError('invalid-argument', 'Unknown Discord application');
   return app;
@@ -294,17 +295,20 @@ export async function recordGuildName(
   await installRef(deps.db, corporationId).update({ guildName });
 }
 
-async function withGuildName(
-  deps: DiscordInstallDeps,
-  install: DiscordInstall
-): Promise<DiscordInstall> {
-  const app = botFor(deps.apps, install);
+export async function withGuildName<
+  I extends { guildId: string; applicationId: string; guildName?: string },
+>(
+  deps: Pick<DiscordBot, 'apps' | 'rest' | 'log'>,
+  install: I,
+  record: (guildName: string) => Promise<unknown>
+): Promise<I> {
+  const app = findDiscordApp(deps.apps, install.applicationId);
   if (install.guildName !== undefined || !app) return install;
   try {
     const guild = await deps.rest(app, 'GET', `/guilds/${install.guildId}`);
     const name = isPlainRecord(guild) ? guild.name : undefined;
     if (typeof name !== 'string') return install;
-    await recordGuildName(deps, install.corporationId, name);
+    await record(name);
     return { ...install, guildName: name };
   } catch (err) {
     deps.log('Discord server name could not be read', {
@@ -322,7 +326,12 @@ export async function getDiscordInstall(
 ): Promise<DiscordInstallView> {
   await authorizeDirector(deps, caller, call);
   const install = await installOfCorporation(deps.db, call.corporationId);
-  if (install) return { install: await withGuildName(deps, install), pending: null };
+  if (install) {
+    const named = await withGuildName(deps, install, (name) =>
+      recordGuildName(deps, install.corporationId, name)
+    );
+    return { install: named, pending: null };
+  }
   const claims = await deps.db
     .collection(DISCORD_CLAIMS)
     .where('corporationId', '==', call.corporationId)
@@ -391,9 +400,10 @@ export async function botInGuild(
   }
 }
 
-async function readGuild(
-  deps: DiscordInstallDeps,
-  install: DiscordInstall
+export async function readGuildLists(
+  deps: Pick<DiscordBot, 'apps' | 'rest' | 'log'>,
+  install: { guildId: string; applicationId: string },
+  drop: () => Promise<void>
 ): Promise<DiscordGuildLists> {
   const app = appOrFail(deps, install.applicationId);
   try {
@@ -415,7 +425,7 @@ async function readGuild(
     if (failure !== 'gone' && failure !== 'denied') throw err;
     const present = await botInGuild(deps, app, install.guildId);
     if (present === false) {
-      await dropInstall(deps.db, install);
+      await drop();
       throw new HttpsError('failed-precondition', 'The bot is no longer in this server', {
         reason: 'bot-removed',
       });
@@ -427,6 +437,24 @@ async function readGuild(
     }
     throw err;
   }
+}
+
+const readGuild = (deps: DiscordInstallDeps, install: DiscordInstall) =>
+  readGuildLists(deps, install, () => dropInstall(deps.db, install));
+
+export async function leaveGuildIfUnused(
+  deps: Pick<DiscordInstallDeps, 'db' | 'rest' | 'log'>,
+  app: DiscordApp,
+  guildId: string
+): Promise<void> {
+  const uses = await Promise.all([
+    guildRef(deps.db, guildId).get(),
+    communityGuildRef(deps.db, guildId).get(),
+  ]);
+  if (uses.some((use) => use.get('applicationId') === app.id)) return;
+  await deps.rest(app, 'DELETE', `/users/@me/guilds/${guildId}`).catch((err: unknown) => {
+    deps.log('Discord bot could not leave a server', { guildId, status: statusOf(err) });
+  });
 }
 
 const noInstall = () =>
@@ -491,11 +519,5 @@ export async function removeDiscordInstall(
   if (!install) return;
   await dropInstall(deps.db, install);
   const app = botFor(deps.apps, install);
-  if (!app) return;
-  await deps.rest(app, 'DELETE', `/users/@me/guilds/${install.guildId}`).catch((err: unknown) => {
-    deps.log('Discord bot could not leave a server', {
-      guildId: install.guildId,
-      status: statusOf(err),
-    });
-  });
+  if (app) await leaveGuildIfUnused(deps, app, install.guildId);
 }

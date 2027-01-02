@@ -44,7 +44,7 @@ async function seed(page: Page): Promise<void> {
 }
 
 async function rightEdge(scope: ReturnType<Page['locator']>, widthClass: string, index = 0) {
-  const box = await scope.locator(`span.${widthClass}`).nth(index).boundingBox();
+  const box = await scope.locator(`span.shrink-0.${widthClass}:visible`).nth(index).boundingBox();
   expect(box).not.toBeNull();
   return box!.x + box!.width;
 }
@@ -65,17 +65,18 @@ for (const width of [1440, 1024]) {
     await expect(planRow).toBeVisible();
     await expect(groupRow).toBeVisible();
 
-    for (const index of [0, 1, 2]) {
-      const label = await rightEdge(strip, 'w-24', index);
+    const edge = (scope: ReturnType<Page['locator']>, column: string) =>
+      rightEdge(scope, column === 'Call' ? 'w-28' : 'w-24', column === 'Profit' ? 1 : 0);
+    const columns = width >= 1440 ? ['Sells for', 'Profit', 'Call'] : ['Call'];
+    for (const column of columns) {
+      const label = await edge(strip, column);
       for (const row of [planRow, groupRow]) {
-        expect(Math.abs(label - (await rightEdge(row, 'w-24', index)))).toBeLessThanOrEqual(1);
+        expect(Math.abs(label - (await edge(row, column)))).toBeLessThanOrEqual(1);
       }
     }
-    const runs = await rightEdge(strip, 'w-20');
-    expect(Math.abs(runs - (await rightEdge(planRow, 'w-20')))).toBeLessThanOrEqual(1);
-    if (width >= 1024) {
-      const label = await rightEdge(strip, 'w-16');
-      expect(Math.abs(label - (await rightEdge(planRow, 'w-16')))).toBeLessThanOrEqual(1);
+    for (const widthClass of ['w-12', 'w-16']) {
+      const label = await rightEdge(strip, widthClass);
+      expect(Math.abs(label - (await rightEdge(planRow, widthClass)))).toBeLessThanOrEqual(1);
     }
   });
 }

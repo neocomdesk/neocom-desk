@@ -3701,6 +3701,51 @@
     "differingOnlyEmptyHint": "没有差异。这些角色的技能和等级完全相同。"
   },
   "industry": {
+    "reactionMix": {
+      "unplaced": "{{names}} 未设置反应地点，已排除。",
+      "unskilled_one": "{{count}} 个公式因缺少技能被排除。",
+      "unskilled_other": "{{count}} 个公式因缺少技能被排除。",
+      "enterDays": "请输入天数。",
+      "cappedBy": {
+        "budget": "预算",
+        "sales": "销量"
+      },
+      "title": "我该运行什么反应？",
+      "budget": "预算（ISK）",
+      "slots": "槽位（空闲 {{free}}）",
+      "days": "天数（最多 {{max}}）",
+      "share": "最多出售日成交量的<share/>",
+      "reaction": "反应",
+      "spend": "支出",
+      "profit": "利润",
+      "copy": "复制购物清单",
+      "copied": "已复制",
+      "copyFailed": "复制失败",
+      "buysAll": "按全部材料均需购买计算，不计现有库存。",
+      "enterBudget": "输入预算即可查看应运行哪些反应。",
+      "nothingFits": "在这些限制内，没有任何已拥有的反应能盈利。",
+      "noFreeSlots": "所有反应槽位都在使用中。",
+      "noFormulas": "没有已拥有的反应公式。",
+      "noLocation": "未设置反应地点",
+      "noLocationHint": "反应需要低安或零安的精炼厂。请在反应的建造方案中选择。",
+      "planToSetLocation": "打开反应方案",
+      "needsPrices": "价格已过期。",
+      "unreadable": "缺少 {{names}} 的工作数据，已排除。",
+      "unpriced_one": "{{count}} 个公式因缺少价格或销量数据被排除。",
+      "unpriced_other": "{{count}} 个公式因缺少价格或销量数据被排除。",
+      "shareLabel": "可出售的日成交量比例",
+      "result_other": "支出 <spend/>，{{count}} 天内利润 <profit/>",
+      "uses_other": "使用 {{count}} 个槽位中的 {{used}} 个。",
+      "idle": {
+        "budget": "其余槽位空闲：预算已用完。",
+        "sales": "其余槽位空闲：已达销量上限。",
+        "unprofitable": "其余槽位空闲：没有其他能盈利的反应。",
+        "formulas": "其余槽位空闲：没有更多公式。"
+      },
+      "slotsColumn": "槽位",
+      "runsEach": "每个运行次数",
+      "limit": "限制"
+    },
     "visitorAssumptions": "使用公开价格和新手默认值：基础声望、无技能、无蓝图。登录后使用你自己的数据。",
     "visitorOwnedRanking": "登录后，可按你拥有的蓝图和技能对建造方案排名。",
     "visitorJobs": "登录后查看你正在进行的任务和空闲任务槽位。",
@@ -3779,7 +3824,6 @@
     "selectHint": "选择一个建造方案，或创建新方案。",
     "backToList": "返回建造方案",
     "profitColumn": "利润",
-    "typeColumn": "类型",
     "iskPerHourColumn": "ISK/小时",
     "marginColumn": "利润率",
     "sortBy": "按{{column}}排序",
@@ -3798,7 +3842,8 @@
       },
       "verdict": "结论",
       "verdicts": {
-        "build": "制造",
+        "sell": "出售",
+        "ownUse": "自用",
         "buy": "购买",
         "unknown": "无法定价",
         "fixLocation": "修正地点"
@@ -3812,13 +3857,10 @@
       "group": "分组",
       "groupAny": "任意",
       "groupNone": "未分组",
-      "profit": "利润",
-      "profitableOnly": "仅显示盈利",
       "count": "{{total}} 个方案中的 {{shown}} 个",
       "noMatchTitle": "没有符合这些筛选条件的方案",
       "noMatchHint": "放宽某个筛选条件以查看其余方案。"
     },
-    "verdictColumn": "结论",
     "runsColumn": "运行次数",
     "verdictTagBuild": "制造",
     "verdictTagBuy": "购买",
@@ -5412,7 +5454,30 @@
     "jobOfferBody_other": "仍有 {{quantity}} 个单位在任务中。如果取消任务，请手动更新“已有”。其他分组和无关方案可能重复计入同一产出。",
     "jobOfferAccept": "计入任务产出",
     "productionLogGroupProfit": "利润",
-    "productionLogGroupUnits": "数量"
+    "productionLogGroupUnits": "数量",
+    "callColumn": "结论",
+    "costColumn": "成本",
+    "sellsColumn": "售价",
+    "jobColumn": "任务",
+    "jobReady": "已完成",
+    "jobLeft": "剩余 {{time}}",
+    "viewLabel": "显示",
+    "views": {
+      "all": "全部",
+      "sell": "值得出售",
+      "jobs": "任务中"
+    },
+    "calls": {
+      "sell": "出售",
+      "ownUse": "自用",
+      "buy": "购买"
+    },
+    "callWhy": {
+      "sell": "扣除销售税和经纪人费用后仍能赚取 ISK。",
+      "ownUse": "制造比购买便宜，但出售会亏损 ISK。",
+      "buy": "制造成本高于购买。"
+    },
+    "pricing": "正在计算价格"
   },
   "login": {
     "button": "使用 EVE Online 登录",
@@ -13385,6 +13450,28 @@
       },
       "summary_zero": "你没有未处理的请求。",
       "summaryRequests_zero": "没有未处理的请求"
+    },
+    "discord": {
+      "menu": "Discord",
+      "body": "将新的请求、社区舰队行动和加入申请发布到你的 Discord 服务器。选择频道之前不会发布任何内容。",
+      "needs": "你需要在该 Discord 服务器拥有“管理服务器”权限。",
+      "addBotHint": "Discord 会询问添加到哪个服务器。选择你的社区服务器并批准。",
+      "readers": "能读取频道的任何人都能看到发布的内容，无论是否为成员。",
+      "paused": "发布已暂停：连接此服务器的 {{name}} 已不再是管理员。请断开后重新连接。",
+      "feeds": {
+        "requests": "新请求",
+        "fleetOps": "舰队行动",
+        "joinRequests": "加入申请"
+      },
+      "joinRequestsHint": "请选择仅管理员可读的频道。",
+      "off": "关闭",
+      "include": "消息包含",
+      "options": {
+        "pledges": "承诺（更新该请求的消息）",
+        "names": "飞行员名称",
+        "locations": "交付和集结地点"
+      },
+      "removeBody": "将停止发布并删除这些设置。若没有军团也在使用，机器人会退出服务器。已发布的消息会保留。"
     }
   },
   "contacts": {
@@ -25609,7 +25696,8 @@
         "not-boss": "{{name}} 不是舰队指挥官。只有指挥官才能读取舰队。",
         "no-access": "EVE 拒绝了读取。请授予舰队权限，然后重试。",
         "unreachable": "EVE 没有响应。请一分钟后重试。"
-      }
+      },
+      "discordPostCommunityHint": "如果你的社区设置了舰队行动的 Discord 频道，此行动会在那里发布一次。"
     },
     "signups": {
       "title": "报名",
@@ -26062,5 +26150,46 @@
     "discordInstead": "改为发到 Discord",
     "sent": "反馈已发送，谢谢。",
     "unavailable": "无法打开反馈表单。"
+  },
+  "skillFarm": {
+    "open": "养号划算吗？",
+    "title": "技能养号",
+    "subtitle": "{{name}}，30天，{{hub}}价格",
+    "noOrders": "{{hub}}没有卖单",
+    "noTraining": "当前没有训练中的技能",
+    "pricesFailed": "无法加载价格",
+    "unreadable": "无法读取该飞行员的技能",
+    "slotPays": "盈利<0/>",
+    "slotLoses": "亏损<0/>",
+    "noPlex": "没有PLEX价格",
+    "sell": "出售{{amount}}个注入器",
+    "buy": "购买{{amount}}个提取器",
+    "omega": "Omega",
+    "slot": "额外训练位",
+    "plex": "PLEX",
+    "omegaEdit": "编辑Omega的PLEX成本",
+    "omegaInput": "30天Omega所需PLEX",
+    "slotEdit": "编辑训练位的PLEX成本",
+    "slotInput": "30天额外训练位所需PLEX",
+    "slotHint": "在已开通Omega的账号上多训练一个角色的利润。",
+    "at": "单价<0/>",
+    "atLessFees": "单价<0/>，扣除手续费",
+    "breakEven": "PLEX低于此价才划算",
+    "perExtraction": "每次提取",
+    "vs90dHint": "最近一个完整日的单次提取利润（按星域均价），与其90天中位数比较。",
+    "adviceLoses": "不要提取：每次都会亏ISK。",
+    "adviceBelow": "建议暂缓：当前单次提取利润低于平时。",
+    "pilots": "飞行员",
+    "verdict": {
+      "pays": "养号有利润",
+      "loses": "养号亏损",
+      "unknown": "无法估算养号收益"
+    },
+    "column": {
+      "pilot": "飞行员",
+      "ready": "可提取",
+      "worthNow": "现值",
+      "month": "30天"
+    }
   }
 }

@@ -66,7 +66,7 @@ Cards (severity via `boardSeverity.ts`; unreadable = warning):
 | Structures (`structures`) | Counts Reinforced, Low fuel, Services offline; worst rows. Its **Show** setting: All structures (default) or Problems only (a timer, fuel at warning or worse, or an offline service; empty reads "No structure needs attention."), set from the widget menu (`show`, the shared Widget Show) | `/corp` | `corpCards.ts` | `esi-corporations.read_structures.v1` + `canReadStructures` |
 | Moon extractions (`moonChunks`) | Drill count; next chunks | `/corp` | `moonChunkSeverity` | `esi-industry.read_corporation_mining.v1` + `canReadMoonExtractions` |
 | Coming up (`comingUp`) | Up to 4 committed events | `/calendar` | watch within 24 h | `esi-calendar.read_calendar_events.v1` |
-| SP extraction (`spExtraction`) | Tiles spare SP, extractors; threshold footer | `/characters` | watch when ready | skills read; settings |
+| SP extraction (`spExtraction`) | Tiles spare SP, extractors; threshold footer; "Is farming worth it?" opens the skill farm check | `/characters` | watch when ready | skills read; settings |
 | Mail (`mail`) | Unread count + up to 4 newest | `/mail` | watch if unread | `esi-mail.read_mail.v1` |
 | Price alerts (`priceAlerts`) | Hit vs watched Quickbar targets (max 4) | `/market` | warning if crossed | Dexie `quickbars` + poller price snapshot; no scope |
 | Incursions (`incursions`) | Off by default. Nearest 4 by jumps: state word, constellation; total active footer | `/travel/route`; rows `routeToHref(staging)` (adds it as a stop) | clear once read (conditions, not verdicts) | `IncursionsBoardSource` (mounted only while on): `loadIncursions` + `useJumpRangeFilter`; public ESI, no scope |

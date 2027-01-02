@@ -1,8 +1,8 @@
-import { FieldValue, type Firestore } from 'firebase-admin/firestore';
+import { FieldValue, type DocumentReference, type Firestore } from 'firebase-admin/firestore';
 import type { FeedTarget } from './discordInstallStore.js';
 import type { DiscordPostExtra } from './discordFormat.js';
 import type { DiscordFeed } from './discordInstallModel.js';
-import { sendMessage, type DiscordBot } from './discordRest.js';
+import { postMessage, type DiscordBot, type SendOutcome } from './discordRest.js';
 import type { AffiliationLookup } from './sharedPopsEsi.js';
 import { isAlreadyExists } from './firestoreErrors.js';
 import { DAY_MS } from './timeConstants.js';
@@ -51,6 +51,37 @@ export async function wasPosted(
   return (await postRef(deps.db, corporationId, key).get()).exists;
 }
 
+export async function claimAndSend(
+  ref: DocumentReference,
+  claim: Record<string, unknown>,
+  send: () => ReturnType<typeof postMessage>,
+  onUnreleased: () => void
+): Promise<SendOutcome | 'duplicate'> {
+  try {
+    await ref.create({ ...claim, state: 'sending' });
+  } catch (err) {
+    if (isAlreadyExists(err)) return 'duplicate';
+    throw err;
+  }
+  const release = () => ref.delete().catch(onUnreleased);
+  let sent: Awaited<ReturnType<typeof postMessage>>;
+  try {
+    sent = await send();
+  } catch (err) {
+    await release();
+    throw err;
+  }
+  const { outcome, messageId } = sent;
+  if (outcome === 'failed') await release();
+  else if (outcome === 'channel-gone') await ref.update({ state: outcome });
+  else {
+    await ref
+      .update({ state: outcome, ...(messageId === undefined ? {} : { messageId }) })
+      .catch(() => undefined);
+  }
+  return outcome;
+}
+
 export async function postOnce(
   deps: DiscordFeedDeps,
   target: FeedTarget,
@@ -61,28 +92,17 @@ export async function postOnce(
 ): Promise<PostOutcome> {
   const corporationId = target.install.corporationId;
   try {
-    const ref = postRef(deps.db, corporationId, key);
-    try {
-      await ref.create({ corporationId, feed, key, state: 'sending', at: deps.now() });
-    } catch (err) {
-      if (isAlreadyExists(err)) return 'duplicate';
-      throw err;
+    const sent = await claimAndSend(
+      postRef(deps.db, corporationId, key),
+      { corporationId, feed, key, at: deps.now() },
+      () => postMessage(deps, target.app, target.channelId, content, extra),
+      () => deps.log('Discord feed claim not released', { corporationId, feed })
+    );
+    if (sent === 'channel-gone' || sent === 'failed') {
+      deps.log('Discord feed post not sent', { corporationId, feed, sent });
     }
-    const sent = await sendMessage(deps, target.app, target.channelId, content, extra);
-    if (sent !== 'sent') deps.log('Discord feed post not sent', { corporationId, feed, sent });
-    if (sent === 'channel-gone') {
-      await ref.update({ state: 'channel-gone' });
-      await countFailure(deps, corporationId, feed);
-      return 'channel-gone';
-    }
-    if (sent === 'failed') {
-      await ref
-        .delete()
-        .catch(() => deps.log('Discord feed claim not released', { corporationId, feed }));
-      return 'failed';
-    }
-    await ref.update({ state: 'sent' }).catch(() => undefined);
-    return 'sent';
+    if (sent === 'channel-gone') await countFailure(deps, corporationId, feed);
+    return sent;
   } catch (err) {
     deps.log('Discord feed post failed', {
       corporationId,

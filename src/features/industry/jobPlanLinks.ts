@@ -4,12 +4,13 @@ import { isInventionPlan } from './inventionPlan';
 import type { JobRow } from './activeJobColumns';
 import { matchesProductionJob } from './logProductionFromJob';
 
-type PlanJob = Pick<JobRow, 'activity_id' | 'blueprint_type_id' | 'product_type_id' | 'owner'>;
+type PlanJob = Pick<JobRow, 'activity_id' | 'blueprint_type_id' | 'product_type_id'> &
+  Partial<Pick<JobRow, 'owner'>>;
 
 export function plansForJob(
   job: PlanJob,
   plans: readonly BuildPlanRecord[],
-  sourceBlueprints: ReadonlyMap<number, number>
+  sourceBlueprints: ReadonlyMap<number, number> = new Map()
 ): BuildPlanRecord[] {
   if (job.owner === 'corporation') return [];
   switch (job.activity_id) {
