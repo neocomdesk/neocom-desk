@@ -155,10 +155,8 @@ describe('KillStory', () => {
     mocks.isStreamMode.mockReturnValue(true);
     mocks.fetchRelatedKills.mockResolvedValue(null);
     show();
-    await waitFor(() =>
-      expect(screen.queryByRole('region', { name: 'Kills nearby' })).not.toBeInTheDocument()
-    );
-    expect(mocks.onUnavailableOnAir).toHaveBeenCalled();
+    await waitFor(() => expect(mocks.onUnavailableOnAir).toHaveBeenCalled());
+    expect(screen.queryByRole('region', { name: 'Kills nearby' })).not.toBeInTheDocument();
     expect(screen.queryByText(/zKillboard/)).not.toBeInTheDocument();
   });
 
