@@ -17680,7 +17680,7 @@
           "vetting": "Prüfung: für einen Piloten, der sich bei einer Corporation beworben oder eine Überprüfung mit ihr geteilt hat, ein Bericht darüber, was ein Lesedurchgang seiner Charaktere ergab. Er enthält Name, Corporation, Alter und Skillpunkte jedes Charakters, die ausgelösten Hinweise mit bis zu 10 Zeilen dahinter (mit wem eine Wallet-, Kontrakt-, Kontakt- oder Mailzeile bestand, wann, und die ISK) und jede vom Durchgang zurückgegebene Zeile, so gespeichert, wie sie gelesen wurde: die letzten 30 Tage Wallet-Journal und Kontrakte, jeden Kontakt, Mail-Header (wer wem schrieb, nie ein Betreff oder Text), jeden trainierten Skill, Corporation-Verlauf und Abschussverlauf von zKillboard (die Abschüsse und Verluste der letzten 12 Monate, wer daran beteiligt war), die die Offiziere der Corporation durchsuchen können, die Notiz des Piloten und seine Antworten auf die Fragen der Corporation, der Einladungslink, von dem er ausging, und wer ihn geöffnet oder entschieden hat. Kein Mailbetreff und kein Mailtext wird gespeichert, und keine Anmeldung wird gespeichert. CEO, Direktoren und Personalmanager der Corporation lesen ihn; der Pilot sieht, wer ihn geöffnet hat, und kann ihn löschen. Außerdem die Beobachtungsliste, die Fragen, Einladungslinks und Einstellungen der Corporation und welche ihrer Prüfer die Prüfungsseite in den letzten 30 Tagen geöffnet haben, nur genutzt, um die Benachrichtigung über einen neuen Bericht zu senden."
         },
         "notes": {
-          "push": "Push-Benachrichtigungen, falls aktiv: das Token dieses Geräts, seine Charakter-IDs und der Benachrichtigungstext der nächsten 72 Stunden, damit Benachrichtigungen ankommen, während die App geschlossen ist. Das zur Verifizierung jedes Charakters genutzte EVE-Token wird direkt danach verworfen. Benachrichtigungen per Discord-DM, falls du Discord dafür verknüpfst: ID und Name deines Discord-Kontos, ID und Name deines Charakters, die gewählten Arten, deren Benachrichtigungstext für die nächsten 72 Stunden und für Preiszonen-Benachrichtigungen die Gegenstands-IDs deiner Quickbar. Das Aufheben der Verknüpfung löscht alles.",
+          "push": "Push-Benachrichtigungen, falls aktiv: das Token dieses Geräts, seine Charakter-IDs und der Benachrichtigungstext der nächsten 72 Stunden, damit Benachrichtigungen ankommen, während die App geschlossen ist. Das zur Verifizierung jedes Charakters genutzte EVE-Token wird direkt danach verworfen. Benachrichtigungen per Discord-DM, falls du sie einschaltest: die ID deines Discord-Kontos (und sein Name, wenn du mit /link verknüpfst), ID und Name deines Charakters, die gewählten Arten, deren Benachrichtigungstext für die nächsten 72 Stunden und für Preiszonen-Benachrichtigungen die Gegenstands-IDs deiner Quickbar. Das Aufheben der Verknüpfung löscht alles.",
           "crashes": "Absturzberichte: der Fehler, die Seite, auf der er auftrat, und die Adressen der letzten Anfragen, die EVE-Charakter- oder Gegenstands-IDs enthalten können. Die App hängt Ihre IP-Adresse nicht an; Anfrage- und Antwortinhalte werden nie erfasst; EVE-Tokens werden vorher entfernt. Nutzungsstatistiken: Jede Seite, die Sie öffnen, wie lange Sie bleiben und jede Funktion oder Schaltfläche, die Sie nutzen (ein Widget hinzufügen, eine Tabelle sortieren oder exportieren, kopieren, eine Einstellung ändern, einen Charakter hinzufügen, eine Benachrichtigung oder Sync-Berechtigung aktivieren), wird in PostHog nur unter ihrem Namen gezählt, nie mit einer ID, einer Suche oder einem von Ihnen gewählten Wert, und nicht mit Ihrem Charakter verknüpft. Schalten Sie das unter Einstellungen › Sync & Datenschutz › Analyse aus.",
           "shareLinks": "Freigabelinks: die Schätzung, das Fitting, der D-Scan oder die Vermessung, die Sie geteilt haben (Gegenstände, Scantext, Standort und Notizen einer Vermessung und die Charakternamen dessen, der sie gestartet oder einen Scan eingefügt hat), unter einer zufälligen Link-ID ohne Konto- oder Charakter-ID. Jeder mit dem Link kann sie lesen, und jeder mit einem Vermessungslink kann Scans hinzufügen. Er funktioniert nach 7 Tagen nicht mehr und wird dann automatisch gelöscht, bis zu einen Tag später. Er kann nicht früher gelöscht werden.",
           "removal": "Das Entfernen eines Charakters löscht ihn nur von diesem Gerät; beim erneuten Hinzufügen wird seine synchronisierte Kopie wiederhergestellt. Diese Kopie wird nach 90 Tagen ohne Synchronisierung durch ein Gerät gelöscht oder sofort unter Einstellungen › Backup & Entfernen › Alle Daten löschen.",
@@ -27326,18 +27326,11 @@
       }
     },
     "links": {
-      "title": "Ihre verknüpften Server",
-      "loading": "Discord-Verknüpfungen werden geladen",
-      "unavailable": "Ihre Discord-Verknüpfungen konnten nicht geladen werden.",
-      "empty": "Mit diesem Charakter ist kein Discord-Server verknüpft. Drücken Sie im Discord Ihrer Corporation auf „Link your character“, um einen zu verknüpfen.",
       "role": {
         "corpMember": "Corp-Mitglied",
         "guestMiner": "Gast-Miner",
         "public": "Öffentlich"
       },
-      "unlink": "Trennen",
-      "unlinkNamed": "Verknüpfung trennen: {{guildName}}",
-      "unlinkFailed": "Trennen fehlgeschlagen. Versuchen Sie es erneut.",
       "dmLegend": "Direktnachrichten vom Bot: {{guildName}}",
       "dm": {
         "lateNotice": "Mahnungen per DM",
@@ -27354,13 +27347,11 @@
       "corpOnly": "Corp-Mitglieder"
     },
     "alerts": {
-      "title": "Deine Benachrichtigungen per DM",
       "loading": "Discord-Verknüpfung wird geprüft",
       "unavailable": "Deine Discord-Verknüpfung konnte nicht geprüft werden.",
       "howTo": "Füge die App in Discord deinem Konto hinzu, öffne eine Nachricht an sie und führe <cmd>/link</cmd> aus.",
       "add": "Zu Discord hinzufügen",
       "linkedAlready": "Ich habe verknüpft",
-      "sentTo": "Gesendet an {{discordName}} auf Discord.",
       "test": "Testnachricht senden",
       "testSent": "Testnachricht gesendet.",
       "testFailed": "Die Testnachricht konnte nicht gesendet werden.",
@@ -27372,6 +27363,24 @@
       "stillRefused": "Weiterhin abgelehnt.",
       "hintScheduled": "Öffne die App alle 3 Tage, damit geplante Benachrichtigungen weiter ankommen.",
       "hintZone": "Preiszonen-Benachrichtigungen laden die Gegenstands-IDs deiner Quickbar hoch."
+    },
+    "panel": {
+      "title": "Discord",
+      "servers": "Verknüpfte Server",
+      "alerts": "Alarme per DM",
+      "viaLink": "Alarme gehen an {{name}}, verknüpft mit /link.",
+      "viaServer": "Alarme gehen an {{name}}, über {{guildName}}.",
+      "yourAccount": "dein Discord-Konto",
+      "account": "Konto: {{name}}",
+      "mismatch": "Deine Server nennen verschiedene Discord-Konten. Gib <cmd>/link</cmd> in Discord mit dem Konto ein, das die Alarme bekommen soll.",
+      "unlinkTitle": "Discord trennen",
+      "unlinkBody": "Wähle, was entfernt werden soll.",
+      "removeLink": "Alarme per DM: dein /link-Konto und deine Auswahl",
+      "removeChoices": "Alarme per DM: deine Auswahl",
+      "removeServer": "{{guildName}}: deine Verknüpfung und Rollen dort",
+      "removesAlerts": "Wenn du alle Server entfernst, enden auch die Alarme per DM.",
+      "nothingChosen": "Wähle zuerst, was entfernt werden soll.",
+      "orServer": "Drücken Sie im Discord Ihrer Corporation auf „Link your character“, um einen zu verknüpfen."
     }
   },
   "killReport": {

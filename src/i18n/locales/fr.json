@@ -18519,7 +18519,7 @@
           "vetting": "Vérification : pour un pilote qui a postulé dans une corporation ou partagé une revue avec elle, un rapport de ce qu’une lecture de ses personnages a trouvé. Il contient le nom, la corporation, l’âge et les points de compétence de chaque personnage, les signalements levés avec jusqu’à 10 lignes derrière chacun (avec qui était une ligne de portefeuille, de contrat, de contact ou de courrier, quand, et les ISK), et chaque ligne renvoyée par la lecture, conservée telle que lue : les 30 derniers jours de journal de portefeuille et de contrats, chaque contact, les en-têtes de courrier (qui a écrit à qui, jamais un objet ni un texte), chaque compétence entraînée, l’historique de corporation et l’historique de kills de zKillboard (les 12 derniers mois de kills et de pertes, qui y participait), que les officiers de la corporation peuvent parcourir, la note du pilote et ses réponses aux questions de la corporation, le lien d’invitation d’où il est parti, et qui l’a ouvert ou en a décidé. Aucun objet ni texte de courrier n’est conservé, et aucune connexion n’est conservée. Le PDG, les Directeurs et les Gestionnaires du personnel de la corporation le lisent ; le pilote voit qui l’a ouvert et peut le supprimer. Aussi la liste de surveillance de la corporation, ses questions, ses liens d’invitation et ses paramètres, et lesquels de ses examinateurs ont ouvert la page de vérification dans les 30 derniers jours, utilisé uniquement pour envoyer l’alerte d’un nouveau rapport."
         },
         "notes": {
-          "push": "Notifications push, si activées : le jeton de cet appareil, les ID de ses personnages et le texte des alertes des 72 prochaines heures, pour que les alertes arrivent quand l’application est fermée. Le jeton EVE servant à vérifier chaque personnage est jeté juste après. Alertes en MP Discord, si vous liez Discord pour cela : l'ID et le nom de votre compte Discord, l'ID et le nom de votre Character, les types choisis, le texte de leurs alertes des 72 prochaines heures et, pour les alertes de zone de prix, les ID des objets de votre Quickbar. Délier supprime tout.",
+          "push": "Notifications push, si activées : le jeton de cet appareil, les ID de ses personnages et le texte des alertes des 72 prochaines heures, pour que les alertes arrivent quand l’application est fermée. Le jeton EVE servant à vérifier chaque personnage est jeté juste après. Alertes en MP Discord, si vous les activez : l'ID de votre compte Discord (et son nom, si vous le liez avec /link), l'ID et le nom de votre Character, les types choisis, le texte de leurs alertes des 72 prochaines heures et, pour les alertes de zone de prix, les ID des objets de votre Quickbar. Délier supprime tout.",
           "crashes": "Rapports de plantage : l’erreur, la page où elle s’est produite et les adresses des requêtes récentes, qui peuvent inclure des ID de personnage ou d’objet EVE. L’application ne joint pas votre adresse IP ; les corps des requêtes et des réponses ne sont jamais capturés ; les jetons EVE sont retirés d’abord. Statistiques d’utilisation : chaque page que vous ouvrez, le temps que vous y restez et chaque fonction ou commande que vous utilisez (ajouter un widget, trier ou exporter un tableau, copier, changer un réglage, ajouter un personnage, activer une alerte ou une autorisation de synchronisation) sont comptés dans PostHog par leur seul nom, jamais un ID, une recherche ou une valeur que vous avez choisie, et sans lien avec votre personnage. Désactivez cela dans Paramètres › Synchronisation et confidentialité › Statistiques.",
           "shareLinks": "Liens de partage : l’évaluation, le fit, le D-Scan ou le Relevé que vous avez partagé (objets, texte du scan, lieu et notes d’un Relevé, et noms des personnages de qui l’a lancé ou collé un scan), sous un ID de lien aléatoire sans compte ni ID de personnage. Quiconque a le lien peut le lire, et quiconque a un lien de Relevé peut ajouter des scans. Il cesse de fonctionner après 7 jours puis est supprimé automatiquement, jusqu’à un jour plus tard. Il ne peut pas être supprimé plus tôt.",
           "removal": "Retirer un personnage ne l’efface que de cet appareil ; le rajouter restaure sa copie synchronisée. Cette copie est supprimée après 90 jours sans appareil qui la synchronise, ou aussitôt depuis Paramètres › Sauvegarde et suppression › Supprimer toutes les données.",
@@ -28514,18 +28514,11 @@
       }
     },
     "links": {
-      "title": "Vos serveurs liés",
-      "loading": "Chargement des liaisons Discord",
-      "unavailable": "Impossible de charger vos liaisons Discord.",
-      "empty": "Aucun serveur Discord n'est lié à ce personnage. Appuyez sur Link your character dans le Discord de votre corporation pour en lier un.",
       "role": {
         "corpMember": "Membre de la corp",
         "guestMiner": "Mineur invité",
         "public": "Public"
       },
-      "unlink": "Dissocier",
-      "unlinkNamed": "Dissocier {{guildName}}",
-      "unlinkFailed": "Impossible de dissocier. Réessayez.",
       "dmLegend": "Messages privés du bot dans {{guildName}}",
       "dm": {
         "lateNotice": "M'envoyer les avis de retard en MP",
@@ -28542,13 +28535,11 @@
       "corpOnly": "Membres de la corp"
     },
     "alerts": {
-      "title": "Vos alertes en MP",
       "loading": "Vérification de votre liaison Discord",
       "unavailable": "Impossible de vérifier votre liaison Discord.",
       "howTo": "Dans Discord, ajoutez l'application à votre compte, ouvrez un message avec elle et lancez <cmd>/link</cmd>.",
       "add": "Ajouter à Discord",
       "linkedAlready": "J'ai lié mon compte",
-      "sentTo": "Envoyées à {{discordName}} sur Discord.",
       "test": "Envoyer un message test",
       "testSent": "Message test envoyé.",
       "testFailed": "Impossible d'envoyer le message test.",
@@ -28560,6 +28551,24 @@
       "stillRefused": "Toujours refusé.",
       "hintScheduled": "Ouvrez l'application tous les 3 jours pour continuer à recevoir les alertes planifiées.",
       "hintZone": "Les alertes de zone de prix envoient les ID des objets de votre Quickbar."
+    },
+    "panel": {
+      "title": "Discord",
+      "servers": "Serveurs liés",
+      "alerts": "Alertes par MP",
+      "viaLink": "Les alertes vont à {{name}}, lié avec /link.",
+      "viaServer": "Les alertes vont à {{name}}, via {{guildName}}.",
+      "yourAccount": "votre compte Discord",
+      "account": "Compte : {{name}}",
+      "mismatch": "Vos serveurs désignent des comptes Discord différents. Tapez <cmd>/link</cmd> dans Discord avec celui qui doit recevoir les alertes.",
+      "unlinkTitle": "Délier Discord",
+      "unlinkBody": "Choisissez quoi retirer.",
+      "removeLink": "Alertes par MP : votre compte /link et vos choix",
+      "removeChoices": "Alertes par MP : vos choix",
+      "removeServer": "{{guildName}} : votre liaison et vos rôles là-bas",
+      "removesAlerts": "Retirer tous les serveurs arrête aussi les alertes par MP.",
+      "nothingChosen": "Choisissez d’abord quoi retirer.",
+      "orServer": "Appuyez sur Link your character dans le Discord de votre corporation pour en lier un."
     }
   },
   "killReport": {

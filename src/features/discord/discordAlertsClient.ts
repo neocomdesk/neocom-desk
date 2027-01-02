@@ -29,7 +29,7 @@ const firebaseBackend: DiscordAlertsBackend = {
     const state = await signedIn<DiscordAlertsState>(characterId, 'getDiscordAlertsCallable');
     rememberDiscordDmEvents(
       characterId,
-      state.linked ? DM_EVENT_IDS.filter((id) => state.events.includes(id)) : []
+      DM_EVENT_IDS.filter((id) => state.events.includes(id))
     );
     return state;
   },

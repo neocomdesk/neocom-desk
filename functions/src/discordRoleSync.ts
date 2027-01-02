@@ -5,7 +5,8 @@ import { esiNames } from './esiNames.js';
 import { forEachInstall, linksOfGuild } from './discordInstallStore.js';
 import type { DiscordInstall, DiscordRoleKey } from './discordInstallModel.js';
 import { noteOfficers, setRoles } from './discordGuildMember.js';
-import { linkedRole, linkGroup, linkIsCurrent, type DiscordLink } from './discordLinkStore.js';
+import { linkIsCurrent } from './discordDmAccounts.js';
+import { linkedRole, linkGroup, type DiscordLink } from './discordLinkStore.js';
 import { MISSED_RUNS_LIMIT, nextLinkStep } from './discordLinkRoles.js';
 import type { DiscordFeedDeps } from './discordOfficerPost.js';
 
