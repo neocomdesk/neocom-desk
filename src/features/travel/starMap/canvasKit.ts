@@ -4,10 +4,12 @@ import type { Camera, Size } from '@/engine/starMap/camera';
 export const MAP_BG = '#0a0e14';
 export const TEXT = '#dee7ee';
 export const TEXT_DIM = '#95a3b4';
+export const ACCENT = '#57c7f4';
 export const SLATE = '#586c86';
 export const DANGER_COLOR = '#ff7369';
 export const AREA_COLOR = '#b79cff';
 
+export const SETTLE_MS = 150;
 const MARK_BASE_SCALE = 1.6;
 
 interface Scene {
@@ -93,6 +95,9 @@ export function strokeRings(
   ctx.stroke();
 }
 
+export const EXIT_RADIUS = 3;
+export const DOT_RING_GAP = 2.5;
+export const RING_RADIUS = 11;
 export const BADGE_RADIUS = 8;
 export const BADGE_MIN_SCALE = 2;
 const BADGE_TEXT_PAD = 3;

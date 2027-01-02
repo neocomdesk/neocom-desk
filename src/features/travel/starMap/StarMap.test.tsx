@@ -5,16 +5,19 @@ import '@/i18n';
 import { NARROW_QUERY } from '@/lib/useIsNarrow';
 import { stubViewport } from '@/test/viewport';
 import { ContextMenuContent, ContextMenuItem } from '@/components/ui/ContextMenu';
-import type { StarMapModel } from '@/engine/starMap/model';
+import type { MapExit, StarMapModel } from '@/engine/starMap/model';
 import securityLayer from './layers/securityLayer';
 import { StarMap } from './StarMap';
 import { useMapOverlay, useStarMap, type MapViewMode } from './starMapContext';
 import { renderFrame, type FrameState } from './starMapRender';
 
 const overlays = vi.hoisted(() => ({ list: [] as (() => null)[] }));
+const drawn = vi.hoisted(() => ({
+  frame: { plan: 'pan' as const, regionLabels: [], exitLabels: [], systemNames: false },
+}));
 
 vi.mock('./mapBake', () => ({ prepareLayer: () => ({}) }));
-vi.mock('./starMapRender', () => ({ renderFrame: vi.fn(() => 'pan') }));
+vi.mock('./starMapRender', () => ({ renderFrame: vi.fn(() => drawn.frame) }));
 vi.mock('@/lib/useMediaQuery', async (original) => ({
   ...(await original<typeof import('@/lib/useMediaQuery')>()),
   usePrefersReducedMotion: () => true,
@@ -310,6 +313,107 @@ describe('StarMap', () => {
     renderMap(null);
     await waitFor(() => expect(renderFrame).toHaveBeenCalled());
     expect(screen.queryByRole('group', { name: 'Map view' })).toBeNull();
+  });
+});
+
+describe('StarMap region exits', () => {
+  const exit = { id: 99, name: 'Out', x: 500, y: 500, from: systems[0] } as MapExit;
+  const lastFrame = () => vi.mocked(renderFrame).mock.lastCall![1] as FrameState;
+  const at = (point: { x: number; y: number }) => {
+    const c = lastCamera();
+    return { clientX: point.x * c.z + c.x, clientY: point.y * c.z + c.y };
+  };
+  const tap = (canvas: HTMLElement, point: { clientX: number; clientY: number }) => {
+    const pointer = { pointerType: 'mouse', isPrimary: true, pointerId: 1, buttons: 1, ...point };
+    fireEvent.pointerDown(canvas, pointer);
+    fireEvent.pointerUp(canvas, { ...pointer, buttons: 0 });
+  };
+
+  beforeEach(() => {
+    vi.mocked(renderFrame).mockClear();
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const exitMap = (onSelect: (id: number | null) => void) => (
+    <StarMap
+      model={{ ...model, regionView: true, exits: [exit], extent: [...systems, exit] }}
+      layer={securityLayer}
+      data={{ values: new Map(), fetchedAt: null, status: 'ready' }}
+      selectedId={null}
+      onSelect={onSelect}
+    />
+  );
+
+  it('selects the outside system on a tap, and names the exit under the pointer', async () => {
+    const onSelect = vi.fn();
+    const { container } = render(exitMap(onSelect));
+    await waitFor(() => expect(renderFrame).toHaveBeenCalled());
+    const canvas = container.querySelector('canvas')!;
+    fireEvent.pointerMove(canvas, { pointerType: 'mouse', ...at(exit) });
+    await waitFor(() => expect(lastFrame().hoverExit).toBe(exit));
+    expect(lastFrame().hoverId).toBeNull();
+    tap(canvas, at(exit));
+    expect(onSelect).toHaveBeenCalledWith(99);
+  });
+});
+
+describe('StarMap region name', () => {
+  const regionNames: Record<number, string> = { 1: 'Placid', 2: 'Essence' };
+  const named = {
+    ...model,
+    systems: systems.map((s) => (s.id === 2 ? { ...s, regionId: 2 } : s)),
+    regionName: (id: number) => regionNames[id],
+  } as unknown as StarMapModel;
+  const props = {
+    layer: securityLayer,
+    data: { values: new Map(), fetchedAt: null, status: 'ready' as const },
+    selectedId: null,
+    onSelect: () => {},
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    drawn.frame.systemNames = true;
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    drawn.frame.systemNames = false;
+  });
+  const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+  it('follows a pan only once the map settles', () => {
+    render(<StarMap {...props} model={named} homeId={1} />);
+    wait(400);
+    expect(screen.getByText('Placid')).toBeInTheDocument();
+    const map = screen.getByRole('application');
+    for (let i = 0; i < 30; i++) {
+      fireEvent.keyDown(map, { key: 'ArrowRight' });
+      fireEvent.keyDown(map, { key: 'ArrowDown' });
+      wait(20);
+      expect(screen.getByText('Placid')).toBeInTheDocument();
+    }
+    wait(400);
+    expect(screen.queryByText('Placid')).toBeNull();
+    expect(screen.getByText('Essence')).toBeInTheDocument();
+  });
+
+  it('is absent while system names are hidden and in the region view', () => {
+    drawn.frame.systemNames = false;
+    const { unmount } = render(<StarMap {...props} model={named} homeId={1} />);
+    wait(400);
+    expect(screen.queryByText('Placid')).toBeNull();
+    unmount();
+    drawn.frame.systemNames = true;
+    render(<StarMap {...props} model={{ ...named, regionView: true }} homeId={1} />);
+    wait(400);
+    expect(screen.queryByText('Placid')).toBeNull();
   });
 });
 

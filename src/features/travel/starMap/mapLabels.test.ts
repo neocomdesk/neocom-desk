@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import type { StarMapModel } from '@/engine/starMap/model';
+import type { MapExit, StarMapModel } from '@/engine/starMap/model';
 import type { PreparedLayer } from './mapBake';
 import { drawLabels } from './mapLabels';
 import type { FrameState, Projection } from './starMapRender';
@@ -8,7 +8,32 @@ import type { FrameState, Projection } from './starMapRender';
 const NAMES = ['Hot', 'Quiet'];
 const SX = [380, 200];
 
-function drawn(warzoneView: boolean) {
+const EXIT = {
+  id: 9,
+  name: 'Out',
+  x: 60,
+  y: 200,
+  regionId: 2,
+  regionName: 'Far',
+  from: { id: 2 },
+} as MapExit;
+
+function drawn(
+  warzoneView: boolean,
+  {
+    exits,
+    hoverExit,
+    selectedId = null,
+    badge = null,
+    controls = null,
+  }: {
+    exits?: MapExit[];
+    hoverExit?: MapExit;
+    selectedId?: number | null;
+    badge?: { text: string } | null;
+    controls?: FrameState['controls'];
+  } = {}
+) {
   const texts: { text: string; x: number }[] = [];
   const ctx = new Proxy({} as CanvasRenderingContext2D, {
     get: (target, key) => {
@@ -35,10 +60,11 @@ function drawn(warzoneView: boolean) {
     regions: [{ id: 1, name: 'Metropolis', x: 200, y: 250 }],
     regionView: true,
     warzoneView,
+    exits,
   } as unknown as StarMapModel;
   const layer = {
     nameIds: [1],
-    badges: [null, null],
+    badges: [badge, badge],
     figures: [null, null],
     styles: [
       { fill: '#fff', r: 4 },
@@ -51,31 +77,95 @@ function drawn(warzoneView: boolean) {
     size: { width: 400, height: 300 },
     dpr: 1,
     camera: { x: 0, y: 0, z: 1 },
-    selectedId: null,
+    selectedId,
     hoverId: null,
+    hoverExit,
     overlays: [],
     depth: null,
-    controls: null,
+    controls,
   };
-  drawLabels(
+  const { exitLabels } = drawLabels(
     ctx,
     state,
     { visible: [0, 1], sx: SX, sy: [100, 100] } as unknown as Projection,
     null
   );
-  return new Map(texts.map(({ text, x }) => [text, x]));
+  return { labels: new Map(texts.map(({ text, x }) => [text, x])), exitLabels };
 }
 
 describe('drawLabels', () => {
-  it('names every system to the right of its dot on a region map, without the region name', () => {
-    const labels = drawn(false);
+  it('names every system on a region map, without the region name, flipping one that would clip', () => {
+    const { labels } = drawn(false);
     expect([...labels.keys()].sort()).toEqual(['Hot', 'Quiet']);
-    expect(labels.get('Hot')).toBeGreaterThan(SX[0]);
+    expect(labels.get('Quiet')).toBeGreaterThan(SX[1]);
+    expect(labels.get('Hot')).toBeLessThan(SX[0]);
   });
 
   it('names only marked systems on a warzone map, inside its edges, and names the region', () => {
-    const labels = drawn(true);
+    const { labels, exitLabels } = drawn(true);
     expect([...labels.keys()].sort()).toEqual(['Hot', 'METROPOLIS']);
     expect(labels.get('Hot')).toBeLessThan(SX[0]);
+    expect(exitLabels).toEqual([]);
+  });
+
+  it('names an exit by its system and region, and says where the name sits', () => {
+    const { labels, exitLabels } = drawn(false, { exits: [EXIT] });
+    expect([...labels.keys()]).toEqual(expect.arrayContaining(['Out ', '→ Far']));
+    expect(exitLabels.map((l) => l.exit)).toEqual([EXIT]);
+  });
+
+  it('falls back to the region alone where only that fits', () => {
+    const long = { ...EXIT, name: 'A system with a name far too long for this narrow little map' };
+    const { labels, exitLabels } = drawn(false, { exits: [long] });
+    expect([...labels.keys()]).toContain('→ Far');
+    expect([...labels.keys()]).not.toContain(`${long.name} `);
+    expect(exitLabels[0].w).toBe('→ Far'.length * 8);
+  });
+
+  it('never shows less for an exit once it is hovered or its border system is selected', () => {
+    const long = { ...EXIT, name: 'A system with a name far too long for this narrow little map' };
+    for (const state of [{ hoverExit: long }, { selectedId: long.from.id }]) {
+      const { labels } = drawn(false, { exits: [long], ...state });
+      expect([...labels.keys()]).toContain('→ Far');
+    }
+  });
+
+  it("keeps the selected system's name where it was when its exit is hovered", () => {
+    const beside = { ...EXIT, x: 212, y: 100 };
+    const controls = { x: 205, y: 108, w: 195, h: 192 };
+    const nameX = (hoverExit?: MapExit) =>
+      drawn(false, { exits: [beside], selectedId: beside.from.id, hoverExit, controls }).labels.get(
+        'Quiet'
+      );
+    expect(nameX()).toBeLessThan(SX[1]);
+    expect(nameX(beside)).toBe(nameX());
+  });
+
+  it('keeps an exit name off the whole circle drawn round a system, not just its dot', () => {
+    const beside = { ...EXIT, x: 98, y: 100 };
+    const right = (badge: { text: string } | null) => {
+      const [box] = drawn(false, { exits: [beside], badge }).exitLabels;
+      return box.x + box.w;
+    };
+    expect(right(null)).toBeGreaterThan(beside.x);
+    expect(right({ text: '0.2' })).toBeLessThan(beside.x);
+  });
+
+  it('keeps an exit name inside the map', () => {
+    const { exitLabels } = drawn(false, { exits: [{ ...EXIT, x: 390 }] });
+    expect(exitLabels[0].x + exitLabels[0].w).toBeLessThan(390);
+  });
+
+  it('names an exit that had no room once the pointer is on it', () => {
+    const crowd = Array.from({ length: 12 }, (_, i) => ({
+      ...EXIT,
+      id: 20 + i,
+      name: `Crowd ${i}`,
+    }));
+    const last = crowd[11];
+    const named = (exits: MapExit[], hoverExit?: MapExit) =>
+      drawn(false, { exits, hoverExit }).exitLabels.map((l) => l.exit);
+    expect(named(crowd)).not.toContain(last);
+    expect(named(crowd, last)).toContain(last);
   });
 });
