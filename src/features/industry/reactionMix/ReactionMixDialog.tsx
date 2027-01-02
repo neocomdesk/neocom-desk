@@ -29,11 +29,13 @@ import {
 import { DEFAULT_SALES_SHARE_PCT, SALES_SHARE_PCTS } from '@/engine/industry/iskPerDay';
 import { multibuyText } from '@/engine/market/haulingPlan';
 import { DialogFooter } from '@/components/ui/DialogFooter';
+import { TableScroll } from '@/components/ui/TableScroll';
 import type { SkillLevels } from '@/engine/industry/types';
 import { sum } from '@/engine/math';
 import type { CharacterBlueprint } from '@/esi/endpoints';
 import { writeToClipboard } from '@/lib/clipboard';
 import { DAY_MS } from '@/lib/age';
+import { cx } from '@/lib/cx';
 import { formatDuration } from '@/lib/duration';
 import { parseIskAmount } from '@/lib/isk';
 import { iskToneClass } from '@/features/character/format';
@@ -46,6 +48,7 @@ import { reactionFormulas } from './reactionFormulas';
 import { useReactionMixData } from './useReactionMixData';
 
 const DEFAULT_DAYS = '7';
+const PHONE_CELL = 'max-sm:px-1';
 
 interface JobGroup {
   job: ReactionJob;
@@ -145,12 +148,11 @@ export function ReactionMixDialog({
         : 'industry.reactionMix.copy'
   );
   const showCharacter = new Set(placed.map((row) => row.candidate.characterId)).size > 1;
-  const columns: DataTableColumn<JobGroup>[] = [
+  const allColumns: DataTableColumn<JobGroup>[] = [
     {
       id: 'reaction',
       header: t('industry.reactionMix.reaction'),
       primary: true,
-      minWidth: '12ch',
       render: ({ job }) => (
         <span className="flex flex-wrap items-baseline gap-x-1.5">
           <span>{nameOf(job.productTypeId)}</span>
@@ -163,7 +165,6 @@ export function ReactionMixDialog({
     {
       id: 'slots',
       header: t('industry.reactionMix.slotsColumn'),
-      width: '6ch',
       align: 'right',
       className: 'tabular-nums',
       render: ({ count }) => count,
@@ -171,7 +172,6 @@ export function ReactionMixDialog({
     {
       id: 'runs',
       header: t('industry.reactionMix.runsEach'),
-      width: '8ch',
       align: 'right',
       className: 'tabular-nums',
       render: ({ job }) => job.runs,
@@ -179,7 +179,6 @@ export function ReactionMixDialog({
     {
       id: 'time',
       header: t('industry.time'),
-      width: '10ch',
       phoneHidden: true,
       align: 'right',
       className: 'tabular-nums',
@@ -188,7 +187,6 @@ export function ReactionMixDialog({
     {
       id: 'spend',
       header: t('industry.reactionMix.spend'),
-      width: '10ch',
       align: 'right',
       className: 'tabular-nums',
       render: ({ job, count }) => <IskAmount value={job.cost * count} decimals={0} />,
@@ -196,7 +194,6 @@ export function ReactionMixDialog({
     {
       id: 'profit',
       header: t('industry.reactionMix.profit'),
-      width: '10ch',
       align: 'right',
       className: 'tabular-nums',
       render: ({ job, count }) => (
@@ -208,7 +205,6 @@ export function ReactionMixDialog({
     {
       id: 'limit',
       header: t('industry.reactionMix.limit'),
-      width: '8ch',
       render: ({ job }) =>
         job.cappedBy ? (
           <span className="text-warning">{t(`industry.reactionMix.cappedBy.${job.cappedBy}`)}</span>
@@ -217,6 +213,11 @@ export function ReactionMixDialog({
         ),
     },
   ];
+  const columns = allColumns.map((column) => ({
+    ...column,
+    className: cx(column.className, PHONE_CELL),
+    headerClassName: PHONE_CELL,
+  }));
 
   const body = () => {
     if (needsRefresh) {
@@ -247,17 +248,19 @@ export function ReactionMixDialog({
 
     return (
       <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <Fields variant="stacked">
-            <Field label={t('industry.reactionMix.budget')} htmlFor={`${ids}-budget`}>
-              <IskInput
-                id={`${ids}-budget`}
-                size="sm"
-                value={budgetText}
-                onChange={setBudgetText}
-              />
-            </Field>
-          </Fields>
+        <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3">
+          <div className="col-span-2 sm:col-span-1">
+            <Fields variant="stacked">
+              <Field label={t('industry.reactionMix.budget')} htmlFor={`${ids}-budget`}>
+                <IskInput
+                  id={`${ids}-budget`}
+                  size="sm"
+                  value={budgetText}
+                  onChange={setBudgetText}
+                />
+              </Field>
+            </Fields>
+          </div>
           <Fields variant="stacked">
             <Field
               label={t('industry.reactionMix.slots', { free: freeTotal })}
@@ -266,6 +269,7 @@ export function ReactionMixDialog({
               <TextInput
                 id={`${ids}-slots`}
                 size="sm"
+                className="w-full"
                 inputMode="numeric"
                 value={slotsValue}
                 onChange={(e) => setSlotsText(e.target.value)}
@@ -280,6 +284,7 @@ export function ReactionMixDialog({
               <TextInput
                 id={`${ids}-days`}
                 size="sm"
+                className="w-full"
                 inputMode="numeric"
                 value={daysText}
                 onChange={(e) => setDaysText(e.target.value)}
@@ -365,14 +370,16 @@ export function ReactionMixDialog({
                 {mix.idle && ` ${t(`industry.reactionMix.idle.${mix.idle}`)}`}
               </p>
             </div>
-            <DataTable
-              label={t('industry.reactionMix.title')}
-              columns={columns}
-              rows={groupJobs(mix.jobs)}
-              rowKey={({ job }) => groupKey(job)}
-              density="compact"
-              responsive="table"
-            />
+            <TableScroll>
+              <DataTable
+                label={t('industry.reactionMix.title')}
+                columns={columns}
+                rows={groupJobs(mix.jobs)}
+                rowKey={({ job }) => groupKey(job)}
+                density="compact"
+                responsive="table"
+              />
+            </TableScroll>
             <p className="text-xs text-text-dim">{t('industry.reactionMix.buysAll')}</p>
           </>
         )}

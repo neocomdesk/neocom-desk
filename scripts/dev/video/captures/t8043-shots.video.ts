@@ -130,6 +130,7 @@ async function shootStates(page: Page, width: number): Promise<void> {
 for (const [width, height] of [
   [1440, 900],
   [390, 844],
+  [360, 780],
 ] as const) {
   test(`mix ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
