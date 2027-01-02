@@ -21279,6 +21279,8 @@
       "enabled": "Sprungantrieb-Etappen erlauben",
       "hint": "Nutzt Sprungreichweite und Treibstoffverbrauch des Schiffs, mit Sprungantriebskalibrierung und Sprungtreibstoffsparsamkeit auf Stufe V.",
       "hintSkills": "Nutzt Sprungreichweite und Treibstoffverbrauch des Schiffs, mit der Sprungantriebskalibrierung {{calibration}} und der Sprungtreibstoffsparsamkeit {{conservation}} Ihres aktiven Charakters.",
+      "hintFreighter": "Nutzt Sprungreichweite und Treibstoffverbrauch des Schiffs, mit Sprungantriebskalibrierung, Sprungtreibstoffsparsamkeit und Sprungfrachter auf Stufe V.",
+      "hintSkillsFreighter": "Nutzt Sprungreichweite und Treibstoffverbrauch des Schiffs, mit der Sprungantriebskalibrierung {{calibration}}, der Sprungtreibstoffsparsamkeit {{conservation}} und Sprungfrachter {{jumpFreighters}} Ihres aktiven Charakters.",
       "docks": "Dort landen, wo ich andocken kann",
       "docksHint": "Bevorzugt Sprunglandungen mit NPC-Station oder einer Struktur, in der Ihr Schiff andocken kann: einer Ihrer Corporation oder einer, die Ihre Charaktere gesehen haben. Eine Landung ohne Dock wird nur genutzt, wenn sie viel spart.",
       "range": "Längster Einzelsprung",

@@ -22298,6 +22298,8 @@
       "enabled": "Autoriser les tronçons par propulseur interstellaire",
       "hint": "Utilise la portée de saut et la consommation de carburant du vaisseau, avec Calibrage du propulseur interstellaire et Conservation du carburant de saut au niveau V.",
       "hintSkills": "Utilise la portée de saut et la consommation de carburant du vaisseau, avec Calibrage du propulseur interstellaire {{calibration}} et Conservation du carburant de saut {{conservation}} de votre personnage actif.",
+      "hintFreighter": "Utilise la portée de saut et la consommation de carburant du vaisseau, avec Calibrage du propulseur interstellaire, Conservation du carburant de saut et Cargos à saut au niveau V.",
+      "hintSkillsFreighter": "Utilise la portée de saut et la consommation de carburant du vaisseau, avec Calibrage du propulseur interstellaire {{calibration}}, Conservation du carburant de saut {{conservation}} et Cargos à saut {{jumpFreighters}} de votre personnage actif.",
       "docks": "Arriver là où je peux m'amarrer",
       "docksHint": "Privilégie les arrivées de saut avec une station PNJ, ou une structure où votre vaisseau peut s'amarrer : celle de votre corporation, ou une que vos personnages ont vue. Une arrivée sans amarrage n'est utilisée que si elle fait gagner beaucoup.",
       "range": "Saut unique le plus long",

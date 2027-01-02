@@ -22298,6 +22298,8 @@
       "enabled": "Permitir tramos con motor de salto",
       "hint": "Usa el alcance de salto y el consumo de combustible de la nave, con Calibración del motor de salto y Conservación de combustible de salto en nivel V.",
       "hintSkills": "Usa el alcance de salto y el consumo de combustible de la nave, con la Calibración del motor de salto {{calibration}} y la Conservación de combustible de salto {{conservation}} de tu Personaje activo.",
+      "hintFreighter": "Usa el alcance de salto y el consumo de combustible de la nave, con Calibración del motor de salto, Conservación de combustible de salto y Cargueros de salto en nivel V.",
+      "hintSkillsFreighter": "Usa el alcance de salto y el consumo de combustible de la nave, con la Calibración del motor de salto {{calibration}}, la Conservación de combustible de salto {{conservation}} y Cargueros de salto {{jumpFreighters}} de tu Personaje activo.",
       "docks": "Aterrizar donde pueda atracar",
       "docksHint": "Prefiere destinos de salto con una estación NPC o una estructura donde tu nave pueda atracar: la de tu corporación o una que tus Personajes hayan visto. Un destino sin atraque solo se usa cuando ahorra mucho.",
       "range": "Salto único más largo",

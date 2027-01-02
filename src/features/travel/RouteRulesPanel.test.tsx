@@ -5,14 +5,16 @@ import '@/i18n';
 import { db } from '@/db';
 import { ROUTE_RULE_STORES } from '@/features/route/routeRules';
 import type { RouteHoleChange, RouteHoleQuery } from '@/features/route/routeHoleSettings';
+import type { JumpSkills } from '@/features/route/jumpSkills';
 import { RouteHoleFields, RouteRulesPanel } from './RouteRulesPanel';
 
+const route = vi.hoisted(() => ({ ship: null as unknown }));
 vi.mock('@/features/route/routeShip', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/features/route/routeShip')>();
   return {
     ...actual,
     useRouteShipMass: () => ({
-      ship: null,
+      ship: route.ship,
       holeTable: {},
       hulls: [
         { typeId: 638, name: 'Raven', groupId: 27, massKg: 100_000_000 },
@@ -31,6 +33,7 @@ vi.mock('@/sde/loadMarketSde', async (importOriginal) => {
 });
 
 beforeEach(async () => {
+  route.ship = null;
   await db.settings.clear();
   for (const store of ROUTE_RULE_STORES) {
     (store.setState as (partial: { hydrated: boolean }) => void)({ hydrated: false });
@@ -38,11 +41,13 @@ beforeEach(async () => {
 });
 
 function renderPanel({
+  skills = null,
   holes = false,
   bridges = false,
   onBrowseWormholes = () => undefined,
   onHoleChange = () => undefined,
 }: {
+  skills?: JumpSkills | null;
   holes?: boolean;
   bridges?: boolean;
   onBrowseWormholes?: () => void;
@@ -73,7 +78,7 @@ function renderPanel({
         onDocksChange: () => undefined,
         arriveBy: '',
         onArriveByChange: () => undefined,
-        skills: null,
+        skills,
       }}
       onBrowseWormholes={onBrowseWormholes}
     />
@@ -109,6 +114,22 @@ describe('RouteRulesPanel › More route options', () => {
     const toggle = await screen.findByRole('button', { name: /More route options/ });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(toggle).toHaveTextContent('1 on');
+  });
+
+  it.each([
+    ['Rhea', 902, null, /Jump Fuel Conservation and Jump Freighters at level V/],
+    ['Rhea', 902, 3, /Jump Fuel Conservation 4 and Jump Freighters 3\./],
+    ['Thanatos', 547, null, /Calibration and Jump Fuel Conservation at level V/],
+  ])('names the skills that set the jump figures of a %s', async (name, groupId, level, hint) => {
+    route.ship = { typeId: 1, name, groupId, massKg: 1, drive: [5, 1, 100] };
+    renderPanel({
+      skills:
+        level === null
+          ? null
+          : { calibration: 5, conservation: 4, jumpFreighters: level, assumed: false },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: /More route options/ }));
+    expect(screen.getByText(hint)).toBeInTheDocument();
   });
 });
 

@@ -3,6 +3,7 @@ import { hullJumpDrive, type HullJumpDrive } from './jumpLegs';
 
 export const JUMP_DRIVE_CALIBRATION_SKILL_ID = 21611;
 export const JUMP_FUEL_CONSERVATION_SKILL_ID = 21610;
+export const JUMP_FREIGHTERS_SKILL_ID = 29029;
 
 export interface JumpDriveClass {
   id: string;
@@ -26,7 +27,10 @@ export function jumpDriveClassRangeLy(
   let best: number | null = null;
   for (const hull of hulls) {
     if (!hull.drive || !shipClass.groupIds.includes(hull.groupId)) continue;
-    best = Math.max(best ?? 0, hullJumpDrive(hull.groupId, hull.drive, calibrationLevel).rangeLy);
+    best = Math.max(
+      best ?? 0,
+      hullJumpDrive(hull.groupId, hull.drive, { calibration: calibrationLevel }).rangeLy
+    );
   }
   return best;
 }
