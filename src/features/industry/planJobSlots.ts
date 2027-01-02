@@ -210,6 +210,15 @@ export async function loadJobSlotSkills(
   );
 }
 
+export async function loadCharacterJobSlots(characterId: number, nowMs: number) {
+  const [jobs, skills] = await Promise.all([
+    loadCharacterIndustryJobs(characterId),
+    loadJobSlotSkills(characterId, nowMs),
+  ]);
+  if (jobs.needsReauth || !jobs.cached || !skills) return null;
+  return { jobs: jobs.cached.data, skills };
+}
+
 export interface PlanJobSlotData {
   characters: ScheduleCharacter[];
   loadedAtMs: number;
@@ -227,12 +236,9 @@ export function usePlanJobSlots(characterIds: readonly number[]): PlanJobSlotDat
         const nowMs = Date.now();
         const characters = await Promise.all(
           characterIds.map(async (characterId) => {
-            const [jobs, skills] = await Promise.all([
-              loadCharacterIndustryJobs(characterId),
-              loadJobSlotSkills(characterId, nowMs),
-            ]);
-            if (jobs.needsReauth || !jobs.cached || !skills) return null;
-            return { characterId, jobs: toJobSlotJobs(jobs.cached.data), skills };
+            const slots = await loadCharacterJobSlots(characterId, nowMs);
+            if (!slots) return null;
+            return { characterId, jobs: toJobSlotJobs(slots.jobs), skills: slots.skills };
           })
         );
         if (cancelled || characters.some((c) => c === null)) return;

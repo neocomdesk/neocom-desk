@@ -184,13 +184,14 @@ Two panels, Market-Wide first.
 
 ### 6a. Ranked (Build Opportunities), `OpportunitiesPanel.tsx`
 
-- What: every manufacturing blueprint (BPO or BPC) the selected Characters own, priced and ranked by ISK/hour. Reactions and SDE-unknown blueprints excluded from ranking (`buildOpportunityCandidates`). No auto-build depth (removed, issue #652).
+- What: every manufacturing blueprint (BPO or BPC) the selected Characters own, priced and ranked by ISK/hour. SDE-unknown blueprints excluded (`buildOpportunityCandidates`); reactions are ranked per run. No auto-build depth (removed, issue #652).
 - Data: `loadCharacterBlueprints` per selected Character (ESI blueprints scope); oldest fetch -> header `DataAgeBadge`. Market via `loadMarketSnapshot(s)` batched per distinct Trade Hub (Fuzzwork hub prices, ESI adjusted prices + system cost index, ADR 0002); hub per owning Character = hub of that Character's most recently updated plan else default (`hubForCharacter`). Per-Character skills/implants (`useCharacterModifiersByCharacter`, effective levels) and Trade Hub standings. Owned stock snapshot reduces material cost (owned materials claimed). Skill-gate verdict from account skills (`useAccountSkillLevels`, raw active level).
 - Controls: view toggle Ranked / All owned (`opps.view`; desktop segmented, phone select that doubles as title), Character filter = the page-wide picker (`industry.chars`), progress counter "done/total" while pricing, Refresh button when manual-only, "Add N to Compare" (desktop, when >=2 ticked) -> seeds plans and opens Plans tab compare, CSV `industry-opportunities` (Product, Character, Blueprint, Runs, Unit margin, Margin %, Time s, ISK/hour, Order depth; `opportunitiesCsv.ts`).
 - Columns: select checkbox, Product (+skill-gate marker, Character name when >1), Blueprint (BPO/BPC chip with runs, unlimited for BPO), Unit margin, Margin %, Time, ISK/hour, Order depth (+loss InfoTooltip when profit < 0), Start plan button. Optional columns in the Columns picker (all unticked): Blueprint, Time, Order depth and **Profit, all runs** (`totalProfit`, after Margin: the row's profit, the same figure as the CSV Profit column, with the runs it covers as ×N; a BPC is priced at its remaining runs, a BPO at 1; unpriced is unknown, never zero; blank without a Reaction location; sortable, so long copies can outrank better originals; every run is assumed to sell at the current price). Default sort `iskPerHour` desc, URL `opps.sort`. Virtualized (`virtualize auto`). Row click = Start plan (`useRowStartPlan`, one plan per key).
 - Phone: `MobileOpportunityList`: sort toolbar (ISK/hr, Unit margin, Margin, Profit all runs, vs 90d, Stock covers, Still to buy, Time; same `opps.sort`; every field prints on every card, per copy when copies are folded), cards with checkbox, hero figure of active sort field, copies folded by `identicalBlueprintKey` (owner, type, location, ME, TE, runs) with "N copies", card tap = Start plan, per-card menu "Price history" (opens `PriceHistoryPanel` modal for product at row's hub region), sticky compare bar (selected count, Clear, Compare).
 - States: loading spinner; no candidates (`opportunitiesEmptyTitle` when nothing is owned, which also hides Ranked's filter rows and points at the scan, issue #6003; `opportunitiesNoManufacturingTitle` when only reaction or unlisted blueprints are owned); needs refresh (cached large batch priced at changed inputs, issue #2056: no rows until Refresh).
 - Engine: `computeOpportunityRow` prices candidate via `buildVsBuy`/`computeBuildPlan`; top-level blueprint owned so no acquisition gap priced; ISK/hour = profit / (seconds/3600) (`buildVsBuy.ts`); `rankOpportunityRows` sorts, unpriceable last; `classifyOrderDepth` = hub sell-order ISK / build cost: deep >= 3, thin < 0.5, else moderate, unknown if no hub sell price; unit margin = profit / (product qty x priced runs; BPO priced at 1 run). Incremental: shared batched snapshot fetch then chunked pricing with `setTimeout(0)` yields; progress frames re-ranked at most every 500 ms (`throttledRanking.ts`, `useOpportunities.ts:63`). Module-level `rowsCache` survives tab switches; above 10 candidates a remount never recomputes (`AUTO_RECALCULATE_MAX = 10`, `opportunities.ts:439`), and `opportunitiesInputsKey` drops stale cache (assumed ME, owned ME/TE).
+- **Reaction mix** (the **What should I react?** button on the Ranked view when a reaction formula is owned; on a phone, an item in the table's export menu, `reactionMix/ReactionMixDialog.tsx`, engine `engine/industry/reactionMix.ts`): given a budget, slots, days (max 30) and the share of daily volume to sell (its own, 10% each time; not the Market-Wide setting), which owned formulas to run. The result says spend, profit and days, how many slots are used and why the rest are idle (budget, sales limit, nothing else profitable, no more formulas). One job per owned copy (copies running a job are out), never more than the character's free reaction slots, each job cut to fit the time, the budget and what the product's region sells (the Limit column says whether budget or sales cut a job short). Two greedy fills (most profit per job, most profit per ISK), the richer wins; it is a heuristic, not a proof of the best mix. Buys every input (stock on hand is not counted). No reaction location, no result: the dialog offers to open a reaction plan, where the location is set. Characters without job or skill data or a reaction location are left out and named; formulas the owner lacks the skills for, or without price or sales data, are left out and counted. Market volume is per hub region. Copy shopping list = multibuy text of every input.
 
 ### 6b. All owned view, `OwnedBlueprintsPanel.tsx` (`opps.view=owned`)
 
@@ -469,6 +470,16 @@ Yes. Industry, then **Logs**. Log a finished run and link the sales, and it work
 - Login: needed
 - Also asked as: real profit, production log, track builds
 - Answer id: `production-log`
+
+### What should I react with my ISK?
+
+Industry, then **Opportunities**, then **What should I react?**. Enter your budget and how many days, and it picks the reactions to run in your free slots and copies the shopping list.
+
+- Why: It only counts what the market usually sells, and it needs a reaction location set.
+- Page: `/industry/opportunities`
+- Login: needed
+- Also asked as: reaction profit, what to react, reaction planner
+- Answer id: `reaction-mix`
 
 ### How do I find blueprint copies?
 
