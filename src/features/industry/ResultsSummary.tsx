@@ -69,6 +69,16 @@ function CostRow({
   );
 }
 
+function Warning({ label, hint, typeID }: { label: string; hint: string; typeID?: number | null }) {
+  const { t } = useTranslation();
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {typeID == null ? label : <MarketItemLink typeId={typeID}>{label}</MarketItemLink>}
+      <InfoTooltip label={t('common.aboutLabel', { label })} content={hint} />
+    </span>
+  );
+}
+
 interface ResultsSummaryProps {
   result: BuildResult;
   pricesReady: boolean;
@@ -157,19 +167,23 @@ export function ResultsSummary({
   return (
     <div className="space-y-3">
       {result.unpriceable && (
-        <p className="text-xs text-warning">
-          {result.unpricedMaterials.length > 0 &&
-            t('industry.unpricedMaterialsWarning', { count: result.unpricedMaterials.length })}
-          {result.unpricedMaterials.length > 0 && result.buyCost === null && ' '}
-          {result.buyCost === null &&
-            (productTypeID !== null ? (
-              <MarketItemLink typeId={productTypeID}>
-                {t('industry.productUnpriced', { name: productName })}
-              </MarketItemLink>
-            ) : (
-              t('industry.productUnpriced', { name: productName })
-            ))}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-warning">
+          {result.unpricedMaterials.length > 0 && (
+            <Warning
+              label={t('industry.ledger.unpriced', { count: result.unpricedMaterials.length })}
+              hint={t('industry.unpricedMaterialsWarning', {
+                count: result.unpricedMaterials.length,
+              })}
+            />
+          )}
+          {result.buyCost === null && (
+            <Warning
+              label={t('industry.ledger.noPrice')}
+              hint={t('industry.productUnpriced', { name: productName })}
+              typeID={productTypeID}
+            />
+          )}
+        </div>
       )}
 
       <div className="-mx-2.5 divide-y divide-line">
@@ -342,7 +356,7 @@ export function ResultsSummary({
             value={
               sellNow === null ? (
                 <span className="font-normal text-text-dim">
-                  {t('industry.ledger.noBuyOrders', { hub: hubName })}
+                  {t('industry.ledger.noBuyOrders')}
                 </span>
               ) : (
                 formatIsk(sellNow.profit)
@@ -356,9 +370,7 @@ export function ResultsSummary({
       <dl className="-mx-3 mt-0! -mb-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 rounded-b-xs border-t border-line bg-bg/40 px-3 py-3 text-xs">
         {revenue !== null && (
           <>
-            <dt className="text-text-dim">
-              {t('industry.ledger.productSellsAt', { name: productName })}
-            </dt>
+            <dt className="text-text-dim">{t('industry.ledger.productSellsAt')}</dt>
             <dd className="text-right">{t('industry.ledger.hubLowestSell', { hub: hubName })}</dd>
           </>
         )}
@@ -366,9 +378,7 @@ export function ResultsSummary({
         <dd className="text-right tabular-nums">{formatIsk(result.totalCost)}</dd>
         {result.buyCost !== null && (
           <>
-            <dt className="text-text-dim">
-              {t('industry.ledger.buyInstead', { name: productName })}
-            </dt>
+            <dt className="text-text-dim">{t('industry.ledger.buyInstead')}</dt>
             <dd className="text-right tabular-nums">
               {result.buyCost >= result.totalCost
                 ? t('industry.ledger.buyCostsMore', {
@@ -400,7 +410,13 @@ export function ResultsSummary({
         <dd className="text-right tabular-nums">{formatDuration(result.seconds)}</dd>
         {planSeconds !== undefined && Math.round(planSeconds) !== Math.round(result.seconds) && (
           <>
-            <dt className="text-text-dim">{t('industry.ledger.wholePlanTime')}</dt>
+            <dt className="flex items-center gap-1.5 text-text-dim">
+              {t('industry.ledger.wholePlanTime')}
+              <InfoTooltip
+                label={t('common.aboutLabel', { label: t('industry.ledger.wholePlanTime') })}
+                content={t('industry.ledger.wholePlanTimeHint')}
+              />
+            </dt>
             <dd className="text-right tabular-nums">{formatDuration(planSeconds)}</dd>
           </>
         )}

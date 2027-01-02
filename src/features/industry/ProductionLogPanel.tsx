@@ -40,6 +40,7 @@ import {
   productionProfitHistory,
   productionProfitTrend,
 } from '@/engine/industry/productionProfitHistory';
+import type { RunUsage } from '@/engine/industry/usedRuns';
 import { summarizeProductionRun, type ProductionRunSummary } from './productionRunSummary';
 import { productionLogItemsCsvColumns, productionLogRunsCsvColumns } from './productionRunsCsv';
 import { TableActionsMenu } from '@/components/ui/TableExport';
@@ -202,6 +203,7 @@ function buildRollup(
   saleLinks: readonly ProductionSaleLinkRecord[],
   orderWatches: readonly ProductionOrderWatchRecord[],
   losses: readonly ProductionLossRecord[],
+  used: ReadonlyMap<string, RunUsage>,
   filter: ProductionLogFilter,
   skills: SkillLevels,
   catalog: BlueprintCatalog,
@@ -220,7 +222,8 @@ function buildRollup(
       orderWatchesByRun.get(run.id) ?? [],
       skills,
       standingByPlanId.get(run.buildPlanId),
-      lossesByRun.get(run.id) ?? []
+      lossesByRun.get(run.id) ?? [],
+      used
     )
   );
 
@@ -229,8 +232,8 @@ function buildRollup(
     const typeID = s.run.productTypeID;
     const existing = byItem.get(typeID);
     const sold = soldUnitsMargin({
-      totalCost: s.run.totalCost,
-      quantity: s.run.quantity,
+      totalCost: s.netCost,
+      quantity: s.netQuantity,
       quantitySold: s.quantitySold,
       netRevenue: s.profit.netRevenue,
       quantityLost: s.quantityLost,
@@ -281,7 +284,7 @@ function buildRollup(
     runRows,
     filteredRunCount: filteredRuns.length,
     totalRealizedProfit,
-    totalCostLogged: summaries.reduce((sum, s) => sum + s.run.totalCost, 0),
+    totalCostLogged: summaries.reduce((sum, s) => sum + s.netCost, 0),
     totalRevenueLinked,
     openInventoryValue: summaries.reduce((sum, s) => sum + s.openInventoryValue, 0),
     avgMarginPct: totalRevenueLinked > 0 ? (totalRealizedProfit / totalRevenueLinked) * 100 : null,
@@ -334,7 +337,7 @@ export function ProductionLogPanel({
     PRODUCTION_LOG_RUN_COLUMN_IDS
   );
 
-  const { runs, saleLinks, orderWatches, losses } = useProductionLedger(characterId);
+  const { runs, saleLinks, orderWatches, losses, used } = useProductionLedger(characterId);
 
   const sale = useSaleLinking(characterId, saleLinks, orderWatches);
   const runLoss = useRunLoss(characterId, losses);
@@ -358,6 +361,7 @@ export function ProductionLogPanel({
         saleLinks,
         orderWatches,
         losses,
+        used,
         filter,
         skills,
         catalog,
@@ -370,6 +374,7 @@ export function ProductionLogPanel({
       saleLinks,
       orderWatches,
       losses,
+      used,
       filter,
       skills,
       catalog,

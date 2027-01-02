@@ -8,6 +8,8 @@ import { computeOrderFillQuantity } from '@/engine/industry/orderWatch';
 import { realizedProfit, type RealizedProfitResult } from '@/engine/industry/realizedProfit';
 import { SKILL_IDS, type SkillLevels } from '@/engine/industry/types';
 import type { ResolvedStandings } from '@/engine/market/standings';
+import type { BuiltSource, RunUsage } from '@/engine/industry/usedRuns';
+import { sum } from '@/engine/math';
 
 export type ProductionRunStatus = 'new' | 'open' | 'closed';
 
@@ -17,6 +19,9 @@ export interface ProductionRunSummary {
   orderWatches: (ProductionOrderWatchRecord & { filled: number })[];
   losses: ProductionLossRecord[];
   quantityLost: number;
+  quantityUsed: number;
+  netQuantity: number;
+  netCost: number;
   profit: RealizedProfitResult;
   quantitySold: number;
   remaining: number;
@@ -30,7 +35,8 @@ export function summarizeProductionRun(
   orderWatches: readonly ProductionOrderWatchRecord[],
   skills: SkillLevels,
   standing?: ResolvedStandings,
-  losses: readonly ProductionLossRecord[] = []
+  losses: readonly ProductionLossRecord[] = [],
+  used: ReadonlyMap<string, RunUsage> = new Map()
 ): ProductionRunSummary {
   const runLosses = losses.filter((l) => l.runId === run.id);
   const quantityLost = runLosses.reduce((sum, l) => sum + l.quantity, 0);
@@ -48,8 +54,14 @@ export function summarizeProductionRun(
   const watchRevenue = runOrderWatches.reduce((sum, w) => sum + w.filled * w.unitPrice, 0);
   const quantitySold = linkedQty + watchFilledQty;
 
+  const usage = used.get(run.id);
+  const quantityUsed = usage?.quantity ?? 0;
+  const usedCost = Math.min(usage?.cost ?? 0, run.totalCost);
+  const netQuantity = Math.max(0, run.quantity - quantityUsed);
+  const netCost = run.totalCost - usedCost;
+
   const profit = realizedProfit({
-    materialCost: run.materialCost,
+    materialCost: run.materialCost - usedCost,
     jobFee: run.jobFee,
     quantitySold,
     grossRevenue: linkedRevenue + watchRevenue,
@@ -59,10 +71,10 @@ export function summarizeProductionRun(
     standing,
   });
 
-  const remaining = Math.max(0, run.quantity - quantitySold - quantityLost);
+  const remaining = Math.max(0, netQuantity - quantitySold - quantityLost);
   const costPerUnit = run.quantity > 0 ? run.totalCost / run.quantity : 0;
   const status: ProductionRunStatus =
-    quantitySold + quantityLost === 0 ? 'new' : remaining === 0 ? 'closed' : 'open';
+    quantitySold + quantityLost + quantityUsed === 0 ? 'new' : remaining === 0 ? 'closed' : 'open';
 
   return {
     run,
@@ -70,11 +82,26 @@ export function summarizeProductionRun(
     orderWatches: runOrderWatches,
     losses: runLosses,
     quantityLost,
+    quantityUsed,
+    netQuantity,
+    netCost,
     profit,
     quantitySold,
     remaining,
     status,
     openInventoryValue: remaining * costPerUnit,
+  };
+}
+
+export function builtSource(summary: ProductionRunSummary): BuiltSource {
+  const { run, remaining, orderWatches } = summary;
+  const listed = sum(orderWatches.filter((w) => !w.closed).map((w) => w.lastKnownVolumeRemain));
+  return {
+    runId: run.id,
+    typeID: run.productTypeID,
+    available: Math.max(0, remaining - listed),
+    unitCost: run.totalCost / run.quantity,
+    loggedAt: run.loggedAt,
   };
 }
 

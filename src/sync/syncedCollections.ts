@@ -378,6 +378,7 @@ export const PRODUCTION_RUNS = defineEditableCollection<
     loggedAt: r.loggedAt,
     updatedAt: r.updatedAt,
     ...(r.sourceJobId !== undefined && { sourceJobId: r.sourceJobId }),
+    ...(r.usedRuns !== undefined && { usedRuns: r.usedRuns }),
     ...(r.invention !== undefined && { invention: r.invention }),
     ownerHash,
     deleted: false,
@@ -394,6 +395,7 @@ export const PRODUCTION_RUNS = defineEditableCollection<
     loggedAt: r.loggedAt,
     updatedAt: r.updatedAt,
     ...(r.sourceJobId !== undefined && { sourceJobId: r.sourceJobId }),
+    ...(r.usedRuns !== undefined && { usedRuns: r.usedRuns }),
     ...(r.invention !== undefined && { invention: r.invention }),
   }),
 });

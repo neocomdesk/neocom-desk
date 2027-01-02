@@ -4,6 +4,7 @@ import type {
   ProductionRunRecord,
   ProductionSaleLinkRecord,
 } from '@/db';
+import { usedByRun } from './usedRuns';
 import type { WalletTransaction } from '@/esi/endpoints';
 import { parseInstant } from '../esiInstant';
 
@@ -44,10 +45,17 @@ export function autoSaleLinks(input: AutoSaleLinkInput): AutoSaleLink[] {
     (l) => l.quantity
   );
   const watched = new Set(input.orderWatches.map((w) => w.runId));
+  const used = usedByRun(input.runs);
   const room = new Map(
     input.runs.map((run) => [
       run.id,
-      Math.max(0, run.quantity - (sold.get(run.id) ?? 0) - (lost.get(run.id) ?? 0)),
+      Math.max(
+        0,
+        run.quantity -
+          (sold.get(run.id) ?? 0) -
+          (lost.get(run.id) ?? 0) -
+          (used.get(run.id)?.quantity ?? 0)
+      ),
     ])
   );
   const runsOldestFirst = input.runs

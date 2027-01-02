@@ -14,6 +14,7 @@ import type { NetWorthSnapshotRow } from '@/engine/netWorth/snapshot';
 import { assetLocationNames, type NamedAssetLocation } from './assetLocationNames';
 import type { WalletJournalEntry, WalletTransaction } from '@/esi/endpoints';
 import type { CachedResult } from '@/esi/cache';
+import { usedByRun } from '@/engine/industry/usedRuns';
 import { summarizeProductionRun } from '@/features/industry/productionRunSummary';
 import { loadCorrectedSkills } from '@/features/skills/correctedSkills';
 import { loadCharacterLoyaltyPoints, splitEverMarks } from '@/features/character/loyalty';
@@ -202,8 +203,17 @@ export async function loadProfitWidget(characterId: number): Promise<ProfitWidge
     loadCorrectedSkills(characterId, Date.now(), { skipQueueWithoutScope: true }).catch(() => null),
   ]);
   const skills = Object.fromEntries(corrected?.effective ?? []);
+  const used = usedByRun(runs);
   const rows = runs.map((run): ProfitRunRow => {
-    const summary = summarizeProductionRun(run, saleLinks, orderWatches, skills, undefined, losses);
+    const summary = summarizeProductionRun(
+      run,
+      saleLinks,
+      orderWatches,
+      skills,
+      undefined,
+      losses,
+      used
+    );
     return {
       runId: run.id,
       productTypeID: run.productTypeID,
