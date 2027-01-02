@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { Firestore, WriteBatch } from 'firebase-admin/firestore';
 import { bookPathOf } from './corpTaxBookVersionKeys.js';
 import {
@@ -151,12 +151,13 @@ describe('withBookVersions', () => {
     const stamp: BookStamper = async (id, names) => {
       stamps.push([id, [...names].sort()]);
     };
-    const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
     await withBookVersions(
       stamp,
       async () => {
         db.batch().set(db.collection('corps').doc('1').collection('miners').doc('m'), {});
-        await pause(40);
+        await vi.advanceTimersByTimeAsync(10);
         expect(stamps).toEqual([['1', ['miners']]]);
         db.batch().set(db.collection('corps').doc('2').collection('statements').doc('s'), {});
       },
