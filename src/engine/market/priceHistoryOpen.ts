@@ -1,6 +1,5 @@
 import { shiftUtcDate } from '../localDay';
 import { median } from '../math';
-import { filterPriceHistoryRange, type PriceHistoryRange } from './priceHistory';
 import type { ComparedHistoryDay } from './priceHistoryCompare';
 
 export interface OpenPriceSeries {
@@ -44,14 +43,6 @@ export function openPricePoints(series: OpenPriceSeries): OpenPricePoint[] {
     points.push({ date, buy, sell });
   });
   return points.sort((a, b) => a.date.localeCompare(b.date));
-}
-
-export function clipOpenPrices(
-  points: readonly OpenPricePoint[],
-  range: PriceHistoryRange,
-  now: Date
-): OpenPricePoint[] {
-  return filterPriceHistoryRange(points, range, now);
 }
 
 export interface RegionOpenSeries {

@@ -19,10 +19,10 @@ interface SegmentedControlOption<T extends string> {
 
 interface SegmentedControlProps<T extends string> {
   label: string;
-  /** @summary The 2–4 choices, each with a value and label. */
+  /** @summary The 2–5 choices, each with a value and label. */
   options: readonly SegmentedControlOption<T>[];
-  /** @summary The selected option's value. */
-  value: T;
+  /** @summary The selected option's value, or null when a finer control set something no option names. */
+  value: T | null;
   /** @summary Called with the value the user picked. */
   onChange: (value: T) => void;
   size?: ControlSize;
@@ -32,7 +32,7 @@ interface SegmentedControlProps<T extends string> {
   className?: string;
 }
 
-/** @summary Pick exactly one of 2–4 views in one joined group of buttons; not tabs and not a filter toggle. */
+/** @summary Pick one of 2–5 views in one joined group of buttons; not tabs and not a filter toggle. */
 export function SegmentedControl<T extends string>({
   label,
   options,

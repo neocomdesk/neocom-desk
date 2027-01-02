@@ -250,7 +250,7 @@ They open the corporation pages: wallet, jobs, assets, members, structures and m
 
 ### What are the smaller permissions for?
 
-Killmails lists your own losses, so you can file one for ship replacement. Mercenary dens, Military Campaigns and Faction Warfare fill their Overview widgets. Fleet shows who is in your fleet, only while you are fleet boss. Structure markets reads a player structure's market. All of these are optional.
+Killmails lists your own losses, so you can file one for ship replacement. Mercenary dens, Military Campaigns and Faction Warfare fill their Overview widgets. Fleet shows who is in your fleet, only while you are fleet boss. Structure markets reads the market in player structures you can use, so Market can show their orders. All of these are optional.
 
 - Page: `/help/faq`
 - Login: not needed

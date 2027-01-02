@@ -121,6 +121,7 @@ export interface LoadWithCacheStatusOptions {
   staleAfterMs?: number;
   allowStaleServe?: boolean;
   longGrace?: boolean;
+  waitForLive?: boolean;
 }
 
 export interface LoadSingleWithCacheOptions extends LoadWithCacheStatusOptions {
@@ -276,6 +277,7 @@ async function loadPastWindow<T>(
   runLive: () => Promise<StatusResult<T>>,
   graceMs = STALE_GRACE_MS
 ): Promise<StatusResult<T>> {
+  if (options.waitForLive === true) return withDedupe(characterId, key, lane, reason, runLive);
   const dkey = dedupeKey(characterId, key);
   if (staleAfterMs > STALE_AFTER.default && options.allowStaleServe !== true) {
     if (staleAfterMs >= STALE_AFTER.static && options.skipCacheOnAuthFailure !== true) {

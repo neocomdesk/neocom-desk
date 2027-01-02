@@ -49,6 +49,14 @@ describe('summarizeTrading', () => {
       null
     );
     expect(s2.brokerFees).toBe(8);
+    const taxed = summarizeTrading(
+      fills,
+      margins,
+      [{ ref_type: 'transaction_tax', amount: -5, date: '2026-01-05T10:00:00Z' }],
+      NO_DATES,
+      null
+    );
+    expect(taxed.salesTax).toBe(5);
   });
 
   it('reports the archive start only when it falls after the range starts', () => {

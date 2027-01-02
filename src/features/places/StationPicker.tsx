@@ -61,6 +61,8 @@ export function StationPicker({
   const structures = useKeyedLoad(searchKey && settled === typed ? searchKey : null, search);
   const searching = searchKey !== null && (settled !== typed || structures.status === 'loading');
 
+  const searched = stations.length > 0 || searchKey !== null;
+
   const options: PickedPlace[] =
     typed === ''
       ? []
@@ -129,7 +131,7 @@ export function StationPicker({
         </ul>
       )}
       {searching && <Spinner size="sm" label={t('places.searching')} showLabel />}
-      {!searching && typed !== '' && options.length === 0 && (
+      {searched && !searching && typed !== '' && options.length === 0 && (
         <p className="text-xs text-text-dim">{t('places.noMatch')}</p>
       )}
     </div>

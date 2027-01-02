@@ -20,7 +20,19 @@ const CAPITAL_STRUCTURE_TYPE_IDS: ReadonlySet<number> = new Set([
   35833, 47512, 47513, 47514, 47515, 47516, 35827,
 ]);
 const TATARA_TYPE_ID = 35836;
-const SUBCAP_STRUCTURE_TYPE_IDS: ReadonlySet<number> = new Set([35832, 35825, 35826, 35835]);
+const AZBEL_TYPE_ID = 35826;
+export const LARGE_STRUCTURE_TYPE_IDS: ReadonlySet<number> = new Set([
+  ...KEEPSTAR_TYPE_IDS,
+  ...CAPITAL_STRUCTURE_TYPE_IDS,
+  TATARA_TYPE_ID,
+  AZBEL_TYPE_ID,
+]);
+const SUBCAP_STRUCTURE_TYPE_IDS: ReadonlySet<number> = new Set([
+  35832,
+  35825,
+  AZBEL_TYPE_ID,
+  35835,
+]);
 
 export function dockHullOf(groupId: number | null): DockHull {
   if (groupId === null) return 'any';
