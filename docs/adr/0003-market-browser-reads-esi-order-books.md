@@ -34,11 +34,12 @@ bill of materials in one batch.
 - The app carries two price sources on purpose. They answer different
   questions: "what is this worth, roughly, in bulk" and "who is selling this,
   where, right now."
-- Order rows carry a `location_id` that may be a player structure, whose name
-  needs a scope the app does not take. Those rows are shown with the solar
-  system and security status instead of a name, never hidden — in the measured
-  Tritanium book, 18% of orders sat in player structures, so hiding them would
-  have misreported a fifth of the market.
+- Order rows carry a `location_id` that may be a player structure. Those rows
+  are never hidden: one the active Character cannot name shows its solar system
+  and security status instead.
+- The region book leaves out sell orders in player structures. The Market
+  Browser reads those from each structure with the Character's own login
+  (`docs/context/decisions/20270101-170545-market-browser-reads-player-structures-with-the-pilots.md`).
 - Region coverage is bounded by what the snapshot knows: a region absent from
   the baked data cannot render its locations, which is why the region list is
   baked alongside the systems and stations rather than refreshed separately.

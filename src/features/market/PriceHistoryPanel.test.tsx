@@ -280,6 +280,23 @@ describe('PriceHistoryPanel', () => {
     expect(screen.getByTestId('chart')).toHaveTextContent('Tritanium: 1 points');
   });
 
+  it('shows every day on record under All, with the change between its ends', async () => {
+    mockedLoad.mockResolvedValue({
+      points: [
+        historyPoint({ date: '2025-01-01', average: 100, volume: 50 }),
+        historyPoint({ date: '2026-08-01', average: 125, volume: 50 }),
+      ],
+      fetchedAt: 1_000_000,
+    });
+    const user = userEvent.setup();
+    render(
+      <PriceHistoryPanel regionId={10000002} typeId={34} itemName="Tritanium" now={FIXED_NOW} />
+    );
+    await user.click(await screen.findByRole('button', { name: 'All' }));
+    expect(screen.getByTestId('chart')).toHaveTextContent('Tritanium: 2 points');
+    expect(screen.getByText(/\+25\.0%, Jan 1, 2025 to Aug 1, 2026/)).toBeInTheDocument();
+  });
+
   it('opens the next item on the range last chosen, not back at 30 days', async () => {
     const user = userEvent.setup();
     mockedLoad.mockResolvedValue({

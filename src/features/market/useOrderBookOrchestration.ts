@@ -6,6 +6,8 @@ import type { CurrentSystemState, JumpRangeFilter } from '@/features/route/curre
 import type { ActiveFilter } from '@/components/ui';
 import { useBrowserFilters, type BrowserFilterValue } from '@/features/market/useBrowserFilters';
 import { useOrderBookFetch } from '@/features/market/useOrderBookFetch';
+import { useStructureOrders, type StructureCheck } from '@/features/market/useStructureOrders';
+import { invalidateFreshness } from '@/esi/cache';
 import { useVariations } from '@/features/market/useVariations';
 import { useBookStationMap } from '@/features/market/useBookStationMap';
 import {
@@ -14,6 +16,7 @@ import {
   clearOrderBookViewCacheAcross,
   orderBookLocationFor,
   useGlobalMarketOverrides,
+  withStructureOrders,
   type OrderBookFetch,
   type OrderBookProgress,
   type OrderBookLocation,
@@ -118,6 +121,7 @@ export interface OrderBookOrchestration {
   setBuyShowAll: (next: boolean) => void;
 
   failedRegionCount: number;
+  structureCheck: StructureCheck;
   jumpNoteShown: boolean;
 
   variationsResult: VariationsResult | null;
@@ -237,8 +241,6 @@ export function useOrderBookOrchestration({
     refreshTick,
   });
 
-  const regionsUnavailable = fetchesAcross && catalogueError;
-  const settledFetch = regionsUnavailable ? REGIONS_UNAVAILABLE_FETCH : orderBookFetch;
   const spaceSystems = useMemo(
     () => (spansStations && solarSystems ? systemsInSpace(solarSystems, spaceKinds) : null),
     [spansStations, solarSystems, spaceKinds]
@@ -252,6 +254,38 @@ export function useOrderBookOrchestration({
           )
         : null,
     [spansStations, jumpRangeFilter, spaceSystems]
+  );
+  const distanceOf = useMemo(() => {
+    const jumps = jumpRangeFilter.jumpsStatus === 'ready' ? jumpRangeFilter.jumps : null;
+    return (systemId: number) => jumps?.get(systemId) ?? null;
+  }, [jumpRangeFilter]);
+  const structureRegionId = fetchesAcross ? null : chosenRegionId;
+  const structureScope = useMemo(
+    () => ({ regionId: structureRegionId, allowedSystems, systemRegions, distanceOf }),
+    [structureRegionId, allowedSystems, systemRegions, distanceOf]
+  );
+  const structureCheck = useStructureOrders({
+    characterId: activeCharacterId,
+    typeId: selectedTypeId,
+    enabled:
+      bookLocation.mode === 'region' &&
+      !npcOnly &&
+      globalMarkets !== null &&
+      !globalMarkets.has(selectedTypeId ?? 0),
+    waiting:
+      solarSystems === null ||
+      jumpRangeFilter.jumpsStatus === 'loading' ||
+      (filters.rangeSet && jumpRangeFilter.status === 'loading'),
+    scope: structureScope,
+    refreshTick,
+  });
+  const regionsUnavailable = fetchesAcross && catalogueError;
+  const settledFetch = useMemo(
+    () =>
+      regionsUnavailable
+        ? REGIONS_UNAVAILABLE_FETCH
+        : orderBookFetch && withStructureOrders(orderBookFetch, structureCheck.found),
+    [regionsUnavailable, orderBookFetch, structureCheck.found]
   );
   const npcStationIds = useMemo(
     () => (npcOnly && npcStations ? new Set(npcStations.map((s) => s.id)) : null),
@@ -283,10 +317,6 @@ export function useOrderBookOrchestration({
     return view.status === 'failed' ? null : view.sell;
   }, [fetchesAcross, settledFetch, selectedTypeId, bookLocation]);
   const orderBookFailed = orderBookView?.status === 'failed';
-  const distanceOf = useMemo(() => {
-    const jumps = jumpRangeFilter.jumpsStatus === 'ready' ? jumpRangeFilter.jumps : null;
-    return (systemId: number) => jumps?.get(systemId) ?? null;
-  }, [jumpRangeFilter]);
   const sortedSell = useMemo(
     () => sortBookSide(loadedView?.sell ?? [], 'sell', distanceOf),
     [loadedView, distanceOf]
@@ -295,7 +325,24 @@ export function useOrderBookOrchestration({
     () => sortBookSide(loadedView?.buy ?? [], 'buy', distanceOf),
     [loadedView, distanceOf]
   );
-  const npcStationMap = useBookStationMap(sdeStationMap, activeCharacterId, sortedSell, sortedBuy);
+  const knownStationMap = useMemo(
+    () =>
+      structureCheck.checked.length === 0
+        ? sdeStationMap
+        : new Map<number, NpcStationLookup>([
+            ...sdeStationMap,
+            ...structureCheck.checked.map(
+              ({ id, name, systemId }) => [id, { name, systemId }] as const
+            ),
+          ]),
+    [sdeStationMap, structureCheck.checked]
+  );
+  const npcStationMap = useBookStationMap(
+    knownStationMap,
+    activeCharacterId,
+    sortedSell,
+    sortedBuy
+  );
   const depthByOrder = useMemo(
     () => new Map([...bookDepth(sortedSell), ...bookDepth(sortedBuy)]),
     [sortedSell, sortedBuy]
@@ -312,12 +359,12 @@ export function useOrderBookOrchestration({
   }, [selectedTypeId, loadedView, sortedSell.length]);
 
   const stationFilterLabel = useMemo(() => {
-    if (stationFilter === null || orderBookFetch?.status !== 'fetched') return null;
-    const order = orderBookFetch.result.orders.find((o) => o.location_id === stationFilter);
+    if (stationFilter === null || settledFetch?.status !== 'fetched') return null;
+    const order = settledFetch.result.orders.find((o) => o.location_id === stationFilter);
     if (!order) return null;
     const location = resolveOrderLocation(order, npcStationMap, solarSystemMap);
     return location.stationName ?? t('market.unknownStructure');
-  }, [stationFilter, orderBookFetch, npcStationMap, solarSystemMap, t]);
+  }, [stationFilter, settledFetch, npcStationMap, solarSystemMap, t]);
 
   const filtersNarrowBook =
     filters.activeFilterCount > (hideBait ? 1 : 0) || stationFilter !== null;
@@ -349,6 +396,7 @@ export function useOrderBookOrchestration({
     for (const row of variationsResultRef.current?.rows ?? []) {
       clearOrderBookViewCache(row.typeId, orderBookLocation);
     }
+    invalidateFreshness();
     setRefreshTick((n) => n + 1);
   }, [
     selectedTypeId,
@@ -398,6 +446,7 @@ export function useOrderBookOrchestration({
       buyShowAll,
       setBuyShowAll,
       failedRegionCount,
+      structureCheck,
       jumpNoteShown: filters.jumpNoteShown,
       variationsResult,
       variationPrices,
@@ -440,6 +489,7 @@ export function useOrderBookOrchestration({
       sellShowAll,
       buyShowAll,
       failedRegionCount,
+      structureCheck,
       filters.jumpNoteShown,
       variationsResult,
       variationPrices,

@@ -17,10 +17,8 @@ _Recorded 2026-10-10 · issue #3518._
   "Average Price (Region)" column per compared region, blank where that region
   did not trade. A day only a compared region traded is drawn on the chart but
   not tabled: the table is still the primary region's day list.
-- **The chart's X axis is the union of drawn regions' days.** The primary
-  series bridge a day only a compared region traded (`connectNulls`). With
-  nothing compared there is no such day, so the single-region chart is
-  unchanged.
+- **The primary series bridge a day only a compared region traded**
+  (`connectNulls`).
 - **Loading is lazy, per region, and never blanks the chart.** A compared region
   is fetched only once picked, through the same cache as the primary region.
   Its legend entry says loading, couldn't load, or no trades in this range,

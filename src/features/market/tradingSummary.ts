@@ -1,18 +1,13 @@
-import { sumBrokerFees, sumMargins, type MarginTotal } from '@/engine/market/tradingProfit';
+import { sumFees, sumMargins, type FeeLine, type MarginTotal } from '@/engine/market/tradingProfit';
 import type { MarginGap, RealizedMargin } from '@/engine/market/realizedMargin';
 import type { WalletTransaction } from '@/esi/endpoints';
 import type { WalletTransactionFilter } from '@/features/character/walletTransactionFilter';
 
 export interface TradingSummary extends MarginTotal {
   brokerFees: number;
+  salesTax: number;
   archiveSince: number | null;
   uncosted: { sales: number; revenue: number };
-}
-
-interface FeeLine {
-  ref_type: string;
-  amount?: number;
-  date: string;
 }
 
 export function tradingWindow(
@@ -61,7 +56,8 @@ export function summarizeTrading(
   return {
     ...total,
     uncosted,
-    brokerFees: fromMs === null ? 0 : sumBrokerFees(journal, fromMs, toMs),
+    brokerFees: fromMs === null ? 0 : sumFees(journal, 'brokers_fee', fromMs, toMs),
+    salesTax: fromMs === null ? 0 : sumFees(journal, 'transaction_tax', fromMs, toMs),
     archiveSince:
       archiveSinceMs !== null && fromMs !== null && archiveSinceMs > fromMs ? archiveSinceMs : null,
   };

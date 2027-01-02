@@ -85,6 +85,7 @@ describe('pruneRuleFor', () => {
     'marketPrice:adjusted',
     'market-history:10000002:34',
     'structure-market:1035466617946',
+    'structure-market:1035466617946:refused',
     'marketHistory:2026-09-01:2026-09-28',
   ])('%s is a market-tier per-id key', (key) => {
     expect(pruneRuleFor(key)?.maxAgeMs).toBe(MARKET_RETENTION_MS);
