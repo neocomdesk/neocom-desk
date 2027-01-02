@@ -2,7 +2,6 @@ import {
   allServerAlerts,
   changeServerAlerts,
   type DailyAlert,
-  type PriceAlert,
   type ServerAlerts,
 } from './discordAlertStore.js';
 import { findDiscordApp, type DiscordApp } from './discordApps.js';
@@ -10,12 +9,14 @@ import { chunk } from './chunk.js';
 import { createPublicMarket, hubName, hubOf, isk, signedPercent } from './discordMarketCommands.js';
 import { addDays, type TypeOpenPrices } from './marketOpenPrices.js';
 import type { DiscordFeedDeps } from './discordOfficerPost.js';
-import { sendMessage, type SendOutcome } from './discordRest.js';
+import { sendMessage } from './discordRest.js';
 import { priceAlertCrossed } from './serverEvents.js';
 import { fetchFuzzworkPrices } from './serverEventSources.js';
-import { utcDay } from './timeConstants.js';
+import { MINUTE_MS, utcDay } from './timeConstants.js';
 
 export const REPORT_UTC_HOUR = 12;
+export const RUN_BUDGET_MS = 2 * MINUTE_MS;
+const ROTATION_MS = 15 * MINUTE_MS;
 const REPORT_WINDOW_DAYS = 90;
 const REPORT_LINES_PER_MESSAGE = 10;
 
@@ -57,22 +58,11 @@ async function hubPrices(deps: DiscordFeedDeps, servers: readonly ServerAlerts[]
   return prices;
 }
 
-interface Edge {
-  alert: PriceAlert;
-  price: number;
-  met: boolean;
-}
-
-const setMet = (deps: DiscordFeedDeps, server: ServerAlerts, met: ReadonlyMap<string, boolean>) =>
+const setMet = (deps: DiscordFeedDeps, server: ServerAlerts, id: string, met: boolean) =>
   changeServerAlerts(deps.db, server, (current) => {
-    const found = new Set<string>();
-    const alerts = current.alerts.map((alert) => {
-      const value = met.get(alert.id);
-      if (alert.kind !== 'price' || value === undefined || alert.met === value) return alert;
-      found.add(alert.id);
-      return { ...alert, met: value };
-    });
-    return { result: found, next: found.size > 0 ? { ...current, alerts } : undefined };
+    const found = current.alerts.some((a) => a.id === id && a.kind === 'price' && a.met !== met);
+    const alerts = current.alerts.map((a) => (a.id === id ? { ...a, met } : a));
+    return { result: found, next: found ? { ...current, alerts } : undefined };
   });
 
 async function priceAlerts(
@@ -81,17 +71,13 @@ async function priceAlerts(
   server: ServerAlerts,
   prices: Prices
 ): Promise<number> {
-  const edges = server.alerts.flatMap((alert): Edge[] => {
-    if (alert.kind !== 'price') return [];
-    const price = prices.get(alert.hub)?.get(alert.typeId);
-    if (price == null) return [];
-    const met = priceAlertCrossed({ ...alert, price });
-    return met === alert.met ? [] : [{ alert, price, met }];
-  });
-  if (edges.length === 0) return 0;
-  const claimed = await setMet(deps, server, new Map(edges.map((e) => [e.alert.id, e.met])));
   let posted = 0;
-  for (const { alert, price } of edges.filter((e) => e.met && claimed.has(e.alert.id))) {
+  for (const alert of server.alerts) {
+    if (alert.kind !== 'price') continue;
+    const price = prices.get(alert.hub)?.get(alert.typeId);
+    if (price == null) continue;
+    const met = priceAlertCrossed({ ...alert, price });
+    if (met === alert.met || !(await setMet(deps, server, alert.id, met)) || !met) continue;
     const outcome = await sendMessage(
       deps,
       app,
@@ -100,35 +86,65 @@ async function priceAlerts(
         `at or ${alert.direction} ${isk(alert.targetPrice)}.`
     );
     if (outcome === 'sent') posted++;
-    if (outcome === 'failed') await setMet(deps, server, new Map([[alert.id, false]]));
+    if (outcome === 'failed') await setMet(deps, server, alert.id, false);
   }
   return posted;
 }
 
 type ReadSeries = (typeId: number) => Promise<TypeOpenPrices | null>;
 
-async function reportLine(read: ReadSeries, alert: DailyAlert): Promise<string> {
-  const stored = await read(alert.typeId);
-  const series = stored?.stations[String(hubOf(alert.hub).stationId)];
-  const figures = series && reportFigures(stored.dates, series.sell);
-  return `**${alert.name}** (${hubName(alert.hub)}): ${
-    figures ?? 'no price in the latest daily snapshot'
-  }`;
+interface ReportLine {
+  text: string;
+  date?: string;
+  unread?: boolean;
 }
 
-const setReported = (
-  deps: DiscordFeedDeps,
-  server: ServerAlerts,
-  channelId: string,
-  day: string | null
-) =>
+async function reportLine(read: ReadSeries, alert: DailyAlert): Promise<ReportLine> {
+  const title = `**${alert.name}** (${hubName(alert.hub)}): `;
+  const missing = `${title}no price in the latest daily snapshot`;
+  try {
+    const stored = await read(alert.typeId);
+    const series = stored?.stations[String(hubOf(alert.hub).stationId)];
+    const figures = series && reportFigures(stored.dates, series.sell);
+    return figures ? { text: `${title}${figures}`, date: stored.dates.at(-1) } : { text: missing };
+  } catch {
+    return { text: missing, unread: true };
+  }
+}
+
+function reportMessages(lines: readonly ReportLine[]): string[] {
+  const newest = lines
+    .flatMap((line) => line.date ?? [])
+    .sort()
+    .at(-1);
+  const texts = lines.map(({ text, date }) =>
+    date && date !== newest ? `${text} (snapshot of ${date})` : text
+  );
+  return chunk(texts, REPORT_LINES_PER_MESSAGE).map((part, i) =>
+    [
+      ...(i === 0 ? [`**Daily market report**${newest ? ` · snapshot of ${newest}` : ''}`] : []),
+      ...part,
+    ].join('\n')
+  );
+}
+
+const watchesReport = (server: ServerAlerts, channelId: string): boolean =>
+  server.alerts.some((a) => a.kind === 'daily' && a.channelId === channelId);
+
+const claimReport = (deps: DiscordFeedDeps, server: ServerAlerts, channelId: string, day: string) =>
+  changeServerAlerts(deps.db, server, (current) => {
+    if (!watchesReport(current, channelId) || current.reported[channelId] === day) {
+      return { result: false };
+    }
+    const reported = { ...current.reported, [channelId]: day };
+    return { result: true, next: { ...current, reported } };
+  });
+
+const releaseReport = (deps: DiscordFeedDeps, server: ServerAlerts, channelId: string) =>
   changeServerAlerts(deps.db, server, (current) => {
     const reported = { ...current.reported };
-    const watched = current.alerts.some((a) => a.kind === 'daily' && a.channelId === channelId);
-    if (!watched || (day !== null && reported[channelId] === day)) return { result: false };
-    if (day === null) delete reported[channelId];
-    else reported[channelId] = day;
-    return { result: true, next: { ...current, reported } };
+    delete reported[channelId];
+    return { result: undefined, next: { ...current, reported } };
   });
 
 async function dailyReports(
@@ -148,25 +164,28 @@ async function dailyReports(
   let posted = 0;
   for (const [channelId, watched] of channels) {
     const lines = await Promise.all(watched.map((alert) => reportLine(read, alert)));
-    if (!(await setReported(deps, server, channelId, today))) continue;
-    const messages = chunk(lines, REPORT_LINES_PER_MESSAGE);
-    let first: SendOutcome | undefined;
-    for (const [i, part] of messages.entries()) {
-      const heading = i === 0 ? [`**Daily market report** · ${today}`] : [];
-      const outcome = await sendMessage(deps, app, channelId, [...heading, ...part].join('\n'));
-      first ??= outcome;
+    if (lines.every((line) => line.unread)) continue;
+    if (!(await claimReport(deps, server, channelId, today))) continue;
+    for (const [i, message] of reportMessages(lines).entries()) {
+      const outcome = await sendMessage(deps, app, channelId, message);
+      if (i === 0 && outcome === 'sent') posted++;
+      if (i === 0 && outcome === 'failed') await releaseReport(deps, server, channelId);
       if (outcome !== 'sent') break;
     }
-    if (first === 'sent') posted++;
-    if (first === 'failed') await setReported(deps, server, channelId, null);
   }
   return posted;
 }
 
-export async function runMarketAlerts(
+function rotated<T>(items: readonly T[], now: number): T[] {
+  const start = Math.floor(now / ROTATION_MS) % (items.length || 1);
+  return [...items.slice(start), ...items.slice(0, start)];
+}
+
+export async function runChannelAlerts(
   deps: DiscordFeedDeps
-): Promise<{ servers: number; alerts: number; reports: number }> {
-  const servers = await allServerAlerts(deps.db);
+): Promise<{ servers: number; alerts: number; reports: number; skipped: number }> {
+  const startedAt = deps.now();
+  const servers = rotated(await allServerAlerts(deps.db), startedAt);
   const prices = await hubPrices(deps, servers);
   const market = createPublicMarket(deps.fetchImpl, deps.now);
   const series = new Map<number, Promise<TypeOpenPrices | null>>();
@@ -177,18 +196,24 @@ export async function runMarketAlerts(
   };
   let alerts = 0;
   let reports = 0;
+  let skipped = 0;
   for (const server of servers) {
     const app = findDiscordApp(deps.apps, server.applicationId);
     if (!app) continue;
+    if (deps.now() - startedAt >= RUN_BUDGET_MS) {
+      skipped++;
+      continue;
+    }
     try {
       alerts += await priceAlerts(deps, app, server, prices);
       reports += await dailyReports(deps, app, server, read);
     } catch (error) {
-      deps.log('Discord market alerts failed for a server', {
+      deps.log('Discord channel alerts failed for a server', {
         guildId: server.guildId,
         error: String(error),
       });
     }
   }
-  return { servers: servers.length, alerts, reports };
+  if (skipped > 0) deps.log('Discord channel alerts ran out of time', { skipped });
+  return { servers: servers.length, alerts, reports, skipped };
 }

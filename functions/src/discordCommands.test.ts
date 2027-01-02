@@ -8,9 +8,8 @@ import {
   connectCommandHandler,
   disconnectButtonHandler,
   disconnectCommandHandler,
-  neocomdeskCommandHandler,
 } from './discordCommands.js';
-import { InteractionType, type Interaction } from './discordInteractions.js';
+import { subcommandHandler, InteractionType, type Interaction } from './discordInteractions.js';
 import { canManageGuild } from './discordInstallStore.js';
 
 const APP = { id: '1', publicKey: 'k', botToken: 't' };
@@ -106,7 +105,7 @@ describe('neocomdesk command', () => {
 
   it('routes each subcommand to its handler and answers an unknown one', async () => {
     const seen: string[] = [];
-    const routed = neocomdeskCommandHandler({
+    const routed = subcommandHandler({
       connect: async () => (seen.push('connect'), { type: 4 }),
       [POST_LINK_BUTTON]: async () => (seen.push('post'), { type: 4 }),
     });

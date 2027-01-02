@@ -26,6 +26,7 @@ export interface Interaction {
   application_id: string;
   guild_id?: string;
   channel_id?: string;
+  channel?: { type?: number };
   app_permissions?: string;
   member?: {
     permissions?: string;
@@ -52,6 +53,16 @@ export interface InteractionHandlers {
   autocomplete?: Record<string, InteractionHandler>;
   components?: Record<string, InteractionHandler>;
   modals?: Record<string, InteractionHandler>;
+}
+
+export function subcommandHandler(
+  subcommands: Record<string, InteractionHandler>
+): InteractionHandler {
+  return async (interaction, app) => {
+    const name = interaction.data?.options?.[0]?.name ?? '';
+    const handler = Object.hasOwn(subcommands, name) ? subcommands[name] : undefined;
+    return handler ? handler(interaction, app) : ephemeralReply('That is not available yet.');
+  };
 }
 
 export interface SignedRequest {

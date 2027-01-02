@@ -5,17 +5,19 @@ import {
   addAlert,
   removeAlert,
   serverAlerts,
-  type MarketAlert,
+  type ChannelAlert,
   type ServerKey,
 } from './discordAlertStore.js';
 import { MANAGE_GUILD, canManageGuild } from './discordInstallStore.js';
 import {
   choicesReply,
   ephemeralReply,
+  subcommandHandler,
   type Interaction,
   type InteractionHandler,
 } from './discordInteractions.js';
 import {
+  CHOICE_NAME_MAX,
   hubName,
   hubOf,
   hubOption,
@@ -23,19 +25,22 @@ import {
   itemAutocomplete,
   itemCommand,
   itemOption,
+  optionOf,
   optionValue,
   type PublicMarket,
 } from './discordMarketCommands.js';
 
 export const ALERT_COMMAND = 'alert';
 
-const CHOICE_NAME_MAX = 100;
-const VIEW_AND_SEND = (1n << 10n) | (1n << 11n);
+const VIEW_CHANNEL = 1n << 10n;
+const SEND_MESSAGES = 1n << 11n;
+const SEND_MESSAGES_IN_THREADS = 1n << 38n;
+const THREAD_TYPES: ReadonlySet<number> = new Set([10, 11, 12]);
 
 export const ALERT_COMMANDS = [
   {
     name: ALERT_COMMAND,
-    description: 'Market price alerts and a daily report in this channel',
+    description: 'Price alerts and a daily market report in this channel',
     type: 1,
     dm_permission: false,
     default_member_permissions: String(MANAGE_GUILD),
@@ -85,7 +90,7 @@ export const ALERT_COMMANDS = [
   },
 ] as const;
 
-const NEEDS_MANAGE = 'You need the Manage Server permission to change market alerts.';
+const NEEDS_MANAGE = 'You need the Manage Server permission to change channel alerts.';
 const FULL = `This server already has ${MAX_ALERTS} alerts. Remove one with /alert remove.`;
 
 const serverKey = (interaction: Interaction): ServerKey => ({
@@ -96,20 +101,24 @@ const serverKey = (interaction: Interaction): ServerKey => ({
 const mayManage = (interaction: Interaction): boolean =>
   interaction.guild_id !== undefined && canManageGuild(interaction.member?.permissions);
 
-const describeAlert = (alert: MarketAlert): string =>
+const describeAlert = (alert: ChannelAlert): string =>
   `${alert.name} (${hubName(alert.hub)}): ` +
   (alert.kind === 'daily' ? 'daily report' : `at or ${alert.direction} ${isk(alert.targetPrice)}`);
 
 function postingWarning(interaction: Interaction): string {
   const granted = interaction.app_permissions;
-  if (granted === undefined || (BigInt(granted) & VIEW_AND_SEND) === VIEW_AND_SEND) return '';
+  const send = THREAD_TYPES.has(interaction.channel?.type ?? 0)
+    ? SEND_MESSAGES_IN_THREADS
+    : SEND_MESSAGES;
+  const needed = VIEW_CHANNEL | send;
+  if (granted === undefined || (BigInt(granted) & needed) === needed) return '';
   return '\nI cannot post here yet. Give the bot View Channel and Send Messages in this channel.';
 }
 
-async function add(
+async function addAndReply(
   db: Firestore,
   interaction: Interaction,
-  alert: MarketAlert,
+  alert: ChannelAlert,
   done: string
 ): Promise<string> {
   const outcome = await addAlert(db, serverKey(interaction), alert);
@@ -129,16 +138,16 @@ const alertBase = (interaction: Interaction, item: { typeId: number; name: strin
 function priceSubcommand(db: Firestore, market: PublicMarket): InteractionHandler {
   return itemCommand(market.items, async (item, interaction) => {
     const direction = optionValue(interaction, 'when') === 'above' ? 'above' : 'below';
-    const targetPrice = Number(interaction.data?.options?.find((o) => o.name === 'isk')?.value);
+    const targetPrice = Number(optionOf(interaction, 'isk'));
     if (!(targetPrice > 0)) return 'Give a price above 0 ISK.';
-    const alert: MarketAlert = {
+    const alert: ChannelAlert = {
       ...alertBase(interaction, item),
       kind: 'price',
       direction,
       targetPrice,
       met: false,
     };
-    return add(
+    return addAndReply(
       db,
       interaction,
       alert,
@@ -149,8 +158,8 @@ function priceSubcommand(db: Firestore, market: PublicMarket): InteractionHandle
 
 function dailySubcommand(db: Firestore, market: PublicMarket): InteractionHandler {
   return itemCommand(market.items, async (item, interaction) => {
-    const alert: MarketAlert = { ...alertBase(interaction, item), kind: 'daily' };
-    return add(
+    const alert: ChannelAlert = { ...alertBase(interaction, item), kind: 'daily' };
+    return addAndReply(
       db,
       interaction,
       alert,
@@ -163,11 +172,13 @@ function listSubcommand(db: Firestore): InteractionHandler {
   return async (interaction) => {
     const alerts = await serverAlerts(db, serverKey(interaction));
     if (alerts.length === 0) return ephemeralReply('This server has no alerts.');
-    const lines = alerts.map((alert) => `<#${alert.channelId}> ${describeAlert(alert)}`);
+    const lines = alerts.map(
+      (alert, i) => `${i + 1}. <#${alert.channelId}> ${describeAlert(alert)}`
+    );
     return ephemeralReply('', {
       embeds: [
         {
-          title: `Market alerts (${alerts.length} of ${MAX_ALERTS})`,
+          title: `Channel alerts (${alerts.length} of ${MAX_ALERTS})`,
           description: lines.join('\n'),
         },
       ],
@@ -193,8 +204,8 @@ function removeChoices(db: Firestore): InteractionHandler {
     const alerts = await serverAlerts(db, serverKey(interaction));
     return choicesReply(
       alerts
-        .map((alert) => ({
-          name: `${describeAlert(alert)}${
+        .map((alert, i) => ({
+          name: `${i + 1}. ${describeAlert(alert)}${
             alert.channelId === interaction.channel_id ? ' · this channel' : ''
           }`.slice(0, CHOICE_NAME_MAX),
           value: alert.id,
@@ -204,21 +215,12 @@ function removeChoices(db: Firestore): InteractionHandler {
   };
 }
 
-function bySubcommand(handlers: Record<string, InteractionHandler>): InteractionHandler {
-  return async (interaction, app) => {
-    const sub = interaction.data?.options?.[0];
-    const handler = sub && Object.hasOwn(handlers, sub.name) ? handlers[sub.name] : undefined;
-    if (!handler) return ephemeralReply('That is not available yet.');
-    return handler({ ...interaction, data: { ...interaction.data, options: sub!.options } }, app);
-  };
-}
-
-export function marketAlertHandlers({ db, market }: { db: Firestore; market: PublicMarket }): {
+export function channelAlertHandlers({ db, market }: { db: Firestore; market: PublicMarket }): {
   command: InteractionHandler;
   autocomplete: InteractionHandler;
 } {
   const items = itemAutocomplete(market.items);
-  const command = bySubcommand({
+  const command = subcommandHandler({
     price: priceSubcommand(db, market),
     daily: dailySubcommand(db, market),
     list: listSubcommand(db),
@@ -227,6 +229,6 @@ export function marketAlertHandlers({ db, market }: { db: Firestore; market: Pub
   return {
     command: async (interaction, app) =>
       mayManage(interaction) ? command(interaction, app) : ephemeralReply(NEEDS_MANAGE),
-    autocomplete: bySubcommand({ price: items, daily: items, remove: removeChoices(db) }),
+    autocomplete: subcommandHandler({ price: items, daily: items, remove: removeChoices(db) }),
   };
 }

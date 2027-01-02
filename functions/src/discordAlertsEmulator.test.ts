@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { marketAlertHandlers } from './discordAlertCommands.js';
-import { runMarketAlerts } from './discordAlertRun.js';
-import { DISCORD_MARKET_ALERTS, MAX_ALERTS } from './discordAlertStore.js';
+import { channelAlertHandlers } from './discordAlertCommands.js';
+import { RUN_BUDGET_MS, runChannelAlerts } from './discordAlertRun.js';
+import { DISCORD_CHANNEL_ALERTS, MAX_ALERTS } from './discordAlertStore.js';
 import {
   InteractionType,
   type Interaction,
@@ -40,6 +40,7 @@ let sell: number | null = 5;
 let clock = NOON;
 let sent: { path: string; content: string; allowed_mentions: unknown }[] = [];
 let failWith: DiscordApiError | null = null;
+let broken: number | null = null;
 
 const fetchImpl = (async (input: string | URL | Request) => {
   const url = new URL(String(input));
@@ -50,12 +51,13 @@ const fetchImpl = (async (input: string | URL | Request) => {
   }
   if (url.pathname === '/data/market/types.json') return Response.json(ITEMS);
   const shard = /shards\/(\d+)\.json$/.exec(url.pathname)?.[1];
+  if (shard && Number(shard) === broken) return new Response('', { status: 500 });
   const body = shard ? SHARDS[Number(shard)] : undefined;
   return body ? Response.json(body) : new Response('', { status: 404 });
 }) as typeof fetch;
 
 const handlers = () =>
-  marketAlertHandlers({ db, market: createPublicMarket(fetchImpl, () => clock) });
+  channelAlertHandlers({ db, market: createPublicMarket(fetchImpl, () => clock) });
 
 const tickDeps = (): DiscordFeedDeps => ({
   db,
@@ -117,24 +119,25 @@ const choices = async (over: Parameters<typeof interaction>[2] = {}) => {
 };
 
 const stored = async () =>
-  (await db.collection(DISCORD_MARKET_ALERTS).doc(`${APP.id}_${GUILD}`).get()).data();
+  (await db.collection(DISCORD_CHANNEL_ALERTS).doc(`${APP.id}_${GUILD}`).get()).data();
 
 const priceAlert = (isk: number, when = 'below') => run('price', { item: 'Tritanium', when, isk });
 
 const tick = async (price: number | null) => {
   sell = price;
   sent = [];
-  await runMarketAlerts(tickDeps());
+  await runChannelAlerts(tickDeps());
   return sent.map((post) => post.content);
 };
 
-emulatorSuite('Discord market alerts', () => {
+emulatorSuite('Discord channel alerts', () => {
   beforeEach(async () => {
     await clearEmulator();
     sell = 5;
     clock = NOON;
     sent = [];
     failWith = null;
+    broken = null;
   });
   afterAll(clearEmulator);
 
@@ -161,6 +164,12 @@ emulatorSuite('Discord market alerts', () => {
     it('lets an administrator create', async () => {
       expect(await run('daily', { item: 'Tritanium' }, { permissions: '8' })).toContain(
         'daily report'
+      );
+    });
+
+    it('asks for the thread permission in a thread', async () => {
+      expect(await run('daily', { item: 'Tritanium' }, { channel: { type: 11 } })).toContain(
+        'View Channel and Send Messages'
       );
     });
 
@@ -193,6 +202,9 @@ emulatorSuite('Discord market alerts', () => {
     expect(list).toContain(`<#${CHANNEL}> Tritanium (Jita): at or below 4 ISK`);
     expect(list).toContain('Tritanium (Amarr): daily report');
     const [first, second] = await choices();
+    expect(first!.name).toMatch(/^1\. /);
+    expect(second!.name).toMatch(/^2\. /);
+    expect(list).toContain('2. <#');
     expect(first!.name).toContain('this channel');
     await run('remove', { alert: first!.value });
     await run('remove', { alert: second!.value });
@@ -249,7 +261,7 @@ emulatorSuite('Discord market alerts', () => {
       clock = NOON;
       expect(await tick(5)).toEqual([
         [
-          '**Daily market report** · 2027-01-02',
+          '**Daily market report** · snapshot of 2027-01-01',
           '**Tritanium** (Jita): 4.5 ISK, day +12.5%, 100% of 90 day range',
           '**Pyerite** (Jita): no price in the latest daily snapshot',
         ].join('\n'),
@@ -257,6 +269,29 @@ emulatorSuite('Discord market alerts', () => {
       expect(await tick(5)).toEqual([]);
       clock = NOON + 86_400_000;
       expect(await tick(5)).toHaveLength(1);
+    });
+
+    it('prints no price for an item it cannot read, and waits when it can read none', async () => {
+      await run('daily', { item: 'Tritanium' });
+      broken = 34;
+      expect(await tick(5)).toEqual([]);
+      await run('daily', { item: 'Pyerite' });
+      expect(await tick(5)).toEqual([expect.stringContaining('Tritanium** (Jita): no price')]);
+    });
+
+    it('stops when its time is up', async () => {
+      await priceAlert(4);
+      await run('price', { item: 'Tritanium', when: 'below', isk: 4 }, { guild_id: '2' });
+      sell = 3;
+      const deps = tickDeps();
+      const result = await runChannelAlerts({
+        ...deps,
+        rest: async (...args) => {
+          clock += RUN_BUDGET_MS;
+          return deps.rest(...args);
+        },
+      });
+      expect(result).toMatchObject({ alerts: 1, skipped: 1 });
     });
 
     it('tries again after a failed send', async () => {

@@ -1,4 +1,4 @@
-import { runMarketAlerts } from './discordAlertRun.js';
+import { runChannelAlerts } from './discordAlertRun.js';
 import { runDiscordDms } from './discordDms.js';
 import { runFleetOpReminders } from './discordFleetOpPost.js';
 import { runKillFeed } from './discordOfficerRun.js';
@@ -20,7 +20,7 @@ export const DISCORD_JOBS: readonly DiscordJob[] = [
   { name: 'Discord DMs', run: runDiscordDms },
   { name: 'Discord Fleet Op reminders', run: runFleetOpReminders },
   { name: 'Discord weekly digest', run: runWeeklyDigest },
-  { name: 'Discord market alerts', run: runMarketAlerts },
+  { name: 'Discord channel alerts', run: runChannelAlerts },
 ];
 
 export const HOURLY_DISCORD_JOBS: readonly DiscordJob[] = [

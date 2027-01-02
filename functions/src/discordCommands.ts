@@ -1,6 +1,7 @@
-import { ALERT_COMMAND, ALERT_COMMANDS, marketAlertHandlers } from './discordAlertCommands.js';
+import { ALERT_COMMAND, ALERT_COMMANDS, channelAlertHandlers } from './discordAlertCommands.js';
 import {
   ephemeralReply,
+  subcommandHandler,
   type Interaction,
   type InteractionHandler,
   type InteractionHandlers,
@@ -179,16 +180,6 @@ export function disconnectButtonHandler(db: Firestore): InteractionHandler {
   };
 }
 
-export function neocomdeskCommandHandler(
-  subcommands: Record<string, InteractionHandler>
-): InteractionHandler {
-  return async (interaction, app) => {
-    const name = interaction.data?.options?.[0]?.name ?? '';
-    const handler = Object.hasOwn(subcommands, name) ? subcommands[name] : undefined;
-    return handler ? handler(interaction, app) : reply('That is not available yet.');
-  };
-}
-
 export interface DiscordInteractionDeps extends Pick<DiscordBot, 'rest' | 'log'> {
   db: Firestore;
   now: () => number;
@@ -198,11 +189,11 @@ export interface DiscordInteractionDeps extends Pick<DiscordBot, 'rest' | 'log'>
 
 export function discordInteractionHandlers(deps: DiscordInteractionDeps): InteractionHandlers {
   const market = marketHandlers(deps.market);
-  const alerts = marketAlertHandlers(deps);
+  const alerts = channelAlertHandlers(deps);
   return {
     autocomplete: { ...market.autocomplete, [ALERT_COMMAND]: alerts.autocomplete },
     commands: {
-      [COMMAND_NAME]: neocomdeskCommandHandler({
+      [COMMAND_NAME]: subcommandHandler({
         [CONNECT]: connectCommandHandler(deps.db, deps.now),
         [POST_LINK_BUTTON]: postLinkButtonHandler(deps),
         [DISCONNECT]: disconnectCommandHandler(deps.db),

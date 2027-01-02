@@ -1,7 +1,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import type { SNAPSHOT_HUBS } from './marketOpenPrices.js';
 
-export const DISCORD_MARKET_ALERTS = 'discordMarketAlerts';
+export const DISCORD_CHANNEL_ALERTS = 'discordChannelAlerts';
 export const MAX_ALERTS = 20;
 
 interface AlertBase {
@@ -19,29 +19,27 @@ export type PriceAlert = AlertBase & {
   met: boolean;
 };
 export type DailyAlert = AlertBase & { kind: 'daily' };
-export type MarketAlert = PriceAlert | DailyAlert;
-
-export interface ServerAlerts {
-  applicationId: string;
-  guildId: string;
-  alerts: MarketAlert[];
-  reported: Record<string, string>;
-}
+export type ChannelAlert = PriceAlert | DailyAlert;
 
 export interface ServerKey {
   applicationId: string;
   guildId: string;
 }
 
-const serverRef = (db: Firestore, { applicationId, guildId }: ServerKey) =>
-  db.collection(DISCORD_MARKET_ALERTS).doc(`${applicationId}_${guildId}`);
+export interface ServerAlerts extends ServerKey {
+  alerts: ChannelAlert[];
+  reported: Record<string, string>;
+}
 
-export async function serverAlerts(db: Firestore, key: ServerKey): Promise<MarketAlert[]> {
+const serverRef = (db: Firestore, { applicationId, guildId }: ServerKey) =>
+  db.collection(DISCORD_CHANNEL_ALERTS).doc(`${applicationId}_${guildId}`);
+
+export async function serverAlerts(db: Firestore, key: ServerKey): Promise<ChannelAlert[]> {
   return ((await serverRef(db, key).get()).data() as ServerAlerts | undefined)?.alerts ?? [];
 }
 
 export async function allServerAlerts(db: Firestore): Promise<ServerAlerts[]> {
-  const snapshot = await db.collection(DISCORD_MARKET_ALERTS).get();
+  const snapshot = await db.collection(DISCORD_CHANNEL_ALERTS).get();
   return snapshot.docs.map((doc) => doc.data() as ServerAlerts);
 }
 
@@ -65,7 +63,7 @@ export async function changeServerAlerts<T>(
   });
 }
 
-const sameAlert = (a: MarketAlert, b: MarketAlert): boolean =>
+const sameAlert = (a: ChannelAlert, b: ChannelAlert): boolean =>
   a.kind === b.kind &&
   a.channelId === b.channelId &&
   a.typeId === b.typeId &&
@@ -76,7 +74,7 @@ const sameAlert = (a: MarketAlert, b: MarketAlert): boolean =>
 export function addAlert(
   db: Firestore,
   key: ServerKey,
-  alert: MarketAlert
+  alert: ChannelAlert
 ): Promise<'added' | 'duplicate' | 'full'> {
   return changeServerAlerts(db, key, (current) => {
     if (current.alerts.some((other) => sameAlert(other, alert))) return { result: 'duplicate' };

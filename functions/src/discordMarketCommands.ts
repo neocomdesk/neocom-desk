@@ -29,7 +29,7 @@ const ITEM_LIST_PATH = '/data/market/types.json';
 const ITEM_LIST_TTL_MS = 6 * HOUR_MS;
 const AUTOCOMPLETE_WAIT_MS = 1500;
 const CHOICE_MAX = 25;
-const CHOICE_NAME_MAX = 100;
+export const CHOICE_NAME_MAX = 100;
 const INDEX_TTL_MS = MINUTE_MS;
 const NAMES_PER_CALL = 1000;
 
@@ -195,8 +195,13 @@ export type PublicMarket = ReturnType<typeof createPublicMarket>;
 
 type ItemList = (app: DiscordApp) => Promise<Item[]>;
 
+export function optionOf(interaction: Interaction, name: string) {
+  const options = interaction.data?.options;
+  return (options?.[0]?.options ?? options)?.find((o) => o.name === name)?.value;
+}
+
 export function optionValue(interaction: Interaction, name: string): string {
-  const value = interaction.data?.options?.find((o) => o.name === name)?.value;
+  const value = optionOf(interaction, name);
   return typeof value === 'string' ? value : '';
 }
 
@@ -227,7 +232,7 @@ export function itemAutocomplete(items: ItemList): InteractionHandler {
 
 export function itemCommand(
   items: ItemList,
-  answer: (item: Item, interaction: Interaction, app: DiscordApp) => Promise<string>
+  answer: (item: Item, interaction: Interaction) => Promise<string>
 ): InteractionHandler {
   return async (interaction, app) =>
     deferReply(async () => {
@@ -236,7 +241,7 @@ export function itemCommand(
       const item = (await items(app)).find((candidate) => candidate.key === key);
       return ephemeralReply(
         item
-          ? await answer(item, interaction, app)
+          ? await answer(item, interaction)
           : `No item named "${cleanName(typed)}". Pick one from the list as you type.`
       );
     });

@@ -720,6 +720,10 @@ Scope matrix: Browser, Variations, Compare, Price History, Appraisal, Hauling = 
 - Notifications: add expiring/under-floor events from the feasibility note.
 - Surface `fillTime.ts` in History.
 
+## Discord commands
+
+The bot answers `/price` and `/contracts` (public data, replies shown to the caller) and `/alert` (Manage Server only). `/alert price` posts in its channel when a hub's lowest sell crosses a target, checked every 15 minutes. `/alert daily` adds an item to that channel's report, posted once a day after 12:00 UTC from the Open Price snapshot. A server keeps at most 20 alerts. Code: `functions/src/discordMarketCommands.ts`, `discordAlertCommands.ts`, `discordAlertRun.ts`.
+
 ## What viewers ask
 
 ### How do I find an item near me?
