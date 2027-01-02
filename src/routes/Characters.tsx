@@ -511,11 +511,7 @@ export function Characters() {
                   size="md"
                 />
                 <HeaderMoreMenu onCloseAutoFocus={afterMenu.onCloseAutoFocus}>
-                  <DropdownMenuItem
-                    onSelect={() =>
-                      afterMenu.run(() => setSkillFarmOpen(true), { keepFocus: true })
-                    }
-                  >
+                  <DropdownMenuItem onSelect={() => afterMenu.run(() => setSkillFarmOpen(true))}>
                     {t('skillFarm.title')}
                   </DropdownMenuItem>
                 </HeaderMoreMenu>

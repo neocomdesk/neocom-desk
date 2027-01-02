@@ -16,6 +16,7 @@ BASE_PRICE[40519] = 420_000_000;
 const SIZES = [
   { name: '1440', width: 1440, height: 900 },
   { name: '390', width: 390, height: 844 },
+  { name: '360', width: 360, height: 800 },
 ];
 
 const settings = [
@@ -26,6 +27,9 @@ const settings = [
 async function openCheck(page: Page, entry: 'menu' | 'widget') {
   if (entry === 'menu') {
     await page.getByRole('button', { name: 'More actions', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Skill farm' }).waitFor();
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${OUT}/menu-${page.viewportSize()!.width}.png`, scale: 'css' });
     await page.getByRole('menuitem', { name: 'Skill farm' }).click();
   } else {
     await page.getByRole('button', { name: 'Skill farm' }).click();
@@ -61,6 +65,15 @@ for (const size of SIZES) {
       }
     });
   }
+
+  test(`table ${size.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await hideSandboxNoise(page);
+    await openWorld(page, './characters', { settings });
+    await page.getByRole('button', { name: 'Table', exact: true }).click();
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${OUT}/table-${size.name}.png`, scale: 'css' });
+  });
 
   test(`overview ${size.name}`, async ({ page }) => {
     BASE_PRICE[44992] = 5_300_000;
