@@ -6,7 +6,7 @@ import { ROLES_SCOPE, type CorpIdentity } from './corpTaxBookEsi.js';
 import { POST_LINK_BUTTON } from './discordCommands.js';
 import { removeDiscordInstall } from './discordInstallStore.js';
 import { DEFAULT_DISCORD_FEATURES } from './discordInstallModel.js';
-import type { DiscordInstall } from './discordInstallModel.js';
+import type { DiscordInstall, DiscordServerLinkResult } from './discordInstallModel.js';
 import { InteractionType, type Interaction } from './discordInteractions.js';
 import {
   LINK_BUTTON_ID,
@@ -149,10 +149,10 @@ async function reason(promise: Promise<unknown>): Promise<string> {
 }
 
 const link = async (characterId: number, token: string) =>
-  linkDiscordAccount(deps(), who(characterId), {
+  (await linkDiscordAccount(deps(), who(characterId), {
     accessToken: `tok-${characterId}`,
     token,
-  });
+  })) as DiscordServerLinkResult;
 
 const roleCalls = () =>
   calls

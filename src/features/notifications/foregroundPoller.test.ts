@@ -2027,6 +2027,21 @@ describe('runForegroundPoll delivery channels', () => {
     expect(characters).not.toHaveBeenCalled();
   });
 
+  it('still polls and uploads chosen Discord kinds with both channels off', async () => {
+    const uploadDiscordDm = vi.fn(async () => {});
+    const deps = firingDeps({
+      browserChannelEnabled: async () => false,
+      feedChannelEnabled: async () => false,
+      hasDiscordDm: () => true,
+      discordDmEventsFor: () => new Set(['characterNotTraining'] as const),
+      uploadDiscordDm,
+    });
+    await runForegroundPoll(deps);
+    expect(deps.notify).not.toHaveBeenCalled();
+    expect(deps.recordToFeed).not.toHaveBeenCalled();
+    expect(uploadDiscordDm).toHaveBeenCalled();
+  });
+
   it('leaves an in-progress poll alone rather than starting a second one, so an overlapping trigger cannot double-record the same fire', async () => {
     const deps = firingDeps({ feedChannelEnabled: async () => true });
     const first = runForegroundPoll(deps);

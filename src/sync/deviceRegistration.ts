@@ -1,7 +1,7 @@
 import { deleteToken, getMessaging, getToken } from 'firebase/messaging';
 import { getValidAccessToken } from '@/auth/session';
 import { db } from '@/db';
-import type { ProjectionRow } from '@/engine/projection';
+import { soonestRows, type ProjectionRow } from '@/engine/projection';
 import { getFirebaseApp } from './firebaseApp';
 import { callRouted } from './routedCallable';
 import { getDeviceId } from './deviceId';
@@ -28,13 +28,6 @@ const NO_EVE_TYPES: readonly string[] = [];
 const NO_SERVER_EVENTS: ServerEventRegistration = { serverEvents: [], serverInputs: {} };
 
 export const REREGISTER_AFTER_MS = HOUR_MS;
-
-export const MAX_PROJECTION_ROWS_PER_CHARACTER = 500;
-
-function soonestRows(rows: readonly ProjectionRow[]): readonly ProjectionRow[] {
-  if (rows.length <= MAX_PROJECTION_ROWS_PER_CHARACTER) return rows;
-  return [...rows].sort((a, b) => a.fireAt - b.fireAt).slice(0, MAX_PROJECTION_ROWS_PER_CHARACTER);
-}
 
 const LAST_REGISTRATION_KEY = 'neocom.lastPushRegistration';
 

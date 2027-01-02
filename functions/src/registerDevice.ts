@@ -1,3 +1,4 @@
+import { DISCORD_DEVICE_PREFIX, DISCORD_TOKEN_PREFIX } from './discordPersonalLink.js';
 import { verifyEveAccessToken, type VerifyOptions } from './verifyEveToken.js';
 import {
   MAX_ROWS_PER_CHARACTER,
@@ -180,6 +181,9 @@ export function parseRegisterDeviceInput(
     throw new Error('deviceId must be 1-128 characters of A-Z, a-z, 0-9, _ or -');
   }
   const fcmToken = boundedString(data.fcmToken, 'fcmToken', MAX_FCM_TOKEN_LENGTH);
+  if (deviceId.startsWith(DISCORD_DEVICE_PREFIX) || fcmToken.startsWith(DISCORD_TOKEN_PREFIX)) {
+    throw new Error('deviceId and fcmToken must not use a reserved prefix');
+  }
   if (!Array.isArray(characters) || characters.length === 0) {
     throw new Error('characters (non-empty array) is required');
   }
