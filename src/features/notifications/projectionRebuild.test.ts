@@ -283,3 +283,31 @@ describe('server-pushed events upload (issue #5121)', () => {
     }
   });
 });
+
+describe('Discord DM rows (issue #8049)', () => {
+  it('collects chosen kinds even with browser alerts off, and keeps them out of the push upload', async () => {
+    const uploadDiscordDm = vi.fn(async () => {});
+    const { deps: built, uploadProjection } = deps({
+      masterEnabled: async () => false,
+      permission: () => 'denied',
+      discordDmEventsFor: () => new Set(['calendarEventStarting'] as const),
+      uploadDiscordDm,
+    });
+
+    await rebuildProjection(built);
+
+    expect(uploadDiscordDm).toHaveBeenCalledWith(
+      new Map([[CHAR.characterId, [expect.objectContaining({ eventId: 'calendarEventStarting' })]]])
+    );
+    expect([...(await uploaded(uploadProjection)).values()].flat()).toEqual([]);
+  });
+
+  it('uploads nothing for a Character with no chosen kinds', async () => {
+    const uploadDiscordDm = vi.fn(async () => {});
+    const { deps: built } = deps({ discordDmEventsFor: () => new Set(), uploadDiscordDm });
+
+    await rebuildProjection(built);
+
+    expect(uploadDiscordDm).not.toHaveBeenCalled();
+  });
+});

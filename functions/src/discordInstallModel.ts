@@ -77,12 +77,26 @@ export interface DiscordGuildLists {
 }
 
 export interface DiscordLinkPreview {
+  personal?: true;
   discordName: string;
   guildName: string;
   expiresAt: number;
 }
 
-export interface DiscordLinkResult {
+export type DiscordAlertsState =
+  { linked: false } | { linked: true; discordName: string; events: string[]; refused: boolean };
+
+export interface DiscordDmCheck {
+  delivered: boolean;
+}
+
+export interface DiscordAlertsSaved {
+  events: string[];
+}
+
+export type DiscordLinkResult = DiscordServerLinkResult | { personal: DiscordDmCheck };
+
+export interface DiscordServerLinkResult {
   guildName: string;
   role: DiscordRoleKey;
   renamed: boolean;

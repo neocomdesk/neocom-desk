@@ -1,10 +1,10 @@
+import { MAX_PROJECTION_ROWS_PER_CHARACTER } from '@/engine/projection';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { httpsCallable } from 'firebase/functions';
 import { deleteToken, getToken } from 'firebase/messaging';
 import { getValidAccessToken } from '@/auth/session';
 import { db } from '@/db';
 import {
-  MAX_PROJECTION_ROWS_PER_CHARACTER,
   REREGISTER_AFTER_MS,
   registerDeviceForWebPush,
   unregisterDeviceForWebPush,
