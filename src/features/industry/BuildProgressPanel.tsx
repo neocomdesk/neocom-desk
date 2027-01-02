@@ -1,8 +1,9 @@
 import { cx } from '@/lib/cx';
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { Button, TextInput, Toast } from '@/components/ui';
+import { Button, IconButton, Toast } from '@/components/ui';
+import * as Icon from '@/components/ui/icons';
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel';
 import { db, type BuildPlanRecord } from '@/db';
 import {
@@ -28,6 +29,7 @@ import { jobCostKey, type JobCost } from './jobCost';
 import { isLiveJob, listRecordId } from './jobRecording';
 import { clearProgress, saveShoppingList } from './jobTracking';
 import { useJobRecords } from './useJobRecords';
+import { NextRunsTable, PlanRunsTable } from './BuildProgressTables';
 import { LogJobsDialog, type JobToLog } from './LogJobsDialog';
 
 export interface GroupStock {
@@ -86,7 +88,6 @@ export function BuildProgressPanel({
   const [budget, setBudget] = useState('');
   const [costs, setCosts] = useState<ReadonlyMap<string, JobCost>>(new Map());
   const [toast, setToast] = useState<{ message: string; onUndo?: () => void } | null>(null);
-  const hintId = useId();
 
   const ordered = useMemo(() => [...plans].sort((a, b) => a.id.localeCompare(b.id)), [plans]);
   const rows = useMemo(() => {
@@ -239,6 +240,35 @@ export function BuildProgressPanel({
       )
     : [];
 
+  const planRows = visible.map(({ plan, progress, next }) => ({
+    id: plan.id,
+    name: plan.name,
+    runs: plan.runs,
+    done: progress.done,
+    running: progress.running,
+    left: progress.left,
+    next: typed.get(plan.id) ?? String(next),
+    fromStock:
+      visible.length > 1 && (taken.get(plan.id)?.size ?? 0) > 0
+        ? t('industry.progress.fromStock', {
+            list: [...taken.get(plan.id)!]
+              .map(([typeID, quantity]) => `${nameOf(typeID)} ${formatCount(quantity)}`)
+              .join(' · '),
+          })
+        : null,
+  }));
+  const fromStock = new Map<number, number>();
+  for (const { plan } of visible) {
+    for (const [typeID, quantity] of taken.get(plan.id) ?? []) {
+      fromStock.set(typeID, (fromStock.get(typeID) ?? 0) + quantity);
+    }
+  }
+  const nextLines = [...new Set([...toBuy.keys(), ...fromStock.keys()])].map((typeID) => ({
+    typeID,
+    name: nameOf(typeID),
+    fromStock: fromStock.get(typeID) ?? 0,
+    toBuy: toBuy.get(typeID)?.quantity ?? 0,
+  }));
   if (visible.length === 0) return null;
   const sum = (pick: (p: ReturnType<typeof jobProgress>) => number) =>
     visible.reduce((count, row) => count + pick(row.progress), 0);
@@ -257,111 +287,57 @@ export function BuildProgressPanel({
   return (
     <CollapsiblePanel
       title={t('industry.progress.title')}
-      meta={<span className="hidden text-xs tabular-nums sm:inline">{summary}</span>}
+      meta={expanded ? undefined : <span className="text-xs tabular-nums">{summary}</span>}
       expanded={expanded}
       onToggle={() => setOpened(!expanded)}
       labels={{ show: t('industry.progress.show'), hide: t('industry.progress.hide') }}
     >
       {catalog && <JobCostPricer jobs={requests} catalog={catalog} onPriced={onPriced} />}
-      <div className="space-y-3 text-xs">
-        {visible.length > 1 && (
-          <label className="flex flex-wrap items-center gap-2 text-text">
-            {t('industry.progress.nextTotal')}
-            <TextInput
-              size="sm"
-              className="w-16"
-              inputMode="numeric"
-              aria-label={t('industry.progress.nextTotal')}
-              value={budget}
-              placeholder={String(rows.reduce((count, row) => count + row.progress.left, 0))}
-              onChange={(event) => {
-                setBudget(event.target.value);
-                setTyped(new Map());
-              }}
+      <div className="@container space-y-3 text-xs">
+        <div
+          className={cx(
+            'grid items-start gap-x-8 gap-y-4',
+            nextRuns > 0 && '@2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'
+          )}
+        >
+          <PlanRunsTable
+            rows={planRows}
+            budget={budget}
+            onBudgetChange={(value) => {
+              setBudget(value);
+              setTyped(new Map());
+            }}
+            onNextChange={(planId, value) => setTyped((prev) => new Map(prev).set(planId, value))}
+          />
+          {nextRuns > 0 && (
+            <NextRunsTable
+              lines={pricing ? [] : nextLines}
+              summary={
+                pricing
+                  ? t('common.loading')
+                  : toBuy.size === 0
+                    ? t('industry.progress.nothingToBuy')
+                    : t('industry.progress.toBuy', { count: toBuy.size, isk: formatIsk(total) })
+              }
             />
-          </label>
-        )}
-        <ul className="divide-y divide-line">
-          {visible.map(({ plan, progress, next }) => (
-            <li key={plan.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-1.5">
-              <span className="min-w-40 flex-1 font-medium text-text">{plan.name}</span>
-              <span
-                className={cx('tabular-nums text-text-dim', visible.length === 1 && 'sm:sr-only')}
-              >
-                {t('industry.progress.summary', {
-                  total: formatCount(plan.runs),
-                  done: formatCount(progress.done),
-                  running: formatCount(progress.running),
-                  left: formatCount(progress.left),
-                })}
-              </span>
-              {(taken.get(plan.id)?.size ?? 0) > 0 && (
-                <span className="order-last w-full tabular-nums text-success">
-                  {t('industry.progress.fromStock', {
-                    list: [...taken.get(plan.id)!]
-                      .map(([typeID, quantity]) => `${nameOf(typeID)} ${formatCount(quantity)}`)
-                      .join(' · '),
-                  })}
-                </span>
-              )}
-              {progress.left > 0 && (
-                <label className="flex items-center gap-1.5">
-                  {t('industry.progress.nextRuns')}
-                  <TextInput
-                    size="sm"
-                    className="w-16"
-                    inputMode="numeric"
-                    aria-label={t('industry.progress.nextRunsFor', { name: plan.name })}
-                    value={typed.get(plan.id) ?? String(next)}
-                    onChange={(event) =>
-                      setTyped((prev) => new Map(prev).set(plan.id, event.target.value))
-                    }
-                  />
-                </label>
-              )}
-            </li>
-          ))}
-        </ul>
-        {nextRuns > 0 && (
-          <div className="space-y-2">
-            <p className="text-text">
-              {pricing
-                ? t('common.loading')
-                : toBuy.size === 0
-                  ? t('industry.progress.nothingToBuy')
-                  : t('industry.progress.toBuy', { count: toBuy.size, isk: formatIsk(total) })}
-            </p>
-            {!pricing && toBuy.size > 0 && (
-              <ul className="grid max-h-40 gap-x-6 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
-                {[...toBuy].map(([typeID, { quantity }]) => (
-                  <li key={typeID} className="flex justify-between gap-2">
-                    <span className="truncate text-text-dim">{nameOf(typeID)}</span>
-                    <span className="tabular-nums">{formatCount(quantity)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                size="sm"
-                aria-describedby={hintId}
-                aria-disabled={pricing || undefined}
-                onClick={() => {
-                  if (!pricing) void copyList();
-                }}
-              >
-                {t('industry.progress.copy')}
-              </Button>
-              <span id={hintId} className="text-text-dim">
-                {saved ? t('industry.progress.listSaved') : t('industry.progress.copyHint')}
-              </span>
-            </div>
-          </div>
-        )}
-        <div className="flex flex-wrap justify-end gap-2">
+          )}
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {nextRuns > 0 && (
+            <IconButton
+              size="sm"
+              icon={<Icon.CopyToClipboard size={Icon.ICON_SIZE.sm} />}
+              label={t('industry.progress.copy')}
+              tooltip={`${t('industry.progress.copy')}. ${t(
+                saved ? 'industry.progress.listSaved' : 'industry.progress.copyHint'
+              )}`}
+              aria-disabled={pricing || undefined}
+              onClick={() => void copyList()}
+            />
+          )}
           {finished.length > 0 && (
             <Button size="sm" onClick={() => setSaving(finished)}>
-              {t('industry.logAllJobs', { count: finished.length })}
+              {t('industry.logJobs', { count: finished.length })}
             </Button>
           )}
           {only === undefined && group && Object.keys(group.ownedStock ?? {}).length > 0 && (

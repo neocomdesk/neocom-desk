@@ -145,7 +145,7 @@ for (const [size, use] of [
           .getByText(/^To buy for these runs|^Nothing to buy/)
           .waitFor({ timeout: 120_000 });
         await shoot(page, `8-group-progress-${size}`, 6000);
-        await page.getByRole('button', { name: 'Split group stock between plans' }).click();
+        await page.getByRole('button', { name: 'Split stock' }).click();
         await shoot(page, `9-group-shared-${size}`, 2000);
       });
       await step('member plan', async () => {
