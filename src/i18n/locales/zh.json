@@ -14420,7 +14420,8 @@
       "history": "历史",
       "transactions": "交易",
       "appraisal": "估价",
-      "hauling": "运输"
+      "hauling": "运输",
+      "stationTrading": "空间站贸易"
     },
     "hauling": {
       "dataAgeNote": "EVE 大约每 5 分钟刷新一次这些市场价格。",
@@ -15979,7 +15980,60 @@
       "count_other": "{{count}} 项技能"
     },
     "quantityAffix": "×",
-    "expiryAffix": "到期 "
+    "expiryAffix": "到期 ",
+    "stationTrading": {
+      "columns": {
+        "item": "物品",
+        "buyAt": "买入价",
+        "buyAtTip": "比这里最高买单高一档，且不低于本周平均成交价。最高买价是不亏本的最高价格。",
+        "sellAt": "卖出价",
+        "sellAtTip": "你的卖单：比这里最低的卖单低一档，且不高于本周卖单的平均成交价。",
+        "spread": "单件利润",
+        "spreadTip": "扣除经纪人费用和销售税后的单件利润，下方为相对买入价的利润率。",
+        "bought": "买单成交/天",
+        "boughtTip": "在这里卖给买单的数量。每天至少这么多。",
+        "sold": "卖单成交/天",
+        "soldTip": "在这里从卖单买走的数量。每天至少这么多。",
+        "changes": "改价/天",
+        "changesTip": "两侧每天的改价次数。越多，需要跟进的压价越频繁。",
+        "maxBuy": "最高买价",
+        "profit": "利润/天",
+        "profitTip": "上限值：假设你在预算内吃下较慢一侧的全部成交量。",
+        "boughtShort": "买单成交",
+        "soldShort": "卖单成交",
+        "changesShort": "改价"
+      },
+      "groups": {
+        "profit": "利润",
+        "prices": "价格",
+        "fills": "每日"
+      },
+      "budget": "预算",
+      "noLimit": "不限",
+      "freeSlots": "空闲订单位",
+      "noSlots": "一笔空间站贸易需要 2 个空闲订单位：一个买入，一个卖出。",
+      "room_one": "可做 {{count}} 件物品",
+      "room_other": "可做 {{count}} 件物品",
+      "each": "每件 {{isk}} ISK",
+      "dataLine": "最低成交量，{{from}} 至 {{to}}。仅含 {{hub}} 空间站订单；别处的范围买单也在竞争。",
+      "errorTitle": "空间站贸易数据加载失败",
+      "retry": "重试",
+      "noFillsTitle": "{{hub}} 没有近期成交数据",
+      "noPricesTitle": "{{hub}} 没有近期价格",
+      "noDataHint": "这些数据由公开市场快照重建。请稍后再试。",
+      "emptyTitle": "在你的限制内没有可获利的交易",
+      "emptyHint": "提高预算，或少用一些订单位，让每件物品分到更多资金。",
+      "how": {
+        "open": "空间站贸易的计算方式",
+        "title": "计算方式",
+        "prices": "你用买单买入，再在同一空间站挂卖。两个价格都限制在上周实际成交价之内，避免单个异常订单造出虚假利润。经纪人费用和销售税按你的技能和声望计算。不计改价费用。",
+        "fills": "成交量通过每 30 分钟比较公开订单簿得出，实际数量往往更高。任一侧没有成交的物品不会列出。",
+        "slots": "每件物品占用 2 个订单位。预算平均分给空闲订单位能承载的物品。",
+        "limits": "每日利润是上限：这些成交量要与所有其他交易者分享。卖出价超过买入价十倍的物品视为诱饵而排除，在整个新伊甸交易的 PLEX 也不列出。",
+        "hubs": "只有 Jita、Amarr 和 Dodixie 的交易量足以排名。"
+      },
+      "prices": "价格"
+    }
   },
   "error": {
     "title": "出错了",

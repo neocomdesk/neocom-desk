@@ -107,11 +107,16 @@ const TAB_LOADERS = {
   stock: named(() => import('@/features/stockTargets/StockTab'), 'StockTab'),
   history: named(() => import('@/features/market/TransactionsPanel'), 'TransactionsPanel'),
   appraisal: named(() => import('@/features/market/AppraisalPanel'), 'AppraisalPanel'),
+  'station-trading': named(
+    () => import('@/features/market/StationTradingPanel'),
+    'StationTradingPanel'
+  ),
 };
 const OrdersTab = lazy(TAB_LOADERS.orders);
 const StockTab = lazy(TAB_LOADERS.stock);
 const TransactionsPanel = lazy(TAB_LOADERS.history);
 const AppraisalPanel = lazy(TAB_LOADERS.appraisal);
+const StationTradingPanel = lazy(TAB_LOADERS['station-trading']);
 const preloadTab = preloadFrom(TAB_LOADERS);
 
 const ROW_CAP = 15;
@@ -647,6 +652,8 @@ export function Market() {
             {!visitor && tab === 'stock' && <StockTab activeCharacterId={activeCharacterId} />}
 
             {!visitor && tab === 'history' && <TransactionsPanel headerSlots={headerSlots} />}
+
+            {tab === 'station-trading' && <StationTradingPanel />}
 
             {tab === 'appraisal' && (
               <AppraisalPanel

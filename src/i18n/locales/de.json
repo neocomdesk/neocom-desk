@@ -15226,7 +15226,8 @@
       "history": "Verlauf",
       "transactions": "Transaktionen",
       "appraisal": "Schätzung",
-      "hauling": "Transport"
+      "hauling": "Transport",
+      "stationTrading": "Stationshandel"
     },
     "hauling": {
       "dataAgeNote": "EVE aktualisiert diese Marktpreise etwa alle 5 Minuten.",
@@ -16851,7 +16852,60 @@
       "count_other": "{{count}} Skills"
     },
     "quantityAffix": "×",
-    "expiryAffix": "Abl. "
+    "expiryAffix": "Abl. ",
+    "stationTrading": {
+      "columns": {
+        "item": "Gegenstand",
+        "buyAt": "Kaufen zu",
+        "buyAtTip": "Einen Preisschritt über dem besten Kaufauftrag hier, nie unter dem Wochenschnitt. Der maximale Kaufpreis ist der höchste ohne Verlust.",
+        "sellAt": "Verkaufen zu",
+        "sellAtTip": "Dein Verkaufsauftrag: einen Preisschritt unter dem günstigsten hier und nie über dem, was Verkaufsaufträge in dieser Woche im Schnitt erzielt haben.",
+        "spread": "Gewinn je Stück",
+        "spreadTip": "Pro Einheit nach deinen Maklergebühren und der Verkaufssteuer, mit der Marge auf den Kaufpreis.",
+        "bought": "Gekauft/Tag",
+        "boughtTip": "An Kaufaufträge hier verkaufte Einheiten. Mindestens so viele pro Tag.",
+        "sold": "Verkauft/Tag",
+        "soldTip": "Aus Verkaufsaufträgen hier gekaufte Einheiten. Mindestens so viele pro Tag.",
+        "changes": "Preisänderungen/Tag",
+        "changesTip": "Preisänderungen pro Tag auf beiden Seiten. Mehr heißt: öfter nachziehen, weil unterboten wird.",
+        "maxBuy": "Max. Kaufpreis",
+        "profit": "Gewinn/Tag",
+        "profitTip": "Höchstwert: wenn du alles handelst, was die langsamere Seite umgesetzt hat, im Rahmen deines Budgets.",
+        "boughtShort": "Gekauft",
+        "soldShort": "Verkauft",
+        "changesShort": "Änderungen"
+      },
+      "groups": {
+        "profit": "Gewinn",
+        "prices": "Preise",
+        "fills": "Pro Tag"
+      },
+      "budget": "Budget",
+      "noLimit": "Kein Limit",
+      "freeSlots": "Freie Auftragsplätze",
+      "noSlots": "Ein Stationshandel braucht 2 freie Auftragsplätze: einen zum Kaufen, einen zum Verkaufen.",
+      "room_one": "Platz für {{count}} Gegenstand",
+      "room_other": "Platz für {{count}} Gegenstände",
+      "each": "je {{isk}} ISK",
+      "dataLine": "Mindestumsätze, {{from}} bis {{to}}. Gesehen werden nur Aufträge an der Station in {{hub}}; Kaufaufträge mit Reichweite konkurrieren ebenfalls.",
+      "errorTitle": "Stationshandel konnte nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "noFillsTitle": "Keine aktuellen Umsatzzahlen für {{hub}}",
+      "noPricesTitle": "Keine aktuellen Preise für {{hub}}",
+      "noDataHint": "Sie werden aus öffentlichen Marktabbildern neu aufgebaut. Versuche es später noch einmal.",
+      "emptyTitle": "Kein Handel lohnt sich innerhalb deiner Grenzen",
+      "emptyHint": "Erhöhe das Budget oder nutze weniger Auftragsplätze, damit jeder Gegenstand einen größeren Anteil bekommt.",
+      "how": {
+        "open": "Wie der Stationshandel berechnet wird",
+        "title": "So wird das berechnet",
+        "prices": "Du kaufst mit einem Kaufauftrag und stellst an derselben Station wieder ein. Beide Preise sind an das gebunden, was in der letzten Woche wirklich gehandelt wurde, damit ein einzelner Ausreißerauftrag keinen Gewinn vortäuscht. Maklergebühren und Verkaufssteuer folgen deinen Skills und deinem Ansehen. Gebühren für Preisänderungen sind nicht enthalten.",
+        "fills": "Umsätze werden erkannt, indem öffentliche Orderbücher alle 30 Minuten verglichen werden, die echte Zahl ist also oft höher. Ein Gegenstand ohne Umsatz auf einer Seite wird nicht aufgeführt.",
+        "slots": "Jeder Gegenstand belegt 2 Auftragsplätze. Dein Budget wird gleichmäßig auf die Gegenstände verteilt, die deine freien Plätze tragen.",
+        "limits": "Der Gewinn pro Tag ist eine Obergrenze: Die Umsätze teilst du mit allen anderen Händlern. Gegenstände, deren Verkaufspreis mehr als das Zehnfache des Kaufpreises beträgt, gelten als Köder und fehlen, ebenso PLEX, das in ganz New Eden gehandelt wird.",
+        "hubs": "Nur Jita, Amarr und Dodixie haben genug Handel für eine Rangliste."
+      },
+      "prices": "Preise"
+    }
   },
   "error": {
     "title": "Etwas ist schiefgelaufen",
