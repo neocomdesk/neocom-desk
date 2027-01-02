@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { allocateFromRuns, builtInputOffers, usedByRun } from './usedRuns';
+import type { ProductionRunRecord } from '@/db';
+import { allocateFromRuns, builtInputOffers, builtLinks, usedByRun } from './usedRuns';
 
 const source = (over: Partial<Parameters<typeof builtInputOffers>[1][number]> = {}) => ({
   runId: 'a',
@@ -51,5 +52,24 @@ describe('builtInputOffers', () => {
 
   it('offers nothing for a material with no built units left', () => {
     expect(builtInputOffers([line], [source({ typeID: 2 }), source({ available: 0 })])).toEqual([]);
+  });
+});
+
+describe('builtLinks', () => {
+  const t1 = { id: 't1' } as ProductionRunRecord;
+  const t2 = {
+    id: 't2',
+    usedRuns: [{ runId: 't1', quantity: 2, cost: 200 }],
+  } as ProductionRunRecord;
+
+  it('lists where the units of these runs went', () => {
+    expect(builtLinks([t1], [t1, t2])).toEqual({
+      usedIn: [{ run: t2, quantity: 2, cost: 200 }],
+      builtFrom: [],
+    });
+  });
+
+  it('lists what these runs were built from', () => {
+    expect(builtLinks([t2], [t1, t2]).builtFrom).toEqual([{ run: t1, quantity: 2, cost: 200 }]);
   });
 });

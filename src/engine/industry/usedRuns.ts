@@ -1,4 +1,4 @@
-import type { UsedRun } from '@/db';
+import type { ProductionRunRecord, UsedRun } from '@/db';
 import { sum } from '../math';
 
 export interface RunUsage {
@@ -49,6 +49,7 @@ export interface BuiltInputOffer {
   quantity: number;
   cost: number;
   replaced: number;
+  available: number;
   usedRuns: UsedRun[];
 }
 
@@ -57,10 +58,8 @@ export function builtInputOffers(
   sources: readonly BuiltSource[]
 ): BuiltInputOffer[] {
   return lines.flatMap((line) => {
-    const usedRuns = allocateFromRuns(
-      sources.filter((source) => source.typeID === line.typeID),
-      line.quantity
-    );
+    const matching = sources.filter((source) => source.typeID === line.typeID);
+    const usedRuns = allocateFromRuns(matching, line.quantity);
     if (usedRuns.length === 0) return [];
     const quantity = sum(usedRuns.map((used) => used.quantity));
     const cost = sum(usedRuns.map((used) => used.cost));
@@ -69,6 +68,36 @@ export function builtInputOffers(
       Math.max(0, quantity - (line.quantity - line.remainingQuantity))
     );
     const replaced = charged > 0 ? (line.lineCost / line.remainingQuantity) * charged : 0;
-    return [{ typeID: line.typeID, quantity, cost, replaced, usedRuns }];
+    const available = sum(matching.map((source) => source.available));
+    return [{ typeID: line.typeID, quantity, cost, replaced, available, usedRuns }];
   });
+}
+
+export interface BuiltLink {
+  run: ProductionRunRecord | undefined;
+  quantity: number;
+  cost: number;
+}
+
+export function builtLinks(
+  runs: readonly ProductionRunRecord[],
+  allRuns: readonly ProductionRunRecord[]
+): { usedIn: BuiltLink[]; builtFrom: BuiltLink[] } {
+  const here = new Set(runs.map((run) => run.id));
+  const byId = new Map(allRuns.map((run) => [run.id, run]));
+  return {
+    usedIn: allRuns.flatMap((run) => {
+      const taken = (run.usedRuns ?? []).filter((used) => here.has(used.runId));
+      if (taken.length === 0) return [];
+      const quantity = sum(taken.map((used) => used.quantity));
+      return [{ run, quantity, cost: sum(taken.map((used) => used.cost)) }];
+    }),
+    builtFrom: runs.flatMap((run) =>
+      (run.usedRuns ?? []).map(({ runId, quantity, cost }) => ({
+        run: byId.get(runId),
+        quantity,
+        cost,
+      }))
+    ),
+  };
 }

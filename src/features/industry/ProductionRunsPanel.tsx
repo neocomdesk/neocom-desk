@@ -31,6 +31,8 @@ import {
   totalCostColumn,
 } from './productionRunColumns';
 import { builtInputOffers, type BuiltInputLine } from '@/engine/industry/usedRuns';
+import { sum } from '@/engine/math';
+import { BuiltLinks } from './BuiltLinks';
 import type { ProductionRunInput } from './productionRunInput';
 import { SaleLinkingModals } from './SaleLinkingControls';
 import { RunLossModals } from './RunLossModals';
@@ -273,6 +275,12 @@ export function ProductionRunsPanel({
             onRowClick={(r) => openEdit(r.run)}
           />
         )}
+        <BuiltLinks
+          runs={runs}
+          allRuns={allRuns}
+          nameFor={nameFor}
+          left={sum(rows.filter((r) => r.quantityUsed > 0).map((r) => r.remaining))}
+        />
       </CollapsiblePanel>
 
       <Modal

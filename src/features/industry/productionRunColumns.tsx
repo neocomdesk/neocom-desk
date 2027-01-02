@@ -1,14 +1,9 @@
-import type { Translate } from '@/lib/translate';
 import type { DataTableColumn } from '@/components/ui';
 import type { SkillLevels } from '@/engine/industry/types';
 import type { ResolvedStandings } from '@/engine/market/standings';
 import type { ProductionRunRecord } from '@/db';
 import type { ProductionRunSummary } from './productionRunSummary';
-import {
-  ProductionRunLostBadge,
-  ProductionRunUsedBadge,
-  ProductionRunStatusChip,
-} from './ProductionRunStatusChip';
+import { ProductionRunLostBadge, ProductionRunStatusChip } from './ProductionRunStatusChip';
 import { RealizedProfitCell } from './RealizedProfitCell';
 import { SoldSplitButton } from './SaleLinkingControls';
 import type { SaleLinking } from './useSaleLinking';
@@ -18,7 +13,7 @@ import { formatIsk } from '@/lib/isk';
 import { formatDateOnly } from '@/lib/timestamp';
 import { formatCount } from '@/lib/formatCount';
 
-type T = Translate;
+type T = (key: string) => string;
 
 export function loggedAtColumn<Row extends { run: Pick<ProductionRunRecord, 'loggedAt'> }>(
   t: T,
@@ -54,16 +49,7 @@ export function totalCostColumn<Row extends ProductionRunSummary>(t: T): DataTab
     align: 'right',
     className: 'tabular-nums',
     sortValue: (r) => r.netCost,
-    render: (r) => (
-      <>
-        {formatIsk(r.netCost)}
-        {r.quantityUsed > 0 && (
-          <span className="block text-[0.6875rem] font-normal text-text-dim max-sm:hidden">
-            {t('industry.usedCostNote', { cost: formatIsk(r.run.totalCost - r.netCost) })}
-          </span>
-        )}
-      </>
-    ),
+    render: (r) => formatIsk(r.netCost),
   };
 }
 
@@ -75,7 +61,7 @@ export function quantitySoldColumn<Row extends ProductionRunSummary>(t: T): Data
     align: 'right',
     className: 'tabular-nums text-text-dim',
     sortValue: (r) => r.quantitySold,
-    render: (r) => `${formatCount(r.quantitySold)} / ${formatCount(r.run.quantity)}`,
+    render: (r) => `${formatCount(r.quantitySold)} / ${formatCount(r.netQuantity)}`,
   };
 }
 
@@ -112,7 +98,6 @@ export function statusColumn<Row extends ProductionRunSummary>(t: T): DataTableC
     sortValue: (r) => r.status,
     render: (r) => (
       <span className="inline-flex items-center justify-end gap-1.5">
-        {r.quantityUsed > 0 && <ProductionRunUsedBadge count={r.quantityUsed} />}
         {r.quantityLost > 0 && <ProductionRunLostBadge count={r.quantityLost} />}
         <ProductionRunStatusChip status={r.status} />
       </span>

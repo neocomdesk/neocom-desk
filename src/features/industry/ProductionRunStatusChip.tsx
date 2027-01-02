@@ -19,11 +19,6 @@ export function ProductionRunLostBadge({ count }: { count: number }) {
   return <Pill tone="danger">{t('industry.lostBadge', { count })}</Pill>;
 }
 
-export function ProductionRunUsedBadge({ count }: { count: number }) {
-  const { t } = useTranslation();
-  return <Pill outlined>{t('industry.usedBadge', { count })}</Pill>;
-}
-
 export function ProductionRunStatusChip({ status }: { status: ProductionRunStatus }) {
   const { t } = useTranslation();
   return <Pill tone={TONE[status]}>{t(LABEL_KEY[status])}</Pill>;
