@@ -1,14 +1,24 @@
 import { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Fields, FieldsHeading, LoadFailedState, Spinner } from '@/components/ui';
+import {
+  Button,
+  Checkbox,
+  Field,
+  Fields,
+  FieldsHeading,
+  LoadFailedState,
+  Spinner,
+} from '@/components/ui';
+import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Well } from '@/components/ui/Well';
 import { DiscordNotConnected, DiscordPending } from '@/features/corp/discord/DiscordConnect';
 import { DiscordPicker } from '@/features/corp/discord/DiscordPicker';
 import { discordErrorKey } from '@/features/corp/discord/discordSettingsForm';
 import { useDiscordInstall } from '@/features/corp/discord/useDiscordInstall';
-import { ActionResult, CheckboxField } from '@/features/settings/settingsFields';
+import { ActionResult } from '@/features/settings/settingsFields';
 import { callableErrorReason } from '@/lib/callableError';
+import { cx } from '@/lib/cx';
 import { formatDateOnly } from '@/lib/timestamp';
 import { useKeyedLoad, type AsyncLoad } from '@/lib/useAsyncLoad';
 import {
@@ -70,7 +80,7 @@ function Editor({
           })}
         </p>
       </div>
-      <Well tone="warning">
+      <Well tone="warning" className="text-sm">
         {install.paused
           ? t('communities.discord.paused', { name: install.connectedByName })
           : t('communities.discord.readers')}
@@ -103,20 +113,25 @@ function Editor({
             </Field>
           ))}
           <FieldsHeading>{t('communities.discord.include')}</FieldsHeading>
-          {DISCORD_COMMUNITY_OPTIONS.map((option) => (
-            <CheckboxField
-              key={option}
-              id={`${uid}-${option}`}
-              label={t(`communities.discord.options.${option}`)}
-              checked={options[option]}
-              onChange={() =>
-                setDraft({
-                  ...draft,
-                  options: { ...draft.options, [option]: !options[option] },
-                })
-              }
-            />
-          ))}
+          <div className="grid gap-2">
+            {DISCORD_COMMUNITY_OPTIONS.map((option) => (
+              <label
+                key={option}
+                className={cx('flex items-start gap-2 text-sm', tappableRowClassName)}
+              >
+                <Checkbox
+                  checked={options[option]}
+                  onChange={() =>
+                    setDraft({
+                      ...draft,
+                      options: { ...draft.options, [option]: !options[option] },
+                    })
+                  }
+                />
+                {t(`communities.discord.options.${option}`)}
+              </label>
+            ))}
+          </div>
         </Fields>
       )}
       {failed && <ActionResult kind="error">{failed}</ActionResult>}
