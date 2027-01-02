@@ -47,6 +47,7 @@ describe('runDiscordSchedule', () => {
       'Discord DMs',
       'Discord Fleet Op reminders',
       'Discord weekly digest',
+      'Discord market alerts',
     ]);
     expect(HOURLY_DISCORD_JOBS.map((job) => job.name)).toEqual(['Discord role sync']);
   });

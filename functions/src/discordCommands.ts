@@ -1,3 +1,4 @@
+import { ALERT_COMMAND, ALERT_COMMANDS, marketAlertHandlers } from './discordAlertCommands.js';
 import {
   ephemeralReply,
   type Interaction,
@@ -79,6 +80,7 @@ export const DISCORD_COMMANDS = [
   memberCommand(POPS_COMMAND, 'Moon pops in the next 7 days'),
   memberCommand(OPS_COMMAND, 'Upcoming Fleet Ops'),
   ...MARKET_COMMANDS,
+  ...ALERT_COMMANDS,
 ] as const;
 
 const reply = (content: string): InteractionResponse => ephemeralReply(content);
@@ -196,8 +198,9 @@ export interface DiscordInteractionDeps extends Pick<DiscordBot, 'rest' | 'log'>
 
 export function discordInteractionHandlers(deps: DiscordInteractionDeps): InteractionHandlers {
   const market = marketHandlers(deps.market);
+  const alerts = marketAlertHandlers(deps);
   return {
-    autocomplete: market.autocomplete,
+    autocomplete: { ...market.autocomplete, [ALERT_COMMAND]: alerts.autocomplete },
     commands: {
       [COMMAND_NAME]: neocomdeskCommandHandler({
         [CONNECT]: connectCommandHandler(deps.db, deps.now),
@@ -206,6 +209,7 @@ export function discordInteractionHandlers(deps: DiscordInteractionDeps): Intera
       }),
       ...memberCommandHandlers(deps),
       ...market.commands,
+      [ALERT_COMMAND]: alerts.command,
     },
     components: {
       [LINK_BUTTON_ID]: linkButtonHandler(deps),

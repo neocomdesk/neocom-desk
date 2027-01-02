@@ -26,6 +26,7 @@ export interface Interaction {
   application_id: string;
   guild_id?: string;
   channel_id?: string;
+  app_permissions?: string;
   member?: {
     permissions?: string;
     nick?: string | null;

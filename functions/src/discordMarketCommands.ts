@@ -33,7 +33,7 @@ const CHOICE_NAME_MAX = 100;
 const INDEX_TTL_MS = MINUTE_MS;
 const NAMES_PER_CALL = 1000;
 
-const itemOption = {
+export const itemOption = {
   type: 3,
   name: 'item',
   description: 'Item name',
@@ -42,7 +42,16 @@ const itemOption = {
   max_length: CHOICE_NAME_MAX,
 } as const;
 
-const hubName = (id: string): string => id[0]!.toUpperCase() + id.slice(1);
+export const hubName = (id: string): string => id[0]!.toUpperCase() + id.slice(1);
+
+export const hubOption = {
+  type: 3,
+  name: 'hub',
+  description: 'Trade hub, Jita if left out',
+  choices: SNAPSHOT_HUBS.map((hub) => ({ name: hubName(hub.id), value: hub.id })),
+} as const;
+
+export const hubOf = (id: string) => SNAPSHOT_HUBS.find((h) => h.id === id) ?? SNAPSHOT_HUBS[0];
 
 export const MARKET_COMMANDS = [
   {
@@ -50,15 +59,7 @@ export const MARKET_COMMANDS = [
     description: 'Trade hub price of an item',
     type: 1,
     dm_permission: false,
-    options: [
-      itemOption,
-      {
-        type: 3,
-        name: 'hub',
-        description: 'Trade hub, Jita if left out',
-        choices: SNAPSHOT_HUBS.map((hub) => ({ name: hubName(hub.id), value: hub.id })),
-      },
-    ],
+    options: [itemOption, hubOption],
   },
   {
     name: CONTRACTS_COMMAND,
@@ -194,7 +195,7 @@ export type PublicMarket = ReturnType<typeof createPublicMarket>;
 
 type ItemList = (app: DiscordApp) => Promise<Item[]>;
 
-function optionValue(interaction: Interaction, name: string): string {
+export function optionValue(interaction: Interaction, name: string): string {
   const value = interaction.data?.options?.find((o) => o.name === name)?.value;
   return typeof value === 'string' ? value : '';
 }
@@ -209,7 +210,7 @@ function matches(items: readonly Item[], typed: string): Item[] {
     .slice(0, CHOICE_MAX);
 }
 
-function autocomplete(items: ItemList): InteractionHandler {
+export function itemAutocomplete(items: ItemList): InteractionHandler {
   return async (interaction, app) => {
     let loaded: Item[] = [];
     await finishedWithin(
@@ -224,9 +225,9 @@ function autocomplete(items: ItemList): InteractionHandler {
   };
 }
 
-function itemCommand(
+export function itemCommand(
   items: ItemList,
-  answer: (item: Item, interaction: Interaction) => Promise<string>
+  answer: (item: Item, interaction: Interaction, app: DiscordApp) => Promise<string>
 ): InteractionHandler {
   return async (interaction, app) =>
     deferReply(async () => {
@@ -235,13 +236,18 @@ function itemCommand(
       const item = (await items(app)).find((candidate) => candidate.key === key);
       return ephemeralReply(
         item
-          ? await answer(item, interaction)
+          ? await answer(item, interaction, app)
           : `No item named "${cleanName(typed)}". Pick one from the list as you type.`
       );
     });
 }
 
-const isk = (value: number): string => `${value.toLocaleString('en-US')} ISK`;
+export const isk = (value: number): string => `${value.toLocaleString('en-US')} ISK`;
+
+export function signedPercent(value: number, before: number): string {
+  const change = ((value - before) / before) * 100;
+  return `${change > 0 ? '+' : ''}${change.toFixed(1)}%`;
+}
 
 const TREND_DAYS = [7, 30];
 
@@ -255,16 +261,14 @@ function priceLine(
   const changes = TREND_DAYS.flatMap((days) => {
     const before = series[dates.indexOf(addDays(dates.at(-1)!, -days))];
     if (before == null) return [];
-    const change = ((latest - before) / before) * 100;
-    return [`${days}d ${change > 0 ? '+' : ''}${change.toFixed(1)}%`];
+    return [`${days}d ${signedPercent(latest, before)}`];
   });
   return `${label} ${isk(latest)}${changes.length ? ` (${changes.join(', ')})` : ''}`;
 }
 
 function priceCommand(market: PublicMarket): InteractionHandler {
   return itemCommand(market.items, async (item, interaction) => {
-    const chosen = optionValue(interaction, 'hub');
-    const hub = SNAPSHOT_HUBS.find((h) => h.id === chosen) ?? SNAPSHOT_HUBS[0];
+    const hub = hubOf(optionValue(interaction, 'hub'));
     const stored = await market.openPrices(item.typeId);
     const series = stored?.stations[String(hub.stationId)];
     const title = `**${item.name}** · ${hubName(hub.id)}`;
@@ -340,8 +344,8 @@ export function marketHandlers(market: PublicMarket): {
       [CONTRACTS_COMMAND]: contractsCommand(market),
     },
     autocomplete: {
-      [PRICE_COMMAND]: autocomplete(market.items),
-      [CONTRACTS_COMMAND]: autocomplete(market.contractItems),
+      [PRICE_COMMAND]: itemAutocomplete(market.items),
+      [CONTRACTS_COMMAND]: itemAutocomplete(market.contractItems),
     },
   };
 }
