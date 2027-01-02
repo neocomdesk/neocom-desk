@@ -364,7 +364,7 @@ describe('Market Browser', () => {
 });
 
 describe('Price History tab (issue #11)', () => {
-  it('defaults to Order Book; opening Price History fetches and shows the chart', async () => {
+  it('defaults to Order Book; Price History charts the history the item facts already read', async () => {
     const historyHits = { count: 0 };
     server.use(
       ordersHandler({ count: 0 }),
@@ -388,7 +388,8 @@ describe('Price History tab (issue #11)', () => {
     await user.click(await screen.findByText('Rifter'));
     await screen.findByRole('table', { name: 'Sell Orders' });
     expect(screen.getByRole('tab', { name: 'Order Book', selected: true })).toBeInTheDocument();
-    expect(historyHits.count).toBe(0);
+    expect(await screen.findByText('1 of 90 days')).toBeInTheDocument();
+    expect(historyHits.count).toBe(1);
 
     await user.click(screen.getByRole('tab', { name: 'Price History' }));
 

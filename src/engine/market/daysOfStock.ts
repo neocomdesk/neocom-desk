@@ -28,6 +28,19 @@ export function stockReadings(series: {
   return readings.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+export function soldPerDayEnding(
+  history: readonly { date: string; volume: number }[],
+  date: string,
+  windowDays: number = SOLD_PER_DAY_WINDOW_DAYS
+): number {
+  const from = shiftUtcDate(date, -(windowDays - 1));
+  const sold = history.reduce(
+    (sum, day) => (day.date >= from && day.date <= date ? sum + day.volume : sum),
+    0
+  );
+  return sold / windowDays;
+}
+
 export function daysOfStock(
   readings: readonly StockReading[],
   history: readonly { date: string; volume: number }[],
@@ -35,13 +48,8 @@ export function daysOfStock(
 ): DaysOfStockPoint[] {
   const points: DaysOfStockPoint[] = [];
   for (const { date, units } of readings) {
-    const from = shiftUtcDate(date, -(windowDays - 1));
-    const sold = history.reduce(
-      (sum, day) => (day.date >= from && day.date <= date ? sum + day.volume : sum),
-      0
-    );
-    if (!(sold > 0)) continue;
-    const soldPerDay = sold / windowDays;
+    const soldPerDay = soldPerDayEnding(history, date, windowDays);
+    if (!(soldPerDay > 0)) continue;
     points.push({ date, units, soldPerDay, days: units / soldPerDay });
   }
   return points;

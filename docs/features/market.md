@@ -98,7 +98,7 @@ Item tabs (`Tabs`, state `itemTab` in URL `browser.itemTab`): **Order book** | *
 
 | Feature | Where | Notes |
 | --- | --- | --- |
-| Summary strip: best sell, best buy, spread (ISK and %) | `MarketOrderBook.tsx:OrderBookSummaryStrip` | Hidden < sm (phone toggle carries best prices) |
+| Summary strip: spread (ISK and %), item facts, turn-in | `MarketOrderBook.tsx:OrderBookSummaryStrip` | All widths; best prices are in the Sell/Buy table headers and the phone toggle |
 | Hub comparison line | `HubComparisonLine` | Only while a Jump Range replaced header scope: hub's best sell/buy vs in-range best, signed %, ("125x" past 10x), jumps link (centred; opens the route view), "View <hub>" button (clears range) |
 | Sell and Buy cards | `OrderSideCard` | Stacked Sell over Buy at all widths (decision `20261004-100214`). Heading: count + best price. Sell sorted price asc, Buy desc, default; price ties broken by distance (`engine/market/orderBookDepth.ts:sortBookSide`) |
 | Phone Sell/Buy toggle | `BookSideToggle` | One side at a time; other side CSS-hidden (no remount); each segment shows count + best |
@@ -117,6 +117,15 @@ Item tabs (`Tabs`, state `itemTab` in URL `browser.itemTab`): **Order book** | *
 | Empty | per side | Sell: nothing selling; with station filter / narrowing filters / blueprint hints. Blueprint with empty book links to BPC sourcing (BPCs are contract only, `bpcSourcingHref`) |
 | Error | `orderBookFailed` | ESI 420 / Error Budget refusal: distinct "failed" EmptyState with Retry (not "nobody is selling") |
 | Loading | Spinner until first view; All regions keeps previous data while fanning |
+
+Item facts (`ItemFacts`, `src/engine/market/itemFacts.ts`) are chips in the summary strip, so on the Order book tab only, and not in All regions:
+
+| Chip | Shown | Source |
+| --- | --- | --- |
+| vs 90d (amber from +20%) | latest traded day at most 2 days old (`priceVsMedian.ts`) | viewed region's daily history |
+| Price war | 3 or more of the 5 cheapest sell orders issued or re-priced in the last 6 h | sell orders of the Trade Hub station or Region, before the Browser filters; not while a Jump Range is set |
+| Stock | Trade Hub mode with no Jump Range; not for global-market items | units within 10% of best sell / 30-day sold per day (`daysOfStock.ts`) |
+| Traded | fewer than 30 traded days of 90; replaces the other three | daily history |
 
 Engine / data:
 
@@ -725,6 +734,16 @@ Scope matrix: Browser, Variations, Compare, Price History, Appraisal, Hauling = 
 The bot answers `/price` and `/contracts` (public data, replies shown to the caller) and `/alert` (Manage Server only). `/alert price` posts in its channel when a hub's lowest sell crosses a target, checked every 15 minutes. `/alert daily` adds an item to that channel's report, posted once a day after 12:00 UTC from the Open Price snapshot. A server keeps at most 20 alerts. Code: `functions/src/discordMarketCommands.ts`, `discordAlertCommands.ts`, `discordAlertRun.ts`.
 
 ## What viewers ask
+
+### Is now a good time to buy or sell this item?
+
+Open it in Market. On the Order book tab, next to the spread, it shows the price against its 90 day median, a price war mark when sellers are re-pricing fast, and how many days the stock at the hub would last. It gives the facts; the call is yours.
+
+- Why: One price alone doesn't tell you if it is high or low for that item.
+- Page: `/market/browser`
+- Login: not needed
+- Also asked as: price high or low, should I sell now, 90 day, price war, how crowded, thin market, days of stock
+- Answer id: `market-item-facts`
 
 ### How do I find an item near me?
 

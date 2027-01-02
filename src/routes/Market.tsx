@@ -59,6 +59,7 @@ import { useMarketQuickbar } from '@/features/market/useMarketQuickbar';
 import { useMarketOrderTables } from '@/features/market/useMarketOrderTables';
 import { useMarketOrderBookView } from '@/features/market/useMarketOrderBookView';
 import { PriceHistoryPanel } from '@/features/market/PriceHistoryPanel';
+import { ItemFacts } from '@/features/market/ItemFacts';
 import { VariationsTable } from '@/features/market/VariationsTable';
 import { quickbarToPasteText } from '@/features/market/quickbar';
 import { usePageItemActions } from '@/features/market/usePageItemActions';
@@ -355,6 +356,7 @@ export function Market() {
     regionsUnavailable,
     orderBookView,
     loadedView,
+    placeSellOrders,
     sortedSell,
     sortedBuy,
     shownSell,
@@ -1053,7 +1055,18 @@ export function Market() {
                             bestBuy={loadedView?.summary.bestBuy ?? null}
                             item={selectedItem}
                             hub={effectiveHub}
-                          />
+                          >
+                            {!allRegions && resolvedRegion && (
+                              <ItemFacts
+                                regionId={resolvedRegion.regionId}
+                                typeId={selectedTypeId}
+                                sellOrders={placeSellOrders}
+                                atStation={
+                                  effectiveLocation.mode === 'hub' && !resolvedRegion.override
+                                }
+                              />
+                            )}
+                          </OrderBookSummaryStrip>
                           <BookSideToggle
                             side={phoneSide}
                             onChange={setPhoneSide}
