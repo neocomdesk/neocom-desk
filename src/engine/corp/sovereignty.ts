@@ -32,6 +32,17 @@ export function raidHeadline(
   };
 }
 
+export function sovHolders(
+  systems: readonly {
+    solar_system_id: number;
+    claim?: { alliance?: { alliance_id?: number } };
+  }[]
+): Map<number, number | null> {
+  return new Map(
+    systems.map((system) => [system.solar_system_id, system.claim?.alliance?.alliance_id ?? null])
+  );
+}
+
 export function allianceSpace(
   systems: readonly { systemId: number; allianceId: number | null }[],
   allianceId: number

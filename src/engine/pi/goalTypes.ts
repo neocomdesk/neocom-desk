@@ -113,7 +113,7 @@ export interface Flow {
   jumps?: number | null;
 }
 
-export type JumpsFn = (fromPlanetId: number, to: number | 'hub') => number | null;
+export type JumpsFn = (from: number | 'hub', to: number | 'hub') => number | null;
 
 export interface HaulEffort {
   m3JumpsPerHour: number;

@@ -20031,7 +20031,9 @@
         "no-route": "固定的方式无法到达 {{to}}，因此这一段使用规划器推荐的路线。",
         "no-list-off": "“经由 Thera / Turnur 路线”已关闭，因此无法检查固定的方式。这一段使用规划器推荐的路线。",
         "no-list-unavailable": "无法连接 EVE-Scout，因此无法检查固定的方式。这一段使用规划器推荐的路线。",
-        "no-bridge": "“使用跳跃桥”已关闭，或没有已知的 Ansiblex，因此这一段使用规划器推荐的路线。"
+        "no-bridge": "“使用跳跃桥”已关闭，或没有已知的 Ansiblex，因此这一段使用规划器推荐的路线。",
+        "capital": "{{ship}}是旗舰级舰船，旗舰无法使用 Ansiblex，因此这一段使用规划器推荐的路线。",
+        "no-usable-bridge": "前往{{to}}的路上没有该角色可用的 Ansiblex，因此这一段使用规划器推荐的路线。"
       },
       "pickDestination": "添加一个停靠点，即可通过固定的虫洞飞往那里。"
     },
@@ -20306,7 +20308,11 @@
       "removeLabel": "移除 {{name}}",
       "lookupLoading": "星系列表仍在加载",
       "searchBusy": "另一个搜索正在运行",
-      "pasteEmpty": "请先粘贴星门列表"
+      "pasteEmpty": "请先粘贴星门列表",
+      "accessUnchecked": "通行权限未核实：只有持有{{system}}的联盟可以使用此 Ansiblex",
+      "closedBoth": "无法通行",
+      "closedFrom": "无法从{{system}}通行",
+      "closedHint": "只有持有跳跃起点星系的联盟可以使用该 Ansiblex。"
     },
     "waypoints": {
       "action": "在游戏中设置航点",

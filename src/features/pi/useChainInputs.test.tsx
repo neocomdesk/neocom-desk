@@ -46,7 +46,18 @@ describe('useChainInputs', () => {
     first.unmount();
     const again = renderHook(() => useChainInputs(advice, pi, true));
     expect(again.result.current.jumps?.(1, 2)).toBe(4);
-    expect(jumpsBetween).toHaveBeenCalledTimes(1);
+    expect(jumpsBetween).toHaveBeenCalledTimes(2);
+  });
+
+  it('counts each direction apart, since an Ansiblex can be one-way', async () => {
+    jumpsBetween.mockImplementation((async (a: number, b: number) => ({
+      kind: 'known',
+      jumps: a < b ? 4 : 7,
+    })) as never);
+    const { result } = renderHook(() => useChainInputs(advice, pi, true));
+    await waitFor(() => expect(result.current.key).not.toBeNull());
+    expect(result.current.jumps!(1, 2)).toBe(4);
+    expect(result.current.jumps!(2, 1)).toBe(7);
   });
 
   it('counts nothing while not asked to', () => {

@@ -82,3 +82,13 @@ describe('loadJumpsFromCurrent', () => {
     expect(await loadJumpsFromCurrent(91)).toBeNull();
   });
 });
+
+describe('loadJumpsFromCurrent', () => {
+  it('judges Ansiblex access as the Character it counts for', async () => {
+    sweep.origin.mockResolvedValue(1);
+    sweep.basis.mockResolvedValue({ rules: {}, network: {} });
+    sweep.distances.mockResolvedValue({ kind: 'known', jumps: new Map() });
+    await loadJumpsFromCurrent(7);
+    expect(sweep.basis).toHaveBeenCalledWith(7);
+  });
+});

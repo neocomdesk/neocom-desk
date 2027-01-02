@@ -209,6 +209,19 @@ describe('localRoutesFromOrigin', () => {
     });
   });
 
+  it('flies a one-way connection only toward the origin it was asked for', async () => {
+    const usable = await localRoutesFromOrigin(HUB, [FAR], {}, { oneWayConnections: [[FAR, HUB]] });
+    expect(usable).toEqual({ kind: 'known', routes: new Map([[FAR, [FAR, HUB]]]) });
+
+    const against = await localRoutesFromOrigin(
+      HUB,
+      [FAR],
+      {},
+      { oneWayConnections: [[HUB, FAR]] }
+    );
+    expect(against).toEqual({ kind: 'known', routes: new Map([[FAR, [FAR, LOW, HUB]]]) });
+  });
+
   it('gives the origin itself a one-system route', async () => {
     const result = await localRoutesFromOrigin(HUB, [HUB]);
     expect(result).toEqual({ kind: 'known', routes: new Map([[HUB, [HUB]]]) });

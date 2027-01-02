@@ -43,7 +43,7 @@ function useColonyJumps(
   const counted = cachedPairs?.key === wanted;
   const count = useCallback(async () => {
     const ids = systemKey === '' ? [] : systemKey.split(',').map(Number);
-    const pairIds = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => [a, b] as const));
+    const pairIds = ids.flatMap((a) => ids.filter((b) => b !== a).map((b) => [a, b] as const));
     const between = await Promise.all(
       pairIds.map(([a, b]) =>
         jumpsBetween(a, b, basis)
@@ -53,7 +53,7 @@ function useColonyJumps(
     );
     cachedPairs = {
       key: wanted,
-      byPair: new Map(pairIds.map(([a, b], i) => [`${a}-${b}`, between[i]])),
+      byPair: new Map(pairIds.map(([a, b], i) => [`${a}>${b}`, between[i]])),
     };
     return cachedPairs;
   }, [basis, systemKey, wanted]);
@@ -63,12 +63,12 @@ function useColonyJumps(
   return useMemo(() => {
     if (!enabled || !pairs || pairs.key !== wanted) return { fn: undefined, key: null };
     const fn: JumpsFn = (from, to) => {
-      if (to === 'hub') return null;
+      if (from === 'hub' || to === 'hub') return null;
       const a = systemOf.get(from);
       const b = systemOf.get(to);
       if (a === undefined || b === undefined) return null;
       if (a === b) return 0;
-      return pairs.byPair.get(a < b ? `${a}-${b}` : `${b}-${a}`) ?? null;
+      return pairs.byPair.get(`${a}>${b}`) ?? null;
     };
     return { fn, key: wanted };
   }, [pairs, wanted, systemOf, enabled]);

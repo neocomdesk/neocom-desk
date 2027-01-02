@@ -149,12 +149,16 @@ describe('useTripRoute', () => {
   });
 
   describe('bridges', () => {
+    const BOTH_WAYS = [
+      { fromId: FROM, toId: STOP, name: 'gate', unchecked: true },
+      { fromId: STOP, toId: FROM, name: 'gate', unchecked: true },
+    ];
+
     it('uses the saved gates when the link says Ansiblex bridges are on', async () => {
-      const records = [gateRecord(FROM, STOP)];
-      gates.records = records;
+      gates.records = [gateRecord(FROM, STOP)];
       const { result } = await trip({ jb: true });
-      expect(lastRequest().bridges).toBe(records);
-      expect(result.current.bridges).toBe(records);
+      expect(lastRequest().bridges).toEqual(BOTH_WAYS);
+      expect(result.current.bridges).toBe(lastRequest().bridges);
       expect(result.current.bridgeQuery.enabled).toBe(true);
     });
 
@@ -162,7 +166,7 @@ describe('useTripRoute', () => {
       await db.settings.put({ key: ROUTE_BRIDGES_KEY, value: true });
       gates.records = [gateRecord(FROM, STOP)];
       await trip();
-      await waitFor(() => expect(lastRequest().bridges).toHaveLength(1));
+      await waitFor(() => expect(lastRequest().bridges).toEqual(BOTH_WAYS));
     });
 
     it('uses no gates when the link turns bridges off over a saved on', async () => {

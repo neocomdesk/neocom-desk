@@ -177,7 +177,7 @@ describe('planBest', () => {
     };
     expect(planBest(input, pi).plan.factoryHost?.planetId).toBe(1);
 
-    const jumps = (from: number, to: number | 'hub') =>
+    const jumps = (from: number | 'hub', to: number | 'hub') =>
       to === 'hub' ? (from === 1 ? 28 : 2) : from === to ? 0 : 30;
     const best = planBest({ ...input, jumps }, pi);
     expect(best.plan.factoryHost?.planetId).toBe(2);

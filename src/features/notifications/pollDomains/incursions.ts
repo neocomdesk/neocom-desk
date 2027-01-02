@@ -42,7 +42,7 @@ export const incursionDomain = defineDomain<
     if (feed === null) return null;
     if (feed.entries.length === 0) return [];
     const { incursionNearbyJumps: withinJumps } = await currentThresholds(characterId);
-    const basis = await loadJumpBasis();
+    const basis = await loadJumpBasis(characterId);
     const distances = await localJumpDistances(originSystemId, basis.rules, basis.network);
     if (distances.kind === 'unknown') return null;
     return feed.entries

@@ -11,11 +11,21 @@ import {
   textActionClassName,
   Tooltip,
 } from '@/components/ui';
+import { Pill } from '@/components/ui/Pill';
 import { type CharacterRecord } from '@/db';
 import { useCharacters } from '@/features/character/useCharacters';
-import { parseGateList, type GateListError, type SystemLookup } from '@/engine/route/ansiblex';
+import {
+  bridgeAccess,
+  parseGateList,
+  type BridgePilot,
+  type GateListError,
+  type SystemLookup,
+} from '@/engine/route/ansiblex';
+import { useBridgePilot } from '@/features/route/bridgeAccess';
 import type { SolarSystemEntry } from '@/sde/marketTypes';
 import { entriesInDraft } from '@/lib/entriesInDraft';
+import { cx } from '@/lib/cx';
+import { focusRingClassName } from '@/components/ui/controlStyles';
 import {
   ANSIBLEX_SEARCH_ENDPOINTS,
   findGatesWithCharacter,
@@ -108,6 +118,31 @@ function CharacterSearchRow({
   );
 }
 
+function closedEnds(gate: { fromId: number; toId: number }, pilot: BridgePilot): number[] {
+  return [gate.fromId, gate.toId].filter((id) => bridgeAccess(id, pilot) === 'closed');
+}
+
+function ClosedBridgeMark({
+  shut,
+  nameOfSystem,
+}: {
+  shut: readonly number[];
+  nameOfSystem: (id: number) => string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Tooltip content={t('travel.bridges.closedHint')} openOnTap>
+      <span tabIndex={0} className={cx('rounded-xs', focusRingClassName)}>
+        <Pill tone="warning">
+          {shut.length === 2
+            ? t('travel.bridges.closedBoth')
+            : t('travel.bridges.closedFrom', { system: nameOfSystem(shut[0]) })}
+        </Pill>
+      </span>
+    </Tooltip>
+  );
+}
+
 function pasteErrorText(error: GateListError, t: ReturnType<typeof useTranslation>['t']): string {
   const names = error.names.join(', ');
   return t(`travel.bridges.pasteError.${error.reason}`, {
@@ -131,6 +166,7 @@ export function AnsiblexGatesDialog({
   const characters = useCharacters();
   const gates = useAnsiblexGates() ?? [];
   const lookup = useSystemLookup(systems);
+  const pilot = useBridgePilot(gates.length > 0);
   const [pasted, setPasted] = useState('');
   const [pasteResult, setPasteResult] = useState<{
     added: number;
@@ -280,33 +316,46 @@ export function AnsiblexGatesDialog({
           {gates.length === 0 ? (
             <p className="text-text-dim">{t('travel.bridges.none')}</p>
           ) : (
-            <ul className="space-y-1">
-              {gates.map((gate) => (
-                <li key={gate.id} className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-semibold">
-                    {t('travel.bridges.ends', {
-                      from: nameOfSystem(gate.fromId),
-                      to: nameOfSystem(gate.toId),
-                    })}
-                  </span>
-                  <span className="min-w-0 truncate">{gate.name}</span>
-                  <span className="text-text-dim">
-                    {gate.source === 'paste'
-                      ? t('travel.bridges.pasted')
-                      : t('travel.bridges.foundBy', {
-                          names: gate.foundBy.map(nameOfCharacter).join(', '),
-                        })}
-                  </span>
-                  <button
-                    type="button"
-                    className={textActionClassName()}
-                    aria-label={t('travel.bridges.removeLabel', { name: gate.name })}
-                    onClick={() => void removeAnsiblexGate(gate.id)}
-                  >
-                    {t('travel.bridges.remove')}
-                  </button>
-                </li>
-              ))}
+            <ul className="space-y-3">
+              {gates.map((gate) => {
+                const shut = closedEnds(gate, pilot);
+                return (
+                  <li key={gate.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="font-semibold">
+                      {t('travel.bridges.ends', {
+                        from: nameOfSystem(gate.fromId),
+                        to: nameOfSystem(gate.toId),
+                      })}
+                    </span>
+                    {shut.length > 0 && (
+                      <ClosedBridgeMark shut={shut} nameOfSystem={nameOfSystem} />
+                    )}
+                    <span
+                      className={cx(
+                        'flex min-w-0 flex-wrap items-baseline gap-x-2',
+                        shut.length > 0 && 'basis-full'
+                      )}
+                    >
+                      <span className="min-w-0 truncate">{gate.name}</span>
+                      <span className="text-text-dim">
+                        {gate.source === 'paste'
+                          ? t('travel.bridges.pasted')
+                          : t('travel.bridges.foundBy', {
+                              names: gate.foundBy.map(nameOfCharacter).join(', '),
+                            })}
+                      </span>
+                      <button
+                        type="button"
+                        className={textActionClassName()}
+                        aria-label={t('travel.bridges.removeLabel', { name: gate.name })}
+                        onClick={() => void removeAnsiblexGate(gate.id)}
+                      >
+                        {t('travel.bridges.remove')}
+                      </button>
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

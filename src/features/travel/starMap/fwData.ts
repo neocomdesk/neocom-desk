@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { parseFwSystems, type FwSystemState } from '@/engine/starMap/fwNearest';
 import { getFactionWarfareSystems, type FactionWarfareSystem } from '@/esi/endpoints';
-import { loadGlobalCached } from './layers/layerParts';
+import { loadGlobalCached } from '@/esi/globalCache';
 
 export async function loadFwSystems() {
   const result = await loadGlobalCached<FactionWarfareSystem[]>('fw-systems', (options) =>

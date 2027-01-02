@@ -4,7 +4,7 @@ import { jumpsBetween, useSharedJumpBasis } from '@/features/route/jumpBasis';
 import { idSetKey } from '@/lib/idSetKey';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 
-const pairKey = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+const pairKey = (from: number, to: number) => `${from}>${to}`;
 
 export function useGoalJumps(
   colonies: readonly { planet_id: number; solar_system_id: number }[],
@@ -15,8 +15,8 @@ export function useGoalJumps(
   const load = useCallback(async () => {
     const ids = systemKey.split(',').map(Number);
     const pairs = [
-      ...ids.map((id) => [id, hubSystemId] as const),
-      ...ids.flatMap((a, i) => ids.slice(i + 1).map((b) => [a, b] as const)),
+      ...ids.flatMap((id) => [[id, hubSystemId] as const, [hubSystemId, id] as const]),
+      ...ids.flatMap((a) => ids.filter((b) => b !== a).map((b) => [a, b] as const)),
     ];
     return new Map(
       await Promise.all(
@@ -36,7 +36,7 @@ export function useGoalJumps(
     if (!data) return undefined;
     const systemOf = new Map(colonies.map((colony) => [colony.planet_id, colony.solar_system_id]));
     return (from, to) => {
-      const a = systemOf.get(from);
+      const a = from === 'hub' ? hubSystemId : systemOf.get(from);
       const b = to === 'hub' ? hubSystemId : systemOf.get(to);
       if (a === undefined || b === undefined) return null;
       return a === b ? 0 : (data.get(pairKey(a, b)) ?? null);

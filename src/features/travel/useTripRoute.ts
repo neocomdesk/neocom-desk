@@ -53,6 +53,7 @@ export function useTripRoute({
       },
       bridgeOverride: params.jb,
       barredFromHighsec: shipBarredFromHighsec(routeShip.ship),
+      shipGroupId: routeShip.ship?.groupId ?? null,
     });
   const jumpDrive = useRouteJump();
   const jumpStart = useJumpStart(jumpDrive.setup !== null);

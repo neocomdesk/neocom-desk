@@ -1,4 +1,4 @@
-import { bridgeBetween, bridgeConnections, type AnsiblexGate } from './ansiblex';
+import { bridgeBetween, bridgeConnections, type AnsiblexHop } from './ansiblex';
 import { lightYearDistance, type SystemPosition } from './jumpDrive';
 import {
   jumpWayFacts,
@@ -37,7 +37,7 @@ import type { TripLeg, TripPlan } from './tripPlan';
 export type RouteStep =
   | { kind: 'gate' }
   | { kind: 'hole'; hole: TheraConnection }
-  | { kind: 'bridge'; gate: AnsiblexGate }
+  | { kind: 'bridge'; gate: AnsiblexHop }
   | { kind: 'jump'; distanceLy: number };
 
 export interface RouteSafetyTripRow extends RouteSafetyRow {
@@ -53,7 +53,7 @@ export interface RouteSafetyWayHole {
 export interface RouteSafetyWayBridge {
   from: number;
   to: number;
-  gate: AnsiblexGate;
+  gate: AnsiblexHop;
 }
 
 export interface RouteSafetyWay {
@@ -118,20 +118,18 @@ export function gatesOverLongerHoles<T extends PlannedTrip>(trip: T): T {
   return { ...trip, plan: { ...plan, legs, reordered } };
 }
 
+export type TripNetwork = HoleNetwork & { oneWayConnections: [number, number][] };
+
 export function routeSafetyNetwork(
   holes: readonly HoleEnds[],
-  bridges: readonly AnsiblexGate[]
-): HoleNetwork {
-  const holeNet = holeNetwork(holes);
-  return {
-    extraConnections: [...holeNet.extraConnections, ...bridgeConnections(bridges)],
-    freeSystems: holeNet.freeSystems,
-  };
+  bridges: readonly AnsiblexHop[]
+): TripNetwork {
+  return { ...holeNetwork(holes), oneWayConnections: bridgeConnections(bridges) };
 }
 
 export function planLegAlternatives(
   trip: PlannedTrip,
-  network: { holes: readonly HoleEnds[]; bridges: readonly AnsiblexGate[] },
+  network: { holes: readonly HoleEnds[]; bridges: readonly AnsiblexHop[] },
   pins: { tokens: readonly string[]; listed: readonly PinnableHole[] | null },
   jump: JumpContext | null = null
 ): { legs: LegAlternatives[]; systemIds: number[] } {
@@ -173,7 +171,7 @@ export interface RouteSafetyTripInput {
   pins: readonly string[];
   holes: readonly TheraConnection[];
   listed: readonly TheraConnection[] | null;
-  bridges: readonly AnsiblexGate[] | null;
+  bridges: readonly AnsiblexHop[] | null;
   systems: ReadonlyMap<number, RouteSafetySystemEntry>;
   regionNames: ReadonlyMap<number, string>;
   activity: RouteSafetyActivity | null;
@@ -231,7 +229,7 @@ export function hopsOf(rows: readonly Pick<RouteSafetyTripRow, 'entry' | 'system
 function stepReader(
   graph: JumpGraph,
   holes: readonly TheraConnection[],
-  bridges: readonly AnsiblexGate[],
+  bridges: readonly AnsiblexHop[],
   positions: ReadonlyMap<number, SystemPosition> | null
 ): (systems: readonly number[]) => (RouteStep | null)[] {
   const stepOf = (from: number, to: number): RouteStep => {

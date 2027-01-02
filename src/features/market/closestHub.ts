@@ -13,7 +13,10 @@ async function workOutClosestHub(characterId: number): Promise<HubId | null> {
     import('@/features/route/jumpBasis'),
     import('@/features/route/localRoute'),
   ]);
-  const [origin, basis] = await Promise.all([loadCurrentSystemId(characterId), loadJumpBasis()]);
+  const [origin, basis] = await Promise.all([
+    loadCurrentSystemId(characterId),
+    loadJumpBasis(characterId),
+  ]);
   if (origin === null) return null;
   const distances = await localJumpDistances(origin, basis.rules, basis.network);
   return distances.kind === 'known' ? (nearestHub(TRADE_HUBS, distances.jumps)?.id ?? null) : null;

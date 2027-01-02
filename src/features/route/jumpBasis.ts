@@ -1,8 +1,11 @@
 import { createContext, createElement, useContext, useMemo, type ReactNode } from 'react';
 import type { JumpsAwayResult } from '@/engine/clone/jumpsAway';
+import type { AnsiblexHop } from '@/engine/route/ansiblex';
 import type { RoutePreferenceKind } from '@/engine/route/jumpRoute';
 import { routeHoles } from '@/engine/route/routeHoles';
 import { gatesOf } from '@/features/route/ansiblexGates';
+import { useActiveCharacter } from '@/stores/activeCharacter';
+import { loadBridgeHops } from './bridgeAccess';
 import { loadTheraConnections } from '@/lib/eveScout';
 import { findLocalJumps, type RouteGraphExtras } from './localRoute';
 import { useJumpBasisInputs } from './jumpBasisInputs';
@@ -55,7 +58,14 @@ export function useSharedJumpBasis(): JumpBasis {
   return shared ?? useJumpBasis();
 }
 
-export async function loadJumpBasis(): Promise<Pick<JumpBasis, 'rules' | 'network'>> {
+async function activeCharacterId(): Promise<number | null> {
+  if (!useActiveCharacter.getState().hydrated) await useActiveCharacter.getState().hydrate();
+  return useActiveCharacter.getState().activeCharacterId;
+}
+
+export async function loadJumpBasis(
+  characterId?: number
+): Promise<Pick<JumpBasis, 'rules' | 'network'> & { bridges: AnsiblexHop[] | null }> {
   const [rules, holeQuery] = await Promise.all([
     loadRouteRules(),
     loadRouteHoleQuery(),
@@ -65,10 +75,10 @@ export async function loadJumpBasis(): Promise<Pick<JumpBasis, 'rules' | 'networ
   const holesResult = holeQuery.enabled ? await loadTheraConnections(now) : null;
   const holes =
     holesResult?.kind === 'ok' ? routeHoles(holesResult.connections, holeQuery.settings, now) : [];
-  const bridges = useRouteBridgesEnabled.getState().value
-    ? await gatesOf().catch(() => null)
-    : null;
-  return { rules, network: networkFromKeys(networkKeys(holes, bridges)) };
+  const gates = useRouteBridgesEnabled.getState().value ? await gatesOf().catch(() => null) : null;
+  const bridges =
+    gates && (await loadBridgeHops(gates, characterId ?? (await activeCharacterId())));
+  return { rules, network: networkFromKeys(networkKeys(holes, bridges)), bridges };
 }
 
 export async function jumpsBetween(

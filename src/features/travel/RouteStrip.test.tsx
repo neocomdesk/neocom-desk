@@ -21,7 +21,10 @@ const HOLE: RouteStep = {
     expiresAt: 0,
   },
 };
-const BRIDGE: RouteStep = { kind: 'bridge', gate: { fromId: 3, toId: 4, name: 'Three » Four' } };
+const BRIDGE: RouteStep = {
+  kind: 'bridge',
+  gate: { fromId: 3, toId: 4, name: 'Three » Four', unchecked: false },
+};
 
 function row(systemId: number, name: string, entry: RouteStep | null): RouteSafetyTripRow {
   return {

@@ -21082,7 +21082,9 @@
         "no-route": "Der angeheftete Weg erreicht {{to}} nicht, daher fliegt diese Etappe die Empfehlung des Planers.",
         "no-list-off": "„Route über Thera / Turnur“ ist aus, daher kann der angeheftete Weg nicht geprüft werden. Diese Etappe fliegt die Empfehlung des Planers.",
         "no-list-unavailable": "EVE-Scout war nicht erreichbar, daher kann der angeheftete Weg nicht geprüft werden. Diese Etappe fliegt die Empfehlung des Planers.",
-        "no-bridge": "„Sprungbrücken verwenden“ ist aus oder keine Ansiblex ist bekannt, daher fliegt diese Etappe die Empfehlung des Planers."
+        "no-bridge": "„Sprungbrücken verwenden“ ist aus oder keine Ansiblex ist bekannt, daher fliegt diese Etappe die Empfehlung des Planers.",
+        "capital": "{{ship}} ist ein Großkampfschiff, und Großkampfschiffe können keine Ansiblex nutzen, daher fliegt diese Etappe die Empfehlung des Planers.",
+        "no-usable-bridge": "Auf dem Weg nach {{to}} liegt keine Ansiblex, die dieser Charakter nutzen kann, daher fliegt diese Etappe die Empfehlung des Planers."
       },
       "pickDestination": "Fügen Sie einen Stopp hinzu, um durch das angeheftete Wurmloch dorthin zu fliegen."
     },
@@ -21387,7 +21389,11 @@
       "removeLabel": "{{name}} entfernen",
       "lookupLoading": "Systemliste wird noch geladen",
       "searchBusy": "Eine andere Suche läuft",
-      "pasteEmpty": "Fügen Sie zuerst eine Torliste ein"
+      "pasteEmpty": "Fügen Sie zuerst eine Torliste ein",
+      "accessUnchecked": "Zugang ungeprüft: Nur die Allianz, die {{system}} hält, kann diese Ansiblex nutzen",
+      "closedBoth": "Kein Zugang",
+      "closedFrom": "Kein Zugang von {{system}}",
+      "closedHint": "Eine Ansiblex kann nur die Allianz nutzen, die das System hält, in dem der Sprung beginnt."
     },
     "waypoints": {
       "action": "Wegpunkte im Spiel setzen",

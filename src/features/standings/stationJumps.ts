@@ -22,7 +22,7 @@ export async function loadJumpsFromCurrent(
   try {
     const origin = await loadCurrentSystemId(characterId);
     if (origin === null) return null;
-    const basis = await loadJumpBasis();
+    const basis = await loadJumpBasis(characterId);
     const result = await localJumpDistances(origin, basis.rules, basis.network);
     return result.kind === 'known' ? result.jumps : null;
   } catch {
