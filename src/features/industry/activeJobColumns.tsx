@@ -74,6 +74,7 @@ interface ActiveJobColumnsDeps extends JobPlanLinks {
   jobTone: (job: ActiveJob) => 'warning' | 'success' | undefined;
   showCharacterColumn: boolean;
   canLog: (job: JobRow) => boolean;
+  isLogged: (job: JobRow) => boolean;
   handleLogProduction: (job: JobRow) => Promise<void>;
 }
 
@@ -85,6 +86,7 @@ export function activeJobColumns({
   jobTone,
   showCharacterColumn,
   canLog,
+  isLogged,
   handleLogProduction,
   ...planLinks
 }: ActiveJobColumnsDeps): DataTableColumn<JobRow>[] {
@@ -181,7 +183,9 @@ export function activeJobColumns({
       stackEdge: 'end',
       cellClassName: () => 'dt-action-row',
       render: (job) =>
-        canLog(job) ? (
+        isLogged(job) ? (
+          <Pill tone="success">{t('industry.historyLogged')}</Pill>
+        ) : canLog(job) ? (
           <Button size="sm" onClick={() => void handleLogProduction(job)}>
             {t('industry.jobsLogProduction')}
           </Button>

@@ -13,7 +13,6 @@ export type DepthPrices = ReadonlyMap<number, DepthPrice>;
 type Books = ReadonlyMap<number, readonly HubOrder[]>;
 
 const NO_DEPTH_PRICES: DepthPrices = new Map();
-const NO_NEEDS: ReadonlyMap<number, number> = new Map();
 
 export async function loadBooks(regionId: number, typeIds: readonly number[]): Promise<Books> {
   const books = new Map<number, readonly HubOrder[]>();
@@ -70,10 +69,9 @@ export interface PlanDepthPrices {
 export function useDepthPrices(
   hub: TradeHub,
   needs: ReadonlyMap<number, number>,
-  pricesFetchedAt: number | undefined,
-  alsoLoad: ReadonlyMap<number, number> = NO_NEEDS
+  pricesFetchedAt: number | undefined
 ): PlanDepthPrices {
-  const typeIds = [...new Set([...needs.keys(), ...alsoLoad.keys()])].sort((a, b) => a - b);
+  const typeIds = [...new Set(needs.keys())].sort((a, b) => a - b);
   const booksKey = typeIds.join(',');
   const regionId = hub.regionId;
   const loader = useCallback(

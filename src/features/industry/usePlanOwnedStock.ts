@@ -20,6 +20,7 @@ import type { BuildGroup } from './buildGroups';
 import type { CorpOwnedStockState } from './corpOwnedStock';
 import type { MaterialTableRow } from './subBuildPlan';
 import type { OwnedStockSnapshot } from './ownedStockDetection';
+import { useMaterialsInJobs } from './useMaterialsInJobs';
 import { materialTypeIdKey, ownedStockView, typeIdsFromKey } from './planMaterialsView';
 import { useOwnOreMinerals } from './useOwnOreMinerals';
 import { useDetectedOwnedStock } from './useDetectedOwnedStock';
@@ -51,7 +52,12 @@ export function usePlanOwnedStock(
     [group, plan, groupMembers, detectedStock]
   );
 
-  const scopedQuantityFor = baseDetection.scopedQuantityFor;
+  const inJobs = useMaterialsInJobs(plan.id);
+  const assetQuantityFor = baseDetection.scopedQuantityFor;
+  const scopedQuantityFor = useCallback(
+    (typeID: number) => assetQuantityFor(typeID) + (inJobs.get(typeID) ?? 0),
+    [assetQuantityFor, inJobs]
+  );
   const mineralsOwned = useCallback(
     (typeID: number) => offerableStock(typeID, assetClaimsFor, scopedQuantityFor),
     [assetClaimsFor, scopedQuantityFor]
@@ -68,8 +74,8 @@ export function usePlanOwnedStock(
     [assetClaimsFor, plan, groupMembers, detectedStock, jobs]
   );
   const detection = useMemo(
-    () => ({ ...baseDetection, fromOreFor, jobs }),
-    [baseDetection, fromOreFor, jobs]
+    () => ({ ...baseDetection, scopedQuantityFor, fromOreFor, jobs }),
+    [baseDetection, scopedQuantityFor, fromOreFor, jobs]
   );
 
   const offerWithJobsFor = (typeID: number) =>

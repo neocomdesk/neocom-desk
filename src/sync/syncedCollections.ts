@@ -11,6 +11,7 @@ import type {
   PayeeRecord,
   PlanetRichnessRecord,
   ProductionLossRecord,
+  JobRecord,
   ProductionOrderWatchRecord,
   ProductionRunRecord,
   ProductionSaleLinkRecord,
@@ -33,6 +34,7 @@ import type {
   RemoteCharacterAcceleratorDoc,
   RemoteNetWorthSnapshotDoc,
   RemoteProductionLossDoc,
+  RemoteJobRecordDoc,
   RemoteProductionOrderWatchDoc,
   RemoteProductionRunDoc,
   RemoteProductionSaleLinkDoc,
@@ -65,6 +67,7 @@ export type SyncedCollectionName =
   | 'productionSaleLinks'
   | 'productionOrderWatches'
   | 'productionLosses'
+  | 'jobRecords'
   | 'netWorthSnapshots'
   | 'characterAccelerators'
   | 'payees'
@@ -514,6 +517,40 @@ export const PRODUCTION_LOSSES = defineEditableCollection<
   }),
 });
 
+function jobRecordFields(r: JobRecord): JobRecord {
+  return {
+    id: r.id,
+    characterId: r.characterId,
+    buildPlanId: r.buildPlanId,
+    kind: r.kind,
+    ...(r.jobId !== undefined ? { jobId: r.jobId } : {}),
+    runs: r.runs,
+    startedAt: r.startedAt,
+    endsAt: r.endsAt,
+    materials: r.materials,
+    ...(r.fromList !== undefined ? { fromList: r.fromList } : {}),
+    ...(r.applied !== undefined ? { applied: r.applied } : {}),
+    ...(r.groupId !== undefined ? { groupId: r.groupId } : {}),
+    ...(r.pilotId !== undefined ? { pilotId: r.pilotId } : {}),
+    ...(r.blueprintTypeID !== undefined ? { blueprintTypeID: r.blueprintTypeID } : {}),
+    ...(r.productTypeID !== undefined ? { productTypeID: r.productTypeID } : {}),
+    ...(r.fee !== undefined ? { fee: r.fee } : {}),
+    updatedAt: r.updatedAt,
+  };
+}
+
+export const JOB_RECORDS = defineEditableCollection<JobRecord, RemoteJobRecordDoc>({
+  kind: 'editable',
+  remoteName: 'jobRecords',
+  table: 'jobRecords',
+  tombstoneSegment: 'jobRecordTombstones',
+  rulesMayLag: true,
+  onRemoval: 'delete',
+  faqItem: 'productionRuns',
+  toRemoteDoc: (r, ownerHash) => ({ ...jobRecordFields(r), ownerHash, deleted: false }),
+  toLocalRecord: jobRecordFields,
+});
+
 export const PAYEES = defineEditableCollection<PayeeRecord, RemotePayeeDoc>({
   kind: 'editable',
   remoteName: 'payees',
@@ -787,6 +824,7 @@ export const EDITABLE_COLLECTIONS: readonly EditableCollection[] = [
   PRODUCTION_SALE_LINKS,
   PRODUCTION_ORDER_WATCHES,
   PRODUCTION_LOSSES,
+  JOB_RECORDS,
   NET_WORTH_SNAPSHOTS,
   CHARACTER_ACCELERATORS,
   PAYEES,

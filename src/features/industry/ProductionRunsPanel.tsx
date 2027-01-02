@@ -57,7 +57,6 @@ interface ProductionRunsPanelProps {
     quantity: number;
     materialCost: number;
     jobFee: number;
-    sourceJobId?: number;
   } | null;
   defaultsPending?: boolean;
   productTypeID: number | null;
@@ -138,7 +137,6 @@ export function ProductionRunsPanel({
       totalCost: materialCost + jobFee,
       loggedAt: now,
       updatedAt: now,
-      ...(defaults?.sourceJobId !== undefined && { sourceJobId: defaults.sourceJobId }),
     });
     scheduleSync(characterId, { collections: ['productionRuns'] });
     closeLogProduction();

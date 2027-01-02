@@ -362,6 +362,26 @@ export interface ProductionSaleLinkRecord {
   updatedAt: number;
 }
 
+export interface JobRecord {
+  id: string;
+  characterId: number;
+  buildPlanId: string;
+  kind: 'job' | 'list';
+  jobId?: number;
+  runs: number;
+  startedAt: number;
+  endsAt: number;
+  materials: { typeID: number; quantity: number; unitPrice: number | null }[];
+  fromList?: boolean;
+  groupId?: string;
+  applied?: boolean;
+  pilotId?: number;
+  blueprintTypeID?: number;
+  productTypeID?: number;
+  fee?: number;
+  updatedAt: number;
+}
+
 export interface ProductionLossRecord {
   id: string;
   characterId: number;

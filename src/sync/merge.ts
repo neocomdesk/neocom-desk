@@ -4,6 +4,7 @@ import type {
   PlanBooster,
   PlanetRichnessRecord,
   ProductionLossRecord,
+  JobRecord,
   ProductionOrderWatchRecord,
   ProductionRunRecord,
   NetWorthSnapshotRecord,
@@ -70,6 +71,8 @@ export type RemoteProductionSaleLinkDoc = ProductionSaleLinkRecord & RemoteDoc;
 export type RemoteProductionOrderWatchDoc = ProductionOrderWatchRecord & RemoteDoc;
 
 export type RemoteProductionLossDoc = ProductionLossRecord & RemoteDoc;
+
+export type RemoteJobRecordDoc = JobRecord & RemoteDoc;
 
 export type RemoteNetWorthSnapshotDoc = NetWorthSnapshotRecord & RemoteDoc;
 

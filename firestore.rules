@@ -252,6 +252,14 @@ service cloud.firestore {
         allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('productionRuns');
         allow delete: if isOwner();
       }
+
+      match /jobRecords/{recordId} {
+        allow get: if isOwner() && hashMatches();
+        allow list: if isOwner();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('productionRuns');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('productionRuns');
+        allow delete: if isOwner();
+      }
     }
 
     // Device registrations (issue #356, ADR 0010): written only by the

@@ -1,11 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { db, type BuildPlanRecord } from '@/db';
 import type { BlueprintMap, TypeMap } from '@/sde/types';
-import {
-  findMatchingBuildPlans,
-  createBuildPlanForJob,
-  jobProductionSeed,
-} from './logProductionFromJob';
+import { createBuildPlanForJob } from './logProductionFromJob';
 import {
   DEFAULT_FACILITY_DEFAULTS,
   FACILITY_DEFAULTS_SETTING_KEY,
@@ -56,58 +52,6 @@ beforeEach(async () => {
   await db.buildPlans.clear();
   await db.settings.clear();
   useFacilityDefaults.setState({ value: DEFAULT_FACILITY_DEFAULTS, hydrated: false });
-});
-
-describe('jobProductionSeed', () => {
-  it('carries the job runs and cost, defaulting a missing cost to 0', () => {
-    expect(jobProductionSeed({ runs: 5, cost: 12345 })).toEqual({ runs: 5, jobFee: 12345 });
-    expect(jobProductionSeed({ runs: 2, cost: undefined })).toEqual({ runs: 2, jobFee: 0 });
-    expect(jobProductionSeed({ runs: 2, cost: 1, job_id: 77 })).toEqual({
-      runs: 2,
-      jobFee: 1,
-      jobId: 77,
-    });
-  });
-});
-
-describe('findMatchingBuildPlans', () => {
-  it('returns the character’s plans building this blueprint, and none other', async () => {
-    const match = plan({ blueprintTypeID: 638 });
-    await db.buildPlans.bulkAdd([
-      match,
-      plan({ blueprintTypeID: 999 }),
-      plan({ characterId: CHAR_ID + 1, blueprintTypeID: 638 }),
-    ]);
-
-    const found = await findMatchingBuildPlans(CHAR_ID, { blueprint_type_id: 638 });
-    expect(found.map((p) => p.id)).toEqual([match.id]);
-  });
-
-  it('skips an Invention Plan for the same blueprint', async () => {
-    const match = plan({ blueprintTypeID: 638 });
-    await db.buildPlans.bulkAdd([
-      match,
-      plan({ blueprintTypeID: 638, invention: { copyFirst: true, copiesWanted: 1 } }),
-    ]);
-
-    const found = await findMatchingBuildPlans(CHAR_ID, { blueprint_type_id: 638 });
-    expect(found.map((p) => p.id)).toEqual([match.id]);
-  });
-
-  it('returns every match when more than one plan builds the same blueprint', async () => {
-    const a = plan({ blueprintTypeID: 638, name: 'Plan A' });
-    const b = plan({ blueprintTypeID: 638, name: 'Plan B' });
-    await db.buildPlans.bulkAdd([a, b]);
-
-    const found = await findMatchingBuildPlans(CHAR_ID, { blueprint_type_id: 638 });
-    expect(found.map((p) => p.id).sort()).toEqual([a.id, b.id].sort());
-  });
-
-  it('returns an empty array when nothing matches', async () => {
-    await db.buildPlans.bulkAdd([plan({ blueprintTypeID: 999 })]);
-    const found = await findMatchingBuildPlans(CHAR_ID, { blueprint_type_id: 638 });
-    expect(found).toEqual([]);
-  });
 });
 
 describe('createBuildPlanForJob', () => {

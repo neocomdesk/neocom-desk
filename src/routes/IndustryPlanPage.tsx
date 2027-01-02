@@ -1,6 +1,5 @@
 import { VisitorSignInCard } from '@/app/VisitorSignInCard';
-import { useEffect, useRef } from 'react';
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db';
@@ -20,7 +19,6 @@ import { BuildPlanDetail } from '@/features/industry/BuildPlanDetail';
 import { InventionPlanDetail } from '@/features/industry/InventionPlanDetail';
 import { isInventionPlan } from '@/features/industry/inventionPlan';
 import { applyBuildPlanChange, loadManufacturingPlans } from '@/features/industry/buildPlanStore';
-import type { JobProductionSeed } from '@/features/industry/logProductionFromJob';
 import { ItemActionsProvider } from '@/features/market/ItemActionsProvider';
 import { usePageItemActions } from '@/features/market/usePageItemActions';
 import { useDocumentTitleName } from '@/app/documentTitleName';
@@ -28,7 +26,6 @@ import { useDocumentTitleName } from '@/app/documentTitleName';
 export function IndustryPlanPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const location = useLocation();
   const { planId } = useParams<{ planId: string }>();
   const workspace = useIndustryWorkspace();
   const {
@@ -58,18 +55,6 @@ export function IndustryPlanPage() {
     pricingInputs.hydrated &&
     planQuery !== undefined &&
     !planStale;
-
-  const pendingLogProduction =
-    (location.state as { logProductionFromJob?: JobProductionSeed } | null)?.logProductionFromJob ??
-    null;
-  const clearedLogProductionKeyRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!pendingLogProduction || !detailReady) return;
-    if (clearedLogProductionKeyRef.current === location.key) return;
-    clearedLogProductionKeyRef.current = location.key;
-    navigate(location.pathname, { replace: true, state: null });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reapplication is gated on `location.key` via the ref above, not a dependency list; `pendingLogProduction` is derived from `location.state` each render and would otherwise report false churn
-  }, [location.key, detailReady]);
 
   const itemActions = usePageItemActions({ activeCharacterId: visitor ? null : activeCharacterId });
 
@@ -160,8 +145,6 @@ export function IndustryPlanPage() {
                     : undefined
                 }
                 onSearchBpcSourcing={(typeId) => navigate(bpcSourcingHref(typeId))}
-                pendingLogProduction={pendingLogProduction}
-                pendingLogProductionKey={location.key}
               />
             )}
           </DataGate>

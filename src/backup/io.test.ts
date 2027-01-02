@@ -215,6 +215,7 @@ describe('restoring an existing-format backup file', () => {
   const POSTDATES_FIXTURE: ReadonlySet<string> = new Set([
     'netWorthSnapshots',
     'productionLosses',
+    'jobRecords',
     'characterAccelerators',
     'miningTaxPaymentLinks',
     'miningTaxRecordChanges',

@@ -33,6 +33,7 @@ import type {
   PayeeRecord,
   PlanetRichnessRecord,
   ProductionLossRecord,
+  JobRecord,
   ProductionOrderWatchRecord,
   ProductionRunRecord,
   ProductionSaleLinkRecord,
@@ -67,6 +68,7 @@ export const db = new Dexie('neocom') as Dexie & {
   productionSaleLinks: EntityTable<ProductionSaleLinkRecord, 'id'>;
   productionOrderWatches: EntityTable<ProductionOrderWatchRecord, 'id'>;
   productionLosses: EntityTable<ProductionLossRecord, 'id'>;
+  jobRecords: EntityTable<JobRecord, 'id'>;
   payees: EntityTable<PayeeRecord, 'id'>;
   fittings: EntityTable<FittingRecord, 'id'>;
   miningTaxAssignments: EntityTable<MiningTaxAssignmentRecord, 'id'>;
@@ -271,4 +273,8 @@ db.version(38).stores({
 
 db.version(39).stores({
   corpLosses: '[corporationId+killmailId], corporationId, time',
+});
+
+db.version(40).stores({
+  jobRecords: 'id, characterId, buildPlanId',
 });

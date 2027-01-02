@@ -46,6 +46,7 @@ import { cheapestMix } from './groupMixSearch';
 import { GroupCheapestMix } from './GroupCheapestMix';
 import { groupMissing } from './groupMissing';
 import { GroupCostPanel } from './GroupCostPanel';
+import { BuildProgressPanel } from './BuildProgressPanel';
 import { GroupPlansPanel } from './GroupPlansPanel';
 import { GroupVerdictHero } from './GroupVerdictHero';
 import { GroupPlanTierPicker } from './GroupPlanTierPicker';
@@ -437,6 +438,7 @@ export function BuildGroupPanel({
             onBoughtChange={(planId, bought) => onBoughtChange(new Map([[planId, bought]]))}
             onChangeTier={setTierPlanId}
           />
+          <BuildProgressPanel plans={plans} group={group} />
           {craftedTypeIds.length > 0 && (
             <GroupCraftedPanel
               craftedTypeIds={craftedTypeIds}

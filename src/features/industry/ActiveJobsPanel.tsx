@@ -5,7 +5,6 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GrantMissingLink } from '@/app/GrantMissingLink';
 import { useNavigate } from 'react-router-dom';
-import { captureException } from '@sentry/react';
 import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
 import { useHighlightParam } from '@/lib/useHighlightParam';
 import { useTicker } from '@/lib/ticker';
@@ -36,7 +35,7 @@ import {
 import { sortRows } from '@/components/ui/dataTableSort';
 import * as Icon from '@/components/ui/icons';
 import { GrantBanner } from '@/app/GrantNote';
-import { db, type BuildPlanRecord } from '@/db';
+import { db } from '@/db';
 import { loadTypes } from '@/sde/loadSde';
 import type { TypeMap } from '@/sde/types';
 import {
@@ -58,12 +57,9 @@ import {
   visibleCorpJobs,
   type CorpJobsSnapshot,
 } from './corpJobs';
-import {
-  findMatchingBuildPlans,
-  createBuildPlanForJob,
-  jobProductionSeed,
-} from './logProductionFromJob';
-import { LogProductionFromJobDialog } from './LogProductionFromJobDialog';
+import {} from './logProductionFromJob';
+import { LogJobsDialog } from './LogJobsDialog';
+import { JobRecorder } from './JobRecorder';
 import { isLoggableHistoryJob, unloggedDeliveries } from './jobHistory';
 import { useHistoryStates, useJobHistoryData } from './useJobHistory';
 import { setJobsDismissed } from './jobHistoryStore';
@@ -370,7 +366,11 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
       }))
       .sort((a, b) => Date.parse(b.end_date) - Date.parse(a.end_date));
   }, [historyData.jobs, needsJobSlotFanOut, resolvedJobsFilter, characterId, characterNameById]);
-  const historyStates = useHistoryStates(historyRows, historyData.runs);
+  const stateRows = useMemo(() => {
+    const listed = new Set(historyRows.map((job) => job.job_id));
+    return [...historyRows, ...jobs.filter((job) => !listed.has(job.job_id))];
+  }, [historyRows, jobs]);
+  const historyStates = useHistoryStates(stateRows, historyData.runs);
   const dismissedJobIds = historyData.dismissedJobIds;
   const unloggedJobs = useMemo(
     () => unloggedDeliveries(historyRows, historyStates, { dismissedJobIds }),
@@ -503,40 +503,27 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
   );
 
   const navigate = useNavigate();
-  const [logJobDialog, setLogJobDialog] = useState<{
-    job: JobRow;
-    matches: BuildPlanRecord[];
-  } | null>(null);
+  const [jobsToLog, setJobsToLog] = useState<readonly JobRow[] | null>(null);
   const canLog = useCallback(
-    (job: JobRow) => job.owner === 'personal' && canLogProductionFromJob(job, toneNow),
-    [toneNow]
-  );
-  const navigateToPlanWithSeed = useCallback(
-    async (planId: string, job: Pick<ActiveJob, 'runs' | 'cost'> & { characterId: number }) => {
-      const { activeCharacterId, setActiveCharacter } = useActiveCharacter.getState();
-      if (activeCharacterId !== job.characterId) {
-        await setActiveCharacter(job.characterId);
-      }
-      navigate(`/industry/plans/${planId}`, {
-        state: { logProductionFromJob: jobProductionSeed(job) },
-      });
-    },
-    [navigate]
+    (job: JobRow) =>
+      job.owner === 'personal' &&
+      canLogProductionFromJob(job, toneNow) &&
+      historyStates.get(job.job_id)?.kind !== 'logged',
+    [toneNow, historyStates]
   );
   const handleLogProduction = useCallback(
-    async (job: JobRow) => {
-      try {
-        const matches = await findMatchingBuildPlans(job.characterId, job);
-        if (matches.length === 1) {
-          await navigateToPlanWithSeed(matches[0].id, job);
-          return;
-        }
-        setLogJobDialog({ job, matches });
-      } catch (error) {
-        captureException(error);
-      }
-    },
-    [navigateToPlanWithSeed, setLogJobDialog]
+    async (job: JobRow) => setJobsToLog([job]),
+    [setJobsToLog]
+  );
+
+  const isLogged = useCallback(
+    (job: JobRow) => historyStates.get(job.job_id)?.kind === 'logged',
+    [historyStates]
+  );
+  const finishedJobs = jobs.filter(canLog);
+  const trackedJobs = useMemo(
+    () => stateRows.filter((job) => job.owner !== 'corporation'),
+    [stateRows]
   );
 
   const openLoggedPlan = useCallback(
@@ -564,6 +551,7 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
         jobTone,
         showCharacterColumn,
         canLog,
+        isLogged,
         handleLogProduction,
         ...planLinks,
       }),
@@ -575,6 +563,7 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
       nameForBlueprint,
       showCharacterColumn,
       canLog,
+      isLogged,
       handleLogProduction,
       planLinks,
     ]
@@ -832,9 +821,14 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
           {collapsible && (
             <div className="flex flex-wrap items-center justify-between gap-2">
               {unloggedCount > 0 && historyData.runs !== undefined && (
-                <Button size="sm" onClick={() => void dismissAllUnlogged()}>
-                  {t('industry.historyDismissAll', { count: unloggedCount })}
-                </Button>
+                <span className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="primary" onClick={() => setJobsToLog(unloggedJobs)}>
+                    {t('industry.logAllJobs', { count: unloggedCount })}
+                  </Button>
+                  <Button size="sm" onClick={() => void dismissAllUnlogged()}>
+                    {t('industry.historyDismissAll', { count: unloggedCount })}
+                  </Button>
+                </span>
               )}
               <span className="ml-auto">{listActions}</span>
             </div>
@@ -948,6 +942,11 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
                 })}
               </span>
             )}
+            {finishedJobs.length > 1 && (
+              <Button size="sm" variant="primary" onClick={() => setJobsToLog(finishedJobs)}>
+                {t('industry.logAllJobs', { count: finishedJobs.length })}
+              </Button>
+            )}
             <span className={hasScienceJobs && scienceByCharacter.length > 0 ? '' : 'ml-auto'}>
               {listActions}
             </span>
@@ -999,18 +998,15 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
           onClose={() => setHistoryToast(null)}
         />
       )}
-      {logJobDialog && (
-        <LogProductionFromJobDialog
-          productName={nameForBlueprint(
-            logJobDialog.job.product_type_id ?? logJobDialog.job.blueprint_type_id
-          )}
-          matches={logJobDialog.matches}
-          onCreatePlan={() => createBuildPlanForJob(logJobDialog.job.characterId, logJobDialog.job)}
-          onResolved={(planId) => {
-            void navigateToPlanWithSeed(planId, logJobDialog.job);
-            setLogJobDialog(null);
+      <JobRecorder jobs={trackedJobs} />
+      {jobsToLog && (
+        <LogJobsDialog
+          jobs={jobsToLog}
+          onClose={() => setJobsToLog(null)}
+          onLogged={(count) => {
+            setJobsToLog(null);
+            setHistoryToast({ message: t('industry.jobsLogged', { count }) });
           }}
-          onClose={() => setLogJobDialog(null)}
         />
       )}
     </Panel>

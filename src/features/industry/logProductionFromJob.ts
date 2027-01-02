@@ -6,30 +6,6 @@ import { loadActivityFacilityDefaults } from './facilityDefaults';
 import type { ActiveJob } from './jobs';
 import { isManufacturingPlan } from './inventionPlan';
 
-export interface JobProductionSeed {
-  runs: number;
-  jobFee: number;
-  jobId?: number;
-}
-
-export function jobProductionSeed(
-  job: Pick<ActiveJob, 'runs' | 'cost'> & Partial<Pick<ActiveJob, 'job_id'>>
-): JobProductionSeed {
-  return {
-    runs: job.runs,
-    jobFee: job.cost ?? 0,
-    ...(job.job_id !== undefined && { jobId: job.job_id }),
-  };
-}
-
-export async function findMatchingBuildPlans(
-  characterId: number,
-  job: Pick<ActiveJob, 'blueprint_type_id'>
-): Promise<BuildPlanRecord[]> {
-  const plans = await loadManufacturingPlans(characterId);
-  return plans.filter((plan) => matchesProductionJob(plan, job));
-}
-
 export function matchesProductionJob(
   plan: BuildPlanRecord,
   job: Pick<ActiveJob, 'blueprint_type_id'>

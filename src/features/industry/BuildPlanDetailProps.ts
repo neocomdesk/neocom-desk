@@ -8,7 +8,6 @@ import type { BuildGroupSnapshot } from './buildGroups';
 import type { BuildPlanPricingInputs } from './buildPlanPricingInputs';
 import type { BuildPlanChange } from './buildPlanStore';
 import type { CorpOwnedStockState } from './corpOwnedStock';
-import type { JobProductionSeed } from './logProductionFromJob';
 import type { OwnedStockSnapshot } from './ownedStockDetection';
 import type { PlanGroup } from './usePlanOwnedStock';
 
@@ -26,6 +25,4 @@ export interface BuildPlanDetailProps {
   group?: PlanGroup | null;
   groupMembers?: readonly GroupClaimMember[];
   onSearchBpcSourcing: (blueprintTypeID: number) => void;
-  pendingLogProduction?: JobProductionSeed | null;
-  pendingLogProductionKey?: string;
 }

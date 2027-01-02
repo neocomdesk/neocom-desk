@@ -886,53 +886,9 @@ describe('ActiveJobsPanel: Log production from job (#1787)', () => {
     expect(screen.queryByRole('button', { name: 'Log production' })).not.toBeInTheDocument();
   });
 
-  it('navigates straight to the single matching plan, seeded with the job’s runs and cost', async () => {
+  it('opens the save dialog over the list, without leaving the page', async () => {
     server.use(http.get(jobsUrl(), () => HttpResponse.json([doneJob()])));
-    const target = plan({ id: 'plan-1' });
-    await db.buildPlans.add(target);
-    let location: ReturnType<typeof useLocation> | undefined;
-    renderPanel((loc) => {
-      location = loc;
-    });
-
-    await expandJobs();
-    fireEvent.click(await screen.findByRole('button', { name: 'Log production' }));
-
-    await waitFor(() => expect(location?.pathname).toBe('/industry/plans/plan-1'));
-    expect(location?.state).toEqual({
-      logProductionFromJob: { runs: 3, jobFee: 5000, jobId: 1 },
-    });
-  });
-
-  it('offers to create a Build Plan when none builds the job’s blueprint yet, then navigates to it once created', async () => {
-    server.use(http.get(jobsUrl(), () => HttpResponse.json([doneJob()])));
-    let location: ReturnType<typeof useLocation> | undefined;
-    renderPanel((loc) => {
-      location = loc;
-    });
-
-    await expandJobs();
-    fireEvent.click(await screen.findByRole('button', { name: 'Log production' }));
-
-    expect(await screen.findByText('No Build Plan for Widget Beta')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Create Build Plan' }));
-
-    await waitFor(() => expect(location?.pathname).toMatch(/^\/industry\/plans\/.+/));
-    expect(location?.state).toEqual({
-      logProductionFromJob: { runs: 3, jobFee: 5000, jobId: 1 },
-    });
-    const created = await db.buildPlans.toArray();
-    expect(created).toHaveLength(1);
-    expect(created[0].blueprintTypeID).toBe(100);
-    expect(created[0].characterId).toBe(CHAR_ID);
-  });
-
-  it('offers a picker when two or more plans build the job’s blueprint, navigating to whichever is picked', async () => {
-    server.use(http.get(jobsUrl(), () => HttpResponse.json([doneJob()])));
-    await db.buildPlans.bulkAdd([
-      plan({ id: 'plan-a', name: 'Plan A' }),
-      plan({ id: 'plan-b', name: 'Plan B' }),
-    ]);
+    await db.buildPlans.add(plan({ id: 'plan-1', name: 'Plan A' }));
     let location: ReturnType<typeof useLocation> | undefined;
     renderPanel((loc) => {
       location = loc;
@@ -942,10 +898,8 @@ describe('ActiveJobsPanel: Log production from job (#1787)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Log production' }));
 
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText('Log production against which plan?')).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByText('Plan B'));
-
-    await waitFor(() => expect(location?.pathname).toBe('/industry/plans/plan-b'));
+    expect(await within(dialog).findByText('Plan A')).toBeInTheDocument();
+    expect(location?.pathname).toBe('/');
   });
 
   it('links a job to every plan that builds its blueprint in the Plan column', async () => {
@@ -964,66 +918,6 @@ describe('ActiveJobsPanel: Log production from job (#1787)', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Plan B' }));
 
     await waitFor(() => expect(location?.pathname).toBe('/industry/plans/plan-b'));
-  });
-
-  it('switches the active character before navigating, for a job owned by a different character in the all-characters view', async () => {
-    const CHAR_B = 92;
-    const JOBS_SCOPE = 'esi-industry.read_character_jobs.v1';
-    await db.characters.bulkPut([
-      { characterId: CHAR_ID, name: 'Pilot One', ownerHash: 'oh1', addedAt: 1 },
-      { characterId: CHAR_B, name: 'Pilot Two', ownerHash: 'oh2', addedAt: 2 },
-    ]);
-    await db.tokens.bulkPut([
-      {
-        characterId: CHAR_ID,
-        accessToken: 'a',
-        refreshToken: 'r',
-        expiresAt: Date.now() + 6e5,
-        scopes: [JOBS_SCOPE],
-      },
-      {
-        characterId: CHAR_B,
-        accessToken: 'a',
-        refreshToken: 'r',
-        expiresAt: Date.now() + 6e5,
-        scopes: [JOBS_SCOPE],
-      },
-    ]);
-    useDefaultCharacterFilter.setState({ value: 'all', hydrated: true });
-    useActiveCharacter.setState({ activeCharacterId: CHAR_ID, hydrated: true });
-    server.use(
-      http.get(jobsUrl(), () => HttpResponse.json([])),
-      http.get(`${ESI_BASE_URL}/characters/${CHAR_B}/industry/jobs`, () =>
-        HttpResponse.json([doneJob()])
-      )
-    );
-    const targetPlan = plan({ id: 'plan-b-owned', characterId: CHAR_B });
-    await db.buildPlans.add(targetPlan);
-
-    let releaseSwitch!: () => void;
-    const switchGate = new Promise<void>((resolve) => {
-      releaseSwitch = resolve;
-    });
-    const gatedSetActiveCharacter = vi.fn(async (characterId: number) => {
-      await switchGate;
-      await realSetActiveCharacter(characterId);
-    });
-    useActiveCharacter.setState({ setActiveCharacter: gatedSetActiveCharacter });
-
-    let location: ReturnType<typeof useLocation> | undefined;
-    renderPanel((loc) => {
-      location = loc;
-    });
-
-    await expandJobs();
-    fireEvent.click(await screen.findByRole('button', { name: 'Log production' }));
-
-    await waitFor(() => expect(gatedSetActiveCharacter).toHaveBeenCalledWith(CHAR_B));
-    expect(location?.pathname).toBe('/');
-
-    releaseSwitch();
-    await waitFor(() => expect(location?.pathname).toBe('/industry/plans/plan-b-owned'));
-    expect(useActiveCharacter.getState().activeCharacterId).toBe(CHAR_B);
   });
 });
 
