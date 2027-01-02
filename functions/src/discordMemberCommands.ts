@@ -166,6 +166,7 @@ export function opsReply(ops: readonly UpcomingOp[], appUrl: string): string {
 export function rsvpReply(answer: RsvpAnswer, outcome: SignUpAnswerOutcome, opUrl: string): string {
   if (outcome === 'gone') return 'This Fleet Op is no longer there.';
   if (outcome === 'over') return 'This Fleet Op is over.';
+  if (outcome === 'closed') return 'Sign-ups are closed for this Fleet Op.';
   if (outcome === 'removed') return 'Your sign-up is removed.';
   if (outcome === 'answered') {
     return answer === 'coming' ? 'You are down as coming.' : 'You are down as maybe.';
