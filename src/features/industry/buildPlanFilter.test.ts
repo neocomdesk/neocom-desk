@@ -17,7 +17,7 @@ const plan = (id: string, over: Partial<BuildPlanRecord> = {}) =>
 const bp = (type_id: number, runs: number) => ({ type_id, runs }) as CharacterBlueprint;
 const stats = (over: Partial<PlanIndexStats> = {}): PlanIndexStats => ({
   profit: 100,
-  verdict: 'build',
+  verdict: 'sell',
   runs: 1,
   ...over,
 });
@@ -55,11 +55,16 @@ describe('filterPlans', () => {
     expect(f('bpc')).toEqual(['1']);
   });
   it('filters by verdict', () => {
-    expect(run({ verdicts: new Set(['build']) })).toEqual(['1']);
+    expect(run({ verdicts: new Set(['sell']) })).toEqual(['1']);
     expect(run({ verdicts: new Set(['unknown', 'fixLocation']) })).toEqual(['3', '4']);
   });
-  it('profitable only hides losses, unpriced and fix-location plans', () => {
-    expect(run({ profitableOnly: true })).toEqual(['1']);
+  it('worth selling hides losses, unpriced and fix-location plans', () => {
+    expect(run({ view: 'sell' })).toEqual(['1']);
+  });
+  it('in jobs keeps only plans with a job', () => {
+    const jobs = { ...base, jobPlanIds: new Set(['2']) };
+    const out = filterPlans(plans, { ...DEFAULT_BUILD_PLAN_FILTER, view: 'jobs' }, jobs);
+    expect(out.map((p) => p.id)).toEqual(['2']);
   });
   it('filters by activity and group', () => {
     expect(run({ activity: 'reaction' })).toEqual(['3']);
@@ -90,10 +95,10 @@ describe('URL codec', () => {
       activePlanFilterCount({
         ...DEFAULT_BUILD_PLAN_FILTER,
         ownership: 'bpo',
-        profitableOnly: true,
-        verdicts: new Set(['build']),
+        view: 'sell',
+        verdicts: new Set(['sell']),
       })
-    ).toBe(3);
+    ).toBe(2);
   });
 });
 
@@ -109,18 +114,16 @@ describe('activePlanFilters', () => {
   it('names each non-default field, in control order', () => {
     expect(
       pills({
-        profitableOnly: true,
         group: 'g1',
         activity: 'reaction',
-        verdicts: new Set(['build', 'buy']),
+        verdicts: new Set(['sell', 'buy']),
         ownership: 'bpo',
       }).map(({ label, value }) => [label, value])
     ).toEqual([
       ['Blueprint', 'I own the BPO'],
-      ['Verdict', 'Build, Buy'],
+      ['Call', 'Sell, Buy'],
       ['Activity', 'Reactions'],
       ['Group', 'Caps'],
-      ['Profit', 'Profitable only'],
     ]);
   });
 
@@ -133,10 +136,10 @@ describe('activePlanFilters', () => {
     const filter: BuildPlanFilterState = {
       ...DEFAULT_BUILD_PLAN_FILTER,
       ownership: 'bpc',
-      profitableOnly: true,
+      activity: 'reaction',
     };
-    const [ownership, profit] = activePlanFilters(filter, i18n.t, groups);
+    const [ownership, activity] = activePlanFilters(filter, i18n.t, groups);
     expect(ownership?.clear(filter)).toEqual({ ...filter, ownership: 'any' });
-    expect(profit?.clear(filter)).toEqual({ ...filter, profitableOnly: false });
+    expect(activity?.clear(filter)).toEqual({ ...filter, activity: 'any' });
   });
 });

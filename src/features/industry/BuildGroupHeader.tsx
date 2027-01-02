@@ -12,6 +12,7 @@ import {
   Tooltip,
   Checkbox,
 } from '@/components/ui';
+import * as Icon from '@/components/ui/icons';
 import { rowStateClassName } from './planRowStyles';
 import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import { useLiftAfterHoldGuard } from '@/components/ui/liftAfterHold';
@@ -19,7 +20,9 @@ import { RowTappableContext } from '@/components/ui/tooltipHold';
 import type { BuildGroup } from './buildGroups';
 import { groupDropId } from './groupDrop';
 import type { PlanRollupStats } from './BuildPlanList';
-import { ProfitCell, VerdictTag } from './BuildPlanCells';
+import { MoneyCell, ProfitCell, VerdictTag } from './BuildPlanCells';
+import { planColumnClassName as col } from './planColumns';
+import { PlanCell } from './PlanCell';
 import { DROP_INTO_CLASS } from './buildPlanDnd';
 import { RenameField, CheckboxSpacer } from './BuildPlanRow';
 
@@ -101,6 +104,9 @@ export function GroupHeader({
             aria-expanded={expanded}
             onClick={onToggle}
           />
+          <span aria-hidden="true" className="flex w-6 shrink-0 justify-center text-text-faint">
+            <Icon.BuildGroup />
+          </span>
           {renaming ? (
             <RenameField
               value={group.name}
@@ -109,7 +115,7 @@ export function GroupHeader({
               onDone={() => setRenaming(false)}
             />
           ) : (
-            <span className="flex min-w-0 flex-1">
+            <span className="flex min-w-0 flex-1 flex-col items-start">
               <Tooltip content={group.name}>
                 <button
                   type="button"
@@ -124,23 +130,47 @@ export function GroupHeader({
                   {group.name}
                 </button>
               </Tooltip>
+              {stats && !stats.loading && stats.verdict !== 'unknown' && (
+                <span className="mt-0.5 flex sm:hidden">
+                  <VerdictTag
+                    verdict={stats.verdict}
+                    buildCost={stats.buildCost}
+                    buyCost={stats.buyCost}
+                  />
+                </span>
+              )}
             </span>
           )}
-          <span className="w-24 shrink-0 text-right">
-            <span className="sr-only">{t('industry.profitColumn')}: </span>
+          <span className={col.job} aria-hidden="true" />
+          <span className={col.runs} aria-hidden="true" />
+          <PlanCell
+            column="cost"
+            label={t('industry.costColumn')}
+            loading={stats?.loading}
+            className="tabular-nums"
+          >
+            <MoneyCell value={stats?.buildCost ?? null} />
+          </PlanCell>
+          <PlanCell
+            column="sells"
+            label={t('industry.sellsColumn')}
+            loading={stats?.loading}
+            className="tabular-nums"
+          >
+            <MoneyCell value={stats?.buyCost ?? null} />
+          </PlanCell>
+          <PlanCell column="profit" label={t('industry.profitColumn')} loading={stats?.loading}>
             <ProfitCell profit={stats?.profit ?? null} />
-          </span>
-          <span className="hidden w-24 shrink-0 lg:block" aria-hidden="true" />
-          <span className="hidden w-16 shrink-0 lg:block" aria-hidden="true" />
-          <span className="hidden w-24 shrink-0 justify-end sm:flex">
-            <span className="sr-only">{t('industry.verdictColumn')}: </span>
+          </PlanCell>
+          <span className={col.iskPerHour} aria-hidden="true" />
+          <span className={col.margin} aria-hidden="true" />
+          <PlanCell column="call" label={t('industry.callColumn')} loading={stats?.loading}>
             <VerdictTag
               verdict={stats?.verdict ?? 'unknown'}
               buildCost={stats?.buildCost}
               buyCost={stats?.buyCost}
             />
-          </span>
-          <span className="hidden w-20 shrink-0 sm:block" aria-hidden="true" />
+          </PlanCell>
           {renaming ? (
             <span className="w-9 shrink-0 md:w-7" aria-hidden="true" />
           ) : (

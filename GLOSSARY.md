@@ -33,6 +33,8 @@ here — they go one per file in `docs/context/decisions/`.
   than to buy outright at the trade hub. A personal-use comparison — no
   sales tax or broker fee applies, because nothing is being sold. Stated in
   Costs & revenue as "Buying <product> instead", not in the **Verdict Hero**.
+- **Call**: The Build Plans list's short answer for a plan: **Sell** (profit after fees),
+  **Own use** (cheaper to build than buy, but loses ISK if sold) or **Buy**.
 - **Sale price**: A Build Plan's own per-unit ISK price for its product, set in
   Plan setup > Prices. It replaces the trade hub's lowest sell in revenue,
   margin, break-even and the **Acquisition Verdict**; blank means the hub price.

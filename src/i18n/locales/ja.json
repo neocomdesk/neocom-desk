@@ -3779,7 +3779,6 @@
     "selectHint": "製造プランを選択するか、新しく作成してください。",
     "backToList": "製造プランに戻る",
     "profitColumn": "利益",
-    "typeColumn": "種類",
     "iskPerHourColumn": "ISK/時",
     "marginColumn": "マージン",
     "sortBy": "{{column}}で並べ替え",
@@ -3798,7 +3797,8 @@
       },
       "verdict": "判定",
       "verdicts": {
-        "build": "製造",
+        "sell": "販売",
+        "ownUse": "自家用",
         "buy": "購入",
         "unknown": "価格不明",
         "fixLocation": "場所を修正"
@@ -3812,13 +3812,10 @@
       "group": "グループ",
       "groupAny": "すべて",
       "groupNone": "グループなし",
-      "profit": "利益",
-      "profitableOnly": "黒字のみ",
       "count": "{{total}}件中{{shown}}件のプラン",
       "noMatchTitle": "条件に合うプランがありません",
       "noMatchHint": "条件を緩めると残りが表示されます。"
     },
-    "verdictColumn": "判定",
     "runsColumn": "ラン",
     "verdictTagBuild": "製造",
     "verdictTagBuy": "購入",
@@ -5412,7 +5409,30 @@
     "jobOfferBody_other": "{{quantity}}個はまだジョブ中です。ジョブをキャンセルした場合は、「所有」を手動で更新してください。他のグループや無関係のプランも同じ産出物を数えることがあります。",
     "jobOfferAccept": "ジョブの産出物を含める",
     "productionLogGroupProfit": "利益",
-    "productionLogGroupUnits": "数量"
+    "productionLogGroupUnits": "数量",
+    "callColumn": "判定",
+    "costColumn": "コスト",
+    "sellsColumn": "販売額",
+    "jobColumn": "ジョブ",
+    "jobReady": "完了",
+    "jobLeft": "残り{{time}}",
+    "viewLabel": "表示",
+    "views": {
+      "all": "すべて",
+      "sell": "売る価値あり",
+      "jobs": "ジョブ中"
+    },
+    "calls": {
+      "sell": "販売",
+      "ownUse": "自家用",
+      "buy": "購入"
+    },
+    "callWhy": {
+      "sell": "売上税とブローカー手数料を引いてもISKが得られます。",
+      "ownUse": "買うより製造が安いですが、売るとISKを失います。",
+      "buy": "製造は購入より高くつきます。"
+    },
+    "pricing": "価格を計算中"
   },
   "login": {
     "button": "EVE Onlineでログイン",

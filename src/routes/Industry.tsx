@@ -77,6 +77,8 @@ import { applyFitImport } from '@/features/industry/fitImport';
 import type { FitToBuildPlansResult } from '@/engine/import/fitToBuildPlans';
 import { useComparedBuildResults } from '@/features/industry/useComparedBuildResults';
 import { computeGroupIndexStats } from '@/features/industry/groupIndexStats';
+import { usePlanJobs } from '@/features/industry/usePlanJobs';
+import { planCall } from '@/features/industry/planCall';
 import { INDUSTRY_TABS, INDUSTRY_TABS_ID } from '@/features/industry/industryTabs';
 import type { IndustryFitImportState } from '@/lib/shortcuts';
 import { usePageTab } from '@/lib/usePageTab';
@@ -406,6 +408,7 @@ export function Industry() {
     modifiers,
     pricingInputs,
   });
+  const jobByPlanId = usePlanJobs(visitor ? null : activeCharacterId, plans);
   const statsByPlanId = useMemo(() => {
     const map = new Map<string, PlanIndexStats>();
     const runsByPlanId = new Map((plans ?? []).map((plan) => [plan.id, plan.runs]));
@@ -418,13 +421,17 @@ export function Industry() {
       return planReactionLocation(plan, activity)?.state === 'highsec';
     };
     for (const row of [...groupedRows, ...ungroupedRows]) {
+      const priced = row.result?.unpriceable ? null : row.result;
+      const buildCost = priced?.totalCost ?? null;
+      const buyCost = priced?.buyCost ?? null;
       map.set(row.planId, {
         profit: row.result?.profit ?? null,
         verdict: reactionsBlocked(row.planId)
           ? 'fixLocation'
-          : (row.result?.recommendation ?? 'unknown'),
-        buildCost: row.result?.unpriceable ? null : (row.result?.totalCost ?? null),
-        buyCost: row.result?.unpriceable ? null : (row.result?.buyCost ?? null),
+          : planCall(row.result?.profit ?? null, buildCost, buyCost),
+        buildCost,
+        buyCost,
+        loading: row.loading,
         runs: runsByPlanId.get(row.planId) ?? 0,
         iskPerHour: row.result?.iskPerHour ?? null,
         marginPct: row.result?.marginPct ?? null,
@@ -828,6 +835,8 @@ export function Industry() {
                       statsByPlanId={statsByPlanId}
                       ownedBlueprints={ownedBlueprints}
                       statsByGroupId={statsByGroupId}
+                      jobByPlanId={jobByPlanId}
+                      canShowJobs={!visitor}
                     />
                   )}
                 </Suspense>

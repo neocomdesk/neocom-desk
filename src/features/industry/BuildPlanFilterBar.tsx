@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import {
   CheckboxSelect,
   FilterBar,
-  FilterChip,
   FilterField,
   Select,
   SelectContent,
@@ -145,13 +144,6 @@ export function BuildPlanFilterBar({
               </Select>
             </FilterField>
           )}
-          <FilterField captionInline label={t('industry.planFilters.profit')}>
-            <FilterChip
-              label={t('industry.planFilters.profitableOnly')}
-              selected={draft.profitableOnly}
-              onToggle={() => setDraft({ ...draft, profitableOnly: !draft.profitableOnly })}
-            />
-          </FilterField>
         </div>
       )}
     </FilterBar>

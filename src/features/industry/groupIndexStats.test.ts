@@ -117,7 +117,7 @@ describe('computeGroupIndexStats', () => {
     const stats = computeGroupIndexStats(GROUP, plans, rows);
 
     expect(stats.profit).toBe(-15);
-    expect(stats.verdict).toBe('build');
+    expect(stats.verdict).toBe('ownUse');
   });
 
   it('reads "unknown" when a member has not settled a groupResult yet', () => {
@@ -129,7 +129,7 @@ describe('computeGroupIndexStats', () => {
 
     const stats = computeGroupIndexStats(GROUP, plans, rows);
 
-    expect(stats).toEqual({ profit: null, verdict: 'unknown' });
+    expect(stats).toEqual({ profit: null, verdict: 'unknown', loading: true });
   });
 
   it('reads "unknown" for an empty group rather than a zero total', () => {

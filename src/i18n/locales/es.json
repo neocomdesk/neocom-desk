@@ -4079,7 +4079,6 @@
     "selectHint": "Elige un plan de fabricación o crea uno.",
     "backToList": "Volver a Planes de fabricación",
     "profitColumn": "Beneficio",
-    "typeColumn": "Tipo",
     "iskPerHourColumn": "ISK/h",
     "marginColumn": "Margen",
     "sortBy": "Ordenar por {{column}}",
@@ -4096,9 +4095,10 @@
         "bpc": "Tengo un BPC",
         "none": "No lo tengo"
       },
-      "verdict": "Veredicto",
+      "verdict": "Decisión",
       "verdicts": {
-        "build": "Fabricar",
+        "sell": "Vender",
+        "ownUse": "Uso propio",
         "buy": "Comprar",
         "unknown": "Sin precio",
         "fixLocation": "Corregir ubicación"
@@ -4112,13 +4112,10 @@
       "group": "Grupo",
       "groupAny": "Cualquiera",
       "groupNone": "Sin grupo",
-      "profit": "Beneficio",
-      "profitableOnly": "Solo rentables",
       "count": "{{shown}} de {{total}} planes",
       "noMatchTitle": "Ningún plan coincide con estos filtros",
       "noMatchHint": "Afloja un filtro para ver el resto."
     },
-    "verdictColumn": "Veredicto",
     "runsColumn": "Ejecuciones",
     "verdictTagBuild": "Fabricar",
     "verdictTagBuy": "Comprar",
@@ -5892,7 +5889,30 @@
     "jobOfferBody_other": "{{quantity}} unidades siguen en trabajos. Si cancelas un trabajo, actualiza «Tienes» manualmente. Otros grupos y planes no relacionados pueden contar la misma producción.",
     "jobOfferAccept": "Incluir producción",
     "productionLogGroupProfit": "Beneficio",
-    "productionLogGroupUnits": "Unidades"
+    "productionLogGroupUnits": "Unidades",
+    "callColumn": "Decisión",
+    "costColumn": "Coste",
+    "sellsColumn": "Se vende por",
+    "jobColumn": "Trabajo",
+    "jobReady": "Listo",
+    "jobLeft": "quedan {{time}}",
+    "viewLabel": "Mostrar",
+    "views": {
+      "all": "Todos",
+      "sell": "Vale la pena vender",
+      "jobs": "En trabajos"
+    },
+    "calls": {
+      "sell": "Vender",
+      "ownUse": "Uso propio",
+      "buy": "Comprar"
+    },
+    "callWhy": {
+      "sell": "Da ISK tras el impuesto de ventas y la comisión de corretaje.",
+      "ownUse": "Fabricar es más barato que comprar, pero al vender se pierde ISK.",
+      "buy": "Fabricar cuesta más que comprar."
+    },
+    "pricing": "Calculando precio"
   },
   "login": {
     "button": "Iniciar sesión con EVE Online",

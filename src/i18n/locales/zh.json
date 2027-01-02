@@ -3779,7 +3779,6 @@
     "selectHint": "选择一个建造方案，或创建新方案。",
     "backToList": "返回建造方案",
     "profitColumn": "利润",
-    "typeColumn": "类型",
     "iskPerHourColumn": "ISK/小时",
     "marginColumn": "利润率",
     "sortBy": "按{{column}}排序",
@@ -3798,7 +3797,8 @@
       },
       "verdict": "结论",
       "verdicts": {
-        "build": "制造",
+        "sell": "出售",
+        "ownUse": "自用",
         "buy": "购买",
         "unknown": "无法定价",
         "fixLocation": "修正地点"
@@ -3812,13 +3812,10 @@
       "group": "分组",
       "groupAny": "任意",
       "groupNone": "未分组",
-      "profit": "利润",
-      "profitableOnly": "仅显示盈利",
       "count": "{{total}} 个方案中的 {{shown}} 个",
       "noMatchTitle": "没有符合这些筛选条件的方案",
       "noMatchHint": "放宽某个筛选条件以查看其余方案。"
     },
-    "verdictColumn": "结论",
     "runsColumn": "运行次数",
     "verdictTagBuild": "制造",
     "verdictTagBuy": "购买",
@@ -5412,7 +5409,30 @@
     "jobOfferBody_other": "仍有 {{quantity}} 个单位在任务中。如果取消任务，请手动更新“已有”。其他分组和无关方案可能重复计入同一产出。",
     "jobOfferAccept": "计入任务产出",
     "productionLogGroupProfit": "利润",
-    "productionLogGroupUnits": "数量"
+    "productionLogGroupUnits": "数量",
+    "callColumn": "结论",
+    "costColumn": "成本",
+    "sellsColumn": "售价",
+    "jobColumn": "任务",
+    "jobReady": "已完成",
+    "jobLeft": "剩余 {{time}}",
+    "viewLabel": "显示",
+    "views": {
+      "all": "全部",
+      "sell": "值得出售",
+      "jobs": "任务中"
+    },
+    "calls": {
+      "sell": "出售",
+      "ownUse": "自用",
+      "buy": "购买"
+    },
+    "callWhy": {
+      "sell": "扣除销售税和经纪人费用后仍能赚取 ISK。",
+      "ownUse": "制造比购买便宜，但出售会亏损 ISK。",
+      "buy": "制造成本高于购买。"
+    },
+    "pricing": "正在计算价格"
   },
   "login": {
     "button": "使用 EVE Online 登录",

@@ -23,6 +23,7 @@ const PINNED = [
   'characterFilterPicks',
   'corp.assetsExpanded',
   'industryLastOpenedPlan',
+  'industryPlanSort',
   'industryProfitBasis',
   'loyaltyStorePriceBasis',
   'mailFolders',
