@@ -606,7 +606,7 @@ In game you can only leave Zarzakh by the gate you came in through, so it is no 
 
 ### Can it route through Thera?
 
-Yes. In **Route rules** on the Route Safety page, turn on routing through Thera and Turnur, and set your ship size so it only uses holes you fit through. You can add your own Ansiblex gates too. A gate is used only in a direction that starts in a system your alliance holds, and never by a combat capital ship (Rorquals and freighters can).
+Yes. In **Route rules** on the Route Safety page, turn on routing through Thera and Turnur, and set your ship size so it only uses holes you fit through. You can add your own Ansiblex gates too. A gate is used only from a system your alliance holds, and never by a combat capital (Rorquals and freighters can).
 
 - Why: The game autopilot cannot fly wormholes, so waypoints stop at the hole and tell you where to pick up again.
 - Page: `/travel/route`
