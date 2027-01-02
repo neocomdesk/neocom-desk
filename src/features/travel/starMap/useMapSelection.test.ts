@@ -10,6 +10,7 @@ const map = buildStarMapModel(
     systems: [1, 0, 0, 20, 2, 500, 0, 30],
     constellations: {},
     regions: { 10: 'Near', 11: 'Far' },
+    regionFactions: {},
   },
   [
     { id: 1, name: 'A', security: 0.9, regionId: 10 },
