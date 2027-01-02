@@ -22062,7 +22062,9 @@
         "no-route": "Le chemin épinglé n'atteint pas {{to}}, ce tronçon suit donc le choix du planificateur.",
         "no-list-off": "Passer par Thera / Turnur est désactivé, le chemin épinglé ne peut donc pas être vérifié. Ce tronçon suit le choix du planificateur.",
         "no-list-unavailable": "EVE-Scout n'a pas pu être joint, le chemin épinglé ne peut donc pas être vérifié. Ce tronçon suit le choix du planificateur.",
-        "no-bridge": "Utiliser les ponts de saut est désactivé ou aucun Ansiblex n'est connu, ce tronçon suit donc le choix du planificateur."
+        "no-bridge": "Utiliser les ponts de saut est désactivé ou aucun Ansiblex n'est connu, ce tronçon suit donc le choix du planificateur.",
+        "capital": "{{ship}} est un vaisseau capital, et les capitaux ne peuvent pas utiliser d'Ansiblex : cette étape suit le choix du planificateur.",
+        "no-usable-bridge": "Aucun Ansiblex utilisable par ce personnage n'est sur le chemin de {{to}} : cette étape suit le choix du planificateur."
       },
       "pickDestination": "Ajoutez une étape pour y aller par le trou de ver épinglé."
     },
@@ -22395,7 +22397,11 @@
       "removeLabel": "Retirer {{name}}",
       "lookupLoading": "Chargement de la liste des systèmes en cours",
       "searchBusy": "Une autre recherche est en cours",
-      "pasteEmpty": "Collez d'abord une liste de portes"
+      "pasteEmpty": "Collez d'abord une liste de portes",
+      "accessUnchecked": "Accès non vérifié : seule l'alliance qui contrôle {{system}} peut utiliser cet Ansiblex",
+      "closedBoth": "Accès refusé",
+      "closedFrom": "Accès refusé depuis {{system}}",
+      "closedHint": "Seule l'alliance qui contrôle le système de départ du saut peut utiliser cet Ansiblex."
     },
     "waypoints": {
       "action": "Définir les points de passage dans le jeu",

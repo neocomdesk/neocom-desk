@@ -189,10 +189,8 @@ const GATE = { kind: 'gate' } as const;
 describe('routeSafetyNetwork', () => {
   it('joins holes and bridges as connections; only the holes make a system free', () => {
     expect(routeSafetyNetwork([VIA_ENTRY], [BRIDGE, { ...BRIDGE, name: 'twin' }])).toEqual({
-      extraConnections: [
-        [ENTRY, THERA],
-        [W1, W4],
-      ],
+      extraConnections: [[ENTRY, THERA]],
+      oneWayConnections: [[W1, W4]],
       freeSystems: new Set([THERA]),
     });
   });
@@ -430,10 +428,14 @@ describe('assembleRouteSafety', () => {
     ]);
   });
 
-  it('reads a bridge flown back the other way as that bridge', () => {
-    const state = route(plan({ bridges: [BRIDGE], returnToStart: true }).state);
+  it('reads a bridge flown back as its hop the other way', () => {
+    const home = { fromId: W4, toId: W1, name: BRIDGE.name };
+    const state = route(plan({ bridges: [BRIDGE, home], returnToStart: true }).state);
     expect(systemsOf(state.legs[1].rows)).toEqual([END, W4, W1, START]);
-    expect(entryOf(state.legs[1].rows, W4, W1)).toEqual({ kind: 'bridge', gate: BRIDGE });
+    expect(entryOf(state.legs[1].rows, W4, W1)).toEqual({
+      kind: 'bridge',
+      gate: home,
+    });
     expect(state.trip?.bridgeJumps).toBe(2);
   });
 

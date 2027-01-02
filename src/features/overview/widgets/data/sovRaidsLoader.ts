@@ -1,4 +1,4 @@
-import { allianceSpace, type RaidWindow } from '@/engine/corp/sovereignty';
+import { allianceSpace, sovHolders, type RaidWindow } from '@/engine/corp/sovereignty';
 import { parseInstant } from '@/engine/esiInstant';
 import {
   conditionalFetch,
@@ -59,12 +59,7 @@ export async function loadSovRaids(characterId: number): Promise<SovRaidsWidgetD
   ]);
   if (raidable === null || claims === null) throw new Error('Skyhook raids could not be read');
 
-  const holders = new Map<number, number | null>(
-    claims.data.solar_systems.map((system) => [
-      system.solar_system_id,
-      system.claim?.alliance?.alliance_id ?? null,
-    ])
-  );
+  const holders = sovHolders(claims.data.solar_systems);
   const space =
     allianceId === null
       ? new Set<number>()

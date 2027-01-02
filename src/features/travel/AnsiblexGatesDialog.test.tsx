@@ -1,10 +1,16 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
 import { db } from '@/db';
+import type { BridgePilot } from '@/engine/route/ansiblex';
 import type { SolarSystemEntry } from '@/sde/marketTypes';
 import { AnsiblexGatesDialog } from './AnsiblexGatesDialog';
+
+const pilot = vi.hoisted(() => ({
+  current: { allianceId: undefined, holders: null } as BridgePilot,
+}));
+vi.mock('@/features/route/bridgeAccess', () => ({ useBridgePilot: () => pilot.current }));
 
 const ONE_DQ = 30004759;
 const J5A = 30004760;
@@ -19,6 +25,7 @@ const SYSTEMS = new Map<number, SolarSystemEntry>([
 beforeEach(async () => {
   await db.ansiblexGates.clear();
   await db.characters.clear();
+  pilot.current = { allianceId: undefined, holders: null };
 });
 
 describe('AnsiblexGatesDialog', () => {
@@ -81,5 +88,33 @@ describe('AnsiblexGatesDialog', () => {
 
     await waitFor(async () => expect(await db.ansiblexGates.count()).toBe(0));
     expect(await screen.findByText('No Ansiblex known yet.')).toBeInTheDocument();
+  });
+});
+
+describe('AnsiblexGatesDialog access', () => {
+  const MINE = 99000001;
+
+  it.each([
+    ['one way', [MINE, 1], 'No access from J5A-IX'],
+    ['both ways', [1, 1], 'No access'],
+  ])('marks a bridge closed %s', async (_name, [near, far], mark) => {
+    pilot.current = {
+      allianceId: MINE,
+      holders: new Map([
+        [ONE_DQ, near],
+        [J5A, far],
+      ]),
+    };
+    await db.ansiblexGates.put({
+      id: 'paste:a',
+      fromId: ONE_DQ,
+      toId: J5A,
+      name: '1DQ1-A » J5A-IX',
+      source: 'paste',
+      foundBy: [],
+      savedAt: 1,
+    });
+    render(<AnsiblexGatesDialog mode="search" systems={SYSTEMS} onClose={() => {}} />);
+    expect(await screen.findByText(mark)).toBeInTheDocument();
   });
 });

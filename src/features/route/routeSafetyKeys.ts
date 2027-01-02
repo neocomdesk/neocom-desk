@@ -1,5 +1,4 @@
 import type { AnsiblexGate } from '@/engine/route/ansiblex';
-import { bridgePairKey } from '@/engine/route/ansiblex';
 import { parseLegPin, pinWaitsOnHoleList, type PinnableHole } from '@/engine/route/legWays';
 import type { HoleEnds, HoleNetwork } from '@/engine/route/routeHoles';
 import { routeSafetyNetwork } from '@/engine/route/routeSafetyTrip';
@@ -18,13 +17,13 @@ export function holeEndsFromKey(key: string): HoleEnds[] {
 }
 
 export function bridgeKey(gates: readonly AnsiblexGate[]): string {
-  return [...new Set(gates.map((gate) => bridgePairKey(gate.fromId, gate.toId)))].sort().join(',');
+  return [...new Set(gates.map((hop) => `${hop.fromId}>${hop.toId}`))].sort().join(',');
 }
 
 export function bridgeEndsFromKey(key: string): AnsiblexGate[] {
   if (key === '') return [];
   return key.split(',').flatMap((part) => {
-    const [fromId, toId] = part.split(':').map(Number);
+    const [fromId, toId] = part.split('>').map(Number);
     return Number.isFinite(fromId) && Number.isFinite(toId) ? [{ fromId, toId, name: '' }] : [];
   });
 }

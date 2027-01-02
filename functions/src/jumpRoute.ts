@@ -10,6 +10,7 @@ export interface FindJumpRouteOptions {
   securityPenalty?: number;
   avoid?: ReadonlySet<number>;
   extraConnections?: readonly (readonly [number, number])[];
+  oneWayConnections?: readonly (readonly [number, number])[];
   freeSystems?: ReadonlySet<number>;
   closed?: (systemId: number) => boolean;
   passThroughZarzakh?: boolean;
@@ -89,10 +90,14 @@ function neighboursFor(graph: JumpGraph, options: FindJumpRouteOptions): Neighbo
     if (!list.includes(to)) list.push(to);
     added.set(from, list);
   };
+  const joins = (a: number, b: number) => a !== b && graph.has(a) && graph.has(b);
   for (const [a, b] of options.extraConnections ?? []) {
-    if (a === b || !graph.has(a) || !graph.has(b)) continue;
+    if (!joins(a, b)) continue;
     link(a, b);
     link(b, a);
+  }
+  for (const [from, to] of options.oneWayConnections ?? []) {
+    if (joins(from, to)) link(from, to);
   }
   return { gates, extra: (systemId) => open(added.get(systemId) ?? NONE) };
 }

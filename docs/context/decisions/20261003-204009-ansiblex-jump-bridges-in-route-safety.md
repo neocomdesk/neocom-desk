@@ -27,12 +27,11 @@ _Recorded 2026-10-03 · issue #2478._
   never synced, backed up to Firebase, or logged. Use jump bridges is a
   device-local default (overridable in the link as `jb`), not a synced one —
   on another device it would switch on an empty list.
-- **Route Safety only, like the hole settings.** No other page's jump count
-  changes with a private bridge list. Bridges join the search per request as
-  `extraConnections`, never the stargate graph (`loadJumpGraph()` stays
-  stargate-only, so Set waypoints still cuts at a bridge and names it one).
-  Each bridge is one jump, and its landing system is charged like any other:
-  unlike a hole, a bridge never makes a system free.
+- **Bridges join the search per request, never the stargate graph.**
+  `loadJumpGraph()` stays stargate-only, so Set waypoints still cuts at a bridge
+  and names it one. Each direction is its own hop (`oneWayConnections`). Each
+  bridge is one jump, and its landing system is charged like any other: unlike a
+  hole, a bridge never makes a system free.
 - **Via Ansiblex is a Way to fly only while Use jump bridges is on.** With it
   off, no leg lists Via Ansiblex and no setup prompt shows — the same as the
   hub ways while Hole jumps are off — so a pilot who never flies bridges sees
@@ -40,3 +39,19 @@ _Recorded 2026-10-03 · issue #2478._
   box offers Find with a character or paste a list. A leg pinned `ansiblex`
   while the switch is off (or with no gate known) says so and flies the
   planner's pick.
+- **A bridge is used in a direction only when the active Character's alliance
+  holds the system that jump starts in** (patch 24.01, 2026-09-22.1; issue
+  #8073). Access lists no longer grant it. The holder comes from public
+  `GET /sovereignty/systems`, fetched only while bridges are on and a gate is
+  known; nothing about the list is sent anywhere. Sov data not loaded or
+  failed, a system missing from it, no Character, or an alliance not yet known:
+  the bridge is used and marked unchecked, because dropping it would silently
+  lengthen routes that work. A system listed with no alliance claim, or a
+  Character known to have no alliance: not used. Set waypoints for a named
+  Character judges that Character's alliance.
+- **A capital Route Ship takes no bridge**: groups 547, 485, 1538, 4594, 659,
+  30 and 5120 (Command Carrier). The Rorqual, freighters and jump freighters
+  do. With no Route Ship, and on pages that have none, any hull is assumed.
+- **The list marks what is closed, never removes it**: another Character may
+  use the same bridge. Loading sov data never holds up a route; it is planned
+  unchecked and planned again when the data arrives.

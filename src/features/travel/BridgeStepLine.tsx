@@ -1,14 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import * as Icon from '@/components/ui/icons';
-import type { AnsiblexGate } from '@/engine/route/ansiblex';
+import type { AnsiblexHop } from '@/engine/route/ansiblex';
 import type { RouteSafetyRow } from '@/engine/route/routeSafety';
+import { BridgeAccessMark } from './BridgeAccessMark';
 import { MassNote } from './MassNote';
 import { routeSystemName } from './routeSystemName';
 
 export interface BridgeStep {
   from: RouteSafetyRow;
   to: RouteSafetyRow;
-  bridge: AnsiblexGate;
+  bridge: AnsiblexHop;
 }
 
 function Dot() {
@@ -30,6 +31,7 @@ export function BridgeStepLine({ step }: { step: BridgeStep }) {
       <span>
         {t('travel.bridges.ends', { from: routeSystemName(from), to: routeSystemName(to) })}
       </span>
+      {bridge.unchecked && <BridgeAccessMark system={routeSystemName(from)} />}
       {bridge.name !== '' && (
         <>
           <Dot />

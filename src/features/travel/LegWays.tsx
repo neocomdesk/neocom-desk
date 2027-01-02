@@ -20,6 +20,7 @@ import { cx } from '@/lib/cx';
 import { formatCountdown, formatDuration } from '@/lib/duration';
 import { useIsPhone } from '@/lib/useIsPhone';
 import type { RouteHolesState } from '@/features/route/useRouteHoles';
+import { BridgeAccessMark } from './BridgeAccessMark';
 import type { RouteSafetyLeg, RouteSafetyWay } from './useRouteSafety';
 import { useTripFuelCost, type TripFuelInput } from './TripFuel';
 import { formatNumber } from '@/lib/numberLocale';
@@ -341,6 +342,7 @@ function WayBox({
           >
             <Icon.BridgeHop size={Icon.ICON_SIZE.sm} aria-hidden="true" />
             <span>{t('travel.ways.bridge', { from: nameOf(from), to: nameOf(bridgeTo) })}</span>
+            {gate.unchecked && <BridgeAccessMark system={nameOf(from)} />}
             {gate.name !== '' && (
               <>
                 <Dot />
@@ -385,6 +387,7 @@ export interface LegWaysProps {
   now: number;
   holes: RouteHolesState['kind'];
   bridges: 'off' | 'none' | 'known';
+  capitalShip?: string;
   onSetUpBridges: (mode: 'search' | 'paste') => void;
   startNote?: string;
   fuel?: TripFuelInput;
@@ -428,6 +431,7 @@ function LegWaysPanel({
   now,
   holes,
   bridges,
+  capitalShip,
   onSetUpBridges,
   startNote,
   fuel,
@@ -453,7 +457,7 @@ function LegWaysPanel({
   const others = (
     <>
       {leg.ways.filter((way) => !way.inUse).map(box)}
-      {bridges === 'none' && <BridgeSetupBox onSetUpBridges={onSetUpBridges} />}
+      {bridges === 'none' && !capitalShip && <BridgeSetupBox onSetUpBridges={onSetUpBridges} />}
     </>
   );
   return (
@@ -532,21 +536,30 @@ export function LegBody({ children, ...props }: LegWaysProps & { children: React
   const { t } = useTranslation();
   const isPhone = useIsPhone();
   const [open, setOpen] = useState(false);
-  const { leg, holes, bridges, nameOf } = props;
-  const showWays = leg.ways.length > 1 || bridges === 'none';
+  const { leg, holes, bridges, capitalShip, nameOf } = props;
+  const showWays = leg.ways.length > 1 || (bridges === 'none' && !capitalShip);
   const lone = showWays ? undefined : leg.ways.find((way) => way.inUse);
-  const noteKey =
-    leg.pinNote === 'no-list' ? (holes === 'loading' ? null : `no-list-${holes}`) : leg.pinNote;
+  const barredShip = leg.pin === 'ansiblex' && bridges !== 'off' ? capitalShip : undefined;
+  let noteKey: string | null = leg.pinNote;
+  if (leg.pinNote === 'no-list') noteKey = holes === 'loading' ? null : `no-list-${holes}`;
+  else if (leg.pinNote === 'no-bridge' && barredShip) noteKey = 'capital';
+  else if (leg.pin === 'ansiblex' && bridges === 'known' && leg.pinNote !== null)
+    noteKey = 'no-usable-bridge';
   const note =
     noteKey === null
       ? null
       : t(`travel.ways.pinNote.${noteKey}`, {
           to: nameOf(leg.to),
           hub: t(`travel.thera.hub.${leg.pin === 'turnur' ? 'turnur' : 'thera'}`),
+          ship: barredShip,
         });
   return (
     <div className="space-y-2">
-      {note && <LiveNote className="text-sm text-text-dim">{note}</LiveNote>}
+      {note && (
+        <LiveNote className={cx('text-sm', barredShip ? 'text-warning' : 'text-text-dim')}>
+          {note}
+        </LiveNote>
+      )}
       {lone && <InUseCosts way={lone} startNote={props.startNote} fuel={props.fuel} />}
       <div className="@container">
         <div

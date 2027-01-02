@@ -106,7 +106,7 @@ Default-export `defineLayer<V>({...})` (`layers/types.ts`, type `MapLayer<V>`):
   with `useLayerFeed(layer)` (keyed by layer id), which hands the map a stable
   `LayerData<V>` (`status`, `retry?`). Game data needs no fetch: `load: NO_FEED` (`layers/plain.ts`).
   The count layers (Ship + pod kills, NPC kills, Jumps) are `countLayer({ id, order, labelKey, buckets, pick, count, pods? })`
-  in `layers/layerParts.ts`; a global ESI read is `loadGlobalCached(cacheKey, endpoint)`.
+  in `layers/layerParts.ts`; a global ESI read is `loadGlobalCached(cacheKey, endpoint)` (`src/esi/globalCache.ts`).
   The cost index layers (Manufacturing cost index, Reaction cost index) are `costIndexLayer(id, order)` in
   `layers/costIndex.ts`; their panel line is `panel/costIndexSection.tsx`. The NPC station manufacturing fee layer
   (`npcJobFeeLayer(order)`, same file) colours systems with an NPC industry station by the whole job fee

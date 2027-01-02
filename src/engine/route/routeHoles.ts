@@ -34,6 +34,7 @@ export function routeHoles<T extends TheraConnection>(
 
 export interface HoleNetwork {
   extraConnections: [number, number][];
+  oneWayConnections?: [number, number][];
   freeSystems: Set<number>;
 }
 

@@ -130,6 +130,20 @@ describe('routeThroughHoles', () => {
     });
   });
 
+  it('takes a one-way bridge on the far side of the hub only the way it goes', () => {
+    const over = (pair: [number, number]) =>
+      routeThroughHoles(GRAPH, START, END, [VIA_FAR], { ...NETWORK, oneWayConnections: [pair] });
+
+    expect(over([FAR, END])).toEqual({
+      kind: 'route',
+      systems: [START, ENTRY, THERA, FAR, END],
+    });
+    expect(over([END, FAR])).toEqual({
+      kind: 'route',
+      systems: [START, F1, F2, FAR, THERA, EXIT, END],
+    });
+  });
+
   it('crosses a hole the pinned leg is forced through even when it is longer', () => {
     expect(routeThroughHoles(GRAPH, START, END, [VIA_FAR], NETWORK)).toEqual({
       kind: 'route',

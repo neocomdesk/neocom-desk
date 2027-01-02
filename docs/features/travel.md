@@ -24,7 +24,7 @@ Principle in every Route Safety scope decision: conditions, never verdicts (`202
 | Legs | multi-stop | Collapsible per-leg sections with own header, table, ways panel. |
 | Ways to fly | beside each leg | Gates only / Via Thera / Via Turnur / Via Ansiblex / planner's pick; clicking a box pins it (`pin`). |
 | Hole jump rows | route table | Own row: warp-to system + signature + Copy, type, size, life, EVE-Scout age. |
-| Ansiblex bridges | rules panel + dialog | Device-local list; find via character structure search or paste. One-jump connections. |
+| Ansiblex bridges | rules panel + dialog | Device-local list; find via character structure search or paste. One-jump connections, each direction usable only from a system the Character's alliance holds; none for a capital Route Ship. |
 | Set waypoints in game | facts line | Sends Stops to EVE client autopilot. Needs `esi-ui.write_waypoint.v1`. |
 | Share link | URL | Every setting in query params (see Link parameters). |
 | Thera / Turnur modal | Route rules: Browse open wormholes | EVE-Scout open holes: exit, sec, region, fits, life left, jumps, signature, Use in route. |
@@ -210,7 +210,7 @@ Opened from rules panel "Manage" (mode `search`), Via Ansiblex box ("find" `sear
 - Local-only notice (list never leaves the device).
 - Find with a character: one row per Character with Find button (disabled while another search runs); "Find with all" when > 1 character; per-row status (searching, found N, systems it could not place, failed); Characters lacking scopes show "needs grant" + Grant button (`beginGrant`). Search term `" » "`; each id read via `/universe/structures/{id}`; a character's finds replace its earlier ones.
 - Paste: textarea (Ctrl/Cmd+Enter submits), Add; per-line errors (`format`, `unknown`, `same-system`, `not-nullsec`).
-- Known gates list: "A » B", full name, "pasted" or "found by <characters>", Remove each.
+- Known gates list: "A » B", "No access" / "No access from A" when the active Character's alliance cannot use one or both directions (tooltip says why), full name, "pasted" or "found by <characters>", Remove each.
 
 ### Set waypoints in game (`SetWaypoints.tsx`)
 
@@ -382,7 +382,8 @@ Search (`jumpRoute.ts:249`): Dijkstra with a binary heap; stargates relaxed befo
 
 - `routeHoles` (`routeHoles.ts:33`): keep hub match, `maxShipSize` known and >= chosen rank, `remainingMs > 0 and >= minLife`. Hole with unknown size is excluded. `holeNetwork` makes one edge exit<->hub per hole and marks each used hub free.
 - Cost: entering a free hub over an extra edge costs 1 (`stepCostFor`, `jumpRoute.ts:143`), plus avoid penalty; every other landing (exit system, the hub when entered by gate, bridge landings) uses the normal step cost. Gate always beats a hole/bridge on the same pair, both in search order and in step tagging (`src/engine/route/routeSafetyTrip.ts:256`, decision `20261004-122315`).
-- Ansiblex (`ansiblex.ts`): name `SYS1 » SYS2 [- label]` (first spaced `-` ends far system so `1DQ1-A` survives); only known-space nullsec ends (`securityBand == nullsec`, not J-space); same-system, unknown and not-nullsec lines are errors with line numbers; pair deduped either direction. Search term `" » "` (ESI needs >= 3 chars; substring match). Found structure accepted only when `type_id` is 35841 (or absent), the name parses, and the name's near system equals ESI's `solar_system_id`. Bridges are two-way edges, never free.
+- Ansiblex (`ansiblex.ts`): name `SYS1 » SYS2 [- label]` (first spaced `-` ends far system so `1DQ1-A` survives); only known-space nullsec ends (`securityBand == nullsec`, not J-space); same-system, unknown and not-nullsec lines are errors with line numbers; pair deduped either direction in the saved list. Search term `" » "` (ESI needs >= 3 chars; substring match). Found structure accepted only when `type_id` is 35841 (or absent), the name parses, and the name's near system equals ESI's `solar_system_id`. A saved gate gives up to two one-way hops (`usableBridges`, `oneWayConnections`), never free.
+- Ansiblex access (`bridgeAccess`, `features/route/bridgeAccess.ts`, patch 2026-09-22.1): a hop is usable when the Character's alliance holds the system it starts in (`GET /sovereignty/systems`, read only with bridges on and a gate known). Another holder, no claim, or a Character with no alliance: dropped. Sov data loading or failed, system absent, no Character, or alliance unknown: kept and marked "Access unchecked" on the step and way (warning glyph + tooltip). The route is planned at once and planned again when the data arrives. A capital Route Ship (carrier, dreadnought, lancer, force auxiliary, supercarrier, titan, command carrier) gets no hops; Rorqual, freighters and jump freighters do. A leg pinned `ansiblex` then notes why: capital hull, or no bridge this Character can use. Route Ship affects Route Safety (and the map's route) only; other jump counts assume any hull.
 
 ### Trip assembly and row facts (`routeSafety.ts`, `routeSafetyTrip.ts`)
 
@@ -448,6 +449,7 @@ Sequence = each leg's end Stop in flying order (optimized order, plus home with 
 | Stop unreachable (multi) | that leg no-route, other legs draw, facts/strip wait, Optimize off |
 | Pod-kill feed unreadable with rule on | rule drops; warning in rules panel |
 | Settings hydrating | rules panel spinner, controls not clickable |
+| Sov holders or alliance loading or failed (bridges on) | bridges used, marked unchecked; retried on reconnect |
 
 ## Mobile vs desktop
 
@@ -528,11 +530,12 @@ Sequence = each leg's end Stop in flying order (optimized order, plus home with 
 13. When is a bubble tag shown? Attacker hull in group 541 or 894 and system band nullsec only; smartbomb weapon group 72 anywhere (`recentKills.ts:68-81`). It says a bubble hull was on the mail.
 14. What is the exit-band logic in the Thera modal? Feed `cN` or `J######` name = J-space; else shown-security band when the snapshot knows it, else feed `hs/ls/ns`; unknown band = K-space under no single band (`theraConnections.ts:99-106`, `20261003-190356`). J-space exits are never given a gate route.
 15. Why does Thera's Jumps column ignore holes? It measures gate distance to the exit before taking the hole; letting holes in would make every exit one jump away (`jumpBasis.ts` header; `useTheraConnections.ts:91`).
-16. Where is the Ansiblex list stored, and why? Dexie `ansiblexGates` only, never synced/logged: structure access is private alliance info (`ansiblexGates.ts` header; `20261003-204009`). Found gates are accepted only for type 35841 and names matching ESI's system (`ansiblex.ts:144-159`).
-17. Which settings are device-local vs synced? Everything route-related syncs except `routeBridges` and the picked Current System (`routeBridgeSettings.ts`, `currentSystem.ts`); the Ansiblex list is Dexie only.
-18. What does changing a setting on the Route page do to other pages? It writes the saved default, so Assets, Market, Courier, BPC and Contract Search counts change too (`RouteSafetyTab.tsx:321`, `jumpBasis.ts`).
-19. Why does a link's `pref` beat the saved default? Links from Assets/Courier pass the preference they counted under, so the route opens as the number was worked out; using the picker saves the default and drops `pref` (`20261006-143832`).
-20. How is the hour of ESI data cached? `system_kills` and `system_jumps` once each, global cache, ETag conditional; page re-asks per route request, a 304 inside the hour (`routeSafetyData.ts:51`).
+16. Why is my bridge not used? Only the alliance holding the system a jump starts in can use that Ansiblex, and capitals cannot (`ansiblex.ts` `usableBridges`; `20261003-204009`). The Manage list marks closed ones.
+17. Where is the Ansiblex list stored, and why? Dexie `ansiblexGates` only, never synced/logged: structure access is private alliance info (`ansiblexGates.ts` header; `20261003-204009`). Found gates are accepted only for type 35841 and names matching ESI's system (`ansiblex.ts:144-159`).
+18. Which settings are device-local vs synced? Everything route-related syncs except `routeBridges` and the picked Current System (`routeBridgeSettings.ts`, `currentSystem.ts`); the Ansiblex list is Dexie only.
+19. What does changing a setting on the Route page do to other pages? It writes the saved default, so Assets, Market, Courier, BPC and Contract Search counts change too (`RouteSafetyTab.tsx:321`, `jumpBasis.ts`).
+20. Why does a link's `pref` beat the saved default? Links from Assets/Courier pass the preference they counted under, so the route opens as the number was worked out; using the picker saves the default and drops `pref` (`20261006-143832`).
+21. How is the hour of ESI data cached? `system_kills` and `system_jumps` once each, global cache, ETag conditional; page re-asks per route request, a 304 inside the hour (`routeSafetyData.ts:51`).
 
 ## Observed gaps (from code)
 
@@ -603,7 +606,7 @@ In game you can only leave Zarzakh by the gate you came in through, so it is no 
 
 ### Can it route through Thera?
 
-Yes. In **Route rules** on the Route Safety page, turn on routing through Thera and Turnur, and set your ship size so it only uses holes you fit through. You can add your own Ansiblex gates too.
+Yes. In **Route rules** on the Route Safety page, turn on routing through Thera and Turnur, and set your ship size so it only uses holes you fit through. You can add your own Ansiblex gates too. A gate is used only in a direction that starts in a system your alliance holds, and never by a capital ship.
 
 - Why: The game autopilot cannot fly wormholes, so waypoints stop at the hole and tell you where to pick up again.
 - Page: `/travel/route`

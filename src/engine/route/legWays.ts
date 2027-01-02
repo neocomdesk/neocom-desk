@@ -10,7 +10,7 @@ import {
 import { bridgeConnections, type AnsiblexGate } from './ansiblex';
 import type { JumpSystem } from './jumpDrive';
 import { routeWithJumps, type JumpDriveOptions } from './jumpLegs';
-import { gatesOnlyOptions, longerThanGates } from './holeDetour';
+import { gatesOnlyOptions, longerThanGates, reversedOptions } from './holeDetour';
 import { holeNetwork, type HoleEnds } from './routeHoles';
 import { HUB_SYSTEM_IDS, type TheraHub } from './theraConnections';
 
@@ -57,15 +57,19 @@ export function routeThroughHoles(
 ): JumpRouteResult {
   if (holes.length === 0 || !graph.has(from) || !graph.has(to)) return { kind: 'no-route' };
   const forced = withHoles(options, holes);
-  const sweeps = new Map<number, RouteSweep>();
-  const sweep = (origin: number) => {
-    let found = sweeps.get(origin);
-    if (!found) {
-      found = routeSweepFrom(graph, origin, forced);
-      sweeps.set(origin, found);
-    }
-    return found;
+  const sweepsUnder = (under: FindJumpRouteOptions) => {
+    const sweeps = new Map<number, RouteSweep>();
+    return (origin: number) => {
+      let found = sweeps.get(origin);
+      if (!found) {
+        found = routeSweepFrom(graph, origin, under);
+        sweeps.set(origin, found);
+      }
+      return found;
+    };
   };
+  const sweep = sweepsUnder(forced);
+  const sweepBack = sweepsUnder(reversedOptions(forced));
 
   let best: { systems: number[]; cost: number } | null = null;
   const consider = (systems: number[] | null) => {
@@ -92,7 +96,7 @@ export function routeThroughHoles(
     if (toHub && toHub[toHub.length - 2] === exit) {
       toHub = routeSweepFrom(graph, from, withoutHole(forced, hole)).routeTo(hubId);
     }
-    const back = sweep(to).routeTo(exit);
+    const back = sweepBack(to).routeTo(exit);
     if (toHub && back) consider([...toHub, ...[...back].reverse()]);
   }
 
@@ -110,7 +114,7 @@ export function routeOverBridges(
   if (bridges.length === 0) return { kind: 'no-route' };
   const route = findJumpRoute(graph, from, to, {
     ...gatesOnlyOptions(options),
-    extraConnections: bridgeConnections(bridges),
+    oneWayConnections: bridgeConnections(bridges),
   });
   if (route.kind !== 'route') return route;
   const crossesBridge = route.systems.some(

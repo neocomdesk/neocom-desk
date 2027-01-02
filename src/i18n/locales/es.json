@@ -22062,7 +22062,9 @@
         "no-route": "La forma fijada no llega a {{to}}, así que este tramo vuela con la elección del planificador.",
         "no-list-off": "Ruta por Thera / Turnur está desactivada, así que no se puede comprobar la forma fijada. Este tramo vuela con la elección del planificador.",
         "no-list-unavailable": "No se pudo conectar con EVE-Scout, así que no se puede comprobar la forma fijada. Este tramo vuela con la elección del planificador.",
-        "no-bridge": "Usar puentes de salto está desactivado o no se conoce ningún Ansiblex, así que este tramo vuela con la elección del planificador."
+        "no-bridge": "Usar puentes de salto está desactivado o no se conoce ningún Ansiblex, así que este tramo vuela con la elección del planificador.",
+        "capital": "{{ship}} es una nave capital, y las capitales no pueden usar un Ansiblex, así que este tramo sigue la opción del planificador.",
+        "no-usable-bridge": "Ningún Ansiblex que este personaje pueda usar queda de camino a {{to}}, así que este tramo sigue la opción del planificador."
       },
       "pickDestination": "Añade una parada para volar allí por el agujero de gusano fijado."
     },
@@ -22395,7 +22397,11 @@
       "removeLabel": "Quitar {{name}}",
       "lookupLoading": "Aún se está cargando la lista de sistemas",
       "searchBusy": "Hay otra búsqueda en curso",
-      "pasteEmpty": "Pega primero una lista de puertas"
+      "pasteEmpty": "Pega primero una lista de puertas",
+      "accessUnchecked": "Acceso sin comprobar: solo la alianza que controla {{system}} puede usar este Ansiblex",
+      "closedBoth": "Sin acceso",
+      "closedFrom": "Sin acceso desde {{system}}",
+      "closedHint": "Solo la alianza que controla el sistema donde empieza el salto puede usar ese Ansiblex."
     },
     "waypoints": {
       "action": "Fijar puntos de ruta en el juego",

@@ -1,4 +1,5 @@
 import i18n from 'i18next';
+import { loadGlobalCached } from '@/esi/globalCache';
 import { getSovereigntySystems } from '@/esi/endpoints';
 import {
   OTHER_ALLIANCE_COLOR,
@@ -8,7 +9,7 @@ import {
 } from '@/engine/starMap/layerScales';
 import { resolveNames } from '@/features/character/names';
 import { SLATE } from '../canvasKit';
-import { ageNote, loadGlobalCached } from './layerParts';
+import { ageNote } from './layerParts';
 import { defineLayer, type LegendEntry } from './types';
 
 interface SovValue {

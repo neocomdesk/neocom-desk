@@ -10,6 +10,7 @@ import {
   Spinner,
   TabPanel,
 } from '@/components/ui';
+import { barredFromAnsiblex } from '@/engine/route/ansiblex';
 import type { RouteSafetyRow } from '@/engine/route/routeSafety';
 import { MAX_STOPS } from '@/engine/route/tripPlan';
 import { useAvoidedSystems } from '@/features/route/avoidedSystems';
@@ -295,7 +296,10 @@ export function RouteSafetyTab({ tabBar, tabsId }: TravelTabProps) {
               holesState={holesState}
               pinned={params.pin.some((token) => token !== '')}
               onUse={pinLeg}
-              bridges={bridges === null ? 'off' : bridges.length === 0 ? 'none' : 'known'}
+              bridges={bridges === null ? 'off' : gateRecords?.length ? 'known' : 'none'}
+              capitalShip={
+                routeShip && barredFromAnsiblex(routeShip.groupId) ? routeShip.name : undefined
+              }
               onSetUpBridges={setBridgeDialog}
               jumpUnavailable={jumpDrive.unavailable}
               startNote={jumpStart.note}
@@ -387,6 +391,7 @@ function RouteBody({
   pinned,
   onUse,
   bridges,
+  capitalShip,
   onSetUpBridges,
   jumpUnavailable,
   startNote,
@@ -406,7 +411,7 @@ function RouteBody({
   holesState: RouteHolesState;
   pinned: boolean;
   onUse: (index: number, pin: string | null) => void;
-} & Pick<LegWaysProps, 'bridges' | 'onSetUpBridges' | 'startNote'>) {
+} & Pick<LegWaysProps, 'bridges' | 'capitalShip' | 'onSetUpBridges' | 'startNote'>) {
   const { t } = useTranslation();
   const mass = useRouteShipMass();
   const [routeRef, armRetryFocus] = useRetryFocus(
@@ -475,6 +480,7 @@ function RouteBody({
         now: holesState.kind === 'ready' ? holesState.now : 0,
         holes: holesState.kind,
         bridges,
+        capitalShip,
         onSetUpBridges,
         startNote,
         fuel: fuelOnLegOne ? fuel : undefined,

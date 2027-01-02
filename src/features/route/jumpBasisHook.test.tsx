@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { db } from '@/db';
 import type { TheraConnectionsResult } from '@/lib/eveScout';
 import { BASIS_HOLE_EXIT, gateRecord, resetBasisStores, theraHole } from '@/test/routeBasis';
@@ -7,10 +7,18 @@ import type { RouteHolesState } from './useRouteHoles';
 import { NO_HOLE_OVERRIDES, ROUTE_HOLES_KEY, useRouteHoleQuery } from './routeHoleSettings';
 import { useRouteQuery } from './routeRules';
 import { ROUTE_BRIDGES_KEY, useRouteBridgeQuery } from './routeBridgeSettings';
+import { useActiveCharacter } from '@/stores/activeCharacter';
 
 const holes = vi.hoisted(() => ({ state: { kind: 'off' } as RouteHolesState }));
 const gates = vi.hoisted(() => ({ records: undefined as unknown }));
 const thera = vi.hoisted(() => ({ load: vi.fn() }));
+const sov = vi.hoisted(() => ({ load: vi.fn() }));
+const affiliations = vi.hoisted(() => ({ resolve: vi.fn() }));
+
+vi.mock('@/esi/globalCache', () => ({ loadGlobalCached: () => sov.load() }));
+vi.mock('@/features/character/affiliations', () => ({
+  resolveCurrentAffiliations: (ids: number[]) => affiliations.resolve(ids),
+}));
 
 vi.mock('./useRouteHoles', () => ({ useRouteHoles: () => holes.state }));
 vi.mock('./ansiblexGates', async (importOriginal) => ({
@@ -23,6 +31,7 @@ vi.mock('@/lib/eveScout', async (importOriginal) => ({
 }));
 
 import { loadJumpBasis, useJumpBasis } from './jumpBasis';
+import { useJumpBasisInputs } from './jumpBasisInputs';
 
 const HUB = 30000001;
 const BRIDGED = 30000009;
@@ -46,6 +55,9 @@ beforeEach(async () => {
   holes.state = { kind: 'off' };
   gates.records = [];
   thera.load.mockReset();
+  sov.load.mockReset();
+  affiliations.resolve.mockReset();
+  useActiveCharacter.setState({ activeCharacterId: null, hydrated: true });
 });
 
 async function settled(preference?: 'shortest') {
@@ -72,8 +84,11 @@ describe('useJumpBasis', () => {
     await bridgesOn(true);
     gates.records = [gateRecord(HUB, BRIDGED)];
     const { result } = await settled();
-    expect(result.current.network.extraConnections).toContainEqual([HUB, BRIDGED]);
-    expect(result.current.key).toBe(`prefer-highsec:50:||${HUB}:${BRIDGED}`);
+    expect(result.current.network.oneWayConnections).toEqual([
+      [HUB, BRIDGED],
+      [BRIDGED, HUB],
+    ]);
+    expect(result.current.key).toBe(`prefer-highsec:50:||${HUB}>${BRIDGED},${BRIDGED}>${HUB}`);
   });
 
   it('ignores saved gates while bridges are off', async () => {
@@ -158,7 +173,7 @@ describe('loadJumpBasis', () => {
     await bridgesOn(true);
     await db.ansiblexGates.put(gateRecord(HUB, BRIDGED));
     const basis = await loadJumpBasis();
-    expect(basis.network.extraConnections).toContainEqual([HUB, BRIDGED]);
+    expect(basis.network.oneWayConnections).toContainEqual([HUB, BRIDGED]);
   });
 
   it('counts no bridges when the saved gates cannot be read', async () => {
@@ -167,7 +182,7 @@ describe('loadJumpBasis', () => {
       throw new Error('blocked');
     });
     const basis = await loadJumpBasis();
-    expect(basis.network.extraConnections).toEqual([]);
+    expect(basis.network.oneWayConnections).toEqual([]);
   });
 
   it('ignores saved gates while bridges are off', async () => {
@@ -196,5 +211,96 @@ describe('loadJumpBasis', () => {
   it('never reads the wormhole list while wormholes are off', async () => {
     await loadJumpBasis();
     expect(thera.load).not.toHaveBeenCalled();
+  });
+});
+
+describe('Ansiblex access in the jump basis', () => {
+  const MINE = 99000001;
+  const THEIRS = 99000002;
+  const PILOT = 91000001;
+  const ALT = 91000002;
+
+  const claim = (systemId: number, allianceId: number) => ({
+    solar_system_id: systemId,
+    claim: { alliance: { alliance_id: allianceId } },
+  });
+
+  function sovHeld() {
+    sov.load.mockResolvedValue({
+      data: { solar_systems: [claim(HUB, MINE), claim(BRIDGED, THEIRS)] },
+      fetchedAt: new Date(0),
+    });
+  }
+
+  beforeEach(async () => {
+    await bridgesOn(true);
+    await db.ansiblexGates.put(gateRecord(HUB, BRIDGED));
+    gates.records = [gateRecord(HUB, BRIDGED)];
+    affiliations.resolve.mockImplementation(async ([id]: number[]) => {
+      const alliance = id === PILOT ? MINE : THEIRS;
+      return new Map([[id, { character_id: id, corporation_id: 1, alliance_id: alliance }]]);
+    });
+    useActiveCharacter.setState({ activeCharacterId: PILOT, hydrated: true });
+  });
+
+  it('keeps only the direction whose start the Character’s alliance holds', async () => {
+    sovHeld();
+    const { result } = await settled();
+    await waitFor(() => expect(result.current.network.oneWayConnections).toEqual([[HUB, BRIDGED]]));
+    expect((await loadJumpBasis()).network.oneWayConnections).toEqual([[HUB, BRIDGED]]);
+  });
+
+  it('re-plans when the active Character changes', async () => {
+    sovHeld();
+    const { result } = await settled();
+    await waitFor(() => expect(result.current.key).toMatch(`${HUB}>${BRIDGED}`));
+    const before = result.current.key;
+
+    act(() => useActiveCharacter.setState({ activeCharacterId: ALT }));
+    await waitFor(() => expect(result.current.network.oneWayConnections).toEqual([[BRIDGED, HUB]]));
+    expect(result.current.key).not.toBe(before);
+  });
+
+  it('uses the Character it is asked about over the active one', async () => {
+    sovHeld();
+    expect((await loadJumpBasis(ALT)).network.oneWayConnections).toEqual([[BRIDGED, HUB]]);
+  });
+
+  it('keeps the bridge, unchecked, while the sov data is still loading', async () => {
+    sov.load.mockReturnValue(new Promise(() => {}));
+    const { result } = await settled();
+    expect(result.current.network.oneWayConnections).toHaveLength(2);
+  });
+
+  it('keeps the bridge, unchecked, when the sov data cannot be read', async () => {
+    sov.load.mockRejectedValue(new Error('offline'));
+    const basis = await loadJumpBasis();
+    expect(basis.bridges?.map((hop) => hop.unchecked)).toEqual([true, true]);
+  });
+
+  it('reads no sov data for a visitor, and keeps the bridge unchecked', async () => {
+    useActiveCharacter.setState({ activeCharacterId: null });
+    const basis = await loadJumpBasis();
+    expect(basis.bridges?.map((hop) => hop.unchecked)).toEqual([true, true]);
+    expect(sov.load).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['an Archon', 547, 0],
+    ['a Rhea', 902, 2],
+    ['a Rorqual', 883, 2],
+  ])('gives the Route Ship %s (group %i) %i bridge hops', async (_name, shipGroupId, hops) => {
+    useActiveCharacter.setState({ activeCharacterId: null });
+    const { result } = renderHook(() => useJumpBasisInputs({ shipGroupId }));
+    await waitFor(() => expect(result.current.bridges).not.toBeNull());
+    expect(result.current.bridges).toHaveLength(hops);
+  });
+
+  it('reads no sov data while bridges are off', async () => {
+    await bridgesOn(false);
+    await loadJumpBasis();
+    const { result } = await settled();
+    expect(result.current.network.oneWayConnections).toEqual([]);
+    expect(sov.load).not.toHaveBeenCalled();
   });
 });

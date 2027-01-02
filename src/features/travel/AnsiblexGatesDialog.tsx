@@ -11,11 +11,21 @@ import {
   textActionClassName,
   Tooltip,
 } from '@/components/ui';
+import { Pill } from '@/components/ui/Pill';
 import { type CharacterRecord } from '@/db';
 import { useCharacters } from '@/features/character/useCharacters';
-import { parseGateList, type GateListError, type SystemLookup } from '@/engine/route/ansiblex';
+import {
+  bridgeAccess,
+  parseGateList,
+  type BridgePilot,
+  type GateListError,
+  type SystemLookup,
+} from '@/engine/route/ansiblex';
+import { useBridgePilot } from '@/features/route/bridgeAccess';
 import type { SolarSystemEntry } from '@/sde/marketTypes';
 import { entriesInDraft } from '@/lib/entriesInDraft';
+import { cx } from '@/lib/cx';
+import { focusRingClassName } from '@/components/ui/controlStyles';
 import {
   ANSIBLEX_SEARCH_ENDPOINTS,
   findGatesWithCharacter,
@@ -108,6 +118,31 @@ function CharacterSearchRow({
   );
 }
 
+function ClosedBridgeMark({
+  gate,
+  pilot,
+  nameOfSystem,
+}: {
+  gate: { fromId: number; toId: number };
+  pilot: BridgePilot;
+  nameOfSystem: (id: number) => string;
+}) {
+  const { t } = useTranslation();
+  const shut = [gate.fromId, gate.toId].filter((id) => bridgeAccess(id, pilot) === 'closed');
+  if (shut.length === 0) return null;
+  return (
+    <Tooltip content={t('travel.bridges.closedHint')} openOnTap>
+      <span tabIndex={0} className={cx('rounded-xs', focusRingClassName)}>
+        <Pill tone="warning">
+          {shut.length === 2
+            ? t('travel.bridges.closedBoth')
+            : t('travel.bridges.closedFrom', { system: nameOfSystem(shut[0]) })}
+        </Pill>
+      </span>
+    </Tooltip>
+  );
+}
+
 function pasteErrorText(error: GateListError, t: ReturnType<typeof useTranslation>['t']): string {
   const names = error.names.join(', ');
   return t(`travel.bridges.pasteError.${error.reason}`, {
@@ -131,6 +166,7 @@ export function AnsiblexGatesDialog({
   const characters = useCharacters();
   const gates = useAnsiblexGates() ?? [];
   const lookup = useSystemLookup(systems);
+  const pilot = useBridgePilot(gates.length > 0);
   const [pasted, setPasted] = useState('');
   const [pasteResult, setPasteResult] = useState<{
     added: number;
@@ -289,6 +325,7 @@ export function AnsiblexGatesDialog({
                       to: nameOfSystem(gate.toId),
                     })}
                   </span>
+                  <ClosedBridgeMark gate={gate} pilot={pilot} nameOfSystem={nameOfSystem} />
                   <span className="min-w-0 truncate">{gate.name}</span>
                   <span className="text-text-dim">
                     {gate.source === 'paste'

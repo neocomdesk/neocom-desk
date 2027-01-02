@@ -58,7 +58,12 @@ describe('holeNetworkKey', () => {
 describe('bridgeKey', () => {
   const AD: AnsiblexGate = { fromId: 30000001, toId: 30000004, name: 'A » D' };
 
-  it('is the same for the same pairs in any order, and empty for none', () => {
+  it('tells the two directions of a bridge apart', () => {
+    const back: AnsiblexGate = { fromId: AD.toId, toId: AD.fromId, name: 'D » A' };
+    expect(bridgeKey([AD])).not.toBe(bridgeKey([back]));
+  });
+
+  it('is the same for the same hops in any order, and empty for none', () => {
     const other: AnsiblexGate = { fromId: 30000005, toId: 30000002, name: 'x' };
     expect(bridgeKey([AD, other])).toBe(bridgeKey([other, { ...AD, name: 'renamed' }]));
     expect(bridgeKey([])).toBe('');
@@ -78,7 +83,7 @@ describe('the network keys', () => {
 
   it('names an absent bridge list by the empty key, like an empty one', () => {
     expect(networkKeys(holes, null)).toEqual({ holesKey: '30002676:thera', bridgesKey: '' });
-    expect(networkKeys([], [AD])).toEqual({ holesKey: '', bridgesKey: '30000001:30000004' });
+    expect(networkKeys([], [AD])).toEqual({ holesKey: '', bridgesKey: '30000001>30000004' });
     expect(networkKeys([], [])).toEqual({ holesKey: '', bridgesKey: '' });
   });
 
@@ -91,11 +96,12 @@ describe('the network keys', () => {
 
   it('builds one network from the same keys, so equal keys give equal connections', () => {
     const network = networkFromKeys(networkKeys(holes, [AD]));
-    expect(network.extraConnections).toContainEqual([30000001, 30000004]);
+    expect(network.oneWayConnections).toEqual([[30000001, 30000004]]);
     expect(network.extraConnections).toContainEqual([30002676, 31000005]);
     expect(network.freeSystems).toEqual(new Set([31000005]));
     expect(networkFromKeys(networkKeys([], null))).toEqual({
       extraConnections: [],
+      oneWayConnections: [],
       freeSystems: new Set(),
     });
   });
