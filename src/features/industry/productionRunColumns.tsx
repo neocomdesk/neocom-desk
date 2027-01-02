@@ -1,3 +1,4 @@
+import type { Translate } from '@/lib/translate';
 import type { DataTableColumn } from '@/components/ui';
 import type { SkillLevels } from '@/engine/industry/types';
 import type { ResolvedStandings } from '@/engine/market/standings';
@@ -17,7 +18,7 @@ import { formatIsk } from '@/lib/isk';
 import { formatDateOnly } from '@/lib/timestamp';
 import { formatCount } from '@/lib/formatCount';
 
-type T = (key: string) => string;
+type T = Translate;
 
 export function loggedAtColumn<Row extends { run: Pick<ProductionRunRecord, 'loggedAt'> }>(
   t: T,
@@ -53,7 +54,16 @@ export function totalCostColumn<Row extends ProductionRunSummary>(t: T): DataTab
     align: 'right',
     className: 'tabular-nums',
     sortValue: (r) => r.netCost,
-    render: (r) => formatIsk(r.netCost),
+    render: (r) => (
+      <>
+        {formatIsk(r.netCost)}
+        {r.quantityUsed > 0 && (
+          <span className="block text-[0.6875rem] font-normal text-text-dim max-sm:hidden">
+            {t('industry.usedCostNote', { cost: formatIsk(r.run.totalCost - r.netCost) })}
+          </span>
+        )}
+      </>
+    ),
   };
 }
 

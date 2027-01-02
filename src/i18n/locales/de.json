@@ -4752,6 +4752,7 @@
     "builtInputs": "Eigene Fertigungen verwenden",
     "otherMaterialCost": "Übrige Materialien",
     "builtCost": "Aus eigenen Fertigungen",
+    "usedCostNote": "−{{cost}} auf Fertigungen übertragen",
     "usedBadge": "{{count}} verbaut",
     "csvQuantityUsed": "In Fertigungen verwendete Menge",
     "csvErrand": "Abschnitt",

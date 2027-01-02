@@ -109,6 +109,12 @@ export function ProductionRunEditModal({
             onDirtyChange={setDirty}
           />
           {saveFailed && <InlineError>{t('industry.productionRunSaveError')}</InlineError>}
+          {row.quantityUsed > 0 && (
+            <p className="text-[0.6875rem] text-text-dim">
+              {t('industry.usedBadge', { count: row.quantityUsed })}:{' '}
+              {t('industry.usedCostNote', { cost: formatIsk(row.run.totalCost - row.netCost) })}
+            </p>
+          )}
           {(row.saleLinks.length > 0 || row.orderWatches.length > 0) && (
             <div className="space-y-1 border-t border-line pt-3">
               <p className={eyebrowClassName}>{t('industry.linkedSales')}</p>
