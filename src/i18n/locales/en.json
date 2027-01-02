@@ -5377,7 +5377,7 @@
       "buildThere": "Build there",
       "costIndex": "Cost index",
       "wholePlanTimeHint": "Time for every job, run on your free slots.",
-      "cheaperNearbyShort": "{{system}} −{{amount}}",
+      "cheaperNearbyShort": "Cheaper: {{system}} −{{amount}}",
       "noPrice": "No buy-now price",
       "unpriced_one": "{{count}} unpriced",
       "unpriced_other": "{{count}} unpriced"

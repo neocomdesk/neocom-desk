@@ -74,7 +74,7 @@ function Warning({ label, hint, typeID }: { label: string; hint: string; typeID?
   return (
     <span className="inline-flex items-center gap-1.5">
       {typeID == null ? label : <MarketItemLink typeId={typeID}>{label}</MarketItemLink>}
-      <InfoTooltip label={t('common.aboutLabel', { label })} content={hint} />
+      <InfoTooltip glyph="info" label={t('common.aboutLabel', { label })} content={hint} />
     </span>
   );
 }
