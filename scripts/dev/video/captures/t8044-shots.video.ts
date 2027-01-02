@@ -23,8 +23,13 @@ const settings = [
   { key: 'sync.spFarmCharacters', value: CAST.map((pilot) => pilot.id) },
 ];
 
-async function openCheck(page: Page) {
-  await page.getByRole('button', { name: 'Is farming worth it?' }).first().click();
+async function openCheck(page: Page, entry: 'menu' | 'widget') {
+  if (entry === 'menu') {
+    await page.getByRole('button', { name: 'More actions', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Skill farm' }).click();
+  } else {
+    await page.getByRole('button', { name: 'Skill farm' }).click();
+  }
   await page.getByText('Pays only if PLEX is under').waitFor({ timeout: 60_000 });
   await page.waitForTimeout(2000);
 }
@@ -39,11 +44,11 @@ for (const size of SIZES) {
       await page.setViewportSize({ width: size.width, height: size.height });
       await hideSandboxNoise(page);
       await openWorld(page, './characters', { settings });
-      await page.getByRole('button', { name: 'Is farming worth it?' }).waitFor();
+      await page.getByRole('button', { name: 'More actions', exact: true }).waitFor();
       await page.waitForTimeout(1500);
       if (state === 'loses')
         await page.screenshot({ path: `${OUT}/characters-${size.name}.png`, scale: 'css' });
-      await openCheck(page);
+      await openCheck(page, 'menu');
       await page.screenshot({ path: `${OUT}/${state}-${size.name}.png`, scale: 'css' });
       if (state === 'loses') {
         await page
@@ -65,10 +70,10 @@ for (const size of SIZES) {
       settings,
       overview: [{ kind: 'sp', size: 'S', view: 'number' }],
     });
-    await page.getByRole('button', { name: 'Is farming worth it?' }).waitFor({ timeout: 60_000 });
+    await page.getByRole('button', { name: 'Skill farm' }).waitFor({ timeout: 60_000 });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}/overview-${size.name}.png`, scale: 'css' });
-    await openCheck(page);
+    await openCheck(page, 'widget');
     await page.screenshot({ path: `${OUT}/overview-modal-${size.name}.png`, scale: 'css' });
   });
 }

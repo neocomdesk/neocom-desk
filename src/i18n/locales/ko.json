@@ -26152,7 +26152,6 @@
     "unavailable": "의견 양식을 열 수 없어요."
   },
   "skillFarm": {
-    "open": "파밍할 가치가 있나요?",
     "title": "스킬 파밍",
     "subtitle": "{{name}}, 30일, {{hub}} 시세",
     "noOrders": "{{hub}}에 판매 주문이 없습니다",

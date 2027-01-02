@@ -26152,7 +26152,6 @@
     "unavailable": "フィードバックフォームを開けませんでした。"
   },
   "skillFarm": {
-    "open": "ファーミングは得？",
     "title": "スキルファーム",
     "subtitle": "{{name}}、30日間、{{hub}}の価格",
     "noOrders": "{{hub}}に売り注文がありません",

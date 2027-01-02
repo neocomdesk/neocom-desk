@@ -138,7 +138,7 @@ Turn on the **SP extraction ready** notification, mark the pilot as **SP Farm** 
 
 ### Is skill farming worth it?
 
-Press **Is farming worth it?** on Characters or on the Skill points widget. It shows what 30 days of one pilot makes: injectors sold after fees, minus extractors and the PLEX for Omega. It also shows the highest PLEX price at which that still pays, and what one extra training slot would make.
+Choose **Skill farm** in the ⋮ More actions menu beside the search box on Characters, or press **Skill farm** on the Skill points widget. It shows what 30 days of one pilot makes: injectors sold after fees, minus extractors and the PLEX for Omega. It also shows the highest PLEX price at which that still pays, and what one extra training slot would make.
 
 - Why: Omega is the biggest cost, so a farm can look profitable until it is counted. Change the PLEX numbers if you bought on sale.
 - Page: `/characters`
