@@ -148,24 +148,18 @@ describe('ResultsSummary: the ledger', () => {
   it('states ISK to spend, the price of buying instead, job time and volume', () => {
     renderSummary();
     expect(screen.getByText('ISK to spend').nextElementSibling).toHaveTextContent('565');
-    expect(screen.getByText('Buying Rifter instead').nextElementSibling).toHaveTextContent(
-      '+435 more'
-    );
+    expect(screen.getByText('Buy instead').nextElementSibling).toHaveTextContent('+435');
     expect(screen.getByText('Main job time').nextElementSibling).toHaveTextContent('1h');
   });
 
   it('compares the parts built here with buying them ready-made, worded like the product row', () => {
     renderSummary({ builtParts: { count: 2, buildCost: 1000, buyCost: 600 } });
-    expect(
-      screen.getByText('Buying the 2 parts built here instead').nextElementSibling
-    ).toHaveTextContent('400 less');
+    expect(screen.getByText('Buy 2 parts instead').nextElementSibling).toHaveTextContent('−400');
   });
 
   it('says more when buying the built parts costs more, and names a single part', () => {
     renderSummary({ builtParts: { count: 1, buildCost: 600, buyCost: 1000 } });
-    expect(
-      screen.getByText('Buying the part built here instead').nextElementSibling
-    ).toHaveTextContent('+400 more');
+    expect(screen.getByText('Buy 1 part instead').nextElementSibling).toHaveTextContent('+400');
   });
 
   it('has no parts row when nothing is built here or the parts cannot all be priced', () => {
@@ -175,12 +169,8 @@ describe('ResultsSummary: the ledger', () => {
 
   it("says where the product is priced, and the whole plan's time when it differs", () => {
     renderSummary({ planSeconds: 7200 });
-    expect(screen.getByText('Rifter priced at').nextElementSibling).toHaveTextContent(
-      'Jita sell order'
-    );
-    expect(screen.getByText('Whole plan, on free slots').nextElementSibling).toHaveTextContent(
-      '2h'
-    );
+    expect(screen.getByText('Priced at').nextElementSibling).toHaveTextContent('Jita sell');
+    expect(screen.getByText('Whole plan').nextElementSibling).toHaveTextContent('2h');
   });
 
   it('has no Net/Gross toggle and no repeated margin or break-even rows', () => {
@@ -254,7 +244,7 @@ describe('ResultsSummary: job cost breakdown (#116)', () => {
 describe('ResultsSummary: owned materials', () => {
   it('says nothing about selling when nothing is owned', () => {
     renderSummary();
-    expect(screen.queryByText('Your materials sell via')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sell materials via')).not.toBeInTheDocument();
     expect(screen.queryByText('Your materials')).not.toBeInTheDocument();
   });
 
@@ -308,7 +298,7 @@ describe('ResultsSummary: unpriced-product Market link (#409)', () => {
       result: { ...RESULT, buyCost: null, unpriceable: true, unpricedMaterials: [] },
       productTypeID: 587,
     });
-    const link = screen.getByRole('link', { name: /Rifter has no buy-now price/ });
+    const link = screen.getByRole('link', { name: 'No buy-now price' });
     expect(link).toHaveAttribute('href', expect.stringContaining('/market/browser'));
     await userEvent.click(link);
     expect(screen.getByText('Market Browser')).toBeInTheDocument();
@@ -319,10 +309,8 @@ describe('ResultsSummary: unpriced-product Market link (#409)', () => {
       result: { ...RESULT, buyCost: null, unpriceable: true, unpricedMaterials: [] },
       productTypeID: null,
     });
-    expect(
-      screen.queryByRole('link', { name: /Rifter has no buy-now price/ })
-    ).not.toBeInTheDocument();
-    expect(screen.getByText(/Rifter has no buy-now price/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'No buy-now price' })).not.toBeInTheDocument();
+    expect(screen.getByText('No buy-now price')).toBeInTheDocument();
   });
 });
 
@@ -360,7 +348,7 @@ describe('ResultsSummary: profit if sold now (issue #5007)', () => {
 
   it('says there are no buy orders, rather than a figure, when the hub has none', () => {
     renderSummary({ sellNow: null });
-    expect(screen.getByText('No buy orders at Jita')).toBeInTheDocument();
+    expect(screen.getByText('No buy orders')).toBeInTheDocument();
   });
 
   it('leaves the row out when there is no product sale to quote', () => {
