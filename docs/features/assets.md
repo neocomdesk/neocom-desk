@@ -145,6 +145,10 @@ Toggle (`?all=1`). Same flat list as search with every item across every locatio
 
 Item rows and search results show how the item's latest daily average price sits against its 90-day median in the Market hub's region (`useVsMedianByType`, `assetVsMedian.ts`), amber from +20%, and the column sorts. Read for the most valuable stacks in view, at most 100 types, history cached a day. Blank for assembled items, blueprint copies, items not on the market and items with under 30 traded days. Container, ship and location rows have none.
 
+## Ready to sell
+
+A chip beside the search box (`?ready=1`). It swaps the page to the flat list of every location, keeping only stacks whose type is 20% or more above its 90-day median, sorted by total value (a header re-sorts for this visit only). A **Paid each** column shows the cost basis for the active Character's own stacks, a dash where unknown. Types are checked 100 at a time, the ones you hold most ISK of first; a line above the list says how many of how many were checked, how many had too little history, and offers the next 100. Nothing held is dropped silently. The Character filter, search text, category and minimum value still narrow it. Uses the Market hub's region.
+
 ## Value model (`engine/assetTree.ts`)
 
 - Stack value = quantity × average price of the type; blueprint copies value from contract listings via `copyValueByItemId`, 0 if no listing (never the original's price).
@@ -313,6 +317,16 @@ Full spec in `docs/features/corp.md` section 4. What it shares with Assets and w
 - Decision: `20261021-163150-corp-assets-is-an-inventory-ledger-not-a`.
 
 ## What viewers ask
+
+### Which of my stock is ready to sell?
+
+Go to Assets and click **Ready to sell**. It lists what you hold that is now selling 20% or more above its usual price over the last 90 days, in every location, biggest value first, with what you paid where it is known.
+
+- Why: It checks 100 item types at a time, your most valuable first, and says how many it has checked.
+- Page: `/assets/items`
+- Login: needed
+- Also asked as: when should I sell, sell my stock, price spike, what is worth selling now
+- Answer id: `assets-ready-to-sell`
 
 ### What should I do with this item?
 

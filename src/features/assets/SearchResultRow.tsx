@@ -1,6 +1,6 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { RowMoreActions, TypeIcon } from '@/components/ui';
+import { IskAmount, RowMoreActions, TypeIcon } from '@/components/ui';
 import {
   focusRingInsetClassName,
   hitAreaBelowClassName,
@@ -37,17 +37,20 @@ const QUANTITY_CELL = cx(FIGURE_CELL, 'w-20');
 const VOLUME_CELL = cx(FIGURE_CELL, 'w-24');
 const VALUE_CELL = cx(FIGURE_CELL, 'w-20');
 const VS90D_CELL = cx(FIGURE_CELL, 'w-20');
+const PAID_CELL = cx(FIGURE_CELL, 'w-24');
 const MENU_CELL = 'flex w-7 shrink-0 justify-end';
 
 export function SearchColumnLabels({
   showCharacter,
   showVolume,
+  showPaid = false,
   sort,
   onSort,
   t,
 }: {
   showCharacter: boolean;
   showVolume: boolean;
+  showPaid?: boolean;
   sort: AssetSort;
   onSort: (column: AssetSortColumn) => void;
   t: Translate;
@@ -81,6 +84,7 @@ export function SearchColumnLabels({
       {showVolume && figure('volume', t('assets.columns.volume'), VOLUME_CELL)}
       {figure('value', t('assets.sort.value'), VALUE_CELL)}
       {figure('vs90d', t('assets.sort.vs90d'), VS90D_CELL)}
+      {showPaid && <span className={cx(PAID_CELL, 'uppercase')}>{t('assets.ready.paid')}</span>}
       <span className={MENU_CELL} />
     </div>
   );
@@ -96,6 +100,8 @@ export interface SearchResultRowProps {
   unitVolume: number | undefined;
   value: number;
   vs90d?: number;
+  showPaid?: boolean;
+  paidEach?: number;
   valueHint?: string;
   askEstimate?: AskEstimateFigure;
   trail: readonly string[];
@@ -245,6 +251,17 @@ function TableCells(props: LayoutProps) {
           </span>
         )}
       </span>
+      {props.showPaid && (
+        <span className={cx(PAID_CELL, 'text-text-dim')}>
+          {props.paidEach === undefined ? (
+            t('assets.unknownValue')
+          ) : (
+            <span className="relative z-10">
+              <IskAmount value={props.paidEach} />
+            </span>
+          )}
+        </span>
+      )}
       <span className={cx(MENU_CELL, 'relative z-10')}>
         <RowMoreActions />
       </span>
@@ -288,6 +305,11 @@ function CardLines(props: LayoutProps) {
             <Value {...props} />
           </span>
         </span>
+        {props.paidEach !== undefined && (
+          <span className="relative z-10 text-[0.6875rem] text-text-dim tabular-nums">
+            {props.t('assets.ready.paid')} <IskAmount value={props.paidEach} />
+          </span>
+        )}
       </span>
       <span className="relative z-10 shrink-0 px-2">
         <RowMoreActions />

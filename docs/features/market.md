@@ -16,7 +16,7 @@ Scope: `/market` (four tabs: Browse; My trading with Orders, History and Stock; 
 | Appraisal | `/market/appraisal` | Paste list, price at hub, net/refine/LP, Compare Hubs, share link |
 | Stock | `/market/stock[/<list id>]` | Stock Lists: per-market targets vs listed and in-hangar counts (section 4b) |
 | Hauling | `/market/hauling` (Market tab; `/travel/hauling` redirects) | Hub price-gap scan, Trip Plan, Multibuy; back from Travel (`20261021-211648-hauling-moves-back-from-travel-to-market`, #4702) |
-| Station trading | `/market/station-trading` | Buy-order-and-relist list at Jita, Amarr, Dodixie (section 2b) |
+| Station trading | `/market/station-trading` | Buy-order-and-relist list at a major Trade Hub (section 2b) |
 | LP Store | `/wallet/lp-store[/:corporationId]` (Wallet tab; `/market/lp-store` redirects) | Own route that draws Wallet's tab bar; ISK/LP ranking (`20261010-200446`, #3527) |
 | Contract Item search | `/contracts/search/items` | Public contract lines from the shared R2 snapshot |
 | Courier search | `/contracts/search/courier` | Public courier contracts ranked ISK/jump |
@@ -49,7 +49,7 @@ Scope: `/market` (four tabs: Browse; My trading with Orders, History and Stock; 
 ## 1. Route, nav, scopes
 
 - Nav: `/market` is an Economy destination, `gating: 'scope'`, `mobileTab: true` (`src/app/navDestinations.ts`). LP Store is no longer under Market: it is a Wallet tab, `/wallet/lp-store` (`WALLET_TABS`, `20261010-200446-lp-store-moves-from-market-to-wallet`, #3527). Hauling is a Market tab again, `/market/hauling` (`MARKET_TABS`, `20261021-211648-hauling-moves-back-from-travel-to-market`, #4702). `/contracts` is a separate Economy destination (`navDestinations.ts:207`).
-- Tabs rendered in the tab bar: Browse, My trading, Find ISK, Appraisal (`MARKET_GROUPS`, `src/features/market/marketViews.ts`; phone labels Browse, Trading, Find, Appraisal). My trading switches between Orders, History and Stock, Find ISK between Station and Hauling, and each view keeps its own path (`MARKET_TABS`, `src/app/pageTabs.ts`; decision "Market has four tabs"). History is the Transactions table; its old Ended orders view was dropped in #3692.
+- Tabs rendered in the tab bar: Browse, My trading, Find ISK, Appraisal (`MARKET_GROUPS`, `src/features/market/marketViews.ts`; phone labels Browse, Trading, Find, Appraisal). My trading switches between Orders, History and Stock, Find ISK between Station and Hauling. The switch is a compact control in the view's own toolbar, not a second tab strip: under My trading one row with the Character picker, download and refresh; under Find ISK the first control of the Station or Hauling toolbar. Each view keeps its own path (`MARKET_TABS`, `src/app/pageTabs.ts`; decision "Market has four tabs"). History is the Transactions table; its old Ended orders view was dropped in #3692.
 - Legacy: `/wallet/transactions` and `/market/history/transactions` -> `/market/history` (query kept); `/wallet/loyalty[/:id]` -> `/wallet/lp-store[/:id]` (`src/app/legacyPaths.ts`); `/market/lp-store[/:id]` -> `/wallet/lp-store[/:id]` and `/travel/hauling` -> `/market/hauling` (`PAGE_LEGACY_LOCATIONS`, `src/app/pageTabs.ts`); `/orders` retired into Market (note in `routeScopes.ts:52`).
 - Scopes (`src/app/routeScopes.ts`): `/market` UNGATED (`:57`); Open orders needs `esi-markets.read_character_orders.v1`, History `esi-wallet.read_character_wallet.v1`, each as a panel-level `GrantBanner`; Browser and Appraisal need none (Hauling, now `/travel/hauling`, needs none either). LP Store's gate moved with it: `/wallet/lp-store` and `/wallet/lp-store/:corporationId` use `LP_STORE_REQUIREMENT` (`:245-246`). `/contracts` UNGATED (`:230`), History tab gates `getCharacterContracts` per tab; search tabs need no scope.
 - Page layout: `max-w-page` (96rem) on every tab. Header hub picker/refresh described in section 2.1.
@@ -437,8 +437,8 @@ Observed gaps
 
 Route `/market/station-trading` (`StationTradingPanel.tsx`). No scope or sign-in needed; signed out it uses no skills and the 5 base order slots.
 
-- Controls: hub (Jita, Amarr, Dodixie; the picked one is device-local, else the Market page's hub, else Jita), Budget (ISK, device-local, blank is no limit), Free order slots (the active Character's, editable; shares `haulingSlotLimit` with Hauling), an info dialog.
-- Data: prices from the hub's hauling book, fill rates from `hub-fills/<stationId>.json`, the 7-day rollup the hauling-books job writes (`functions/src/hubFillRollup.ts`). Both are re-read every 10 minutes. Missing or old data shows an empty state with Retry.
+- Controls: the view switch, the Market page's own hub selector (`HubField`, area `market`, offering Jita, Amarr, Dodixie, Rens and Hek; a hub it cannot rank shows Jita), Budget (ISK, device-local, blank is no limit), Free order slots (the active Character's, editable; shares `haulingSlotLimit` with Hauling), an info dialog.
+- Data: prices from the hub's hauling book, fill rates from `hub-fills/<stationId>.json`, the 7-day rollup the hauling-books job writes (`functions/src/hubFillRollup.ts`). Both are re-read every 10 minutes. Missing or old data shows an empty state with Retry. Rens and Hek carry a caution line: about 3 in 10 rows there are gone a week later.
 - Math (`src/engine/market/stationTrade.ts`, decision `20270101-164506`): buy one tick over the best buy, sell one tick under the cheapest sell, each held to the week's average fill on that side; broker fee on both orders (100 ISK minimum) and sales tax on the sale. A row needs a fill on both sides and a profit; PLEX and spreads over ten times are left out. Units a day are the slower side, capped by the item's budget share (budget over half the free slots).
 - Above the table: how many items the free slots carry (half of them), each one's budget share, the fill dates, the price age, and that only orders at the station are seen. With fewer than 2 free slots the list is replaced by a note.
 - Columns: Item (link to Browser at that hub), Buy at (max buy under it), Sell at, Profit each with margin, Bought/day and Sold/day (shown as a minimum, `≥`), Reprices/day, Profit/day (default sort). On a phone the item stays pinned and a picker swaps Profit (a day, each), Prices (buy, sell) and Per day (fills, reprices).
@@ -886,7 +886,7 @@ Market, then **My trading**, then **History**. It lists what you bought and sold
 
 ### Can I find items to station trade?
 
-Go to **Market**, then **Find ISK**, then **Station**. Pick Jita, Amarr or Dodixie, type your **Budget**, and it lists items to buy with a buy order and relist, with what each could make a day after your fees. Treat that as a ceiling, since you share the trade with everyone else.
+Go to **Market**, then **Find ISK**, then **Station**. Pick a trade hub, type your **Budget**, and it lists items to buy with a buy order and relist, with what each could make a day after your fees. Treat that as a ceiling, since you share the trade with everyone else. Rens and Hek trade less, so their lists hold up less well.
 
 - Why: Fills come from comparing public order books, so the traded numbers are a minimum.
 - Page: `/market/station-trading`

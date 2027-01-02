@@ -25,6 +25,16 @@ describe('vs 90d in Assets', () => {
     ).toEqual([2, 1]);
   });
 
+  it('ranks a type by what all its stacks are worth together', () => {
+    expect(
+      vsMedianTypeIds([
+        { asset: asset(1), value: 60 },
+        { asset: asset(2), value: 90 },
+        { asset: asset(1, { item_id: 5 }), value: 60 },
+      ])
+    ).toEqual([1, 2]);
+  });
+
   it('gives an assembled item no figure even when its type has one', () => {
     const byType = new Map([[34, 25]]);
     expect(vsMedianOf(asset(34), byType)).toBe(25);

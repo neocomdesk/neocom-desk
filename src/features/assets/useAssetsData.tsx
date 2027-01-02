@@ -78,6 +78,7 @@ const CATEGORY_PARAM = categoryPickParam();
 const ASSETS_VIEW_PARAMS = {
   q: SEARCH_PARAM,
   all: ALL_ITEMS_PARAM,
+  ready: boolParam(),
   min: MIN_VALUE_PARAM,
   cat: CATEGORY_PARAM,
   bp: blueprintKindParam(),
@@ -147,7 +148,8 @@ export function useAssetsData() {
 
   const allItemsView = view.all;
   const minValueInput = view.min;
-  const flatModeActive = searchActive || allItemsView;
+  const readyView = view.ready;
+  const flatModeActive = searchActive || allItemsView || readyView;
   const minValueThreshold = data?.pricesReady === false ? 0 : (parseIskAmount(minValueInput) ?? 0);
 
   const categoryIndex = useAssetCategoryIndex(data !== undefined && data !== null);
@@ -590,6 +592,7 @@ export function useAssetsData() {
     setSearch,
     searchActive,
     allItemsView,
+    readyView,
     minValueInput,
     flatModeActive,
     minValueThreshold,

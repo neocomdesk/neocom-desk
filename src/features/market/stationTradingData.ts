@@ -1,4 +1,4 @@
-import { HUB_FILL_HUB_IDS, type HubFillWeek } from '../../../functions/src/hubFillRollup';
+import type { HubFillWeek } from '../../../functions/src/hubFillRollup';
 import { isFiniteNumber, isRecord } from '@/engine/guards';
 import { PLEX_TYPE_ID } from '@/engine/contracts/contractOffers';
 import type { AppraisalNetFees } from '@/engine/market/appraisal';
@@ -7,18 +7,15 @@ import { loadWithCache, GLOBAL_CACHE_CHARACTER_ID } from '@/esi/cache';
 import { R2_SNAPSHOT_ORIGIN } from '@/features/contractSearch/r2OfferSnapshot';
 import { DAY_MS, HOUR_MS } from '@/lib/age';
 import { readPublicJson } from '@/lib/publicJson';
-import { TRADE_HUBS, type TradeHub } from '@/market/hubs';
+import type { ComparedHubId } from '@/market/hubs';
 import type { MarketTypeEntry } from '@/sde/marketTypes';
 import type { HaulingBooks } from './haulingBooks';
 
-export type StationTradeHubId = (typeof HUB_FILL_HUB_IDS)[number];
+const THIN_HUB_IDS: readonly ComparedHubId[] = ['rens', 'hek'];
 
-export const STATION_TRADE_HUB_IDS: readonly StationTradeHubId[] = HUB_FILL_HUB_IDS;
-
-export const STATION_TRADE_HUBS = TRADE_HUBS.filter(
-  (hub): hub is TradeHub & { id: StationTradeHubId } =>
-    STATION_TRADE_HUB_IDS.some((id) => id === hub.id)
-);
+export function isThinHub(hubId: ComparedHubId): boolean {
+  return THIN_HUB_IDS.includes(hubId);
+}
 
 const STALE_AFTER_MS = HOUR_MS;
 const MAX_FILLS_AGE_MS = 5 * DAY_MS;

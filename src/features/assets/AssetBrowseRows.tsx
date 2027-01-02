@@ -180,6 +180,7 @@ interface BrowseRowViewProps {
   jumpsAwayFor: (locationId: number) => JumpsAwayResult | undefined;
   searchTable: boolean;
   vs90dByType: ReadonlyMap<number, number>;
+  showPaid?: boolean;
   showCharacter: boolean;
   showVolume: boolean;
   pinStateFor: (locationId: number) => PinState;
@@ -297,6 +298,7 @@ function SearchMatchRow({
   showCharacter,
   showVolume,
   vs90dByType,
+  showPaid = false,
   query,
 }: BrowseRowViewProps & { match: SearchHit }) {
   const actions = useAssetItemActions();
@@ -343,6 +345,12 @@ function SearchMatchRow({
       unitVolume={match.unitVolume}
       value={value}
       vs90d={vsMedianOf(asset, vs90dByType)}
+      showPaid={showPaid}
+      paidEach={
+        showPaid && characterBadgeFor(asset.item_id, characterBadges) === null
+          ? actions.stockCostByTypeId?.get(asset.type_id)?.unitCost
+          : undefined
+      }
       askEstimate={askEstimateFigure(asset, actions.askEstimateByTypeId, value, t)}
       stationId={stationId}
       stationHref={stationHref}

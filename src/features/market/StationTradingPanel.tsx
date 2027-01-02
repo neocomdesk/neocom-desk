@@ -10,7 +10,6 @@ import {
   IskInput,
   Modal,
   Panel,
-  SegmentedControl,
   Spinner,
   TypeIcon,
   type DataTableColumn,
@@ -24,21 +23,20 @@ import { MINUTE_MS } from '@/lib/age';
 import { marketIskDecimals } from '@/lib/isk';
 import { useWindowedLoad } from '@/lib/useAsyncLoad';
 import { useHydratedStore } from '@/lib/useHydratedStore';
+import { COMPARED_HUBS } from '@/market/hubs';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { loadMarketTypesById } from '@/sde/marketTypesById';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { loadHaulingBooks } from './haulingBooks';
 import { plannedSlots, slotLimitAfterEdit, useHaulingSlotLimit } from './haulingSlotLimit';
 import { HaulingSlotCountEdit } from './HaulingSlotCountEdit';
-import { useHubFor, useMarketHub } from './hub';
-import { usePageHubs } from './pageHubs';
+import { useHubFor } from './hub';
+import { HubField } from './HubMenu';
 import { MarketItemLink } from './MarketItemLink';
 import {
+  isThinHub,
   loadHubFills,
-  STATION_TRADE_HUB_IDS,
-  STATION_TRADE_HUBS,
   stationTradeRows,
-  type StationTradeHubId,
   type StationTradeViewRow,
 } from './stationTradingData';
 import { useStationTradingPref } from './stationTradingPref';
@@ -51,18 +49,17 @@ function perDay(value: number): string {
   return formatNumber(Number(value.toFixed(value >= 10 ? 0 : 1)));
 }
 
-export function StationTradingPanel() {
+export function StationTradingPanel({ viewSwitch }: { viewSwitch?: React.ReactNode }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
 
   const pref = useStationTradingPref((state) => state.value);
   const setPref = useStationTradingPref((state) => state.setValue);
-  const pageHub = useHubFor('market').hubId;
-  const prefHydrated = useHydratedStore(useStationTradingPref, useMarketHub, usePageHubs);
-  const hubId: StationTradeHubId =
-    pref.hub ?? STATION_TRADE_HUB_IDS.find((id) => id === pageHub) ?? 'jita';
-  const hub = STATION_TRADE_HUBS.find((h) => h.id === hubId)!;
+  const marketHub = useHubFor('market');
+  const budgetHydrated = useHydratedStore(useStationTradingPref);
+  const hub = COMPARED_HUBS.find((h) => h.id === marketHub.hubId) ?? COMPARED_HUBS[0]!;
+  const hubId = hub.id;
 
   const load = useCallback(async () => {
     const [fills, books, types] = await Promise.all([
@@ -72,7 +69,11 @@ export function StationTradingPanel() {
     ]);
     return { fills, books, types };
   }, [hub.stationId]);
-  const loaded = useWindowedLoad(prefHydrated ? hubId : null, load, REREAD_MS);
+  const loaded = useWindowedLoad(
+    budgetHydrated && marketHub.hydrated ? hubId : null,
+    load,
+    REREAD_MS
+  );
 
   const fees = useHaulingFees(characterId);
   const { slots: actualSlots } = useOrderSlots(characterId);
@@ -87,7 +88,7 @@ export function StationTradingPanel() {
   function changeBudget(text: string) {
     setBudgetText(text);
     const amount = Number(text);
-    void setPref({ ...pref, budget: Number.isFinite(amount) && amount > 0 ? amount : null });
+    void setPref({ budget: Number.isFinite(amount) && amount > 0 ? amount : null });
   }
 
   const budget = pref.budget;
@@ -302,15 +303,14 @@ export function StationTradingPanel() {
   return (
     <Panel padded={false}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-3 py-2.5">
-        <SegmentedControl
+        {viewSwitch}
+        <HubField
+          area="market"
           size="sm"
           label={t('market.tradeHub')}
-          options={STATION_TRADE_HUBS.map((h) => ({
-            value: h.id,
-            label: h.systemName,
-          }))}
-          value={hubId}
-          onChange={(id) => void setPref({ ...pref, hub: id })}
+          shownHubId={hubId}
+          hubs={COMPARED_HUBS}
+          className="w-32 sm:w-40"
         />
         <label className="flex items-center gap-2 text-xs text-text-dim max-sm:order-1">
           {t('market.stationTrading.budget')}
@@ -348,6 +348,11 @@ export function StationTradingPanel() {
           onClick={() => setHowOpen(true)}
         />
       </div>
+      {isThinHub(hubId) && (
+        <p className="border-b border-line px-3 py-2 text-xs text-warning">
+          {t('market.stationTrading.thinHub', { hub: hub.systemName })}
+        </p>
+      )}
       {body}
       <Modal
         open={howOpen}

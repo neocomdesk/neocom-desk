@@ -9,10 +9,11 @@ function sellable(asset: Stack): boolean {
 }
 
 export function vsMedianTypeIds(stacks: readonly { asset: Stack; value: number }[]): number[] {
-  return stacks
-    .filter((stack) => sellable(stack.asset))
-    .sort((a, b) => b.value - a.value)
-    .map((stack) => stack.asset.type_id);
+  const worth = new Map<number, number>();
+  for (const { asset, value } of stacks) {
+    if (sellable(asset)) worth.set(asset.type_id, (worth.get(asset.type_id) ?? 0) + value);
+  }
+  return [...worth].sort(([, a], [, b]) => b - a).map(([typeId]) => typeId);
 }
 
 export function vsMedianOf(asset: Stack, byType: ReadonlyMap<number, number>): number | undefined {

@@ -31,12 +31,15 @@ import {
   nextAssetSort,
   resolveAssetSort,
   useAssetSort,
+  type AssetSort,
   type AssetSortColumn,
 } from '@/features/assets/assetSortPreference';
 import { sortSearchHits } from '@/features/assets/searchHitSort';
 import { vsMedianOf, vsMedianTypeIds } from '@/features/assets/assetVsMedian';
 import { useHubFor } from '@/features/market/hub';
-import { useVsMedianByType } from '@/features/market/useVsMedianByType';
+import { useVsMedianScan } from '@/features/market/useVsMedianByType';
+import { PRICE_ZONE_ITEM_LIMIT } from '@/engine/market/priceZones';
+import { isPriceSpike } from '@/engine/market/priceVsMedian';
 import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
 import { useIsBelowDesktop } from '@/lib/useIsBelowDesktop';
 import { useIsXlUp } from '@/lib/useIsXlUp';
@@ -73,6 +76,7 @@ export function useAssetsRows(assetsData: AssetsData) {
     activeCharacterId,
     debouncedSearch,
     allItemsView,
+    readyView,
     flatModeActive,
     minValueThreshold,
     kindFilter,
@@ -300,9 +304,17 @@ export function useAssetsRows(assetsData: AssetsData) {
 
   const searchMatches = useMemo(() => {
     if (!flatModeActive) return [];
-    if (!allItemsView && debouncedSearch.trim().length === 0) return [];
+    if (!allItemsView && !readyView && debouncedSearch.trim().length === 0) return [];
     return matchAssets(mergedAssets, mergedTypeNames, debouncedSearch, assetNames);
-  }, [flatModeActive, allItemsView, mergedAssets, mergedTypeNames, debouncedSearch, assetNames]);
+  }, [
+    flatModeActive,
+    allItemsView,
+    readyView,
+    mergedAssets,
+    mergedTypeNames,
+    debouncedSearch,
+    assetNames,
+  ]);
   const filteredHits = useMemo(() => {
     const hits = searchMatches.map((match) => {
       const contentsValue = contentsValueOf(match.asset);
@@ -363,33 +375,57 @@ export function useAssetsRows(assetsData: AssetsData) {
       );
   }, [flatModeActive, filteredHits, pathStationId, resolved, priceByTypeId, itemValueByItemId]);
   const { hubId: marketHubId, hydrated: marketHubHydrated } = useHubFor('market');
-  const vs90dByType = useVsMedianByType(
+  const vsHub = getTradeHub(marketHubId) ?? DEFAULT_TRADE_HUB;
+  const [readyLimit, setReadyLimit] = useState(PRICE_ZONE_ITEM_LIMIT);
+  const vsScan = useVsMedianScan(
     vsMedianTypeIds(vsStacks),
-    marketHubHydrated ? (getTradeHub(marketHubId) ?? DEFAULT_TRADE_HUB).regionId : null
+    marketHubHydrated ? vsHub.regionId : null,
+    readyView ? readyLimit : PRICE_ZONE_ITEM_LIMIT
   );
+  const vs90dByType = vsScan.byType;
+  const shownHits = useMemo(
+    () =>
+      readyView
+        ? filteredHits.filter((hit) => isPriceSpike(vsMedianOf(hit.asset, vs90dByType) ?? null))
+        : filteredHits,
+    [readyView, filteredHits, vs90dByType]
+  );
+  const readyScan = readyView
+    ? {
+        ...vsScan,
+        regionName: vsHub.regionName,
+        next: Math.min(PRICE_ZONE_ITEM_LIMIT, vsScan.total - readyLimit),
+        checkMore: () => setReadyLimit((limit) => limit + PRICE_ZONE_ITEM_LIMIT),
+      }
+    : null;
 
   const hitStations = useMemo(() => {
-    const ids = new Set(filteredHits.map((hit) => nodeIndex.get(hit.asset.item_id)?.stationId));
+    const ids = new Set(shownHits.map((hit) => nodeIndex.get(hit.asset.item_id)?.stationId));
     return fullTree.filter(
       (station) => ids.has(station.locationId) && !isUnresolvedParent(station, mergedLocationNames)
     );
-  }, [filteredHits, nodeIndex, fullTree, mergedLocationNames]);
+  }, [shownHits, nodeIndex, fullTree, mergedLocationNames]);
   const nearestReady = hitStations.every((station) => jumpsAwayOf(station.locationId));
-  const searchSort = wantedSort.columnId === 'jumps' && !nearestReady ? BY_NAME : wantedSort;
+  const [readySort, setReadySort] = useState<AssetSort>({ columnId: 'value', direction: 'desc' });
+  const pickedSort = readyView ? readySort : wantedSort;
+  const searchSort = pickedSort.columnId === 'jumps' && !nearestReady ? BY_NAME : pickedSort;
   const { columnId: searchSortColumn, direction: searchSortDirection } = searchSort;
-  const sortSearchBy = (columnId: AssetSortColumn) =>
-    void setSortPick(nextAssetSort(searchSort, columnId));
+  const sortSearchBy = (columnId: AssetSortColumn) => {
+    const next = nextAssetSort(searchSort, columnId);
+    if (readyView) setReadySort(next);
+    else void setSortPick(next);
+  };
   const sortPlaceOf =
     searchSortColumn === 'jumps' || searchSortColumn === 'security' ? placeDetailFor : noPlace;
   const flatMatches = useMemo(
     () =>
       sortSearchHits(
-        filteredHits,
+        shownHits,
         { columnId: searchSortColumn, direction: searchSortDirection },
         sortPlaceOf,
         vs90dByType
       ),
-    [filteredHits, searchSortColumn, searchSortDirection, sortPlaceOf, vs90dByType]
+    [shownHits, searchSortColumn, searchSortDirection, sortPlaceOf, vs90dByType]
   );
 
   const rows = useMemo<BrowseRow[]>(() => {
@@ -625,6 +661,7 @@ export function useAssetsRows(assetsData: AssetsData) {
 
   return {
     vs90dByType,
+    readyScan,
     levelSort,
     toggleLevelSort,
     pathStationId,

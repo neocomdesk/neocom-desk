@@ -46,8 +46,10 @@ export function HubMenu({
   triggerId,
   children,
   footer,
+  hubs = TRADE_HUBS,
 }: {
   area: PageHubArea;
+  hubs?: readonly TradeHub[];
   side?: PriceSide;
   shownHubId?: TradeHub['id'];
   onPicked?: (hubId: TradeHub['id'], kind: HubPickKind) => void;
@@ -101,7 +103,7 @@ export function HubMenu({
             }}
           />
         </section>
-        <HubChoices pressed={pressed} closest onPick={pick} />
+        <HubChoices pressed={pressed} hubs={hubs} closest onPick={pick} />
         {side !== undefined && hasPercentField(area) && <PercentRow area={area} side={side} />}
         {footer}
       </PopoverContent>
@@ -124,8 +126,10 @@ function HubChoices({
   pressed,
   closest,
   onPick,
+  hubs = TRADE_HUBS,
 }: {
   pressed: HubChoice;
+  hubs?: readonly TradeHub[];
   closest: boolean;
   onPick: (next: HubChoice) => void;
 }) {
@@ -146,7 +150,7 @@ function HubChoices({
             {t('pageHubs.closest')}
           </button>
         )}
-        {TRADE_HUBS.map((hub) => (
+        {hubs.map((hub) => (
           <button
             key={hub.id}
             type="button"
@@ -266,8 +270,10 @@ export function HubField({
   shownHubId,
   onPicked,
   id,
+  hubs,
 }: {
   area: PageHubArea;
+  hubs?: readonly TradeHub[];
   side?: PriceSide;
   shownHubId?: TradeHub['id'];
   onPicked?: (hubId: TradeHub['id'], kind: HubPickKind) => void;
@@ -289,6 +295,7 @@ export function HubField({
   return (
     <HubMenu
       area={area}
+      hubs={hubs}
       side={side}
       shownHubId={shownHubId}
       onPicked={onPicked}

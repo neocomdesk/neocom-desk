@@ -12125,7 +12125,24 @@
       "placeName": "Oficina de aduanas, {{planet}}",
       "loading": "Cargando colonias"
     },
-    "vs90dHigh": "{{pct}} % por encima de la mediana de 90 días"
+    "vs90dHigh": "{{pct}} % por encima de la mediana de 90 días",
+    "ready": {
+      "chip": "Listo para vender",
+      "tooltip": "Objetos que ahora están un 20 % o más por encima de su mediana de 90 días, estén donde estén.",
+      "paid": "Pagado c/u",
+      "emptyTitle": "Aquí no hay nada listo para vender",
+      "emptyHint": "Listo significa que la última media diaria está un 20 % o más por encima de la mediana de 90 días.",
+      "checking": "Comprobando precios: {{checked}} de {{total}}",
+      "checked_one": "Comprobado {{checked}} de {{count}} tipo de objeto en {{region}}, los más valiosos primero.",
+      "checked_other": "Comprobados {{checked}} de {{count}} tipos de objeto en {{region}}, los más valiosos primero.",
+      "checked_many": "Comprobados {{checked}} de {{count}} tipos de objeto en {{region}}, los más valiosos primero.",
+      "noHistory_one": "{{count}} tiene muy poco historial para valorarlo.",
+      "noHistory_other": "{{count}} tienen muy poco historial para valorarlos.",
+      "noHistory_many": "{{count}} tienen muy poco historial para valorarlos.",
+      "more_one": "Comprobar {{count}} más",
+      "more_other": "Comprobar {{count}} más",
+      "more_many": "Comprobar {{count}} más"
+    }
   },
   "mail": {
     "title": "Correo",
@@ -17734,9 +17751,10 @@
         "fills": "Las ventas se ven comparando los libros de órdenes públicos cada 30 minutos, así que la cifra real suele ser mayor. Un objeto sin ventas en uno de los lados no aparece.",
         "slots": "Cada objeto ocupa 2 espacios de orden. Tu presupuesto se reparte a partes iguales entre los objetos que caben en tus espacios libres.",
         "limits": "El beneficio diario es un techo: compartes esas ventas con todos los demás comerciantes. Se omiten como cebo los objetos cuyo precio de venta supera diez veces el de compra, y también PLEX, que se comercia en todo New Eden.",
-        "hubs": "Solo Jita, Amarr y Dodixie tienen suficiente comercio para una lista ordenada."
+        "hubs": "Rens y Hek tienen menos comercio: allí unas 3 de cada 10 filas desaparecen una semana después, frente a unas 2 de cada 10 en Jita, Amarr y Dodixie."
       },
-      "prices": "Precios"
+      "prices": "Precios",
+      "thinHub": "Menos fiable en {{hub}}: unos 3 de cada 10 objetos de esta lista desaparecen una semana después."
     },
     "groups": {
       "browse": "Explorar",

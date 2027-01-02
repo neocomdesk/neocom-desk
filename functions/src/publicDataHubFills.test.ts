@@ -6,7 +6,6 @@ import { DAY_MS, utcDay } from './timeConstants.js';
 
 const NOW = Date.parse('2027-01-01T06:00:00Z');
 const JITA = SNAPSHOT_HUBS[0].stationId;
-const RENS = SNAPSHOT_HUBS.find((hub) => hub.id === 'rens')!.stationId;
 
 function fakeR2() {
   const objects = new Map<string, string>();
@@ -44,7 +43,7 @@ function seed(r2: ReturnType<typeof fakeR2>, stationId: number, days: number) {
 }
 
 describe('publishHubFills', () => {
-  it('publishes the seven full days before today for a go hub', async () => {
+  it('publishes the seven full days before today for a hub', async () => {
     const r2 = fakeR2();
     seed(r2, JITA, 9);
     await publishHubFills(r2, NOW);
@@ -55,12 +54,17 @@ describe('publishHubFills', () => {
     });
   });
 
-  it('writes no rollup for a hub outside the go list, or one short of seven days', async () => {
+  it('publishes every snapshot hub, Rens and Hek included', async () => {
     const r2 = fakeR2();
-    seed(r2, RENS, 9);
+    for (const hub of SNAPSHOT_HUBS) seed(r2, hub.stationId, 9);
+    await publishHubFills(r2, NOW);
+    for (const hub of SNAPSHOT_HUBS) expect(r2.objects.has(hubFillsKey(hub.stationId))).toBe(true);
+  });
+
+  it('writes no rollup for a hub short of seven days', async () => {
+    const r2 = fakeR2();
     seed(r2, JITA, 6);
     await publishHubFills(r2, NOW);
-    expect(r2.objects.has(hubFillsKey(RENS))).toBe(false);
     expect(r2.objects.has(hubFillsKey(JITA))).toBe(false);
   });
 

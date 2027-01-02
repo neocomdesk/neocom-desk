@@ -403,6 +403,8 @@ One sanctioned addition to the row: a view chip (`FilterChip size="md"`) in `act
 
 One sanctioned view switch in `search`: a `SegmentedControl` before the search box when the table has two row grains the box searches differently (the LP Store landing's Stores | Offers: one row per store, or one per offer). Two named views, not one on/off grain, so it is the segmented control rather than a view chip; it sits with the search because it changes what the box searches. One `FilterBar` and one filter set serve both views. Below `sm` it takes its own full-width line above the search box. Hauling's One way | Loop is the same control for a row with no search box: it switches which ends the row picks (From and To, or hub chips), and one filter set serves both trip shapes.
 
+A page tab that holds several views switches them with a `SegmentedControl` (`uppercase={false}`) inside the view's own toolbar row, never as a second strip under the tabs (Market's My trading and Find ISK). Where that row already has another segmented control, a 1px `bg-line` divider separates them.
+
 One sanctioned reorder: `trailing` view controls after the funnel, so the funnel sits right beside the search box, for a row where the filters narrow the list and the view controls only arrange it (the Ship Tree ladder: view switch and search in `search`, then the funnel, then Expand all / Collapse all and the Legend in `trailing`). Like `actions`, they act at once and never move into the sheet.
 
 A **status dot** (`size-2 rounded-full bg-current`, `aria-hidden`, phone only) may lead a dense card's title in the row's status tone, so a scan down the list reads outcome at a glance. It is never the only cue: the status word stays on the card's meta line.

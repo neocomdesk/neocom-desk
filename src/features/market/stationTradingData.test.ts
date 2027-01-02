@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { ZERO_STANDINGS } from '@/engine/market/standings';
 import type { MarketTypeEntry } from '@/sde/marketTypes';
 import { DAY_MS } from '@/lib/age';
+import { COMPARED_HUBS } from '@/market/hubs';
 import type { HaulingBooks } from './haulingBooks';
 import {
   hubFillsAreCurrent,
   parseHubFills,
-  STATION_TRADE_HUBS,
+  isThinHub,
   stationTradeRows,
 } from './stationTradingData';
 
@@ -37,8 +38,11 @@ const names = new Map(
 const fees = { accountingLevel: 5, brokerRelationsLevel: 5, standing: ZERO_STANDINGS };
 
 describe('stationTradeRows', () => {
-  it('is offered at Jita, Amarr and Dodixie only', () => {
-    expect(STATION_TRADE_HUBS.map((hub) => hub.id)).toEqual(['jita', 'amarr', 'dodixie']);
+  it('cautions at Rens and Hek only', () => {
+    expect(COMPARED_HUBS.filter((hub) => isThinHub(hub.id)).map((hub) => hub.id)).toEqual([
+      'rens',
+      'hek',
+    ]);
   });
 
   it('reads the published rollup and skips a malformed type', () => {

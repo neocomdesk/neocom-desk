@@ -1,6 +1,6 @@
 import { forEachSnapshotHub } from './forEachSnapshotHub.js';
 import { isPlainRecord } from './guards.js';
-import { buildHubFillRollup, HUB_FILL_DAYS, HUB_FILL_HUB_IDS } from './hubFillRollup.js';
+import { buildHubFillRollup, HUB_FILL_DAYS } from './hubFillRollup.js';
 import { parseHubActivityDay, type HubActivityDay } from './hubOrderActivity.js';
 import { hubActivityDayKey, type R2Deps } from './publicDataHubActivity.js';
 import { DAY_MS, utcDay } from './timeConstants.js';
@@ -35,8 +35,5 @@ async function publishStation(deps: R2Deps, stationId: number, now: number): Pro
 }
 
 export async function publishHubFills(deps: R2Deps, now: number): Promise<void> {
-  await forEachSnapshotHub('Hub fills', async (hub) => {
-    if (HUB_FILL_HUB_IDS.some((id) => id === hub.id))
-      await publishStation(deps, hub.stationId, now);
-  });
+  await forEachSnapshotHub('Hub fills', (hub) => publishStation(deps, hub.stationId, now));
 }

@@ -1,6 +1,5 @@
 import type { HubActivityDay } from './hubOrderActivity.js';
 
-export const HUB_FILL_HUB_IDS = ['jita', 'amarr', 'dodixie'] as const;
 export const HUB_FILL_DAYS = 7;
 export const MIN_DAY_SPAN_MINUTES = 720;
 

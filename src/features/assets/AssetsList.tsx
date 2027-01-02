@@ -136,6 +136,7 @@ export function AssetsList({
     showVolume,
     showCharacter,
     vs90dByType,
+    readyScan,
     levelSort,
     toggleLevelSort,
     levelHeadingRef,
@@ -272,11 +273,13 @@ export function AssetsList({
     activeFilterCount === 0 &&
     !assetsResult?.fromCache &&
     truncatedHints.length === 0;
-  const emptyCopy = flatModeActive
-    ? { title: t('assets.noResults') }
-    : nothingOwned
-      ? { title: t('assets.emptyRootTitle'), hint: t('assets.emptyRootHint') }
-      : { title: t('assets.emptyLocation') };
+  const emptyCopy = readyScan
+    ? { title: t('assets.ready.emptyTitle'), hint: t('assets.ready.emptyHint') }
+    : flatModeActive
+      ? { title: t('assets.noResults') }
+      : nothingOwned
+        ? { title: t('assets.emptyRootTitle'), hint: t('assets.emptyRootHint') }
+        : { title: t('assets.emptyLocation') };
   const headingClassName = cx(
     nameWrapClassName,
     'min-w-0 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -586,6 +589,36 @@ export function AssetsList({
             />
           )}
 
+          {readyScan && !othersLoading && (
+            <div
+              data-testid="assets-ready-status"
+              className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-1.5 text-[0.6875rem] text-text-dim tabular-nums"
+            >
+              <span role="status">
+                {readyScan.pending > 0
+                  ? t('assets.ready.checking', {
+                      checked: readyScan.checked,
+                      total: readyScan.checked + readyScan.pending,
+                    })
+                  : t('assets.ready.checked', {
+                      checked: readyScan.checked,
+                      count: readyScan.total,
+                      region: readyScan.regionName,
+                    })}
+                {readyScan.pending === 0 &&
+                  readyScan.checked > readyScan.byType.size &&
+                  ` ${t('assets.ready.noHistory', {
+                    count: readyScan.checked - readyScan.byType.size,
+                  })}`}
+              </span>
+              {readyScan.pending === 0 && readyScan.next > 0 && (
+                <Button size="sm" onClick={readyScan.checkMore}>
+                  {t('assets.ready.more', { count: readyScan.next })}
+                </Button>
+              )}
+            </div>
+          )}
+
           {!othersLoading && askSummary.stacks > 0 && (
             <p
               data-testid="ask-estimate-note"
@@ -617,6 +650,8 @@ export function AssetsList({
                 </Button>
               }
             />
+          ) : rows.length === 0 && readyScan && readyScan.pending > 0 ? (
+            <Spinner block="panel" label={t('common.loading')} />
           ) : rows.length === 0 ? (
             <EmptyState
               title={emptyCopy.title}
@@ -642,6 +677,7 @@ export function AssetsList({
                 <SearchColumnLabels
                   showVolume={showVolume}
                   showCharacter={showCharacter}
+                  showPaid={readyScan !== null}
                   sort={searchSort}
                   onSort={sortSearchBy}
                   t={t}
@@ -696,6 +732,7 @@ export function AssetsList({
                         showVolume={showVolume}
                         showCharacter={showCharacter}
                         vs90dByType={vs90dByType}
+                        showPaid={readyScan !== null}
                         pinStateFor={pinStateFor}
                         onTogglePin={(locationId) => void handleTogglePin(locationId)}
                         pathStationId={pathStationId}

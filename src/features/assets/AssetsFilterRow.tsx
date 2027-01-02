@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import {
   FilterBar,
+  FilterChip,
   FilterField,
   IskInput,
   SearchInput,
@@ -31,6 +32,7 @@ export function AssetsFilterRow({
     search,
     setSearch,
     setView,
+    readyView,
     minValueInput,
     flatModeActive,
     categoryIndex,
@@ -159,7 +161,18 @@ export function AssetsFilterRow({
           {blueprints}
         </>
       )}
-      actions={!isNarrow && sort}
+      actions={
+        <>
+          <FilterChip
+            size="md"
+            label={t('assets.ready.chip')}
+            tooltip={t('assets.ready.tooltip')}
+            selected={readyView}
+            onToggle={() => setView({ ready: !readyView })}
+          />
+          {!isNarrow && sort}
+        </>
+      }
       active={activeFilters}
       resultCount={flatModeActive && !crossCharacterPending ? rows.length : undefined}
       title={t('assets.filters.title')}

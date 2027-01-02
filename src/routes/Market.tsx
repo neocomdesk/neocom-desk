@@ -1,5 +1,5 @@
 import { FromWalletCrumb } from '@/features/netWorth/FromWalletCrumb';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { named, preloadFrom } from '@/app/routeChunks';
 import { useTranslation } from 'react-i18next';
@@ -155,6 +155,12 @@ export function Market() {
   const viewsTabsId = useTabsId();
   const itemTabsId = useTabsId();
   const group = marketGroupOf(tab);
+  const refocusView = useRef(false);
+  const focusSwitchedView = useCallback((node: HTMLDivElement | null) => {
+    if (!node || !refocusView.current) return;
+    refocusView.current = false;
+    node.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+  }, []);
   const marketTabs = MARKET_GROUPS.map((item) => ({
     id: item.id,
     label: t(isPhone ? item.phoneLabelKey : item.labelKey),
@@ -564,6 +570,25 @@ export function Market() {
     />
   );
 
+  const viewSwitch = group.views.length > 1 && (
+    <div ref={focusSwitchedView} className="contents">
+      <SegmentedControl
+        label={t(group.labelKey)}
+        size={group.id === 'trading' ? 'md' : 'sm'}
+        uppercase={false}
+        options={group.views.map((view) => ({
+          value: view,
+          label: t(MARKET_VIEW_LABEL_KEYS[view]!),
+        }))}
+        value={tab}
+        onChange={(next) => {
+          refocusView.current = true;
+          changeTab(next);
+        }}
+      />
+    </div>
+  );
+
   return (
     <ItemActionsProvider page={itemActions} detailLocation={orderBookLocation}>
       <div className="mx-auto max-w-page space-y-4">
@@ -635,8 +660,6 @@ export function Market() {
                   }
                 />
               </>
-            ) : tabOwnsHeader ? (
-              actionsSlot
             ) : tab === 'hauling' && haulingRefresh ? (
               <IconButton
                 icon={<Icon.Refresh />}
@@ -648,34 +671,25 @@ export function Market() {
           }
         />
 
-        <div className="space-y-2">
-          <Tabs
-            tabsId={viewsTabsId}
-            label={t('market.title')}
-            value={group.id}
-            onChange={(id) => {
-              if (id !== group.id) changeTab(viewsOfGroup(id)[0]);
-            }}
-            onPreload={(id) => preloadTab(viewsOfGroup(id)[0])}
-            tabs={marketTabs}
-            sectionsMenu
-          />
-          {group.views.length > 1 && (
-            <SegmentedControl
-              label={t(group.labelKey)}
-              size="sm"
-              options={group.views.map((view) => ({
-                value: view,
-                label: t(MARKET_VIEW_LABEL_KEYS[view]!),
-              }))}
-              value={tab}
-              onChange={changeTab}
-              className="max-sm:flex max-sm:w-full max-sm:[&>*]:flex-1"
-            />
-          )}
-        </div>
+        <Tabs
+          tabsId={viewsTabsId}
+          label={t('market.title')}
+          value={group.id}
+          onChange={(id) => {
+            if (id !== group.id) changeTab(viewsOfGroup(id)[0]);
+          }}
+          onPreload={(id) => preloadTab(viewsOfGroup(id)[0])}
+          tabs={marketTabs}
+          sectionsMenu
+        />
 
         <TabPanel tabsId={viewsTabsId} tabId={group.id}>
+          {group.id === 'trading' && (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              {viewSwitch}
+              {tabOwnsHeader && actionsSlot}
+            </div>
+          )}
           <Suspense fallback={<Spinner block="panel" label={t('common.loading')} />}>
             {visitor && pilotTab && (
               <VisitorSignInCard>{t(`market.visitor.${tab}`)}</VisitorSignInCard>
@@ -685,7 +699,7 @@ export function Market() {
 
             {!visitor && tab === 'history' && <TransactionsPanel headerSlots={headerSlots} />}
 
-            {tab === 'station-trading' && <StationTradingPanel />}
+            {tab === 'station-trading' && <StationTradingPanel viewSwitch={viewSwitch} />}
 
             {tab === 'appraisal' && (
               <AppraisalPanel
@@ -709,7 +723,9 @@ export function Market() {
             )}
           </Suspense>
 
-          {tab === 'hauling' && <HaulingPanel onRefreshInfoChange={setHaulingRefresh} />}
+          {tab === 'hauling' && (
+            <HaulingPanel onRefreshInfoChange={setHaulingRefresh} viewSwitch={viewSwitch} />
+          )}
 
           {tab === 'browser' && (
             <div className="grid grid-cols-1 gap-4 stream:grid-cols-1 lg:grid-cols-[22rem_1fr] lg:items-start">

@@ -259,11 +259,12 @@ export interface HaulingRefreshInfo {
 
 interface HaulingPanelProps {
   onRefreshInfoChange?: (info: HaulingRefreshInfo | null) => void;
+  viewSwitch?: React.ReactNode;
 }
 
 type CopyList = 'multibuy' | 'multisell';
 
-export function HaulingPanel({ onRefreshInfoChange }: HaulingPanelProps) {
+export function HaulingPanel({ onRefreshInfoChange, viewSwitch }: HaulingPanelProps) {
   const { t } = useTranslation();
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
 
@@ -1047,6 +1048,12 @@ export function HaulingPanel({ onRefreshInfoChange }: HaulingPanelProps) {
           triggerSize="sm"
           search={
             <>
+              {viewSwitch && (
+                <>
+                  {viewSwitch}
+                  <span aria-hidden="true" className="h-6 w-px self-center bg-line" />
+                </>
+              )}
               <ShapeToggle shape={params.shape} onChange={(shape) => setParams({ shape })} />
               {loopShape ? (
                 <LoopHubChips hubs={params.hubs} onChange={(hubs) => setParams({ hubs })} />
