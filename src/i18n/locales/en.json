@@ -11515,7 +11515,8 @@
       "name": "Name",
       "value": "Value",
       "quantity": "Quantity",
-      "volume": "Volume"
+      "volume": "Volume",
+      "vs90d": "vs 90d"
     },
     "columns": {
       "quantity": "Qty",
@@ -11585,6 +11586,26 @@
       "unread": "Some colonies could not be read, so a planet may be missing. Try again later.",
       "placeName": "Customs office, {{planet}}",
       "loading": "Loading colonies"
+    },
+    "vs90dHigh": "{{pct}}% above the 90-day median price",
+    "ready": {
+      "chip": "Ready to sell",
+      "tooltip": "Items now 20% or more above their 90-day median, everywhere you hold them.",
+      "emptyTitle": "Nothing here is ready to sell",
+      "emptyHint": "Ready means the latest daily average is 20% or more above the 90-day median.",
+      "checking": "Checking prices: {{checked}} of {{total}}",
+      "checked_one": "20% or more above the 90-day median. Checked {{checked}} of {{count}} item type in {{region}}, most valuable first.",
+      "checked_other": "20% or more above the 90-day median. Checked {{checked}} of {{count}} item types in {{region}}, most valuable first.",
+      "noHistory_one": "{{count}} has too little trade history to judge.",
+      "noHistory_other": "{{count}} have too little trade history to judge.",
+      "more_one": "Check {{count}} more",
+      "more_other": "Check {{count}} more",
+      "unavailable": "Prices could not be checked.",
+      "retry": "Retry",
+      "capped_one": "vs 90d is read for your {{count}} most valuable item type only.",
+      "capped_other": "vs 90d is read for your {{count}} most valuable item types only.",
+      "failed_one": "{{count}} could not be read.",
+      "failed_other": "{{count}} could not be read."
     }
   },
   "mail": {
@@ -15089,6 +15110,12 @@
       "pushTest": {
         "title": "Test alert",
         "body": "Closed-app alerts reach this device."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}} is low against recent prices",
+        "highTitle": "{{item}} is high against recent prices",
+        "lowBody": "{{pct}}% below its 90-day median, at {{price}} ISK.",
+        "highBody": "{{pct}}% above its 90-day median, at {{price}} ISK."
       }
     },
     "dailyDigest": {
@@ -15316,7 +15343,8 @@
       "history": "History",
       "transactions": "Transactions",
       "appraisal": "Appraisal",
-      "hauling": "Hauling"
+      "hauling": "Hauling",
+      "stationTrading": "Station trading"
     },
     "hauling": {
       "dataAgeNote": "EVE refreshes these market prices about every 5 minutes.",
@@ -16374,6 +16402,15 @@
         "label": "against what you paid for {{name}}",
         "tooltip_one": "vs paid: {{price}} now against {{paid}} paid for the {{units}} unit you still hold, before fees.",
         "tooltip_other": "vs paid: {{price}} now against {{paid}} average paid per unit, before fees. Covers the {{units}} units you still hold."
+      },
+      "order": {
+        "label": "Quickbar order",
+        "mine": "My order",
+        "vs90d": "vs 90d"
+      },
+      "vs90d": {
+        "tooltip": "{{pct}}% below the 90-day median price",
+        "suffix": "90d"
       }
     },
     "priceAlert": {
@@ -16941,7 +16978,74 @@
       "count_other": "{{count}} skills"
     },
     "quantityAffix": "×",
-    "expiryAffix": "Exp "
+    "expiryAffix": "Exp ",
+    "stationTrading": {
+      "columns": {
+        "item": "Item",
+        "buyAt": "Buy at",
+        "buyAtTip": "One tick over the best buy order here, never below what buy orders averaged this week. Max buy is the dearest price that does not lose.",
+        "sellAt": "Sell at",
+        "sellAtTip": "Your sell order: one tick under the cheapest here, and never above what the week's sell orders got on average.",
+        "spread": "Profit each",
+        "spreadTip": "Per unit after your broker fees and sales tax, with the margin on the buy price.",
+        "bought": "Bought/day",
+        "boughtTip": "Units sold into buy orders here. At least this many a day.",
+        "sold": "Sold/day",
+        "soldTip": "Units bought from sell orders here. At least this many a day.",
+        "changes": "Reprices/day",
+        "changesTip": "Price changes a day on both sides. More means more undercutting to keep up with.",
+        "maxBuy": "Max buy",
+        "profit": "Profit/day",
+        "profitTip": "Up to: as if you traded everything the slower side filled, within your budget.",
+        "boughtShort": "Bought",
+        "soldShort": "Sold",
+        "changesShort": "Reprices"
+      },
+      "groups": {
+        "profit": "Profit",
+        "prices": "Prices",
+        "fills": "Per day"
+      },
+      "budget": "Budget",
+      "noLimit": "No limit",
+      "freeSlots": "Free order slots",
+      "noSlots": "A station trade needs 2 free order slots: one to buy, one to sell.",
+      "room_one": "Room for {{count}} item",
+      "room_other": "Room for {{count}} items",
+      "each": "{{isk}} ISK each",
+      "dataLine": "Minimum fills, {{from}} to {{to}}. Only {{hub}} station orders are seen; ranged buys elsewhere also compete.",
+      "errorTitle": "Station trades did not load",
+      "retry": "Retry",
+      "noFillsTitle": "No recent fill figures for {{hub}}",
+      "noPricesTitle": "No recent prices for {{hub}}",
+      "noDataHint": "These are rebuilt from public market snapshots. Try again later.",
+      "emptyTitle": "No trade pays within your limits",
+      "emptyHint": "Raise the budget, or use fewer order slots so each item gets a bigger share.",
+      "how": {
+        "open": "How station trading is worked out",
+        "title": "How this is worked out",
+        "prices": "You buy with a buy order and relist at the same station. Both prices are held to what the last week actually traded at, so one stray order cannot invent a profit. Broker fees and sales tax use your skills and standings. Relisting fees are not counted.",
+        "fills": "Fills are seen by comparing public order books every 30 minutes, so the real number is often higher. An item with no fill on one side is not listed.",
+        "slots": "Each item takes 2 order slots. Your budget is split evenly across the items your free slots can carry.",
+        "limits": "Profit a day is a ceiling: you share those fills with every other trader. Items with a sale price over ten times the buy price are left out as bait, and so is PLEX, which trades across all of New Eden.",
+        "hubs": "Rens and Hek trade less, so about 3 in 10 rows there drop off the list a week later, against about 2 in 10 at Jita, Amarr and Dodixie."
+      },
+      "prices": "Prices",
+      "thinHub": "Less reliable at {{hub}}: about 3 in 10 items listed here drop off the list a week later."
+    },
+    "groups": {
+      "browse": "Browse",
+      "trading": "My trading",
+      "tradingShort": "Trading",
+      "find": "Find ISK",
+      "findShort": "Find",
+      "views": {
+        "orders": "Orders",
+        "station": "Station"
+      },
+      "browseShort": "Browse",
+      "appraisalShort": "Appraisal"
+    }
   },
   "error": {
     "title": "Something went wrong",
@@ -17822,7 +17926,8 @@
         "fleetInviteSent": "Fleet invite sent",
         "priceAlertTriggered": "Quickbar price alert",
         "shipLost": "Ship lost",
-        "characterNeedsLogin": "Character needs to log in again"
+        "characterNeedsLogin": "Character needs to log in again",
+        "priceZoneEntered": "Price zone entered"
       },
       "vettingSharedHint": "Sent when a pilot shares a report with your corporation. Reaches reviewers who opened Vetting in the last 30 days.",
       "claimFiledHint": "Sent when a pilot files an SRP Claim, or a Loss Claim on a Fleet Op you created. SRP Claims reach SRP officers who opened SRP in the last 30 days.",
@@ -18032,7 +18137,8 @@
         "warnings": "Advance warnings still arrive separately.",
         "scope": "Only changes delivery for events already on for this device.",
         "needsTimed": "Turn on “Closed: things with a known time” first."
-      }
+      },
+      "priceZoneEnteredHint": "Fires while the app is open, for the active Character: a Quickbar item drops, or one you hold rises, 20% from its 90-day median price."
     },
     "dataTitle": "Cached data",
     "cacheLabel": "EVE data",

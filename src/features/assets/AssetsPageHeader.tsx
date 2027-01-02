@@ -101,7 +101,10 @@ export function AssetsPageHeader({
                 name={t('assets.title')}
                 label={t('assets.tools.label')}
                 triggerText={isNarrow ? undefined : t('assets.tools.label')}
-                tableExport={assetsExport}
+                tableExport={{
+                  ...assetsExport,
+                  getRows: () => assetsExport.getRows(assetsRows.readyItemIds),
+                }}
                 size="md"
               >
                 <DropdownMenuLabel>{t('assets.tools.view')}</DropdownMenuLabel>

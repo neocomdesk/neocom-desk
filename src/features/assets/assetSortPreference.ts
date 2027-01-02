@@ -13,6 +13,7 @@ const FIRST_DIRECTION = {
   quantity: 'desc',
   volume: 'desc',
   value: 'desc',
+  vs90d: 'desc',
 } as const satisfies Record<string, DataTableSort['direction']>;
 
 export type AssetSortColumn = keyof typeof FIRST_DIRECTION;

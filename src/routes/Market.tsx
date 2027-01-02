@@ -7,6 +7,9 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { usePageTab } from '@/lib/usePageTab';
 import { MARKET_TABS } from '@/app/pageTabs';
 import { tabPath } from '@/lib/pageTabs';
+import { MARKET_GROUPS, marketGroupOf, type MarketView } from '@/features/market/marketViews';
+import { useVsMedianScan } from '@/features/market/useVsMedianByType';
+import { useMarketViewSwitch } from '@/features/market/MarketViewSwitch';
 import { HaulingPanel, type HaulingRefreshInfo } from '@/features/market/HaulingPanel';
 import {
   Button,
@@ -107,18 +110,21 @@ const TAB_LOADERS = {
   stock: named(() => import('@/features/stockTargets/StockTab'), 'StockTab'),
   history: named(() => import('@/features/market/TransactionsPanel'), 'TransactionsPanel'),
   appraisal: named(() => import('@/features/market/AppraisalPanel'), 'AppraisalPanel'),
+  'station-trading': named(
+    () => import('@/features/market/StationTradingPanel'),
+    'StationTradingPanel'
+  ),
 };
 const OrdersTab = lazy(TAB_LOADERS.orders);
 const StockTab = lazy(TAB_LOADERS.stock);
 const TransactionsPanel = lazy(TAB_LOADERS.history);
 const AppraisalPanel = lazy(TAB_LOADERS.appraisal);
+const StationTradingPanel = lazy(TAB_LOADERS['station-trading']);
 const preloadTab = preloadFrom(TAB_LOADERS);
 
 const ROW_CAP = 15;
 
-type MarketTab = (typeof MARKET_TABS.tabs)[number]['id'];
-
-function usesHubPicker(tab: MarketTab): boolean {
+function usesHubPicker(tab: MarketView): boolean {
   return tab === 'browser' || tab === 'appraisal';
 }
 
@@ -129,7 +135,7 @@ export function Market() {
   const navigate = useNavigate();
   const [haulingRefresh, setHaulingRefresh] = useState<HaulingRefreshInfo | null>(null);
   const [expandCompareOnAppraisal, setExpandCompareOnAppraisal] = useState(false);
-  function changeTab(next: MarketTab, expandCompare = false) {
+  function changeTab(next: MarketView, expandCompare = false) {
     if (next !== tab && (next === 'hauling' || tab === 'hauling')) {
       navigate(tabPath(MARKET_TABS, next));
     } else {
@@ -144,7 +150,12 @@ export function Market() {
   const { slots: headerSlots, metaSlot, scopeSlot, actionsSlot } = usePageHeaderSlots();
   const viewsTabsId = useTabsId();
   const itemTabsId = useTabsId();
-  const marketTabs = MARKET_TABS.tabs.map((item) => ({ id: item.id, label: t(item.labelKey) }));
+  const group = marketGroupOf(tab);
+  const marketTabs = MARKET_GROUPS.map((item) => ({
+    id: item.id,
+    label: t(isPhone ? item.phoneLabelKey : item.labelKey),
+  }));
+  const viewsOfGroup = (id: string) => MARKET_GROUPS.find((item) => item.id === id)!.views;
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const savedPricePercent = useMarketPricePercent((state) => state.value);
@@ -414,6 +425,11 @@ export function Market() {
     variationRows: variationsResult?.rows ?? null,
   });
 
+  const { byType: quickbarVs90d } = useVsMedianScan(
+    tab === 'browser' && hubHydrated ? quickbarItems.map((item) => item.typeId) : [],
+    effectiveHub.regionId
+  );
+
   const itemMenu = useOpenAfterMenu();
   const selectedBlueprintTypeId =
     selectedTypeId === null ? null : itemActions.actions.blueprintFor(selectedTypeId);
@@ -544,6 +560,8 @@ export function Market() {
     />
   );
 
+  const viewSwitch = useMarketViewSwitch(tab, changeTab);
+
   return (
     <ItemActionsProvider page={itemActions} detailLocation={orderBookLocation}>
       <div className="mx-auto max-w-page space-y-4">
@@ -615,8 +633,6 @@ export function Market() {
                   }
                 />
               </>
-            ) : tabOwnsHeader ? (
-              actionsSlot
             ) : tab === 'hauling' && haulingRefresh ? (
               <IconButton
                 icon={<Icon.Refresh />}
@@ -631,14 +647,22 @@ export function Market() {
         <Tabs
           tabsId={viewsTabsId}
           label={t('market.title')}
-          value={tab}
-          onChange={(id) => changeTab(id as MarketTab)}
-          onPreload={preloadTab}
+          value={group.id}
+          onChange={(id) => {
+            if (id !== group.id) changeTab(viewsOfGroup(id)[0]);
+          }}
+          onPreload={(id) => preloadTab(viewsOfGroup(id)[0])}
           tabs={marketTabs}
           sectionsMenu
         />
 
-        <TabPanel tabsId={viewsTabsId} tabId={tab}>
+        <TabPanel tabsId={viewsTabsId} tabId={group.id}>
+          {group.id === 'trading' && (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              {viewSwitch}
+              {tabOwnsHeader && actionsSlot}
+            </div>
+          )}
           <Suspense fallback={<Spinner block="panel" label={t('common.loading')} />}>
             {visitor && pilotTab && (
               <VisitorSignInCard>{t(`market.visitor.${tab}`)}</VisitorSignInCard>
@@ -647,6 +671,8 @@ export function Market() {
             {!visitor && tab === 'stock' && <StockTab activeCharacterId={activeCharacterId} />}
 
             {!visitor && tab === 'history' && <TransactionsPanel headerSlots={headerSlots} />}
+
+            {tab === 'station-trading' && <StationTradingPanel viewSwitch={viewSwitch} />}
 
             {tab === 'appraisal' && (
               <AppraisalPanel
@@ -670,7 +696,9 @@ export function Market() {
             )}
           </Suspense>
 
-          {tab === 'hauling' && <HaulingPanel onRefreshInfoChange={setHaulingRefresh} />}
+          {tab === 'hauling' && (
+            <HaulingPanel onRefreshInfoChange={setHaulingRefresh} viewSwitch={viewSwitch} />
+          )}
 
           {tab === 'browser' && (
             <div className="grid grid-cols-1 gap-4 stream:grid-cols-1 lg:grid-cols-[22rem_1fr] lg:items-start">
@@ -758,6 +786,7 @@ export function Market() {
                 <QuickbarList
                   items={quickbarItems}
                   vsPaid={quickbarVsPaid}
+                  vs90d={quickbarVs90d}
                   selectedTypeId={selectedTypeId}
                   onSelect={handleSelectItem}
                   onRemove={handleRemoveFromQuickbar}

@@ -200,6 +200,7 @@ export function SkillFarmCheck({ characterId }: { characterId?: number }) {
     {
       id: 'pilot',
       header: t('skillFarm.column.pilot'),
+      stickyStart: true,
       render: (row) =>
         rows.length > 1 ? (
           <span className={entityLinkClassName('font-medium')}>{row.name}</span>

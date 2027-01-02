@@ -138,7 +138,7 @@ describe('Market top-level tabs', () => {
     window.history.pushState({}, '', '/market');
     const { App } = await import('@/app/App');
     render(<App />);
-    expect(await screen.findByRole('tab', { name: 'Market' })).toHaveAttribute(
+    expect(await screen.findByRole('tab', { name: 'Browse' })).toHaveAttribute(
       'aria-selected',
       'true'
     );
@@ -146,18 +146,19 @@ describe('Market top-level tabs', () => {
     const marketLinks = await within(rail).findAllByRole('link', { name: 'Market' });
     expect(marketLinks.some((link) => link.getAttribute('aria-current') === 'page')).toBe(true);
     expect(screen.queryByRole('link', { name: 'Orders' })).not.toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Hauling' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Find ISK' })).toBeInTheDocument();
   });
 
   it('opens Hauling from its URL and leaves its query behind on the way out', async () => {
     window.history.pushState({}, '', '/market/hauling?from=amarr&to=jita');
     const user = userEvent.setup({ delay: null });
     renderMarketRoute();
-    expect(await screen.findByRole('tab', { name: 'Hauling' })).toHaveAttribute(
+    expect(await screen.findByRole('tab', { name: 'Find ISK' })).toHaveAttribute(
       'aria-selected',
       'true'
     );
-    await user.click(screen.getByRole('tab', { name: 'Market' }));
+    expect(screen.getByRole('button', { name: 'Hauling' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('tab', { name: 'Browse' }));
     expect(window.location.pathname).toBe('/market/browser');
     expect(window.location.search).toBe('');
   });
@@ -166,9 +167,9 @@ describe('Market top-level tabs', () => {
     window.history.pushState({}, '', '/market');
     const user = userEvent.setup({ delay: null });
     renderMarketRoute();
-    await screen.findByRole('tab', { name: 'Market' });
+    await screen.findByRole('tab', { name: 'Browse' });
 
-    await user.click(screen.getByRole('tab', { name: 'Orders' }));
+    await user.click(screen.getByRole('tab', { name: 'My trading' }));
     await user.click(await screen.findByRole('button', { name: 'Show' }));
     expect(
       within(screen.getByRole('table', { name: 'All orders' })).getByText('Tritanium')
@@ -176,7 +177,7 @@ describe('Market top-level tabs', () => {
     await user.click(screen.getByRole('button', { name: /^Filters/ }));
     expect(screen.getByRole('button', { name: 'Sell' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: 'History' }));
+    await user.click(screen.getByRole('button', { name: 'History' }));
     expect(await screen.findByText('Pyerite')).toBeInTheDocument();
   });
 
@@ -189,13 +190,13 @@ describe('Market top-level tabs', () => {
     window.history.pushState({}, '', '/market?type=34');
     const user = userEvent.setup({ delay: null });
     renderMarketRoute();
-    await screen.findByRole('tab', { name: 'Market' });
+    await screen.findByRole('tab', { name: 'Browse' });
 
-    await user.click(screen.getByRole('tab', { name: 'Orders' }));
+    await user.click(screen.getByRole('tab', { name: 'My trading' }));
     await user.click(await screen.findByRole('button', { name: 'Show' }));
 
     expect(await screen.findByText('Tritanium')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Orders' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: 'Orders' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('an Open Orders item name opens the order details, whose Market link lands on the Market Browser tab', async () => {
@@ -210,11 +211,14 @@ describe('Market top-level tabs', () => {
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('link', { name: 'View in Market' }));
 
-    expect(await screen.findByRole('tab', { name: 'Market' })).toHaveAttribute(
+    expect(await screen.findByRole('tab', { name: 'Browse' })).toHaveAttribute(
       'aria-selected',
       'true'
     );
-    expect(screen.queryByRole('tab', { name: 'Orders' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tab', { name: 'My trading' })).toHaveAttribute(
+      'aria-selected',
+      'false'
+    );
   });
 
   it('moves an old /market/history/transactions link to History, keeping its query', async () => {
@@ -227,7 +231,7 @@ describe('Market top-level tabs', () => {
       expect(screen.getByRole('row', { name: /Tritanium/ })).toHaveClass('row-pulse')
     );
     await waitFor(() => expect(window.location.search).toBe(''));
-    expect(screen.getByRole('tab', { name: 'History' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: 'History' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByRole('combobox', { name: 'History view' })).not.toBeInTheDocument();
   });
 });

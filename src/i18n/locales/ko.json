@@ -10907,7 +10907,8 @@
       "name": "이름",
       "value": "가치",
       "quantity": "수량",
-      "volume": "부피"
+      "volume": "부피",
+      "vs90d": "90일 대비"
     },
     "columns": {
       "quantity": "수량",
@@ -10976,6 +10977,26 @@
       "unread": "일부 콜로니를 읽지 못해 빠진 행성이 있을 수 있어요. 나중에 다시 시도하세요.",
       "placeName": "세관, {{planet}}",
       "loading": "콜로니 불러오는 중"
+    },
+    "vs90dHigh": "90일 중앙값보다 {{pct}}% 높음",
+    "ready": {
+      "chip": "판매 적기",
+      "tooltip": "90일 중앙값보다 20% 이상 높아진 보유 아이템을 모든 위치에서 보여 줍니다.",
+      "emptyTitle": "판매 적기인 아이템이 없습니다",
+      "emptyHint": "판매 적기는 최근 일일 평균이 90일 중앙값보다 20% 이상 높다는 뜻입니다.",
+      "checking": "가격 확인 중: {{checked}}/{{total}}",
+      "checked_one": "90일 중앙값보다 20% 이상 높은 항목입니다. {{region}}에서 아이템 {{count}}종 중 {{checked}}종을 가치가 높은 순으로 확인했습니다.",
+      "checked_other": "90일 중앙값보다 20% 이상 높은 항목입니다. {{region}}에서 아이템 {{count}}종 중 {{checked}}종을 가치가 높은 순으로 확인했습니다.",
+      "noHistory_one": "{{count}}종은 거래 기록이 부족해 판단할 수 없습니다.",
+      "noHistory_other": "{{count}}종은 거래 기록이 부족해 판단할 수 없습니다.",
+      "more_one": "{{count}}종 더 확인",
+      "more_other": "{{count}}종 더 확인",
+      "unavailable": "가격을 확인하지 못했습니다.",
+      "retry": "다시 시도",
+      "capped_one": "90일 대비는 가치가 높은 아이템 {{count}}종만 읽습니다.",
+      "capped_other": "90일 대비는 가치가 높은 아이템 {{count}}종만 읽습니다.",
+      "failed_one": "{{count}}종은 읽지 못했습니다.",
+      "failed_other": "{{count}}종은 읽지 못했습니다."
     }
   },
   "mail": {
@@ -14293,6 +14314,12 @@
       "pushTest": {
         "title": "테스트 알림",
         "body": "앱을 닫아도 이 기기에 알림이 도착합니다."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}}의 가격이 최근보다 낮아요",
+        "highTitle": "{{item}}의 가격이 최근보다 높아요",
+        "lowBody": "90일 중앙값보다 {{pct}}% 낮은 {{price}} ISK예요.",
+        "highBody": "90일 중앙값보다 {{pct}}% 높은 {{price}} ISK예요."
       }
     },
     "dailyDigest": {
@@ -14507,7 +14534,8 @@
       "history": "내역",
       "transactions": "거래",
       "appraisal": "감정",
-      "hauling": "운송"
+      "hauling": "운송",
+      "stationTrading": "정거장 거래"
     },
     "hauling": {
       "dataAgeNote": "EVE는 이 시장 가격을 약 5분마다 갱신해요.",
@@ -15524,6 +15552,15 @@
       "vsPaid": {
         "label": "{{name}}에 지불한 금액 대비",
         "tooltip_other": "구매가 대비: 지금 {{price}}, 수수료 전 개당 평균 지불가 {{paid}}. 아직 보유 중인 {{units}}개 기준이에요."
+      },
+      "order": {
+        "label": "퀵바 정렬",
+        "mine": "내 순서",
+        "vs90d": "90일 대비"
+      },
+      "vs90d": {
+        "tooltip": "90일 중앙값보다 {{pct}}% 낮음",
+        "suffix": "90일"
       }
     },
     "priceAlert": {
@@ -16066,7 +16103,74 @@
       "count_other": "스킬 {{count}}개"
     },
     "quantityAffix": "×",
-    "expiryAffix": "만료 "
+    "expiryAffix": "만료 ",
+    "stationTrading": {
+      "columns": {
+        "item": "아이템",
+        "buyAt": "매수가",
+        "buyAtTip": "이곳 최고 구매가보다 한 틱 높고, 이번 주 평균 체결가 아래로는 내려가지 않아요. 최대 매수가는 손해 없는 최고가예요.",
+        "sellAt": "매도가",
+        "sellAtTip": "내 판매 주문: 이곳 최저가보다 한 틱 낮게, 이번 주 판매 주문의 평균 체결가보다 높지 않게 잡아요.",
+        "spread": "개당 이익",
+        "spreadTip": "중개 수수료와 판매세를 뺀 개당 이익이며, 아래는 매수가 대비 마진이에요.",
+        "bought": "매수 체결/일",
+        "boughtTip": "이곳 구매 주문에 팔린 수량이에요. 하루에 최소 이만큼이에요.",
+        "sold": "매도 체결/일",
+        "soldTip": "이곳 판매 주문에서 사 간 수량이에요. 하루에 최소 이만큼이에요.",
+        "changes": "가격 변경/일",
+        "changesTip": "양쪽의 하루 가격 변경 횟수예요. 많을수록 따라가야 할 가격 경쟁이 심해요.",
+        "maxBuy": "최대 매수가",
+        "profit": "이익/일",
+        "profitTip": "최대치: 느린 쪽에서 체결된 전량을 예산 안에서 내가 거래할 때예요.",
+        "boughtShort": "매수 체결",
+        "soldShort": "매도 체결",
+        "changesShort": "가격 변경"
+      },
+      "groups": {
+        "profit": "이익",
+        "prices": "가격",
+        "fills": "일일"
+      },
+      "budget": "예산",
+      "noLimit": "제한 없음",
+      "freeSlots": "빈 주문 슬롯",
+      "noSlots": "정거장 거래에는 빈 주문 슬롯 2개가 필요해요. 구매에 1개, 판매에 1개예요.",
+      "room_one": "아이템 {{count}}개를 다룰 수 있어요",
+      "room_other": "아이템 {{count}}개를 다룰 수 있어요",
+      "each": "각 {{isk}} ISK",
+      "dataLine": "최소 체결 수량({{from}}~{{to}}). {{hub}} 정거장 주문만 보여요. 다른 곳의 범위 구매 주문도 경쟁해요.",
+      "errorTitle": "정거장 거래를 불러오지 못했어요",
+      "retry": "다시 시도",
+      "noFillsTitle": "{{hub}}의 최근 체결 데이터가 없어요",
+      "noPricesTitle": "{{hub}}의 최근 가격이 없어요",
+      "noDataHint": "공개 시장 스냅샷으로 다시 만들어요. 나중에 다시 시도해 주세요.",
+      "emptyTitle": "설정한 한도 안에서 이익이 나는 거래가 없어요",
+      "emptyHint": "예산을 늘리거나 주문 슬롯을 줄여 아이템당 몫을 키워 보세요.",
+      "how": {
+        "open": "정거장 거래 계산 방식",
+        "title": "계산 방식",
+        "prices": "구매 주문으로 사서 같은 정거장에 다시 팔아요. 튀는 주문 하나가 이익을 꾸며내지 않도록 두 가격 모두 지난주 실제 체결가를 벗어나지 않게 잡아요. 중개 수수료와 판매세는 내 스킬과 평판으로 계산해요. 가격 변경 수수료는 넣지 않아요.",
+        "fills": "체결은 공개 주문장을 30분마다 비교해 세기 때문에 실제 수치는 더 높을 때가 많아요. 한쪽에 체결이 없는 아이템은 목록에 없어요.",
+        "slots": "아이템 하나에 주문 슬롯 2개가 들어요. 예산은 빈 슬롯으로 다룰 수 있는 아이템 수에 똑같이 나눠요.",
+        "limits": "하루 이익은 상한선이에요. 체결 물량은 다른 모든 거래자와 나눠 가져요. 매도가가 매수가의 10배를 넘는 아이템은 미끼로 보고 빼며, 뉴에덴 전체에서 거래되는 PLEX도 빼요.",
+        "hubs": "Rens와 Hek은 거래가 적어 일주일 뒤 행의 약 30%가 목록에서 빠져요. Jita, Amarr, Dodixie는 약 20%예요."
+      },
+      "prices": "가격",
+      "thinHub": "{{hub}}에서는 신뢰도가 낮아요. 여기 나온 아이템 10개 중 약 3개는 일주일 뒤 목록에서 빠져요."
+    },
+    "groups": {
+      "browse": "둘러보기",
+      "trading": "내 거래",
+      "tradingShort": "거래",
+      "find": "ISK 찾기",
+      "findShort": "찾기",
+      "views": {
+        "orders": "주문",
+        "station": "정거장"
+      },
+      "browseShort": "둘러보기",
+      "appraisalShort": "감정"
+    }
   },
   "error": {
     "title": "문제가 발생했어요",
@@ -16925,7 +17029,8 @@
         "fleetInviteSent": "함대 초대 전송됨",
         "priceAlertTriggered": "퀵바 가격 알림",
         "shipLost": "함선 손실",
-        "characterNeedsLogin": "캐릭터 재로그인 필요"
+        "characterNeedsLogin": "캐릭터 재로그인 필요",
+        "priceZoneEntered": "가격 구간 진입"
       },
       "vettingSharedHint": "파일럿이 코퍼레이션에 보고서를 공유하면 전송돼요. 최근 30일 안에 심사를 연 심사 담당자에게 도착해요.",
       "claimFiledHint": "파일럿이 SRP 청구를 하거나, 내가 만든 함대 작전에 손실 청구를 하면 전송돼요. SRP 청구는 최근 30일 안에 SRP를 연 SRP 임원에게 도착해요.",
@@ -17117,7 +17222,8 @@
         "warnings": "사전 경고는 지금처럼 따로 도착합니다.",
         "scope": "이 기기에서 이미 켜진 이벤트의 전달 방식만 바뀝니다.",
         "needsTimed": "먼저 “종료 시: 시각이 정해진 일” 항목을 켜세요."
-      }
+      },
+      "priceZoneEnteredHint": "앱이 열려 있는 동안 활성 캐릭터에게 알립니다. 퀵바 아이템이 90일 중앙값에서 20% 내려가거나 보유 아이템이 20% 오를 때."
     },
     "dataTitle": "캐시된 데이터",
     "cacheLabel": "EVE 데이터",

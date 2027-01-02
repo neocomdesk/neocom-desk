@@ -1,6 +1,7 @@
 import type { PlaceDetail } from '@/features/places';
 import { sortRowsBy } from '@/components/ui/dataTableSort';
 import type { SearchHit } from './assetBrowseModel';
+import { vsMedianOf } from './assetVsMedian';
 import type { AssetSort } from './assetSortPreference';
 
 type HitValue = (hit: SearchHit) => string | number | undefined;
@@ -8,7 +9,8 @@ type HitValue = (hit: SearchHit) => string | number | undefined;
 export function sortSearchHits(
   hits: readonly SearchHit[],
   sort: AssetSort,
-  placeOf: (stationId: number) => Pick<PlaceDetail, 'security' | 'jumps'> | undefined
+  placeOf: (stationId: number) => Pick<PlaceDetail, 'security' | 'jumps'> | undefined,
+  vs90dByType: ReadonlyMap<number, number> = new Map()
 ): SearchHit[] {
   const place = (hit: SearchHit) => (hit.stationId === null ? undefined : placeOf(hit.stationId));
   const figures: Record<AssetSort['columnId'], HitValue> = {
@@ -23,6 +25,7 @@ export function sortSearchHits(
     name: (hit) => hit.gameName ?? hit.name,
     quantity: (hit) => hit.asset.quantity,
     value: (hit) => hit.value,
+    vs90d: (hit) => vsMedianOf(hit.asset, vs90dByType),
   };
   const byName = sortRowsBy(hits, figures.name, 'asc');
   return sortRowsBy(byName, figures[sort.columnId], sort.direction);

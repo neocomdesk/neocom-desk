@@ -10907,7 +10907,8 @@
       "name": "名称",
       "value": "价值",
       "quantity": "数量",
-      "volume": "体积"
+      "volume": "体积",
+      "vs90d": "对比90天"
     },
     "columns": {
       "quantity": "数量",
@@ -10976,6 +10977,26 @@
       "unread": "部分殖民地无法读取，因此可能缺少某颗行星。请稍后再试。",
       "placeName": "海关办公室，{{planet}}",
       "loading": "正在加载殖民地"
+    },
+    "vs90dHigh": "比90天中位数高{{pct}}%",
+    "ready": {
+      "chip": "可以出售",
+      "tooltip": "所有地点中，目前比90天中位数高20%及以上的持有物品。",
+      "emptyTitle": "这里没有适合出售的物品",
+      "emptyHint": "适合出售指最新日均价比90天中位数高20%及以上。",
+      "checking": "正在查询价格：{{checked}}/{{total}}",
+      "checked_one": "比90天中位数高20%及以上。已在{{region}}查询{{count}}种物品中的{{checked}}种（按价值从高到低）。",
+      "checked_other": "比90天中位数高20%及以上。已在{{region}}查询{{count}}种物品中的{{checked}}种（按价值从高到低）。",
+      "noHistory_one": "{{count}}种交易记录太少，无法判断。",
+      "noHistory_other": "{{count}}种交易记录太少，无法判断。",
+      "more_one": "再查询{{count}}种",
+      "more_other": "再查询{{count}}种",
+      "unavailable": "无法查询价格。",
+      "retry": "重试",
+      "capped_one": "“对比90天”仅读取价值最高的{{count}}种物品。",
+      "capped_other": "“对比90天”仅读取价值最高的{{count}}种物品。",
+      "failed_one": "{{count}}种读取失败。",
+      "failed_other": "{{count}}种读取失败。"
     }
   },
   "mail": {
@@ -14293,6 +14314,12 @@
       "pushTest": {
         "title": "测试警报",
         "body": "应用关闭时的警报可以送达此设备。"
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}} 相对近期价格偏低",
+        "highTitle": "{{item}} 相对近期价格偏高",
+        "lowBody": "比90天中位数低{{pct}}%，现价 {{price}} ISK。",
+        "highBody": "比90天中位数高{{pct}}%，现价 {{price}} ISK。"
       }
     },
     "dailyDigest": {
@@ -14507,7 +14534,8 @@
       "history": "历史",
       "transactions": "交易",
       "appraisal": "估价",
-      "hauling": "运输"
+      "hauling": "运输",
+      "stationTrading": "空间站贸易"
     },
     "hauling": {
       "dataAgeNote": "EVE 大约每 5 分钟刷新一次这些市场价格。",
@@ -15524,6 +15552,15 @@
       "vsPaid": {
         "label": "对比你为 {{name}} 支付的价格",
         "tooltip_other": "对比成本：现价 {{price}}；你仍持有的 {{units}} 个单位平均每单位支付 {{paid}}，未计费用。"
+      },
+      "order": {
+        "label": "快捷栏排序",
+        "mine": "我的顺序",
+        "vs90d": "对比90天"
+      },
+      "vs90d": {
+        "tooltip": "比90天中位数低{{pct}}%",
+        "suffix": "90天"
       }
     },
     "priceAlert": {
@@ -16066,7 +16103,74 @@
       "count_other": "{{count}} 项技能"
     },
     "quantityAffix": "×",
-    "expiryAffix": "到期 "
+    "expiryAffix": "到期 ",
+    "stationTrading": {
+      "columns": {
+        "item": "物品",
+        "buyAt": "买入价",
+        "buyAtTip": "比这里最高买单高一档，且不低于本周平均成交价。最高买价是不亏本的最高价格。",
+        "sellAt": "卖出价",
+        "sellAtTip": "你的卖单：比这里最低的卖单低一档，且不高于本周卖单的平均成交价。",
+        "spread": "单件利润",
+        "spreadTip": "扣除经纪人费用和销售税后的单件利润，下方为相对买入价的利润率。",
+        "bought": "买单成交/天",
+        "boughtTip": "在这里卖给买单的数量。每天至少这么多。",
+        "sold": "卖单成交/天",
+        "soldTip": "在这里从卖单买走的数量。每天至少这么多。",
+        "changes": "改价/天",
+        "changesTip": "两侧每天的改价次数。越多，需要跟进的压价越频繁。",
+        "maxBuy": "最高买价",
+        "profit": "利润/天",
+        "profitTip": "上限值：假设你在预算内吃下较慢一侧的全部成交量。",
+        "boughtShort": "买单成交",
+        "soldShort": "卖单成交",
+        "changesShort": "改价"
+      },
+      "groups": {
+        "profit": "利润",
+        "prices": "价格",
+        "fills": "每日"
+      },
+      "budget": "预算",
+      "noLimit": "不限",
+      "freeSlots": "空闲订单位",
+      "noSlots": "一笔空间站贸易需要 2 个空闲订单位：一个买入，一个卖出。",
+      "room_one": "可做 {{count}} 件物品",
+      "room_other": "可做 {{count}} 件物品",
+      "each": "每件 {{isk}} ISK",
+      "dataLine": "最低成交量，{{from}} 至 {{to}}。仅含 {{hub}} 空间站订单；别处的范围买单也在竞争。",
+      "errorTitle": "空间站贸易数据加载失败",
+      "retry": "重试",
+      "noFillsTitle": "{{hub}} 没有近期成交数据",
+      "noPricesTitle": "{{hub}} 没有近期价格",
+      "noDataHint": "这些数据由公开市场快照重建。请稍后再试。",
+      "emptyTitle": "在你的限制内没有可获利的交易",
+      "emptyHint": "提高预算，或少用一些订单位，让每件物品分到更多资金。",
+      "how": {
+        "open": "空间站贸易的计算方式",
+        "title": "计算方式",
+        "prices": "你用买单买入，再在同一空间站挂卖。两个价格都限制在上周实际成交价之内，避免单个异常订单造出虚假利润。经纪人费用和销售税按你的技能和声望计算。不计改价费用。",
+        "fills": "成交量通过每 30 分钟比较公开订单簿得出，实际数量往往更高。任一侧没有成交的物品不会列出。",
+        "slots": "每件物品占用 2 个订单位。预算平均分给空闲订单位能承载的物品。",
+        "limits": "每日利润是上限：这些成交量要与所有其他交易者分享。卖出价超过买入价十倍的物品视为诱饵而排除，在整个新伊甸交易的 PLEX 也不列出。",
+        "hubs": "Rens 和 Hek 交易较少，一周后约三成条目会从榜单中消失；Jita、Amarr 和 Dodixie 约为两成。"
+      },
+      "prices": "价格",
+      "thinHub": "{{hub}}的数据可靠性较低：这里列出的物品约有三成一周后会从榜单中消失。"
+    },
+    "groups": {
+      "browse": "浏览",
+      "trading": "我的交易",
+      "tradingShort": "交易",
+      "find": "寻找ISK",
+      "findShort": "寻利",
+      "views": {
+        "orders": "订单",
+        "station": "空间站"
+      },
+      "browseShort": "浏览",
+      "appraisalShort": "估价"
+    }
   },
   "error": {
     "title": "出错了",
@@ -16925,7 +17029,8 @@
         "fleetInviteSent": "舰队邀请已发送",
         "priceAlertTriggered": "快捷栏价格警报",
         "shipLost": "舰船损失",
-        "characterNeedsLogin": "角色需要重新登录"
+        "characterNeedsLogin": "角色需要重新登录",
+        "priceZoneEntered": "进入价格区间"
       },
       "vettingSharedHint": "飞行员向你的军团分享报告时发送。会送达过去 30 天内打开过审查页面的审查员。",
       "claimFiledHint": "飞行员提交 SRP 申请，或对你创建的舰队行动提交损失申请时发送。SRP 申请会送达过去 30 天内打开过 SRP 的 SRP 军官。",
@@ -17117,7 +17222,8 @@
         "warnings": "提前预警仍会单独送达。",
         "scope": "仅更改本设备上已开启事件的送达方式。",
         "needsTimed": "请先开启“关闭时：时间已知的事件”。"
-      }
+      },
+      "priceZoneEnteredHint": "应用打开时向当前角色提醒：快捷栏物品比90天中位数下跌20%，或持有物品上涨20%。"
     },
     "dataTitle": "缓存数据",
     "cacheLabel": "EVE 数据",

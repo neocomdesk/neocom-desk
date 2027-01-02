@@ -19,7 +19,7 @@ export function assetHref(
 
 export function queryLeavingSearch(query: string): string {
   const params = new URLSearchParams(query);
-  for (const key of ['q', 'all', 'min']) params.delete(key);
+  for (const key of ['q', 'all', 'ready', 'min']) params.delete(key);
   const rest = params.toString();
   return rest ? `?${rest}` : '';
 }

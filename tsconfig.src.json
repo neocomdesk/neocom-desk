@@ -60,7 +60,9 @@
     "functions/src/sleep.ts",
     "functions/src/factionWarfareSnapshot.ts",
     "functions/src/timeConstants.ts",
-    "functions/src/verifyToken.ts"
+    "functions/src/verifyToken.ts",
+    "functions/src/hubFillRollup.ts",
+    "functions/src/hubOrderActivity.ts"
   ],
   "exclude": [
     "src/**/*.test.ts",

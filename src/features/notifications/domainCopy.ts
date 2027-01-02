@@ -25,6 +25,7 @@ export * from './pollDomains/copy/marketOrders';
 export * from './pollDomains/copy/eveNotifications';
 export * from './pollDomains/copy/corp';
 export * from './pollDomains/copy/stockTargets';
+export * from './pollDomains/copy/priceZones';
 export * from './pollDomains/copy/communities';
 export * from './pollDomains/copy/incursions';
 export * from './pollDomains/copy/skyhooks';

@@ -492,8 +492,8 @@ describe('Travel › Hauling (moved back to Market, #4702)', () => {
   it('moves an old Travel Hauling link to Market, keeping its query and hash', async () => {
     window.history.pushState({}, '', '/travel/hauling?from=amarr&to=jita#x');
     render(<App />);
-    expect(await screen.findByRole('tab', { name: 'Hauling' })).toHaveAttribute(
-      'aria-selected',
+    expect(await screen.findByRole('button', { name: 'Hauling' })).toHaveAttribute(
+      'aria-pressed',
       'true'
     );
     expect(window.location.pathname).toBe('/market/hauling');

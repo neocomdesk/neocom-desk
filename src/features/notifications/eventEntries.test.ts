@@ -68,6 +68,7 @@ describe('NOTIFICATION_EVENT_ENTRIES', () => {
       'mercenaryDenAnarchy',
       'marketOrderUndercut',
       'skyhookRaidable',
+      'priceZoneEntered',
       'vettingShared',
       'corpTaxBookSyncStopped',
       'claimFiled',

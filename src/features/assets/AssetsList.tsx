@@ -46,6 +46,7 @@ import {
 import { assetNodeSegment } from '@/engine/assetPath';
 import { ItemColumnLabels, JumpsAwayText, SecurityValue } from '@/features/assets/assetBrowserRows';
 import { BrowseRowView } from '@/features/assets/AssetBrowseRows';
+import { AssetsVsMedianStatus } from '@/features/assets/AssetsVsMedianStatus';
 import { officeStock } from '@/engine/pi/customsOfficeStock';
 import { LinkCustomsOfficeDialog } from '@/features/assets/LinkCustomsOfficeDialog';
 import { StationHeading } from '@/features/assets/StationHeading';
@@ -135,6 +136,9 @@ export function AssetsList({
     searchTable,
     showVolume,
     showCharacter,
+    vs90dByType,
+    vsScan,
+    readyView,
     levelSort,
     toggleLevelSort,
     levelHeadingRef,
@@ -271,11 +275,13 @@ export function AssetsList({
     activeFilterCount === 0 &&
     !assetsResult?.fromCache &&
     truncatedHints.length === 0;
-  const emptyCopy = flatModeActive
-    ? { title: t('assets.noResults') }
-    : nothingOwned
-      ? { title: t('assets.emptyRootTitle'), hint: t('assets.emptyRootHint') }
-      : { title: t('assets.emptyLocation') };
+  const emptyCopy = readyView
+    ? { title: t('assets.ready.emptyTitle'), hint: t('assets.ready.emptyHint') }
+    : flatModeActive
+      ? { title: t('assets.noResults') }
+      : nothingOwned
+        ? { title: t('assets.emptyRootTitle'), hint: t('assets.emptyRootHint') }
+        : { title: t('assets.emptyLocation') };
   const headingClassName = cx(
     nameWrapClassName,
     'min-w-0 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -361,7 +367,13 @@ export function AssetsList({
         />
       )}
 
-      <AssetItemActionsContext.Provider value={assetItemActions}>
+      <AssetItemActionsContext.Provider
+        value={
+          readyView
+            ? { ...assetItemActions, stockCostByTypeId: assetsData.ownStockCosts }
+            : assetItemActions
+        }
+      >
         <Panel padded={false} fill className="flex min-h-0 flex-1 flex-col">
           {flatModeActive ? (
             <div className="flex min-h-9 shrink-0 flex-wrap items-center gap-x-2 border-b border-line bg-panel-2 px-3 py-1">
@@ -585,6 +597,12 @@ export function AssetsList({
             />
           )}
 
+          {!othersLoading &&
+            flatModeActive &&
+            (readyView || (searchSort.columnId === 'vs90d' && vsScan.total > vsScan.checked)) && (
+              <AssetsVsMedianStatus scan={vsScan} ready={readyView} />
+            )}
+
           {!othersLoading && askSummary.stacks > 0 && (
             <p
               data-testid="ask-estimate-note"
@@ -616,6 +634,8 @@ export function AssetsList({
                 </Button>
               }
             />
+          ) : rows.length === 0 && readyView && (vsScan.loading || vsScan.pending > 0) ? (
+            <Spinner block="panel" label={t('common.loading')} />
           ) : rows.length === 0 ? (
             <EmptyState
               title={emptyCopy.title}
@@ -641,6 +661,7 @@ export function AssetsList({
                 <SearchColumnLabels
                   showVolume={showVolume}
                   showCharacter={showCharacter}
+                  showPaid={readyView}
                   sort={searchSort}
                   onSort={sortSearchBy}
                   t={t}
@@ -694,6 +715,8 @@ export function AssetsList({
                         searchTable={searchTable}
                         showVolume={showVolume}
                         showCharacter={showCharacter}
+                        vs90dByType={vs90dByType}
+                        showPaid={readyView}
                         pinStateFor={pinStateFor}
                         onTogglePin={(locationId) => void handleTogglePin(locationId)}
                         pathStationId={pathStationId}

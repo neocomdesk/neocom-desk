@@ -25,7 +25,7 @@ test('a cold ?info= link to a bare tabbed path keeps its modal through the tab l
   await expect(
     page
       .getByRole('tablist', { name: 'Market' })
-      .getByRole('tab', { name: 'Market', selected: true })
+      .getByRole('tab', { name: 'Browse', selected: true })
   ).toBeAttached({
     timeout: 15_000,
   });

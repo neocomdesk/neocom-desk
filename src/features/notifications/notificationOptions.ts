@@ -47,6 +47,7 @@ export const NOTIFICATION_ROUTES: Record<NotificationEventId, string> = {
   corpMemberLeft: '/corp/members',
   corpWalletThreshold: '/corp/wallet',
   priceAlertTriggered: '/market/browser',
+  priceZoneEntered: '/market/browser',
   stockBelowTarget: '/market/stock',
   incursionNearby: '/travel/route',
   skyhookRaidableNearby: '/overview',
@@ -121,6 +122,7 @@ const SUBJECT_URLS: Partial<Record<NotificationEventId, SubjectUrl>> = {
   newCalendarEvent: openItem,
   calendarEventStarting: openItem,
   priceAlertTriggered: (base, subjectId) => withParam(base, 'type', String(subjectId)),
+  priceZoneEntered: (base, subjectId) => withParam(base, 'type', String(subjectId)),
   stockBelowTarget: (base, subjectId) => withParam(base, 'market', String(subjectId)),
   incursionNearby: (base, subjectId) => withParam(base, 'stops', String(subjectId)),
   shipLost: (base, subjectId, characterId) =>

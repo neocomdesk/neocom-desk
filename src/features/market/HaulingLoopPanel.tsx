@@ -69,6 +69,7 @@ export function ShapeToggle({
     <SegmentedControl
       label={t('market.hauling.loop.shapeLabel')}
       size="sm"
+      uppercase={false}
       value={shape}
       onChange={onChange}
       options={HAUL_SHAPES.map((value) => ({

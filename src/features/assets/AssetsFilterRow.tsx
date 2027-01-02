@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import {
   FilterBar,
+  FilterChip,
   FilterField,
   IskInput,
   SearchInput,
@@ -31,6 +32,7 @@ export function AssetsFilterRow({
     search,
     setSearch,
     setView,
+    readyView,
     minValueInput,
     flatModeActive,
     categoryIndex,
@@ -105,6 +107,7 @@ export function AssetsFilterRow({
           <SelectItem value="location">{t('assets.myShips.columns.location')}</SelectItem>
           <SelectItem value="security">{t('assets.myShips.columns.security')}</SelectItem>
           <SelectItem value="value">{t('assets.sort.value')}</SelectItem>
+          <SelectItem value="vs90d">{t('assets.sort.vs90d')}</SelectItem>
           <SelectItem value="quantity">{t('assets.sort.quantity')}</SelectItem>
           <SelectItem value="volume">{t('assets.sort.volume')}</SelectItem>
           {activeCrossCharacterData && (
@@ -129,6 +132,7 @@ export function AssetsFilterRow({
         <SelectContent>
           <SelectItem value="name">{t('assets.sort.name')}</SelectItem>
           <SelectItem value="value">{t('assets.sort.value')}</SelectItem>
+          <SelectItem value="vs90d">{t('assets.sort.vs90d')}</SelectItem>
           <SelectItem value="quantity">{t('assets.sort.quantity')}</SelectItem>
           <SelectItem value="volume">{t('assets.sort.volume')}</SelectItem>
         </SelectContent>
@@ -139,7 +143,7 @@ export function AssetsFilterRow({
   const searchBox = (
     <SearchInput
       ref={searchRef}
-      className="min-w-48 flex-1"
+      className="min-w-32 flex-1 md:min-w-48"
       value={search}
       onChange={(e) => setSearch(e.target.value)}
       placeholder={t('assets.searchPlaceholder')}
@@ -157,7 +161,18 @@ export function AssetsFilterRow({
           {blueprints}
         </>
       )}
-      actions={!isNarrow && sort}
+      actions={
+        <>
+          <FilterChip
+            size="md"
+            label={t('assets.ready.chip')}
+            tooltip={t('assets.ready.tooltip')}
+            selected={readyView}
+            onToggle={() => setView({ ready: !readyView })}
+          />
+          {!isNarrow && sort}
+        </>
+      }
       active={activeFilters}
       resultCount={flatModeActive && !crossCharacterPending ? rows.length : undefined}
       title={t('assets.filters.title')}

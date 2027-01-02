@@ -14,6 +14,8 @@ import {
   Tooltip,
   TypeIcon,
 } from '@/components/ui';
+import { isPriceSpike } from '@/engine/market/priceVsMedian';
+import { formatVsMedianPct } from '@/features/market/format';
 import type { AskEstimateFigure } from '@/features/assets/assetAskFigure';
 import { HintText } from '@/components/ui/HintText';
 import * as Icon from '@/components/ui/icons';
@@ -408,6 +410,7 @@ const ITEM_CELL = 'md:shrink-0 md:truncate md:text-right';
 const ITEM_QUANTITY_CELL = cx(ITEM_CELL, 'md:w-24');
 const ITEM_VOLUME_CELL = cx(ITEM_CELL, 'md:w-28');
 const ITEM_VALUE_CELL = cx(ITEM_CELL, 'md:w-24');
+const ITEM_VS90D_CELL = cx(ITEM_CELL, 'md:w-20');
 const ITEM_COST_CELL = cx(ITEM_CELL, 'md:hidden lg:block lg:w-44');
 const ITEM_MENU_SLOT = 'md:ml-auto md:flex md:w-7 md:shrink-0 md:justify-end';
 const ITEM_MENU_SPACER = 'md:w-7 md:shrink-0';
@@ -491,6 +494,7 @@ export function ItemColumnLabels({ showCost = false, sort, onSort, t }: ItemColu
       {column('quantity', t('assets.columns.quantity'), ITEM_QUANTITY_CELL)}
       {column('volume', t('assets.columns.volume'), ITEM_VOLUME_CELL)}
       {column('value', t('assets.sort.value'), ITEM_VALUE_CELL)}
+      {column('vs90d', t('assets.sort.vs90d'), ITEM_VS90D_CELL)}
       {showCost && (
         <span className={cx(ITEM_COST_CELL, 'lg:flex lg:items-center lg:justify-end lg:gap-1.5')}>
           <span className="truncate">{t('assets.columns.cost')}</span>
@@ -512,6 +516,7 @@ interface ItemRowProps {
   quantity: number;
   unitVolume: number | undefined;
   estimatedValue: number;
+  vs90d?: number;
   valueHint?: string;
   afterValue?: ReactNode;
   askEstimate?: AskEstimateFigure;
@@ -526,6 +531,19 @@ interface ItemRowProps {
   selectionState: SelectionState;
   onToggleSelection: () => void;
   t: Translate;
+}
+
+export function VsMedianFigure({ pct, t }: { pct: number; t: Translate }) {
+  const figure = formatVsMedianPct(pct);
+  if (!isPriceSpike(pct)) return <span className="text-text-dim">{figure}</span>;
+  return (
+    <HintText
+      className="font-semibold text-warning"
+      content={t('assets.vs90dHigh', { pct: Math.round(pct) })}
+    >
+      {figure}
+    </HintText>
+  );
 }
 
 export function ValueFigure({
@@ -582,6 +600,7 @@ export function ItemRow({
   quantity,
   unitVolume,
   estimatedValue,
+  vs90d,
   valueHint,
   afterValue,
   askEstimate,
@@ -674,6 +693,19 @@ export function ItemRow({
               >
                 <ValueFigure value={estimatedValue} hint={valueHint} ask={askEstimate} t={t} />
                 {afterValue}
+              </span>
+              {vs90d !== undefined && (
+                <span aria-hidden="true" className="md:hidden">
+                  ·
+                </span>
+              )}
+              <span className={cx(ITEM_VS90D_CELL, vs90d === undefined && 'max-md:hidden')}>
+                {vs90d !== undefined && (
+                  <>
+                    <VsMedianFigure pct={vs90d} t={t} />
+                    <span className="md:hidden"> {t('assets.sort.vs90d')}</span>
+                  </>
+                )}
               </span>
               {stockUnitCost !== undefined && (
                 <>
