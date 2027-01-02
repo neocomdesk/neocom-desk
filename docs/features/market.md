@@ -720,6 +720,10 @@ Scope matrix: Browser, Variations, Compare, Price History, Appraisal, Hauling = 
 - Notifications: add expiring/under-floor events from the feasibility note.
 - Surface `fillTime.ts` in History.
 
+## Discord commands
+
+The bot answers `/price` and `/contracts` (public data, replies shown to the caller) and `/alert` (Manage Server only). `/alert price` posts in its channel when a hub's lowest sell crosses a target, checked every 15 minutes. `/alert daily` adds an item to that channel's report, posted once a day after 12:00 UTC from the Open Price snapshot. A server keeps at most 20 alerts. Code: `functions/src/discordMarketCommands.ts`, `discordAlertCommands.ts`, `discordAlertRun.ts`.
+
 ## What viewers ask
 
 ### How do I find an item near me?
@@ -844,3 +848,13 @@ If the server has the Neocom Desk bot, type /price and pick an item. Add a hub, 
 - Login: not needed
 - Also asked as: discord, bot, slash command, price check
 - Answer id: `discord-price`
+
+### Can Discord tell my channel when a price changes?
+
+Yes, if you can manage the server. Type /alert price to be told when the lowest sell goes above or below your number. Type /alert daily to add an item to a once a day report. /alert list and /alert remove manage them, and a server can keep twenty.
+
+- Why: Traders watch prices together, without anyone keeping the app open.
+- Page: `/market/browser`
+- Login: not needed
+- Also asked as: discord alert, price alert, daily report, channel, watch a price
+- Answer id: `discord-alerts`
