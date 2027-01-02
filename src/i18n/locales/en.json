@@ -27196,5 +27196,42 @@
     "discordInstead": "Post it on Discord instead",
     "sent": "Feedback sent. Thank you.",
     "unavailable": "Couldn’t open the feedback form."
+  },
+  "skillFarm": {
+    "open": "Is farming worth it?",
+    "title": "Skill farm",
+    "subtitle": "{{name}}, 30 days, {{hub}} prices",
+    "noOrders": "No sell orders at {{hub}}",
+    "noTraining": "Nothing is training",
+    "noPlex": "No PLEX price",
+    "sell": "Sell {{amount}} injectors",
+    "buy": "Buy {{amount}} extractors",
+    "omega": "Omega",
+    "slot": "Extra training slot",
+    "plex": "PLEX",
+    "omegaEdit": "Edit the PLEX cost of Omega",
+    "omegaInput": "PLEX for 30 days of Omega",
+    "slotEdit": "Edit the PLEX cost of a training slot",
+    "slotInput": "PLEX for 30 days of an extra training slot",
+    "slotHint": "Profit from one more character training on an account that already pays Omega.",
+    "at": "at <0/>",
+    "atLessFees": "at <0/>, less fees",
+    "breakEven": "Pays only if PLEX is under",
+    "perExtraction": "Per extraction",
+    "vs90dHint": "Latest full day's profit per extraction, from region average prices, against its 90-day median.",
+    "adviceLoses": "Don't extract: each one loses ISK.",
+    "adviceBelow": "Hold: an extraction earns less than usual right now.",
+    "pilots": "Pilots",
+    "verdict": {
+      "pays": "Farming pays",
+      "loses": "Farming loses",
+      "unknown": "Can't price this farm"
+    },
+    "column": {
+      "pilot": "Pilot",
+      "ready": "Ready",
+      "worthNow": "Worth now",
+      "month": "30 days"
+    }
   }
 }

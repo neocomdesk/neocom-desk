@@ -28374,5 +28374,42 @@
     "discordInstead": "Le publier sur Discord",
     "sent": "Avis envoyé. Merci.",
     "unavailable": "Impossible d’ouvrir le formulaire."
+  },
+  "skillFarm": {
+    "open": "La ferme est-elle rentable ?",
+    "title": "Ferme de compétences",
+    "subtitle": "{{name}}, 30 jours, prix de {{hub}}",
+    "noOrders": "Aucun ordre de vente à {{hub}}",
+    "noTraining": "Aucun entraînement en cours",
+    "noPlex": "Pas de prix du PLEX",
+    "sell": "Vendre {{amount}} injecteurs",
+    "buy": "Acheter {{amount}} extracteurs",
+    "omega": "Omega",
+    "slot": "Place d'entraînement supplémentaire",
+    "plex": "PLEX",
+    "omegaEdit": "Modifier le coût en PLEX d'Omega",
+    "omegaInput": "PLEX pour 30 jours d'Omega",
+    "slotEdit": "Modifier le coût en PLEX d'une place d'entraînement",
+    "slotInput": "PLEX pour 30 jours d'une place d'entraînement supplémentaire",
+    "slotHint": "Bénéfice d'un personnage de plus à l'entraînement sur un compte qui paie déjà Omega.",
+    "at": "à <0/>",
+    "atLessFees": "à <0/>, moins les frais",
+    "breakEven": "Rentable seulement si le PLEX est sous",
+    "perExtraction": "Par extraction",
+    "vs90dHint": "Bénéfice par extraction du dernier jour complet, d'après les prix moyens de la région, comparé à sa médiane sur 90 jours.",
+    "adviceLoses": "N'extrayez pas : chaque extraction fait perdre des ISK.",
+    "adviceBelow": "Patientez : une extraction rapporte moins que d'habitude en ce moment.",
+    "pilots": "Pilotes",
+    "verdict": {
+      "pays": "La ferme rapporte",
+      "loses": "La ferme fait perdre de l'argent",
+      "unknown": "Impossible de chiffrer cette ferme"
+    },
+    "column": {
+      "pilot": "Pilote",
+      "ready": "Prêtes",
+      "worthNow": "Valeur actuelle",
+      "month": "30 jours"
+    }
   }
 }

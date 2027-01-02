@@ -25956,5 +25956,42 @@
     "discordInstead": "대신 Discord에 올리기",
     "sent": "의견을 보냈어요. 감사해요.",
     "unavailable": "의견 양식을 열 수 없어요."
+  },
+  "skillFarm": {
+    "open": "파밍할 가치가 있나요?",
+    "title": "스킬 파밍",
+    "subtitle": "{{name}}, 30일, {{hub}} 시세",
+    "noOrders": "{{hub}}에 판매 주문이 없습니다",
+    "noTraining": "훈련 중인 스킬이 없습니다",
+    "noPlex": "PLEX 시세 없음",
+    "sell": "인젝터 {{amount}}개 판매",
+    "buy": "추출기 {{amount}}개 구매",
+    "omega": "Omega",
+    "slot": "추가 훈련 슬롯",
+    "plex": "PLEX",
+    "omegaEdit": "Omega PLEX 비용 수정",
+    "omegaInput": "Omega 30일에 필요한 PLEX",
+    "slotEdit": "훈련 슬롯 PLEX 비용 수정",
+    "slotInput": "추가 훈련 슬롯 30일에 필요한 PLEX",
+    "slotHint": "이미 Omega를 결제한 계정에서 캐릭터를 하나 더 훈련할 때의 이익입니다.",
+    "at": "개당 <0/>",
+    "atLessFees": "개당 <0/>, 수수료 차감",
+    "breakEven": "PLEX가 이 가격 미만이어야 이익",
+    "perExtraction": "추출 1회당",
+    "vs90dHint": "마지막으로 집계된 하루의 추출 1회당 이익(지역 평균가)을 90일 중앙값과 비교합니다.",
+    "adviceLoses": "추출하지 마세요. 할 때마다 ISK를 잃습니다.",
+    "adviceBelow": "보류하세요. 지금은 추출 이익이 평소보다 낮습니다.",
+    "pilots": "파일럿",
+    "verdict": {
+      "pays": "파밍이 이익입니다",
+      "loses": "파밍이 손해입니다",
+      "unknown": "이 파밍은 계산할 수 없습니다"
+    },
+    "column": {
+      "pilot": "파일럿",
+      "ready": "추출 가능",
+      "worthNow": "현재 가치",
+      "month": "30일"
+    }
   }
 }

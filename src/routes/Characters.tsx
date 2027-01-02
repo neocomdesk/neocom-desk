@@ -65,6 +65,7 @@ import {
 } from '@/engine/skills/spExtraction';
 import { formatIskCompact } from '@/lib/isk';
 import { useExtractionPrices } from '@/features/character/useExtractionPrices';
+import { SkillFarmButton } from '@/features/character/SkillFarmButton';
 import {
   useCharacterColumnsMigrated,
   useCharacterViewMode,
@@ -544,6 +545,7 @@ export function Characters() {
                   {t('characters.newGroup')}
                 </Button>
               )}
+              <SkillFarmButton />
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Select

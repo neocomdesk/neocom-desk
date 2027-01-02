@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useRosterNames } from './useRosterNames';
 import { CharacterScopeReadout } from '@/features/character/CharacterScopeReadout';
+import { SkillFarmButton } from '@/features/character/SkillFarmButton';
 import {
   Button,
   entityLinkClassName,
@@ -565,6 +566,17 @@ function WidgetFrame({
             characterName={view.grantCharacterName}
             endpoints={view.grantEndpoints}
           />
+        </div>
+      </>
+    );
+  }
+
+  if (widget.kind === 'sp' && state === 'ok' && menu !== undefined && !inertTitle && !editing) {
+    body = (
+      <>
+        {body}
+        <div className="px-3 pb-3">
+          <SkillFarmButton characterId={characterId ?? undefined} />
         </div>
       </>
     );

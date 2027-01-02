@@ -19,11 +19,16 @@ import { idSetKey } from '@/lib/idSetKey';
 
 export interface ExtractionNets {
   hubName: string;
+  regionId: number;
   loaded: boolean;
   netById: ReadonlyMap<number, number | null>;
+  feesById: ReadonlyMap<number, OrderFeeContext>;
+  injectorSell: number | null;
+  extractorSell: number | null;
 }
 
 const NO_NETS: ExtractionNets['netById'] = new Map();
+const NO_FEES: ExtractionNets['feesById'] = new Map();
 
 async function loadSellFees(characterId: number, hub: TradeHub): Promise<OrderFeeContext> {
   const [modifiers, standing] = await Promise.all([
@@ -54,29 +59,31 @@ export function useExtractionPrices(characterIds: readonly number[]): Extraction
         [LARGE_SKILL_INJECTOR_TYPE_ID, SKILL_EXTRACTOR_TYPE_ID],
         percent
       ).catch(() => null);
+      const injectorSell = prices?.get(LARGE_SKILL_INJECTOR_TYPE_ID)?.sellMin ?? null;
+      const extractorSell = prices?.get(SKILL_EXTRACTOR_TYPE_ID)?.sellMin ?? null;
       const netById = new Map<number, number | null>();
+      const feesById = new Map<number, OrderFeeContext>();
       await mapWithConcurrencyLimit(characterIds, ESI_FANOUT_CONCURRENCY, async (id) => {
-        netById.set(
-          id,
-          extractionNet(
-            prices?.get(LARGE_SKILL_INJECTOR_TYPE_ID)?.sellMin ?? null,
-            prices?.get(SKILL_EXTRACTOR_TYPE_ID)?.sellMin ?? null,
-            await loadSellFees(id, hub)
-          )
-        );
+        const fees = await loadSellFees(id, hub);
+        feesById.set(id, fees);
+        netById.set(id, extractionNet(injectorSell, extractorSell, fees));
       });
-      return netById;
+      return { netById, feesById, injectorSell, extractorSell };
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `idsKey` is the id set's identity
     [hub, percent, idsKey]
   );
   const scope = `${hub.id}:${percent}`;
   const result = useKeptLoad(useKeyedLoad(hubHydrated ? `${scope}:${idsKey}` : null, load), scope);
-  const netById = result.data ?? NO_NETS;
+  const netById = result.data?.netById ?? NO_NETS;
 
   return {
     hubName: hub.systemName,
+    regionId: hub.regionId,
     loaded: result.status === 'ready' && characterIds.every((id) => netById.has(id)),
     netById,
+    feesById: result.data?.feesById ?? NO_FEES,
+    injectorSell: result.data?.injectorSell ?? null,
+    extractorSell: result.data?.extractorSell ?? null,
   };
 }
