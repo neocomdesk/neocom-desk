@@ -4456,7 +4456,7 @@
       "nextRuns": "接下来开始的流程数",
       "nextRunsFor": "{{name}} 接下来开始的流程数",
       "nothingToBuy": "这些流程无需购买任何材料。",
-      "toBuy_other": "这些流程需要购买：{{count}} 种材料，约 {{isk}}",
+      "toBuy_other": "这些流程需要购买：{{count}} 种材料，约 {{isk}} ISK",
       "includesStarted": "此表包含全部流程，其中 {{started}} 个已开始。现在需要购买的内容请看“生产进度”。",
       "copyMoved": "部分流程已开始，请从“生产进度”复制。",
       "totalCost": "总成本",

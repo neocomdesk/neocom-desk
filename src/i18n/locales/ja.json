@@ -4457,7 +4457,7 @@
       "nextRuns": "次に開始するラン数",
       "nextRunsFor": "{{name}}の次に開始するラン数",
       "nothingToBuy": "このランで購入するものはありません。",
-      "toBuy_other": "このランで購入: 素材{{count}}種、約{{isk}}",
+      "toBuy_other": "このランで購入: 素材{{count}}種、約{{isk}} ISK",
       "includesStarted": "この表は開始済みの{{started}}ランを含む全ランの分です。今買うものは「製造の進捗」を使ってください。",
       "copyMoved": "開始済みのランがあります。「製造の進捗」からコピーしてください。",
       "totalCost": "合計コスト",

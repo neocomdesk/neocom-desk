@@ -343,8 +343,10 @@ Under the headline on a plan page and under the members on a group page; closed 
 - **Next runs** (default: all left) sets what "To buy" prices. Have is reduced by what recorded jobs used, so a job that consumed its materials does not bring them back as a shortage. Per-job rounding can ask a few units more than one job of all the runs would.
 - **Copy list for next runs** copies the shortfall in multibuy form and saves it; once a job starts after it, those units are added to Have.
 - **Give each plan its share of group stock** (group page) writes each plan's share, in plan order, to its own Have, with Undo.
-- **Save N finished jobs** opens the same dialog as the jobs panel. **Reset progress** removes the plan's records.
-- Records are made only while a page with the jobs panel is open; jobs delivered before that are not deducted.
+- **Save N finished jobs** opens the same dialog as the jobs panel. **Reset progress** stops counting the plan's recorded jobs; they are not recorded again.
+- Once a job has started, the materials table says it still covers every run, and its copy button points to Build progress.
+- A job cancelled in game still counts until the plan is reset. A job that started before tracking began counts toward progress only.
+- Records are made while a page with the jobs panel is open, from every Character's cached jobs; jobs delivered before tracking began are not recorded.
 
 ## 7. Dialogs and modals index
 
