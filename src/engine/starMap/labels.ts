@@ -10,7 +10,9 @@ export interface LabelCandidate {
   shortWidth?: number;
   short?: boolean;
   leftX?: number;
-  overDots?: boolean;
+  level?: boolean;
+  overDots?: 'first' | 'last';
+  clearCircles?: boolean;
 }
 
 export const LABEL_HEIGHT = 15;
@@ -28,6 +30,7 @@ interface Box {
   w: number;
   h: number;
   soft?: boolean;
+  circle?: boolean;
 }
 
 export function placeLabels<C extends LabelCandidate>(
@@ -42,11 +45,12 @@ export function placeLabels<C extends LabelCandidate>(
         out.push(`${cx},${cy}`);
     return out;
   };
-  const clashes = (b: Box, overDots: boolean) =>
+  const clashes = (b: Box, overDots: boolean, clearCircles: boolean) =>
     cells(b).some((key) =>
       (grid.get(key) ?? []).some(
         (o) =>
           !(overDots && o.soft) &&
+          (clearCircles || !o.circle) &&
           b.x < o.x + o.w &&
           o.x < b.x + b.w &&
           b.y < o.y + o.h &&
@@ -61,9 +65,14 @@ export function placeLabels<C extends LabelCandidate>(
     }
   };
   blocked.forEach(add);
-  const spotsFor = ({ x, leftX, width, strong }: C) => {
+  const spotsFor = ({ x, leftX, width, strong, level }: C) => {
     if (leftX === undefined) return (strong ? STRONG_OFFSETS : [0]).map((dy) => ({ x, dy }));
     const left = leftX - width;
+    if (level)
+      return [
+        { x, dy: 0 },
+        { x: left, dy: 0 },
+      ];
     const middle = (x + left) / 2;
     return [
       ...SIDE_OFFSETS.flatMap((dy) => [
@@ -79,7 +88,7 @@ export function placeLabels<C extends LabelCandidate>(
     const h = c.height ?? LABEL_HEIGHT;
     for (const { x, dy } of spotsFor(c)) {
       const box = { x: x - PAD, y: c.y + dy - h / 2, w: c.width + 2 * PAD, h };
-      if (clashes(box, overDots)) continue;
+      if (clashes(box, overDots, c.clearCircles ?? false)) continue;
       add(box);
       return { ...c, x, y: c.y + dy };
     }
@@ -87,10 +96,14 @@ export function placeLabels<C extends LabelCandidate>(
   };
   const placed: C[] = [];
   for (const c of candidates) {
+    const short = c.shortWidth === undefined ? null : { ...c, width: c.shortWidth, short: true };
+    const coversFirst = c.overDots === 'first';
     const p =
       fit(c) ??
-      (c.shortWidth === undefined ? null : fit({ ...c, width: c.shortWidth, short: true })) ??
-      (c.overDots ? fit(c, true) : null);
+      (coversFirst ? fit(c, true) : null) ??
+      (short && fit(short)) ??
+      (short && coversFirst ? fit(short, true) : null) ??
+      (c.overDots === 'last' ? fit(c, true) : null);
     if (p) placed.push(p);
   }
   return placed;

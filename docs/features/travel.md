@@ -623,6 +623,16 @@ Go to Travel, then **Map**. Color it by security, kills, jumps, sovereignty, fac
 - Also asked as: map, star map, kills map, sov map, faction warfare map, incursions
 - Answer id: `star-map`
 
+### Where does this border gate lead?
+
+Open the map, search for a region and pick it. Every gate out of the region shows as a small empty circle, with the system and region it leads to. Click one to open that region. If a name has no room, point at the circle, or tap the system beside it.
+
+- Why: A border system used to look like a dead end. On the full map, zoom in and the corner names the region you are looking at.
+- Page: `/share/map`
+- Login: not needed
+- Also asked as: region exits, border system, way out of a region, which region is this, region gates, next region
+- Answer id: `map-region-exits`
+
 ### Can the map follow my character?
 
 Yes. Sign in, go to Travel, then Map, and pick your character under **Follow**. The map moves along as you fly. If you have a route set, it also lists the next three systems, with recent kills near the gates there.

@@ -54,13 +54,36 @@ describe('placeLabels', () => {
     expect(placeLabels([sided], blocked)).toMatchObject([{ id: 1, x: 52, y: 0 }]);
   });
 
+  it('shortens a level label rather than move it off its mark', () => {
+    const blocked = [
+      { x: 110, y: -5, w: 50, h: 10 },
+      { x: 40, y: -5, w: 30, h: 10 },
+    ];
+    const level = { ...label(1, 108, 0), leftX: 92, level: true, shortWidth: 15 };
+    expect(placeLabels([level], blocked)).toMatchObject([{ x: 77, y: 0, short: true }]);
+  });
+
   it('covers a quiet dot rather than drop a label that may, but never a blocked one', () => {
     const everywhere = [{ x: -200, y: -200, w: 400, h: 400 }];
     const quiet = [{ ...everywhere[0], soft: true }];
-    const over = { ...label(1, 0, 0, true), overDots: true };
+    const over = { ...label(1, 0, 0, true), overDots: 'last' as const };
     expect(placeLabels([label(1, 0, 0, true)], quiet)).toEqual([]);
     expect(placeLabels([over], quiet)).toMatchObject([{ id: 1, x: 0, y: 0 }]);
     expect(placeLabels([over], everywhere)).toEqual([]);
+  });
+
+  it('covers a quiet dot before shortening a label that asks to', () => {
+    const quiet = [{ x: -200, y: -200, w: 400, h: 400, soft: true }];
+    const wall = { x: 30, y: -50, w: 20, h: 100 };
+    const full = { ...label(1, 0, 0, true), shortWidth: 10, overDots: 'first' as const };
+    expect(placeLabels([full], quiet)).toEqual([full]);
+    expect(placeLabels([full], [...quiet, wall])).toMatchObject([{ width: 10, short: true }]);
+  });
+
+  it('keeps only the labels that ask for it off a whole circle', () => {
+    const circle = [{ x: 20, y: -10, w: 20, h: 20, circle: true }];
+    expect(placeLabels([label(1, 0, 0)], circle)).toHaveLength(1);
+    expect(placeLabels([{ ...label(1, 0, 0), clearCircles: true }], circle)).toEqual([]);
   });
 
   it('collides a tall label by its own height', () => {

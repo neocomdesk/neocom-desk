@@ -32,7 +32,7 @@ here — they go one per file in `docs/context/decisions/`.
 - **Acquisition Verdict**: Whether a Build Plan's product costs less to build
   than to buy outright at the trade hub. A personal-use comparison — no
   sales tax or broker fee applies, because nothing is being sold. Stated in
-  Costs & revenue as "Buying <product> instead", not in the **Verdict Hero**.
+  Costs & revenue as "Buy instead", not in the **Verdict Hero**.
 - **Call**: The Build Plans list's short answer for a plan: **Sell** (profit after fees),
   **Own use** (cheaper to build than buy, but loses ISK if sold) or **Buy**.
 - **Sale price**: A Build Plan's own per-unit ISK price for its product, set in
@@ -629,7 +629,8 @@ here — they go one per file in `docs/context/decisions/`.
 - **Pinned way**: The **Way to fly** a pilot chose for one **Leg** with "Use for this leg", kept in the link. A pin that cannot be flown is reported on the leg, and the planner's pick flies it.
 - **Stream mode**: A page opened with `?embed=1`, made to be shown full screen in a video: no menu, controls, login prompts or error notes, larger text, one frame. _Avoid_: embed mode, kiosk mode.
 - **Star Map**: Travel's 2D map of New Eden's stargate systems, a second view of the Route Safety trip: the same **Stops**, **Legs** and **Avoided Systems**, drawn on the map and edited from it. Systems sit where the game's own 2D map puts them, or, in its 3D view (`?view=3d`, New Eden only), at their true positions in space, turnable. Shows K-space and Pochven; J-space appears only as **Hole jump** lines. Tab label "Map".
-- **Region view**: The **Star Map** showing one region alone (`?region=`), its systems pushed apart from their 2D map places so names have room. Opened by searching a region or clicking its name; "‹ New Eden" leaves it. Not a separate page.
+- **Region view**: The **Star Map** showing one region alone (`?region=`), its systems pushed apart from their 2D map places so names have room, and every gate leaving it drawn as an **exit**. Opened by searching a region or clicking its name; "‹ New Eden" leaves it. Not a separate page.
+- **Exit** (Star Map): In the **Region view**, the system one stargate outside the region, drawn as a small hollow marker beside the border system that leads to it and named "System → Region". Not a member of the region; clicking it opens its own region.
 - **Color by**: The one figure the **Star Map** colours systems by: security, sov holder (by alliance), last-hour ship and pod kills, last-hour NPC kills, last-hour jumps, Incursions, Winter Nexus storm sightings while that event runs, faction warfare, the Manufacturing or Reaction **Cost Index**, or the NPC station manufacturing fee (the whole **Job Fee** as a share of EIV at an NPC industry station there). A system that cannot run the job is shown as unable, never as cheap. One at a time; the route, the pilot's Characters, **Hole jump** lines, **Ansiblex** lines and **Avoided Systems** draw on top of any of them.
 - **Warzone**: The systems two empires fight over in faction warfare: Amarr and Minmatar, or Caldari and Gallente.
 - **Contested**: How close a faction warfare system is to capture, from 0 to 100%. At 100% it is vulnerable.

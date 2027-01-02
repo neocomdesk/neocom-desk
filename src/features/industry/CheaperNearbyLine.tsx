@@ -32,7 +32,12 @@ export function CheaperNearbyLine({ cheapest, saving, movePlan }: CheaperNearbyL
   );
   return (
     <>
-      {summary} <InfoTooltip label={t('common.aboutLabel', { label: summary })} content={detail} />{' '}
+      {summary}{' '}
+      <InfoTooltip
+        glyph="info"
+        label={t('common.aboutLabel', { label: summary })}
+        content={detail}
+      />{' '}
       {cheapest.structure && (
         <>
           <UnknownTaxMark />{' '}

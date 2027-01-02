@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { VettingPublicFrame } from '@/features/corp/vetting/VettingPublicFrame';
 import { Panel } from '@/components/ui';
 import { DiscordLinkPage, LinkedPanel } from './DiscordLinkPage';
-import { DiscordLinksList } from './DiscordLinksPanel';
+import { DiscordCharacterPanel } from './DiscordPanel';
+import { setDiscordAlertsBackend } from './discordAlertsClient';
 import type {
   DiscordLinkResult,
   DiscordServerLinkResult,
@@ -79,13 +80,28 @@ function DiscordLinkStory({ view }: StoryProps) {
   setDiscordLinkBackend(
     sample(view === 'expired' ? () => Promise.reject(dead('link-expired')) : async () => PREVIEW)
   );
+  setDiscordAlertsBackend({
+    read: async () => ({
+      recipient: { name: 'Ripley', personal: false },
+      accounts: [
+        { guildId: '900000000000000001', name: 'Ripley', receives: true },
+        { guildId: '900000000000000002', name: 'Ripley', receives: true },
+      ],
+      events: ['industryJobComplete'],
+      refused: false,
+      stored: false,
+    }),
+    save: async () => undefined,
+    test: async () => ({ delivered: true }),
+    unlink: async () => undefined,
+  });
   if (view === 'settings') {
     return (
       <div className="mx-auto max-w-3xl space-y-4 p-4">
         <Panel title="Characters">
           <p className="text-sm text-text-dim">Other Character settings sit above.</p>
         </Panel>
-        <DiscordLinksList characterId={90000001} />
+        <DiscordCharacterPanel characterId={90000001} />
       </div>
     );
   }

@@ -1,21 +1,49 @@
 import { describe, expect, it } from 'vitest';
-import { labelAt, nearestSystem } from './hitTest';
+import { labelAt, nearestPoint, regionAtCentre } from './hitTest';
+import type { MapSystem } from './model';
 
 const systems = [
   { id: 1, x: 0, y: 0 },
   { id: 2, x: 10, y: 0 },
 ];
 
-describe('nearestSystem', () => {
+describe('nearestPoint', () => {
   it('picks the closest system on screen within the radius', () => {
     const cam = { x: 100, y: 100, z: 2 };
-    expect(nearestSystem(systems, cam, 108, 101)).toBe(1);
-    expect(nearestSystem(systems, cam, 115, 100)).toBe(2);
+    expect(nearestPoint(systems, cam, 108, 101)?.id).toBe(1);
+    expect(nearestPoint(systems, cam, 115, 100)?.id).toBe(2);
   });
 
   it('finds nothing when the pointer is over empty space', () => {
-    expect(nearestSystem(systems, { x: 0, y: 0, z: 1 }, 200, 200)).toBeNull();
-    expect(nearestSystem(systems, { x: 0, y: 0, z: 1 }, 0, 20, 14)).toBeNull();
+    expect(nearestPoint(systems, { x: 0, y: 0, z: 1 }, 200, 200)).toBeNull();
+    expect(nearestPoint(systems, { x: 0, y: 0, z: 1 }, 0, 20, 14)).toBeNull();
+  });
+});
+
+describe('regionAtCentre', () => {
+  const model = {
+    systems: [
+      { id: 1, x: 0, y: 0, regionId: 10 },
+      { id: 2, x: 100, y: 0, regionId: 11 },
+    ] as unknown as MapSystem[],
+  };
+  const size = { width: 400, height: 300 };
+  const open = { bottom: 0, right: 0 };
+
+  it('names the region of the system nearest the centre, however far away it is', () => {
+    expect(regionAtCentre(model, { x: 200, y: 150, z: 1 }, size, open)).toBe(10);
+    expect(regionAtCentre(model, { x: 110, y: 150, z: 1 }, size, open)).toBe(11);
+    expect(regionAtCentre(model, { x: -5000, y: 0, z: 1 }, size, open)).toBe(11);
+  });
+
+  it('reads the centre of the part a panel leaves uncovered', () => {
+    const cam = { x: 120, y: 150, z: 1 };
+    expect(regionAtCentre(model, cam, size, open)).toBe(11);
+    expect(regionAtCentre(model, cam, size, { bottom: 0, right: 160 })).toBe(10);
+  });
+
+  it('names nothing on an empty map', () => {
+    expect(regionAtCentre({ systems: [] }, { x: 0, y: 0, z: 1 }, size, open)).toBeNull();
   });
 });
 
