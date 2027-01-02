@@ -11448,7 +11448,8 @@
       "name": "Name",
       "value": "Value",
       "quantity": "Quantity",
-      "volume": "Volume"
+      "volume": "Volume",
+      "vs90d": "vs 90d"
     },
     "columns": {
       "quantity": "Qty",
@@ -11518,7 +11519,8 @@
       "unread": "Some colonies could not be read, so a planet may be missing. Try again later.",
       "placeName": "Customs office, {{planet}}",
       "loading": "Loading colonies"
-    }
+    },
+    "vs90dHigh": "{{pct}}% above the 90-day median price"
   },
   "mail": {
     "title": "Mail",
@@ -15000,6 +15002,12 @@
       "pushTest": {
         "title": "Test alert",
         "body": "Closed-app alerts reach this device."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}} is low against recent prices",
+        "highTitle": "{{item}} is high against recent prices",
+        "lowBody": "{{pct}}% below its 90-day median, at {{price}} ISK.",
+        "highBody": "{{pct}}% above its 90-day median, at {{price}} ISK."
       }
     },
     "dailyDigest": {
@@ -16286,6 +16294,15 @@
         "label": "against what you paid for {{name}}",
         "tooltip_one": "vs paid: {{price}} now against {{paid}} paid for the {{units}} unit you still hold, before fees.",
         "tooltip_other": "vs paid: {{price}} now against {{paid}} average paid per unit, before fees. Covers the {{units}} units you still hold."
+      },
+      "order": {
+        "label": "Quickbar order",
+        "mine": "My order",
+        "vs90d": "vs 90d"
+      },
+      "vs90d": {
+        "tooltip": "{{pct}}% below the 90-day median price",
+        "suffix": "90d"
       }
     },
     "priceAlert": {
@@ -16906,6 +16923,17 @@
         "hubs": "Only Jita, Amarr and Dodixie have enough trade for a ranked list."
       },
       "prices": "Prices"
+    },
+    "groups": {
+      "browse": "Browse",
+      "trading": "My trading",
+      "tradingShort": "Trading",
+      "find": "Find ISK",
+      "findShort": "Find",
+      "views": {
+        "orders": "Orders",
+        "station": "Station"
+      }
     }
   },
   "error": {
@@ -17787,7 +17815,8 @@
         "fleetInviteSent": "Fleet invite sent",
         "priceAlertTriggered": "Quickbar price alert",
         "shipLost": "Ship lost",
-        "characterNeedsLogin": "Character needs to log in again"
+        "characterNeedsLogin": "Character needs to log in again",
+        "priceZoneEntered": "Price zone entered"
       },
       "vettingSharedHint": "Sent when a pilot shares a report with your corporation. Reaches reviewers who opened Vetting in the last 30 days.",
       "claimFiledHint": "Sent when a pilot files an SRP Claim, or a Loss Claim on a Fleet Op you created. SRP Claims reach SRP officers who opened SRP in the last 30 days.",
@@ -17997,7 +18026,8 @@
         "warnings": "Advance warnings still arrive separately.",
         "scope": "Only changes delivery for events already on for this device.",
         "needsTimed": "Turn on “Closed: things with a known time” first."
-      }
+      },
+      "priceZoneEnteredHint": "Fires while the app is open, for the active Character: a Quickbar item drops, or one you hold rises, 20% from its 90-day median price."
     },
     "dataTitle": "Cached data",
     "cacheLabel": "EVE data",

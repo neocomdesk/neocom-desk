@@ -93,11 +93,11 @@ export const CONTRACTS_TABS = definePageTabs(
 export const MARKET_TABS = definePageTabs('/market', [
   { id: 'browser', labelKey: 'market.sections.browser' },
   { id: 'orders', labelKey: 'market.sections.openOrders' },
-  { id: 'stock', labelKey: 'market.sections.stock', deep: true },
   { id: 'history', labelKey: 'market.sections.history' },
-  { id: 'appraisal', labelKey: 'market.sections.appraisal' },
-  { id: 'hauling', labelKey: 'market.sections.hauling' },
+  { id: 'stock', labelKey: 'market.sections.stock', deep: true },
   { id: 'station-trading', labelKey: 'market.sections.stationTrading' },
+  { id: 'hauling', labelKey: 'market.sections.hauling' },
+  { id: 'appraisal', labelKey: 'market.sections.appraisal' },
 ]);
 
 export const ASSETS_TABS = definePageTabs('/assets', [

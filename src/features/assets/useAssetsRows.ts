@@ -34,6 +34,10 @@ import {
   type AssetSortColumn,
 } from '@/features/assets/assetSortPreference';
 import { sortSearchHits } from '@/features/assets/searchHitSort';
+import { vsMedianOf, vsMedianTypeIds } from '@/features/assets/assetVsMedian';
+import { useHubFor } from '@/features/market/hub';
+import { useVsMedianByType } from '@/features/market/useVsMedianByType';
+import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
 import { useIsBelowDesktop } from '@/lib/useIsBelowDesktop';
 import { useIsXlUp } from '@/lib/useIsXlUp';
 import {
@@ -342,6 +346,28 @@ export function useAssetsRows(assetsData: AssetsData) {
     mergedTypeNames,
   ]);
 
+  const vsStacks = useMemo(() => {
+    if (flatModeActive) return filteredHits;
+    if (pathStationId === null) return [];
+    return resolved.children
+      .flatMap((node) => (node.kind === 'bay' ? node.children : [node]))
+      .flatMap((node) =>
+        node.kind === 'item'
+          ? [
+              {
+                asset: node.asset,
+                value: assetStackValue(node.asset, priceByTypeId, itemValueByItemId),
+              },
+            ]
+          : []
+      );
+  }, [flatModeActive, filteredHits, pathStationId, resolved, priceByTypeId, itemValueByItemId]);
+  const { hubId: marketHubId, hydrated: marketHubHydrated } = useHubFor('market');
+  const vs90dByType = useVsMedianByType(
+    vsMedianTypeIds(vsStacks),
+    marketHubHydrated ? (getTradeHub(marketHubId) ?? DEFAULT_TRADE_HUB).regionId : null
+  );
+
   const hitStations = useMemo(() => {
     const ids = new Set(filteredHits.map((hit) => nodeIndex.get(hit.asset.item_id)?.stationId));
     return fullTree.filter(
@@ -360,9 +386,10 @@ export function useAssetsRows(assetsData: AssetsData) {
       sortSearchHits(
         filteredHits,
         { columnId: searchSortColumn, direction: searchSortDirection },
-        sortPlaceOf
+        sortPlaceOf,
+        vs90dByType
       ),
-    [filteredHits, searchSortColumn, searchSortDirection, sortPlaceOf]
+    [filteredHits, searchSortColumn, searchSortDirection, sortPlaceOf, vs90dByType]
   );
 
   const rows = useMemo<BrowseRow[]>(() => {
@@ -383,6 +410,7 @@ export function useAssetsRows(assetsData: AssetsData) {
             quantity: (node) => node.itemCount,
             volume: (node) => unitVolumeOf(node.asset),
             value: (node) => node.estimatedValue,
+            vs90d: () => undefined,
           }),
         sortItems: (nodes) =>
           sortLevelNodes(nodes, levelSort, {
@@ -390,6 +418,7 @@ export function useAssetsRows(assetsData: AssetsData) {
             quantity: (node) => node.asset.quantity,
             volume: (node) => unitVolumeOf(node.asset),
             value: (node) => assetStackValue(node.asset, priceByTypeId, itemValueByItemId),
+            vs90d: (node) => vsMedianOf(node.asset, vs90dByType),
           }),
         bayLabel: nodeLabel,
         shipsAndContainersLabel: t('assets.section.shipsAndContainers'),
@@ -470,6 +499,7 @@ export function useAssetsRows(assetsData: AssetsData) {
     pathStationId,
     resolved,
     levelSort,
+    vs90dByType,
     assetNames,
     unitVolumeOf,
     priceByTypeId,
@@ -594,6 +624,7 @@ export function useAssetsRows(assetsData: AssetsData) {
   }
 
   return {
+    vs90dByType,
     levelSort,
     toggleLevelSort,
     pathStationId,

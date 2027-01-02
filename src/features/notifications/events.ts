@@ -9,7 +9,7 @@ import { permissionForScope } from '@/esi/scopes';
 import type { CorpCapability } from '@/engine/corpRoles';
 
 interface NotificationEventTraits {
-  readonly defaultChannels: 'both' | 'feedOnly';
+  readonly defaultChannels: 'both' | 'feedOnly' | 'off';
   readonly labelKey: string;
   readonly scope?: Scope;
   readonly corpCapability?: CorpCapability;
@@ -235,6 +235,11 @@ const CATALOG = [
     id: 'priceAlertTriggered',
     labelKey: 'settings.notifications.event.priceAlertTriggered',
     defaultChannels: 'both',
+  },
+  {
+    id: 'priceZoneEntered',
+    labelKey: 'settings.notifications.event.priceZoneEntered',
+    defaultChannels: 'off',
   },
   {
     id: 'stockBelowTarget',

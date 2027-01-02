@@ -12052,7 +12052,8 @@
       "name": "Nom",
       "value": "Valeur",
       "quantity": "Quantité",
-      "volume": "Volume"
+      "volume": "Volume",
+      "vs90d": "vs 90 j"
     },
     "columns": {
       "quantity": "Qté",
@@ -12123,7 +12124,8 @@
       "unread": "Certaines colonies n'ont pas pu être lues, une planète peut donc manquer. Réessayez plus tard.",
       "placeName": "Bureau des douanes, {{planet}}",
       "loading": "Chargement des colonies"
-    }
+    },
+    "vs90dHigh": "{{pct}} % au-dessus de la médiane sur 90 jours"
   },
   "mail": {
     "title": "Courrier",
@@ -15734,6 +15736,12 @@
       "pushTest": {
         "title": "Alerte de test",
         "body": "Les alertes application fermée parviennent à cet appareil."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}} est bas par rapport aux prix récents",
+        "highTitle": "{{item}} est haut par rapport aux prix récents",
+        "lowBody": "{{pct}} % sous sa médiane sur 90 jours, à {{price}} ISK.",
+        "highBody": "{{pct}} % au-dessus de sa médiane sur 90 jours, à {{price}} ISK."
       }
     },
     "dailyDigest": {
@@ -17074,6 +17082,15 @@
         "tooltip_one": "vs payé : {{price}} maintenant contre {{paid}} payés pour {{units}} unité que vous détenez encore, avant frais.",
         "tooltip_many": "vs payé : {{price}} maintenant contre {{paid}} payés en moyenne par unité, avant frais. Couvre les {{units}} unités que vous détenez encore.",
         "tooltip_other": "vs payé : {{price}} maintenant contre {{paid}} payés en moyenne par unité, avant frais. Couvre les {{units}} unités que vous détenez encore."
+      },
+      "order": {
+        "label": "Ordre de la barre rapide",
+        "mine": "Mon ordre",
+        "vs90d": "vs 90 j"
+      },
+      "vs90d": {
+        "tooltip": "{{pct}} % sous la médiane sur 90 jours",
+        "suffix": "90 j"
       }
     },
     "priceAlert": {
@@ -17720,6 +17737,17 @@
         "hubs": "Seuls Jita, Amarr et Dodixie ont assez d’échanges pour un classement."
       },
       "prices": "Prix"
+    },
+    "groups": {
+      "browse": "Parcourir",
+      "trading": "Mon commerce",
+      "tradingShort": "Commerce",
+      "find": "Trouver des ISK",
+      "findShort": "Trouver",
+      "views": {
+        "orders": "Ordres",
+        "station": "Station"
+      }
     }
   },
   "error": {
@@ -18623,7 +18651,8 @@
         "fleetInviteSent": "Invitation de flotte envoyée",
         "priceAlertTriggered": "Alerte de prix de la barre rapide",
         "shipLost": "Vaisseau perdu",
-        "characterNeedsLogin": "Le personnage doit se reconnecter"
+        "characterNeedsLogin": "Le personnage doit se reconnecter",
+        "priceZoneEntered": "Zone de prix atteinte"
       },
       "vettingSharedHint": "Envoyée quand un pilote partage un rapport avec votre corporation. Atteint les examinateurs qui ont ouvert Vérification dans les 30 derniers jours.",
       "claimFiledHint": "Envoyée quand un pilote dépose une demande SRP, ou une demande de perte sur une op de flotte que vous avez créée. Les demandes SRP atteignent les officiers SRP qui ont ouvert SRP dans les 30 derniers jours.",
@@ -18851,7 +18880,8 @@
         "warnings": "Les alertes anticipées arrivent toujours séparément.",
         "scope": "Ne modifie que l’envoi des événements déjà activés sur cet appareil.",
         "needsTimed": "Activez d’abord « Fermée : événements à heure connue »."
-      }
+      },
+      "priceZoneEnteredHint": "Alerte quand l'application est ouverte, pour le personnage actif : un objet de la barre rapide baisse, ou un objet possédé monte, de 20 % par rapport à sa médiane sur 90 jours."
     },
     "dataTitle": "Données en cache",
     "cacheLabel": "Données EVE",

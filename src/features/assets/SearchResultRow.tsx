@@ -22,6 +22,7 @@ import {
   SecurityValue,
   SortColumnButton,
   ValueFigure,
+  VsMedianFigure,
 } from './assetBrowserRows';
 import { BlueprintBadge } from './BlueprintBadge';
 import type { AssetSort, AssetSortColumn } from './assetSortPreference';
@@ -35,6 +36,7 @@ const JUMPS_CELL = cx(FIGURE_CELL, 'w-20');
 const QUANTITY_CELL = cx(FIGURE_CELL, 'w-20');
 const VOLUME_CELL = cx(FIGURE_CELL, 'w-24');
 const VALUE_CELL = cx(FIGURE_CELL, 'w-20');
+const VS90D_CELL = cx(FIGURE_CELL, 'w-16');
 const MENU_CELL = 'flex w-7 shrink-0 justify-end';
 
 export function SearchColumnLabels({
@@ -78,6 +80,7 @@ export function SearchColumnLabels({
       {figure('quantity', t('assets.columns.quantity'), QUANTITY_CELL)}
       {showVolume && figure('volume', t('assets.columns.volume'), VOLUME_CELL)}
       {figure('value', t('assets.sort.value'), VALUE_CELL)}
+      {figure('vs90d', t('assets.sort.vs90d'), VS90D_CELL)}
       <span className={MENU_CELL} />
     </div>
   );
@@ -92,6 +95,7 @@ export interface SearchResultRowProps {
   quantity: number;
   unitVolume: number | undefined;
   value: number;
+  vs90d?: number;
   valueHint?: string;
   askEstimate?: AskEstimateFigure;
   trail: readonly string[];
@@ -234,6 +238,13 @@ function TableCells(props: LayoutProps) {
       <span className={VALUE_CELL}>
         <Value {...props} />
       </span>
+      <span className={VS90D_CELL}>
+        {props.vs90d !== undefined && (
+          <span className="relative z-10">
+            <VsMedianFigure pct={props.vs90d} t={t} />
+          </span>
+        )}
+      </span>
       <span className={cx(MENU_CELL, 'relative z-10')}>
         <RowMoreActions />
       </span>
@@ -268,6 +279,11 @@ function CardLines(props: LayoutProps) {
             )}{' '}
             <span id={props.placeId}>{trail.join(' › ')}</span>
           </span>
+          {props.vs90d !== undefined && (
+            <span className="relative z-10 shrink-0 tabular-nums">
+              <VsMedianFigure pct={props.vs90d} t={props.t} /> {props.t('assets.sort.vs90d')}
+            </span>
+          )}
           <span className="shrink-0 tabular-nums">
             <Value {...props} />
           </span>

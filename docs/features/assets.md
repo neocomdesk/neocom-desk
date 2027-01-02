@@ -127,7 +127,7 @@ Path `/assets/items/<locationId>/<seg>/<seg>…`, segments `i:<item_id>` or `b:<
 
 - Text box matches the resolved type name (case-insensitive substring). While active the page leaves the tree and shows a flat result list across every location.
 - Header: "N matches" (plural), min-value input, clear (X) button, and the grant note when the location scope is missing. The total counts what sits inside a matched ship or container once, and its volume as the hull's or container's own. Empty: "No items match your search."
-- `SearchResultRow` (`SearchResultRow.tsx`): the row opens the item (a ship or container opens inside, anything else opens where it sits). From `lg` up it is one line of columns: icon and name, Location (the station links to its assets, then the holders inside it), Character (from `xl`, All characters only), Sec, Jumps (opens the route), Qty, m³ (from `xl`), Value. Below `lg` it is a two-line row with the same facts. A ship's or container's value includes its contents, with the empty value and the contents in the figure's tooltip. **Packaged** marks a stack whose packaged size differs from its assembled one. The ⋮ menu carries Open location, Open station and Open in Fittings.
+- `SearchResultRow` (`SearchResultRow.tsx`): the row opens the item (a ship or container opens inside, anything else opens where it sits). From `lg` up it is one line of columns: icon and name, Location (the station links to its assets, then the holders inside it), Character (from `xl`, All characters only), Sec, Jumps (opens the route), Qty, m³ (from `xl`), Value, vs 90d. Below `lg` it is a two-line row with the same facts. A ship's or container's value includes its contents, with the empty value and the contents in the figure's tooltip. **Packaged** marks a stack whose packaged size differs from its assembled one. The ⋮ menu carries Open location, Open station and Open in Fittings.
 - All characters: when the Character filter reads All characters, other Characters' assets are merged in everywhere on the Items tab (`mergeCharacterAssets`, one row per item id) with a Character badge; no badge means the active Character. A location row names a lone other holder, or says "N characters" with their names in a tooltip. Until all have loaded, counts and ISK are replaced by "Loading your other Characters…". The Cost column is hidden while the list spans Characters.
 - Anti-flash: no results shown during the debounce window (`Assets.tsx:1090`).
 
@@ -140,6 +140,10 @@ Toggle (`?all=1`). Same flat list as search with every item across every locatio
 - **Minimum value** `IskInput` (masked as typed; accepts shorthand like `10m`), `?min=`. Held off (0) while prices still load (`pricesReady`), so rows are not hidden by a zero price. Never remembered (decision in `assetSortPreference.ts` comment: a filter that hides assets must not persist).
 - **Sort**: click a column label from `lg` up; a Sort select below it. With no pick, a search lists the nearest first (`resolveAssetSort`), by name until every location's jumps are known, and All items lists by name. A pick is remembered per device (`assetsItemSort`) and applies to both. A pick whose column is not on screen (m³ and Character below `xl`) falls back to the default. Unknown values sort last.
 - A ship's or container's shown value, contents included, is what the minimum tests here; so does an export of that list. The location list tests each stack alone.
+
+## vs 90d
+
+Item rows and search results show how the item's latest daily average price sits against its 90-day median in the Market hub's region (`useVsMedianByType`, `assetVsMedian.ts`), amber from +20%, and the column sorts. Read for the most valuable stacks in view, at most 100 types, history cached a day. Blank for assembled items, blueprint copies, items not on the market and items with under 30 traded days. Container, ship and location rows have none.
 
 ## Value model (`engine/assetTree.ts`)
 

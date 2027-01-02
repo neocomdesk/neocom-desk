@@ -227,11 +227,11 @@ describe('Hauling, a Market tab again (issue #4702)', () => {
     expect(MARKET_TABS.tabs.map((tab) => tab.id)).toEqual([
       'browser',
       'orders',
-      'stock',
       'history',
-      'appraisal',
-      'hauling',
+      'stock',
       'station-trading',
+      'hauling',
+      'appraisal',
     ]);
     expect(TRAVEL_TABS.tabs.map((tab) => tab.id)).toEqual([
       'route',
@@ -267,11 +267,11 @@ describe('History is Transactions only (issue #3692)', () => {
     expect(MARKET_TABS.tabs.map((tab) => tab.id)).toEqual([
       'browser',
       'orders',
-      'stock',
       'history',
-      'appraisal',
-      'hauling',
+      'stock',
       'station-trading',
+      'hauling',
+      'appraisal',
     ]);
   });
 

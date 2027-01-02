@@ -7,6 +7,13 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { usePageTab } from '@/lib/usePageTab';
 import { MARKET_TABS } from '@/app/pageTabs';
 import { tabPath } from '@/lib/pageTabs';
+import {
+  MARKET_GROUPS,
+  MARKET_VIEW_LABEL_KEYS,
+  marketGroupOf,
+  type MarketView,
+} from '@/features/market/marketViews';
+import { useVsMedianByType } from '@/features/market/useVsMedianByType';
 import { HaulingPanel, type HaulingRefreshInfo } from '@/features/market/HaulingPanel';
 import {
   Button,
@@ -121,9 +128,7 @@ const preloadTab = preloadFrom(TAB_LOADERS);
 
 const ROW_CAP = 15;
 
-type MarketTab = (typeof MARKET_TABS.tabs)[number]['id'];
-
-function usesHubPicker(tab: MarketTab): boolean {
+function usesHubPicker(tab: MarketView): boolean {
   return tab === 'browser' || tab === 'appraisal';
 }
 
@@ -134,7 +139,7 @@ export function Market() {
   const navigate = useNavigate();
   const [haulingRefresh, setHaulingRefresh] = useState<HaulingRefreshInfo | null>(null);
   const [expandCompareOnAppraisal, setExpandCompareOnAppraisal] = useState(false);
-  function changeTab(next: MarketTab, expandCompare = false) {
+  function changeTab(next: MarketView, expandCompare = false) {
     if (next !== tab && (next === 'hauling' || tab === 'hauling')) {
       navigate(tabPath(MARKET_TABS, next));
     } else {
@@ -149,7 +154,12 @@ export function Market() {
   const { slots: headerSlots, metaSlot, scopeSlot, actionsSlot } = usePageHeaderSlots();
   const viewsTabsId = useTabsId();
   const itemTabsId = useTabsId();
-  const marketTabs = MARKET_TABS.tabs.map((item) => ({ id: item.id, label: t(item.labelKey) }));
+  const group = marketGroupOf(tab);
+  const marketTabs = MARKET_GROUPS.map((item) => ({
+    id: item.id,
+    label: t(isPhone ? item.phoneLabelKey : item.labelKey),
+  }));
+  const viewsOfGroup = (id: string) => MARKET_GROUPS.find((item) => item.id === id)!.views;
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const savedPricePercent = useMarketPricePercent((state) => state.value);
@@ -419,6 +429,11 @@ export function Market() {
     variationRows: variationsResult?.rows ?? null,
   });
 
+  const quickbarVs90d = useVsMedianByType(
+    tab === 'browser' && hubHydrated ? quickbarItems.map((item) => item.typeId) : [],
+    effectiveHub.regionId
+  );
+
   const itemMenu = useOpenAfterMenu();
   const selectedBlueprintTypeId =
     selectedTypeId === null ? null : itemActions.actions.blueprintFor(selectedTypeId);
@@ -633,17 +648,34 @@ export function Market() {
           }
         />
 
-        <Tabs
-          tabsId={viewsTabsId}
-          label={t('market.title')}
-          value={tab}
-          onChange={(id) => changeTab(id as MarketTab)}
-          onPreload={preloadTab}
-          tabs={marketTabs}
-          sectionsMenu
-        />
+        <div className="space-y-2">
+          <Tabs
+            tabsId={viewsTabsId}
+            label={t('market.title')}
+            value={group.id}
+            onChange={(id) => {
+              if (id !== group.id) changeTab(viewsOfGroup(id)[0]);
+            }}
+            onPreload={(id) => preloadTab(viewsOfGroup(id)[0])}
+            tabs={marketTabs}
+            sectionsMenu
+          />
+          {group.views.length > 1 && (
+            <SegmentedControl
+              label={t(group.labelKey)}
+              size="sm"
+              options={group.views.map((view) => ({
+                value: view,
+                label: t(MARKET_VIEW_LABEL_KEYS[view]!),
+              }))}
+              value={tab}
+              onChange={changeTab}
+              className="max-sm:flex max-sm:w-full max-sm:[&>*]:flex-1"
+            />
+          )}
+        </div>
 
-        <TabPanel tabsId={viewsTabsId} tabId={tab}>
+        <TabPanel tabsId={viewsTabsId} tabId={group.id}>
           <Suspense fallback={<Spinner block="panel" label={t('common.loading')} />}>
             {visitor && pilotTab && (
               <VisitorSignInCard>{t(`market.visitor.${tab}`)}</VisitorSignInCard>
@@ -765,6 +797,7 @@ export function Market() {
                 <QuickbarList
                   items={quickbarItems}
                   vsPaid={quickbarVsPaid}
+                  vs90d={quickbarVs90d}
                   selectedTypeId={selectedTypeId}
                   onSelect={handleSelectItem}
                   onRemove={handleRemoveFromQuickbar}

@@ -1,6 +1,6 @@
 # Market, Hauling, LP Store, Contract search: feature inventory
 
-Scope: `/market` (Browser, Open orders, Stock, History, Appraisal, Hauling, Station trading; Hauling back from Travel by `20261021-211648-hauling-moves-back-from-travel-to-market`, #4702), LP Store (now the Wallet tab `/wallet/lp-store`, `20261010-200446`, #3527), and the Item search + Courier tabs of `/contracts`. Source of truth is code; each section cites `path:line`. Glossary terms per `GLOSSARY.md`. Decisions: `docs/context/decisions/`. ADRs: 0002 (Fuzzwork prices), 0003 (Browser reads ESI order books), 0013 (public contract snapshot), 0015 (tab = path segment, URL holds view state), 0017 (DataTable stacks by class).
+Scope: `/market` (four tabs: Browse; My trading with Orders, History and Stock; Find ISK with Station and Hauling; Appraisal; Hauling back from Travel by `20261021-211648-hauling-moves-back-from-travel-to-market`, #4702), LP Store (now the Wallet tab `/wallet/lp-store`, `20261010-200446`, #3527), and the Item search + Courier tabs of `/contracts`. Source of truth is code; each section cites `path:line`. Glossary terms per `GLOSSARY.md`. Decisions: `docs/context/decisions/`. ADRs: 0002 (Fuzzwork prices), 0003 (Browser reads ESI order books), 0013 (public contract snapshot), 0015 (tab = path segment, URL holds view state), 0017 (DataTable stacks by class).
 
 ## Summary table
 
@@ -49,7 +49,7 @@ Scope: `/market` (Browser, Open orders, Stock, History, Appraisal, Hauling, Stat
 ## 1. Route, nav, scopes
 
 - Nav: `/market` is an Economy destination, `gating: 'scope'`, `mobileTab: true` (`src/app/navDestinations.ts`). LP Store is no longer under Market: it is a Wallet tab, `/wallet/lp-store` (`WALLET_TABS`, `20261010-200446-lp-store-moves-from-market-to-wallet`, #3527). Hauling is a Market tab again, `/market/hauling` (`MARKET_TABS`, `20261021-211648-hauling-moves-back-from-travel-to-market`, #4702). `/contracts` is a separate Economy destination (`navDestinations.ts:207`).
-- Tabs rendered in the tab bar: Browser, Open orders, Stock, History, Appraisal, Hauling, Station trading (`MARKET_TABS`, `src/app/pageTabs.ts`). History is the Transactions table; its old Ended orders view was dropped in #3692.
+- Tabs rendered in the tab bar: Browse, My trading, Find ISK, Appraisal (`MARKET_GROUPS`, `src/features/market/marketViews.ts`; phone labels Browse, Trading, Find, Appraisal). My trading switches between Orders, History and Stock, Find ISK between Station and Hauling, and each view keeps its own path (`MARKET_TABS`, `src/app/pageTabs.ts`; decision "Market has four tabs"). History is the Transactions table; its old Ended orders view was dropped in #3692.
 - Legacy: `/wallet/transactions` and `/market/history/transactions` -> `/market/history` (query kept); `/wallet/loyalty[/:id]` -> `/wallet/lp-store[/:id]` (`src/app/legacyPaths.ts`); `/market/lp-store[/:id]` -> `/wallet/lp-store[/:id]` and `/travel/hauling` -> `/market/hauling` (`PAGE_LEGACY_LOCATIONS`, `src/app/pageTabs.ts`); `/orders` retired into Market (note in `routeScopes.ts:52`).
 - Scopes (`src/app/routeScopes.ts`): `/market` UNGATED (`:57`); Open orders needs `esi-markets.read_character_orders.v1`, History `esi-wallet.read_character_wallet.v1`, each as a panel-level `GrantBanner`; Browser and Appraisal need none (Hauling, now `/travel/hauling`, needs none either). LP Store's gate moved with it: `/wallet/lp-store` and `/wallet/lp-store/:corporationId` use `LP_STORE_REQUIREMENT` (`:245-246`). `/contracts` UNGATED (`:230`), History tab gates `getCharacterContracts` per tab; search tabs need no scope.
 - Page layout: `max-w-page` (96rem) on every tab. Header hub picker/refresh described in section 2.1.
@@ -433,7 +433,7 @@ Observed gaps
 
 ---
 
-### 2b. Station trading tab
+### 2b. Station trading (Find ISK > Station)
 
 Route `/market/station-trading` (`StationTradingPanel.tsx`). No scope or sign-in needed; signed out it uses no skills and the 5 base order slots.
 
@@ -491,7 +491,8 @@ Observed gaps
 
 - Add: pin IconButton in item header (toggles), item context menus; remove: row button or header pin; reorder: dnd-kit drag (pointer + keyboard, `reorderQuickbarItems`); dedupe by typeId.
 - Row: grip drag handle (4px pointer activation, keyboard sensor), name button (selects item in Browser; `aria-current` on the open item; selected row highlighted), icon, compact alert target `≥`/`≤` + price when set (`QuickbarList.tsx:92-98`, text not `IskAmount`), bell IconButton (`pressed` when target set) opening the alert popover, danger remove IconButton. No live price on the row.
-- Header: title + "View in Appraisal" IconButton (market icon; disabled when empty).
+- Header: title, a **My order / vs 90d** switch (two or more items; vs 90d lists the lowest first, unknown last, and turns drag off), "View in Appraisal" IconButton (market icon; disabled when empty).
+- One percentage a row: at 20% or more under the item's 90-day median (the Market hub's region, `useVsMedianByType`, at most 100 types, history cached a day) it reads "−31% 90d"; otherwise "vs paid".
 - "View in Appraisal" sends names (qty 1 each) via `quickbarToPasteText` and opens Appraisal with Compare Hubs expanded.
 - Empty state text `market.quickbar.empty`.
 
@@ -502,6 +503,10 @@ Price alert (`PriceAlertForm.tsx`, `PriceAlertDialog.tsx`, `ItemPriceAlertBell.t
 ### 7. Page-level paste router
 
 `src/app/GlobalPasteRouter.tsx`, mounted in Layout. Ctrl/Cmd+V anywhere not in a field (an open dialog or sidebar does not block it): `pasteDestination` (`engine/import/pasteDestination`) classifies the clipboard as an EFT fit (-> `FITTINGS_PATH` with `fittingLoadText`) or an item list (-> `/market/appraisal` with `appraiseText`); anything else is ignored. No confirm step; parsers and catalogue load lazily on first paste. Decisions: `20261001-211035-...`, `20261002-133425-...`. Observed gaps: no visible hint of the shortcut outside Help shortcuts; a failed classification gives no feedback.
+
+## 4a. Price zone alert
+
+Alert `priceZoneEntered`: off by default, ticked in Settings > Notifications, foreground poller only (slow domain, active Character). It reads the Quickbar and held loose items at the Market hub's region, at most 100 types cached a day, Quickbar first (`priceZonesData.ts`, `engine/market/priceZones.ts`). It fires when a Quickbar item moves low or a held one high, and opens that item in the Browser. A failed read keeps the last one; a hub change starts afresh.
 
 ## 4b. Stock (`/market/stock`, Stock Lists)
 
@@ -756,6 +761,16 @@ Open it in Market. On the Order book tab, next to the spread, it shows the price
 - Also asked as: price high or low, should I sell now, 90 day, price war, how crowded, thin market, days of stock
 - Answer id: `market-item-facts`
 
+### What is cheap to buy or high enough to sell?
+
+In Market's Browse tab, a Quickbar item that is 20% or more under its 90 day median says so on its row, and **vs 90d** above the list puts the lowest first. In Assets, the **vs 90d** column marks what you hold that is 20% or more over. To be told, tick **Price zone entered** in Settings, Notifications; it works while the app is open.
+
+- Why: Checking items one at a time misses the good moments.
+- Page: `/market/browser`
+- Login: needed
+- Also asked as: what should I sell, buy low, sell high, price zones, cheap items
+- Answer id: `market-price-zones`
+
 ### How do I find an item near me?
 
 Go to Market, pick the item and set a jump range from your system. It searches across region borders and sorts what is close, with the number of jumps for each order.
@@ -805,7 +820,7 @@ Open the item in Market and press **Set price alert**, then type your target pri
 
 ### How do I check my market orders?
 
-Go to Market, then **Orders**. Your orders are sorted by what is wrong with them: below cost, undercut, outbid or about to expire. It also gives you a new price to copy.
+Go to Market, then **My trading**, then **Orders**. Your orders are sorted by what is wrong with them: below cost, undercut, outbid or about to expire. It also gives you a new price to copy.
 
 - Why: Healthy orders are folded away, so you only see the ones that need you.
 - Page: `/market/orders`
@@ -834,7 +849,7 @@ In **Appraisal**, turn on **Minus what I own at**. A warning mark on a line's **
 
 ### How do I find things to haul?
 
-Go to Market, then **Hauling**. Pick your start, destination, cargo space and budget, and it lists profitable goods and fills the trip for you.
+Go to Market, then **Find ISK**, then **Hauling**. Pick your start, destination, cargo space and budget, and it lists profitable goods and fills the trip for you.
 
 - Why: Profit uses the price it expects you to really get, not the cheapest listing, because bait listings can make a bad trip look great.
 - Page: `/market/hauling`
@@ -853,7 +868,7 @@ A sell order priced far above the usual, hoping someone misclicks. Market flags 
 
 ### Can I keep a station stocked?
 
-Yes. Market, then **Stock**, lets you list the items a market should hold and shows what is running low. **Copy Multibuy** above the table copies what you still need, ready to paste into Multibuy in EVE.
+Yes. Market, then **My trading**, then **Stock**, lets you list the items a market should hold and shows what is running low. **Copy Multibuy** above the table copies what you still need, ready to paste into Multibuy in EVE.
 
 - Page: `/market/stock`
 - Login: needed
@@ -862,7 +877,7 @@ Yes. Market, then **Stock**, lets you list the items a market should hold and sh
 
 ### Where is my trade history?
 
-Market, then **History**. It lists what you bought and sold, with the real margin where your own purchases are known. Above the list it totals the sales tax and broker fees you paid, and says how much ISK the next level of Accounting or Broker Relations would have saved you in the last 30 days.
+Market, then **My trading**, then **History**. It lists what you bought and sold, with the real margin where your own purchases are known. Above the list it totals the sales tax and broker fees you paid, and says how much ISK the next level of Accounting or Broker Relations would have saved you in the last 30 days.
 
 - Page: `/market/history`
 - Login: needed
@@ -871,7 +886,7 @@ Market, then **History**. It lists what you bought and sold, with the real margi
 
 ### Can I find items to station trade?
 
-Go to **Market** and open **Station trading**. Pick Jita, Amarr or Dodixie, type your **Budget**, and it lists items to buy with a buy order and relist, with what each could make a day after your fees. Treat that as a ceiling, since you share the trade with everyone else.
+Go to **Market**, then **Find ISK**, then **Station**. Pick Jita, Amarr or Dodixie, type your **Budget**, and it lists items to buy with a buy order and relist, with what each could make a day after your fees. Treat that as a ceiling, since you share the trade with everyone else.
 
 - Why: Fills come from comparing public order books, so the traded numbers are a minimum.
 - Page: `/market/station-trading`

@@ -95,6 +95,7 @@ const EVENT_SEVERITY: Readonly<Partial<Record<NotificationEventId, DeadlineSever
   marketOrderFilled: 'clear',
   walletBalanceChanged: 'clear',
   priceAlertTriggered: 'clear',
+  priceZoneEntered: 'clear',
   contractCompleted: 'clear',
 };
 

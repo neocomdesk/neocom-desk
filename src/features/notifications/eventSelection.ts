@@ -14,7 +14,12 @@ const EVENTS_FEED_ONLY_BY_DEFAULT: ReadonlySet<NotificationEventId> = new Set(
   )
 );
 
+const EVENTS_OFF_BY_DEFAULT: ReadonlySet<NotificationEventId> = new Set(
+  NOTIFICATION_EVENTS.filter((event) => event.defaultChannels === 'off').map((event) => event.id)
+);
+
 function eventDefaultFor(eventId: NotificationEventId, channel: NotificationChannel): boolean {
+  if (EVENTS_OFF_BY_DEFAULT.has(eventId)) return false;
   if (channel === 'browser' && EVENTS_FEED_ONLY_BY_DEFAULT.has(eventId)) return false;
   return true;
 }

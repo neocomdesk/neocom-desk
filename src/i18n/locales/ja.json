@@ -10842,7 +10842,8 @@
       "name": "名前",
       "value": "価値",
       "quantity": "数量",
-      "volume": "体積"
+      "volume": "体積",
+      "vs90d": "90日比"
     },
     "columns": {
       "quantity": "数量",
@@ -10911,7 +10912,8 @@
       "unread": "一部のコロニーを読み込めなかったため、惑星が足りない可能性があります。後でもう一度お試しください。",
       "placeName": "税関、{{planet}}",
       "loading": "コロニーを読み込み中"
-    }
+    },
+    "vs90dHigh": "90日中央値より{{pct}}%高い"
   },
   "mail": {
     "title": "メール",
@@ -14206,6 +14208,12 @@
       "pushTest": {
         "title": "テスト通知",
         "body": "アプリを閉じていてもこの端末に通知が届きます。"
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}}が最近の価格より安くなりました",
+        "highTitle": "{{item}}が最近の価格より高くなりました",
+        "lowBody": "90日中央値より{{pct}}%安い {{price}} ISKです。",
+        "highBody": "90日中央値より{{pct}}%高い {{price}} ISKです。"
       }
     },
     "dailyDigest": {
@@ -15438,6 +15446,15 @@
       "vsPaid": {
         "label": "{{name}}の購入額との比較",
         "tooltip_other": "購入額との比較：現在{{price}}、1個あたりの平均購入額{{paid}}（手数料前）。まだ所有している{{units}}個が対象です。"
+      },
+      "order": {
+        "label": "クイックバーの並び順",
+        "mine": "自分の順",
+        "vs90d": "90日比"
+      },
+      "vs90d": {
+        "tooltip": "90日中央値より{{pct}}%安い",
+        "suffix": "90日"
       }
     },
     "priceAlert": {
@@ -16033,6 +16050,17 @@
         "hubs": "順位を付けられるだけの取引があるのはJita、Amarr、Dodixieだけです。"
       },
       "prices": "価格"
+    },
+    "groups": {
+      "browse": "閲覧",
+      "trading": "自分の取引",
+      "tradingShort": "取引",
+      "find": "ISKを探す",
+      "findShort": "探す",
+      "views": {
+        "orders": "注文",
+        "station": "ステーション"
+      }
     }
   },
   "error": {
@@ -16892,7 +16920,8 @@
         "fleetInviteSent": "艦隊への招待",
         "priceAlertTriggered": "クイックバーの価格アラート",
         "shipLost": "艦船喪失",
-        "characterNeedsLogin": "キャラクターの再ログインが必要"
+        "characterNeedsLogin": "キャラクターの再ログインが必要",
+        "priceZoneEntered": "価格ゾーン到達"
       },
       "vettingSharedHint": "パイロットがコーポレーションにレポートを共有したときに送信されます。過去30日以内に審査を開いたレビュー担当者に届きます。",
       "claimFiledHint": "パイロットがSRP申請、または自分が作成した艦隊オペレーションの損失申請を提出したときに送信されます。SRP申請は、過去30日以内にSRPを開いたSRP役員に届きます。",
@@ -17084,7 +17113,8 @@
         "warnings": "事前の警告はこれまでどおり個別に届きます。",
         "scope": "この端末ですでに有効なイベントの届き方だけが変わります。",
         "needsTimed": "先に「閉じている間：時刻が決まっているもの」をオンにしてください。"
-      }
+      },
+      "priceZoneEnteredHint": "アプリを開いている間、アクティブなキャラクターに通知します。クイックバーのアイテムが90日中央値から20%下がるか、所持品が20%上がった時。"
     },
     "dataTitle": "キャッシュデータ",
     "cacheLabel": "EVEデータ",

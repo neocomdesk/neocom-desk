@@ -134,3 +134,53 @@ describe('QuickbarList price against paid', () => {
     expect(screen.queryByText(/against what you paid/)).not.toBeInTheDocument();
   });
 });
+
+describe('QuickbarList vs 90d', () => {
+  const three = [34, 35, 36].map((typeId, position) => ({
+    typeId,
+    name: `Item ${typeId}`,
+    characterId: 1,
+    position,
+  }));
+  const paid = (percent: number) => ({ percent, paid: 10, price: 11, units: 5 });
+  const names = () => screen.getAllByRole('listitem').map((row) => row.textContent);
+
+  it('shows one percentage a row, the drop winning over vs paid', () => {
+    renderList({
+      items: three,
+      vsPaid: new Map([
+        [34, paid(12)],
+        [35, paid(9)],
+      ]),
+      vs90d: new Map([
+        [34, -31],
+        [35, -12],
+      ]),
+    });
+    const [first, second, third] = names();
+    expect(first).toContain('−31% 90d');
+    expect(first).not.toContain('+12%');
+    expect(second).toContain('+9%');
+    expect(second).not.toContain('90d');
+    expect(third).not.toContain('%');
+  });
+
+  it('lists the lowest first, unknown last, and back again', async () => {
+    const user = userEvent.setup();
+    renderList({
+      items: three,
+      vs90d: new Map([
+        [35, -5],
+        [36, -40],
+      ]),
+    });
+    await user.click(screen.getByRole('button', { name: 'vs 90d' }));
+    expect(names()[0]).toContain('Item 36');
+    expect(names()[2]).toContain('Item 34');
+    await user.click(screen.getByRole('button', { name: 'More actions for Item 35' }));
+    expect(screen.queryByRole('menuitem', { name: 'Move up' })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'My order' }));
+    expect(names()[0]).toContain('Item 34');
+  });
+});

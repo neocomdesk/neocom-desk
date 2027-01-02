@@ -105,6 +105,7 @@ export function AssetsFilterRow({
           <SelectItem value="location">{t('assets.myShips.columns.location')}</SelectItem>
           <SelectItem value="security">{t('assets.myShips.columns.security')}</SelectItem>
           <SelectItem value="value">{t('assets.sort.value')}</SelectItem>
+          <SelectItem value="vs90d">{t('assets.sort.vs90d')}</SelectItem>
           <SelectItem value="quantity">{t('assets.sort.quantity')}</SelectItem>
           <SelectItem value="volume">{t('assets.sort.volume')}</SelectItem>
           {activeCrossCharacterData && (
@@ -129,6 +130,7 @@ export function AssetsFilterRow({
         <SelectContent>
           <SelectItem value="name">{t('assets.sort.name')}</SelectItem>
           <SelectItem value="value">{t('assets.sort.value')}</SelectItem>
+          <SelectItem value="vs90d">{t('assets.sort.vs90d')}</SelectItem>
           <SelectItem value="quantity">{t('assets.sort.quantity')}</SelectItem>
           <SelectItem value="volume">{t('assets.sort.volume')}</SelectItem>
         </SelectContent>

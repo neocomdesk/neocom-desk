@@ -15,8 +15,19 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconButton, MenuItem, RowActionsMenu, RowMoreActions, TypeIcon } from '@/components/ui';
+import {
+  IconButton,
+  MenuItem,
+  RowActionsMenu,
+  RowMoreActions,
+  SegmentedControl,
+  TypeIcon,
+} from '@/components/ui';
+import { sortRowsBy } from '@/components/ui/dataTableSort';
+import { isPriceDrop } from '@/engine/market/priceVsMedian';
+import { formatVsMedianPct } from './format';
 import { HintText } from '@/components/ui/HintText';
 import * as Icon from '@/components/ui/icons';
 import {
@@ -35,6 +46,8 @@ import type { QuickbarItem } from '@/db';
 import type { VsPaid } from './useQuickbarVsPaid';
 import { usePrefersReducedMotion } from '@/lib/useMediaQuery';
 
+type QuickbarOrder = 'mine' | 'vs90d';
+
 function formatPercent(percent: number): string {
   return `${percent > 0 ? '+' : ''}${percent}%`;
 }
@@ -42,6 +55,8 @@ function formatPercent(percent: number): string {
 interface QuickbarRowProps {
   item: QuickbarItem;
   vsPaid?: VsPaid;
+  vs90d?: number;
+  fixed: boolean;
   selected: boolean;
   onSelect: (typeId: number) => void;
   onRemove: (typeId: number) => void;
@@ -54,6 +69,8 @@ interface QuickbarRowProps {
 function QuickbarRow({
   item,
   vsPaid,
+  vs90d,
+  fixed,
   selected,
   onSelect,
   onRemove,
@@ -66,9 +83,11 @@ function QuickbarRow({
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.typeId,
     transition: reducedMotion ? null : undefined,
+    disabled: fixed,
   });
   const style = { transform: CSS.Transform.toString(transform), transition };
   const hasTarget = hasQuickbarTarget(item);
+  const drop = vs90d !== undefined && isPriceDrop(vs90d) ? vs90d : null;
 
   return (
     <RowActionsMenu
@@ -110,7 +129,8 @@ function QuickbarRow({
             'cursor-grab touch-none px-1 text-text-faint hover:text-text',
             interactiveClassName,
             focusRingClassName,
-            gripHitAreaClassName
+            gripHitAreaClassName,
+            fixed && 'invisible'
           )}
         >
           <Icon.DragHandle />
@@ -136,7 +156,17 @@ function QuickbarRow({
             )}
           </button>
         </div>
-        {vsPaid && (
+        {drop !== null && (
+          <HintText
+            className="hidden shrink-0 font-semibold text-success tabular-nums @[15rem]:inline"
+            content={t('market.quickbar.vs90d.tooltip', { pct: Math.abs(Math.round(drop)) })}
+          >
+            {formatVsMedianPct(drop)}
+            <span className="font-normal text-text-dim"> {t('market.quickbar.vs90d.suffix')}</span>
+            <span className="sr-only"> {item.name}</span>
+          </HintText>
+        )}
+        {drop === null && vsPaid && (
           <HintText
             className={cx(
               'hidden shrink-0 font-semibold tabular-nums @[15rem]:inline',
@@ -167,6 +197,7 @@ function QuickbarRow({
 export interface QuickbarListProps {
   items: readonly QuickbarItem[];
   vsPaid?: ReadonlyMap<number, VsPaid>;
+  vs90d?: ReadonlyMap<number, number>;
   selectedTypeId: number | null;
   onSelect: (typeId: number) => void;
   onRemove: (typeId: number) => void;
@@ -177,6 +208,7 @@ export interface QuickbarListProps {
 export function QuickbarList({
   items,
   vsPaid,
+  vs90d,
   selectedTypeId,
   onSelect,
   onRemove,
@@ -190,6 +222,10 @@ export function QuickbarList({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
+  const [order, setOrder] = useState<QuickbarOrder>('mine');
+  const sorted = order === 'vs90d';
+  const shown = sorted ? sortRowsBy(items, (item) => vs90d?.get(item.typeId), 'asc') : items;
+
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     if (over && active.id !== over.id) onReorder(Number(active.id), Number(over.id));
@@ -197,8 +233,21 @@ export function QuickbarList({
 
   return (
     <div className="mt-3 shrink-0 border-t border-line pt-2" data-testid="quickbar">
-      <div className="flex items-center justify-between pb-1">
+      <div className="flex items-center justify-between gap-2 pb-1">
         <h2 className={eyebrowClassName}>{t('market.quickbar.title')}</h2>
+        {items.length > 1 && (
+          <SegmentedControl<QuickbarOrder>
+            label={t('market.quickbar.order.label')}
+            size="sm"
+            options={[
+              { value: 'mine', label: t('market.quickbar.order.mine') },
+              { value: 'vs90d', label: t('market.quickbar.order.vs90d') },
+            ]}
+            value={order}
+            onChange={setOrder}
+            className="ml-auto"
+          />
+        )}
         <IconButton
           size="sm"
           icon={<Icon.Market />}
@@ -220,20 +269,22 @@ export function QuickbarList({
           }}
         >
           <SortableContext
-            items={items.map((i) => i.typeId)}
+            items={shown.map((i) => i.typeId)}
             strategy={verticalListSortingStrategy}
           >
             <ul className="@container max-h-80 overflow-y-auto rounded-xs border border-line">
-              {items.map((item, index) => (
+              {shown.map((item, index) => (
                 <QuickbarRow
                   key={item.typeId}
                   item={item}
                   vsPaid={vsPaid?.get(item.typeId)}
+                  vs90d={vs90d?.get(item.typeId)}
+                  fixed={sorted}
                   selected={item.typeId === selectedTypeId}
                   onSelect={onSelect}
                   onRemove={onRemove}
-                  previousTypeId={items[index - 1]?.typeId}
-                  nextTypeId={items[index + 1]?.typeId}
+                  previousTypeId={sorted ? undefined : items[index - 1]?.typeId}
+                  nextTypeId={sorted ? undefined : items[index + 1]?.typeId}
                   onReorder={onReorder}
                   reducedMotion={reducedMotion}
                 />

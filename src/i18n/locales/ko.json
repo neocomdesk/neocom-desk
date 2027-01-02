@@ -10842,7 +10842,8 @@
       "name": "이름",
       "value": "가치",
       "quantity": "수량",
-      "volume": "부피"
+      "volume": "부피",
+      "vs90d": "90일 대비"
     },
     "columns": {
       "quantity": "수량",
@@ -10911,7 +10912,8 @@
       "unread": "일부 콜로니를 읽지 못해 빠진 행성이 있을 수 있어요. 나중에 다시 시도하세요.",
       "placeName": "세관, {{planet}}",
       "loading": "콜로니 불러오는 중"
-    }
+    },
+    "vs90dHigh": "90일 중앙값보다 {{pct}}% 높음"
   },
   "mail": {
     "title": "메일",
@@ -14206,6 +14208,12 @@
       "pushTest": {
         "title": "테스트 알림",
         "body": "앱을 닫아도 이 기기에 알림이 도착합니다."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}}의 가격이 최근보다 낮아요",
+        "highTitle": "{{item}}의 가격이 최근보다 높아요",
+        "lowBody": "90일 중앙값보다 {{pct}}% 낮은 {{price}} ISK예요.",
+        "highBody": "90일 중앙값보다 {{pct}}% 높은 {{price}} ISK예요."
       }
     },
     "dailyDigest": {
@@ -15438,6 +15446,15 @@
       "vsPaid": {
         "label": "{{name}}에 지불한 금액 대비",
         "tooltip_other": "구매가 대비: 지금 {{price}}, 수수료 전 개당 평균 지불가 {{paid}}. 아직 보유 중인 {{units}}개 기준이에요."
+      },
+      "order": {
+        "label": "퀵바 정렬",
+        "mine": "내 순서",
+        "vs90d": "90일 대비"
+      },
+      "vs90d": {
+        "tooltip": "90일 중앙값보다 {{pct}}% 낮음",
+        "suffix": "90일"
       }
     },
     "priceAlert": {
@@ -16033,6 +16050,17 @@
         "hubs": "순위를 매길 만큼 거래가 있는 곳은 Jita, Amarr, Dodixie뿐이에요."
       },
       "prices": "가격"
+    },
+    "groups": {
+      "browse": "둘러보기",
+      "trading": "내 거래",
+      "tradingShort": "거래",
+      "find": "ISK 찾기",
+      "findShort": "찾기",
+      "views": {
+        "orders": "주문",
+        "station": "정거장"
+      }
     }
   },
   "error": {
@@ -16892,7 +16920,8 @@
         "fleetInviteSent": "함대 초대 전송됨",
         "priceAlertTriggered": "퀵바 가격 알림",
         "shipLost": "함선 손실",
-        "characterNeedsLogin": "캐릭터 재로그인 필요"
+        "characterNeedsLogin": "캐릭터 재로그인 필요",
+        "priceZoneEntered": "가격 구간 진입"
       },
       "vettingSharedHint": "파일럿이 코퍼레이션에 보고서를 공유하면 전송돼요. 최근 30일 안에 심사를 연 심사 담당자에게 도착해요.",
       "claimFiledHint": "파일럿이 SRP 청구를 하거나, 내가 만든 함대 작전에 손실 청구를 하면 전송돼요. SRP 청구는 최근 30일 안에 SRP를 연 SRP 임원에게 도착해요.",
@@ -17084,7 +17113,8 @@
         "warnings": "사전 경고는 지금처럼 따로 도착합니다.",
         "scope": "이 기기에서 이미 켜진 이벤트의 전달 방식만 바뀝니다.",
         "needsTimed": "먼저 “종료 시: 시각이 정해진 일” 항목을 켜세요."
-      }
+      },
+      "priceZoneEnteredHint": "앱이 열려 있는 동안 활성 캐릭터에게 알립니다. 퀵바 아이템이 90일 중앙값에서 20% 내려가거나 보유 아이템이 20% 오를 때."
     },
     "dataTitle": "캐시된 데이터",
     "cacheLabel": "EVE 데이터",

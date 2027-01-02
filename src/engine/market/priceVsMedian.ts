@@ -25,6 +25,18 @@ export function tradedDaysInWindow(points: readonly MarketHistoryPoint[], nowMs:
   return tradedWindow(points, Math.floor(nowMs / DAY_MS)).length;
 }
 
+export function latestTradedAverage(
+  points: readonly MarketHistoryPoint[],
+  nowMs: number
+): number | null {
+  const window = tradedWindow(points, Math.floor(nowMs / DAY_MS));
+  return window.length === 0 ? null : latestOf(window).average;
+}
+
+function latestOf(window: readonly MarketHistoryPoint[]): MarketHistoryPoint {
+  return window.reduce((best, p) => (p.date > best.date ? p : best));
+}
+
 export function priceVsMedianPct(
   points: readonly MarketHistoryPoint[],
   nowMs: number
@@ -32,7 +44,7 @@ export function priceVsMedianPct(
   const today = Math.floor(nowMs / DAY_MS);
   const window = tradedWindow(points, today);
   if (window.length < VS_MEDIAN_MIN_TRADED_DAYS) return null;
-  const latest = window.reduce((best, p) => (p.date > best.date ? p : best));
+  const latest = latestOf(window);
   if (today - dayNumber(latest.date) > VS_MEDIAN_MAX_LATEST_AGE_DAYS) return null;
   const typical = median(window.map((p) => p.average));
   if (!(typical > 0)) return null;

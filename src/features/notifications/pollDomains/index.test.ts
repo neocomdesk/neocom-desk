@@ -229,6 +229,7 @@ describe('domain.diff: events derived from their entries (issue #1285)', () => {
       corpRoster: ['corpMemberJoined', 'corpMemberLeft'],
       corpWallet: ['corpWalletThreshold'],
       priceAlert: ['priceAlertTriggered'],
+      priceZones: ['priceZoneEntered'],
       stockTargets: ['stockBelowTarget'],
       incursions: ['incursionNearby'],
       skyhooksNearby: ['skyhookRaidableNearby'],

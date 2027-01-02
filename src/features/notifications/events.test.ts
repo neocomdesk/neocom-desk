@@ -46,6 +46,7 @@ describe('NOTIFICATION_EVENTS', () => {
       'corpMemberLeft',
       'corpWalletThreshold',
       'priceAlertTriggered',
+      'priceZoneEntered',
       'stockBelowTarget',
       'incursionNearby',
       'skyhookRaidableNearby',

@@ -22,6 +22,7 @@ const figures = {
   quantity: (n: AssetTreeItemNode) => n.asset.quantity,
   volume: (n: AssetTreeItemNode) => (n.asset.item_id === 3 ? undefined : n.asset.item_id),
   value: (n: AssetTreeItemNode) => 100 - n.asset.item_id,
+  vs90d: () => undefined,
 };
 
 describe('splitLevelNodes', () => {

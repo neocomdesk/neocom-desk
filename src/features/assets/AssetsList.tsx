@@ -135,6 +135,7 @@ export function AssetsList({
     searchTable,
     showVolume,
     showCharacter,
+    vs90dByType,
     levelSort,
     toggleLevelSort,
     levelHeadingRef,
@@ -694,6 +695,7 @@ export function AssetsList({
                         searchTable={searchTable}
                         showVolume={showVolume}
                         showCharacter={showCharacter}
+                        vs90dByType={vs90dByType}
                         pinStateFor={pinStateFor}
                         onTogglePin={(locationId) => void handleTogglePin(locationId)}
                         pathStationId={pathStationId}

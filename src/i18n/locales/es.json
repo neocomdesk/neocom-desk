@@ -12052,7 +12052,8 @@
       "name": "Nombre",
       "value": "Valor",
       "quantity": "Cantidad",
-      "volume": "Volumen"
+      "volume": "Volumen",
+      "vs90d": "vs. 90 d"
     },
     "columns": {
       "quantity": "Cant.",
@@ -12123,7 +12124,8 @@
       "unread": "No se pudieron leer algunas colonias, así que puede faltar un planeta. Inténtalo más tarde.",
       "placeName": "Oficina de aduanas, {{planet}}",
       "loading": "Cargando colonias"
-    }
+    },
+    "vs90dHigh": "{{pct}} % por encima de la mediana de 90 días"
   },
   "mail": {
     "title": "Correo",
@@ -15734,6 +15736,12 @@
       "pushTest": {
         "title": "Alerta de prueba",
         "body": "Las alertas con la app cerrada llegan a este dispositivo."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}} está bajo respecto a los precios recientes",
+        "highTitle": "{{item}} está alto respecto a los precios recientes",
+        "lowBody": "Un {{pct}} % bajo su mediana de 90 días, a {{price}} ISK.",
+        "highBody": "Un {{pct}} % sobre su mediana de 90 días, a {{price}} ISK."
       }
     },
     "dailyDigest": {
@@ -17074,6 +17082,15 @@
         "tooltip_one": "vs pagado: {{price}} ahora frente a {{paid}} pagados por la {{units}} unidad que aún tienes, antes de tarifas.",
         "tooltip_many": "vs pagado: {{price}} ahora frente a {{paid}} de promedio pagado por unidad, antes de tarifas. Abarca las {{units}} unidades que aún tienes.",
         "tooltip_other": "vs pagado: {{price}} ahora frente a {{paid}} de promedio pagado por unidad, antes de tarifas. Abarca las {{units}} unidades que aún tienes."
+      },
+      "order": {
+        "label": "Orden de la barra rápida",
+        "mine": "Mi orden",
+        "vs90d": "vs. 90 d"
+      },
+      "vs90d": {
+        "tooltip": "{{pct}} % por debajo de la mediana de 90 días",
+        "suffix": "90 d"
       }
     },
     "priceAlert": {
@@ -17720,6 +17737,17 @@
         "hubs": "Solo Jita, Amarr y Dodixie tienen suficiente comercio para una lista ordenada."
       },
       "prices": "Precios"
+    },
+    "groups": {
+      "browse": "Explorar",
+      "trading": "Mi comercio",
+      "tradingShort": "Comercio",
+      "find": "Buscar ISK",
+      "findShort": "Buscar",
+      "views": {
+        "orders": "Órdenes",
+        "station": "Estación"
+      }
     }
   },
   "error": {
@@ -18623,7 +18651,8 @@
         "fleetInviteSent": "Invitación a la flota enviada",
         "priceAlertTriggered": "Alerta de precio de la barra rápida",
         "shipLost": "Nave perdida",
-        "characterNeedsLogin": "El personaje debe iniciar sesión de nuevo"
+        "characterNeedsLogin": "El personaje debe iniciar sesión de nuevo",
+        "priceZoneEntered": "Zona de precio alcanzada"
       },
       "vettingSharedHint": "Se envía cuando un piloto comparte un informe con tu corporación. Llega a los revisores que abrieron Verificación en los últimos 30 días.",
       "claimFiledHint": "Se envía cuando un piloto presenta una Reclamación de SRP, o una Reclamación de pérdida en una operación de flota que creaste. Las Reclamaciones de SRP llegan a los oficiales de SRP que abrieron SRP en los últimos 30 días.",
@@ -18851,7 +18880,8 @@
         "warnings": "Las advertencias previas siguen llegando por separado.",
         "scope": "Solo cambia la entrega de eventos ya activados en este dispositivo.",
         "needsTimed": "Activa primero «Cerrada: cosas con hora conocida»."
-      }
+      },
+      "priceZoneEnteredHint": "Avisa con la aplicación abierta, para el personaje activo: un objeto de la barra rápida baja, o uno que tienes sube, un 20 % respecto a su mediana de 90 días."
     },
     "dataTitle": "Datos en caché",
     "cacheLabel": "Datos de EVE",
