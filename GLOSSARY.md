@@ -305,6 +305,7 @@ here — they go one per file in `docs/context/decisions/`.
 - **Discord ping**: The text a **Fleet Op**'s creator copies from the op menu to post in Discord: name, type, start as Discord timestamps (each reader sees their own time and a countdown) plus EVE time, form-up, doctrine ships and the op's link. Mentions and markdown in names are defused.
 - **Discord Link**: The proven pairing of one Discord account with one **Character**, made by logging in with EVE from the Discord server. One Discord account per Character per server; it counts only while the owner who linked still holds the Character. It sets the member's Discord display name to that Character's name, and the membership role.
 - **Discord Install**: One Discord server connected to one corporation, with the channels its officers chose for each kind of post.
+- **Community Discord Connection**: One Discord server connected to one Community by its admin, with the channels chosen for new Requests, Community Fleet Ops and join requests. Separate from a Discord Install.
 - **Channel Alert**: A price watch or daily report line one Discord channel holds for one item at one Trade Hub, set with `/alert`. Not a price alert, which is a pilot's own.
 - **Attendance**: The time each pilot was seen in a **Fleet Op**'s fleet while tracking ran, with their ship and system. It covers every pilot in the fleet, whether or not they use the app, and is kept 1 year.
 - **Fleet boss**: The Character who holds fleet boss in game. Only the boss can read who is in the fleet, so tracking needs the boss.

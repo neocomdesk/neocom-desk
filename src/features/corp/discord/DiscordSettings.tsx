@@ -26,7 +26,11 @@ export function DiscordSettings({
   const { t } = useTranslation();
   const [notice, setNotice] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const discord = useDiscordInstall(characterId, corporationId);
+  const load = useCallback(
+    () => discordBackend().get(characterId, corporationId),
+    [characterId, corporationId]
+  );
+  const discord = useDiscordInstall(`discord-install:${characterId}:${corporationId}`, load);
   const { install, pending, now, forget } = discord;
 
   const serverName = install?.guildName ?? t('corp.discord.connected.unnamedServer');

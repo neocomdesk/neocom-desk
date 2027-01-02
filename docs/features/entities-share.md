@@ -180,3 +180,13 @@ A private group, up to a hundred members, who share blueprints, fits, skill plan
 - Login: needed
 - Also asked as: community, group, share with friends, share blueprints
 - Answer id: `communities`
+
+### Can a Community post to Discord?
+
+Yes. The admin opens the Community, presses **Manage**, then **Discord**, and **Start connecting**. New Requests, fleet ops and join requests can each go to a channel.
+
+- Why: Nothing posts until a channel is picked, and pilot names and places stay out unless turned on.
+- Page: `/communities`
+- Login: needed
+- Also asked as: community discord, discord bot, post requests to discord
+- Answer id: `community-discord`

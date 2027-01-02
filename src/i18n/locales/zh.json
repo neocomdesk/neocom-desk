@@ -13429,6 +13429,28 @@
       },
       "summary_zero": "你没有未处理的请求。",
       "summaryRequests_zero": "没有未处理的请求"
+    },
+    "discord": {
+      "menu": "Discord",
+      "body": "将新的请求、社区舰队行动和加入申请发布到你的 Discord 服务器。选择频道之前不会发布任何内容。",
+      "needs": "你需要在该 Discord 服务器拥有“管理服务器”权限。",
+      "addBotHint": "Discord 会询问添加到哪个服务器。选择你的社区服务器并批准。",
+      "readers": "能读取频道的任何人都能看到发布的内容，无论是否为成员。",
+      "paused": "发布已暂停：连接此服务器的 {{name}} 已不再是管理员。请断开后重新连接。",
+      "feeds": {
+        "requests": "新请求",
+        "fleetOps": "舰队行动",
+        "joinRequests": "加入申请"
+      },
+      "joinRequestsHint": "请选择仅管理员可读的频道。",
+      "off": "关闭",
+      "include": "消息包含",
+      "options": {
+        "pledges": "承诺（更新该请求的消息）",
+        "names": "飞行员名称",
+        "locations": "交付和集结地点"
+      },
+      "removeBody": "将停止发布并删除这些设置。若没有军团也在使用，机器人会退出服务器。已发布的消息会保留。"
     }
   },
   "contacts": {
@@ -25568,7 +25590,8 @@
         "not-boss": "{{name}} 不是舰队指挥官。只有指挥官才能读取舰队。",
         "no-access": "EVE 拒绝了读取。请授予舰队权限，然后重试。",
         "unreachable": "EVE 没有响应。请一分钟后重试。"
-      }
+      },
+      "discordPostCommunityHint": "如果你的社区设置了舰队行动的 Discord 频道，此行动会在那里发布一次。"
     },
     "signups": {
       "title": "报名",

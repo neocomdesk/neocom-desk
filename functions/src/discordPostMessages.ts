@@ -84,7 +84,13 @@ function hullList(hulls: readonly string[]): string {
 
 const opName = (op: FleetOpFacts): string => cleanName(op.name) || 'Fleet Op';
 
-function fleetOpEmbed(op: FleetOpFacts, appUrl: string): DiscordEmbed {
+const SIGN_UP_FOOTER = 'Neocom Desk \u00b7 sign up with the buttons below';
+
+export function fleetOpEmbed(
+  op: FleetOpFacts,
+  appUrl: string,
+  footer = SIGN_UP_FOOTER
+): DiscordEmbed {
   const type = cleanName(op.type);
   const kind = type.charAt(0).toUpperCase() + type.slice(1);
   return discordEmbed({
@@ -98,7 +104,7 @@ function fleetOpEmbed(op: FleetOpFacts, appUrl: string): DiscordEmbed {
       ['SRP', op.srp === true ? 'Offered' : ''],
       ['Fits', hullList(op.hulls), false],
     ],
-    footer: 'Neocom Desk \u00b7 sign up with the buttons below',
+    footer,
     thumbnail: op.hullTypeId === null ? null : typeImage(op.hullTypeId, 'render'),
   });
 }

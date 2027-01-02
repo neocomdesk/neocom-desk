@@ -52,6 +52,7 @@
     "functions/src/incursionState.ts",
     "functions/src/srpPricing.ts",
     "functions/src/fleetModel.ts",
+    "functions/src/discordCommunityModel.ts",
     "functions/src/discordInstallModel.ts",
     "functions/src/celestialNames.ts",
     "functions/src/fleetReimbursement.ts",

@@ -7,15 +7,11 @@ import {
   FieldsHeading,
   LoadFailedState,
   Panel,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Spinner,
   UnsavedChangesBar,
 } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { DiscordPicker } from './DiscordPicker';
 import { DiscordCommand, DiscordCommandList } from '@/features/discord/DiscordCommandList';
 import { ActionResult, CheckboxField } from '@/features/settings/settingsFields';
 import { callableErrorReason } from '@/lib/callableError';
@@ -25,7 +21,6 @@ import {
   DISCORD_FEATURES,
   DISCORD_FEEDS,
   DISCORD_ROLE_KEYS,
-  type DiscordGuildItem,
   type DiscordGuildLists,
   type DiscordInstall,
   type DiscordInstallPatch,
@@ -36,50 +31,15 @@ import {
   formIsDirty,
   hasDuplicateRoles,
   formToPatch,
-  pickerItems,
   type DiscordSettingsForm,
 } from './discordSettingsForm';
 
-const NONE = '__none';
 const STEP_MARKUP = { cmd: <DiscordCommand />, b: <strong className="font-semibold" /> };
 const MEMBER_STEPS = [
   { titleKey: 'corp.discord.members.orderTitle', bodyKey: 'corp.discord.members.order' },
   { titleKey: 'corp.discord.members.postTitle', bodyKey: 'corp.discord.members.post' },
   { titleKey: 'corp.discord.members.announceTitle', bodyKey: 'corp.discord.members.announce' },
 ] as const;
-
-function Picker({
-  id,
-  value,
-  items,
-  prefix,
-  missingLabel,
-  onChange,
-}: {
-  id: string;
-  value: string | null;
-  items: readonly DiscordGuildItem[];
-  prefix: string;
-  missingLabel: string;
-  onChange: (value: string | null) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <Select value={value ?? NONE} onValueChange={(next) => onChange(next === NONE ? null : next)}>
-      <SelectTrigger id={id} className="w-full sm:w-72">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={NONE}>{t('corp.discord.connected.none')}</SelectItem>
-        {pickerItems(items, value).map((item) => (
-          <SelectItem key={item.id} value={item.id}>
-            {item.missing ? missingLabel : `${prefix}${item.name}`}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
 
 export interface DiscordSettingsEditorProps {
   install: DiscordInstall;
@@ -159,12 +119,13 @@ export function DiscordSettingsEditor({
                 htmlFor={`${uid}-channel-${feed}`}
                 note={t(`corp.discord.feedHints.${feed}`)}
               >
-                <Picker
+                <DiscordPicker
                   id={`${uid}-channel-${feed}`}
                   value={form.channels[feed]}
                   items={channels}
                   prefix="#"
                   missingLabel={t('corp.discord.connected.missingChannel')}
+                  noneLabel={t('corp.discord.connected.none')}
                   onChange={(value) =>
                     edit({ ...form, channels: { ...form.channels, [feed]: value } })
                   }
@@ -179,12 +140,13 @@ export function DiscordSettingsEditor({
                 htmlFor={`${uid}-role-${role}`}
                 note={t(`corp.discord.roleHints.${role}`)}
               >
-                <Picker
+                <DiscordPicker
                   id={`${uid}-role-${role}`}
                   value={form.roles[role]}
                   items={roles}
                   prefix="@"
                   missingLabel={t('corp.discord.connected.missingRole')}
+                  noneLabel={t('corp.discord.connected.none')}
                   onChange={(value) => edit({ ...form, roles: { ...form.roles, [role]: value } })}
                 />
               </Field>

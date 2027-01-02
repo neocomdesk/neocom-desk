@@ -1,4 +1,10 @@
 import { ALERT_COMMAND, ALERT_COMMANDS, channelAlertHandlers } from './discordAlertCommands.js';
+import { communityOfGuild } from './discordCommunityRecords.js';
+import {
+  connectCommunityGuild,
+  disconnectCommunityGuild,
+  type CommunityConnectStatus,
+} from './discordCommunityStore.js';
 import {
   ephemeralReply,
   subcommandHandler,
@@ -53,7 +59,7 @@ export const DISCORD_COMMANDS = [
       {
         type: 1,
         name: CONNECT,
-        description: 'Connect this server to your corporation',
+        description: 'Connect this server to your corporation or Community',
         options: [
           {
             type: 3,
@@ -72,7 +78,7 @@ export const DISCORD_COMMANDS = [
       {
         type: 1,
         name: DISCONNECT,
-        description: 'Disconnect this server from its corporation',
+        description: 'Disconnect this server from its corporation or Community',
       },
     ],
   },
@@ -89,32 +95,51 @@ const reply = (content: string): InteractionResponse => ephemeralReply(content);
 const NEEDS_MANAGE = 'You need the Manage Server permission to disconnect this server.';
 const NOT_CONNECTED = 'This server is not connected.';
 
+const disconnectButton = (label: string, target: string) => ({
+  type: 2,
+  style: 4,
+  label,
+  custom_id: `${DISCONNECT_BUTTON_ID}:${target}`,
+});
+
 async function offerDisconnect(
   db: Firestore,
   guildId: string,
-  question: string
+  question: string,
+  only?: 'corporation' | 'community'
 ): Promise<InteractionResponse> {
-  const corporationId = await corporationOfGuild(db, guildId);
-  if (corporationId === null) return reply(NOT_CONNECTED);
-  return ephemeralReply(
-    `${question} Disconnecting unlinks every member from this server. Roles the bot gave stay.`,
-    {
-      components: [
-        {
-          type: 1,
-          components: [
-            {
-              type: 2,
-              style: 4,
-              label: 'Disconnect',
-              custom_id: `${DISCONNECT_BUTTON_ID}:${corporationId}`,
-            },
-          ],
-        },
-      ],
-    }
-  );
+  const [corporationId, communityId] = await Promise.all([
+    only === 'community' ? null : corporationOfGuild(db, guildId),
+    only === 'corporation' ? null : communityOfGuild(db, guildId),
+  ]);
+  const buttons = [
+    ...(corporationId === null
+      ? []
+      : [disconnectButton('Disconnect corporation', String(corporationId))]),
+    ...(communityId === null
+      ? []
+      : [disconnectButton('Disconnect Community', `community:${communityId}`)]),
+  ];
+  if (buttons.length === 0) return reply(NOT_CONNECTED);
+  const unlinks =
+    corporationId === null
+      ? ''
+      : ' Disconnecting the corporation unlinks every member from this server. Roles the bot gave stay.';
+  return ephemeralReply(`${question}${unlinks}`, {
+    components: [{ type: 1, components: buttons }],
+  });
 }
+
+const COMMUNITY_REPLIES: Record<
+  Exclude<CommunityConnectStatus, 'connected' | 'bad-code'>,
+  string
+> = {
+  expired: 'That code has expired. Start again in Neocom Desk for a new one.',
+  'wrong-app': 'That code was made for a different bot. Start again in Neocom Desk.',
+  'guild-taken': 'This server is already connected to a Community.',
+  'community-taken': 'That Community already has a Discord server connected.',
+  'not-admin': 'Only the current Community admin can connect it. Start again in Neocom Desk.',
+};
 
 const CONNECT_REPLIES: Record<Exclude<ConnectResult['status'], 'connected'>, string> = {
   'bad-code': 'That code is not right. Copy it again from Neocom Desk.',
@@ -139,42 +164,67 @@ export function connectCommandHandler(db: Firestore, now: () => number): Interac
     if (!canManageGuild(interaction.member?.permissions)) {
       return reply('You need the Manage Server permission to connect this server.');
     }
-    const result = await connectDiscordGuild(
-      { db, now },
-      { code, guildId, applicationId: app.id, discordUserId: userId }
-    );
+    const input = { code, guildId, applicationId: app.id, discordUserId: userId };
+    const result = await connectDiscordGuild({ db, now }, input);
     if (result.status === 'connected') {
       return reply('Connected. Finish setting up channels and roles in Neocom Desk.');
     }
+    if (result.status === 'bad-code') {
+      const community = await connectCommunity(db, now, input);
+      if (community) return community;
+    }
     const refusal = CONNECT_REPLIES[result.status];
     return result.status === 'guild-taken'
-      ? offerDisconnect(db, guildId, `${refusal} Disconnect it, then run connect again.`)
+      ? offerDisconnect(
+          db,
+          guildId,
+          `${refusal} Disconnect it, then run connect again.`,
+          'corporation'
+        )
       : reply(refusal);
   };
+}
+
+async function connectCommunity(
+  db: Firestore,
+  now: () => number,
+  input: Parameters<typeof connectCommunityGuild>[1]
+): Promise<InteractionResponse | null> {
+  const status = await connectCommunityGuild({ db, now }, input);
+  if (status === 'bad-code') return null;
+  if (status === 'connected') return reply('Connected. Choose what to post in Neocom Desk.');
+  const refusal = COMMUNITY_REPLIES[status];
+  return status === 'guild-taken'
+    ? offerDisconnect(
+        db,
+        input.guildId,
+        `${refusal} Disconnect it, then run connect again.`,
+        'community'
+      )
+    : reply(refusal);
 }
 
 export function disconnectCommandHandler(db: Firestore): InteractionHandler {
   return async (interaction) => {
     if (!canManageGuild(interaction.member?.permissions)) return reply(NEEDS_MANAGE);
     if (interaction.guild_id === undefined) return reply(NOT_CONNECTED);
-    return offerDisconnect(
-      db,
-      interaction.guild_id,
-      'Disconnect this server from its corporation?'
-    );
+    return offerDisconnect(db, interaction.guild_id, 'Disconnect this server from Neocom Desk?');
   };
 }
 
 export function disconnectButtonHandler(db: Firestore): InteractionHandler {
   return async (interaction) => {
     if (!canManageGuild(interaction.member?.permissions)) return reply(NEEDS_MANAGE);
-    const corporationId = Number(interaction.data?.custom_id?.split(':')[1]);
+    const [, target, communityId] = interaction.data?.custom_id?.split(':') ?? [];
+    const guildId = interaction.guild_id;
     const done =
-      interaction.guild_id !== undefined &&
-      (await disconnectDiscordGuild(db, interaction.guild_id, corporationId));
+      guildId !== undefined &&
+      (target === 'community'
+        ? await disconnectCommunityGuild(db, guildId, communityId ?? '')
+        : await disconnectDiscordGuild(db, guildId, Number(target)));
     return reply(
       done
-        ? 'Disconnected. Start connecting in Neocom Desk to connect a corporation.'
+        ? 'Disconnected. Start connecting in Neocom Desk to connect again.'
         : 'That connection is already gone. Run disconnect again to see the current one.'
     );
   };

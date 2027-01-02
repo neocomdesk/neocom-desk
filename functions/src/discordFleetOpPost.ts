@@ -6,6 +6,8 @@ import {
   rsvpComponents,
   type FleetOpFacts,
 } from './discordPostMessages.js';
+import { communityFleetOpMessage } from './discordCommunityMessages.js';
+import { communityTarget, postCommunityOnce } from './discordCommunityPost.js';
 import { esiNames } from './esiNames.js';
 import { srpSettingsRef } from './srpStore.js';
 import { forEachInstall, resolveFeedTarget } from './discordInstallStore.js';
@@ -41,7 +43,7 @@ const NAMES_TIMEOUT_MS = 3000;
 
 async function fleetOpFacts(
   deps: DiscordFeedDeps,
-  corporationId: number,
+  corporationId: number | null,
   opId: string,
   op: PostedOp,
   bossName: string
@@ -49,7 +51,7 @@ async function fleetOpFacts(
   const typeIds = [...new Set(op.fits.map((fit) => fit.shipTypeId))];
   const [names, settings] = await Promise.all([
     esiNames(typeIds, deps.fetchImpl, NAMES_TIMEOUT_MS),
-    op.audience.kind === 'corp'
+    op.audience.kind === 'corp' && corporationId !== null
       ? srpSettingsRef(deps.db, corporationId)
           .get()
           .catch(() => null)
@@ -68,6 +70,24 @@ async function fleetOpFacts(
   };
 }
 
+async function postToCommunity(
+  deps: DiscordFeedDeps,
+  opId: string,
+  header: FleetOpHeader,
+  bossName: string
+): Promise<void> {
+  if (header.discordSkip === true || header.endedAt !== null) return;
+  const target = await communityTarget(deps, String(header.audience.id), 'fleetOps');
+  if (!target) return;
+  await postCommunityOnce(deps, target, 'fleetOps', fleetOpKey(opId), async () =>
+    communityFleetOpMessage(
+      await fleetOpFacts(deps, null, opId, header, bossName),
+      target.install.options,
+      target.appUrl
+    )
+  );
+}
+
 export async function postFleetOpToDiscord(
   deps: DiscordFeedDeps,
   opId: string,
@@ -75,6 +95,9 @@ export async function postFleetOpToDiscord(
   creatorCorporationId: number | null,
   bossName = ''
 ): Promise<void> {
+  if (header.audience.kind === 'community') {
+    return postToCommunity(deps, opId, header, bossName);
+  }
   const corporationId = postableCorporation(header, creatorCorporationId);
   if (corporationId === null) return;
   const target = await resolveFeedTarget(deps, corporationId, 'fleetOps');

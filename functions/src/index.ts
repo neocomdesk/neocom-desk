@@ -60,6 +60,16 @@ import {
   type DiscordInstallDeps,
 } from './discordInstallStore.js';
 import { parseApplicationId, parseDiscordInstallPatch } from './discordInstallTypes.js';
+import {
+  getCommunityDiscord,
+  leavingCommunityDiscord,
+  listCommunityDiscordGuild,
+  parseDiscordCommunityPatch,
+  removeCommunityDiscord,
+  saveCommunityDiscord,
+  startCommunityDiscord,
+} from './discordCommunityStore.js';
+import { postCommunityChild, updateCommunityRequestPost } from './discordCommunityPost.js';
 import { answerInteraction } from './discordInteractions.js';
 import { createPublicMarket } from './discordMarketCommands.js';
 import { discordRequest, type DiscordBot } from './discordRest.js';
@@ -594,37 +604,57 @@ export const dispatchProjections = onSchedule(
   }
 );
 
+const communityDiscordPost = (post: () => Promise<void>): Promise<void> =>
+  post().catch((err: unknown) =>
+    logWarn('Community Discord post failed', {
+      error: err instanceof Error ? err.name : 'unknown',
+    })
+  );
+
 export const pushCommunityAlert = onDocumentCreated(
-  'communities/{communityId}/{collection}/{docId}',
+  { document: 'communities/{communityId}/{collection}/{docId}', secrets: [DISCORD_APPS] },
   async (event) => {
     const data = event.data?.data();
     if (!data) return;
     const { communityId, collection, docId } = event.params;
-    await onCommunityChildCreated(
-      firestore(),
-      getMessaging(),
-      { communityId, collection, docId },
-      data,
-      Date.now(),
-      logWarn
-    );
+    await Promise.all([
+      onCommunityChildCreated(
+        firestore(),
+        getMessaging(),
+        { communityId, collection, docId },
+        data,
+        Date.now(),
+        logWarn
+      ),
+      communityDiscordPost(() =>
+        postCommunityChild(discordFeedDeps, { communityId, collection, docId }, data)
+      ),
+    ]);
   }
 );
 
 export const pushCommunityPledge = onDocumentCreated(
-  'communities/{communityId}/itemRequests/{requestId}/pledges/{pledgerUid}',
+  {
+    document: 'communities/{communityId}/itemRequests/{requestId}/pledges/{pledgerUid}',
+    secrets: [DISCORD_APPS],
+  },
   async (event) => {
     const data = event.data?.data();
     if (!data) return;
     const { communityId, requestId, pledgerUid } = event.params;
-    await onPledgeCreated(
-      firestore(),
-      getMessaging(),
-      { communityId, requestId, pledgerUid },
-      data,
-      Date.now(),
-      logWarn
-    );
+    await Promise.all([
+      onPledgeCreated(
+        firestore(),
+        getMessaging(),
+        { communityId, requestId, pledgerUid },
+        data,
+        Date.now(),
+        logWarn
+      ),
+      communityDiscordPost(() =>
+        updateCommunityRequestPost(discordFeedDeps(), communityId, requestId)
+      ),
+    ]);
   }
 );
 
@@ -720,9 +750,45 @@ const communityActions = createActionGroup('community');
 const communityAction = (name: CallableAction<'community'>, handler: CallableHandler): void => {
   communityActions.register(name, handler);
 };
-export const communityCall = onCall<unknown>({ maxInstances: 10 }, (request) =>
-  bookVersioned(() => communityActions.route(request))
+export const communityCall = onCall<unknown>(
+  { maxInstances: 10, secrets: [DISCORD_APPS] },
+  (request) => bookVersioned(() => communityActions.route(request))
 );
+
+const communityDiscordDeps = () => ({ ...discordBot(), db: firestore(), now: () => Date.now() });
+const communityIdOf = (request: { data: unknown }) =>
+  parseCommunityIdInput(request.data).communityId;
+
+communityAction('getCommunityDiscordCallable', (request) =>
+  getCommunityDiscord(communityDiscordDeps(), callerOf(request), communityIdOf(request))
+);
+
+communityAction('startCommunityDiscordCallable', (request) =>
+  startCommunityDiscord(
+    communityDiscordDeps(),
+    callerOf(request),
+    communityIdOf(request),
+    parseApplicationId(request.data)
+  )
+);
+
+communityAction('listCommunityDiscordGuildCallable', (request) =>
+  listCommunityDiscordGuild(communityDiscordDeps(), callerOf(request), communityIdOf(request))
+);
+
+communityAction('saveCommunityDiscordCallable', (request) =>
+  saveCommunityDiscord(
+    communityDiscordDeps(),
+    callerOf(request),
+    communityIdOf(request),
+    parseDiscordCommunityPatch((request.data as { patch?: unknown } | null)?.patch)
+  )
+);
+
+communityAction('removeCommunityDiscordCallable', async (request) => {
+  await removeCommunityDiscord(communityDiscordDeps(), callerOf(request), communityIdOf(request));
+  return { ok: true };
+});
 
 communityAction('createCommunityCallable', (request) =>
   createCommunity(firestore(), callerOf(request), parseCreateInput(request.data))
@@ -798,10 +864,9 @@ communityAction('regenerateCommunityInviteCallable', (request) =>
 );
 
 communityAction('deleteCommunityCallable', async (request) => {
-  await deleteCommunity(
-    firestore(),
-    callerOf(request),
-    parseCommunityIdInput(request.data).communityId
+  const communityId = communityIdOf(request);
+  await leavingCommunityDiscord(communityDiscordDeps(), communityId, () =>
+    deleteCommunity(firestore(), callerOf(request), communityId)
   );
 });
 

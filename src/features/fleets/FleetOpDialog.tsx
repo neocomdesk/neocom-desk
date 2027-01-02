@@ -408,7 +408,7 @@ function OpForm({ onClose, op, initial, onSaved }: Omit<FleetOpDialogProps, 'ope
             t('fleets.dialog.takeSignUpsHint')
           )}
           {toggle('hasWaitlist', t('fleets.dialog.waitlist'), t('fleets.dialog.waitlistHint'))}
-          {(draft.audience.kind === 'corp' || draft.audience.kind === 'alliance') && (
+          {draft.audience.kind !== 'private' && draft.audience.kind !== 'link' && (
             <label className={cx('flex items-start gap-2 text-sm', tappableRowClassName)}>
               <Checkbox
                 checked={draft.discordSkip !== true}
@@ -417,7 +417,9 @@ function OpForm({ onClose, op, initial, onSaved }: Omit<FleetOpDialogProps, 'ope
               <span>
                 {t('fleets.dialog.discordPost')}
                 <span className="block text-xs text-text-dim">
-                  {t('fleets.dialog.discordPostHint')}
+                  {draft.audience.kind === 'community'
+                    ? t('fleets.dialog.discordPostCommunityHint')
+                    : t('fleets.dialog.discordPostHint')}
                 </span>
               </span>
             </label>

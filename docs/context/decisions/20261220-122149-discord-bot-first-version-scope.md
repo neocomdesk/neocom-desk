@@ -2,7 +2,7 @@
 
 _Recorded 2026-12-20._
 
-- **One Discord server serves one corporation.** Alliance mates and others are outsiders there. Alliance servers holding several corporations are out of the first version: they complicate roles, officer channels and privacy.
+- **One Discord server serves one corporation,** and may also serve one Community (#8050). Alliance mates and others are outsiders there. Alliance servers holding several corporations are out of the first version: they complicate roles, officer channels and privacy.
 - **The bot manages only membership roles** (corp member, applicant, outsider), from live corporation membership, including removal. Officer roles stay manual.
 - **Officer posts only link into the app.** No approve or deny in Discord, and no Vetting Flag or report row is ever posted there.
 - **Linking starts from a pinned button, not a join prompt.** Reacting to a join needs an always-on connection, which the on-demand backend does not have.
