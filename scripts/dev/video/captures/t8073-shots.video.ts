@@ -49,7 +49,7 @@ const route = (from: number, to: number) =>
 async function show(page: Page, url: string, name: string) {
   for (const [width, height] of [
     [1440, 900],
-    [390, 844],
+    [390, 1500],
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -104,7 +104,11 @@ test('t8073 ansiblex access', async ({ page }) => {
     await more.click({ timeout: 5000 }).catch(() => undefined);
     await page.getByRole('button', { name: /Ansiblex known/ }).click({ timeout: 10_000 });
     await page.getByRole('dialog').getByText('3 Ansiblex known').waitFor({ timeout: 60_000 });
-    await page.getByRole('dialog').getByText('3 Ansiblex known').scrollIntoViewIfNeeded();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^Remove/ })
+      .last()
+      .scrollIntoViewIfNeeded();
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}/4-list-${width}.png`, scale: 'css' });
     await page.keyboard.press('Escape');
