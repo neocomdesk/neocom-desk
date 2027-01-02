@@ -92,7 +92,7 @@ describe('Market in Visitor mode', () => {
 
   it('opens the Browser and Appraisal with no authed request', async () => {
     renderAt('/market');
-    expect(await screen.findByRole('tab', { name: 'Market' })).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: 'Browse' })).toBeInTheDocument();
     expect(authedRequests()).toEqual([]);
   });
 

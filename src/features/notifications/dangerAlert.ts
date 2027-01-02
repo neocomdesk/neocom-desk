@@ -55,6 +55,7 @@ const EVENT_CHIP: Readonly<Record<string, TopicChip>> = {
   marketOrderFilled: 'market',
   marketOrderUndercut: 'market',
   priceAlertTriggered: 'market',
+  priceZoneEntered: 'market',
   stockBelowTarget: 'market',
   walletBalanceChanged: 'market',
   contractAccepted: 'market',

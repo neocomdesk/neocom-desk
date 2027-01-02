@@ -28,6 +28,11 @@ describe('isEventEnabledFor', () => {
     expect(isEventEnabledFor({}, A, 'feed')).toBe(true);
   });
 
+  it('defaults an opt-in event to off for both channels', () => {
+    expect(isEventEnabledFor({}, 'priceZoneEntered', 'browser')).toBe(false);
+    expect(isEventEnabledFor({}, 'priceZoneEntered', 'feed')).toBe(false);
+  });
+
   it('reads a legacy bare boolean as applying to both channels', () => {
     const legacy: EventEnabledMap = { [A]: false };
     expect(isEventEnabledFor(legacy, A, 'browser')).toBe(false);

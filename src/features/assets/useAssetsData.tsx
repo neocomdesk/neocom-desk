@@ -78,6 +78,7 @@ const CATEGORY_PARAM = categoryPickParam();
 const ASSETS_VIEW_PARAMS = {
   q: SEARCH_PARAM,
   all: ALL_ITEMS_PARAM,
+  ready: boolParam(),
   min: MIN_VALUE_PARAM,
   cat: CATEGORY_PARAM,
   bp: blueprintKindParam(),
@@ -147,7 +148,8 @@ export function useAssetsData() {
 
   const allItemsView = view.all;
   const minValueInput = view.min;
-  const flatModeActive = searchActive || allItemsView;
+  const readyView = view.ready;
+  const flatModeActive = searchActive || allItemsView || readyView;
   const minValueThreshold = data?.pricesReady === false ? 0 : (parseIskAmount(minValueInput) ?? 0);
 
   const categoryIndex = useAssetCategoryIndex(data !== undefined && data !== null);
@@ -315,6 +317,7 @@ export function useAssetsData() {
     spansCharacters || stockCosts?.key !== stockCostKey || stockCosts.costs.size === 0
       ? null
       : stockCosts.costs;
+  const ownStockCosts = stockCosts?.key === stockCostKey ? stockCosts.costs : null;
   const abyssal = useAbyssalAssetEstimates(
     mergedAssets,
     (itemId) => ownerByItemId.get(itemId) ?? activeCharacterId,
@@ -459,8 +462,9 @@ export function useAssetsData() {
     [nodeIndex]
   );
 
-  function buildCsvGroups() {
-    const searched = matchAssets(mergedAssets, mergedTypeNames, debouncedSearch, assetNames);
+  function buildCsvGroups(only?: ReadonlySet<number>) {
+    const named = matchAssets(mergedAssets, mergedTypeNames, debouncedSearch, assetNames);
+    const searched = only ? named.filter((m) => only.has(m.asset.item_id)) : named;
     const matches =
       kindFilter || minValueThreshold > 0
         ? searched.filter(
@@ -497,7 +501,9 @@ export function useAssetsData() {
   const { unitVolumeOf, isPackaged } = usePackagedVolumes(mergedAssets, volumeByTypeId);
   const placeNicknames = usePlaceNicknameMap();
   const assetsCsvColumnList = useMemo(() => assetsCsvColumns(t), [t]);
-  const assetsExport: TableExport<AssetCsvRow> = {
+  const assetsExport: Omit<TableExport<AssetCsvRow>, 'getRows'> & {
+    getRows: (only?: ReadonlySet<number>) => readonly AssetCsvRow[];
+  } = {
     surface: 'assets',
     columns: assetsCsvColumnList,
     truncated:
@@ -506,11 +512,11 @@ export function useAssetsData() {
       systemNames.pending ||
       crossCharacterPending,
     onExportIntent: () => setExportArmed(true),
-    getRows: () => {
+    getRows: (only?: ReadonlySet<number>) => {
       const characterNames = new Map(
         crossCharacterCandidates.map((c) => [c.characterId, c.characterName])
       );
-      return assetCsvRows(buildCsvGroups(), {
+      return assetCsvRows(buildCsvGroups(only), {
         assetsByItemId,
         typeNames: mergedTypeNames,
         gameNames: assetNames,
@@ -590,6 +596,7 @@ export function useAssetsData() {
     setSearch,
     searchActive,
     allItemsView,
+    readyView,
     minValueInput,
     flatModeActive,
     minValueThreshold,
@@ -649,6 +656,7 @@ export function useAssetsData() {
     pinStateFor,
     handleTogglePin,
     buildCsvGroups,
+    ownStockCosts,
   };
 }
 

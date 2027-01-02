@@ -1,6 +1,6 @@
 # Market, Hauling, LP Store, Contract search: feature inventory
 
-Scope: `/market` (Browser, Open orders, Stock, History, Appraisal, Hauling; back from Travel by `20261021-211648-hauling-moves-back-from-travel-to-market`, #4702), LP Store (now the Wallet tab `/wallet/lp-store`, `20261010-200446`, #3527), and the Item search + Courier tabs of `/contracts`. Source of truth is code; each section cites `path:line`. Glossary terms per `GLOSSARY.md`. Decisions: `docs/context/decisions/`. ADRs: 0002 (Fuzzwork prices), 0003 (Browser reads ESI order books), 0013 (public contract snapshot), 0015 (tab = path segment, URL holds view state), 0017 (DataTable stacks by class).
+Scope: `/market` (four tabs: Browse; My trading with Orders, History and Stock; Find ISK with Station and Hauling; Appraisal; Hauling back from Travel by `20261021-211648-hauling-moves-back-from-travel-to-market`, #4702), LP Store (now the Wallet tab `/wallet/lp-store`, `20261010-200446`, #3527), and the Item search + Courier tabs of `/contracts`. Source of truth is code; each section cites `path:line`. Glossary terms per `GLOSSARY.md`. Decisions: `docs/context/decisions/`. ADRs: 0002 (Fuzzwork prices), 0003 (Browser reads ESI order books), 0013 (public contract snapshot), 0015 (tab = path segment, URL holds view state), 0017 (DataTable stacks by class).
 
 ## Summary table
 
@@ -16,6 +16,7 @@ Scope: `/market` (Browser, Open orders, Stock, History, Appraisal, Hauling; back
 | Appraisal | `/market/appraisal` | Paste list, price at hub, net/refine/LP, Compare Hubs, share link |
 | Stock | `/market/stock[/<list id>]` | Stock Lists: per-market targets vs listed and in-hangar counts (section 4b) |
 | Hauling | `/market/hauling` (Market tab; `/travel/hauling` redirects) | Hub price-gap scan, Trip Plan, Multibuy; back from Travel (`20261021-211648-hauling-moves-back-from-travel-to-market`, #4702) |
+| Station trading | `/market/station-trading` | Buy-order-and-relist list at a major Trade Hub (section 2b) |
 | LP Store | `/wallet/lp-store[/:corporationId]` (Wallet tab; `/market/lp-store` redirects) | Own route that draws Wallet's tab bar; ISK/LP ranking (`20261010-200446`, #3527) |
 | Contract Item search | `/contracts/search/items` | Public contract lines from the shared R2 snapshot |
 | Courier search | `/contracts/search/courier` | Public courier contracts ranked ISK/jump |
@@ -48,7 +49,7 @@ Scope: `/market` (Browser, Open orders, Stock, History, Appraisal, Hauling; back
 ## 1. Route, nav, scopes
 
 - Nav: `/market` is an Economy destination, `gating: 'scope'`, `mobileTab: true` (`src/app/navDestinations.ts`). LP Store is no longer under Market: it is a Wallet tab, `/wallet/lp-store` (`WALLET_TABS`, `20261010-200446-lp-store-moves-from-market-to-wallet`, #3527). Hauling is a Market tab again, `/market/hauling` (`MARKET_TABS`, `20261021-211648-hauling-moves-back-from-travel-to-market`, #4702). `/contracts` is a separate Economy destination (`navDestinations.ts:207`).
-- Tabs rendered in the tab bar: Browser, Open orders, Stock, History, Appraisal (`MARKET_TABS`, `src/app/pageTabs.ts`). History is the Transactions table; its old Ended orders view was dropped in #3692.
+- Tabs rendered in the tab bar: Browse, My trading, Find ISK, Appraisal (`MARKET_GROUPS`, `src/features/market/marketViews.ts`; phone labels Browse, Trading, Find, Appraisal). My trading switches between Orders, History and Stock, Find ISK between Station and Hauling. The switch is a compact control in the view's own toolbar, not a second tab strip: under My trading one row with the Character picker, download and refresh; under Find ISK the first control of the Station or Hauling toolbar. Each view keeps its own path (`MARKET_TABS`, `src/app/pageTabs.ts`; decision "Market has four tabs"). History is the Transactions table; its old Ended orders view was dropped in #3692.
 - Legacy: `/wallet/transactions` and `/market/history/transactions` -> `/market/history` (query kept); `/wallet/loyalty[/:id]` -> `/wallet/lp-store[/:id]` (`src/app/legacyPaths.ts`); `/market/lp-store[/:id]` -> `/wallet/lp-store[/:id]` and `/travel/hauling` -> `/market/hauling` (`PAGE_LEGACY_LOCATIONS`, `src/app/pageTabs.ts`); `/orders` retired into Market (note in `routeScopes.ts:52`).
 - Scopes (`src/app/routeScopes.ts`): `/market` UNGATED (`:57`); Open orders needs `esi-markets.read_character_orders.v1`, History `esi-wallet.read_character_wallet.v1`, each as a panel-level `GrantBanner`; Browser and Appraisal need none (Hauling, now `/travel/hauling`, needs none either). LP Store's gate moved with it: `/wallet/lp-store` and `/wallet/lp-store/:corporationId` use `LP_STORE_REQUIREMENT` (`:245-246`). `/contracts` UNGATED (`:230`), History tab gates `getCharacterContracts` per tab; search tabs need no scope.
 - Page layout: `max-w-page` (96rem) on every tab. Header hub picker/refresh described in section 2.1.
@@ -432,6 +433,16 @@ Observed gaps
 
 ---
 
+### 2b. Station trading (Find ISK > Station)
+
+Route `/market/station-trading` (`StationTradingPanel.tsx`). No scope or sign-in needed; signed out it uses no skills and the 5 base order slots.
+
+- Controls: the view switch, the Market page's own hub selector (`HubField`, area `market`, offering Jita, Amarr, Dodixie, Rens and Hek; a hub it cannot rank shows Jita), Budget (ISK, device-local, blank is no limit), Free order slots (the active Character's, editable; shares `haulingSlotLimit` with Hauling), an info dialog.
+- Data: prices from the hub's hauling book, fill rates from `hub-fills/<stationId>.json`, the 7-day rollup the hauling-books job writes (`functions/src/hubFillRollup.ts`). Both are re-read every 10 minutes. Missing or old data shows an empty state with Retry. Rens and Hek carry a caution line: about 3 in 10 rows there are gone a week later.
+- Math (`src/engine/market/stationTrade.ts`, decision `20270101-164506`): buy one tick over the best buy, sell one tick under the cheapest sell, each held to the week's average fill on that side; broker fee on both orders (100 ISK minimum) and sales tax on the sale. A row needs a fill on both sides and a profit; PLEX and spreads over ten times are left out. Units a day are the slower side, capped by the item's budget share (budget over half the free slots).
+- Above the table: how many items the free slots carry (half of them), each one's budget share, the fill dates, the price age, and that only orders at the station are seen. With fewer than 2 free slots the list is replaced by a note.
+- Columns: Item (link to Browser at that hub), Buy at (max buy under it), Sell at, Profit each with margin, Bought/day and Sold/day (shown as a minimum, `≥`), Reprices/day, Profit/day (default sort). On a phone the item stays pinned and a picker swaps Profit (a day, each), Prices (buy, sell) and Per day (fills, reprices).
+
 ### 3. Compare drawer (Compare Set)
 
 Component `CompareDrawer.tsx`, mounted by `Market.tsx:1310` whenever the Compare Set is non-empty, on every Market tab. Fixed-position non-modal bottom drawer (`z-30`, `bottom-16` over mobile nav), handle button "Compare (N)" toggles open/closed; the grip drags to any height between `MIN_HEIGHT` and 80% of the viewport and, pulled past the minimum, slides the drawer off and closes it (`SWIPE_DISMISS_DISTANCE`); ArrowUp/ArrowDown on the grip step the height and Home/End reach the ends. There is no Expand/Restore button — decision `20261125-211649-compare-drawer-is-dragged-to-size-with-no`. Below `md` it opens as a full-screen sheet (`z-50`) with no grip; on narrow screens Clear all moves into the export overflow menu.
@@ -480,7 +491,8 @@ Observed gaps
 
 - Add: pin IconButton in item header (toggles), item context menus; remove: row button or header pin; reorder: dnd-kit drag (pointer + keyboard, `reorderQuickbarItems`); dedupe by typeId.
 - Row: grip drag handle (4px pointer activation, keyboard sensor), name button (selects item in Browser; `aria-current` on the open item; selected row highlighted), icon, compact alert target `≥`/`≤` + price when set (`QuickbarList.tsx:92-98`, text not `IskAmount`), bell IconButton (`pressed` when target set) opening the alert popover, danger remove IconButton. No live price on the row.
-- Header: title + "View in Appraisal" IconButton (market icon; disabled when empty).
+- Header: title, a **My order / vs 90d** switch (two or more items; vs 90d lists the lowest first, unknown last, and turns drag off), "View in Appraisal" IconButton (market icon; disabled when empty).
+- One percentage a row: at 20% or more under the item's 90-day median (the Market hub's region, `useVsMedianByType`, at most 100 types, history cached a day) it reads "−31% 90d"; otherwise "vs paid".
 - "View in Appraisal" sends names (qty 1 each) via `quickbarToPasteText` and opens Appraisal with Compare Hubs expanded.
 - Empty state text `market.quickbar.empty`.
 
@@ -491,6 +503,10 @@ Price alert (`PriceAlertForm.tsx`, `PriceAlertDialog.tsx`, `ItemPriceAlertBell.t
 ### 7. Page-level paste router
 
 `src/app/GlobalPasteRouter.tsx`, mounted in Layout. Ctrl/Cmd+V anywhere not in a field (an open dialog or sidebar does not block it): `pasteDestination` (`engine/import/pasteDestination`) classifies the clipboard as an EFT fit (-> `FITTINGS_PATH` with `fittingLoadText`) or an item list (-> `/market/appraisal` with `appraiseText`); anything else is ignored. No confirm step; parsers and catalogue load lazily on first paste. Decisions: `20261001-211035-...`, `20261002-133425-...`. Observed gaps: no visible hint of the shortcut outside Help shortcuts; a failed classification gives no feedback.
+
+## 4a. Price zone alert
+
+Alert `priceZoneEntered`: off by default, ticked in Settings > Notifications, foreground poller only (slow domain, active Character). It reads the Quickbar and held loose items at the Market hub's region, at most 100 types cached a day, Quickbar first (`priceZonesData.ts`, `engine/market/priceZones.ts`). It fires when a Quickbar item moves low or a held one high, and opens that item in the Browser. A failed read keeps the last one; a hub change starts afresh.
 
 ## 4b. Stock (`/market/stock`, Stock Lists)
 
@@ -745,6 +761,16 @@ Open it in Market. On the Order book tab, next to the spread, it shows the price
 - Also asked as: price high or low, should I sell now, 90 day, price war, how crowded, thin market, days of stock
 - Answer id: `market-item-facts`
 
+### What is cheap to buy or high enough to sell?
+
+In Browse, a Quickbar item 20% or more under its 90 day median says so, and **vs 90d** above the list puts the lowest first. In Assets, the **vs 90d** column marks what you hold that is 20% or more over. To be told, tick **Price zone entered** in Settings, Notifications; it works while the app is open.
+
+- Why: Checking items one at a time misses the good moments.
+- Page: `/market/browser`
+- Login: needed
+- Also asked as: what should I sell, buy low, sell high, price zones, cheap items
+- Answer id: `market-price-zones`
+
 ### How do I find an item near me?
 
 Go to Market, pick the item and set a jump range from your system. It searches across region borders and sorts what is close, with the number of jumps for each order.
@@ -794,7 +820,7 @@ Open the item in Market and press **Set price alert**, then type your target pri
 
 ### How do I check my market orders?
 
-Go to Market, then **Orders**. Your orders are sorted by what is wrong with them: below cost, undercut, outbid or about to expire. It also gives you a new price to copy.
+Go to Market, then **My trading**, then **Orders**. Your orders are sorted by what is wrong with them: below cost, undercut, outbid or about to expire. It also gives you a new price to copy.
 
 - Why: Healthy orders are folded away, so you only see the ones that need you.
 - Page: `/market/orders`
@@ -823,7 +849,7 @@ In **Appraisal**, turn on **Minus what I own at**. A warning mark on a line's **
 
 ### How do I find things to haul?
 
-Go to Market, then **Hauling**. Pick your start, destination, cargo space and budget, and it lists profitable goods and fills the trip for you.
+Go to Market, then **Find ISK**, then **Hauling**. Pick your start, destination, cargo space and budget, and it lists profitable goods and fills the trip for you.
 
 - Why: Profit uses the price it expects you to really get, not the cheapest listing, because bait listings can make a bad trip look great.
 - Page: `/market/hauling`
@@ -842,7 +868,7 @@ A sell order priced far above the usual, hoping someone misclicks. Market flags 
 
 ### Can I keep a station stocked?
 
-Yes. Market, then **Stock**, lets you list the items a market should hold and shows what is running low. **Copy Multibuy** above the table copies what you still need, ready to paste into Multibuy in EVE.
+Yes. Market, then **My trading**, then **Stock**, lets you list the items a market should hold and shows what is running low. **Copy Multibuy** above the table copies what you still need, ready to paste into Multibuy in EVE.
 
 - Page: `/market/stock`
 - Login: needed
@@ -851,12 +877,22 @@ Yes. Market, then **Stock**, lets you list the items a market should hold and sh
 
 ### Where is my trade history?
 
-Market, then **History**. It lists what you bought and sold, with the real margin where your own purchases are known. Above the list it totals the sales tax and broker fees you paid, and says how much ISK the next level of Accounting or Broker Relations would have saved you in the last 30 days.
+Market, then **My trading**, then **History**. It lists what you bought and sold, with the real margin where your own purchases are known. Above the list it totals the sales tax and broker fees you paid, and says how much ISK the next level of Accounting or Broker Relations would have saved you in the last 30 days.
 
 - Page: `/market/history`
 - Login: needed
 - Also asked as: trade history, transactions, margin, profit
 - Answer id: `trade-history`
+
+### Can I find items to station trade?
+
+Go to **Market**, then **Find ISK**, then **Station**. Pick a trade hub, type your **Budget**, and it lists items to buy with a buy order and relist, with what each could make a day after your fees. Treat that as a ceiling, since you share the trade with everyone else. Rens and Hek trade less, so their lists hold up less well.
+
+- Why: Fills come from comparing public order books, so the traded numbers are a minimum.
+- Page: `/market/station-trading`
+- Login: not needed
+- Also asked as: station trading, margin trading, flipping, 0.01 isk, buy order profit, trader
+- Answer id: `market-station-trading`
 
 ### Can I check a price from Discord?
 

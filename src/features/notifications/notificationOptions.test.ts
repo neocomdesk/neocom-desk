@@ -142,3 +142,9 @@ describe('fleet op starting alert link', () => {
     );
   });
 });
+
+describe('price zone alert link', () => {
+  it('opens the item in the Market Browser', () => {
+    expect(notificationUrlForSubject('priceZoneEntered', 34)).toBe('/market/browser?type=34');
+  });
+});

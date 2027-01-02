@@ -12119,7 +12119,8 @@
       "name": "Nombre",
       "value": "Valor",
       "quantity": "Cantidad",
-      "volume": "Volumen"
+      "volume": "Volumen",
+      "vs90d": "vs. 90 d"
     },
     "columns": {
       "quantity": "Cant.",
@@ -12190,6 +12191,31 @@
       "unread": "No se pudieron leer algunas colonias, así que puede faltar un planeta. Inténtalo más tarde.",
       "placeName": "Oficina de aduanas, {{planet}}",
       "loading": "Cargando colonias"
+    },
+    "vs90dHigh": "{{pct}} % por encima de la mediana de 90 días",
+    "ready": {
+      "chip": "Listo para vender",
+      "tooltip": "Objetos que ahora están un 20 % o más por encima de su mediana de 90 días, estén donde estén.",
+      "emptyTitle": "Aquí no hay nada listo para vender",
+      "emptyHint": "Listo significa que la última media diaria está un 20 % o más por encima de la mediana de 90 días.",
+      "checking": "Comprobando precios: {{checked}} de {{total}}",
+      "checked_one": "Un 20 % o más por encima de la mediana de 90 días. Comprobado {{checked}} de {{count}} tipo de objeto en {{region}}, los más valiosos primero.",
+      "checked_other": "Un 20 % o más por encima de la mediana de 90 días. Comprobados {{checked}} de {{count}} tipos de objeto en {{region}}, los más valiosos primero.",
+      "checked_many": "Un 20 % o más por encima de la mediana de 90 días. Comprobados {{checked}} de {{count}} tipos de objeto en {{region}}, los más valiosos primero.",
+      "noHistory_one": "{{count}} tiene muy poco historial para valorarlo.",
+      "noHistory_other": "{{count}} tienen muy poco historial para valorarlos.",
+      "noHistory_many": "{{count}} tienen muy poco historial para valorarlos.",
+      "more_one": "Comprobar {{count}} más",
+      "more_other": "Comprobar {{count}} más",
+      "more_many": "Comprobar {{count}} más",
+      "unavailable": "No se han podido comprobar los precios.",
+      "retry": "Reintentar",
+      "capped_one": "vs. 90 d solo se lee para tu {{count}} tipo de objeto más valioso.",
+      "capped_many": "vs. 90 d solo se lee para tus {{count}} tipos de objeto más valiosos.",
+      "capped_other": "vs. 90 d solo se lee para tus {{count}} tipos de objeto más valiosos.",
+      "failed_one": "No se ha podido leer {{count}}.",
+      "failed_many": "No se han podido leer {{count}}.",
+      "failed_other": "No se han podido leer {{count}}."
     }
   },
   "mail": {
@@ -15823,6 +15849,12 @@
       "pushTest": {
         "title": "Alerta de prueba",
         "body": "Las alertas con la app cerrada llegan a este dispositivo."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}} está bajo respecto a los precios recientes",
+        "highTitle": "{{item}} está alto respecto a los precios recientes",
+        "lowBody": "Un {{pct}} % bajo su mediana de 90 días, a {{price}} ISK.",
+        "highBody": "Un {{pct}} % sobre su mediana de 90 días, a {{price}} ISK."
       }
     },
     "dailyDigest": {
@@ -16063,7 +16095,8 @@
       "history": "Historial",
       "transactions": "Transacciones",
       "appraisal": "Tasación",
-      "hauling": "Transporte"
+      "hauling": "Transporte",
+      "stationTrading": "Comercio en estación"
     },
     "hauling": {
       "dataAgeNote": "EVE actualiza estos precios de mercado aproximadamente cada 5 minutos.",
@@ -17162,6 +17195,15 @@
         "tooltip_one": "vs pagado: {{price}} ahora frente a {{paid}} pagados por la {{units}} unidad que aún tienes, antes de tarifas.",
         "tooltip_many": "vs pagado: {{price}} ahora frente a {{paid}} de promedio pagado por unidad, antes de tarifas. Abarca las {{units}} unidades que aún tienes.",
         "tooltip_other": "vs pagado: {{price}} ahora frente a {{paid}} de promedio pagado por unidad, antes de tarifas. Abarca las {{units}} unidades que aún tienes."
+      },
+      "order": {
+        "label": "Orden de la barra rápida",
+        "mine": "Mi orden",
+        "vs90d": "vs. 90 d"
+      },
+      "vs90d": {
+        "tooltip": "{{pct}} % por debajo de la mediana de 90 días",
+        "suffix": "90 d"
       }
     },
     "priceAlert": {
@@ -17754,7 +17796,75 @@
       "count_other": "{{count}} habilidades"
     },
     "quantityAffix": "×",
-    "expiryAffix": "Cad. "
+    "expiryAffix": "Cad. ",
+    "stationTrading": {
+      "columns": {
+        "item": "Objeto",
+        "buyAt": "Comprar a",
+        "buyAtTip": "Un escalón sobre la mejor compra de aquí, nunca bajo la media semanal. La compra máxima es el precio más alto sin pérdida.",
+        "sellAt": "Vender a",
+        "sellAtTip": "Tu orden de venta: un escalón por debajo de la más barata de aquí, y nunca por encima de lo que obtuvieron de media las órdenes de venta esta semana.",
+        "spread": "Beneficio unitario",
+        "spreadTip": "Por unidad tras tus comisiones de corretaje y el impuesto de ventas, con el margen sobre el precio de compra.",
+        "bought": "Comprado/día",
+        "boughtTip": "Unidades vendidas a órdenes de compra aquí. Al menos estas al día.",
+        "sold": "Vendido/día",
+        "soldTip": "Unidades compradas de órdenes de venta aquí. Al menos estas al día.",
+        "changes": "Cambios de precio/día",
+        "changesTip": "Cambios de precio al día en ambos lados. Más significa más rebajas que seguir.",
+        "maxBuy": "Compra máx.",
+        "profit": "Beneficio/día",
+        "profitTip": "Como máximo: si comerciaras todo lo que movió el lado más lento, dentro de tu presupuesto.",
+        "boughtShort": "Comprado",
+        "soldShort": "Vendido",
+        "changesShort": "Cambios"
+      },
+      "groups": {
+        "profit": "Beneficio",
+        "prices": "Precios",
+        "fills": "Al día"
+      },
+      "budget": "Presupuesto",
+      "noLimit": "Sin límite",
+      "freeSlots": "Espacios de orden libres",
+      "noSlots": "Un comercio en estación necesita 2 espacios de orden libres: uno para comprar y otro para vender.",
+      "room_one": "Cabe {{count}} objeto",
+      "room_many": "Caben {{count}} objetos",
+      "room_other": "Caben {{count}} objetos",
+      "each": "{{isk}} ISK cada uno",
+      "dataLine": "Ventas mínimas, del {{from}} al {{to}}. Solo se ven órdenes de la estación de {{hub}}; las compras con alcance también compiten.",
+      "errorTitle": "No se pudo cargar el comercio en estación",
+      "retry": "Reintentar",
+      "noFillsTitle": "No hay cifras de ventas recientes para {{hub}}",
+      "noPricesTitle": "No hay precios recientes para {{hub}}",
+      "noDataHint": "Se reconstruyen a partir de instantáneas públicas del mercado. Inténtalo más tarde.",
+      "emptyTitle": "Ningún comercio compensa dentro de tus límites",
+      "emptyHint": "Sube el presupuesto o usa menos espacios de orden para que cada objeto reciba una parte mayor.",
+      "how": {
+        "open": "Cómo se calcula el comercio en estación",
+        "title": "Cómo se calcula",
+        "prices": "Compras con una orden de compra y vuelves a ponerlo en venta en la misma estación. Ambos precios se limitan a lo que de verdad se comerció la última semana, para que una orden suelta no invente beneficios. Las comisiones y el impuesto usan tus habilidades y reputaciones. No se cuentan las comisiones por cambiar precios.",
+        "fills": "Las ventas se ven comparando los libros de órdenes públicos cada 30 minutos, así que la cifra real suele ser mayor. Un objeto sin ventas en uno de los lados no aparece.",
+        "slots": "Cada objeto ocupa 2 espacios de orden. Tu presupuesto se reparte a partes iguales entre los objetos que caben en tus espacios libres.",
+        "limits": "El beneficio diario es un techo: compartes esas ventas con todos los demás comerciantes. Se omiten como cebo los objetos cuyo precio de venta supera diez veces el de compra, y también PLEX, que se comercia en todo New Eden.",
+        "hubs": "Rens y Hek tienen menos comercio: allí unas 3 de cada 10 filas salen de la lista una semana después, frente a unas 2 de cada 10 en Jita, Amarr y Dodixie."
+      },
+      "prices": "Precios",
+      "thinHub": "Menos fiable en {{hub}}: unos 3 de cada 10 objetos de esta lista salen de ella una semana después."
+    },
+    "groups": {
+      "browse": "Explorar",
+      "trading": "Mi comercio",
+      "tradingShort": "Comercio",
+      "find": "Buscar ISK",
+      "findShort": "Buscar",
+      "views": {
+        "orders": "Órdenes",
+        "station": "Estación"
+      },
+      "browseShort": "Ver",
+      "appraisalShort": "Tasar"
+    }
   },
   "error": {
     "title": "Algo salió mal",
@@ -18657,7 +18767,8 @@
         "fleetInviteSent": "Invitación a la flota enviada",
         "priceAlertTriggered": "Alerta de precio de la barra rápida",
         "shipLost": "Nave perdida",
-        "characterNeedsLogin": "El personaje debe iniciar sesión de nuevo"
+        "characterNeedsLogin": "El personaje debe iniciar sesión de nuevo",
+        "priceZoneEntered": "Zona de precio alcanzada"
       },
       "vettingSharedHint": "Se envía cuando un piloto comparte un informe con tu corporación. Llega a los revisores que abrieron Verificación en los últimos 30 días.",
       "claimFiledHint": "Se envía cuando un piloto presenta una Reclamación de SRP, o una Reclamación de pérdida en una operación de flota que creaste. Las Reclamaciones de SRP llegan a los oficiales de SRP que abrieron SRP en los últimos 30 días.",
@@ -18885,7 +18996,8 @@
         "warnings": "Las advertencias previas siguen llegando por separado.",
         "scope": "Solo cambia la entrega de eventos ya activados en este dispositivo.",
         "needsTimed": "Activa primero «Cerrada: cosas con hora conocida»."
-      }
+      },
+      "priceZoneEnteredHint": "Avisa con la aplicación abierta, para el personaje activo: un objeto de la barra rápida baja, o uno que tienes sube, un 20 % respecto a su mediana de 90 días."
     },
     "dataTitle": "Datos en caché",
     "cacheLabel": "Datos de EVE",

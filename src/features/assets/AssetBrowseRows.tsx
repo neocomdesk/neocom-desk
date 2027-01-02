@@ -25,6 +25,7 @@ import {
   SectionHeading,
 } from '@/features/assets/assetBrowserRows';
 import { SearchResultRow } from '@/features/assets/SearchResultRow';
+import { vsMedianOf } from '@/features/assets/assetVsMedian';
 import { formatIsk } from '@/lib/isk';
 import type { Translate } from '@/lib/translate';
 import type { CustomsOfficeLinks } from '@/features/pi/customsOfficeLinks';
@@ -104,6 +105,7 @@ export function NodeItemRow({
   gameName,
   unitVolume,
   estimatedValue,
+  vs90d,
   valueHint,
   afterValue,
   askEstimate,
@@ -123,6 +125,7 @@ export function NodeItemRow({
   gameName?: string;
   unitVolume: number | undefined;
   estimatedValue: number;
+  vs90d: number | undefined;
   valueHint?: string;
   afterValue?: ReactNode;
   askEstimate?: AskEstimateFigure;
@@ -140,6 +143,7 @@ export function NodeItemRow({
       quantity={asset.quantity}
       unitVolume={unitVolume}
       estimatedValue={estimatedValue}
+      vs90d={vs90d}
       valueHint={valueHint}
       afterValue={afterValue}
       askEstimate={askEstimate}
@@ -175,6 +179,8 @@ interface BrowseRowViewProps {
   securityForStation: (locationId: number) => number | null | undefined;
   jumpsAwayFor: (locationId: number) => JumpsAwayResult | undefined;
   searchTable: boolean;
+  vs90dByType: ReadonlyMap<number, number>;
+  showPaid?: boolean;
   showCharacter: boolean;
   showVolume: boolean;
   pinStateFor: (locationId: number) => PinState;
@@ -291,6 +297,8 @@ function SearchMatchRow({
   searchTable,
   showCharacter,
   showVolume,
+  vs90dByType,
+  showPaid = false,
   query,
 }: BrowseRowViewProps & { match: SearchHit }) {
   const actions = useAssetItemActions();
@@ -336,6 +344,13 @@ function SearchMatchRow({
       packaged={actions.isPackaged(asset)}
       unitVolume={match.unitVolume}
       value={value}
+      vs90d={vsMedianOf(asset, vs90dByType)}
+      showPaid={showPaid}
+      paidEach={
+        showPaid && characterBadgeFor(asset.item_id, characterBadges) === null
+          ? actions.stockCostByTypeId?.get(asset.type_id)?.unitCost
+          : undefined
+      }
       askEstimate={askEstimateFigure(asset, actions.askEstimateByTypeId, value, t)}
       stationId={stationId}
       stationHref={stationHref}
@@ -397,6 +412,7 @@ function NodeRowView({
   assetNames,
   pathStationId,
   pathSegments,
+  vs90dByType,
   query,
 }: BrowseRowViewProps & { node: AssetTreeNode }) {
   const actions = useAssetItemActions();
@@ -461,6 +477,7 @@ function NodeRowView({
       gameName={gameName}
       unitVolume={actions.unitVolumeOf(asset)}
       estimatedValue={estimatedValue}
+      vs90d={vsMedianOf(asset, vs90dByType)}
       valueHint={valueHint}
       afterValue={
         <StackTurnIn asset={asset} label={label} characterBadges={characterBadges} t={t} />

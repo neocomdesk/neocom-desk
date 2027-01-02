@@ -3,7 +3,7 @@ import type { DataTableSort } from '@/components/ui/dataTableTypes';
 import type { AssetTreeBayNode, AssetTreeItemNode, AssetTreeNode } from '@/engine/assetTree';
 import { assetNodeSegment } from '@/engine/assetPath';
 
-export type LevelSortColumn = 'name' | 'quantity' | 'volume' | 'value';
+export type LevelSortColumn = 'name' | 'quantity' | 'volume' | 'value' | 'vs90d';
 
 export type OpenableNode = Exclude<AssetTreeNode, AssetTreeItemNode | AssetTreeBayNode>;
 
@@ -28,6 +28,7 @@ export interface LevelFigures<N> {
   quantity: (node: N) => number;
   volume: (node: N) => number | undefined;
   value: (node: N) => number;
+  vs90d: (node: N) => number | undefined;
 }
 
 export function sortLevelNodes<N>(

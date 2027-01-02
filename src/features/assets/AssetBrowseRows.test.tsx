@@ -55,6 +55,7 @@ function renderStack(asset: typeof FAILOVER_STACK) {
     nodeLabel: () => (asset.type_id === 34 ? 'Tritanium' : 'Shield Failover Report'),
     pathStationId: 60003760,
     pathSegments: [],
+    vs90dByType: new Map(),
     query: '',
   } as unknown as ComponentProps<typeof BrowseRowView>;
   render(
@@ -95,6 +96,7 @@ function renderMatch(asset: typeof FAILOVER_STACK) {
     securityForStation: () => 0.9,
     jumpsAwayFor: () => undefined,
     searchTable: true,
+    vs90dByType: new Map(),
     showCharacter: false,
     showVolume: true,
     nodePathFor: () => null,

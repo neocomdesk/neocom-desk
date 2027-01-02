@@ -34,6 +34,8 @@ import {
   type AssetSortColumn,
 } from '@/features/assets/assetSortPreference';
 import { sortSearchHits } from '@/features/assets/searchHitSort';
+import { vsMedianOf } from '@/features/assets/assetVsMedian';
+import { useAssetVsMedian } from '@/features/assets/useAssetVsMedian';
 import { useIsBelowDesktop } from '@/lib/useIsBelowDesktop';
 import { useIsXlUp } from '@/lib/useIsXlUp';
 import {
@@ -69,6 +71,7 @@ export function useAssetsRows(assetsData: AssetsData) {
     activeCharacterId,
     debouncedSearch,
     allItemsView,
+    readyView,
     flatModeActive,
     minValueThreshold,
     kindFilter,
@@ -296,9 +299,17 @@ export function useAssetsRows(assetsData: AssetsData) {
 
   const searchMatches = useMemo(() => {
     if (!flatModeActive) return [];
-    if (!allItemsView && debouncedSearch.trim().length === 0) return [];
+    if (!allItemsView && !readyView && debouncedSearch.trim().length === 0) return [];
     return matchAssets(mergedAssets, mergedTypeNames, debouncedSearch, assetNames);
-  }, [flatModeActive, allItemsView, mergedAssets, mergedTypeNames, debouncedSearch, assetNames]);
+  }, [
+    flatModeActive,
+    allItemsView,
+    readyView,
+    mergedAssets,
+    mergedTypeNames,
+    debouncedSearch,
+    assetNames,
+  ]);
   const filteredHits = useMemo(() => {
     const hits = searchMatches.map((match) => {
       const contentsValue = contentsValueOf(match.asset);
@@ -342,27 +353,42 @@ export function useAssetsRows(assetsData: AssetsData) {
     mergedTypeNames,
   ]);
 
+  const { vs90dByType, shownHits, readyItemIds, readySort, setReadySort, vsScan } =
+    useAssetVsMedian({
+      flat: flatModeActive,
+      ready: readyView,
+      hits: filteredHits,
+      levelNodes: pathStationId === null ? null : resolved.children,
+      priceByTypeId,
+      itemValueByItemId,
+    });
+
   const hitStations = useMemo(() => {
-    const ids = new Set(filteredHits.map((hit) => nodeIndex.get(hit.asset.item_id)?.stationId));
+    const ids = new Set(shownHits.map((hit) => nodeIndex.get(hit.asset.item_id)?.stationId));
     return fullTree.filter(
       (station) => ids.has(station.locationId) && !isUnresolvedParent(station, mergedLocationNames)
     );
-  }, [filteredHits, nodeIndex, fullTree, mergedLocationNames]);
+  }, [shownHits, nodeIndex, fullTree, mergedLocationNames]);
   const nearestReady = hitStations.every((station) => jumpsAwayOf(station.locationId));
-  const searchSort = wantedSort.columnId === 'jumps' && !nearestReady ? BY_NAME : wantedSort;
+  const pickedSort = readyView ? readySort : wantedSort;
+  const searchSort = pickedSort.columnId === 'jumps' && !nearestReady ? BY_NAME : pickedSort;
   const { columnId: searchSortColumn, direction: searchSortDirection } = searchSort;
-  const sortSearchBy = (columnId: AssetSortColumn) =>
-    void setSortPick(nextAssetSort(searchSort, columnId));
+  const sortSearchBy = (columnId: AssetSortColumn) => {
+    const next = nextAssetSort(searchSort, columnId);
+    if (readyView) setReadySort(next);
+    else void setSortPick(next);
+  };
   const sortPlaceOf =
     searchSortColumn === 'jumps' || searchSortColumn === 'security' ? placeDetailFor : noPlace;
   const flatMatches = useMemo(
     () =>
       sortSearchHits(
-        filteredHits,
+        shownHits,
         { columnId: searchSortColumn, direction: searchSortDirection },
-        sortPlaceOf
+        sortPlaceOf,
+        vs90dByType
       ),
-    [filteredHits, searchSortColumn, searchSortDirection, sortPlaceOf]
+    [shownHits, searchSortColumn, searchSortDirection, sortPlaceOf, vs90dByType]
   );
 
   const rows = useMemo<BrowseRow[]>(() => {
@@ -383,6 +409,7 @@ export function useAssetsRows(assetsData: AssetsData) {
             quantity: (node) => node.itemCount,
             volume: (node) => unitVolumeOf(node.asset),
             value: (node) => node.estimatedValue,
+            vs90d: () => undefined,
           }),
         sortItems: (nodes) =>
           sortLevelNodes(nodes, levelSort, {
@@ -390,6 +417,7 @@ export function useAssetsRows(assetsData: AssetsData) {
             quantity: (node) => node.asset.quantity,
             volume: (node) => unitVolumeOf(node.asset),
             value: (node) => assetStackValue(node.asset, priceByTypeId, itemValueByItemId),
+            vs90d: (node) => vsMedianOf(node.asset, vs90dByType),
           }),
         bayLabel: nodeLabel,
         shipsAndContainersLabel: t('assets.section.shipsAndContainers'),
@@ -470,6 +498,7 @@ export function useAssetsRows(assetsData: AssetsData) {
     pathStationId,
     resolved,
     levelSort,
+    vs90dByType,
     assetNames,
     unitVolumeOf,
     priceByTypeId,
@@ -594,6 +623,10 @@ export function useAssetsRows(assetsData: AssetsData) {
   }
 
   return {
+    vs90dByType,
+    vsScan,
+    readyView,
+    readyItemIds,
     levelSort,
     toggleLevelSort,
     pathStationId,

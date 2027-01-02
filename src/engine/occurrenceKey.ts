@@ -36,6 +36,7 @@ import type {
   CommunityRequestPledgedFire,
 } from './communities/communityAlert';
 import type { StockBelowTargetFire } from './stockTargets/stockAlert';
+import type { PriceZoneEnteredFire } from './market/priceZones';
 import type { IncursionNearbyFire } from './incursions/incursionAlert';
 import type { SkyhookRaidableNearbyFire } from './skyhooks/skyhookAlert';
 import { parseInstant } from './esiInstant';
@@ -78,6 +79,7 @@ export type OccurrenceFire =
   | ShipLostFire
   | CharacterNeedsLoginFire
   | StockBelowTargetFire
+  | PriceZoneEnteredFire
   | CommunityJoinRequestFire
   | CommunityMemberJoinedFire
   | CommunityRequestPledgedFire
@@ -201,6 +203,8 @@ export function occurrenceKey(fire: OccurrenceFire, nowMs: number): string {
       return [characterId, fire.eventId, fire.communityId, fire.requestId, fire.uid, fire.at].join(
         ':'
       );
+    case 'priceZoneEntered':
+      return [characterId, fire.eventId, fire.typeId, fire.zone, dayBucket(nowMs)].join(':');
     case 'stockBelowTarget':
       return [
         characterId,
@@ -295,6 +299,7 @@ export function occurrenceFiredAt(fire: OccurrenceFire, nowMs: number): number {
     case 'corpMemberLeft':
     case 'corpWalletThreshold':
     case 'priceAlertTriggered':
+    case 'priceZoneEntered':
     case 'marketOrderUndercut':
     case 'stockBelowTarget':
     case 'incursionNearby':

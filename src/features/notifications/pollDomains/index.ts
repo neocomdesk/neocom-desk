@@ -22,6 +22,7 @@ import {
 } from './corp';
 import { priceAlertDomain } from './priceAlerts';
 import { stockTargetDomain } from './stockTargets';
+import { priceZoneDomain } from './priceZones';
 import { incursionDomain } from './incursions';
 import { skyhookNearbyDomain } from './skyhooksNearby';
 import { communitiesDomain } from './communities';
@@ -59,6 +60,7 @@ export const POLL_DOMAINS: readonly PollDomain[] = [
   corpWalletDomain,
   priceAlertDomain,
   stockTargetDomain,
+  priceZoneDomain,
   incursionDomain,
   skyhookNearbyDomain,
   communitiesDomain,

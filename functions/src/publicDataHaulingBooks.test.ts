@@ -86,6 +86,22 @@ describe('publishHaulingBooks', () => {
     expect(seen).toEqual([{ asOf: PUBLISHED, booksWritten: true, orders: true }]);
   });
 
+  it('rolls up hub fills on each run that publishes books', async () => {
+    const r2 = fakeR2();
+    const times: number[] = [];
+    await publishHaulingBooks({
+      get: r2.get,
+      put: r2.put,
+      now: () => NOW,
+      publishedAtImpl: async () => null,
+      foldUrlImpl: fold(MIN_TYPES_PER_HUB),
+      fillsImpl: async (_deps, now) => {
+        times.push(now);
+      },
+    });
+    expect(times).toEqual([PUBLISHED]);
+  });
+
   it('keeps the books published when hub activity fails, and still fails the run', async () => {
     const r2 = fakeR2();
     await expect(

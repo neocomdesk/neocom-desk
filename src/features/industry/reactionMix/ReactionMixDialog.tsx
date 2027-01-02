@@ -153,6 +153,7 @@ export function ReactionMixDialog({
       id: 'reaction',
       header: t('industry.reactionMix.reaction'),
       primary: true,
+      stickyStart: true,
       render: ({ job }) => (
         <span className="flex flex-wrap items-baseline gap-x-1.5">
           <span>{nameOf(job.productTypeId)}</span>

@@ -1,6 +1,6 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { RowMoreActions, TypeIcon } from '@/components/ui';
+import { InfoTooltip, IskAmount, RowMoreActions, TypeIcon } from '@/components/ui';
 import {
   focusRingInsetClassName,
   hitAreaBelowClassName,
@@ -22,6 +22,7 @@ import {
   SecurityValue,
   SortColumnButton,
   ValueFigure,
+  VsMedianFigure,
 } from './assetBrowserRows';
 import { BlueprintBadge } from './BlueprintBadge';
 import type { AssetSort, AssetSortColumn } from './assetSortPreference';
@@ -35,17 +36,21 @@ const JUMPS_CELL = cx(FIGURE_CELL, 'w-20');
 const QUANTITY_CELL = cx(FIGURE_CELL, 'w-20');
 const VOLUME_CELL = cx(FIGURE_CELL, 'w-24');
 const VALUE_CELL = cx(FIGURE_CELL, 'w-20');
+const VS90D_CELL = cx(FIGURE_CELL, 'w-20');
+const PAID_CELL = cx(FIGURE_CELL, 'w-28');
 const MENU_CELL = 'flex w-7 shrink-0 justify-end';
 
 export function SearchColumnLabels({
   showCharacter,
   showVolume,
+  showPaid = false,
   sort,
   onSort,
   t,
 }: {
   showCharacter: boolean;
   showVolume: boolean;
+  showPaid?: boolean;
   sort: AssetSort;
   onSort: (column: AssetSortColumn) => void;
   t: Translate;
@@ -78,6 +83,17 @@ export function SearchColumnLabels({
       {figure('quantity', t('assets.columns.quantity'), QUANTITY_CELL)}
       {showVolume && figure('volume', t('assets.columns.volume'), VOLUME_CELL)}
       {figure('value', t('assets.sort.value'), VALUE_CELL)}
+      {figure('vs90d', t('assets.sort.vs90d'), VS90D_CELL)}
+      {showPaid && (
+        <span className={cx(PAID_CELL, 'flex items-center justify-end gap-1.5 uppercase')}>
+          {t('assets.columns.cost')}
+          <InfoTooltip
+            label={t('assets.columns.costAria')}
+            content={t('assets.columns.costHelp')}
+            glyph="info"
+          />
+        </span>
+      )}
       <span className={MENU_CELL} />
     </div>
   );
@@ -92,6 +108,9 @@ export interface SearchResultRowProps {
   quantity: number;
   unitVolume: number | undefined;
   value: number;
+  vs90d?: number;
+  showPaid?: boolean;
+  paidEach?: number;
   valueHint?: string;
   askEstimate?: AskEstimateFigure;
   trail: readonly string[];
@@ -234,6 +253,22 @@ function TableCells(props: LayoutProps) {
       <span className={VALUE_CELL}>
         <Value {...props} />
       </span>
+      <span className={VS90D_CELL}>
+        {props.vs90d !== undefined && (
+          <span className="relative z-10">
+            <VsMedianFigure pct={props.vs90d} t={t} />
+          </span>
+        )}
+      </span>
+      {props.showPaid && (
+        <span className={cx(PAID_CELL, 'text-text-dim')}>
+          {props.paidEach !== undefined && (
+            <span className="relative z-10">
+              <IskAmount value={props.paidEach} /> {t('assets.cost.each')}
+            </span>
+          )}
+        </span>
+      )}
       <span className={cx(MENU_CELL, 'relative z-10')}>
         <RowMoreActions />
       </span>
@@ -268,10 +303,21 @@ function CardLines(props: LayoutProps) {
             )}{' '}
             <span id={props.placeId}>{trail.join(' › ')}</span>
           </span>
+          {props.vs90d !== undefined && (
+            <span className="relative z-10 shrink-0 tabular-nums">
+              <VsMedianFigure pct={props.vs90d} t={props.t} /> {props.t('assets.sort.vs90d')}
+            </span>
+          )}
           <span className="shrink-0 tabular-nums">
             <Value {...props} />
           </span>
         </span>
+        {props.paidEach !== undefined && (
+          <span className="relative z-10 text-[0.6875rem] text-text-dim tabular-nums">
+            {props.t('assets.columns.cost')} <IskAmount value={props.paidEach} />{' '}
+            {props.t('assets.cost.each')}
+          </span>
+        )}
       </span>
       <span className="relative z-10 shrink-0 px-2">
         <RowMoreActions />

@@ -28,6 +28,17 @@ describe('useBatchedMap', () => {
     );
   });
 
+  it('keeps what it has, when the entries change', async () => {
+    const load = (entry: string) => Promise.resolve(entry);
+    const { result, rerender } = renderHook(({ key }) => useBatchedMap(key, load), {
+      initialProps: { key: 'a' },
+    });
+    await waitFor(() => expect(result.current.pending).toBe(0));
+    rerender({ key: 'a,b' });
+    expect([...result.current.values.keys()]).toEqual(['a']);
+    expect(result.current.pending).toBe(1);
+  });
+
   it('drops a result that arrives after the key changed', async () => {
     const first = deferred<string>();
     const { result, rerender } = renderHook(({ key, load }) => useBatchedMap(key, load), {

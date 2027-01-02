@@ -11514,7 +11514,8 @@
       "name": "Name",
       "value": "Wert",
       "quantity": "Menge",
-      "volume": "Volumen"
+      "volume": "Volumen",
+      "vs90d": "vs. 90 T"
     },
     "columns": {
       "quantity": "Anz.",
@@ -11584,6 +11585,26 @@
       "unread": "Einige Kolonien konnten nicht gelesen werden, daher fehlt vielleicht ein Planet. Versuchen Sie es später erneut.",
       "placeName": "Zollamt, {{planet}}",
       "loading": "Kolonien werden geladen"
+    },
+    "vs90dHigh": "{{pct}} % über dem 90-Tage-Median",
+    "ready": {
+      "chip": "Verkaufsreif",
+      "tooltip": "Items, die jetzt 20 % oder mehr über ihrem 90-Tage-Median liegen, an allen Standorten.",
+      "emptyTitle": "Hier ist nichts verkaufsreif",
+      "emptyHint": "Verkaufsreif heißt: Der letzte Tagesdurchschnitt liegt mindestens 20 % über dem 90-Tage-Median.",
+      "checking": "Preise werden geprüft: {{checked}} von {{total}}",
+      "checked_one": "20 % oder mehr über dem 90-Tage-Median. {{checked}} von {{count}} Item-Typ in {{region}} geprüft, die wertvollsten zuerst.",
+      "checked_other": "20 % oder mehr über dem 90-Tage-Median. {{checked}} von {{count}} Item-Typen in {{region}} geprüft, die wertvollsten zuerst.",
+      "noHistory_one": "{{count}} hat zu wenig Handelsverlauf für ein Urteil.",
+      "noHistory_other": "{{count}} haben zu wenig Handelsverlauf für ein Urteil.",
+      "more_one": "{{count}} weiteren prüfen",
+      "more_other": "{{count}} weitere prüfen",
+      "unavailable": "Die Preise konnten nicht geprüft werden.",
+      "retry": "Erneut versuchen",
+      "capped_one": "vs. 90 T wird nur für Ihren {{count}} wertvollsten Item-Typ gelesen.",
+      "capped_other": "vs. 90 T wird nur für Ihre {{count}} wertvollsten Item-Typen gelesen.",
+      "failed_one": "{{count}} konnte nicht gelesen werden.",
+      "failed_other": "{{count}} konnten nicht gelesen werden."
     }
   },
   "mail": {
@@ -15088,6 +15109,12 @@
       "pushTest": {
         "title": "Testmeldung",
         "body": "Meldungen bei geschlossener App erreichen dieses Gerät."
+      },
+      "priceZoneEntered": {
+        "lowTitle": "{{item}} ist im Vergleich zu den letzten Preisen niedrig",
+        "highTitle": "{{item}} ist im Vergleich zu den letzten Preisen hoch",
+        "lowBody": "{{pct}} % unter dem 90-Tage-Median, bei {{price}} ISK.",
+        "highBody": "{{pct}} % über dem 90-Tage-Median, bei {{price}} ISK."
       }
     },
     "dailyDigest": {
@@ -15315,7 +15342,8 @@
       "history": "Verlauf",
       "transactions": "Transaktionen",
       "appraisal": "Schätzung",
-      "hauling": "Transport"
+      "hauling": "Transport",
+      "stationTrading": "Stationshandel"
     },
     "hauling": {
       "dataAgeNote": "EVE aktualisiert diese Marktpreise etwa alle 5 Minuten.",
@@ -16373,6 +16401,15 @@
         "label": "gegenüber dem, was Sie für {{name}} bezahlt haben",
         "tooltip_one": "ggü. bezahlt: jetzt {{price}} gegenüber {{paid}} bezahlt für die {{units}} Einheit, die Sie noch halten, vor Gebühren.",
         "tooltip_other": "ggü. bezahlt: jetzt {{price}} gegenüber durchschnittlich {{paid}} pro Einheit bezahlt, vor Gebühren. Gilt für die {{units}} Einheiten, die Sie noch halten."
+      },
+      "order": {
+        "label": "Reihenfolge der Quickbar",
+        "mine": "Eigene",
+        "vs90d": "vs. 90 T"
+      },
+      "vs90d": {
+        "tooltip": "{{pct}} % unter dem 90-Tage-Median",
+        "suffix": "90 T"
       }
     },
     "priceAlert": {
@@ -16940,7 +16977,74 @@
       "count_other": "{{count}} Skills"
     },
     "quantityAffix": "×",
-    "expiryAffix": "Abl. "
+    "expiryAffix": "Abl. ",
+    "stationTrading": {
+      "columns": {
+        "item": "Gegenstand",
+        "buyAt": "Kaufen zu",
+        "buyAtTip": "Einen Preisschritt über dem besten Kaufauftrag hier, nie unter dem Wochenschnitt. Der maximale Kaufpreis ist der höchste ohne Verlust.",
+        "sellAt": "Verkaufen zu",
+        "sellAtTip": "Ihr Verkaufsauftrag: einen Preisschritt unter dem günstigsten hier und nie über dem, was Verkaufsaufträge in dieser Woche im Schnitt erzielt haben.",
+        "spread": "Gewinn je Stück",
+        "spreadTip": "Pro Einheit nach Ihren Maklergebühren und der Verkaufssteuer, mit der Marge auf den Kaufpreis.",
+        "bought": "Gekauft/Tag",
+        "boughtTip": "An Kaufaufträge hier verkaufte Einheiten. Mindestens so viele pro Tag.",
+        "sold": "Verkauft/Tag",
+        "soldTip": "Aus Verkaufsaufträgen hier gekaufte Einheiten. Mindestens so viele pro Tag.",
+        "changes": "Preisänderungen/Tag",
+        "changesTip": "Preisänderungen pro Tag auf beiden Seiten. Mehr heißt: öfter nachziehen, weil unterboten wird.",
+        "maxBuy": "Max. Kaufpreis",
+        "profit": "Gewinn/Tag",
+        "profitTip": "Höchstwert: wenn Sie alles handeln, was die langsamere Seite umgesetzt hat, im Rahmen Ihres Budgets.",
+        "boughtShort": "Gekauft",
+        "soldShort": "Verkauft",
+        "changesShort": "Änderungen"
+      },
+      "groups": {
+        "profit": "Gewinn",
+        "prices": "Preise",
+        "fills": "Pro Tag"
+      },
+      "budget": "Budget",
+      "noLimit": "Kein Limit",
+      "freeSlots": "Freie Auftragsplätze",
+      "noSlots": "Ein Stationshandel braucht 2 freie Auftragsplätze: einen zum Kaufen, einen zum Verkaufen.",
+      "room_one": "Platz für {{count}} Gegenstand",
+      "room_other": "Platz für {{count}} Gegenstände",
+      "each": "je {{isk}} ISK",
+      "dataLine": "Mindestumsätze, {{from}} bis {{to}}. Gesehen werden nur Aufträge an der Station in {{hub}}; Kaufaufträge mit Reichweite konkurrieren ebenfalls.",
+      "errorTitle": "Stationshandel konnte nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "noFillsTitle": "Keine aktuellen Umsatzzahlen für {{hub}}",
+      "noPricesTitle": "Keine aktuellen Preise für {{hub}}",
+      "noDataHint": "Sie werden aus öffentlichen Marktabbildern neu aufgebaut. Versuchen Sie es später noch einmal.",
+      "emptyTitle": "Kein Handel lohnt sich innerhalb Ihrer Grenzen",
+      "emptyHint": "Erhöhen Sie das Budget oder nutzen Sie weniger Auftragsplätze, damit jeder Gegenstand einen größeren Anteil bekommt.",
+      "how": {
+        "open": "Wie der Stationshandel berechnet wird",
+        "title": "So wird das berechnet",
+        "prices": "Sie kaufen mit einem Kaufauftrag und stellen an derselben Station wieder ein. Beide Preise sind an das gebunden, was in der letzten Woche wirklich gehandelt wurde, damit ein einzelner Ausreißerauftrag keinen Gewinn vortäuscht. Maklergebühren und Verkaufssteuer folgen Ihren Skills und Ihrem Ansehen. Gebühren für Preisänderungen sind nicht enthalten.",
+        "fills": "Umsätze werden erkannt, indem öffentliche Orderbücher alle 30 Minuten verglichen werden, die echte Zahl ist also oft höher. Ein Gegenstand ohne Umsatz auf einer Seite wird nicht aufgeführt.",
+        "slots": "Jeder Gegenstand belegt 2 Auftragsplätze. Ihr Budget wird gleichmäßig auf die Gegenstände verteilt, die Ihre freien Plätze tragen.",
+        "limits": "Der Gewinn pro Tag ist eine Obergrenze: Die Umsätze teilen Sie mit allen anderen Händlern. Gegenstände, deren Verkaufspreis mehr als das Zehnfache des Kaufpreises beträgt, gelten als Köder und fehlen, ebenso PLEX, das in ganz New Eden gehandelt wird.",
+        "hubs": "Rens und Hek haben weniger Handel: Dort fallen etwa 3 von 10 Zeilen eine Woche später aus der Liste, in Jita, Amarr und Dodixie etwa 2 von 10."
+      },
+      "prices": "Preise",
+      "thinHub": "Weniger verlässlich in {{hub}}: Etwa 3 von 10 hier gelisteten Items fallen eine Woche später aus der Liste."
+    },
+    "groups": {
+      "browse": "Stöbern",
+      "trading": "Mein Handel",
+      "tradingShort": "Handel",
+      "find": "ISK finden",
+      "findShort": "Finden",
+      "views": {
+        "orders": "Aufträge",
+        "station": "Station"
+      },
+      "browseShort": "Stöbern",
+      "appraisalShort": "Wert"
+    }
   },
   "error": {
     "title": "Etwas ist schiefgelaufen",
@@ -17821,7 +17925,8 @@
         "fleetInviteSent": "Flotteneinladung gesendet",
         "priceAlertTriggered": "Preisalarm der Quickbar",
         "shipLost": "Schiff verloren",
-        "characterNeedsLogin": "Charakter muss sich erneut anmelden"
+        "characterNeedsLogin": "Charakter muss sich erneut anmelden",
+        "priceZoneEntered": "Preiszone erreicht"
       },
       "vettingSharedHint": "Wird gesendet, wenn ein Pilot einen Bericht mit Ihrer Corporation teilt. Erreicht Prüfer, die die Prüfung in den letzten 30 Tagen geöffnet haben.",
       "claimFiledHint": "Wird gesendet, wenn ein Pilot einen SRP-Antrag oder einen Verlustantrag zu einer von Ihnen erstellten Flotten-Op einreicht. SRP-Anträge erreichen SRP-Offiziere, die SRP in den letzten 30 Tagen geöffnet haben.",
@@ -18031,7 +18136,8 @@
         "warnings": "Vorwarnungen kommen weiterhin einzeln an.",
         "scope": "Ändert nur die Zustellung von Ereignissen, die auf diesem Gerät schon aktiv sind.",
         "needsTimed": "Zuerst „Geschlossen: Ereignisse mit festem Zeitpunkt“ einschalten."
-      }
+      },
+      "priceZoneEnteredHint": "Meldet sich bei geöffneter App für den aktiven Charakter: Ein Item der Quickbar fällt oder eines in Ihrem Besitz steigt um 20 % gegenüber dem 90-Tage-Median."
     },
     "dataTitle": "Zwischengespeicherte Daten",
     "cacheLabel": "EVE-Daten",
