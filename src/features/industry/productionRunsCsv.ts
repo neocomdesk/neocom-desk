@@ -25,6 +25,10 @@ function realizedProfit<Row extends ProductionRunSummary>(t: CsvTranslate): CsvC
 function quantitySold<Row extends ProductionRunSummary>(t: CsvTranslate): CsvColumn<Row> {
   return { header: t('industry.productionRunColumnSold'), value: (r) => r.quantitySold };
 }
+function quantityUsed<Row extends ProductionRunSummary>(t: CsvTranslate): CsvColumn<Row> {
+  return { header: t('industry.csvQuantityUsed'), value: (r) => r.quantityUsed };
+}
+
 function quantityLost<Row extends ProductionRunSummary>(t: CsvTranslate): CsvColumn<Row> {
   return { header: t('industry.csvQuantityLost'), value: (r) => r.quantityLost };
 }
@@ -40,6 +44,7 @@ export function productionRunsCsvColumns(t: CsvTranslate): CsvColumn<ProductionR
     { header: t('industry.realizedRevenue'), value: (r) => r.profit.grossRevenue },
     realizedProfit(t),
     quantitySold(t),
+    quantityUsed(t),
     quantityLost(t),
     status(t),
   ];
@@ -54,6 +59,7 @@ export function productionLogRunsCsvColumns(
     quantity(t),
     totalCost(t),
     quantitySold(t),
+    quantityUsed(t),
     quantityLost(t),
     realizedProfit(t),
     status(t),

@@ -1,0 +1,73 @@
+import type { UsedRun } from '@/db';
+
+export interface RunUsage {
+  quantity: number;
+  cost: number;
+}
+
+export function usedByRun(
+  runs: readonly { usedRuns?: readonly UsedRun[] }[]
+): Map<string, RunUsage> {
+  const used = new Map<string, RunUsage>();
+  for (const { runId, quantity, cost } of runs.flatMap((run) => run.usedRuns ?? [])) {
+    const total = used.get(runId) ?? { quantity: 0, cost: 0 };
+    used.set(runId, { quantity: total.quantity + quantity, cost: total.cost + cost });
+  }
+  return used;
+}
+
+export interface BuiltSource {
+  runId: string;
+  typeID: number;
+  available: number;
+  unitCost: number;
+  loggedAt: number;
+}
+
+export function allocateFromRuns(sources: readonly BuiltSource[], needed: number): UsedRun[] {
+  const taken: UsedRun[] = [];
+  let left = needed;
+  for (const source of [...sources].sort((a, b) => a.loggedAt - b.loggedAt)) {
+    const quantity = Math.min(left, source.available);
+    if (quantity <= 0) continue;
+    left -= quantity;
+    taken.push({ runId: source.runId, quantity, cost: quantity * source.unitCost });
+  }
+  return taken;
+}
+
+export interface BuiltInputLine {
+  typeID: number;
+  quantity: number;
+  remainingQuantity: number;
+  lineCost: number;
+}
+
+export interface BuiltInputOffer {
+  typeID: number;
+  quantity: number;
+  cost: number;
+  replaced: number;
+  usedRuns: UsedRun[];
+}
+
+export function builtInputOffers(
+  lines: readonly BuiltInputLine[],
+  sources: readonly BuiltSource[]
+): BuiltInputOffer[] {
+  return lines.flatMap((line) => {
+    const usedRuns = allocateFromRuns(
+      sources.filter((source) => source.typeID === line.typeID),
+      line.quantity
+    );
+    if (usedRuns.length === 0) return [];
+    const quantity = usedRuns.reduce((sum, used) => sum + used.quantity, 0);
+    const cost = usedRuns.reduce((sum, used) => sum + used.cost, 0);
+    const charged = Math.min(
+      line.remainingQuantity,
+      Math.max(0, quantity - (line.quantity - line.remainingQuantity))
+    );
+    const replaced = charged > 0 ? (line.lineCost / line.remainingQuantity) * charged : 0;
+    return [{ typeID: line.typeID, quantity, cost, replaced, usedRuns }];
+  });
+}

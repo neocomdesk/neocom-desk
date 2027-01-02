@@ -43,11 +43,11 @@ export function useRunLoss(characterId: number, losses: readonly ProductionLossR
 
   function openLoss(row: ProductionRunSummary, existing?: ProductionLossRecord) {
     const otherLost = row.quantityLost - (existing?.quantity ?? 0);
-    const unaccounted = Math.max(0, row.run.quantity - row.quantitySold - otherLost);
+    const unaccounted = Math.max(0, row.netQuantity - row.quantitySold - otherLost);
     const base: LossDialogState = {
       runId: row.run.id,
-      runQuantity: row.run.quantity,
-      totalCost: row.run.totalCost,
+      runQuantity: row.netQuantity,
+      totalCost: row.netCost,
       quantitySold: row.quantitySold,
       otherLost,
       unaccounted,

@@ -3,7 +3,11 @@ import type { SkillLevels } from '@/engine/industry/types';
 import type { ResolvedStandings } from '@/engine/market/standings';
 import type { ProductionRunRecord } from '@/db';
 import type { ProductionRunSummary } from './productionRunSummary';
-import { ProductionRunLostBadge, ProductionRunStatusChip } from './ProductionRunStatusChip';
+import {
+  ProductionRunLostBadge,
+  ProductionRunUsedBadge,
+  ProductionRunStatusChip,
+} from './ProductionRunStatusChip';
 import { RealizedProfitCell } from './RealizedProfitCell';
 import { SoldSplitButton } from './SaleLinkingControls';
 import type { SaleLinking } from './useSaleLinking';
@@ -98,6 +102,7 @@ export function statusColumn<Row extends ProductionRunSummary>(t: T): DataTableC
     sortValue: (r) => r.status,
     render: (r) => (
       <span className="inline-flex items-center justify-end gap-1.5">
+        {r.quantityUsed > 0 && <ProductionRunUsedBadge count={r.quantityUsed} />}
         {r.quantityLost > 0 && <ProductionRunLostBadge count={r.quantityLost} />}
         <ProductionRunStatusChip status={r.status} />
       </span>

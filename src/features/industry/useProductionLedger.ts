@@ -1,5 +1,7 @@
 import { isInventionRun } from './inventionPlan';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useMemo } from 'react';
+import { usedByRun, type RunUsage } from '@/engine/industry/usedRuns';
 import {
   db,
   type ProductionLossRecord,
@@ -15,9 +17,11 @@ const NO_LOSSES: ProductionLossRecord[] = [];
 
 export interface ProductionLedger {
   runs: ProductionRunRecord[];
+  allRuns: ProductionRunRecord[];
   saleLinks: ProductionSaleLinkRecord[];
   orderWatches: ProductionOrderWatchRecord[];
   losses: ProductionLossRecord[];
+  used: Map<string, RunUsage>;
 }
 
 export async function loadProductionRuns(characterId: number): Promise<ProductionRunRecord[]> {
@@ -60,5 +64,7 @@ export function useProductionLedger(
       () => db.productionLosses.where('characterId').equals(characterId).toArray(),
       [characterId]
     ) ?? NO_LOSSES;
-  return { runs, saleLinks, orderWatches, losses };
+  const allRuns = useLiveQuery(() => loadProductionRuns(characterId), [characterId]) ?? NO_RUNS;
+  const used = useMemo(() => usedByRun(allRuns), [allRuns]);
+  return { runs, allRuns, saleLinks, orderWatches, losses, used };
 }

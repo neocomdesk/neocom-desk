@@ -28,6 +28,9 @@ function summary(): ProductionRunSummary {
     saleLinks: [],
     losses: [],
     quantityLost: 3,
+    quantityUsed: 0,
+    netQuantity: 10,
+    netCost: 1000,
     orderWatches: [],
     profit: {
       totalCost: 1000,
@@ -57,6 +60,7 @@ describe('productionRunsCsvColumns', () => {
       'industry.realizedRevenue',
       'industry.realizedProfit',
       'industry.productionRunColumnSold',
+      'industry.csvQuantityUsed',
       'industry.csvQuantityLost',
       'industry.productionRunColumnStatus',
     ]);
@@ -70,6 +74,7 @@ describe('productionRunsCsvColumns', () => {
       800,
       -215,
       4,
+      0,
       3,
       'industry.productionRunStatusOpen',
     ]);
@@ -85,6 +90,7 @@ describe('productionLogRunsCsvColumns', () => {
       'industry.quantity',
       'industry.totalCost',
       'industry.productionRunColumnSold',
+      'industry.csvQuantityUsed',
       'industry.csvQuantityLost',
       'industry.realizedProfit',
       'industry.productionRunColumnStatus',

@@ -317,6 +317,7 @@ Sections: Prices (materials basis, ore/owned/built rules, product), Materials (M
 Panel "Production Runs", collapsible only once a run exists (folded by default then; with no runs it shows the empty state open), rollup in header ("N runs - profit - open"), `TableActionsMenu` CSV (`build-plan-runs`), Log Production button.
 
 - Log Production modal (hero button, panel button, or Active Jobs seed): Quantity, Material cost, Job fee (`SourcingInput`s, no validation: blank = 0), live Total cost, Save. Defaults = plan's live quantity/material cost/job fee, or a job seed (job runs x yield, the job's ESI fee, and the plan's material estimate at the job's runs; ESI reports no materials). The form waits for prices, blueprint offers and order books before filling in. Writes `productionRuns` (Dexie), `scheduleSync`.
+- Built materials: when other logged runs hold unsold units of one of the plan's direct materials, the Log Production form lists them under "Use your own builds" with a checkbox per material (oldest run first, up to the plan's need). Ticking one swaps the plan's charge for those units with their run's cost in Material cost. The source run counts them as used (Status shows "N used"), and they leave its unsold units and cost, auto-linked sales, write-offs and Stock Cost Basis. Deleting the new run gives them back (`engine/industry/usedRuns.ts`).
 - Table columns: Logged, Quantity, Total cost, Qty sold ("sold / made"), Realized profit (with `RealizedProfitBreakdown`; no separate revenue column), Status (new / open / closed), actions (Sold split button: link past sale, watch open order, manual sale; Edit). Empty state `industry.productionRunsEmptyTitle/Hint`.
 - Edit run modal: same three fields, linked sales + watched orders lists with unlink / unwatch icons, "Delete run" danger button (no confirm in this modal; a confirm modal exists in `SaleLinkingControls.tsx:268` for the other path).
 - Realized profit (`engine/industry/realizedProfit.ts`): confirmed sales only; sales tax on all, broker only on watched-order revenue. Full Logs view: other doc.
@@ -588,6 +589,12 @@ Plan page
 - Keyboard: reorder groups, plan reorder, Industry shortcuts beyond `go-to-industry`.
 
 ## What viewers ask
+
+### I build T1 items and then turn them into T2. Is that tracked?
+
+Yes. Log the T1 run, then when you log the T2 run tick the T1 item under **Use your own builds**. Its cost moves to the T2 run and the T1 run shows those units as used.
+
+- Also asked as: T2 cost, use my own components, T1 into T2
 
 ### How do I plan a build?
 

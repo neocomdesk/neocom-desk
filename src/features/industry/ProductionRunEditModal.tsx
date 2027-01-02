@@ -9,10 +9,15 @@ import { DialogFooter } from '@/components/ui/DialogFooter';
 import { InlineError } from '@/components/ui/InlineError';
 import { Field, Fields } from '@/components/ui/Fields';
 import * as Icon from '@/components/ui/icons';
+import { Checkbox } from '@/components/ui/Checkbox';
+import { tappableRowClassName } from '@/components/ui/controlStyles';
+import { cx } from '@/lib/cx';
+import type { BuiltInputOffer } from '@/engine/industry/usedRuns';
 import { SourcingInput } from './SourcingInput';
 import type { ProductionRunSummary } from './productionRunSummary';
 import { validateProductionRunInput, type ProductionRunInput } from './productionRunInput';
 import { formatIsk } from '@/lib/isk';
+import { formatCount } from '@/lib/formatCount';
 import { unmaskNumber } from '@/lib/numberMask';
 
 interface RunForm {
@@ -95,6 +100,14 @@ export function ProductionRunEditModal({
             onDirtyChange={setDirty}
           />
           {saveFailed && <InlineError>{t('industry.productionRunSaveError')}</InlineError>}
+          {row.run.usedRuns && (
+            <p className="text-[0.6875rem] text-text-dim">
+              {t('industry.includesBuiltInputs', {
+                count: row.run.usedRuns.reduce((sum, used) => sum + used.quantity, 0),
+                cost: formatIsk(row.run.usedRuns.reduce((sum, used) => sum + used.cost, 0)),
+              })}
+            </p>
+          )}
           {(row.saleLinks.length > 0 || row.orderWatches.length > 0) && (
             <div className="space-y-1 border-t border-line pt-3">
               <p className={eyebrowClassName}>{t('industry.linkedSales')}</p>
@@ -170,6 +183,7 @@ interface ProductionRunFormProps {
   initial: Pick<ProductionRunRecord, 'quantity' | 'materialCost' | 'jobFee'> | null;
   onSubmit: (input: ProductionRunInput) => void;
   submitLabel?: string;
+  builtInputs?: readonly (BuiltInputOffer & { name: string })[];
 }
 
 export function ProductionRunForm({
@@ -179,10 +193,12 @@ export function ProductionRunForm({
   initial,
   onSubmit,
   submitLabel,
+  builtInputs = [],
 }: ProductionRunFormProps) {
   const [form, onChange] = useState<RunForm>(() => (initial ? runForm(initial) : EMPTY_FORM));
   const { t } = useTranslation();
   const [attempted, setAttempted] = useState(false);
+  const [usedTypes, setUsedTypes] = useState<ReadonlySet<number>>(new Set());
   const quantityErrorId = useId();
   const costErrorId = useId();
   const input: ProductionRunInput = {
@@ -201,7 +217,19 @@ export function ProductionRunForm({
     setAttempted(true);
     const found = validateProductionRunInput(input);
     if (found.quantity || found.cost) return;
-    onSubmit(input);
+    const usedRuns = builtInputs
+      .filter((offer) => usedTypes.has(offer.typeID))
+      .flatMap((offer) => offer.usedRuns);
+    onSubmit(usedRuns.length > 0 ? { ...input, usedRuns } : input);
+  }
+
+  function toggleBuilt(offer: BuiltInputOffer, use: boolean) {
+    const next = new Set(usedTypes);
+    if (use) next.add(offer.typeID);
+    else next.delete(offer.typeID);
+    setUsedTypes(next);
+    const change = (offer.cost - offer.replaced) * (use ? 1 : -1);
+    onChange({ ...form, materialCost: String(Math.max(0, Math.round(materialCost + change))) });
   }
 
   return (
@@ -215,6 +243,26 @@ export function ProductionRunForm({
       }}
     >
       {hint && <p className="text-[0.6875rem] text-text-dim">{hint}</p>}
+      {builtInputs.length > 0 && (
+        <fieldset className="space-y-1">
+          <legend className={eyebrowClassName}>{t('industry.builtInputs')}</legend>
+          {builtInputs.map((offer) => (
+            <label
+              key={offer.typeID}
+              className={cx(tappableRowClassName, 'flex cursor-pointer items-center gap-2 text-xs')}
+            >
+              <Checkbox
+                checked={usedTypes.has(offer.typeID)}
+                onChange={(event) => toggleBuilt(offer, event.target.checked)}
+              />
+              <span className="min-w-0 flex-1">
+                {formatCount(offer.quantity)} × {offer.name}
+              </span>
+              <span className="tabular-nums text-text-dim">{formatIsk(offer.cost)}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="grid grid-cols-3 gap-3">
         <Fields variant="stacked">
           <Field label={t('industry.quantity')}>
