@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
   DataTable,
@@ -7,11 +7,11 @@ import {
   StatChip,
   StatChips,
   InfoTooltip,
+  entityLinkClassName,
   ValueList,
   ValueRow,
   type DataTableColumn,
 } from '@/components/ui';
-import { STAT_CHIP_TONE_TEXT_CLASS } from '@/components/ui/statChipTone';
 import { DEFAULT_PLEX_PER_30_DAYS } from '@/engine/omegaCoverage';
 import {
   DEFAULT_TRAINING_SLOT_PLEX,
@@ -28,15 +28,15 @@ import {
   useSkillFarmSlotPlex,
 } from '@/features/character/skillFarmSettings';
 import { useSpFarmCharacters } from '@/features/character/spExtractionSettings';
+import { netToneClass } from '@/features/character/format';
 import { useExtractionPrices } from '@/features/character/useExtractionPrices';
 import { useExtractionProfitVsMedian, useFarmTraining } from '@/features/character/useSkillFarm';
-import { useEditedCell } from '@/features/industry/useEditedCell';
+import { useEditedCell, type EditedCell } from '@/features/industry/useEditedCell';
 import { formatVsMedianPct } from '@/features/market/format';
-import { loadPlexPrice } from '@/features/market/plexPrice';
+import { usePlexLoad } from '@/features/market/plexPrice';
 import { useRosterNames } from '@/features/overview/widgets/useRosterNames';
 import { fixed1 } from '@/lib/fixedFormat';
 import { formatCount } from '@/lib/formatCount';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { unmaskCount } from '@/lib/numberMask';
 
@@ -56,8 +56,51 @@ function isk(value: number | null): ReactNode {
   return value === null ? DASH : <IskAmount value={value} decimals={0} />;
 }
 
-const signTone = (value: number | null) =>
-  value === null ? ('default' as const) : value > 0 ? ('success' as const) : ('danger' as const);
+function signedIsk(value: number | null): ReactNode {
+  return <span className={value === null ? '' : netToneClass(value)}>{isk(value)}</span>;
+}
+
+function PlexCostLabel({
+  kind,
+  value,
+  fallback,
+  cell,
+  onCommit,
+}: {
+  kind: 'omega' | 'slot';
+  value: number;
+  fallback: number;
+  cell: EditedCell;
+  onCommit: (next: number) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-1">
+      {t(`skillFarm.${kind}`)}
+      <EditableCell
+        id={kind}
+        cell={cell}
+        label={t(`skillFarm.${kind}Edit`)}
+        field={(seed, onSettle) => (
+          <SourcingInput
+            label={t(`skillFarm.${kind}Input`)}
+            value={value}
+            inputMode="numeric"
+            widthClassName="w-20"
+            autoFocus
+            seed={seed}
+            onSettle={onSettle}
+            parse={unmaskCount}
+            onCommit={(next) => void onCommit(next || fallback)}
+          />
+        )}
+      >
+        {value}
+      </EditableCell>
+      {t('skillFarm.plex')}
+    </span>
+  );
+}
 
 function usePilotIds(names: ReadonlyMap<number, string> | undefined, preferred?: number) {
   const farm = useSpFarmCharacters((state) => state.value);
@@ -79,10 +122,7 @@ export function SkillFarmCheck({ characterId }: { characterId?: number }) {
   const ids = usePilotIds(names, characterId);
   const prices = useExtractionPrices(ids);
   const training = useFarmTraining(ids);
-  const plexLoad = useKeyedLoad(
-    'plex',
-    useCallback(() => loadPlexPrice().catch(() => null), [])
-  );
+  const plexLoad = usePlexLoad();
   const omegaPlex = useSkillFarmOmegaPlex((state) => state.value);
   const setOmegaPlex = useSkillFarmOmegaPlex((state) => state.setValue);
   const slotPlex = useSkillFarmSlotPlex((state) => state.value);
@@ -114,8 +154,7 @@ export function SkillFarmCheck({ characterId }: { characterId?: number }) {
       }),
     };
   });
-  const selected =
-    rows.find((row) => row.id === (picked ?? characterId)) ?? (rows[0] as PilotRow | undefined);
+  const selected = rows.find((row) => row.id === (picked ?? characterId)) ?? rows.at(0);
   const vsMedian = useExtractionProfitVsMedian(
     prices.regionId,
     selected && prices.feesById.get(selected.id)
@@ -134,14 +173,17 @@ export function SkillFarmCheck({ characterId }: { characterId?: number }) {
     plexCost: slotPlex,
   });
   const verdict = month.profit === null ? 'unknown' : month.profit > 0 ? 'pays' : 'loses';
-  const blankReason =
-    prices.injectorSell === null || prices.extractorSell === null
+  const blankReason = prices.pricesFailed
+    ? t('skillFarm.pricesFailed')
+    : prices.injectorSell === null || prices.extractorSell === null
       ? t('skillFarm.noOrders', { hub: prices.hubName })
-      : extractions === null
-        ? t('skillFarm.noTraining')
-        : plexPrice === null
-          ? t('skillFarm.noPlex')
-          : null;
+      : training.get(selected.id)?.unreadable
+        ? t('skillFarm.unreadable')
+        : extractions === null
+          ? t('skillFarm.noTraining')
+          : plexPrice === null
+            ? t('skillFarm.noPlex')
+            : null;
   const advice =
     net !== null && net <= 0
       ? t('skillFarm.adviceLoses')
@@ -154,40 +196,17 @@ export function SkillFarmCheck({ characterId }: { characterId?: number }) {
       <Trans i18nKey={key} components={[<IskAmount key="price" value={price} decimals={0} />]} />
     );
 
-  const plexCostLabel = (
-    id: 'omega' | 'slot',
-    value: number,
-    commit: (next: number) => Promise<void>,
-    fallback: number
-  ) => (
-    <span className="inline-flex flex-wrap items-center gap-x-1">
-      {t(`skillFarm.${id}`)}
-      <EditableCell
-        id={id}
-        cell={cell}
-        label={t(`skillFarm.${id}Edit`)}
-        field={(seed, onSettle) => (
-          <SourcingInput
-            label={t(`skillFarm.${id}Input`)}
-            value={value}
-            inputMode="numeric"
-            widthClassName="w-20"
-            autoFocus
-            seed={seed}
-            onSettle={onSettle}
-            parse={unmaskCount}
-            onCommit={(next) => void commit(next || fallback)}
-          />
-        )}
-      >
-        {value}
-      </EditableCell>
-      {t('skillFarm.plex')}
-    </span>
-  );
-
   const columns: DataTableColumn<PilotRow>[] = [
-    { id: 'pilot', header: t('skillFarm.column.pilot'), render: (row) => row.name },
+    {
+      id: 'pilot',
+      header: t('skillFarm.column.pilot'),
+      render: (row) =>
+        rows.length > 1 ? (
+          <span className={entityLinkClassName('font-medium')}>{row.name}</span>
+        ) : (
+          row.name
+        ),
+    },
     {
       id: 'ready',
       header: t('skillFarm.column.ready'),
@@ -204,11 +223,7 @@ export function SkillFarmCheck({ characterId }: { characterId?: number }) {
       id: 'month',
       header: t('skillFarm.column.month'),
       align: 'right',
-      render: (row) => (
-        <span className={STAT_CHIP_TONE_TEXT_CLASS[signTone(row.month.profit)]}>
-          {isk(row.month.profit)}
-        </span>
-      ),
+      render: (row) => signedIsk(row.month.profit),
     },
   ];
 
@@ -219,7 +234,7 @@ export function SkillFarmCheck({ characterId }: { characterId?: number }) {
           {t('skillFarm.subtitle', { name: selected.name, hub: prices.hubName })}
         </p>
         <p
-          className={`flex flex-wrap items-baseline justify-between gap-x-3 text-xl font-semibold tabular-nums ${STAT_CHIP_TONE_TEXT_CLASS[signTone(month.profit)]}`}
+          className={`flex flex-wrap items-baseline justify-between gap-x-3 text-xl font-semibold tabular-nums ${month.profit === null ? '' : netToneClass(month.profit)}`}
         >
           <span>{t(`skillFarm.verdict.${verdict}`)}</span>
           {month.profit !== null && <span>{isk(month.profit)}</span>}
@@ -241,35 +256,61 @@ export function SkillFarmCheck({ characterId }: { characterId?: number }) {
           value={isk(month.extractorCost === null ? null : -month.extractorCost)}
         />
         <ValueRow
-          label={plexCostLabel('omega', omegaPlex, setOmegaPlex, DEFAULT_PLEX_PER_30_DAYS)}
+          label={
+            <PlexCostLabel
+              kind="omega"
+              value={omegaPlex}
+              fallback={DEFAULT_PLEX_PER_30_DAYS}
+              cell={cell}
+              onCommit={setOmegaPlex}
+            />
+          }
           note={at(plexPrice, 'skillFarm.at')}
           value={isk(month.plexIsk === null ? null : -month.plexIsk)}
         />
       </ValueList>
 
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="text-sm">{t('skillFarm.breakEven')}</span>
-        <span className="text-xl font-semibold tabular-nums">{isk(month.breakEvenPlex)}</span>
-      </div>
+      {month.breakEvenPlex !== null && (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className="text-sm">{t('skillFarm.breakEven')}</span>
+          <span className="text-xl font-semibold tabular-nums">{isk(month.breakEvenPlex)}</span>
+        </div>
+      )}
 
       <ValueList className="border-y border-line py-2">
         <ValueRow
           label={
             <span className="inline-flex flex-wrap items-center gap-x-1">
-              {plexCostLabel('slot', slotPlex, setSlotPlex, DEFAULT_TRAINING_SLOT_PLEX)}
+              <PlexCostLabel
+                kind="slot"
+                value={slotPlex}
+                fallback={DEFAULT_TRAINING_SLOT_PLEX}
+                cell={cell}
+                onCommit={setSlotPlex}
+              />
               <InfoTooltip
                 label={t('common.aboutLabel', { label: t('skillFarm.slot') })}
                 content={t('skillFarm.slotHint')}
               />
             </span>
           }
-          value={isk(slot.profit)}
-          tone={signTone(slot.profit)}
+          value={
+            slot.profit === null ? (
+              DASH
+            ) : (
+              <span className={netToneClass(slot.profit)}>
+                <Trans
+                  i18nKey={slot.profit > 0 ? 'skillFarm.slotPays' : 'skillFarm.slotLoses'}
+                  components={[<IskAmount key="isk" value={Math.abs(slot.profit)} decimals={0} />]}
+                />
+              </span>
+            )
+          }
         />
       </ValueList>
 
       <StatChips>
-        <StatChip label={t('skillFarm.perExtraction')} value={isk(net)} tone={signTone(net)} />
+        <StatChip label={t('skillFarm.perExtraction')} value={signedIsk(net)} />
         {vsMedian !== null && (
           <StatChip
             label={t('market.itemFacts.vs90d')}
@@ -280,18 +321,16 @@ export function SkillFarmCheck({ characterId }: { characterId?: number }) {
       </StatChips>
       {advice && <p className="text-sm text-warning">{advice}</p>}
 
-      {rows.length > 1 && (
-        <DataTable
-          columns={columns}
-          rows={rows}
-          rowKey={(row) => row.id}
-          label={t('skillFarm.pilots')}
-          responsive="table"
-          density="compact"
-          selectedRowKey={selected.id}
-          onRowClick={(row) => setPicked(row.id)}
-        />
-      )}
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.id}
+        label={t('skillFarm.pilots')}
+        responsive="table"
+        density="compact"
+        selectedRowKey={rows.length > 1 ? selected.id : null}
+        onRowClick={rows.length > 1 ? (row) => setPicked(row.id) : undefined}
+      />
     </div>
   );
 }

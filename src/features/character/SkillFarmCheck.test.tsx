@@ -12,6 +12,7 @@ vi.mock('@/features/overview/widgets/useRosterNames', () => {
 vi.mock('@/features/character/useExtractionPrices', () => ({
   useExtractionPrices: () => ({
     hubName: 'Jita',
+    pricesFailed: false,
     regionId: 10000002,
     loaded: true,
     netById: new Map([[1, quote.injector === null ? null : quote.injector - 400_000_000]]),
@@ -21,10 +22,12 @@ vi.mock('@/features/character/useExtractionPrices', () => ({
   }),
 }));
 vi.mock('@/features/character/useSkillFarm', () => {
-  const training = new Map([[1, { totalSp: 20_000_000, spPerHour: 2_700 }]]);
+  const training = new Map([[1, { totalSp: 20_000_000, spPerHour: 2_700, unreadable: false }]]);
   return { useFarmTraining: () => training, useExtractionProfitVsMedian: () => null };
 });
-vi.mock('@/features/market/plexPrice', () => ({ loadPlexPrice: async () => quote.plex }));
+vi.mock('@/features/market/plexPrice', () => ({
+  usePlexLoad: () => ({ status: 'ready', data: quote.plex }),
+}));
 
 describe('SkillFarmCheck', () => {
   beforeEach(() => {

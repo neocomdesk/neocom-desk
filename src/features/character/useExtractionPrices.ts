@@ -21,6 +21,7 @@ export interface ExtractionNets {
   hubName: string;
   regionId: number;
   loaded: boolean;
+  pricesFailed: boolean;
   netById: ReadonlyMap<number, number | null>;
   feesById: ReadonlyMap<number, OrderFeeContext>;
   injectorSell: number | null;
@@ -68,7 +69,7 @@ export function useExtractionPrices(characterIds: readonly number[]): Extraction
         feesById.set(id, fees);
         netById.set(id, extractionNet(injectorSell, extractorSell, fees));
       });
-      return { netById, feesById, injectorSell, extractorSell };
+      return { netById, feesById, injectorSell, extractorSell, pricesFailed: prices === null };
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `idsKey` is the id set's identity
     [hub, percent, idsKey]
@@ -81,6 +82,7 @@ export function useExtractionPrices(characterIds: readonly number[]): Extraction
     hubName: hub.systemName,
     regionId: hub.regionId,
     loaded: result.status === 'ready' && characterIds.every((id) => netById.has(id)),
+    pricesFailed: result.data?.pricesFailed ?? false,
     netById,
     feesById: result.data?.feesById ?? NO_FEES,
     injectorSell: result.data?.injectorSell ?? null,

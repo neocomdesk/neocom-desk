@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { extractionProfitHistory } from '@/engine/skills/skillFarm';
 import type { OrderFeeContext } from '@/engine/market/orderFees';
 import { priceVsMedianPct } from '@/engine/market/priceVsMedian';
+import { classifySkillQueue } from '@/engine/skills/queueStatus';
 import {
   LARGE_SKILL_INJECTOR_TYPE_ID,
   SKILL_EXTRACTOR_TYPE_ID,
@@ -17,6 +18,7 @@ import { useNow } from '@/lib/useNow';
 export interface FarmTraining {
   totalSp: number | null;
   spPerHour: number | null;
+  unreadable: boolean;
 }
 
 async function loadTraining(characterId: number, nowMs: number): Promise<FarmTraining> {
@@ -24,16 +26,13 @@ async function loadTraining(characterId: number, nowMs: number): Promise<FarmTra
     loadCharacterSkills(characterId).catch(() => null),
     loadCharacterSkillQueue(characterId).catch(() => null),
   ]);
-  const training = queue?.data.find(
-    (entry) =>
-      entry.start_date !== undefined &&
-      entry.finish_date !== undefined &&
-      Date.parse(entry.start_date) <= nowMs &&
-      Date.parse(entry.finish_date) > nowMs
+  const training = classifySkillQueue(queue?.data ?? [], nowMs).find(
+    (row) => row.status === 'training'
   );
   return {
     totalSp: skills?.data.total_sp ?? null,
-    spPerHour: training ? heroSpPerHour(training) : null,
+    spPerHour: training ? heroSpPerHour(training.entry) : null,
+    unreadable: skills === null || queue === null,
   };
 }
 

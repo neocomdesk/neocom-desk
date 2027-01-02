@@ -25963,8 +25963,12 @@
     "subtitle": "{{name}}，30天，{{hub}}价格",
     "noOrders": "{{hub}}没有卖单",
     "noTraining": "当前没有训练中的技能",
+    "pricesFailed": "无法加载价格",
+    "unreadable": "无法读取该飞行员的技能",
+    "slotPays": "盈利<0/>",
+    "slotLoses": "亏损<0/>",
     "noPlex": "没有PLEX价格",
-    "sell": "出售{{amount}}个注射器",
+    "sell": "出售{{amount}}个注入器",
     "buy": "购买{{amount}}个提取器",
     "omega": "Omega",
     "slot": "额外训练位",
@@ -25985,7 +25989,7 @@
     "verdict": {
       "pays": "养号有利润",
       "loses": "养号亏损",
-      "unknown": "无法估算此账号"
+      "unknown": "无法估算养号收益"
     },
     "column": {
       "pilot": "飞行员",

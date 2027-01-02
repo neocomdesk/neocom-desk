@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useRosterNames } from './useRosterNames';
 import { CharacterScopeReadout } from '@/features/character/CharacterScopeReadout';
-import { SkillFarmButton } from '@/features/character/SkillFarmButton';
 import {
   Button,
   entityLinkClassName,
@@ -31,6 +30,7 @@ import { chartLayout } from './charts/sizing';
 import { useWidgetView } from './data/useWidgetView';
 import { getKind, widgetKeys, type WidgetSize } from './kinds';
 import { endpointsOf } from './data/models';
+import { KIND_FOOTERS } from './kindFooters';
 import { Chart } from './charts/Chart';
 import { Donut } from './charts/Donut';
 import type { Widget as WidgetModel } from './layout';
@@ -571,16 +571,8 @@ function WidgetFrame({
     );
   }
 
-  if (widget.kind === 'sp' && state === 'ok' && menu !== undefined && !inertTitle && !editing) {
-    body = (
-      <>
-        {body}
-        <div className="px-3 pb-3">
-          <SkillFarmButton characterId={characterId ?? undefined} />
-        </div>
-      </>
-    );
-  }
+  const Footer =
+    menu !== undefined && !inertTitle && !editing ? KIND_FOOTERS[widget.kind] : undefined;
 
   const card = (
     <section
@@ -664,6 +656,7 @@ function WidgetFrame({
       <div className="flex-1" style={settling ? { minHeight: reserved() } : undefined}>
         <div ref={measureRef}>{body}</div>
       </div>
+      {Footer && <Footer characterId={characterId ?? undefined} />}
       {editControls}
       {scope.fallbackNote && !asksCorporation && state === 'ok' && characterId !== null && (
         <div className="border-t border-line px-3 py-1.5">
