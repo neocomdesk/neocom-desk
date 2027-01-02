@@ -27213,5 +27213,46 @@
     "discordInstead": "Stattdessen auf Discord posten",
     "sent": "Feedback gesendet. Danke.",
     "unavailable": "Das Feedback-Formular konnte nicht geöffnet werden."
+  },
+  "skillFarm": {
+    "open": "Lohnt sich das Farmen?",
+    "title": "Skillfarm",
+    "subtitle": "{{name}}, 30 Tage, Preise in {{hub}}",
+    "noOrders": "Keine Verkaufsaufträge in {{hub}}",
+    "noTraining": "Kein Skill im Training",
+    "pricesFailed": "Preise konnten nicht geladen werden",
+    "unreadable": "Skills dieses Piloten nicht lesbar",
+    "slotPays": "Bringt <0/>",
+    "slotLoses": "Verliert <0/>",
+    "noPlex": "Kein PLEX-Preis",
+    "sell": "{{amount}} Injektoren verkaufen",
+    "buy": "{{amount}} Extraktoren kaufen",
+    "omega": "Omega",
+    "slot": "Zusätzlicher Trainingsplatz",
+    "plex": "PLEX",
+    "omegaEdit": "PLEX-Kosten für Omega bearbeiten",
+    "omegaInput": "PLEX für 30 Tage Omega",
+    "slotEdit": "PLEX-Kosten eines Trainingsplatzes bearbeiten",
+    "slotInput": "PLEX für 30 Tage zusätzlichen Trainingsplatz",
+    "slotHint": "Gewinn durch einen weiteren trainierenden Charakter auf einem Account, der bereits Omega bezahlt.",
+    "at": "zu <0/>",
+    "atLessFees": "zu <0/>, abzüglich Gebühren",
+    "breakEven": "Lohnt sich nur bei PLEX unter",
+    "perExtraction": "Pro Extraktion",
+    "vs90dHint": "Gewinn pro Extraktion am letzten vollen Tag, aus Durchschnittspreisen der Region, im Vergleich zum 90-Tage-Median.",
+    "adviceLoses": "Nicht extrahieren: Jede Extraktion macht Verlust.",
+    "adviceBelow": "Abwarten: Eine Extraktion bringt gerade weniger als üblich.",
+    "pilots": "Piloten",
+    "verdict": {
+      "pays": "Farmen lohnt sich",
+      "loses": "Farmen macht Verlust",
+      "unknown": "Farm nicht berechenbar"
+    },
+    "column": {
+      "pilot": "Pilot",
+      "ready": "Bereit",
+      "worthNow": "Aktueller Wert",
+      "month": "30 Tage"
+    }
   }
 }

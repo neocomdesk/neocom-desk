@@ -28394,5 +28394,46 @@
     "discordInstead": "Publicarlo en Discord",
     "sent": "Comentarios enviados. Gracias.",
     "unavailable": "No se pudo abrir el formulario."
+  },
+  "skillFarm": {
+    "open": "¿Merece la pena la granja?",
+    "title": "Granja de habilidades",
+    "subtitle": "{{name}}, 30 días, precios de {{hub}}",
+    "noOrders": "No hay órdenes de venta en {{hub}}",
+    "noTraining": "No se está entrenando nada",
+    "pricesFailed": "No se pudieron cargar los precios",
+    "unreadable": "No se pudieron leer las habilidades de este piloto",
+    "slotPays": "Gana <0/>",
+    "slotLoses": "Pierde <0/>",
+    "noPlex": "Sin precio de PLEX",
+    "sell": "Vender {{amount}} inyectores",
+    "buy": "Comprar {{amount}} extractores",
+    "omega": "Omega",
+    "slot": "Espacio de entrenamiento adicional",
+    "plex": "PLEX",
+    "omegaEdit": "Editar el coste en PLEX de Omega",
+    "omegaInput": "PLEX por 30 días de Omega",
+    "slotEdit": "Editar el coste en PLEX de un espacio de entrenamiento",
+    "slotInput": "PLEX por 30 días de un espacio de entrenamiento adicional",
+    "slotHint": "Beneficio de un personaje más entrenando en una cuenta que ya paga Omega.",
+    "at": "a <0/>",
+    "atLessFees": "a <0/>, menos comisiones",
+    "breakEven": "Solo compensa si el PLEX está por debajo de",
+    "perExtraction": "Por extracción",
+    "vs90dHint": "Beneficio por extracción del último día completo, con precios medios de la región, frente a su mediana de 90 días.",
+    "adviceLoses": "No extraigas: cada extracción pierde ISK.",
+    "adviceBelow": "Espera: ahora una extracción rinde menos de lo habitual.",
+    "pilots": "Pilotos",
+    "verdict": {
+      "pays": "La granja da beneficio",
+      "loses": "La granja pierde dinero",
+      "unknown": "No se puede calcular esta granja"
+    },
+    "column": {
+      "pilot": "Piloto",
+      "ready": "Listas",
+      "worthNow": "Valor actual",
+      "month": "30 días"
+    }
   }
 }

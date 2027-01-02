@@ -25976,5 +25976,46 @@
     "discordInstead": "改为发到 Discord",
     "sent": "反馈已发送，谢谢。",
     "unavailable": "无法打开反馈表单。"
+  },
+  "skillFarm": {
+    "open": "养号划算吗？",
+    "title": "技能养号",
+    "subtitle": "{{name}}，30天，{{hub}}价格",
+    "noOrders": "{{hub}}没有卖单",
+    "noTraining": "当前没有训练中的技能",
+    "pricesFailed": "无法加载价格",
+    "unreadable": "无法读取该飞行员的技能",
+    "slotPays": "盈利<0/>",
+    "slotLoses": "亏损<0/>",
+    "noPlex": "没有PLEX价格",
+    "sell": "出售{{amount}}个注入器",
+    "buy": "购买{{amount}}个提取器",
+    "omega": "Omega",
+    "slot": "额外训练位",
+    "plex": "PLEX",
+    "omegaEdit": "编辑Omega的PLEX成本",
+    "omegaInput": "30天Omega所需PLEX",
+    "slotEdit": "编辑训练位的PLEX成本",
+    "slotInput": "30天额外训练位所需PLEX",
+    "slotHint": "在已开通Omega的账号上多训练一个角色的利润。",
+    "at": "单价<0/>",
+    "atLessFees": "单价<0/>，扣除手续费",
+    "breakEven": "PLEX低于此价才划算",
+    "perExtraction": "每次提取",
+    "vs90dHint": "最近一个完整日的单次提取利润（按星域均价），与其90天中位数比较。",
+    "adviceLoses": "不要提取：每次都会亏ISK。",
+    "adviceBelow": "建议暂缓：当前单次提取利润低于平时。",
+    "pilots": "飞行员",
+    "verdict": {
+      "pays": "养号有利润",
+      "loses": "养号亏损",
+      "unknown": "无法估算养号收益"
+    },
+    "column": {
+      "pilot": "飞行员",
+      "ready": "可提取",
+      "worthNow": "现值",
+      "month": "30天"
+    }
   }
 }

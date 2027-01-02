@@ -25976,5 +25976,46 @@
     "discordInstead": "代わりに Discord に投稿する",
     "sent": "フィードバックを送信しました。ありがとうございます。",
     "unavailable": "フィードバックフォームを開けませんでした。"
+  },
+  "skillFarm": {
+    "open": "ファーミングは得？",
+    "title": "スキルファーム",
+    "subtitle": "{{name}}、30日間、{{hub}}の価格",
+    "noOrders": "{{hub}}に売り注文がありません",
+    "noTraining": "トレーニング中のスキルがありません",
+    "pricesFailed": "価格を読み込めませんでした",
+    "unreadable": "このパイロットのスキルを読み込めませんでした",
+    "slotPays": "黒字<0/>",
+    "slotLoses": "赤字<0/>",
+    "noPlex": "PLEXの価格がありません",
+    "sell": "インジェクター{{amount}}個を売却",
+    "buy": "エクストラクター{{amount}}個を購入",
+    "omega": "オメガ",
+    "slot": "追加トレーニング枠",
+    "plex": "PLEX",
+    "omegaEdit": "オメガのPLEXコストを編集",
+    "omegaInput": "オメガ30日分のPLEX",
+    "slotEdit": "トレーニング枠のPLEXコストを編集",
+    "slotInput": "追加トレーニング枠30日分のPLEX",
+    "slotHint": "すでにオメガを支払っているアカウントで、もう1キャラクターをトレーニングした場合の利益です。",
+    "at": "単価<0/>",
+    "atLessFees": "単価<0/>、手数料を差し引き",
+    "breakEven": "PLEXがこの価格未満なら黒字",
+    "perExtraction": "抽出1回あたり",
+    "vs90dHint": "直近の完了した1日の抽出1回あたりの利益（リージョン平均価格）を、90日間の中央値と比較します。",
+    "adviceLoses": "抽出しないでください。1回ごとにISKが減ります。",
+    "adviceBelow": "待つのがおすすめです。今は抽出の利益が普段より低めです。",
+    "pilots": "パイロット",
+    "verdict": {
+      "pays": "ファーミングは黒字",
+      "loses": "ファーミングは赤字",
+      "unknown": "このファームは計算できません"
+    },
+    "column": {
+      "pilot": "パイロット",
+      "ready": "抽出可能",
+      "worthNow": "現在の価値",
+      "month": "30日間"
+    }
   }
 }
