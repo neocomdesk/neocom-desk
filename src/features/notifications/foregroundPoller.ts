@@ -3,6 +3,7 @@ import type { ReachPath } from './reachPaths';
 import { POLL_INTERVAL_MS } from './pollInterval';
 import type { ContractNotificationFire } from '@/engine/notificationDiffs';
 import type { ProjectionRow } from '@/engine/projection';
+import type { NotificationEventId } from './events';
 import { MINUTE_MS } from '@/lib/age';
 import { mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { useActiveCharacter } from '@/stores/activeCharacter';
@@ -25,6 +26,7 @@ import { settleFillTimes } from './fillTimeSettle';
 import type { EventEnabledMap, EveTypeEnabledMap } from './eventSelection';
 import { readNotificationPermission } from './permission';
 import { uploadProjectionRows } from './projectionUpload';
+import { discordDmEvents, hasDiscordDm } from './discordDmState';
 import { rebuildProjection } from './projectionRebuild';
 import type {
   ServerEventInputs,
@@ -123,6 +125,9 @@ export interface PollDependencies {
     characterId: number,
     events: readonly ServerPushedEventId[]
   ) => Promise<ServerEventInputs>;
+  discordDmEventsFor?: (characterId: number) => ReadonlySet<NotificationEventId>;
+  hasDiscordDm?: () => boolean;
+  uploadDiscordDm?: (rowsByCharacter: ReadonlyMap<number, ProjectionRow[]>) => Promise<void>;
 }
 
 let inFlightPoll: Promise<void> | null = null;
@@ -144,15 +149,18 @@ async function forgetWhileOff(deps: PollDependencies): Promise<void> {
 }
 
 async function runForegroundPollOnce(deps: PollDependencies): Promise<void> {
-  if (!(await deps.masterEnabled())) return forgetWhileOff(deps);
+  const dmWanted = deps.hasDiscordDm?.() ?? false;
+  const master = await deps.masterEnabled();
+  if (!master && !dmWanted) return forgetWhileOff(deps);
 
-  const [browserAllowed, feedEnabled] = await Promise.all([
+  const [browserAllowed, feedAllowed] = await Promise.all([
     deps.browserChannelEnabled(),
     deps.feedChannelEnabled(),
   ]);
   const openOff = (await deps.pathsOff?.())?.has('open') ?? false;
-  const browserEnabled = browserAllowed && deps.permission() === 'granted';
-  if (!browserEnabled && !feedEnabled) return forgetWhileOff(deps);
+  const browserEnabled = master && browserAllowed && deps.permission() === 'granted';
+  const feedEnabled = master && feedAllowed;
+  if (!browserEnabled && !feedEnabled && !dmWanted) return forgetWhileOff(deps);
   const channels: LiveChannels = {
     browser: browserEnabled,
     feed: feedEnabled,
@@ -238,6 +246,12 @@ export function liveDependencies(): PollDependencies {
     eveTypePrefsFor: async (characterId) =>
       characterEveTypePrefs(await currentNotificationPreferences(), characterId),
     permission: () => readNotificationPermission(),
+    discordDmEventsFor: discordDmEvents,
+    hasDiscordDm,
+    uploadDiscordDm: async (rows) => {
+      const { uploadDiscordDmRows } = await import('./discordDmUpload');
+      await uploadDiscordDmRows(rows);
+    },
     notify: sendBrowserNotification,
     recordToFeed: recordFeedNotification,
     walletFoldEnabled: async (characterId) =>

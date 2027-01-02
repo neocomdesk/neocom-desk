@@ -542,11 +542,13 @@ export function BuildPlanDetail({
               ? {
                   quantity: productQuantity ?? 0,
                   materialCost: result.materialCost,
+                  materials: result.materials,
                   jobFee: result.jobFee.total,
                 }
               : null
           }
           defaultsPending={materialCostPending}
+          nameFor={(typeID) => nameForType(catalog, typeID)}
           productTypeID={entry.productTypeID}
           productName={entry.productName}
           skills={modifiers.skills}

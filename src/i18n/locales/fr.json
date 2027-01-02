@@ -4970,6 +4970,19 @@
     "csvUnresolvedReason": "Raison de l'échec",
     "csvUnpriced": "Sans prix",
     "csvQuantityLost": "Perdu",
+    "builtInputs": "Utiliser vos propres productions",
+    "otherMaterialCost": "Autres matériaux",
+    "builtCost": "De vos productions",
+    "builtUsedIn": "Utilisé en production",
+    "builtFrom": "Fabriqué avec vos productions",
+    "builtDeletedRun": "Une production supprimée",
+    "builtOffer": "{{available}} invendus · {{unit}} pièce",
+    "builtLinkCost": "coût {{cost}}",
+    "quantityLeftOf": "{{left}} sur {{total}}",
+    "runsSummaryUsed": "{{count}} utilisées en production",
+    "runsSummaryBuilt": "fabriqué avec vos productions",
+    "usedCostNote": "−{{cost}} reporté en production",
+    "csvQuantityUsed": "Quantité utilisée en production",
     "csvErrand": "Section",
     "csvSubBuildRuns": "Cycles de fabrication",
     "csvPriceSource": "Source du prix",
@@ -5576,15 +5589,15 @@
       "ownedNotSoldHint": "Ce que se vendraient les matériaux possédés que cette tâche utilise. Vous les gardez invendus, ils comptent donc comme un coût quand le profit utilise la valeur de revente.",
       "profitIfSoldNow": "Profit si vendu maintenant",
       "profitIfSoldNowHint": "Vente directe aux ordres d'achat du hub : sans attente et sans frais de courtage, mais à un prix plus bas. Le profit ci-dessus suppose que vous listez un ordre de vente.",
-      "noBuyOrders": "Aucun ordre d'achat à {{hub}}",
+      "noBuyOrders": "Aucun ordre d’achat",
       "iskToSpend": "ISK à dépenser",
-      "buyInstead": "Acheter plutôt {{name}}",
-      "buyPartsInstead_one": "Acheter plutôt la pièce fabriquée ici",
-      "buyPartsInstead_many": "Acheter plutôt les {{count}} pièces fabriquées ici",
-      "buyPartsInstead_other": "Acheter plutôt les {{count}} pièces fabriquées ici",
-      "buyCostsMore": "+{{amount}} de plus",
-      "buyCostsLess": "{{amount}} de moins",
-      "ownedSellVia": "Vos matériaux se vendent via",
+      "buyInstead": "Acheter à la place",
+      "buyPartsInstead_one": "Acheter {{count}} pièce",
+      "buyPartsInstead_many": "Acheter {{count}} pièces",
+      "buyPartsInstead_other": "Acheter {{count}} pièces",
+      "buyCostsMore": "+{{amount}}",
+      "buyCostsLess": "−{{amount}}",
+      "ownedSellVia": "Vendre les matériaux par",
       "ownedSellViaHint": "Basculer entre Vente immédiate et Ordre de vente",
       "cheaperNearby_one": "{{system}} ({{count}} saut) est à {{index}} : environ {{amount}} ISK de moins.",
       "cheaperNearby_many": "{{system}} ({{count}} sauts) est à {{index}} : environ {{amount}} ISK de moins.",
@@ -5593,11 +5606,17 @@
       "cheaperNearbyStructure_one": "{{system}} ({{count}} saut) est à {{index}} : environ {{amount}} ISK de moins sur les frais d'indice, à {{structure}}",
       "cheaperNearbyStructure_other": "{{system}} ({{count}} sauts) est à {{index}} : environ {{amount}} ISK de moins sur les frais d'indice, à {{structure}}",
       "quantityTimesPrice": "{{quantity}} × {{price}}",
-      "productSellsAt": "{{name}} chiffré à",
-      "hubLowestSell": "Prix de l'ordre de vente de {{hub}}",
-      "wholePlanTime": "Plan entier, sur les emplacements libres",
+      "productSellsAt": "Prix",
+      "hubLowestSell": "Vente {{hub}}",
+      "wholePlanTime": "Plan entier",
       "buildThere": "Fabriquer là-bas",
-      "costIndex": "Indice de coût"
+      "costIndex": "Indice de coût",
+      "wholePlanTimeHint": "Durée de toutes les tâches sur vos emplacements libres.",
+      "cheaperNearbyShort": "{{system}} −{{amount}}",
+      "noPrice": "Aucun prix d’achat",
+      "unpriced_one": "{{count}} sans prix",
+      "unpriced_many": "{{count}} sans prix",
+      "unpriced_other": "{{count}} sans prix"
     },
     "materialsOptions": {
       "button": "Options",
@@ -18542,7 +18561,7 @@
           "vetting": "Vérification : pour un pilote qui a postulé dans une corporation ou partagé une revue avec elle, un rapport de ce qu’une lecture de ses personnages a trouvé. Il contient le nom, la corporation, l’âge et les points de compétence de chaque personnage, les signalements levés avec jusqu’à 10 lignes derrière chacun (avec qui était une ligne de portefeuille, de contrat, de contact ou de courrier, quand, et les ISK), et chaque ligne renvoyée par la lecture, conservée telle que lue : les 30 derniers jours de journal de portefeuille et de contrats, chaque contact, les en-têtes de courrier (qui a écrit à qui, jamais un objet ni un texte), chaque compétence entraînée, l’historique de corporation et l’historique de kills de zKillboard (les 12 derniers mois de kills et de pertes, qui y participait), que les officiers de la corporation peuvent parcourir, la note du pilote et ses réponses aux questions de la corporation, le lien d’invitation d’où il est parti, et qui l’a ouvert ou en a décidé. Aucun objet ni texte de courrier n’est conservé, et aucune connexion n’est conservée. Le PDG, les Directeurs et les Gestionnaires du personnel de la corporation le lisent ; le pilote voit qui l’a ouvert et peut le supprimer. Aussi la liste de surveillance de la corporation, ses questions, ses liens d’invitation et ses paramètres, et lesquels de ses examinateurs ont ouvert la page de vérification dans les 30 derniers jours, utilisé uniquement pour envoyer l’alerte d’un nouveau rapport."
         },
         "notes": {
-          "push": "Notifications push, si activées : le jeton de cet appareil, les ID de ses personnages et le texte des alertes des 72 prochaines heures, pour que les alertes arrivent quand l’application est fermée. Le jeton EVE servant à vérifier chaque personnage est jeté juste après.",
+          "push": "Notifications push, si activées : le jeton de cet appareil, les ID de ses personnages et le texte des alertes des 72 prochaines heures, pour que les alertes arrivent quand l’application est fermée. Le jeton EVE servant à vérifier chaque personnage est jeté juste après. Alertes en MP Discord, si vous liez Discord pour cela : l'ID et le nom de votre compte Discord, l'ID et le nom de votre Character, les types choisis, le texte de leurs alertes des 72 prochaines heures et, pour les alertes de zone de prix, les ID des objets de votre Quickbar. Délier supprime tout.",
           "crashes": "Rapports de plantage : l’erreur, la page où elle s’est produite et les adresses des requêtes récentes, qui peuvent inclure des ID de personnage ou d’objet EVE. L’application ne joint pas votre adresse IP ; les corps des requêtes et des réponses ne sont jamais capturés ; les jetons EVE sont retirés d’abord. Statistiques d’utilisation : chaque page que vous ouvrez, le temps que vous y restez et chaque fonction ou commande que vous utilisez (ajouter un widget, trier ou exporter un tableau, copier, changer un réglage, ajouter un personnage, activer une alerte ou une autorisation de synchronisation) sont comptés dans PostHog par leur seul nom, jamais un ID, une recherche ou une valeur que vous avez choisie, et sans lien avec votre personnage. Désactivez cela dans Paramètres › Synchronisation et confidentialité › Statistiques.",
           "shareLinks": "Liens de partage : l’évaluation, le fit, le D-Scan ou le Relevé que vous avez partagé (objets, texte du scan, lieu et notes d’un Relevé, et noms des personnages de qui l’a lancé ou collé un scan), sous un ID de lien aléatoire sans compte ni ID de personnage. Quiconque a le lien peut le lire, et quiconque a un lien de Relevé peut ajouter des scans. Il cesse de fonctionner après 7 jours puis est supprimé automatiquement, jusqu’à un jour plus tard. Il ne peut pas être supprimé plus tôt.",
           "removal": "Retirer un personnage ne l’efface que de cet appareil ; le rajouter restaure sa copie synchronisée. Cette copie est supprimée après 90 jours sans appareil qui la synchronise, ou aussitôt depuis Paramètres › Sauvegarde et suppression › Supprimer toutes les données.",
@@ -22340,6 +22359,8 @@
       "enabled": "Autoriser les tronçons par propulseur interstellaire",
       "hint": "Utilise la portée de saut et la consommation de carburant du vaisseau, avec Calibrage du propulseur interstellaire et Conservation du carburant de saut au niveau V.",
       "hintSkills": "Utilise la portée de saut et la consommation de carburant du vaisseau, avec Calibrage du propulseur interstellaire {{calibration}} et Conservation du carburant de saut {{conservation}} de votre personnage actif.",
+      "hintFreighter": "Utilise la portée de saut et la consommation de carburant du vaisseau, avec Calibrage du propulseur interstellaire, Conservation du carburant de saut et Cargos à saut au niveau V.",
+      "hintSkillsFreighter": "Utilise la portée de saut et la consommation de carburant du vaisseau, avec Calibrage du propulseur interstellaire {{calibration}}, Conservation du carburant de saut {{conservation}} et Cargos à saut {{jumpFreighters}} de votre personnage actif.",
       "docks": "Arriver là où je peux m'amarrer",
       "docksHint": "Privilégie les arrivées de saut avec une station PNJ, ou une structure où votre vaisseau peut s'amarrer : celle de votre corporation, ou une que vos personnages ont vue. Une arrivée sans amarrage n'est utilisée que si elle fait gagner beaucoup.",
       "range": "Saut unique le plus long",
@@ -28507,6 +28528,10 @@
         "expired": "Ce lien a expiré",
         "gone": "Ce serveur Discord n'est plus connecté",
         "hint": "Appuyez à nouveau sur Link your character dans le serveur Discord pour obtenir un nouveau lien."
+      },
+      "personal": {
+        "intro": "Liez le compte Discord {{discordName}} pour recevoir en MP les alertes de ce Character. Vous choisirez ensuite lesquelles.",
+        "confirm": "Envoyer les alertes de {{character}} à {{discordName}} ?"
       }
     },
     "linked": {
@@ -28522,7 +28547,13 @@
       "applyHint": "Envie de rejoindre la corporation ?",
       "apply": "Postuler",
       "unlinkHint": "Vous pouvez dissocier à tout moment dans",
-      "settings": "Paramètres, Discord"
+      "settings": "Paramètres, Discord",
+      "personal": {
+        "summary": "{{character}} est lié à {{discordName}}.",
+        "choose": "Choisir les alertes",
+        "refused": "Discord a refusé le premier message. Ajoutez l'application à votre compte, puis envoyez un test.",
+        "test": "Envoyer un test dans les réglages"
+      }
     },
     "links": {
       "title": "Vos serveurs liés",
@@ -28551,6 +28582,26 @@
       "pops": "Pops de lune, 7 prochains jours",
       "ops": "Ops de flotte de la corporation",
       "corpOnly": "Membres de la corp"
+    },
+    "alerts": {
+      "title": "Vos alertes en MP",
+      "loading": "Vérification de votre liaison Discord",
+      "unavailable": "Impossible de vérifier votre liaison Discord.",
+      "howTo": "Dans Discord, ajoutez l'application à votre compte, ouvrez un message avec elle et lancez <cmd>/link</cmd>.",
+      "add": "Ajouter à Discord",
+      "linkedAlready": "J'ai lié mon compte",
+      "sentTo": "Envoyées à {{discordName}} sur Discord.",
+      "test": "Envoyer un message test",
+      "testSent": "Message test envoyé.",
+      "testFailed": "Impossible d'envoyer le message test.",
+      "unlink": "Délier",
+      "unlinkFailed": "Impossible de délier.",
+      "saveFailed": "Impossible d'enregistrer ce choix.",
+      "refused": "Discord a refusé le dernier message. Ajoutez l'application à votre compte ou autorisez les MP d'un serveur que vous partagez avec elle.",
+      "notLinkedYet": "Pas encore lié.",
+      "stillRefused": "Toujours refusé.",
+      "hintScheduled": "Ouvrez l'application tous les 3 jours pour continuer à recevoir les alertes planifiées.",
+      "hintZone": "Les alertes de zone de prix envoient les ID des objets de votre Quickbar."
     }
   },
   "killReport": {
@@ -28620,7 +28671,6 @@
     "unavailable": "Impossible d’ouvrir le formulaire."
   },
   "skillFarm": {
-    "open": "La ferme est-elle rentable ?",
     "title": "Ferme de compétences",
     "subtitle": "{{name}}, 30 jours, prix de {{hub}}",
     "noOrders": "Aucun ordre de vente à {{hub}}",

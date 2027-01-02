@@ -16,6 +16,7 @@ import * as Icon from '@/components/ui/icons';
 import type { SkillLevels } from '@/engine/industry/types';
 import type { ResolvedStandings } from '@/engine/market/standings';
 import {
+  builtSource,
   rollupProductionRuns,
   summarizeProductionRun,
   type ProductionRunSummary,
@@ -29,6 +30,9 @@ import {
   statusColumn,
   totalCostColumn,
 } from './productionRunColumns';
+import { builtInputOffers, type BuiltInputLine } from '@/engine/industry/usedRuns';
+import { sum } from '@/engine/math';
+import { BuiltLinks } from './BuiltLinks';
 import type { ProductionRunInput } from './productionRunInput';
 import { SaleLinkingModals } from './SaleLinkingControls';
 import { RunLossModals } from './RunLossModals';
@@ -57,7 +61,9 @@ interface ProductionRunsPanelProps {
     quantity: number;
     materialCost: number;
     jobFee: number;
+    materials?: readonly BuiltInputLine[];
   } | null;
+  nameFor: (typeID: number) => string;
   defaultsPending?: boolean;
   productTypeID: number | null;
   blueprintTypeId?: number;
@@ -72,6 +78,7 @@ export function ProductionRunsPanel({
   buildPlanId,
   defaults,
   defaultsPending = false,
+  nameFor,
   productTypeID,
   blueprintTypeId,
   productName,
@@ -90,9 +97,12 @@ export function ProductionRunsPanel({
   const requestedOpen = logRequest > dismissedLogRequest && productTypeID !== null;
   const loggingModalOpen = loggingOpen || requestedOpen;
 
-  const { runs, saleLinks, orderWatches, losses } = useProductionLedger(characterId, {
-    byPlanId: buildPlanId,
-  });
+  const { runs, allRuns, saleLinks, orderWatches, losses, used } = useProductionLedger(
+    characterId,
+    {
+      byPlanId: buildPlanId,
+    }
+  );
 
   const sale = useSaleLinking(characterId, saleLinks, orderWatches);
   const runLoss = useRunLoss(characterId, losses);
@@ -100,9 +110,9 @@ export function ProductionRunsPanel({
   const rows: ProductionRunSummary[] = useMemo(
     () =>
       runs.map((run) =>
-        summarizeProductionRun(run, saleLinks, orderWatches, skills, standing, losses)
+        summarizeProductionRun(run, saleLinks, orderWatches, skills, standing, losses, used)
       ),
-    [runs, saleLinks, orderWatches, skills, standing, losses]
+    [runs, saleLinks, orderWatches, skills, standing, losses, used]
   );
 
   const editingRow = editingRunId ? rows.find((r) => r.run.id === editingRunId) : undefined;
@@ -117,13 +127,36 @@ export function ProductionRunsPanel({
   }
 
   const rollup = rollupProductionRuns(rows);
-  const runsSummary = t('industry.runsSummary', {
-    count: rollup.count,
-    profit: formatIsk(rollup.realizedProfit),
-    open: rollup.openCount,
-  });
+  const unitsUsed = sum(rows.map((r) => r.quantityUsed));
+  const runsSummary = [
+    t('industry.runsSummary', {
+      count: rollup.count,
+      profit: formatIsk(rollup.realizedProfit),
+      open: rollup.openCount,
+    }),
+    unitsUsed > 0 && t('industry.runsSummaryUsed', { count: unitsUsed }),
+    runs.some((run) => run.usedRuns) && t('industry.runsSummaryBuilt'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
-  async function saveProductionRun({ quantity, materialCost, jobFee }: ProductionRunInput) {
+  const builtInputs = loggingModalOpen
+    ? builtInputOffers(
+        defaults?.materials ?? [],
+        allRuns.map((run) =>
+          builtSource(
+            summarizeProductionRun(run, saleLinks, orderWatches, skills, standing, losses, used)
+          )
+        )
+      ).map((offer) => ({ ...offer, name: nameFor(offer.typeID) }))
+    : [];
+
+  async function saveProductionRun({
+    quantity,
+    materialCost,
+    jobFee,
+    usedRuns,
+  }: ProductionRunInput) {
     if (productTypeID === null) return;
     const now = Date.now();
     await db.productionRuns.add({
@@ -135,6 +168,7 @@ export function ProductionRunsPanel({
       materialCost,
       jobFee,
       totalCost: materialCost + jobFee,
+      ...(usedRuns !== undefined && { usedRuns }),
       loggedAt: now,
       updatedAt: now,
     });
@@ -246,6 +280,7 @@ export function ProductionRunsPanel({
             onRowClick={(r) => openEdit(r.run)}
           />
         )}
+        <BuiltLinks runs={runs} allRuns={allRuns} nameFor={nameFor} />
       </CollapsiblePanel>
 
       <Modal
@@ -261,6 +296,7 @@ export function ProductionRunsPanel({
             key={logRequest}
             hint={t('industry.logProductionHint', { name: productName })}
             initial={defaults}
+            builtInputs={builtInputs}
             onSubmit={(input) => void saveProductionRun(input)}
             submitLabel={t('industry.saveProductionRun')}
           />

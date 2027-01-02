@@ -49,6 +49,9 @@ describe('runDiscordSchedule', () => {
       'Discord weekly digest',
       'Discord channel alerts',
     ]);
-    expect(HOURLY_DISCORD_JOBS.map((job) => job.name)).toEqual(['Discord role sync']);
+    expect(HOURLY_DISCORD_JOBS.map((job) => job.name)).toEqual([
+      'Discord role sync',
+      'Discord price zone alerts',
+    ]);
   });
 });

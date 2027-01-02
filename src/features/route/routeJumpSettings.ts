@@ -112,7 +112,7 @@ export function useRouteJump(): RouteJump {
     if (mapStatus !== 'ready' || skills === null) {
       return { setup: null, ready: false, unavailable: false, skills };
     }
-    const hull = hullJumpDrive(ship.groupId, ship.drive, skills.calibration, skills.conservation);
+    const hull = hullJumpDrive(ship.groupId, ship.drive, skills);
     const drive: JumpDriveOptions & { fuelTypeId: number } = {
       fuelTypeId: hull.fuelTypeId,
       rangeLy: range === 'short' ? hull.rangeLy * SHORT_JUMP_SHARE : hull.rangeLy,

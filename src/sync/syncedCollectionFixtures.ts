@@ -121,6 +121,7 @@ export const FULL_PRODUCTION_RUN: Required<ProductionRunRecord> = {
   loggedAt: UPDATED_AT - 5000,
   updatedAt: UPDATED_AT,
   sourceJobId: 987654,
+  usedRuns: [{ runId: 'run0', quantity: 2, cost: 40_000 }],
   invention: {
     attempts: 5,
     runsPerCopy: 4,

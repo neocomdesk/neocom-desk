@@ -109,7 +109,7 @@ export function FileForm({ op, filers }: { op: FleetOp; filers: { id: number; na
   const filer = filers.find((f) => f.id === picked) ?? filers[0]!;
   const catalog = useFleetCatalog();
   const clock = useFleetClock();
-  const { choices } = useLossChoices(op, filer.id);
+  const choices = useLossChoices(op, filer.id);
   return (
     <KillmailForm
       choices={choices.map((c) => ({

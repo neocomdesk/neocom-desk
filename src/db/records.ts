@@ -311,6 +311,12 @@ export interface InventionRunDetails {
   jobIds?: number[];
 }
 
+export interface UsedRun {
+  runId: string;
+  quantity: number;
+  cost: number;
+}
+
 export interface ProductionRunRecord {
   id: string;
   characterId: number;
@@ -323,6 +329,7 @@ export interface ProductionRunRecord {
   loggedAt: number;
   updatedAt: number;
   sourceJobId?: number;
+  usedRuns?: UsedRun[];
   invention?: InventionRunDetails;
 }
 

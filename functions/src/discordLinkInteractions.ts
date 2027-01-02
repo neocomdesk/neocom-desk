@@ -49,6 +49,32 @@ export function linkButtonHandler(deps: {
   };
 }
 
+const ALERTS_LINK_PROMPT = 'Open this link and log in with EVE to get your own alerts here.';
+
+export function personalLinkHandler(
+  deps: { now: () => number; linkKey: () => Buffer },
+  prompt = ALERTS_LINK_PROMPT
+): InteractionHandler {
+  return async (interaction, app) => {
+    const user = interaction.member?.user ?? interaction.user;
+    if (!user?.id) return ephemeralReply('Use this command in Discord.');
+    const url = linkUrl(
+      app,
+      signDiscordLinkToken(deps.linkKey(), {
+        applicationId: app.id,
+        guildId: '',
+        discordUserId: user.id,
+        discordName: discordNick(user.username || user.global_name || 'you'),
+        guildName: '',
+        expiresAt: deps.now() + DISCORD_LINK_TTL_MS,
+      })
+    );
+    return ephemeralReply(`${prompt} It works once, for 15 minutes. Do not share it.`, {
+      components: [{ type: 1, components: [{ type: 2, style: 5, label: BUTTON_LABEL, url }] }],
+    });
+  };
+}
+
 export function postLinkButtonHandler(
   deps: Pick<DiscordBot, 'rest' | 'log'> & { db: Firestore }
 ): InteractionHandler {

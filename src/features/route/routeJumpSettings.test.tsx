@@ -13,9 +13,13 @@ vi.mock('@/sde/loadMarketSde', () => ({
 vi.mock('@/sde/solarSystems', () => ({ loadSolarSystemsById: sde.systems }));
 
 const SHIP = { typeId: 1, name: 'Hull', groupId: 898, massKg: 1, drive: [4, 16273, 1000] as const };
+const JUMP_FREIGHTER = { ...SHIP, groupId: 902, drive: [5, 17888, 10_000] as const };
+const route = vi.hoisted(() => ({ ship: null as unknown }));
 vi.mock('./routeShip', () => ({
-  useRouteShipMass: () => ({ ship: SHIP, hulls: [], holeTable: {} }),
+  useRouteShipMass: () => ({ ship: route.ship, hulls: [], holeTable: {} }),
 }));
+const trained = vi.hoisted(() => ({ load: vi.fn() }));
+vi.mock('@/features/skills/correctedSkills', () => ({ loadCorrectedSkills: trained.load }));
 
 let useRouteJump: typeof import('./routeJumpSettings').useRouteJump;
 let setDocks: (on: boolean) => Promise<void>;
@@ -27,6 +31,8 @@ const mapReads = () => {
 };
 
 beforeEach(async () => {
+  route.ship = SHIP;
+  trained.load.mockReset();
   sde.positions.mockReset();
   sde.systems.mockReset();
   sde.stations.mockReset();
@@ -113,5 +119,31 @@ describe('useRouteJump', () => {
     const { result } = renderHook(() => useRouteJump());
     await waitFor(() => expect(result.current.setup).not.toBeNull());
     expect(result.current.setup!.docks).toBeNull();
+  });
+
+  it("cuts a jump freighter's fuel by the active Character's Jump Freighters level", async () => {
+    mapReads();
+    route.ship = JUMP_FREIGHTER;
+    trained.load.mockResolvedValue({
+      skillsResult: { data: { skills: [], total_sp: 0 } },
+      trained: new Map([
+        [21611, { level: 5 }],
+        [21610, { level: 5 }],
+        [29029, { level: 1 }],
+      ]),
+    });
+    const { useActiveCharacter } = await import('@/stores/activeCharacter');
+    useActiveCharacter.setState({ activeCharacterId: 7 });
+    const { result } = renderHook(() => useRouteJump());
+    await waitFor(() => expect(result.current.setup?.drive.fuelPerLy).toBeCloseTo(4500));
+    expect(result.current.skills).toMatchObject({ jumpFreighters: 1, assumed: false });
+  });
+
+  it('assumes Jump Freighters V when the skills are unknown', async () => {
+    mapReads();
+    route.ship = JUMP_FREIGHTER;
+    const { result } = renderHook(() => useRouteJump());
+    await waitFor(() => expect(result.current.setup?.drive.fuelPerLy).toBeCloseTo(2500));
+    expect(result.current.skills?.assumed).toBe(true);
   });
 });

@@ -20,6 +20,7 @@ function chain(ids: readonly number[], extra: Record<number, number[]> = {}) {
       systems: all.flatMap((id) => [id, id * 10, (id % 3) * 10, 1]),
       regions: { 1: 'Region' },
       constellations: { 1: 'Constellation' },
+      regionFactions: {},
     },
     all.map((id) => ({ id, name: `S${id}`, security: 0.3, regionId: 1 })),
     jumps

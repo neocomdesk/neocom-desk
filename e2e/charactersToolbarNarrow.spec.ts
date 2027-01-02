@@ -37,32 +37,35 @@ test('picking a Character from the More sheet returns to the page you switched f
   await expect(page).toHaveURL(walletUrl);
 });
 
-test('the toolbar takes two rows at 390px, actions above view controls', async ({ page }) => {
-  await landOnCharactersAtPhoneWidth(page);
+for (const width of [PHONE.width, 360]) {
+  test(`New group, text size and view mode share one toolbar row at ${width}px`, async ({
+    page,
+  }) => {
+    await landOnCharactersAtPhoneWidth(page);
+    await page.setViewportSize({ width, height: PHONE.height });
 
-  const centreY = async (role: 'button' | 'combobox', name: string) => {
-    const control = page.getByRole(role, { name });
-    await expect(control).toBeVisible();
-    const box = (await control.boundingBox())!;
-    return box.y + box.height / 2;
-  };
-  const newGroup = await centreY('button', 'New group');
-  const farming = await centreY('button', 'Is farming worth it?');
-  const density = await centreY('combobox', 'Text size');
-  const cards = await centreY('button', 'Cards');
-  const table = await centreY('button', 'Table');
+    const centreY = async (role: 'button' | 'combobox', name: string) => {
+      const control = page.getByRole(role, { name });
+      await expect(control).toBeVisible();
+      const box = (await control.boundingBox())!;
+      return box.y + box.height / 2;
+    };
+    const newGroup = await centreY('button', 'New group');
+    const density = await centreY('combobox', 'Text size');
+    const cards = await centreY('button', 'Cards');
+    const table = await centreY('button', 'Table');
 
-  expect(Math.abs(newGroup - farming)).toBeLessThan(4);
-  expect(Math.abs(density - cards)).toBeLessThan(4);
-  expect(Math.abs(density - table)).toBeLessThan(4);
-  expect(density).toBeGreaterThan(newGroup + 4);
+    expect(Math.abs(newGroup - density)).toBeLessThan(4);
+    expect(Math.abs(density - cards)).toBeLessThan(4);
+    expect(Math.abs(density - table)).toBeLessThan(4);
 
-  const doc = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
-});
+    const doc = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(doc.scrollWidth).toBeLessThanOrEqual(doc.clientWidth);
+  });
+}
 
 test('the table view shows Last synced age text at 390px (#1783)', async ({ page }) => {
   await landOnCharactersAtPhoneWidth(page);
