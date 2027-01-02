@@ -921,14 +921,6 @@ export function Market() {
                         currentSystem={currentSystem}
                         note={scopeNote}
                       />
-                      {!allRegions && resolvedRegion && (
-                        <ItemFacts
-                          regionId={resolvedRegion.regionId}
-                          typeId={selectedTypeId}
-                          sellOrders={placeSellOrders}
-                          atStation={effectiveLocation.mode === 'hub' && !resolvedRegion.override}
-                        />
-                      )}
                     </div>
                     {itemTabs}
                     <TabPanel tabsId={itemTabsId} tabId={itemTab}>
@@ -1061,7 +1053,18 @@ export function Market() {
                             bestBuy={loadedView?.summary.bestBuy ?? null}
                             item={selectedItem}
                             hub={effectiveHub}
-                          />
+                          >
+                            {!allRegions && resolvedRegion && (
+                              <ItemFacts
+                                regionId={resolvedRegion.regionId}
+                                typeId={selectedTypeId}
+                                sellOrders={placeSellOrders}
+                                atStation={
+                                  effectiveLocation.mode === 'hub' && !resolvedRegion.override
+                                }
+                              />
+                            )}
+                          </OrderBookSummaryStrip>
                           <BookSideToggle
                             side={phoneSide}
                             onChange={setPhoneSide}

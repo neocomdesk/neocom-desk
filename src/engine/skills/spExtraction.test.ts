@@ -4,6 +4,7 @@ import {
   extractableSp,
   extractionNet,
   extractionTotalIsk,
+  readyExtractionTotals,
   extractorCount,
   isSpExtractionReady,
 } from './spExtraction';
@@ -58,17 +59,53 @@ describe('extractorCount', () => {
 });
 
 describe('extractionNet', () => {
-  it('is injector sell minus extractor cost', () => {
-    expect(extractionNet(900, 300)).toBe(600);
+  const baseRates = {
+    accountingLevel: 0,
+    brokerRelationsLevel: 0,
+    standing: { factionStanding: 0, corpStanding: 0 },
+  };
+
+  it('takes sales tax and broker fee off the injector sell, then the extractor cost', () => {
+    expect(extractionNet(1_000_000, 300_000, baseRates)).toBeCloseTo(595_000);
+  });
+
+  it("uses the pilot's Accounting, Broker Relations and standings", () => {
+    const skilled = {
+      accountingLevel: 5,
+      brokerRelationsLevel: 5,
+      standing: { factionStanding: 10, corpStanding: 10 },
+    };
+    expect(extractionNet(1_000_000, 300_000, skilled)).toBeCloseTo(656_250);
   });
 
   it('keeps a negative net as is', () => {
-    expect(extractionNet(300, 900)).toBe(-600);
+    expect(extractionNet(1_000, 900, baseRates)).toBeCloseTo(-5);
   });
 
   it('is null when either price is missing, never 0', () => {
-    expect(extractionNet(null, 300)).toBeNull();
-    expect(extractionNet(900, null)).toBeNull();
+    expect(extractionNet(null, 300, baseRates)).toBeNull();
+    expect(extractionNet(900, null, baseRates)).toBeNull();
+  });
+});
+
+describe('readyExtractionTotals', () => {
+  it('sums each pilot net by count and keeps the low and high per extraction', () => {
+    expect(
+      readyExtractionTotals([
+        { net: 600, count: 2 },
+        { net: 500, count: 1 },
+      ])
+    ).toEqual({ total: 1_700, low: 500, high: 600 });
+  });
+
+  it('is null when any net is unknown or there is nothing ready', () => {
+    expect(
+      readyExtractionTotals([
+        { net: 600, count: 2 },
+        { net: null, count: 1 },
+      ])
+    ).toBeNull();
+    expect(readyExtractionTotals([])).toBeNull();
   });
 });
 

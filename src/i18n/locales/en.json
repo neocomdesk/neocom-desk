@@ -5969,7 +5969,8 @@
     "markSpFarmMenuLabel": "Mark as SP Farm",
     "unmarkSpFarmMenuLabel": "Unmark SP Farm",
     "spFarmHint": "Mark characters as SP Farm to see when they are ready to extract. Only marked characters can be ready.",
-    "extractionTotal": "Ready extractions net {{isk}} ISK in total, {{each}} each. Net is the injector sell price at {{hub}} minus the extractor buy price, before fees.",
+    "extractionTotal": "Ready extractions net {{isk}} ISK in total, {{each}} each. Net is the injector sell price at {{hub}} after each pilot's sales tax and broker fee, minus the extractor price.",
+    "extractionRange": "{{low}} to {{high}}",
     "extractionUnpriced": "Can't work out extraction profit: no sell orders at {{hub}}",
     "achievement": {
       "points_one": "{{points}} point",
@@ -16082,12 +16083,18 @@
       }
     },
     "itemFacts": {
-      "above": "Price {{pct}}% above {{window}}-day median",
-      "below": "Price {{pct}}% below {{window}}-day median",
-      "usual": "Usual price: {{signed}} vs {{window}}-day median",
-      "priceWar": "Price war: {{recent}} of the {{total}} cheapest sell orders listed or re-priced in {{hours}} h",
-      "daysOfStock": "Days of stock: {{days}}",
-      "thin": "Thin trading: traded on {{days}} of the last {{window}} days"
+      "vs90d": "vs 90d",
+      "vs90dHint": "Latest daily average against the median of the last {{window}} days. Amber at +{{pct}}% or more.",
+      "priceWar": "Price war",
+      "priceWarValue": "{{recent}} of {{total}}",
+      "priceWarHint": "Cheapest sell orders listed or re-priced in the last {{hours}} h.",
+      "stock": "Stock",
+      "stockValue_one": "{{days}} day",
+      "stockValue_other": "{{days}} days",
+      "stockHint": "Days the sell orders near the best price would last at the region's average daily sales.",
+      "traded": "Traded",
+      "tradedValue": "{{days}} of {{window}} days",
+      "tradedHint": "Too few trading days to judge the price."
     },
     "priceHistory": {
       "chartLabel": "Daily price range, average, traded volume and order count for {{item}}",
@@ -16772,8 +16779,6 @@
       "anywhereIn": "Anywhere in {{region}}"
     },
     "summary": {
-      "bestSell": "Best sell",
-      "bestBuy": "Best buy",
       "spread": "Spread",
       "spreadHint": "Best sell minus best buy, and that gap as a share of the best buy.",
       "turnIn": "Turn in"

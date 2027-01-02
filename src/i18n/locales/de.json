@@ -5969,7 +5969,8 @@
     "markSpFarmMenuLabel": "Als SP-Farm markieren",
     "unmarkSpFarmMenuLabel": "SP-Farm-Markierung entfernen",
     "spFarmHint": "Markieren Sie Charaktere als SP-Farm, um zu sehen, wann sie zum Extrahieren bereit sind. Nur markierte Charaktere können bereit sein.",
-    "extractionTotal": "Bereite Extraktionen bringen insgesamt netto {{isk}} ISK, je {{each}}. Netto ist der Injektor-Verkaufspreis in {{hub}} minus der Extraktor-Kaufpreis, vor Gebühren.",
+    "extractionTotal": "Bereite Extraktionen bringen insgesamt netto {{isk}} ISK, je {{each}}. Netto ist der Injektor-Verkaufspreis in {{hub}} nach Verkaufssteuer und Maklergebühr des jeweiligen Piloten, minus Extraktorpreis.",
+    "extractionRange": "{{low}} bis {{high}}",
     "extractionUnpriced": "Extraktionsgewinn lässt sich nicht berechnen: keine Verkaufsaufträge in {{hub}}",
     "achievement": {
       "points_one": "{{points}} Punkt",
@@ -16081,12 +16082,18 @@
       }
     },
     "itemFacts": {
-      "above": "Preis {{pct}} % über dem {{window}}-Tage-Median",
-      "below": "Preis {{pct}} % unter dem {{window}}-Tage-Median",
-      "usual": "Üblicher Preis: {{signed}} zum {{window}}-Tage-Median",
-      "priceWar": "Preiskampf: {{recent}} der {{total}} günstigsten Verkaufsaufträge in {{hours}} h eingestellt oder neu bepreist",
-      "daysOfStock": "Bestandsreichweite in Tagen: {{days}}",
-      "thin": "Wenig Handel: Handel an {{days}} der letzten {{window}} Tage"
+      "vs90d": "ggü. 90 T",
+      "vs90dHint": "Letzter Tagesdurchschnitt gegenüber dem Median der letzten {{window}} Tage. Bernstein ab +{{pct}} %.",
+      "priceWar": "Preiskampf",
+      "priceWarValue": "{{recent}} von {{total}}",
+      "priceWarHint": "Günstigste Verkaufsaufträge, in den letzten {{hours}} h eingestellt oder neu bepreist.",
+      "stock": "Bestand",
+      "stockValue_one": "{{days}} Tag",
+      "stockValue_other": "{{days}} Tage",
+      "stockHint": "Tage, die die Verkaufsaufträge nahe dem besten Preis beim durchschnittlichen Tagesabsatz der Region reichen würden.",
+      "traded": "Gehandelt",
+      "tradedValue": "{{days}} von {{window}} Tagen",
+      "tradedHint": "Zu wenige Handelstage, um den Preis zu beurteilen."
     },
     "priceHistory": {
       "chartLabel": "Tägliche Preisspanne, Durchschnitt, gehandeltes Volumen und Auftragsanzahl für {{item}}",
@@ -16771,8 +16778,6 @@
       "jumpsAway_zero": "in {{system}}, Ihrem System"
     },
     "summary": {
-      "bestSell": "Bester Verkauf",
-      "bestBuy": "Bester Kauf",
       "spread": "Spanne",
       "spreadHint": "Bester Verkauf minus bester Kauf, und diese Lücke als Anteil des besten Kaufs.",
       "turnIn": "Abgeben"

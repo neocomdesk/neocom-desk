@@ -5729,7 +5729,8 @@
     "markSpFarmMenuLabel": "标记为 SP 农场",
     "unmarkSpFarmMenuLabel": "取消标记 SP 农场",
     "spFarmHint": "将角色标记为 SP 农场，即可查看它们何时可以提取。只有已标记的角色才会就绪。",
-    "extractionTotal": "就绪的提取合计净得 {{isk}} ISK，每个 {{each}}。净额是{{hub}}的注入器售价减去提取器购买价，未计费用。",
+    "extractionTotal": "就绪的提取合计净得 {{isk}} ISK，每个 {{each}}。净额是{{hub}}的注入器售价扣除各角色的销售税和经纪人费用后，再减去提取器价格。",
+    "extractionRange": "{{low}} 至 {{high}}",
     "extractionUnpriced": "无法计算提取利润：{{hub}}没有卖单",
     "achievement": {
       "points_other": "{{points}} 分",
@@ -15244,12 +15245,17 @@
       }
     },
     "itemFacts": {
-      "above": "价格比{{window}}天中位数高{{pct}}%",
-      "below": "价格比{{window}}天中位数低{{pct}}%",
-      "usual": "价格正常：相对{{window}}天中位数{{signed}}",
-      "priceWar": "价格战：最低价的{{total}}个卖单中有{{recent}}个在{{hours}}小时内挂出或改价",
-      "daysOfStock": "库存天数：{{days}}",
-      "thin": "交易清淡：近{{window}}天中有{{days}}天成交"
+      "vs90d": "对比 90 天",
+      "vs90dHint": "最新日均价与近 {{window}} 天中位数的比较。达到 +{{pct}}% 及以上时以琥珀色显示。",
+      "priceWar": "价格战",
+      "priceWarValue": "{{total}} 个中 {{recent}} 个",
+      "priceWarHint": "最低价卖单中在过去 {{hours}} 小时内挂出或改价的数量。",
+      "stock": "库存",
+      "stockValue_other": "{{days}} 天",
+      "stockHint": "按本星域的日均销量，最优价附近的卖单可售天数。",
+      "traded": "成交",
+      "tradedValue": "{{window}} 天中 {{days}} 天",
+      "tradedHint": "成交天数太少，无法判断价格。"
     },
     "priceHistory": {
       "chartLabel": "{{item}} 的每日价格区间、均价、成交量和订单数",
@@ -15910,8 +15916,6 @@
       "jumpsAway_zero": "在 {{system}}，你所在的星系"
     },
     "summary": {
-      "bestSell": "最佳卖价",
-      "bestBuy": "最佳买价",
       "spread": "价差",
       "spreadHint": "最佳卖价减去最佳买价，以及该差额占最佳买价的比例。",
       "turnIn": "上交"

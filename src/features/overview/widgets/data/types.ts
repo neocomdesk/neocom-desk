@@ -5,7 +5,6 @@ import type { TypedAccelerator } from '@/engine/accelerator';
 import type { DayZone } from '@/engine/localDay';
 import type { EsiEndpointId } from '@/esi/registry';
 import type { StockBoardData } from '@/features/stockTargets/stockBoard';
-import type { ExtractionPrices } from '@/features/character/useExtractionPrices';
 import type { OpenOrdersPageSnapshot } from '@/features/market/openOrdersPageSnapshot';
 import type { CalendarBoardData } from '@/features/character/calendarBoardData';
 import type { SharedPopTimePref } from '@/features/character/calendarSharedPops';
@@ -18,6 +17,7 @@ import type {
   PlanetaryBoardData,
   PriceAlertsBoardData,
   StructuresBoardData,
+  SpExtractionBoardData,
 } from '../../data/boardData';
 import type { IncursionsBoardData } from '../../data/incursionsBoard';
 import type { CorpContractsFeed, CorpLossesFeed, CorpOrdersFeed, CorpSrpFeed } from './corpFeeds';
@@ -306,7 +306,7 @@ export interface FeedState<T> {
 export interface SpExtras {
   monitoring: boolean;
   thresholdSp: number;
-  price: ExtractionPrices;
+  price: NonNullable<SpExtractionBoardData['price']>;
 }
 
 export interface FleetOpsFeed {
