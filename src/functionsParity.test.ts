@@ -1,3 +1,4 @@
+import { MAX_PROJECTION_ROWS_PER_CHARACTER } from '@/engine/projection';
 import { readFileSync } from 'node:fs';
 import { resolveRate, type TaxRate } from '@/engine/corpTaxBook/rates';
 import { bookRatePctFor } from '../functions/src/sharedPops';
@@ -18,7 +19,6 @@ import {
   PROJECTION_HORIZON_MS as FUNCTIONS_PROJECTION_HORIZON_MS,
   type ProjectionRowInput,
 } from '../functions/src/projectionRow';
-import { MAX_PROJECTION_ROWS_PER_CHARACTER } from '@/sync/deviceRegistration';
 import { feedPurgeCutoff, isPurgeableFeedRow } from '../functions/src/purgeFeed';
 import { workbenchFitsR2Key } from '../functions/src/workbenchFits';
 import { openPricesR2Key, openPricesShardR2Key } from '../functions/src/openPricesKeys';
