@@ -74,5 +74,6 @@ describe('FileForm loss picker', () => {
     show();
     expect(await screen.findByLabelText('Killmail link')).toBeInTheDocument();
     expect(screen.queryByLabelText('Your recent losses')).not.toBeInTheDocument();
+    expect(mocks.losses).not.toHaveBeenCalled();
   });
 });
