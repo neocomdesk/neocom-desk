@@ -1,4 +1,5 @@
 import type { MapEdge, MapSystem, StarMapModel } from './model';
+import { regionExits } from './regionExits';
 
 interface Point {
   x: number;
@@ -107,11 +108,15 @@ export function regionModel(model: StarMapModel, regionId: number): StarMapModel
   const { points, size } = regionLayout(members, REGION_GAP);
   const systems: MapSystem[] = members.map((s, i) => ({ ...s, ...points[i] }));
   const n = systems.length || 1;
+  const graph = subGraph(model, systems);
+  const exits = regionExits(model, { systems, edges: graph.edges, size });
   const view: StarMapModel = {
     ...model,
     regionView: true,
     size,
-    ...subGraph(model, systems),
+    ...graph,
+    exits,
+    extent: [...systems, ...exits],
     regions: [
       {
         id: regionId,

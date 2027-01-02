@@ -147,6 +147,8 @@ Every one of these names its category in the legend and the system panel; colour
 
 Overlays mark systems with hollow rings that sit on top of any Color by layer, so they never take a layer's fill. Accent rings are the trip and the Jump Drive Range. A **Marked area** uses violet `#b79cff` (the `pickup-2` hue: clear of accent, the status tones and every count step): each area system is a dark disc in a thin violet ring with the Color by layer's number inside it, in the layer's colour (as the game's map shows a count in the circle), the centre gets a second, thicker ring, every area system is named, and the legend says "Marked area: N jumps around X", so colour is never the only signal. Zoomed in, every system's circle carries its number the same way, ringed in its layer colour.
 
+An **exit** of the Region view is a small empty `text-dim` ring, smaller than any system's circle and never in a layer colour, on a cross-region line. Its label is the system in `text-dim` and "→ Region" in `accent`, because a click goes there.
+
 ### Star Map canvas
 
 Travel › Map draws New Eden on one `<canvas>` (Star Map; `src/features/travel/starMap/starMapRender.ts`). It is a documented exception to "No gradients, anywhere" and to "depth via layering, not shadows" (§6), for the same reason as the Ship Tree: a map of 5,000 systems has to show density, and flat dots at universe zoom read as noise. The exception covers that canvas and nothing else. There it allows:

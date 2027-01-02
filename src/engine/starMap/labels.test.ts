@@ -54,6 +54,15 @@ describe('placeLabels', () => {
     expect(placeLabels([sided], blocked)).toMatchObject([{ id: 1, x: 52, y: 0 }]);
   });
 
+  it('shortens a level label rather than move it off its mark', () => {
+    const blocked = [
+      { x: 110, y: -5, w: 50, h: 10 },
+      { x: 40, y: -5, w: 30, h: 10 },
+    ];
+    const level = { ...label(1, 108, 0), leftX: 92, level: true, shortWidth: 15 };
+    expect(placeLabels([level], blocked)).toMatchObject([{ x: 77, y: 0, short: true }]);
+  });
+
   it('covers a quiet dot rather than drop a label that may, but never a blocked one', () => {
     const everywhere = [{ x: -200, y: -200, w: 400, h: 400 }];
     const quiet = [{ ...everywhere[0], soft: true }];

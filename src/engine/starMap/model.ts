@@ -25,6 +25,16 @@ export interface MapRegion {
   y: number;
 }
 
+export interface MapExit {
+  id: number;
+  name: string;
+  x: number;
+  y: number;
+  regionId: number;
+  regionName: string;
+  from: MapSystem;
+}
+
 export interface StarMapModel {
   size: number;
   systems: readonly MapSystem[];
@@ -38,6 +48,7 @@ export interface StarMapModel {
   regionView?: boolean;
   extent?: readonly { x: number; y: number }[];
   warzoneView?: boolean;
+  exits?: readonly MapExit[];
 }
 
 export const LONG_EDGE = 500;

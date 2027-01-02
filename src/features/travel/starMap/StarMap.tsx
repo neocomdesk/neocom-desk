@@ -39,8 +39,14 @@ import {
   type Insets,
   type Size,
 } from '@/engine/starMap/camera';
-import { labelAt, nearestSystem, type LabelBox } from '@/engine/starMap/hitTest';
-import type { MapSystem, StarMapModel } from '@/engine/starMap/model';
+import {
+  boxAt,
+  labelAt,
+  nearestPoint,
+  regionAtCentre,
+  type LabelBox,
+} from '@/engine/starMap/hitTest';
+import type { MapExit, MapSystem, StarMapModel } from '@/engine/starMap/model';
 import {
   depthCue,
   FLAT_POSE,
@@ -72,17 +78,20 @@ import {
   type StarMapApi,
 } from './starMapContext';
 import { prepareLayer } from './mapBake';
+import type { ExitBox } from './mapLabels';
 import { renderFrame, type DepthFrame, type FrameState, type StaticCache } from './starMapRender';
 import { menuAnchorX } from './systemMenuWidth';
+import { SETTLE_MS, useSettledRegion } from './useSettledRegion';
 import { useTouchHold } from './useTouchHold';
 
 const FLY_MS = 350;
 const SWITCH_MS = 900;
 const HINT_MS = 8000;
 const EDGE_PX = 8;
-const NOTICE =
-  'absolute left-2 max-w-[calc(100%-1rem)] md:max-w-[calc(100%-11rem)] rounded-xs border border-line bg-panel/90 px-2.5 py-1.5 text-sm text-text-dim';
-const SETTLE_MS = 150;
+const CORNER =
+  'absolute left-2 max-w-[calc(100%-1rem)] md:max-w-[calc(100%-11rem)] rounded-xs border border-line bg-panel/90 text-sm text-text-dim';
+const NOTICE = `${CORNER} px-2.5 py-1.5`;
+const REGION_NAME = `${CORNER} pointer-events-none px-2 py-0.5`;
 const BUTTON_ZOOM = 1.4;
 const KEY_PAN_PX = 80;
 const NO_COVER: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -172,6 +181,7 @@ export function StarMap({
   const [limits, setLimits] = useState({ min: false, max: false });
   const cam = useRef<Camera | null>(null);
   const hover = useRef<number | null>(null);
+  const hoverExit = useRef<MapExit | null>(null);
   const userMoved = useRef(false);
   const userMove = useRef(onUserMove);
   const flight = useRef(0);
@@ -185,6 +195,8 @@ export function StarMap({
   const latest = useRef<Omit<FrameState, 'camera' | 'hoverId' | 'depth' | 'controls'> | null>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
   const regionLabels = useRef<LabelBox[]>([]);
+  const exitLabels = useRef<ExitBox[]>([]);
+  const systemNames = useRef(false);
   const pose = useRef<Pose>(FLAT_POSE);
   const depth = useRef<DepthFrame | null>(null);
   const switching = useRef(0);
@@ -295,6 +307,16 @@ export function StarMap({
     []
   );
 
+  const namesRegion = view === '2d' && !orbitOn && !model.regionView;
+  const readRegion = useCallback(
+    () =>
+      namesRegion && cam.current && systemNames.current
+        ? regionAtCentre(model, cam.current, size, coverInsets())
+        : null,
+    [namesRegion, model, size, coverInsets]
+  );
+  const [regionHere, settleRegion] = useSettledRegion();
+
   const draw = useCallback(() => {
     frame.current = 0;
     const canvas = canvasRef.current;
@@ -304,27 +326,31 @@ export function StarMap({
     const min = z <= bounds.min * LIMIT_EPSILON;
     const max = z >= bounds.max / LIMIT_EPSILON;
     setLimits((l) => (l.min === min && l.max === max ? l : { min, max }));
-    const { plan, regionLabels: labels } = renderFrame(
+    const drawn = renderFrame(
       canvas.getContext('2d')!,
       {
         ...st,
         camera: cam.current,
         hoverId: hover.current,
+        hoverExit: hoverExit.current,
         depth: depth.current,
         controls: controlsBox(rootRef.current, controlsRef.current),
       },
       staticCache,
       performance.now() - lastMoveAt.current < SETTLE_MS
     );
-    regionLabels.current = labels;
+    regionLabels.current = drawn.regionLabels;
+    exitLabels.current = drawn.exitLabels;
+    systemNames.current = drawn.systemNames;
+    settleRegion(cam.current, readRegion);
     clearTimeout(settle.current);
-    if (plan === 'scaled' || plan === 'moving')
+    if (drawn.plan === 'scaled' || drawn.plan === 'moving')
       settle.current = setTimeout(() => {
         lastMoveAt.current = 0;
         if (!frame.current) frame.current = requestAnimationFrame(redraw.current);
       }, SETTLE_MS);
     if (rootRef.current) rootRef.current.dataset.zoom = cam.current.z.toFixed(3);
-  }, [bounds]);
+  }, [bounds, readRegion, settleRegion]);
 
   const schedule = useCallback(() => {
     if (!frame.current) frame.current = requestAnimationFrame(draw);
@@ -571,11 +597,18 @@ export function StarMap({
   };
   const regionAt = (px: number, py: number): number | null =>
     onOpenRegion ? labelAt(regionLabels.current, px, py) : null;
-  const systemAt = (px: number, py: number) => {
+  const points = useMemo(
+    (): readonly (MapSystem | MapExit)[] => [...model.systems, ...(model.exits ?? [])],
+    [model]
+  );
+  const pickAt = (px: number, py: number): { system?: MapSystem; exit?: MapExit } => {
     const c = cam.current;
-    const id = c && regionAt(px, py) === null ? nearestSystem(model.systems, c, px, py) : null;
-    return id === null ? undefined : model.byId.get(id);
+    if (!c || regionAt(px, py) !== null) return {};
+    const point = nearestPoint(points, c, px, py);
+    if (!point) return { exit: boxAt(exitLabels.current, px, py)?.exit };
+    return 'from' in point ? { exit: point } : { system: point };
   };
+  const systemAt = (px: number, py: number) => pickAt(px, py).system;
   const openMenuFor = (system: MapSystem | undefined, clientX: number, clientY: number) => {
     if (!system || !systemMenu) return false;
     pendingMenuSystem.current = system;
@@ -619,7 +652,10 @@ export function StarMap({
           const [px, py] = pointAt(e.clientX, e.clientY);
           const region = regionAt(px, py);
           if (region !== null) onOpenRegion?.(region);
-          else onSelect(nearestSystem(model.systems, c, px, py));
+          else {
+            const { system, exit } = pickAt(px, py);
+            onSelect((system ?? exit)?.id ?? null);
+          }
           return;
         }
         if (turning && !(event as PointerEvent).shiftKey) turn(dx, dy);
@@ -630,11 +666,13 @@ export function StarMap({
         if (!c || dragging) return;
         const e = event as PointerEvent;
         const [px, py] = pointAt(e.clientX, e.clientY);
-        const onRegion = regionAt(px, py) !== null;
-        const id = onRegion ? null : nearestSystem(model.systems, c, px, py);
-        canvasRef.current!.style.cursor = onRegion || id !== null ? 'pointer' : '';
-        if (id === hover.current) return;
+        const { system, exit = null } = pickAt(px, py);
+        const id = system?.id ?? null;
+        const clickable = regionAt(px, py) !== null || id !== null || exit !== null;
+        canvasRef.current!.style.cursor = clickable ? 'pointer' : '';
+        if (id === hover.current && exit === hoverExit.current) return;
         hover.current = id;
+        hoverExit.current = exit;
         schedule();
       },
       onWheel: ({ delta: [, dy], event }) => {
@@ -740,8 +778,9 @@ export function StarMap({
               height={Math.round(size.height * size.dpr)}
               className="absolute inset-0 size-full cursor-grab touch-none active:cursor-grabbing"
               onPointerLeave={() => {
-                if (hover.current === null) return;
+                if (hover.current === null && hoverExit.current === null) return;
                 hover.current = null;
+                hoverExit.current = null;
                 schedule();
               }}
             />
@@ -764,6 +803,11 @@ export function StarMap({
             ) : (
               t('travel.starMap.view.loading')
             )}
+          </p>
+        )}
+        {namesRegion && regionHere !== null && (
+          <p className={REGION_NAME} style={noticeStyle}>
+            {model.regionName(regionHere)}
           </p>
         )}
         {hint && (

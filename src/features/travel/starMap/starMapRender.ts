@@ -1,11 +1,10 @@
 import { blitPlan, CACHE_MARGIN_PX, type BlitPlan } from '@/engine/starMap/blitPlan';
 import { toScreen, type Camera, type Size } from '@/engine/starMap/camera';
-import type { LabelBox } from '@/engine/starMap/hitTest';
-import type { StarMapModel } from '@/engine/starMap/model';
+import type { MapExit, StarMapModel } from '@/engine/starMap/model';
 import { MAP_BG, markScale, TEXT, TEXT_DIM } from './canvasKit';
 import type { PreparedLayer } from './mapBake';
-import { drawLabels } from './mapLabels';
-import { drawStatic } from './mapStatic';
+import { drawLabels, type DrawnLabels } from './mapLabels';
+import { drawExits, drawStatic } from './mapStatic';
 import type { MapView, OverlayFrame } from './overlays/types';
 
 const RING_RADIUS = 11;
@@ -22,6 +21,7 @@ export interface FrameState {
   camera: Camera;
   selectedId: number | null;
   hoverId: number | null;
+  hoverExit?: MapExit | null;
   overlays: readonly OverlayFrame[];
   depth: DepthFrame | null;
   controls: { x: number; y: number; w: number; h: number } | null;
@@ -107,7 +107,7 @@ export function renderFrame(
   st: FrameState,
   slot: { current: StaticCache | null },
   interacting: boolean
-): { plan: BlitPlan | 'moving'; regionLabels: LabelBox[] } {
+): { plan: BlitPlan | 'moving' } & DrawnLabels {
   const { size, camera: cam, dpr } = st;
   const m = CACHE_MARGIN_PX;
   const key = [
@@ -125,7 +125,7 @@ export function renderFrame(
     slot.current.lastDepth = st.depth;
     const proj = project(st);
     drawStatic(ctx, st, proj, mapView(ctx, st), bright, true);
-    return { plan: 'moving', regionLabels: drawDynamic(ctx, st, proj, bright.focus) };
+    return { plan: 'moving', ...drawDynamic(ctx, st, proj, bright.focus) };
   }
   const plan = blitPlan(slot.current, cam, key, interacting);
   if (plan === 'rebuild') {
@@ -159,7 +159,7 @@ export function renderFrame(
     (size.height + 2 * m) * k
   );
   ctx.imageSmoothingEnabled = true;
-  return { plan, regionLabels: drawDynamic(ctx, st, project(st), bright.focus) };
+  return { plan, ...drawDynamic(ctx, st, project(st), bright.focus) };
 }
 
 function drawDynamic(
@@ -167,14 +167,14 @@ function drawDynamic(
   st: FrameState,
   proj: Projection,
   focus: ReadonlySet<number> | null
-): LabelBox[] {
-  const { model } = st;
+): DrawnLabels {
+  const { model, camera } = st;
   const { sx, sy } = proj;
-  const ring = (i: number, color: string, width: number) => {
+  const ring = (x: number, y: number, color: string, width: number) => {
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
     ctx.beginPath();
-    ctx.arc(sx[i], sy[i], RING_RADIUS * markScale(st), 0, Math.PI * 2);
+    ctx.arc(x, y, RING_RADIUS * markScale(st), 0, Math.PI * 2);
     ctx.stroke();
   };
   ctx.globalAlpha = 1;
@@ -188,11 +188,23 @@ function drawDynamic(
       ctx.moveTo(sx[i], sy[i]);
       ctx.lineTo(sx[j], sy[j]);
     }
+    for (const exit of model.exits ?? []) {
+      if (exit.from.id !== st.selectedId) continue;
+      const p = toScreen(camera, exit);
+      ctx.moveTo(sx[i], sy[i]);
+      ctx.lineTo(p.x, p.y);
+    }
     ctx.stroke();
-    ring(i, TEXT, 2);
+    drawExits(ctx, st, (exit) => (exit.from.id === st.selectedId ? 1 : null));
+    ring(sx[i], sy[i], TEXT, 2);
   }
   if (st.hoverId !== null && st.hoverId !== st.selectedId && model.indexOf.has(st.hoverId)) {
-    ring(model.indexOf.get(st.hoverId)!, TEXT_DIM, 1.5);
+    const i = model.indexOf.get(st.hoverId)!;
+    ring(sx[i], sy[i], TEXT_DIM, 1.5);
+  }
+  if (st.hoverExit) {
+    const { x, y } = toScreen(camera, st.hoverExit);
+    ring(x, y, TEXT_DIM, 1.5);
   }
 
   const view = mapView(ctx, st);
@@ -207,7 +219,7 @@ function drawDynamic(
   ctx.lineWidth = 3.5;
   ctx.strokeStyle = MAP_BG;
   ctx.textBaseline = 'middle';
-  const regionLabels = drawLabels(ctx, st, proj, focus);
+  const labels = drawLabels(ctx, st, proj, focus);
   ctx.globalAlpha = 1;
-  return regionLabels;
+  return labels;
 }

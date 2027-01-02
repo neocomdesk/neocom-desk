@@ -1,7 +1,15 @@
 import { clamp } from '@/engine/math';
 import { toScreen } from '@/engine/starMap/camera';
-import type { EdgeKind } from '@/engine/starMap/model';
-import { circlesPath, dotRadius, dotScale, fillSquares, MAP_BG } from './canvasKit';
+import type { EdgeKind, MapExit } from '@/engine/starMap/model';
+import {
+  circlesPath,
+  dotRadius,
+  dotScale,
+  EXIT_RADIUS,
+  fillSquares,
+  MAP_BG,
+  TEXT_DIM,
+} from './canvasKit';
 import { GLOW_CORE, softSprite } from './mapBake';
 import type { MapView } from './overlays/types';
 import type { Bright, FrameState, Projection } from './starMapRender';
@@ -18,8 +26,33 @@ const EDGE_STYLE: Record<EdgeKind, { color: string; width: number }> = {
   inner: { color: 'rgba(58,70,86,0.55)', width: 0.8 },
 };
 const EDGE_ORDER: EdgeKind[] = ['long', 'region', 'cross', 'inner'];
+
 const zoomFade = (z: number, full: number, gone: number): number =>
   clamp((gone - z) / (gone - full), 0, 1);
+
+export function drawExits(
+  ctx: CanvasRenderingContext2D,
+  st: FrameState,
+  alphaOf: (exit: MapExit) => number | null
+): void {
+  const r = dotRadius(EXIT_RADIUS, dotScale(st));
+  ctx.save();
+  ctx.fillStyle = MAP_BG;
+  ctx.strokeStyle = TEXT_DIM;
+  ctx.lineWidth = 1.25;
+  for (const exit of st.model.exits ?? []) {
+    const alpha = alphaOf(exit);
+    if (alpha === null) continue;
+    const { x, y } = toScreen(st.camera, exit);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.globalAlpha = 1;
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 
 export function drawStatic(
   ctx: CanvasRenderingContext2D,
@@ -48,12 +81,13 @@ export function drawStatic(
     ctx.drawImage(layer.regions, cam.x, cam.y, worldPx, worldPx);
   }
 
+  const stems = (model.exits ?? []).map((exit) => ({ a: exit.from, b: exit, kind: 'region' }));
   ctx.globalAlpha = bright ? 0.55 : 1;
   for (const kind of EDGE_ORDER) {
     ctx.strokeStyle = EDGE_STYLE[kind].color;
     ctx.lineWidth = EDGE_STYLE[kind].width;
     ctx.beginPath();
-    for (const e of model.edges) {
+    for (const e of [...model.edges, ...stems]) {
       if (e.kind !== kind) continue;
       const { x: ax, y: ay } = toScreen(cam, e.a);
       const { x: bx, y: by } = toScreen(cam, e.b);
@@ -143,4 +177,5 @@ export function drawStatic(
     drawDots(null, dimAlpha);
     drawDots((i) => bright.has(systems[i].id), 1);
   } else drawDots(null, 1);
+  drawExits(ctx, st, () => (bright ? dimAlpha : 1));
 }

@@ -16,6 +16,8 @@ Scope: `docs/context/decisions/20261201-150551-star-map-is-a-travel-tab-over-the
 | Canvas colours, font, `halo`, `circlesPath`, `fillSquares`              | `canvasKit.ts`                                                                                      |
 | Layout + gate graph (pure)                                              | `src/engine/starMap/model.ts`, loaded by `useStarMapModel.ts`                                       |
 | Camera maths, labels, hit test, count scale (pure, tested)              | `src/engine/starMap/`                                                                               |
+| Region exits: where they stand, what they lead to (pure)                | `src/engine/starMap/regionExits.ts`                                                                 |
+| Region name in the corner of the full map                               | `useSettledRegion.ts`, `regionAtCentre` in `src/engine/starMap/hitTest.ts`                          |
 | Baked data                                                              | `public/data/market/starMap.json`, `stationServices.json` (`loadStarMap`, `loadStationServices`)    |
 | Story and perf harness                                                  | `StarMap.stories.tsx` (`travel/StarMap`)                                                            |
 
@@ -32,10 +34,30 @@ component, so their zoom and Fit are a bottom row too.
 `?region=<id>` draws one region alone (`regionModel` in `src/engine/starMap/regionLayout.ts`):
 its systems start from their `position2D` places, fitted to a 1000-unit frame, then pushed
 apart until no two sit closer than `REGION_GAP`. Pure and memoised per model and region;
-`StarMap` remounts (`key`) so the camera fits the new frame. Gates leaving the region are not
-drawn. A search pick of a region, or a click on a region name on the map, opens it; "‹ New
+`StarMap` remounts (`key`) so the camera fits the new frame. A search pick of a region, or a click on a region name on the map, opens it; "‹ New
 Eden" leaves it. Picking a system in another region switches to that region. Search, Find
-nearest and the panel keep the full model.
+nearest and the panel keep the full model. A name that would clip at the right edge flips to the
+left of its dot.
+
+**Exits.** `StarMapModel.exits` holds one `MapExit` per gate leaving the region: the outside
+system, its region and the border system it hangs from (`from`), so a system reached from two
+border systems appears twice. Only `regionModel` sets it; the warzone maps have none. Exits are
+not in `systems`, `byId`, `edges` or `neighbours`, so no layer, count, overlay or search sees
+them. `regionExits` places them after the region's systems are final: each tries stems of growing
+length in every direction and takes the cheapest spot that keeps `EXIT_CLEARANCE` from every
+system and other exit, weighing stem length, lines and systems crossed, and whether "System →
+Region" has room beside it. The direction means nothing. `extent` includes them, so Fit does.
+`drawExits` draws the hollow marker and `mapLabels.ts` the name: in full, else the region alone,
+else nothing until the pointer is on it or its border system is selected. On a narrow map exit
+names go before plain system names. A click on the marker or the name calls `onSelect` with the
+outside system, the same path as a search pick, so its region opens. Like the systems, exits are
+canvas only; the keyboard way in is Find a system or region.
+
+## Region name on the full map
+
+While system names show in 2D, a label in the bottom-left corner names the region of the system
+nearest the centre of the uncovered map (`regionAtCentre`). `useSettledRegion` re-reads it 150 ms
+after the camera stops, so it never changes mid-pan.
 
 ## 3D view
 

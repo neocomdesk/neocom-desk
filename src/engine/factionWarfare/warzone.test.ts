@@ -136,6 +136,11 @@ describe('warzoneModel', () => {
     stretch: 1.5,
     gap: 92,
   });
+  it('shows no exit, though its gates lead out of it', () => {
+    expect(model.exits).toBeUndefined();
+    expect(model.neighbours.get(6)).toEqual([5]);
+  });
+
   it('keeps only the warzone, its gates and its region name', () => {
     expect(model.systems.map((s) => s.id)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(model.extent!.length).toBeGreaterThan(model.systems.length);

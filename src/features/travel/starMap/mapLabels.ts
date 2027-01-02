@@ -1,6 +1,7 @@
 import { clamp } from '@/engine/math';
 import { toScreen } from '@/engine/starMap/camera';
 import {
+  LABEL_HEIGHT,
   labelMarks,
   labelOrder,
   placeLabels,
@@ -8,8 +9,9 @@ import {
   type LabelCandidate,
 } from '@/engine/starMap/labels';
 import type { LabelBox } from '@/engine/starMap/hitTest';
-import type { MapSystem } from '@/engine/starMap/model';
+import type { MapExit, MapSystem } from '@/engine/starMap/model';
 import {
+  ACCENT,
   BADGE_MIN_SCALE,
   BADGE_RADIUS,
   badgeFont,
@@ -17,6 +19,7 @@ import {
   dotRadius,
   dotScale,
   drawBadge,
+  EXIT_RADIUS,
   halo,
   mapFont,
   markScale,
@@ -27,11 +30,24 @@ import type { FrameState, Projection } from './starMapRender';
 
 const REGION_EDGE_PX = 4;
 const NAME_ONLY_BELOW_PX = 640;
+const EXIT_LABEL_GAP = 7;
 
 const MAP_LABELS = { regionsWithNames: false, rest: true, bothSides: false, edges: false };
+const REGION_LABELS = { ...MAP_LABELS, edges: true };
 const WARZONE_LABELS = { regionsWithNames: true, rest: false, bothSides: true, edges: true };
 
-type MapLabel = LabelCandidate & ({ kind: 'system' } | { kind: 'region'; text: string });
+type MapLabel = LabelCandidate &
+  ({ kind: 'system' } | { kind: 'region'; text: string } | { kind: 'exit'; exit: MapExit });
+
+export interface ExitBox extends LabelBox {
+  exit: MapExit;
+}
+
+export interface DrawnLabels {
+  regionLabels: LabelBox[];
+  exitLabels: ExitBox[];
+  systemNames: boolean;
+}
 
 const widths = new Map<string, number>();
 
@@ -76,6 +92,40 @@ function regionCandidates(
   return out;
 }
 
+const exitTarget = (exit: MapExit) => `→ ${exit.regionName}`;
+
+function exitCandidates(
+  ctx: CanvasRenderingContext2D,
+  st: FrameState,
+  fonts: { strong: string; plain: string }
+): { hovered: MapLabel[]; selected: MapLabel[]; rest: MapLabel[] } {
+  const out = { hovered: [] as MapLabel[], selected: [] as MapLabel[], rest: [] as MapLabel[] };
+  const offset = EXIT_LABEL_GAP * markScale(st);
+  for (const exit of st.model.exits ?? []) {
+    const { x, y } = toScreen(st.camera, exit);
+    if (x < 0 || x > st.size.width || y < 0 || y > st.size.height) continue;
+    const hovered = exit === st.hoverExit;
+    const strong = hovered || exit.from.id === st.selectedId;
+    const font = strong ? fonts.strong : fonts.plain;
+    const target = textWidth(ctx, font, exitTarget(exit));
+    const list = hovered ? out.hovered : strong ? out.selected : out.rest;
+    list.push({
+      kind: 'exit',
+      exit,
+      id: exit.id,
+      x: x + offset,
+      leftX: x - offset,
+      level: !strong,
+      y,
+      width: textWidth(ctx, font, `${exit.name} `) + target,
+      shortWidth: strong ? undefined : target,
+      strong,
+      overDots: strong,
+    });
+  }
+  return out;
+}
+
 const edges = ({ width, height }: FrameState['size']) => [
   { x: -200, y: 0, w: 200, h: height },
   { x: width, y: 0, w: 200, h: height },
@@ -86,10 +136,10 @@ export function drawLabels(
   st: FrameState,
   frame: Projection,
   focus: ReadonlySet<number> | null
-): LabelBox[] {
+): DrawnLabels {
   const { model, layer } = st;
   const systems = model.systems;
-  const policy = model.warzoneView ? WARZONE_LABELS : MAP_LABELS;
+  const policy = model.warzoneView ? WARZONE_LABELS : model.regionView ? REGION_LABELS : MAP_LABELS;
   const { rank, gap, notes } = labelMarks({
     selectedId: st.selectedId,
     neighbourIds: st.selectedId === null ? [] : (model.neighbours.get(st.selectedId) ?? []),
@@ -121,10 +171,9 @@ export function drawLabels(
       frame.sy[i] <= st.size.height
   ).length;
   const room = model.regionView || roomForNames(onScreen, st.size);
+  const narrow = st.size.width < NAME_ONLY_BELOW_PX;
   const nameOnly = new Set(
-    room || st.size.width >= NAME_ONLY_BELOW_PX
-      ? []
-      : layer.nameIds.filter((id) => id !== st.selectedId && id !== st.hoverId)
+    room || !narrow ? [] : layer.nameIds.filter((id) => id !== st.selectedId && id !== st.hoverId)
   );
   const { important, rest } = labelOrder(
     frame.visible.map((i) => systems[i].id),
@@ -142,14 +191,17 @@ export function drawLabels(
     const offset =
       (8 + Math.max(gap.get(s.id) ?? 0, badges && layer.badges[i] ? BADGE_RADIUS - 2 : 0)) *
       markScale(st);
+    const width = textWidth(ctx, font, nameOf(s)) + figWidth;
+    const x = frame.sx[i] + offset;
+    const clips = policy === REGION_LABELS && x + width > st.size.width;
     return {
       kind: 'system',
       id: s.id,
-      x: frame.sx[i] + offset,
-      leftX: policy.bothSides && strong ? frame.sx[i] - offset : undefined,
+      x,
+      leftX: (policy.bothSides && strong) || clips ? frame.sx[i] - offset : undefined,
       overDots: policy.bothSides && strong,
       y: frame.sy[i],
-      width: textWidth(ctx, font, nameOf(s)) + figWidth,
+      width,
       shortWidth:
         notes.has(s.id) && (s.id === st.hoverId || s.id === st.selectedId)
           ? textWidth(ctx, font, s.name) + figWidth
@@ -174,15 +226,31 @@ export function drawLabels(
         };
       })
     : [];
+  const exitDots = (model.exits ?? []).map((exit) => {
+    const r = dotRadius(EXIT_RADIUS, scale);
+    const { x, y } = toScreen(st.camera, exit);
+    return { x: x - r, y: y - r, w: 2 * r, h: 2 * r, soft: true };
+  });
+  const exits = exitCandidates(ctx, st, { strong: strongFont, plain: plainFont });
   const placed = placeLabels(
     [
+      ...exits.hovered,
       ...important.map(systemCandidate),
+      ...exits.selected,
       ...regions,
+      ...(narrow ? exits.rest : []),
       ...(policy.rest ? rest : []).map(systemCandidate),
+      ...(narrow ? [] : exits.rest),
     ],
-    [...(st.controls ? [st.controls] : []), ...(policy.edges ? edges(st.size) : []), ...dots]
+    [
+      ...(st.controls ? [st.controls] : []),
+      ...(policy.edges ? edges(st.size) : []),
+      ...dots,
+      ...exitDots,
+    ]
   );
-  const regionBoxes: LabelBox[] = [];
+  const regionLabels: LabelBox[] = [];
+  const exitLabels: ExitBox[] = [];
   for (const p of placed) {
     ctx.textAlign = 'left';
     if (p.kind === 'region') {
@@ -190,7 +258,19 @@ export function drawLabels(
       ctx.globalAlpha = 0.6;
       halo(ctx, p.text, p.x, p.y, TEXT_DIM, st.dpr);
       const h = p.height ?? regionPx;
-      regionBoxes.push({ id: p.id, x: p.x, y: p.y - h / 2, w: p.width, h });
+      regionLabels.push({ id: p.id, x: p.x, y: p.y - h / 2, w: p.width, h });
+      continue;
+    }
+    if (p.kind === 'exit') {
+      const { exit } = p;
+      const font = p.strong ? strongFont : plainFont;
+      ctx.font = font;
+      ctx.globalAlpha = focus ? 0.3 : 1;
+      const name = p.short ? '' : `${exit.name} `;
+      if (name) halo(ctx, name, p.x, p.y, p.strong ? TEXT : TEXT_DIM, st.dpr);
+      halo(ctx, exitTarget(exit), p.x + textWidth(ctx, font, name), p.y, ACCENT, st.dpr);
+      const h = LABEL_HEIGHT;
+      exitLabels.push({ id: exit.id, exit, x: p.x, y: p.y - h / 2, w: p.width, h });
       continue;
     }
     const i = model.indexOf.get(p.id)!;
@@ -204,7 +284,7 @@ export function drawLabels(
     if (fig)
       halo(ctx, fig.text, p.x + textWidth(ctx, font, name) + 4, p.y, fig.color ?? TEXT, st.dpr);
   }
-  return regionBoxes;
+  return { regionLabels, exitLabels, systemNames: room };
 }
 
 function drawMapBadges(

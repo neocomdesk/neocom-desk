@@ -10,6 +10,7 @@ export interface LabelCandidate {
   shortWidth?: number;
   short?: boolean;
   leftX?: number;
+  level?: boolean;
   overDots?: boolean;
 }
 
@@ -61,9 +62,14 @@ export function placeLabels<C extends LabelCandidate>(
     }
   };
   blocked.forEach(add);
-  const spotsFor = ({ x, leftX, width, strong }: C) => {
+  const spotsFor = ({ x, leftX, width, strong, level }: C) => {
     if (leftX === undefined) return (strong ? STRONG_OFFSETS : [0]).map((dy) => ({ x, dy }));
     const left = leftX - width;
+    if (level)
+      return [
+        { x, dy: 0 },
+        { x: left, dy: 0 },
+      ];
     const middle = (x + left) / 2;
     return [
       ...SIDE_OFFSETS.flatMap((dy) => [
