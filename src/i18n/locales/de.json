@@ -4639,6 +4639,7 @@
       "nothingToBuy": "Für diese Durchläufe ist nichts zu kaufen.",
       "toBuy_one": "Für diese Durchläufe zu kaufen: {{count}} Material, etwa {{isk}}",
       "toBuy_other": "Für diese Durchläufe zu kaufen: {{count}} Materialien, etwa {{isk}}",
+      "fromStock": "Aus deinem Bestand: {{list}}",
       "copy": "Liste für nächste Durchläufe kopieren",
       "copyHint": "Vor dem Kaufen kopieren. Dein nächster Auftrag im Spiel übernimmt diese Zahlen.",
       "listSaved": "Liste gespeichert. Sie gilt als gekauft, sobald du den Auftrag im Spiel startest.",

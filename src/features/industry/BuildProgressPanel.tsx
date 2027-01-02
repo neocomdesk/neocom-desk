@@ -85,7 +85,7 @@ export function BuildProgressPanel({
   );
   const runs = useLiveQuery(() => db.productionRuns.toArray(), []);
   const [saving, setSaving] = useState<readonly JobToLog[] | null>(null);
-  const [expanded, setExpanded] = useState(true);
+  const [opened, setOpened] = useState<boolean | null>(null);
   const [typed, setTyped] = useState<ReadonlyMap<string, string>>(new Map());
   const [costs, setCosts] = useState<ReadonlyMap<string, JobCost>>(new Map());
   const [toast, setToast] = useState<{ message: string; onUndo?: () => void } | null>(null);
@@ -253,6 +253,7 @@ export function BuildProgressPanel({
     running: formatCount(sum((p) => p.running)),
     left: formatCount(sum((p) => p.left)),
   });
+  const expanded = opened ?? (records?.length ?? 0) > 0;
   const saved = rows.some((row) => row.list && !row.list.applied);
 
   return (
@@ -260,7 +261,7 @@ export function BuildProgressPanel({
       title={t('industry.progress.title')}
       meta={<span className="text-xs tabular-nums">{summary}</span>}
       expanded={expanded}
-      onToggle={() => setExpanded((open) => !open)}
+      onToggle={() => setOpened(!expanded)}
       labels={{ show: t('industry.progress.show'), hide: t('industry.progress.hide') }}
     >
       {catalog &&
@@ -285,6 +286,15 @@ export function BuildProgressPanel({
                   left: formatCount(progress.left),
                 })}
               </span>
+              {(taken.get(plan.id)?.size ?? 0) > 0 && (
+                <span className="order-last w-full tabular-nums text-success">
+                  {t('industry.progress.fromStock', {
+                    list: [...taken.get(plan.id)!]
+                      .map(([typeID, quantity]) => `${nameOf(typeID)} ${formatCount(quantity)}`)
+                      .join(' · '),
+                  })}
+                </span>
+              )}
               {progress.left > 0 && (
                 <label className="flex items-center gap-1.5">
                   {t('industry.progress.nextRuns')}
@@ -342,7 +352,11 @@ export function BuildProgressPanel({
         )}
         <div className="flex flex-wrap justify-end gap-2">
           {finished.length > 0 && (
-            <Button size="sm" variant="primary" onClick={() => setSaving(finished)}>
+            <Button
+              size="sm"
+              variant={nextRuns > 0 ? undefined : 'primary'}
+              onClick={() => setSaving(finished)}
+            >
               {t('industry.logAllJobs', { count: finished.length })}
             </Button>
           )}

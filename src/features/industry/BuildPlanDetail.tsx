@@ -442,6 +442,8 @@ export function BuildPlanDetail({
         />
       )}
 
+      {!visitor && <BuildProgressPanel plans={[plan]} />}
+
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
         <PlanMaterialsPanel
           pickerSources={{
@@ -530,7 +532,6 @@ export function BuildPlanDetail({
         )}
       </div>
 
-      {!visitor && <BuildProgressPanel plans={[plan]} />}
       {!visitor && (
         <ProductionRunsPanel
           blueprintTypeId={plan.blueprintTypeID}

@@ -4814,6 +4814,7 @@
       "toBuy_one": "À acheter pour ces exécutions : {{count}} matériau, environ {{isk}}",
       "toBuy_many": "À acheter pour ces exécutions : {{count}} matériaux, environ {{isk}}",
       "toBuy_other": "À acheter pour ces exécutions : {{count}} matériaux, environ {{isk}}",
+      "fromStock": "Pris sur votre stock : {{list}}",
       "copy": "Copier la liste des prochaines exécutions",
       "copyHint": "Copiez-la avant d’acheter. Votre prochaine tâche en jeu reprendra ces chiffres.",
       "listSaved": "Liste enregistrée. Elle compte comme achetée dès que vous lancez la tâche en jeu.",

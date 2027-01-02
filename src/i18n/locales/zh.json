@@ -4460,6 +4460,7 @@
       "nextRunsFor": "{{name}} 的下次流程数",
       "nothingToBuy": "这些流程无需购买任何材料。",
       "toBuy_other": "这些流程需要购买：{{count}} 种材料，约 {{isk}}",
+      "fromStock": "取自你的库存：{{list}}",
       "copy": "复制下次流程的清单",
       "copyHint": "购买前先复制。你在游戏中开始的下一个作业将使用这些数值。",
       "listSaved": "清单已保存。在游戏中开始作业后即视为已购买。",

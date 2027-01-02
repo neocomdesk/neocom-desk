@@ -4657,6 +4657,7 @@
       "nothingToBuy": "Nothing to buy for these runs.",
       "toBuy_one": "To buy for these runs: {{count}} material, about {{isk}}",
       "toBuy_other": "To buy for these runs: {{count}} materials, about {{isk}}",
+      "fromStock": "From your stock: {{list}}",
       "copy": "Copy list for next runs",
       "copyHint": "Copy before you buy. Your next job in game uses these numbers.",
       "listSaved": "List saved. It counts as bought once you start the job in game.",

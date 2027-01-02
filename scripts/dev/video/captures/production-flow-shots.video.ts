@@ -92,6 +92,14 @@ for (const [size, use] of [
       await step('jobs', async () => {
         await page.goto('./industry');
         await page
+          .getByRole('radio', { name: 'Active' })
+          .or(page.getByRole('button', { name: 'Active', exact: true }))
+          .first()
+          .waitFor({ timeout: 120_000 });
+        if (size === '1440') {
+          await page.getByRole('button', { name: 'Show job list' }).click();
+        }
+        await page
           .getByRole('button', { name: /^Save \d+ finished jobs?$/ })
           .first()
           .waitFor({
