@@ -20260,7 +20260,9 @@
       "arriveByLate": "EVE {{arrive}} 抵达，晚 {{late}}",
       "arriveByTip": "EVE 时间 {{eve}} 即你当地时间 {{local}}。现在出发会在 EVE {{arrive}} 抵达，提早 {{early}}，疲劳 {{fatigueNow}}。在 EVE {{eve}} 出发会准时抵达，疲劳 {{fatigueLater}}。",
       "arriveByLateTip": "即使现在出发也赶不上 EVE {{target}}。按那时抵达，疲劳为 {{fatigue}}。",
-      "arriveByAssumesNone": "时间假定没有跳跃疲劳。"
+      "arriveByAssumesNone": "时间假定没有跳跃疲劳。",
+      "copySystems": "复制星系",
+      "systemsCopied": "已复制星系"
     },
     "bridges": {
       "enabled": "使用跳跃桥",

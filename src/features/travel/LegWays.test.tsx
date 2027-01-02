@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
+import { configureClipboard } from '@/lib/clipboard';
 import type { RouteSafetySummary } from '@/engine/route/routeSafety';
 import type { AnsiblexGate } from '@/engine/route/ansiblex';
 import { LegBody, TripJumpTotals } from './LegWays';
@@ -38,6 +39,7 @@ const JUMP = {
   fatigueMinutes: 26,
   arriveMinutes: 7,
   waits: [],
+  landings: [2, 3, 4],
 };
 const BRIDGE = { from: 1, to: 2, gate: { name: '' } as AnsiblexGate };
 
@@ -246,5 +248,33 @@ describe('TripJumpTotals', () => {
       expect(screen.queryByText('Fuel')).toBeNull();
       expect(cost('Arrive by')).toContain('Leave by');
     });
+  });
+});
+
+describe('LegBody › copy systems', () => {
+  const copied = async (ways: RouteSafetyWay[]) => {
+    const write = vi.fn(async () => {});
+    configureClipboard(write);
+    const user = userEvent.setup();
+    renderLeg(ways);
+    await user.click(screen.getByRole('button', { name: 'Copy systems' }));
+    configureClipboard(null);
+    return write;
+  };
+
+  it('copies the jump landings one per line, from a lone way', async () => {
+    const write = await copied([way({ kind: 'planner', jump: JUMP, inUse: true })]);
+    expect(write).toHaveBeenCalledWith('S2\nS3\nS4');
+    expect(await screen.findByRole('button', { name: 'Systems copied' })).toBeInTheDocument();
+  });
+
+  it('copies them from the in-use box when there are other ways', async () => {
+    const write = await copied([way({ kind: 'planner', jump: JUMP, inUse: true }), way({})]);
+    expect(write).toHaveBeenCalledWith('S2\nS3\nS4');
+  });
+
+  it('has no button when the leg has no jump', () => {
+    renderLeg([way({ inUse: true })]);
+    expect(screen.queryByRole('button', { name: 'Copy systems' })).toBeNull();
   });
 });

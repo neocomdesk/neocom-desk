@@ -21335,7 +21335,9 @@
       "arriveByLate": "Arrives {{arrive}} EVE, {{late}} late",
       "arriveByTip": "{{eve}} EVE is {{local}} your time. Leaving now arrives {{arrive}} EVE, {{early}} early, with {{fatigueNow}} fatigue. Leaving at {{eve}} arrives on time with {{fatigueLater}} fatigue.",
       "arriveByLateTip": "Even leaving now misses {{target}} EVE. Arriving then leaves {{fatigue}} fatigue.",
-      "arriveByAssumesNone": "Times assume no jump fatigue."
+      "arriveByAssumesNone": "Times assume no jump fatigue.",
+      "copySystems": "Copy systems",
+      "systemsCopied": "Systems copied"
     },
     "bridges": {
       "enabled": "Use jump bridges",

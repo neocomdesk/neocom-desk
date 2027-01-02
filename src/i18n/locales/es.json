@@ -22356,7 +22356,9 @@
       "arriveByLate": "Llega a las {{arrive}} EVE, con {{late}} de retraso",
       "arriveByTip": "Las {{eve}} EVE son las {{local}} en tu hora. Si sales ahora llegas a las {{arrive}} EVE, con {{early}} de antelación y {{fatigueNow}} de fatiga. Si sales a las {{eve}} llegas a tiempo con {{fatigueLater}} de fatiga.",
       "arriveByLateTip": "Ni saliendo ahora llegas a las {{target}} EVE. Llegar entonces deja {{fatigue}} de fatiga.",
-      "arriveByAssumesNone": "Las horas suponen que no hay fatiga de salto."
+      "arriveByAssumesNone": "Las horas suponen que no hay fatiga de salto.",
+      "copySystems": "Copiar sistemas",
+      "systemsCopied": "Sistemas copiados"
     },
     "bridges": {
       "enabled": "Usar puentes de salto",

@@ -375,3 +375,20 @@ describe('routeWithJumps and Zarzakh', () => {
     expect(routeWithJumps(graph, systems, ZARZAKH_SYSTEM_ID, 3, drive).kind).toBe('route');
   });
 });
+
+describe('jumpWayFacts landings', () => {
+  const drive = { fuelPerLy: 100, distanceFactor: 1 };
+
+  it('lists where each jump lands, in order, without the start or the gate hops', () => {
+    const facts = jumpWayFacts(
+      [
+        { kind: 'jump', from: 1, to: 2, distanceLy: 3 },
+        { kind: 'gate', from: 2, to: 3 },
+        { kind: 'jump', from: 3, to: 4, distanceLy: 3 },
+        { kind: 'jump', from: 4, to: 5, distanceLy: 3 },
+      ],
+      drive
+    );
+    expect(facts.landings).toEqual([2, 4, 5]);
+  });
+});

@@ -30,6 +30,7 @@ const JUMP = {
   fuel: 18400,
   fatigueMinutes: 26,
   arriveMinutes: 7,
+  landings: [],
   waits: [],
 };
 const FUEL = { typeId: OXYGEN, shipTypeId: THANATOS, systemId: JITA, systemName: 'Jita' };

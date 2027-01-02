@@ -21334,7 +21334,9 @@
       "arriveByLate": "Ankunft {{arrive}} EVE, {{late}} zu spät",
       "arriveByTip": "{{eve}} EVE ist {{local}} Ihrer Zeit. Bei sofortigem Abflug ist die Ankunft {{arrive}} EVE, {{early}} zu früh, mit {{fatigueNow}} Ermüdung. Bei Abflug um {{eve}} kommen Sie pünktlich an, mit {{fatigueLater}} Ermüdung.",
       "arriveByLateTip": "Selbst bei sofortigem Abflug wird {{target}} EVE verfehlt. Bei dieser Ankunft beträgt die Ermüdung {{fatigue}}.",
-      "arriveByAssumesNone": "Die Zeiten gehen von keiner Sprungermüdung aus."
+      "arriveByAssumesNone": "Die Zeiten gehen von keiner Sprungermüdung aus.",
+      "copySystems": "Systeme kopieren",
+      "systemsCopied": "Systeme kopiert"
     },
     "bridges": {
       "enabled": "Sprungbrücken verwenden",

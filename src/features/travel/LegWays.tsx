@@ -11,6 +11,7 @@ import type { TFunction } from 'i18next';
 import type { JumpWayFacts } from '@/engine/route/jumpLegs';
 import { Caret, LiveNote, textActionClassName } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
+import { CopySystemsButton } from './CopySystemsButton';
 import {
   focusRingInsetClassName,
   inlineLinkClassName,
@@ -217,6 +218,15 @@ function wayCosts(t: TFunction, way: RouteSafetyWay): Cost[] {
   ];
 }
 
+function CopyWaySystems({ way, nameOf }: { way: RouteSafetyWay; nameOf: LegWaysProps['nameOf'] }) {
+  return (
+    <CopySystemsButton
+      className="pointer-events-auto self-center"
+      names={(way.jump?.landings ?? []).map((id) => nameOf(id, null))}
+    />
+  );
+}
+
 function InUseCosts({
   way,
   startNote,
@@ -318,6 +328,7 @@ function WayBox({
         <div className="flex items-baseline gap-2">
           <span className="font-semibold">{label}</span>
           {way.inUse && <span className={badgeClassName}>{t('travel.ways.inUse')}</span>}
+          {way.inUse && <CopyWaySystems way={way} nameOf={nameOf} />}
           <span className="ml-auto tabular-nums">
             {summary
               ? t('travel.legs.jumps', { count: summary.jumps })
@@ -381,7 +392,7 @@ export interface LegWaysProps {
   leg: RouteSafetyLeg;
   number: number;
   multiStop: boolean;
-  nameOf: (systemId: number) => string;
+  nameOf: (systemId: number, stationId?: number | null) => string;
   now: number;
   holes: RouteHolesState['kind'];
   bridges: 'off' | 'none' | 'known';
@@ -547,7 +558,14 @@ export function LegBody({ children, ...props }: LegWaysProps & { children: React
   return (
     <div className="space-y-2">
       {note && <LiveNote className="text-sm text-text-dim">{note}</LiveNote>}
-      {lone && <InUseCosts way={lone} startNote={props.startNote} fuel={props.fuel} />}
+      {lone && (
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <InUseCosts way={lone} startNote={props.startNote} fuel={props.fuel} />
+          </div>
+          <CopyWaySystems way={lone} nameOf={nameOf} />
+        </div>
+      )}
       <div className="@container">
         <div
           className={cx(
