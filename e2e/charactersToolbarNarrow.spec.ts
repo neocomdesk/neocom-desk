@@ -55,7 +55,7 @@ test('the toolbar takes two rows at 390px, actions above view controls', async (
   expect(Math.abs(newGroup - farming)).toBeLessThan(4);
   expect(Math.abs(density - cards)).toBeLessThan(4);
   expect(Math.abs(density - table)).toBeLessThan(4);
-  expect(density).toBeGreaterThan(newGroup);
+  expect(density).toBeGreaterThan(newGroup + 4);
 
   const doc = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
