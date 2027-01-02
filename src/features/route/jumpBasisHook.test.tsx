@@ -282,6 +282,43 @@ describe('Ansiblex access in the jump basis', () => {
     later.mockRestore();
   });
 
+  it.each([
+    ['alliance', () => affiliations.resolve.mockResolvedValue(new Map())],
+    ['sov', () => sov.load.mockRejectedValue(new Error('offline'))],
+  ])('keeps a closed direction closed when the %s reread fails', async (_, fail) => {
+    sovHeld();
+    const seen = new Set<string>();
+    const { result } = renderHook(() => {
+      const basis = useJumpBasis();
+      seen.add(JSON.stringify(basis.network.oneWayConnections));
+      return basis;
+    });
+    const known = [[HUB, BRIDGED]];
+    await waitFor(() => expect(result.current.network.oneWayConnections).toEqual(known));
+    seen.clear();
+
+    const later = vi.spyOn(Date, 'now');
+    const reread = (windows: number) => {
+      const calls = affiliations.resolve.mock.calls.length;
+      later.mockReturnValue(start + windows * STALE_AFTER.default);
+      act(() => void document.dispatchEvent(new Event('visibilitychange')));
+      return waitFor(() => expect(affiliations.resolve.mock.calls.length).toBeGreaterThan(calls));
+    };
+    const start = Date.now();
+    fail();
+    await reread(2);
+
+    affiliations.resolve.mockResolvedValue(
+      new Map([[PILOT, { character_id: PILOT, corporation_id: 1, alliance_id: THEIRS }]])
+    );
+    sovHeld();
+    await reread(4);
+    const moved = [[BRIDGED, HUB]];
+    await waitFor(() => expect(result.current.network.oneWayConnections).toEqual(moved));
+    expect([...seen]).toEqual([JSON.stringify(known), JSON.stringify(moved)]);
+    later.mockRestore();
+  });
+
   it('keeps the bridge, unchecked, while the sov data is still loading', async () => {
     sov.load.mockReturnValue(new Promise(() => {}));
     const { result } = await settled();
