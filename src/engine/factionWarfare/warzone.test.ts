@@ -36,6 +36,7 @@ function chain(count: number): StarMapModel {
     ),
     regions: [{ id: 10, name: 'Metropolis', x: 0, y: 0 }],
     regionName: () => 'Metropolis',
+    regionFactionId: () => undefined,
     constellationName: () => '',
   };
 }
@@ -71,6 +72,52 @@ describe('warRows', () => {
   it('knows the change only where it was measured', () => {
     expect(rows.find((r) => r.id === 3)?.change).toBe(8.8);
     expect(rows.find((r) => r.id === 2)?.change).toBeNull();
+  });
+});
+
+describe('warRows at the edge of the warzone', () => {
+  const NORTH = WARZONE_SIDES['caldari-gallente'];
+  const HOME = 10;
+  const OUTSIDE = 20;
+  const edge = (outsideOwner: number | undefined, security = 0.3) => {
+    const inner = chain(3);
+    const outside = { ...system(9, OUTSIDE), security };
+    return {
+      ...inner,
+      byId: new Map([...inner.byId, [9, outside]]),
+      neighbours: new Map([...inner.neighbours, [1, [2, 9]], [9, [1]]]),
+      regionFactionId: (id: number) =>
+        id === OUTSIDE ? outsideOwner : id === HOME ? 500001 : undefined,
+    };
+  };
+  const held = (faction: FwSystemState['faction']) =>
+    new Map([1, 2, 3].map((id) => [id, state(faction)]));
+  const positions = (rows: ReturnType<typeof warRows>) =>
+    Object.fromEntries(rows.map((r) => [r.id, r.position]));
+
+  it('counts a gate to the enemy empire outside the warzone as Frontline', () => {
+    expect(positions(warRows(held('caldari'), NORTH, edge(500004), null))).toEqual({
+      1: 'front',
+      2: 'command',
+      3: 'rear',
+    });
+  });
+  it("is not Frontline when that space belongs to the holder's own empire", () => {
+    expect(positions(warRows(held('gallente'), NORTH, edge(500004), null))[1]).toBe('rear');
+  });
+  it.each([
+    ['an empire not in this war', 500003],
+    ['no empire', undefined],
+    ['a pirate faction', 500010],
+  ])('ignores a gate to %s', (_name, owner) => {
+    expect(positions(warRows(held('caldari'), NORTH, edge(owner), null))[1]).toBe('rear');
+  });
+  it('ignores a gate to nullsec, even in a region the SDE gives to the enemy empire', () => {
+    expect(positions(warRows(held('caldari'), NORTH, edge(500004, -0.1), null))[1]).toBe('rear');
+  });
+  it('ignores a gate into the other warzone', () => {
+    const war = held('caldari').set(9, state('minmatar'));
+    expect(positions(warRows(war, NORTH, edge(500004), null))[1]).toBe('rear');
   });
 });
 

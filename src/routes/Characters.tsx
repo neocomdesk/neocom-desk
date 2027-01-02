@@ -27,6 +27,8 @@ import {
   ToastStack,
   NeedsConnection,
   SplitButtonChevron,
+  HeaderMoreMenu,
+  useOpenAfterMenu,
 } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { beginAddCharacterLogin } from '@/app/loginFlow';
@@ -65,7 +67,7 @@ import {
 } from '@/engine/skills/spExtraction';
 import { formatIskCompact } from '@/lib/isk';
 import { useExtractionPrices } from '@/features/character/useExtractionPrices';
-import { SkillFarmButton } from '@/features/character/SkillFarmButton';
+import { SkillFarmModal } from '@/features/character/SkillFarmModal';
 import {
   useCharacterColumnsMigrated,
   useCharacterViewMode,
@@ -190,6 +192,8 @@ export function Characters() {
     return () => clearTimeout(timer);
   }, [removeFailedName]);
   const [customizingPermissions, setCustomizingPermissions] = useState(false);
+  const [skillFarmOpen, setSkillFarmOpen] = useState(false);
+  const afterMenu = useOpenAfterMenu();
 
   const whereabouts = useCharacterWhereabouts(
     useMemo(() => (characters ?? []).map((character) => character.characterId), [characters])
@@ -486,7 +490,7 @@ export function Characters() {
                 value={search}
                 onChange={(e) => setFilterParams({ q: e.target.value })}
                 placeholder={t('characters.searchPlaceholder')}
-                className="min-w-40 flex-1"
+                className="min-w-36 flex-1"
               />
             }
             actions={
@@ -506,6 +510,11 @@ export function Characters() {
                   tableExport={charactersExport}
                   size="md"
                 />
+                <HeaderMoreMenu onCloseAutoFocus={afterMenu.onCloseAutoFocus}>
+                  <DropdownMenuItem onSelect={() => afterMenu.run(() => setSkillFarmOpen(true))}>
+                    {t('skillFarm.title')}
+                  </DropdownMenuItem>
+                </HeaderMoreMenu>
               </>
             }
           >
@@ -545,14 +554,17 @@ export function Characters() {
                   {t('characters.newGroup')}
                 </Button>
               )}
-              <SkillFarmButton />
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Select
                 value={String(density)}
                 onValueChange={(value) => void setDensity(Number(value) as FontScale)}
               >
-                <SelectTrigger size="sm" aria-label={t('settings.fontScaleLabel')} className="w-36">
+                <SelectTrigger
+                  size="sm"
+                  aria-label={t('settings.fontScaleLabel')}
+                  className="w-auto sm:w-36"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -581,6 +593,8 @@ export function Characters() {
               </div>
             </div>
           </div>
+
+          <SkillFarmModal open={skillFarmOpen} onClose={() => setSkillFarmOpen(false)} />
 
           {noMatches ? (
             <EmptyState title={t('characters.noSearchMatches')} />

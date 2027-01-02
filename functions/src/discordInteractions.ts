@@ -35,6 +35,7 @@ export interface Interaction {
   };
   user?: { id?: string; username?: string; global_name?: string | null };
   token?: string;
+  message?: { id?: string; embeds?: unknown[] };
   data?: { name?: string; custom_id?: string; options?: InteractionOption[] };
 }
 

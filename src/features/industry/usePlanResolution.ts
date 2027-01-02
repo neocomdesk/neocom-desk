@@ -94,7 +94,7 @@ export function usePlanResolution({
     craftScopeList
   );
 
-  const { resolved, depth, resolveAt, resolveQuantitiesAt, jobMaterialCost, depthPending } =
+  const { resolved, depth, resolveAt, resolveQuantitiesAt, jobResult, depthPending } =
     useResolvedPlan({
       plan,
       hub,
@@ -158,7 +158,7 @@ export function usePlanResolution({
     pricesUnreachable,
     pricesReady,
     materials,
-    jobMaterialCost,
+    jobResult,
     materialCostPending:
       (pricesLoading && snapshot === null) || blueprintOffersPending || depthPending,
   };

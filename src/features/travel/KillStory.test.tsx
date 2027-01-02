@@ -31,6 +31,7 @@ const mapOf = (nextDoor: number[]) =>
       systems: [TAMA, 0, 0, 1, KEDAMA, 50, 50, 1, NOURVUKAIEN, 90, 10, 1],
       regions: { 1: 'The Citadel' },
       constellations: { 1: 'Isoma' },
+      regionFactions: {},
     },
     [
       { id: TAMA, name: 'Tama', security: 0.3, regionId: 1 },

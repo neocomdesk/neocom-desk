@@ -38,7 +38,7 @@ export function RealizedProfitCell({ row, label, skills, standing }: RealizedPro
         accountingLevel={skills[SKILL_IDS.accounting] ?? 0}
         brokerRelationsLevel={skills[SKILL_IDS.brokerRelations] ?? 0}
         standing={standing}
-        lostCost={lostUnitsCost(row.run.totalCost, row.run.quantity, row.quantityLost)}
+        lostCost={lostUnitsCost(row.netCost, row.netQuantity, row.quantityLost)}
       />
     </span>
   );

@@ -190,3 +190,13 @@ Yes. The admin opens the Community, presses **Manage**, then **Discord**, and **
 - Login: needed
 - Also asked as: community discord, discord bot, post requests to discord
 - Answer id: `community-discord`
+
+### Can I answer a Community post from Discord?
+
+Yes, for fleets. Run /link in Discord and confirm with your Character once. Then the Coming, Maybe or Not coming button on a fleet post changes the sign-up you made in the app. Your Character must be a Member. A Request post has a Pledge button that opens it in the app.
+
+- Why: A sign-up needs a ship, and a Discord button cannot pick one.
+- Page: `/fleets`
+- Login: needed
+- Also asked as: rsvp from discord, pledge from discord, discord buttons
+- Answer id: `community-discord-answer`

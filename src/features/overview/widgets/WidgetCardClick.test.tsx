@@ -71,7 +71,7 @@ describe('Overview widget card', () => {
         </OverviewRefreshContext.Provider>
       </MemoryRouter>
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Is farming worth it?' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Skill farm' }));
     await userEvent.click(screen.getByText('farm check body'));
     fireEvent.contextMenu(screen.getByText('farm check body'));
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();

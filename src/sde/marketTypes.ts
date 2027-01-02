@@ -32,6 +32,7 @@ export interface StarMapData {
   systems: number[];
   constellations: Record<string, string>;
   regions: Record<string, string>;
+  regionFactions: Record<string, number>;
 }
 
 export type StationServiceKey = 'clone' | 'repair' | 'fitting' | 'reprocessing' | 'insurance';
