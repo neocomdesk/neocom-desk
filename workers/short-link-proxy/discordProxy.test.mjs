@@ -114,6 +114,15 @@ describe('discord proxy', () => {
       expect(edits).toHaveLength(2);
     });
 
+    it('answers a slow autocomplete with no choices, never a deferral or an edit', async () => {
+      const body = JSON.stringify({ type: 4, application_id: '12', token: 'tok' });
+      const { res, edits } = await slow(() => Response.json({ type: 8, data: { choices: [] } }), {
+        body,
+      });
+      expect(await res.json()).toEqual({ type: 8, data: { choices: [] } });
+      expect(edits).toEqual([]);
+    });
+
     it('never defers a PING or an unsigned request', async () => {
       const ping = JSON.stringify({ type: 1, application_id: '12', token: 'tok' });
       for (const options of [{ body: ping }, { headers: {} }]) {

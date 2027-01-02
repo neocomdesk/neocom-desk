@@ -274,7 +274,7 @@ Contracts, then **Item search**, finds public contracts for an item with price a
 
 ### Can I check contracts from Discord?
 
-If the server has the Neocom Desk bot, type /contracts and pick an item. You get the cheapest contract that sells only that item, where it is, and how many contracts include it. Only you see the answer. Offers in player structures show just the region.
+If the server has the Neocom Desk bot, type /contracts and pick an item. You get the lowest price per unit among contracts selling only that item, where it is, and how many contracts include it. Only you see the answer. Offers in player structures show just the region.
 
 - Why: Bundles and trade requests have no fair single price, so they are counted but not quoted.
 - Page: `/contracts/search/items`

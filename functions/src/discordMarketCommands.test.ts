@@ -39,6 +39,11 @@ const INDEX = {
 };
 
 function fakeFetch(rows: unknown[] = []) {
+  const names = [
+    { id: 60003760, name: 'Jita IV - Moon 4' },
+    { id: 10000002, name: 'The Forge' },
+    { id: 17715, name: 'Gila' },
+  ];
   return vi.fn(async (input: string | URL | Request) => {
     const url = String(input);
     const body = url.endsWith('/data/market/types.json')
@@ -50,10 +55,7 @@ function fakeFetch(rows: unknown[] = []) {
           : url.endsWith('/contract-offers/bundles/a.json')
             ? rows
             : url.endsWith('/universe/names/')
-              ? [
-                  { id: 60003760, name: 'Jita IV - Moon 4' },
-                  { id: 10000002, name: 'The Forge' },
-                ]
+              ? names
               : null;
     return body === null
       ? new Response('', { status: 404 })
@@ -123,6 +125,18 @@ describe('/contracts', () => {
     expect(content).toContain('6 contracts');
   });
 
+  it('adds up several stacks of the one item, and quotes an auction by its buyout', async () => {
+    const stacks = await run('contracts', { item: 'Gila' }, [
+      offer({ lineCount: 2 }),
+      offer({ lineCount: 2, quantity: 3 }),
+    ]);
+    expect(stacks).toContain('Cheapest: 200,000,000 ISK for 4 ·');
+    const auction = await run('contracts', { item: 'Gila' }, [
+      offer({ isAuction: true, price: 1, buyout: 5_000_000, isBlueprintCopy: true, runs: 10 }),
+    ]);
+    expect(auction).toContain('Cheapest: 5,000,000 ISK (copy, 10 runs)');
+  });
+
   it('never names a player structure', async () => {
     const content = await run('contracts', { item: 'Gila' }, [
       offer({ locationId: 1_035_466_617_946 }),
@@ -152,6 +166,27 @@ describe('item autocomplete', () => {
     });
   });
 
+  it('offers items on contract that are not on the market', async () => {
+    const fetchImpl = fakeFetch();
+    const marketOnly = ITEMS.filter((item) => item.typeId !== 17715);
+    fetchImpl.mockImplementationOnce(async () => new Response(JSON.stringify(marketOnly)));
+    const res = await handlersWith(fetchImpl).autocomplete.contracts!(typing('gila'), APP);
+    expect(res.data?.choices).toContainEqual({ name: 'Gila', value: 'Gila' });
+  });
+
+  it('keeps the old list when a later refresh fails', async () => {
+    const fetchImpl = fakeFetch();
+    let time = NOW;
+    const handler = marketHandlers(createPublicMarket(fetchImpl, () => time)).autocomplete.price!;
+    await handler(typing('gila'), APP);
+    time += 24 * 3_600_000;
+    fetchImpl.mockResolvedValue(new Response('', { status: 500 }));
+    for (let i = 0; i < 2; i += 1) {
+      const res = await handler(typing('gila'), APP);
+      expect((res.data?.choices as unknown[]).length).toBe(3);
+    }
+  });
+
   it('answers with no choices while a cold list is still loading', async () => {
     vi.useFakeTimers();
     const never = vi.fn(() => new Promise<Response>(() => undefined));
@@ -163,7 +198,7 @@ describe('item autocomplete', () => {
   it('answers with no choices when the list fails, and loads it next time', async () => {
     const fetchImpl = fakeFetch();
     fetchImpl.mockResolvedValueOnce(new Response('', { status: 500 }));
-    const handler = handlersWith(fetchImpl).autocomplete.contracts!;
+    const handler = handlersWith(fetchImpl).autocomplete.price!;
     expect(await handler(typing('gila'), APP)).toMatchObject({ data: { choices: [] } });
     const second = await handler(typing('gila'), APP);
     expect((second.data?.choices as unknown[]).length).toBe(3);
