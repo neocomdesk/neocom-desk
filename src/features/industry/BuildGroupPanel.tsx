@@ -47,6 +47,7 @@ import { GroupCheapestMix } from './GroupCheapestMix';
 import { groupMissing } from './groupMissing';
 import { GroupCostPanel } from './GroupCostPanel';
 import { BuildProgressPanel } from './BuildProgressPanel';
+import { useStartedRuns } from './useStartedRuns';
 import { GroupPlansPanel } from './GroupPlansPanel';
 import { GroupVerdictHero } from './GroupVerdictHero';
 import { GroupPlanTierPicker } from './GroupPlanTierPicker';
@@ -224,7 +225,9 @@ export function BuildGroupPanel({
     return hubs;
   }, [members, plans]);
 
+  const startedRuns = useStartedRuns(plans.map((plan) => plan.id));
   const canCopy =
+    startedRuns === 0 &&
     !refreshing &&
     rollup.singleHub &&
     incompleteHubs.size === 0 &&
@@ -264,9 +267,11 @@ export function BuildGroupPanel({
       content={
         refreshing
           ? t('industry.groupUpdating')
-          : !canCopy
-            ? t('industry.copyShoppingListNothing')
-            : null
+          : startedRuns > 0
+            ? t('industry.progress.copyMoved')
+            : !canCopy
+              ? t('industry.copyShoppingListNothing')
+              : null
       }
     >
       <Button
@@ -469,9 +474,11 @@ export function BuildGroupPanel({
             copyBlocked={
               refreshing
                 ? t('industry.groupUpdating')
-                : canCopy
-                  ? null
-                  : t('industry.copyShoppingListNothing')
+                : startedRuns > 0
+                  ? t('industry.progress.copyMoved')
+                  : canCopy
+                    ? null
+                    : t('industry.copyShoppingListNothing')
             }
             onCopy={
               !narrow && rollup.singleHub

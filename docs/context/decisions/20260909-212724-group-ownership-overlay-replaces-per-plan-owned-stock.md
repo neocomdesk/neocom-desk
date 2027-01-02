@@ -13,10 +13,10 @@ implement it._
   control the pilot would have to learn separately.
 
 - **It is a display-only overlay: it nets against the group's total to show
-  "still need to buy," and never writes into any member's own
-  `materialSourcing`.** No allocation problem to solve (which member "gets"
-  a shared unit of a material several plans need) — the group total is the
-  only place group-level ownership is ever subtracted.
+  "still need to buy," and writes into a member's own
+  `materialSourcing` only when the pilot presses "share group stock"** (plan
+  order, with Undo). The group total is the only other place group-level
+  ownership is subtracted.
 
 - **The group total ignores each member's own `materialSourcing.ownedQuantity`
   entirely — group-level ownership is the sole deduction applied at group

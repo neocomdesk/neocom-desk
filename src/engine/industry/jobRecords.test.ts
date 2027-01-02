@@ -44,11 +44,11 @@ describe('materials set aside for a plan', () => {
     expect(toBuy(1300, 1000)).toEqual(new Map([[34, 400]]));
   });
 
-  it('adds a copied shopping list to what the plan already has', () => {
-    const list = { materials: [{ typeID: 34, quantity: 1900, unitPrice: 5 }] };
-    expect(withList({ 34: { overridePrice: 4, ownedQuantity: 100 } }, list)).toEqual({
-      34: { overridePrice: 4, ownedQuantity: 2000 },
-    });
+  it('raises Have to what a copied list bought, once', () => {
+    const list = { materials: [{ typeID: 34, quantity: 1900, unitPrice: 5, target: 2000 }] };
+    const once = withList({ 34: { overridePrice: 4, ownedQuantity: 100 } }, list);
+    expect(once).toEqual({ 34: { overridePrice: 4, ownedQuantity: 2000 } });
+    expect(withList(once, list)).toEqual(once);
   });
 });
 

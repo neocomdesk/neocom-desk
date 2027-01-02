@@ -20,7 +20,7 @@ const CATALOG = {
 vi.mock('./blueprintCatalog', () => ({ loadBlueprintCatalog: async () => CATALOG }));
 
 vi.mock('./JobCostPricer', () => ({
-  jobCostKey: ({ jobId, plan }: JobToPrice) => `${jobId}:${plan.id}`,
+  jobCostKey: ({ jobId, plan, runs }: JobToPrice) => `${jobId}:${plan.id}:${runs}`,
   JobCostPricer: function Pricer({
     jobs,
     onPriced,
@@ -32,7 +32,7 @@ vi.mock('./JobCostPricer', () => ({
       onPriced(
         new Map(
           jobs.map((j) => [
-            `${j.jobId}:${j.plan.id}`,
+            `${j.jobId}:${j.plan.id}:${j.runs}`,
             { materialCost: j.runs * 100, materials: [] },
           ])
         )

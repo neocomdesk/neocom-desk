@@ -1,3 +1,4 @@
+import { listRecordId } from './jobRecording';
 import { db, type BuildPlanRecord, type JobRecord } from '@/db';
 import { withList } from '@/engine/industry/jobRecords';
 import { scheduleSync } from '@/sync';
@@ -20,8 +21,8 @@ async function addListToHave(plan: BuildPlanRecord, list: JobRecord): Promise<vo
   const group = groups.value[plan.characterId]?.find((g) => g.id === list.groupId);
   if (group) {
     const stock = { ...group.ownedStock };
-    for (const { typeID, quantity } of list.materials) {
-      stock[typeID] = (stock[typeID] ?? 0) + quantity;
+    for (const { typeID, target } of list.materials) {
+      if (target !== undefined) stock[typeID] = Math.max(stock[typeID] ?? 0, target);
     }
     await groups.setValue(withGroupOwnedStock(groups.value, plan.characterId, group.id, stock));
     return;
@@ -32,16 +33,15 @@ async function addListToHave(plan: BuildPlanRecord, list: JobRecord): Promise<vo
 }
 
 export async function saveJobRecord(plan: BuildPlanRecord, record: JobRecord): Promise<void> {
-  const added = await db.transaction('rw', db.jobRecords, async () => {
-    if (await db.jobRecords.get(record.id)) return false;
+  const claimed = await db.transaction('rw', db.jobRecords, async () => {
+    if (await db.jobRecords.get(record.id)) return null;
     await db.jobRecords.add(record);
-    return true;
-  });
-  if (!added) return;
-  const list = await db.jobRecords.get(`list-${plan.id}`);
-  if (list && !list.applied && record.startedAt >= list.startedAt) {
-    await addListToHave(plan, list);
+    const list = await db.jobRecords.get(listRecordId(plan.id));
+    if (!list || list.cleared || list.applied || record.startedAt < list.startedAt) return {};
     await db.jobRecords.put({ ...list, applied: true, updatedAt: Date.now() });
-  }
+    return { list };
+  });
+  if (!claimed) return;
+  if (claimed.list) await addListToHave(plan, claimed.list);
   scheduleSync(record.characterId, { collections: ['jobRecords'] });
 }

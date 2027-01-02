@@ -133,7 +133,7 @@ for (const [size, use] of [
           .getByText(/^To buy for these runs|^Nothing to buy/)
           .waitFor({ timeout: 120_000 });
         await shoot(page, `5-plan-progress-${size}`);
-        const next = page.getByRole('textbox', { name: 'Next runs for Hurricane' });
+        const next = page.getByRole('textbox', { name: 'Runs to start next for Hurricane' });
         await next.fill('7');
         await shoot(page, `6-plan-next-7-${size}`, 6000);
         await page.getByRole('button', { name: 'Copy list for next runs' }).click();
@@ -145,7 +145,7 @@ for (const [size, use] of [
           .getByText(/^To buy for these runs|^Nothing to buy/)
           .waitFor({ timeout: 120_000 });
         await shoot(page, `8-group-progress-${size}`, 6000);
-        await page.getByRole('button', { name: 'Give each plan its share of group stock' }).click();
+        await page.getByRole('button', { name: 'Split group stock between plans' }).click();
         await shoot(page, `9-group-shared-${size}`, 2000);
       });
       await step('member plan', async () => {

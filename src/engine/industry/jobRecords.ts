@@ -4,6 +4,7 @@ export interface RecordedMaterial {
   typeID: number;
   quantity: number;
   unitPrice: number | null;
+  target?: number;
 }
 
 export interface RecordedJob {
@@ -55,11 +56,10 @@ export function withList(
   list: Pick<SavedList, 'materials'>
 ): MaterialSourcingMap {
   const next: MaterialSourcingMap = { ...sourcing };
-  for (const { typeID, quantity } of list.materials) {
-    next[typeID] = {
-      ...next[typeID],
-      ownedQuantity: (next[typeID]?.ownedQuantity ?? 0) + quantity,
-    };
+  for (const { typeID, target } of list.materials) {
+    if (target === undefined) continue;
+    const have = next[typeID]?.ownedQuantity ?? 0;
+    next[typeID] = { ...next[typeID], ownedQuantity: Math.max(have, target) };
   }
   return next;
 }

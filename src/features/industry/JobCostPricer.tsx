@@ -77,7 +77,7 @@ export function JobCostPricer({
   });
 
   const priced = JSON.stringify(
-    rows.filter((row) => !row.loading).map((row) => [row.planId, jobCostOf(row)])
+    rows.filter((row) => !row.loading && !row.refreshing).map((row) => [row.planId, jobCostOf(row)])
   );
   useEffect(() => {
     const entries = JSON.parse(priced) as [string, JobCost][];

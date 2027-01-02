@@ -1,3 +1,4 @@
+import { cx } from '@/lib/cx';
 import { useCallback, useId, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +21,7 @@ import { formatIsk } from '@/lib/isk';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { useTicker } from '@/lib/ticker';
 import { MINUTE_MS } from '@/lib/age';
-import { removeJobRecord, scheduleSync } from '@/sync';
+import { scheduleSync } from '@/sync';
 import { patchBuildPlans } from './buildPlanStore';
 import { loadBlueprintCatalog } from './blueprintCatalog';
 import { JobCostPricer } from './JobCostPricer';
@@ -46,6 +47,8 @@ const quantitiesOf = (lines: JobRecord['materials']): Quantities =>
 
 async function saveShoppingList(
   lines: readonly { plan: BuildPlanRecord; next: number; materials: JobRecord['materials'] }[],
+  have: Quantities,
+  toBuy: ReadonlyMap<number, { quantity: number }>,
   groupId: string | undefined
 ) {
   const at = Date.now();
@@ -58,12 +61,25 @@ async function saveShoppingList(
       runs: row.next,
       startedAt: at,
       endsAt: at,
-      materials: row.materials,
+      materials: row.materials.map((material) => ({
+        ...material,
+        target: (have.get(material.typeID) ?? 0) + (toBuy.get(material.typeID)?.quantity ?? 0),
+      })),
       ...(groupId ? { groupId } : {}),
       updatedAt: at,
     }))
   );
   for (const characterId of new Set(lines.map((row) => row.plan.characterId))) {
+    scheduleSync(characterId, { collections: ['jobRecords'] });
+  }
+}
+
+async function clearRecords(records: readonly JobRecord[]) {
+  const at = Date.now();
+  await db.jobRecords.bulkPut(
+    records.map((record) => ({ ...record, cleared: true, updatedAt: at }))
+  );
+  for (const characterId of new Set(records.map((record) => record.characterId))) {
     scheduleSync(characterId, { collections: ['jobRecords'] });
   }
 }
@@ -95,11 +111,13 @@ export function BuildProgressPanel({
   const rows = useMemo(
     () =>
       ordered.map((plan) => {
-        const jobs = (records ?? []).filter((r) => r.kind === 'job' && r.buildPlanId === plan.id);
+        const jobs = (records ?? []).filter(
+          (r) => r.kind === 'job' && !r.cleared && r.buildPlanId === plan.id
+        );
         const progress = jobProgress(plan.runs, jobs, now);
         const wanted = Number(typed.get(plan.id) ?? progress.left);
         const next = Number.isInteger(wanted) ? Math.min(Math.max(wanted, 0), progress.left) : 0;
-        const list = (records ?? []).find((r) => r.id === listRecordId(plan.id));
+        const list = (records ?? []).find((r) => r.id === listRecordId(plan.id) && !r.cleared);
         return { plan, jobs, progress, next, list };
       }),
     [ordered, records, typed, now]
@@ -139,7 +157,7 @@ export function BuildProgressPanel({
         ])
   );
   const linesFor = (jobId: number, plan: BuildPlanRecord, runs: number) =>
-    runs > 0 ? costs.get(`${jobCostKey({ jobId, plan })}:${runs}`)?.materials : [];
+    runs > 0 ? costs.get(jobCostKey({ jobId, plan, runs }))?.materials : [];
 
   const needs = rows.map((row) => ({ ...row, lines: linesFor(NEXT, row.plan, row.next) }));
   const pricing = needs.some((row) => row.lines === undefined);
@@ -183,9 +201,11 @@ export function BuildProgressPanel({
       setToast({ message: t('industry.progress.copyFailed') });
       return;
     }
-    await saveShoppingList(buys, group?.id);
+    await saveShoppingList(buys, have, toBuy, group?.id);
     setToast({ message: t('industry.progress.copied') });
   }
+
+  const wholePriced = rows.every(({ plan }) => (linesFor(WHOLE, plan, plan.runs)?.length ?? 0) > 0);
 
   async function shareStock() {
     const whole = rows.map(({ plan }) => ({
@@ -216,9 +236,7 @@ export function BuildProgressPanel({
   }
 
   async function reset() {
-    for (const record of records ?? []) {
-      await removeJobRecord(record.characterId, record.id);
-    }
+    await clearRecords(records ?? []);
   }
 
   const logged = new Set(runs?.map((run) => run.sourceJobId));
@@ -249,11 +267,12 @@ export function BuildProgressPanel({
   const sum = (pick: (p: ReturnType<typeof jobProgress>) => number) =>
     rows.reduce((total_, row) => total_ + pick(row.progress), 0);
   const summary = t('industry.progress.summary', {
+    total: formatCount(rows.reduce((runs_, row) => runs_ + row.plan.runs, 0)),
     done: formatCount(sum((p) => p.done)),
     running: formatCount(sum((p) => p.running)),
     left: formatCount(sum((p) => p.left)),
   });
-  const expanded = opened ?? (records?.length ?? 0) > 0;
+  const expanded = opened ?? (records ?? []).some((r) => !r.cleared);
   const saved = rows.some((row) => row.list && !row.list.applied);
 
   return (
@@ -266,7 +285,7 @@ export function BuildProgressPanel({
     >
       {catalog &&
         byCharacter.map(({ characterId, jobs }) => (
-          <RunsPricer
+          <JobCostPricer
             key={characterId}
             characterId={characterId}
             jobs={jobs}
@@ -279,8 +298,9 @@ export function BuildProgressPanel({
           {rows.map(({ plan, progress, next }) => (
             <li key={plan.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-1.5">
               <span className="min-w-40 flex-1 font-medium text-text">{plan.name}</span>
-              <span className="tabular-nums text-text-dim">
+              <span className={cx('tabular-nums text-text-dim', rows.length === 1 && 'sr-only')}>
                 {t('industry.progress.summary', {
+                  total: formatCount(plan.runs),
                   done: formatCount(progress.done),
                   running: formatCount(progress.running),
                   left: formatCount(progress.left),
@@ -361,11 +381,17 @@ export function BuildProgressPanel({
             </Button>
           )}
           {group && Object.keys(group.ownedStock ?? {}).length > 0 && (
-            <Button size="sm" onClick={() => void shareStock()}>
+            <Button
+              size="sm"
+              aria-disabled={!wholePriced || undefined}
+              onClick={() => {
+                if (wholePriced) void shareStock();
+              }}
+            >
               {t('industry.progress.share')}
             </Button>
           )}
-          {(records?.length ?? 0) > 0 && (
+          {(records ?? []).some((r) => !r.cleared) && (
             <Button size="sm" variant="ghost" onClick={() => void reset()}>
               {t('industry.progress.reset')}
             </Button>
@@ -394,20 +420,4 @@ export function BuildProgressPanel({
       )}
     </CollapsiblePanel>
   );
-}
-
-function RunsPricer({ jobs, onPriced, ...rest }: Parameters<typeof JobCostPricer>[0]) {
-  const keyed = useCallback(
-    (priced: ReadonlyMap<string, JobCost>) =>
-      onPriced(
-        new Map(
-          jobs.flatMap((job) => {
-            const cost = priced.get(jobCostKey(job));
-            return cost ? [[`${jobCostKey(job)}:${job.runs}`, cost] as const] : [];
-          })
-        )
-      ),
-    [jobs, onPriced]
-  );
-  return <JobCostPricer {...rest} jobs={jobs} onPriced={keyed} />;
 }

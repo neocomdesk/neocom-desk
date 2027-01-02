@@ -42,7 +42,7 @@ Prior docs this expands: ADR 0006 (`docs/adr/0006-build-plan-dual-verdict-and-pr
 | Calculation Breakdown modal | `CalculationBreakdown.tsx` | Rule + live values per figure |
 | Production Runs panel | `ProductionRunsPanel.tsx` | Log Production, edit, link sales, watch orders, CSV |
 | Auto-link market sales to runs | `autoLinkSales.ts`, `useAutoSaleLinks.ts`, `engine/industry/autoSaleLinks.ts` | Wallet sales FIFO onto the oldest run with room; stored as `auto` sale links; removal ignores the sale |
-| Log production from Active Jobs | `IndustryPlanPage.tsx`, `BuildPlanDetail.tsx` | Router state seeds Log Production form |
+| Build progress | `BuildProgressPanel.tsx`, `jobRecording.ts`, `engine/industry/jobRecords.ts` | Done / Running / Left, to buy for the next runs, group stock share |
 | Group page | `/industry/groups/:id` `BuildGroupPanel.tsx` | Hero (`GroupVerdictHero`), Members, Crafted, Materials + owned overlay; Auto Build in Materials Options |
 | Retarget group dialog | `RetargetGroupDialog.tsx` | Two-step bulk write of hub/facility/security/system |
 | Auto Build (group) | `AutoBuildControl.tsx` | Strategy select + Apply... confirm; per-member |
@@ -91,7 +91,6 @@ Prior docs this expands: ADR 0006 (`docs/adr/0006-build-plan-dual-verdict-and-pr
   - `?product=&bpPrice=<isk>` (`planSeed.ts:24`): LP Store "Plan in Industry". Writes the redemption price as the blueprint's `materialSourcing` override; reopening an existing LP plan refreshes a stale price (`Industry.tsx:255-266`).
   - `?material=<typeId>`: Assets "View in Industry as material"; opens first plan whose tree consumes it (`buildPlansByMaterialTypeID`); strips param if none.
   - Router state `fitImportText` (`lib/shortcuts.ts:30`): Fittings Export "Manufacture Plan" opens Fit Import dialog pre-filled and parsed (`Industry.tsx:136-153`).
-  - Router state `logProductionFromJob` (Active Jobs "Log production..."): see sec 6.14.
   - Opportunities "Plan" (`StartPlanButton.tsx`, `handleStartPlan`, `Industry.tsx:526`): creates plan, opens plan page, busy until unmount. Opportunities "Add to compare" (`Industry.tsx:506`): creates plans, selects them, switches to Plans tab in comparing state.
   - Logs row click (`openRunFromRecords`, `Industry.tsx:552`): expands containing group then opens plan page.
   - Global shortcut `go-to-industry` (`lib/shortcuts.ts:175`) is the only Industry keyboard shortcut; none inside plans/groups.
@@ -336,9 +335,16 @@ Panel "Production Runs", collapsible only once a run exists (folded by default t
 
 `SkillGateMarker.tsx`: chip naming the missing skill (or "N skills"); popover for the closest Character: each missing skill (modal link), training time, Add to Skill Plan. Shown on the hero, built rows, and bought rows where advice says build; the Tree and Run order layouts show it as an icon-only lock after a built item's name, with the skill short (or how many) in its tooltip; account-wide (any Character can install passes). No "can build" positive state.
 
-### 6.14 Log production from Active Jobs (`LogProductionFromJobDialog.tsx`, `logProductionFromJob.ts`)
+### 6.14 Build progress (`BuildProgressPanel.tsx`)
 
-Row action in Active Jobs resolves the job's blueprint to the Character's plans: one match navigates straight to that plan page with router state `logProductionFromJob` (runs, job fee); none opens a dialog "Create plan" (`createBuildPlanForJob`, failure alert); many opens a picker. `IndustryPlanPage.tsx` strips state once the target plan's detail has rendered (keyed on `location.key`), never against the previously open plan; `BuildPlanDetail.tsx` opens the Log Production form prefilled.
+Under the headline on a plan page and under the members on a group page; closed until something is recorded.
+
+- Each plan shows **Done / Running / Left** in runs, from its recorded jobs. A 19-run plan run 7 at a time reads 0 / 7 / 12.
+- **Next runs** (default: all left) sets what "To buy" prices. Have is reduced by what recorded jobs used, so a job that consumed its materials does not bring them back as a shortage. Per-job rounding can ask a few units more than one job of all the runs would.
+- **Copy list for next runs** copies the shortfall in multibuy form and saves it; once a job starts after it, those units are added to Have.
+- **Give each plan its share of group stock** (group page) writes each plan's share, in plan order, to its own Have, with Undo.
+- **Save N finished jobs** opens the same dialog as the jobs panel. **Reset progress** removes the plan's records.
+- Records are made only while a page with the jobs panel is open; jobs delivered before that are not deducted.
 
 ## 7. Dialogs and modals index
 
@@ -353,7 +359,7 @@ Row action in Active Jobs resolves the job's blueprint to the Character's plans:
 | Log Production / Edit run / Delete run / Link sale / Watch order / Manual sale | plan hero, Production Runs panel | sec 6.10 |
 | Retarget group | group page "Retarget group" | sec 8 |
 | Auto Build confirm | group "Apply..." | "This will replace every build/buy choice on N plan(s) in this group, including any you made by hand. Continue?" (`autoBuildConfirmGroup`) |
-| Log production from job | Active Jobs | sec 6.14 |
+| Save finished jobs | Jobs panel, Build progress | `LogJobsDialog.tsx` |
 | Skill gate popover | gate chip | sec 6.13 |
 | Group Owned Overlay | (inline in group Materials, not modal) | sec 5.1 |
 
@@ -597,6 +603,16 @@ Go to Industry, choose **Add Build Plan** and pick a blueprint. It shows materia
 - Login: not needed
 - Also asked as: build plan, manufacturing, industry, craft, blueprint, build ship, reactions
 - Answer id: `build-plan`
+
+### I can only run some of my runs at a time. How do I keep track?
+
+Open the Build Plan and look at **Build progress**. It counts the runs done, running and left from your in-game jobs. Set **Next runs** to see what to buy for the next batch.
+
+- Why: Materials a running job already used are not asked for again.
+- Page: `/industry/plans`
+- Login: needed
+- Also asked as: batches, partial runs, job started, materials used up
+- Answer id: `build-progress`
 
 ### Do my own planets already make a material?
 

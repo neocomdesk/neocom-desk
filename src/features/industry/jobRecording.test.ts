@@ -65,6 +65,12 @@ describe('jobsToRecord', () => {
     expect(jobsToRecord([job()], [list('b')], plans, SINCE)[0]?.plan.id).toBe('b');
   });
 
+  it('passes over a plan whose runs are all recorded', () => {
+    const done = { ...list('a'), id: 'job-1', kind: 'job' as const, jobId: 1, runs: 19 };
+    const plans = [plan('a', { updatedAt: 9 }), plan('b')];
+    expect(jobsToRecord([job()], [done], plans, SINCE)[0]?.plan.id).toBe('b');
+  });
+
   it('matches an alt’s job to the main’s plan rather than asking for a new one', () => {
     expect(jobsToRecord([job({ characterId: 92 })], [], [plan('a')], SINCE)[0]?.plan.id).toBe('a');
   });

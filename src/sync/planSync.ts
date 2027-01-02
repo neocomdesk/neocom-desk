@@ -42,7 +42,6 @@ import {
   PLANET_RICHNESS,
   PRODUCTION_ORDER_WATCHES,
   PRODUCTION_LOSSES,
-  JOB_RECORDS,
   PRODUCTION_RUNS,
   PRODUCTION_SALE_LINKS,
   SKILL_PLANS,
@@ -290,10 +289,6 @@ export async function removeProductionOrderWatch(
   await recordDeletion(characterId, watchId, PRODUCTION_ORDER_WATCHES, () =>
     db.productionOrderWatches.delete(watchId)
   );
-}
-
-export async function removeJobRecord(characterId: number, recordId: string): Promise<void> {
-  await recordDeletion(characterId, recordId, JOB_RECORDS, () => db.jobRecords.delete(recordId));
 }
 
 export async function removeProductionLoss(characterId: number, lossId: string): Promise<void> {

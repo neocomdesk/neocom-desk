@@ -47,6 +47,23 @@ interface Edit {
   jobFee?: number;
 }
 
+async function moveJobRecords(
+  rows: readonly { job: JobToLog; plan?: BuildPlanRecord }[]
+): Promise<void> {
+  const at = Date.now();
+  for (const { job, plan } of rows) {
+    const record = await db.jobRecords.get(jobRecordId(job.job_id));
+    if (!record || !plan || record.buildPlanId === plan.id) continue;
+    await db.jobRecords.put({
+      ...record,
+      buildPlanId: plan.id,
+      characterId: plan.characterId,
+      updatedAt: at,
+    });
+    scheduleSync(plan.characterId, { collections: ['jobRecords'] });
+  }
+}
+
 function runRecordsFor(
   rows: readonly {
     job: JobToLog;
@@ -125,7 +142,7 @@ export function LogJobsDialog({
     const change = edits.get(job.job_id);
     const plan = matches.find((m) => m.id === change?.planId) ?? matches[0];
     const entry = catalog.data?.byBlueprintTypeID.get(job.blueprint_type_id);
-    const priced = plan && costs.get(jobCostKey({ jobId: job.job_id, plan }));
+    const priced = plan && costs.get(jobCostKey({ jobId: job.job_id, plan, runs: job.runs }));
     const record = records?.find((r) => r.id === jobRecordId(job.job_id));
     const recorded = record && record.buildPlanId === plan?.id ? recordedCost(record) : undefined;
     const materialCost = change?.materialCost ?? recorded ?? priced?.materialCost ?? 0;
@@ -168,6 +185,7 @@ export function LogJobsDialog({
     for (const characterId of new Set(records.map((r) => r.characterId))) {
       scheduleSync(characterId, { collections: ['productionRuns'] });
     }
+    await moveJobRecords(ticked);
     onLogged(records.length);
   }
 
@@ -320,9 +338,12 @@ function JobRowFields({
           ) : plan ? (
             <p className="text-text-dim">{plan.name}</p>
           ) : (
-            <Button size="sm" loading={creating} onClick={() => void create()}>
-              {t('industry.jobsLogProductionCreatePlan')}
-            </Button>
+            <>
+              <p className="text-text-dim">{t('industry.progress.noPlan')}</p>
+              <Button size="sm" loading={creating} onClick={() => void create()}>
+                {t('industry.jobsLogProductionCreatePlan')}
+              </Button>
+            </>
           )}
           {createFailed && (
             <p role="alert" className="text-danger">
@@ -338,9 +359,13 @@ function JobRowFields({
           <>
             {money('materialCost', materialCost)}
             {money('jobFee', jobFee)}
-            <span className="w-28 self-center text-right font-medium tabular-nums">
-              {formatIsk(materialCost + jobFee)}
-            </span>
+            <Fields variant="stacked">
+              <Field label={t('industry.progress.totalCost')}>
+                <span className="w-28 font-medium tabular-nums">
+                  {formatIsk(materialCost + jobFee)}
+                </span>
+              </Field>
+            </Fields>
           </>
         ))}
     </li>

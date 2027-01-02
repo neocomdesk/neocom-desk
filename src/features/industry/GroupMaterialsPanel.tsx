@@ -1,3 +1,4 @@
+import { useMaterialsInJobs } from './useMaterialsInJobs';
 import { materialJobs } from '@/engine/industry/materialJobs';
 import { pendingUnits, takeEveryOffer } from '@/engine/industry/ownedStockOffer';
 import { JobBreakdown, JobsElsewhere } from './MaterialJobOffer';
@@ -262,10 +263,14 @@ export function GroupMaterialsPanel({
       ),
     [ownedStockSnapshot.pendingOutput, buyRows, group.ownedStockScope]
   );
+  const inJobs = useMaterialsInJobs(plans.map((plan) => plan.id));
   const offerQuantityFor = useCallback(
     (typeID: number) =>
-      detection.scopedQuantityFor(typeID) + fromOreFor(typeID) + jobs.units(typeID),
-    [detection, fromOreFor, jobs]
+      detection.scopedQuantityFor(typeID) +
+      fromOreFor(typeID) +
+      jobs.units(typeID) +
+      (inJobs.get(typeID) ?? 0),
+    [detection, fromOreFor, jobs, inJobs]
   );
 
   const ownedBulk = useOwnedStockBulk({

@@ -371,7 +371,8 @@ export interface JobRecord {
   runs: number;
   startedAt: number;
   endsAt: number;
-  materials: { typeID: number; quantity: number; unitPrice: number | null }[];
+  materials: { typeID: number; quantity: number; unitPrice: number | null; target?: number }[];
+  cleared?: boolean;
   fromList?: boolean;
   groupId?: string;
   applied?: boolean;

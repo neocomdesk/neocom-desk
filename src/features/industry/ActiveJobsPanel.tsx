@@ -521,10 +521,6 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
     [historyStates]
   );
   const finishedJobs = jobs.filter(canLog);
-  const trackedJobs = useMemo(
-    () => stateRows.filter((job) => job.owner !== 'corporation'),
-    [stateRows]
-  );
 
   const openLoggedPlan = useCallback(
     async (characterOwner: number, planId: string) => {
@@ -998,7 +994,7 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
           onClose={() => setHistoryToast(null)}
         />
       )}
-      <JobRecorder jobs={trackedJobs} />
+      <JobRecorder />
       {jobsToLog && (
         <LogJobsDialog
           jobs={jobsToLog}

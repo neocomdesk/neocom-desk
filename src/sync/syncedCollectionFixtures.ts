@@ -184,6 +184,7 @@ export const FULL_JOB_RECORD: Required<JobRecord> = {
   materials: [{ typeID: 34, quantity: 700, unitPrice: 5 }],
   fromList: true,
   applied: true,
+  cleared: true,
   groupId: 'group1',
   pilotId: 2,
   blueprintTypeID: 100,

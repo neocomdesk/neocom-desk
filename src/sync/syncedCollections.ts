@@ -530,6 +530,7 @@ function jobRecordFields(r: JobRecord): JobRecord {
     materials: r.materials,
     ...(r.fromList !== undefined ? { fromList: r.fromList } : {}),
     ...(r.applied !== undefined ? { applied: r.applied } : {}),
+    ...(r.cleared !== undefined ? { cleared: r.cleared } : {}),
     ...(r.groupId !== undefined ? { groupId: r.groupId } : {}),
     ...(r.pilotId !== undefined ? { pilotId: r.pilotId } : {}),
     ...(r.blueprintTypeID !== undefined ? { blueprintTypeID: r.blueprintTypeID } : {}),

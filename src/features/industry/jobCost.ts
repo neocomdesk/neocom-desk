@@ -11,6 +11,6 @@ export interface JobToPrice {
   plan: BuildPlanRecord;
 }
 
-export function jobCostKey({ jobId, plan }: Pick<JobToPrice, 'jobId' | 'plan'>): string {
-  return `${jobId}:${plan.id}`;
+export function jobCostKey({ jobId, plan, runs }: JobToPrice): string {
+  return `${jobId}:${plan.id}:${runs}`;
 }

@@ -20,9 +20,17 @@ export function plansForProduction(
   plans: readonly BuildPlanRecord[],
   records: readonly JobRecord[] = []
 ): BuildPlanRecord[] {
-  const listed = new Set(records.filter((r) => r.kind === 'list').map((r) => r.buildPlanId));
+  const live = records.filter((r) => !r.cleared);
+  const listed = new Set(
+    live.filter((r) => r.kind === 'list' && !r.applied).map((r) => r.buildPlanId)
+  );
+  const hasRunsLeft = (plan: BuildPlanRecord) =>
+    live.reduce((sum, r) => sum + (r.kind === 'job' && r.buildPlanId === plan.id ? r.runs : 0), 0) <
+    plan.runs;
   const rank = (plan: BuildPlanRecord) =>
-    (plan.characterId === job.characterId ? 2 : 0) + (listed.has(plan.id) ? 1 : 0);
+    (listed.has(plan.id) ? 4 : 0) +
+    (hasRunsLeft(plan) ? 2 : 0) +
+    (plan.characterId === job.characterId ? 1 : 0);
   return plans
     .filter((plan) => matchesProductionJob(plan, job))
     .sort((a, b) => rank(b) - rank(a) || b.updatedAt - a.updatedAt);

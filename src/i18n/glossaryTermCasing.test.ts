@@ -6,7 +6,6 @@ const INDUSTRY_LABEL_KEYS = [
   'compareTitle',
   'backToList',
   'createGroup',
-  'jobsLogProductionNoPlanTitle',
   'compareTableLabel',
 ] as const;
 

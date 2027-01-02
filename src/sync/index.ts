@@ -111,11 +111,6 @@ export async function deleteProductionSaleLinks(
   return deleteProductionSaleLinks(characterId, linkIds);
 }
 
-export async function removeJobRecord(characterId: number, recordId: string): Promise<void> {
-  const { removeJobRecord } = await import('./planSync');
-  return removeJobRecord(characterId, recordId);
-}
-
 export async function removeProductionLoss(characterId: number, lossId: string): Promise<void> {
   const { removeProductionLoss } = await import('./planSync');
   return removeProductionLoss(characterId, lossId);
