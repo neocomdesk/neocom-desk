@@ -1,6 +1,4 @@
 import { bucketOf, type CountBucket } from '@/engine/starMap/countScale';
-import { conditionalFetch, GLOBAL_CACHE_CHARACTER_ID, loadWithCache } from '@/esi/cache';
-import type { EsiResult } from '@/esi/client';
 import { loadSystemActivity, type SystemActivity } from '@/features/route/routeSafetyData';
 import { formatAge } from '@/lib/age';
 import type { Translate } from '@/lib/translate';
@@ -42,16 +40,6 @@ export function ageNote(window: string) {
       window: t(window),
       age: data.fetchedAt ? formatAge(now - data.fetchedAt.getTime(), t) : '',
     });
-}
-
-export async function loadGlobalCached<T>(
-  key: string,
-  endpoint: (options: { etag?: string }) => Promise<EsiResult<T>>
-) {
-  const { fetchLive, conditional } = conditionalFetch(endpoint);
-  const result = await loadWithCache(GLOBAL_CACHE_CHARACTER_ID, key, fetchLive, { conditional });
-  if (result === null) throw new Error(`${key} unavailable`);
-  return result;
 }
 
 export function countLayer<T>({

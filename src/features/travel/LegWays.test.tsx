@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import type { RouteSafetySummary } from '@/engine/route/routeSafety';
-import type { AnsiblexGate } from '@/engine/route/ansiblex';
+import type { AnsiblexHop } from '@/engine/route/ansiblex';
 import { LegBody, TripJumpTotals } from './LegWays';
 import { TripLegs } from './TripLegs';
 import type { RouteSafetyLeg, RouteSafetyWay } from './useRouteSafety';
@@ -39,7 +39,7 @@ const JUMP = {
   arriveMinutes: 7,
   waits: [],
 };
-const BRIDGE = { from: 1, to: 2, gate: { name: '' } as AnsiblexGate };
+const BRIDGE = { from: 1, to: 2, gate: { name: '' } as AnsiblexHop };
 
 const legOf = (ways: RouteSafetyWay[], from = 1, to = 2): RouteSafetyLeg => ({
   from,
@@ -246,5 +246,63 @@ describe('TripJumpTotals', () => {
       expect(screen.queryByText('Fuel')).toBeNull();
       expect(cost('Arrive by')).toContain('Leave by');
     });
+  });
+});
+
+describe('LegBody › Ansiblex access', () => {
+  function renderPinned(
+    bridges: 'known' | 'none',
+    capitalShip?: string,
+    pinNote: RouteSafetyLeg['pinNote'] = 'no-bridge',
+    rows: RouteSafetyLeg['rows'] = []
+  ) {
+    render(
+      <LegBody
+        leg={{ ...legOf([way({ inUse: true })]), pin: 'ansiblex', pinNote, rows }}
+        number={1}
+        multiStop={false}
+        nameOf={(id) => `S${id}`}
+        now={0}
+        holes="ready"
+        bridges={bridges}
+        capitalShip={capitalShip}
+        onSetUpBridges={() => undefined}
+        onUse={() => undefined}
+      >
+        <p>table</p>
+      </LegBody>
+    );
+  }
+
+  it('says a capital hull is why a pinned Ansiblex way is not flown', () => {
+    renderPinned('known', 'Archon');
+    expect(screen.getByText(/Archon is a capital/)).toHaveClass('text-warning');
+  });
+
+  it('says the Character cannot use a known Ansiblex', () => {
+    renderPinned('known');
+    expect(screen.getByText(/No Ansiblex this Character can use/)).toBeInTheDocument();
+  });
+
+  it('says so too when no usable Ansiblex is on the way', () => {
+    renderPinned('known', undefined, 'no-route');
+    expect(screen.getByText(/No Ansiblex this Character can use/)).toBeInTheDocument();
+  });
+
+  it('keeps the plain no-route note when the destination cannot be reached at all', () => {
+    renderPinned('known', undefined, 'no-route', null);
+    expect(screen.queryByText(/No Ansiblex this Character can use/)).toBeNull();
+    expect(screen.getByText(/pinned way doesn't reach/)).toBeInTheDocument();
+  });
+
+  it('offers no bridge setup to a capital', () => {
+    renderPinned('none', 'Archon');
+    expect(screen.queryByRole('button', { name: 'paste a list' })).not.toBeInTheDocument();
+  });
+
+  it('marks a bridge whose access is unchecked', () => {
+    const unchecked = { from: 1, to: 2, gate: { name: '', unchecked: true } as AnsiblexHop };
+    renderLeg([way({ kind: 'ansiblex', bridges: [unchecked], inUse: true }), way({})]);
+    expect(screen.getByRole('img', { name: /Access unchecked.*S1/ })).toBeInTheDocument();
   });
 });

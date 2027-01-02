@@ -571,7 +571,7 @@ export async function loadBelowMarketWidget(characterId: number): Promise<BelowM
   ]);
   const [origin, basis] = await Promise.all([
     loadCurrentSystemId(characterId).catch(() => null),
-    loadJumpBasis().catch(() => null),
+    loadJumpBasis(characterId).catch(() => null),
   ]);
   const distances =
     origin === null || basis === null

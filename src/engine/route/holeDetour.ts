@@ -11,7 +11,19 @@ import { HUB_SYSTEM_IDS } from './theraConnections';
 const HUB_IDS: ReadonlySet<number> = new Set(Object.values(HUB_SYSTEM_IDS));
 
 export function gatesOnlyOptions(options: FindJumpRouteOptions): FindJumpRouteOptions {
-  return { ...options, extraConnections: undefined, freeSystems: undefined };
+  return {
+    ...options,
+    extraConnections: undefined,
+    oneWayConnections: undefined,
+    freeSystems: undefined,
+  };
+}
+
+export function reversedOptions(options: FindJumpRouteOptions): FindJumpRouteOptions {
+  return {
+    ...options,
+    oneWayConnections: options.oneWayConnections?.map(([from, to]) => [to, from] as const),
+  };
 }
 
 export function noHoleOptions(options: FindJumpRouteOptions): FindJumpRouteOptions {

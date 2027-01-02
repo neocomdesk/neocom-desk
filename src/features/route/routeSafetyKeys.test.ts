@@ -1,6 +1,6 @@
 import { HOUR_MS } from '@/lib/age';
 import { describe, expect, it } from 'vitest';
-import type { AnsiblexGate } from '@/engine/route/ansiblex';
+import type { AnsiblexHop } from '@/engine/route/ansiblex';
 import type { TheraConnection } from '@/engine/route/theraConnections';
 import {
   bridgeEndsFromKey,
@@ -56,46 +56,52 @@ describe('holeNetworkKey', () => {
 });
 
 describe('bridgeKey', () => {
-  const AD: AnsiblexGate = { fromId: 30000001, toId: 30000004, name: 'A » D' };
+  const AD: AnsiblexHop = { fromId: 30000001, toId: 30000004, name: 'A » D', unchecked: false };
 
-  it('is the same for the same pairs in any order, and empty for none', () => {
-    const other: AnsiblexGate = { fromId: 30000005, toId: 30000002, name: 'x' };
+  it('tells the two directions of a bridge apart', () => {
+    const back: AnsiblexHop = { fromId: AD.toId, toId: AD.fromId, name: 'D » A', unchecked: false };
+    expect(bridgeKey([AD])).not.toBe(bridgeKey([back]));
+  });
+
+  it('is the same for the same hops in any order, and empty for none', () => {
+    const other: AnsiblexHop = { fromId: 30000005, toId: 30000002, name: 'x', unchecked: false };
     expect(bridgeKey([AD, other])).toBe(bridgeKey([other, { ...AD, name: 'renamed' }]));
     expect(bridgeKey([])).toBe('');
   });
 
   it('gives back the pairs it was made from, unnamed', () => {
     expect(bridgeEndsFromKey(bridgeKey([AD]))).toEqual([
-      { fromId: 30000001, toId: 30000004, name: '' },
+      { fromId: 30000001, toId: 30000004, name: '', unchecked: false },
     ]);
     expect(bridgeEndsFromKey('')).toEqual([]);
   });
 });
 
 describe('the network keys', () => {
-  const AD: AnsiblexGate = { fromId: 30000001, toId: 30000004, name: 'A » D' };
+  const AD: AnsiblexHop = { fromId: 30000001, toId: 30000004, name: 'A » D', unchecked: false };
   const holes = [hole({ exitSystemId: 30002676 })];
 
   it('names an absent bridge list by the empty key, like an empty one', () => {
     expect(networkKeys(holes, null)).toEqual({ holesKey: '30002676:thera', bridgesKey: '' });
-    expect(networkKeys([], [AD])).toEqual({ holesKey: '', bridgesKey: '30000001:30000004' });
+    expect(networkKeys([], [AD])).toEqual({ holesKey: '', bridgesKey: '30000001>30000004' });
     expect(networkKeys([], [])).toEqual({ holesKey: '', bridgesKey: '' });
   });
 
   it('gives back the ends the keys were made from', () => {
     expect(networkEndsFromKeys(networkKeys(holes, [AD]))).toEqual({
       holes: [{ exitSystemId: 30002676, hub: 'thera' }],
-      bridges: [{ fromId: 30000001, toId: 30000004, name: '' }],
+      bridges: [{ fromId: 30000001, toId: 30000004, name: '', unchecked: false }],
     });
   });
 
   it('builds one network from the same keys, so equal keys give equal connections', () => {
     const network = networkFromKeys(networkKeys(holes, [AD]));
-    expect(network.extraConnections).toContainEqual([30000001, 30000004]);
+    expect(network.oneWayConnections).toEqual([[30000001, 30000004]]);
     expect(network.extraConnections).toContainEqual([30002676, 31000005]);
     expect(network.freeSystems).toEqual(new Set([31000005]));
     expect(networkFromKeys(networkKeys([], null))).toEqual({
       extraConnections: [],
+      oneWayConnections: [],
       freeSystems: new Set(),
     });
   });

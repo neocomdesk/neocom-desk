@@ -135,7 +135,7 @@ export function useHaulingLoop(input: HaulingLoopInput): {
     running.current = controller;
     const { signal } = controller;
     const [basis, startSystemId] = await Promise.all([
-      loadJumpBasis(),
+      loadJumpBasis(characterId ?? undefined),
       characterId === null ? null : loadCurrentSystemId(characterId).catch(() => null),
     ]);
     const points = [

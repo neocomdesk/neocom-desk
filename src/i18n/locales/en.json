@@ -21090,7 +21090,9 @@
         "no-route": "The pinned way doesn't reach {{to}}, so this leg flies the planner's pick.",
         "no-list-off": "Route through Thera / Turnur is off, so the pinned way can't be checked. This leg flies the planner's pick.",
         "no-list-unavailable": "EVE-Scout couldn't be reached, so the pinned way can't be checked. This leg flies the planner's pick.",
-        "no-bridge": "Use jump bridges is off or no Ansiblex is known, so this leg flies the planner's pick."
+        "no-bridge": "Use jump bridges is off or no Ansiblex is known, so this leg flies the planner's pick.",
+        "capital": "{{ship}} is a capital, and capitals can't use an Ansiblex, so this leg flies the planner's pick.",
+        "no-usable-bridge": "No Ansiblex this Character can use is on the way to {{to}}, so this leg flies the planner's pick."
       },
       "pickDestination": "Add a stop to fly there through the pinned wormhole."
     },
@@ -21395,7 +21397,11 @@
       "removeLabel": "Remove {{name}}",
       "lookupLoading": "Still loading the system list",
       "searchBusy": "Another search is running",
-      "pasteEmpty": "Paste a gate list first"
+      "pasteEmpty": "Paste a gate list first",
+      "accessUnchecked": "Access unchecked: only the alliance holding {{system}} can use this Ansiblex",
+      "closedBoth": "No access",
+      "closedFrom": "No access from {{system}}",
+      "closedHint": "Only the alliance that holds the system a jump starts in can use that Ansiblex."
     },
     "waypoints": {
       "action": "Set waypoints in game",

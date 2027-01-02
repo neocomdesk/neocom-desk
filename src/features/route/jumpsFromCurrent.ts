@@ -10,7 +10,7 @@ export async function jumpsFromCurrent(
   try {
     const origin = await loadCurrentSystemId(characterId);
     if (origin === null) return jumps;
-    const basis = await loadJumpBasis();
+    const basis = await loadJumpBasis(characterId);
     await Promise.all(
       systemIds.map(async (systemId) => {
         const result = await jumpsBetween(origin, systemId, basis);

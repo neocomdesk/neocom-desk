@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getTradeHub } from '@/market/hubs';
+import { loadJumpBasis } from '@/features/route/jumpBasis';
 import { loadClosestHub, useClosestHubs } from './closestHub';
 
 const here = vi.hoisted(() => ({
@@ -33,6 +34,7 @@ describe('loadClosestHub', () => {
       [system('hek'), 9],
     ]);
     expect(await loadClosestHub(91)).toBe('amarr');
+    expect(loadJumpBasis).toHaveBeenCalledWith(91);
   });
 
   it('is null with no location, so the page falls back to Global', async () => {
