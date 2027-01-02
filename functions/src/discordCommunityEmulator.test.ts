@@ -215,7 +215,7 @@ emulatorSuite('Discord for a Community', () => {
     expect(patches()).toEqual([]);
   });
 
-  it('posts a Community Fleet Op once, unless skipped, with no sign-up buttons', async () => {
+  it('posts a Community Fleet Op once, unless skipped, with answer buttons', async () => {
     await connect();
     await turnOn();
     await postFleetOpToDiscord(deps(), 'skipped', fleetOp({ discordSkip: true }), null);
@@ -223,7 +223,8 @@ emulatorSuite('Discord for a Community', () => {
     await postFleetOpToDiscord(deps(), 'op1', fleetOp(), null);
     expect(posts()).toHaveLength(1);
     expect(embed(posts()[0]!)).toContain('Ore run');
-    expect(embed(posts()[0]!)).not.toMatch(/Perimeter|components/);
+    expect(embed(posts()[0]!)).not.toContain('Perimeter');
+    expect(embed(posts()[0]!)).toContain('rsvp:op1:coming');
   });
 
   it('pauses when the connecting admin hands over', async () => {

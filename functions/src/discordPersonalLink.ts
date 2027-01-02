@@ -40,6 +40,20 @@ export async function personalLinksOf(db: Firestore, characterId: number) {
   return found.docs.map((doc) => ({ ref: doc.ref, link: doc.data() as PersonalLink }));
 }
 
+export async function personalLinksOfUser(
+  db: Firestore,
+  applicationId: string,
+  discordUserId: string
+): Promise<PersonalLink[]> {
+  const found = await db
+    .collection(DISCORD_PERSONAL_LINKS)
+    .where('discordUserId', '==', discordUserId)
+    .get();
+  return found.docs
+    .map((doc) => doc.data() as PersonalLink)
+    .filter((link) => link.applicationId === applicationId);
+}
+
 export async function removeDmRegistration(db: Firestore, characterId: number): Promise<void> {
   const deviceId = dmDeviceId(characterId);
   const rows = await db

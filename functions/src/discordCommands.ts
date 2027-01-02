@@ -34,8 +34,8 @@ import {
   SRP_COMMAND,
   TAX_COMMAND,
   memberCommandHandlers,
-  rsvpButtonHandler,
 } from './discordMemberCommands.js';
+import { rsvpHandler } from './discordCommunityRsvp.js';
 import { RSVP_BUTTON_ID } from './discordPostMessages.js';
 import type { DiscordBot } from './discordRest.js';
 import type { Firestore } from 'firebase-admin/firestore';
@@ -286,7 +286,7 @@ export function discordInteractionHandlers(deps: DiscordInteractionDeps): Intera
     },
     components: {
       [LINK_BUTTON_ID]: linkButtonHandler(deps),
-      [RSVP_BUTTON_ID]: rsvpButtonHandler(deps),
+      [RSVP_BUTTON_ID]: rsvpHandler(deps),
       [DISCONNECT_BUTTON_ID]: disconnectButtonHandler(deps.db),
     },
   };
