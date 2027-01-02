@@ -26201,7 +26201,6 @@
     "unavailable": "无法打开反馈表单。"
   },
   "skillFarm": {
-    "open": "养号划算吗？",
     "title": "技能养号",
     "subtitle": "{{name}}，30天，{{hub}}价格",
     "noOrders": "{{hub}}没有卖单",

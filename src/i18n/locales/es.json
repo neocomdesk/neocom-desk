@@ -28629,7 +28629,6 @@
     "unavailable": "No se pudo abrir el formulario."
   },
   "skillFarm": {
-    "open": "¿Merece la pena la granja?",
     "title": "Granja de habilidades",
     "subtitle": "{{name}}, 30 días, precios de {{hub}}",
     "noOrders": "No hay órdenes de venta en {{hub}}",

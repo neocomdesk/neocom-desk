@@ -27441,7 +27441,6 @@
     "unavailable": "Das Feedback-Formular konnte nicht geöffnet werden."
   },
   "skillFarm": {
-    "open": "Lohnt sich das Farmen?",
     "title": "Skillfarm",
     "subtitle": "{{name}}, 30 Tage, Preise in {{hub}}",
     "noOrders": "Keine Verkaufsaufträge in {{hub}}",

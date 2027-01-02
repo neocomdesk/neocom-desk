@@ -28629,7 +28629,6 @@
     "unavailable": "Impossible d’ouvrir le formulaire."
   },
   "skillFarm": {
-    "open": "La ferme est-elle rentable ?",
     "title": "Ferme de compétences",
     "subtitle": "{{name}}, 30 jours, prix de {{hub}}",
     "noOrders": "Aucun ordre de vente à {{hub}}",

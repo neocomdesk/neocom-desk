@@ -27444,7 +27444,6 @@
     "unavailable": "Couldn’t open the feedback form."
   },
   "skillFarm": {
-    "open": "Is farming worth it?",
     "title": "Skill farm",
     "subtitle": "{{name}}, 30 days, {{hub}} prices",
     "noOrders": "No sell orders at {{hub}}",

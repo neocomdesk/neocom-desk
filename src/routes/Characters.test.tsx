@@ -182,6 +182,20 @@ async function withMockedRoster(
 }
 
 describe('Characters', () => {
+  it('opens the skill farm check from the overflow menu, with no button of its own', async () => {
+    const user = userEvent.setup();
+    renderCharacters();
+    await screen.findByRole('button', { name: 'Select Pilot One' });
+    expect(screen.queryByRole('button', { name: 'Skill farm' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Skill farm' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Skill farm' });
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'More actions' })).toHaveFocus());
+  });
+
   it('renders character cards from Dexie with portraits', async () => {
     renderCharacters();
     expect(await screen.findByText('Pilot One')).toBeInTheDocument();
