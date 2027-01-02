@@ -192,3 +192,32 @@ export function spreadRuns(
     })
   );
 }
+
+export function splitStock(
+  have: Quantities,
+  rows: readonly { id: string; used: Quantities; need: Quantities }[]
+): Map<string, Map<number, number>> {
+  const usedShares = groupShares(
+    have,
+    rows.map((row) => ({ id: row.id, need: row.used }))
+  );
+  const allUsed = new Map<number, number>();
+  for (const { used } of rows) {
+    for (const [typeID, quantity] of used) {
+      allUsed.set(typeID, (allUsed.get(typeID) ?? 0) + quantity);
+    }
+  }
+  const restShares = groupShares(
+    availableAfter(have, allUsed),
+    rows.map((row) => ({ id: row.id, need: availableAfter(row.need, row.used) }))
+  );
+  return new Map(
+    rows.map(({ id }) => {
+      const share = new Map(usedShares.get(id));
+      for (const [typeID, quantity] of restShares.get(id)!) {
+        share.set(typeID, (share.get(typeID) ?? 0) + quantity);
+      }
+      return [id, share];
+    })
+  );
+}

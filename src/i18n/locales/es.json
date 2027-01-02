@@ -4812,7 +4812,7 @@
       "toBuy_one": "Por comprar para estas ejecuciones: {{count}} material, unos {{isk}} ISK",
       "toBuy_many": "Por comprar para estas ejecuciones: {{count}} materiales, unos {{isk}} ISK",
       "toBuy_other": "Por comprar para estas ejecuciones: {{count}} materiales, unos {{isk}} ISK",
-      "includesStarted": "Esta tabla incluye todas las ejecuciones, también {{started}} ya iniciadas. Para saber qué comprar ahora, mira Progreso de fabricación.",
+      "includesStarted": "Esta tabla incluye todas las ejecuciones, también {{started}} ya iniciadas. Para saber qué comprar ahora, mira Progreso de fabricación. Las existencias y las ofertas de activos cuentan lo que usaron esos trabajos.",
       "copyMoved": "Ya hay ejecuciones iniciadas. Copia desde Progreso de fabricación.",
       "noPlan": "Sin plan todavía: no se puede registrar.",
       "fromStock": "De tus existencias: {{list}}",

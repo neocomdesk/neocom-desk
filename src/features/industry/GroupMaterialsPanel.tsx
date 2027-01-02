@@ -1,4 +1,4 @@
-import { useMaterialsInJobs } from './useJobRecords';
+import { useMaterialsInJobs, useStartedRuns } from './useJobRecords';
 import { materialJobs } from '@/engine/industry/materialJobs';
 import { pendingUnits, takeEveryOffer } from '@/engine/industry/ownedStockOffer';
 import { JobBreakdown, JobsElsewhere } from './MaterialJobOffer';
@@ -264,6 +264,7 @@ export function GroupMaterialsPanel({
     [ownedStockSnapshot.pendingOutput, buyRows, group.ownedStockScope]
   );
   const inJobs = useMaterialsInJobs(plans.map((plan) => plan.id));
+  const startedRuns = useStartedRuns(plans.map((plan) => plan.id));
   const offerQuantityFor = useCallback(
     (typeID: number) =>
       detection.scopedQuantityFor(typeID) +
@@ -577,6 +578,11 @@ export function GroupMaterialsPanel({
             />
           }
         >
+          {startedRuns > 0 && (
+            <p className="px-2.5 pt-2.5 text-xs text-warning">
+              {t('industry.progress.includesStarted', { started: formatCount(startedRuns) })}
+            </p>
+          )}
           <div className="flex items-center justify-between gap-2 px-2.5 pt-2.5 md:gap-4">
             <MaterialsLayoutSwitch />
             <MaterialsOptionsPopover summary={optionsSummary}>

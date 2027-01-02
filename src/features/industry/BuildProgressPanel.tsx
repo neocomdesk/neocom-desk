@@ -6,10 +6,10 @@ import { Button, TextInput, Toast } from '@/components/ui';
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel';
 import { db, type BuildPlanRecord } from '@/db';
 import {
-  groupShares,
   jobProgress,
   materialsUsed,
   planNextRuns,
+  splitStock,
   spreadRuns,
   totalMaterials,
   withoutOwned,
@@ -174,11 +174,15 @@ export function BuildProgressPanel({
       plan,
       lines: linesFor(WHOLE, plan, plan.runs) ?? [],
     }));
-    const shares = groupShares(
+    const shares = splitStock(
       have,
-      whole.map(({ plan, lines }) => ({
-        id: plan.id,
-        need: new Map(lines.map((l) => [l.typeID, l.quantity])),
+      rows.map((row, i) => ({
+        id: row.plan.id,
+        used: materialsUsed(row.jobs),
+        need:
+          row.progress.left === 0
+            ? new Map<number, number>()
+            : new Map(whole[i]!.lines.map((l) => [l.typeID, l.quantity])),
       }))
     );
     const planIds = whole.map(({ plan }) => plan.id);
@@ -269,6 +273,7 @@ export function BuildProgressPanel({
               inputMode="numeric"
               aria-label={t('industry.progress.nextTotal')}
               value={budget}
+              placeholder={String(rows.reduce((count, row) => count + row.progress.left, 0))}
               onChange={(event) => {
                 setBudget(event.target.value);
                 setTyped(new Map());

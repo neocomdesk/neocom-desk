@@ -225,7 +225,7 @@ export function LogJobsDialog({
             <div className="flex flex-1 items-center gap-2">
               <label className={cx('flex items-center justify-center', tappableRowClassName)}>
                 <Checkbox
-                  checked={rows.every((row) => row.checked)}
+                  checked={rows.filter((row) => row.plan).every((row) => row.checked)}
                   aria-label={t('industry.logJobsAll')}
                   onChange={(event) => {
                     for (const row of rows)

@@ -6,6 +6,7 @@ import {
   availableAfter,
   planNextRuns,
   spreadRuns,
+  splitStock,
   shortfall,
   withList,
 } from './jobRecords';
@@ -90,5 +91,18 @@ describe('spreadRuns', () => {
         ['c', 0],
       ])
     );
+  });
+});
+
+describe('splitStock', () => {
+  it('covers what each plan already used before sharing the rest, and skips finished plans', () => {
+    const shares = splitStock(new Map([[34, 500]]), [
+      { id: 'done', used: new Map(), need: new Map() },
+      { id: 'running', used: new Map([[34, 200]]), need: new Map([[34, 300]]) },
+      { id: 'waiting', used: new Map(), need: new Map([[34, 900]]) },
+    ]);
+    expect(shares.get('done')?.get(34) ?? 0).toBe(0);
+    expect(shares.get('running')?.get(34)).toBe(300);
+    expect(shares.get('waiting')?.get(34)).toBe(200);
   });
 });
