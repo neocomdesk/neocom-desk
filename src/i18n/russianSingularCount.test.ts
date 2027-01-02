@@ -39,6 +39,7 @@ const NUMBER_IN_ANOTHER_PLACEHOLDER = [
   'market.orderDetail.filled',
   'market.hauling.itemDetail.sellsInDays',
   'market.hauling.itemDetail.planUnits',
+  'market.itemFacts.stockValue',
   'market.quickbar.vsPaid.tooltip',
   'market.appraisal.sellPlan.reprocessedHint',
   'market.itemDetail.usedInTitle',

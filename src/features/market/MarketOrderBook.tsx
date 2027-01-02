@@ -59,31 +59,21 @@ export function OrderBookSummaryStrip({
   bestBuy,
   item,
   hub,
+  children,
 }: {
   bestSell: number | null;
   bestBuy: number | null;
   item: { typeId: number; name: string } | null;
   hub: TradeHub;
+  children?: ReactNode;
 }) {
   const { t } = useTranslation();
   const spread = priceComparison(bestBuy, bestSell);
   const turnIns = useTurnInOffers(hub);
   const offer = item === null ? null : (turnIns.data?.offerFor(item.typeId) ?? null);
-  const phoneHidden = 'max-sm:hidden';
   return (
-    <StatChips className={offer ? undefined : phoneHidden}>
+    <StatChips>
       <StatChip
-        className={phoneHidden}
-        label={t('market.summary.bestSell')}
-        value={bestSell === null ? '—' : formatMarketIsk(bestSell)}
-      />
-      <StatChip
-        className={phoneHidden}
-        label={t('market.summary.bestBuy')}
-        value={bestBuy === null ? '—' : formatMarketIsk(bestBuy)}
-      />
-      <StatChip
-        className={phoneHidden}
         label={t('market.summary.spread')}
         tooltip={t('market.summary.spreadHint')}
         value={
@@ -92,6 +82,7 @@ export function OrderBookSummaryStrip({
             : `${formatMarketIsk(spread.delta)} (${fixed1(spread.ratio * 100)}%)`
         }
       />
+      {children}
       {offer && item && (
         <StatChip
           label={t('market.summary.turnIn')}

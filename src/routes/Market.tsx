@@ -59,6 +59,7 @@ import { useMarketQuickbar } from '@/features/market/useMarketQuickbar';
 import { useMarketOrderTables } from '@/features/market/useMarketOrderTables';
 import { useMarketOrderBookView } from '@/features/market/useMarketOrderBookView';
 import { PriceHistoryPanel } from '@/features/market/PriceHistoryPanel';
+import { ItemFacts } from '@/features/market/ItemFacts';
 import { VariationsTable } from '@/features/market/VariationsTable';
 import { quickbarToPasteText } from '@/features/market/quickbar';
 import { usePageItemActions } from '@/features/market/usePageItemActions';
@@ -85,6 +86,7 @@ import { bpcSourcingHref } from '@/features/bpcContracts/bpcSourcingUrl';
 import { useMarketCatalogue } from '@/features/market/useMarketCatalogue';
 import { RecentItemsList } from '@/features/market/RecentItemsList';
 import { useMarketBrowser, type MarketItemTab } from '@/features/market/useMarketBrowser';
+import { StructureCheckLine } from '@/features/market/StructureCheckLine';
 import { BrowserFilterBar, OrderBookScopeBar } from '@/features/market/OrderBookScopeBar';
 import {
   BookSideToggle,
@@ -354,6 +356,7 @@ export function Market() {
     regionsUnavailable,
     orderBookView,
     loadedView,
+    placeSellOrders,
     sortedSell,
     sortedBuy,
     shownSell,
@@ -365,6 +368,7 @@ export function Market() {
     buyShowAll,
     setBuyShowAll,
     failedRegionCount,
+    structureCheck,
     jumpNoteShown,
     variationsResult,
     variationPrices,
@@ -986,8 +990,15 @@ export function Market() {
                               })}
                             </p>
                           )}
-                          {(jumpNoteShown || failedRegionCount > 0) && (
-                            <div className="flex flex-col items-end gap-1 text-xs text-text-dim">
+                          {(jumpNoteShown ||
+                            failedRegionCount > 0 ||
+                            structureCheck.status !== 'off') && (
+                            <div className="flex flex-col items-start gap-1 text-xs text-text-dim">
+                              <StructureCheckLine
+                                check={structureCheck}
+                                characterId={activeCharacterId}
+                                solarSystems={solarSystemMap}
+                              />
                               {jumpNoteShown && <JumpRangeNote status={jumpRangeFilter.status} />}
                               {failedRegionCount > 0 && (
                                 <LiveNote className="text-warning">
@@ -1044,7 +1055,18 @@ export function Market() {
                             bestBuy={loadedView?.summary.bestBuy ?? null}
                             item={selectedItem}
                             hub={effectiveHub}
-                          />
+                          >
+                            {!allRegions && resolvedRegion && (
+                              <ItemFacts
+                                regionId={resolvedRegion.regionId}
+                                typeId={selectedTypeId}
+                                sellOrders={placeSellOrders}
+                                atStation={
+                                  effectiveLocation.mode === 'hub' && !resolvedRegion.override
+                                }
+                              />
+                            )}
+                          </OrderBookSummaryStrip>
                           <BookSideToggle
                             side={phoneSide}
                             onChange={setPhoneSide}

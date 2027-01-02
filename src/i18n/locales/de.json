@@ -9195,6 +9195,13 @@
     "tradingMatched_other": "Marge für {{matched}} von {{count}} Verkäufen berechnet",
     "brokerFees": "Maklergebühren",
     "brokerFeesTooltip": "Maklergebühren, die Sie an denselben Daten gezahlt haben, aus Ihrem Journal. Sie sind nicht von der Marge abgezogen, weil sich eine Gebühr keinem einzelnen Verkauf zuordnen lässt.",
+    "salesTax": "Verkaufssteuer",
+    "salesTaxTooltip": "Verkaufssteuer, die Sie im selben Zeitraum gezahlt haben, laut Ihrem Journal.",
+    "feeSavingPeriod": "Letzte 30 Tage:",
+    "accountingSaving": "Buchhaltung {{level}} hätte gespart:",
+    "accountingSavingTooltip": "Berechnet aus der Verkaufssteuer der letzten 30 Tage, unabhängig vom oben gezeigten Zeitraum.",
+    "brokerRelationsSaving": "Maklerbeziehungen {{level}} hätte gespart:",
+    "brokerRelationsSavingTooltip": "Zählt nur Maklergebühren an NPC-Stationen aus den letzten 30 Tagen, ohne Ansehen. Mit positivem Ansehen sparen Sie etwas mehr. Gebühren in Strukturen ändern sich nicht.",
     "archiveSince": "Seit {{date}}. So weit reicht Ihr Wallet-Verlauf zurück.",
     "character": "Charakter",
     "reauthTitle": "Melden Sie sich erneut an, um Ihre Wallet zu sehen",
@@ -15075,6 +15082,35 @@
     "rangeSecondaryNote": "Variationen, Vergleich, Gegenstandsinfo und Preisverlauf verwenden {{scope}}. Nur das Orderbuch reicht über alle Regionen in Reichweite.",
     "regionsFailed_one": "{{count}} Region wurde nicht geladen, daher fehlen ihre Aufträge. Aktualisieren Sie, um es erneut zu versuchen.",
     "regionsFailed_other": "{{count}} Regionen wurden nicht geladen, daher fehlen ihre Aufträge. Aktualisieren Sie, um es erneut zu versuchen.",
+    "structures": {
+      "title": "Spielerstrukturen",
+      "locked": "Spielerstrukturen nicht geprüft · Berechtigung nötig",
+      "checking": "Spielerstrukturen werden geprüft…",
+      "none": "Keine Spielerstrukturen geprüft",
+      "checked_one": "{{count}} Spielerstruktur geprüft",
+      "checked_other": "{{count}} Spielerstrukturen geprüft",
+      "noAccess_one": "{{count}} ohne Zugang",
+      "noAccess_other": "{{count}} ohne Zugang",
+      "notLoaded_one": "{{count}} nicht geladen",
+      "notLoaded_other": "{{count}} nicht geladen",
+      "more_one": "{{count}} weitere nicht geprüft",
+      "more_other": "{{count}} weitere nicht geprüft",
+      "selling_one": "{{count}} Verkaufsauftrag",
+      "selling_other": "{{count}} Verkaufsaufträge",
+      "notSelling": "Hier nicht im Angebot",
+      "rowNoAccess": "Kein Zugang",
+      "rowNotLoaded": "Nicht geladen",
+      "noneRead": "Keine Spielerstruktur gelesen",
+      "limit": "Höchstens {{limit}} Strukturen werden geprüft, Ihre zuerst.",
+      "add": "Struktur hinzufügen",
+      "addHint": "EVE listet nicht jede Struktur auf, die Sie nutzen können. Fügen Sie eine fehlende hinzu.",
+      "addPlaceholder": "Name der Struktur",
+      "addOptions": "Passende Strukturen",
+      "addedOutside": "{{name}} liegt außerhalb dieser Suche. Sie wird geprüft, sobald eine Suche sie erreicht.",
+      "addFailed": "Diese Struktur konnte nicht gelesen werden. Versuchen Sie es erneut.",
+      "remove": "{{name}} entfernen",
+      "recheck": "Erneut prüfen"
+    },
     "filterMinQuantity": "Mindestmenge",
     "filterSecurity": "Sicherheit",
     "filterNpcOnly": "Nur NPC-Stationen",
@@ -16108,6 +16144,20 @@
         "add": "{{name}} hinzufügen"
       }
     },
+    "itemFacts": {
+      "vs90d": "ggü. 90 T",
+      "vs90dHint": "Letzter Tagesdurchschnitt gegenüber dem Median der letzten {{window}} Tage. Bernstein ab +{{pct}} %.",
+      "priceWar": "Preiskampf",
+      "priceWarValue": "{{recent}} von {{total}}",
+      "priceWarHint": "Günstigste Verkaufsaufträge, in den letzten {{hours}} h eingestellt oder neu bepreist.",
+      "stock": "Bestand",
+      "stockValue_one": "{{days}} Tag",
+      "stockValue_other": "{{days}} Tage",
+      "stockHint": "Tage, die die Verkaufsaufträge nahe dem besten Preis beim durchschnittlichen Tagesabsatz der Region reichen würden.",
+      "traded": "Gehandelt",
+      "tradedValue": "{{days}} von {{window}} Tagen",
+      "tradedHint": "Zu wenige Handelstage, um den Preis zu beurteilen."
+    },
     "priceHistory": {
       "chartLabel": "Tägliche Preisspanne, Durchschnitt, gehandeltes Volumen und Auftragsanzahl für {{item}}",
       "date": "Datum",
@@ -16134,6 +16184,12 @@
       "range30d": "30 Tage",
       "range90d": "90 Tage",
       "range1y": "1 Jahr",
+      "rangeall": "Alle",
+      "changeBetween": "{{change}}, {{from}} bis {{to}}",
+      "averageOn": "Durchschnitt am {{date}}",
+      "resetZoom": "Zoom zurücksetzen",
+      "priceScale": "Preisskala. Zum Verschieben ziehen, mit Strg und Mausrad oder Plus und Minus zoomen, 0 setzt zurück.",
+      "timeline": "Angezeigte Tage",
       "change": "{{change}} ({{range}})",
       "latest": "Neuester Durchschnitt",
       "summaryHi": "Hoch",
@@ -16791,8 +16847,6 @@
       "jumpsAway_zero": "in {{system}}, Ihrem System"
     },
     "summary": {
-      "bestSell": "Bester Verkauf",
-      "bestBuy": "Bester Kauf",
       "spread": "Spanne",
       "spreadHint": "Bester Verkauf minus bester Kauf, und diese Lücke als Anteil des besten Kaufs.",
       "turnIn": "Abgeben"
@@ -17004,7 +17058,7 @@
     },
     "structureMarkets": {
       "label": "Strukturmärkte",
-      "caption": "Der eigene Markt einer Spielerstruktur, wenn Sie dort andocken."
+      "caption": "Aufträge in Spielerstrukturen, die Sie nutzen können."
     },
     "jumpFatigue": {
       "label": "Sprungermüdung",

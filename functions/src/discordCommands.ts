@@ -1,5 +1,7 @@
+import { ALERT_COMMAND, ALERT_COMMANDS, channelAlertHandlers } from './discordAlertCommands.js';
 import {
   ephemeralReply,
+  subcommandHandler,
   type Interaction,
   type InteractionHandler,
   type InteractionHandlers,
@@ -18,6 +20,7 @@ import {
   linkButtonHandler,
   postLinkButtonHandler,
 } from './discordLinkInteractions.js';
+import { MARKET_COMMANDS, marketHandlers, type PublicMarket } from './discordMarketCommands.js';
 import {
   OPS_COMMAND,
   POPS_COMMAND,
@@ -77,6 +80,8 @@ export const DISCORD_COMMANDS = [
   memberCommand(SRP_COMMAND, 'Your open SRP claims'),
   memberCommand(POPS_COMMAND, 'Moon pops in the next 7 days'),
   memberCommand(OPS_COMMAND, 'Upcoming Fleet Ops'),
+  ...MARKET_COMMANDS,
+  ...ALERT_COMMANDS,
 ] as const;
 
 const reply = (content: string): InteractionResponse => ephemeralReply(content);
@@ -175,31 +180,27 @@ export function disconnectButtonHandler(db: Firestore): InteractionHandler {
   };
 }
 
-export function neocomdeskCommandHandler(
-  subcommands: Record<string, InteractionHandler>
-): InteractionHandler {
-  return async (interaction, app) => {
-    const name = interaction.data?.options?.[0]?.name ?? '';
-    const handler = Object.hasOwn(subcommands, name) ? subcommands[name] : undefined;
-    return handler ? handler(interaction, app) : reply('That is not available yet.');
-  };
-}
-
 export interface DiscordInteractionDeps extends Pick<DiscordBot, 'rest' | 'log'> {
   db: Firestore;
   now: () => number;
   linkKey: () => Buffer;
+  market: PublicMarket;
 }
 
 export function discordInteractionHandlers(deps: DiscordInteractionDeps): InteractionHandlers {
+  const market = marketHandlers(deps.market);
+  const alerts = channelAlertHandlers(deps);
   return {
+    autocomplete: { ...market.autocomplete, [ALERT_COMMAND]: alerts.autocomplete },
     commands: {
-      [COMMAND_NAME]: neocomdeskCommandHandler({
+      [COMMAND_NAME]: subcommandHandler({
         [CONNECT]: connectCommandHandler(deps.db, deps.now),
         [POST_LINK_BUTTON]: postLinkButtonHandler(deps),
         [DISCONNECT]: disconnectCommandHandler(deps.db),
       }),
       ...memberCommandHandlers(deps),
+      ...market.commands,
+      [ALERT_COMMAND]: alerts.command,
     },
     components: {
       [LINK_BUTTON_ID]: linkButtonHandler(deps),

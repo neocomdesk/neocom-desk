@@ -195,15 +195,22 @@ describe('Characters', () => {
 
   it("marks the active Character's card with aria-current and an Active label, and only that card (#1793)", async () => {
     useActiveCharacter.setState({ activeCharacterId: 91, hydrated: true });
-    renderCharacters();
-    await screen.findByText('Pilot One');
+    await withMockedRoster(
+      [pilotRosterEntry(91, 'Pilot One'), pilotRosterEntry(92, 'Pilot Two')],
+      [],
+      async () => {
+        renderCharacters();
+        const pilotOneCard = (await screen.findByText('Pilot One')).closest('li') as HTMLElement;
+        const pilotTwoCard = screen.getByText('Pilot Two').closest('li') as HTMLElement;
+        await within(pilotOneCard).findByText('1M');
+        await within(pilotTwoCard).findByText('1M');
 
-    const pilotOneCard = screen.getByText('Pilot One').closest('li') as HTMLElement;
-    const pilotTwoCard = screen.getByText('Pilot Two').closest('li') as HTMLElement;
-    expect(pilotOneCard).toHaveAttribute('aria-current', 'true');
-    expect(within(pilotOneCard).getByText('Active')).toBeInTheDocument();
-    expect(pilotTwoCard).not.toHaveAttribute('aria-current');
-    expect(within(pilotTwoCard).queryByText('Active')).not.toBeInTheDocument();
+        expect(pilotOneCard).toHaveAttribute('aria-current', 'true');
+        expect(within(pilotOneCard).getByText('Active')).toBeInTheDocument();
+        expect(pilotTwoCard).not.toHaveAttribute('aria-current');
+        expect(within(pilotTwoCard).queryByText('Active')).not.toBeInTheDocument();
+      }
+    );
   });
 
   it('shows an Alerts chip only for a Character with alerts, none for a healthy card (#1793)', async () => {

@@ -7,10 +7,13 @@ import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurren
 
 type StationMap = ReadonlyMap<number, NpcStationLookup>;
 
-function structureSystemsIn(orders: readonly RegionOrder[]): Map<number, number> {
+function structureSystemsIn(
+  orders: readonly RegionOrder[],
+  known: StationMap
+): Map<number, number> {
   const systems = new Map<number, number>();
   for (const order of orders) {
-    if (order.location_id >= UPWELL_STRUCTURE_ID_FLOOR) {
+    if (order.location_id >= UPWELL_STRUCTURE_ID_FLOOR && !known.has(order.location_id)) {
       systems.set(order.location_id, order.system_id);
     }
   }
@@ -27,11 +30,11 @@ export function useBookStationMap(
 
   const key = useMemo(
     () =>
-      [...structureSystemsIn([...sortedSell, ...sortedBuy])]
+      [...structureSystemsIn([...sortedSell, ...sortedBuy], npcStationMap)]
         .sort(([a], [b]) => a - b)
         .map(([id, systemId]) => `${id}:${systemId}`)
         .join(','),
-    [sortedSell, sortedBuy]
+    [sortedSell, sortedBuy, npcStationMap]
   );
 
   useEffect(() => {

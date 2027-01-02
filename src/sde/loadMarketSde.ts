@@ -6,6 +6,7 @@ import type {
   JumpGraphData,
   NpcStationEntry,
   MarketRegionEntry,
+  MarketStructureEntry,
   GlobalMarketEntry,
   AttributeDictionary,
   VariationData,
@@ -42,6 +43,7 @@ export const loadNpcStations = cached<NpcStationEntry[]>('stations.json');
 export const loadGatePositions = cached<Record<string, number[]>>('gates.json');
 export const loadSolarSystemJumps = cached<JumpGraphData>('jumps.json');
 export const loadMarketRegions = cached<MarketRegionEntry[]>('regions.json');
+export const loadMarketStructures = cached<MarketStructureEntry[]>('marketStructures.json');
 export const loadGlobalMarkets = cached<GlobalMarketEntry[]>('globalMarkets.json');
 export const loadAttributeDictionary = cached<AttributeDictionary>('attributes.json');
 export const loadVariations = cached<VariationData>('variations.json');

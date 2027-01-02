@@ -18,12 +18,17 @@ import { loadWalletJournal, loadWalletTransactionsWithStatus } from '@/features/
 import { loadTypeNames } from '@/features/character/typeNames';
 import { loadAllCharactersJournals } from '@/features/character/walletJournalAll';
 import * as download from '@/lib/download';
+import { loadCorrectedSkills, type CorrectedSkills } from '@/features/skills/correctedSkills';
+import { SKILL_IDS } from '@/engine/industry/types';
 import { usePlaceDetails } from '@/features/places';
 import type { WalletJournalEntry, WalletTransaction } from '@/esi/endpoints';
 
 vi.mock('@/features/character/wallet', () => ({
   loadWalletJournal: vi.fn(),
   loadWalletTransactionsWithStatus: vi.fn(),
+}));
+vi.mock('@/features/skills/correctedSkills', () => ({
+  loadCorrectedSkills: vi.fn(() => Promise.resolve({ skillsResult: null, trained: new Map() })),
 }));
 vi.mock('@/features/character/typeNames', () => ({ loadTypeNames: vi.fn() }));
 vi.mock('@/app/loginFlow', () => ({ beginEveLogin: vi.fn() }));
@@ -457,6 +462,38 @@ describe('TransactionsPanel — margin', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
       'Margin worked out for 1 of 2 sales'
     );
+  });
+});
+
+describe('TransactionsPanel — fee skill savings', () => {
+  it('names the next Accounting level from one read of the skills', async () => {
+    vi.mocked(loadCorrectedSkills).mockResolvedValue({
+      skillsResult: {},
+      trained: new Map([[SKILL_IDS.accounting, { level: 3 }]]),
+    } as unknown as CorrectedSkills);
+    mockTransactions({
+      data: [transaction()],
+      fetchedAt: new Date(),
+      fromCache: false,
+      truncated: false,
+    });
+    mockedLoadJournal.mockResolvedValue({
+      data: [
+        {
+          id: 1,
+          ref_type: 'transaction_tax',
+          amount: -1_000_000,
+          date: new Date(Date.now() - 60_000).toISOString(),
+          description: '',
+        } as WalletJournalEntry,
+      ],
+      fetchedAt: new Date(),
+      fromCache: false,
+      truncated: false,
+    });
+    renderPanel();
+    expect(await screen.findByText(/Accounting IV would have saved/)).toBeInTheDocument();
+    expect(loadCorrectedSkills).toHaveBeenCalledTimes(1);
   });
 });
 
