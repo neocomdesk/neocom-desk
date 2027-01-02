@@ -21,6 +21,7 @@ export interface PreparedLayer {
   cloud: HTMLCanvasElement | null;
   regions: HTMLCanvasElement | null;
   nameIds: readonly number[];
+  longFigure?: boolean;
   regionAlpha: number;
 }
 
@@ -128,6 +129,7 @@ export function prepareLayer(
     cloud: bare ? null : bakeCloud(model, layer, data),
     regions: bare ? null : bakeRegions(model, tinted ?? neutralTint(model)),
     nameIds: layer.nameIds?.(data, model.systems) ?? [],
+    longFigure: layer.longFigure,
     regionAlpha: tinted ? TINTED_REGION_ALPHA : NEUTRAL_REGION_ALPHA,
   };
 }

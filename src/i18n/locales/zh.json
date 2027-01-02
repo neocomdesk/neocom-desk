@@ -19321,7 +19321,8 @@
         "winterNexus": "凛冬将至",
         "manufacturingCost": "制造成本指数",
         "npcJobFee": "NPC 空间站制造费用",
-        "reactionCost": "反应成本指数"
+        "reactionCost": "反应成本指数",
+        "metaliminalStorms": "超阈风暴"
       },
       "trip": {
         "jumps_other": "{{jumps}} 跳",
@@ -19439,6 +19440,12 @@
         "older": "12–24 小时前",
         "none": "未见损失",
         "winterNexusNote": "24 小时内被冰风暴中的萨沙击毁的舰船。冰风暴覆盖距中心 2 跳以内的星系"
+      },
+      "storms": {
+        "electric": "电磁：无法隐形",
+        "weakRing": "圆环：弱，2～3 跳",
+        "none": "未报告风暴",
+        "source": "最后报告（EVE-Scout）"
       }
     },
     "pilot": {
@@ -20529,6 +20536,20 @@
       },
       "cardFailed": "无法加载",
       "historyFailed": "无法加载历史"
+    },
+    "storms": {
+      "kind": {
+        "electric": "电磁",
+        "exotic": "异象",
+        "gamma": "伽马",
+        "plasma": "等离子"
+      },
+      "strong": "{{type}}（强）",
+      "weak": "{{type}}（弱）",
+      "noCloaking": "{{storm}} · 无法隐形",
+      "reported": "{{storm}}：最后报告于 {{system}}，{{age}}（EVE-Scout）",
+      "reportedUnplaced": "{{storm}}：EVE-Scout 最后报告",
+      "unavailable": "无法获取风暴信息（EVE-Scout）"
     }
   },
   "stockTargets": {

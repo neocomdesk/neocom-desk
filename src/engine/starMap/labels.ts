@@ -103,7 +103,7 @@ export function placeLabels<C extends LabelCandidate>(
       (coversFirst ? fit(c, true) : null) ??
       (short && fit(short)) ??
       (short && coversFirst ? fit(short, true) : null) ??
-      (c.overDots === 'last' ? fit(c, true) : null);
+      (c.overDots === 'last' ? (fit(c, true) ?? (short && fit(short, true))) : null);
     if (p) placed.push(p);
   }
   return placed;

@@ -20314,7 +20314,8 @@
         "winterNexus": "Winter Nexus",
         "manufacturingCost": "Herstellungskostenindex",
         "npcJobFee": "NPC-Stations-Herstellungsgebühr",
-        "reactionCost": "Reaktionskostenindex"
+        "reactionCost": "Reaktionskostenindex",
+        "metaliminalStorms": "Metaliminale Stürme"
       },
       "trip": {
         "jumps_one": "{{jumps}} Sprung",
@@ -20450,6 +20451,12 @@
         "older": "Vor 12–24 Stunden",
         "none": "Kein Verlust gesehen",
         "winterNexusNote": "In den letzten 24 Stunden an Sturm-Sansha verlorene Schiffe. Ein Sturm reicht bis zu 2 Sprünge von seinem Zentrum"
+      },
+      "storms": {
+        "electric": "Elektrisch: kein Tarnen",
+        "weakRing": "Ring: schwach, 2–3 Sprünge",
+        "none": "Kein Sturm gemeldet",
+        "source": "Zuletzt gemeldet, EVE-Scout"
       }
     },
     "pilot": {
@@ -21613,6 +21620,20 @@
       },
       "cardFailed": "Laden fehlgeschlagen",
       "historyFailed": "Verlauf konnte nicht geladen werden"
+    },
+    "storms": {
+      "kind": {
+        "electric": "Elektrisch",
+        "exotic": "Exotisch",
+        "gamma": "Gamma",
+        "plasma": "Plasma"
+      },
+      "strong": "{{type}} stark",
+      "weak": "{{type}} schwach",
+      "noCloaking": "{{storm}} · kein Tarnen",
+      "reported": "{{storm}}: zuletzt gemeldet in {{system}}, {{age}} (EVE-Scout)",
+      "reportedUnplaced": "{{storm}}: zuletzt von EVE-Scout gemeldet",
+      "unavailable": "Stürme nicht verfügbar (EVE-Scout)"
     }
   },
   "stockTargets": {

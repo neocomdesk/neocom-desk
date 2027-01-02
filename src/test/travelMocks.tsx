@@ -39,7 +39,8 @@ export const JUMPS = {
 export const travelState: {
   lawlessSystems: ReadonlySet<number>;
   incursions: unknown[] | null;
-} = { lawlessSystems: new Set(), incursions: [] };
+  storms: unknown[] | null;
+} = { lawlessSystems: new Set(), incursions: [], storms: [] };
 
 export const incursion = (
   constellation_id: number,

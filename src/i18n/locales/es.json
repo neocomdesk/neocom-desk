@@ -21253,7 +21253,8 @@
         "winterNexus": "Winter Nexus",
         "manufacturingCost": "Índice de costes de fabricación",
         "npcJobFee": "Tarifa de fabricación en estación NPC",
-        "reactionCost": "Índice de costes de reacción"
+        "reactionCost": "Índice de costes de reacción",
+        "metaliminalStorms": "Tormentas metaliminales"
       },
       "trip": {
         "jumps_one": "{{jumps}} salto",
@@ -21407,6 +21408,12 @@
         "older": "Hace 12–24 horas",
         "none": "Sin pérdidas vistas",
         "winterNexusNote": "Naves perdidas ante los Sansha de las tormentas en 24 horas. Una tormenta llega hasta 2 saltos de su centro"
+      },
+      "storms": {
+        "electric": "Eléctrica: sin camuflaje",
+        "weakRing": "Anillo: débil, 2–3 saltos",
+        "none": "Sin tormenta notificada",
+        "source": "Último aviso, EVE-Scout"
       }
     },
     "pilot": {
@@ -22645,6 +22652,20 @@
       },
       "cardFailed": "No se pudo cargar",
       "historyFailed": "No se pudo cargar el historial"
+    },
+    "storms": {
+      "kind": {
+        "electric": "Eléctrica",
+        "exotic": "Exótica",
+        "gamma": "Gamma",
+        "plasma": "Plasma"
+      },
+      "strong": "{{type}} fuerte",
+      "weak": "{{type}} débil",
+      "noCloaking": "{{storm}} · sin camuflaje",
+      "reported": "{{storm}}: último aviso en {{system}}, {{age}} (EVE-Scout)",
+      "reportedUnplaced": "{{storm}}: último aviso de EVE-Scout",
+      "unavailable": "Tormentas no disponibles (EVE-Scout)"
     }
   },
   "stockTargets": {

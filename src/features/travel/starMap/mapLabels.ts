@@ -210,9 +210,11 @@ export function drawLabels(
     const font = strong ? strongFont : plainFont;
     const fig = figureOf(i);
     const figWidth = fig ? textWidth(ctx, font, fig.text) + 4 : 0;
-    const offset =
+    const offset = Math.max(
       (8 + Math.max(gap.get(s.id) ?? 0, badges && layer.badges[i] ? BADGE_RADIUS - 2 : 0)) *
-      markScale(st);
+        markScale(st),
+      layer.longFigure ? dotRadius(layer.styles[i].r, dotScale(st)) + 4 : 0
+    );
     const width = textWidth(ctx, font, nameOf(s)) + figWidth;
     const x = frame.sx[i] + offset;
     const clips = policy.flipClipped && x + width > st.size.width;
@@ -224,13 +226,15 @@ export function drawLabels(
       id: s.id,
       x,
       leftX: anySide || clips ? frame.sx[i] - offset : undefined,
-      overDots: anySide ? 'last' : undefined,
+      overDots: anySide || (strong && layer.longFigure) ? 'last' : undefined,
       y: frame.sy[i],
       width,
       shortWidth:
         notes.has(s.id) && (s.id === st.hoverId || s.id === st.selectedId)
           ? textWidth(ctx, font, s.name) + figWidth
-          : undefined,
+          : layer.longFigure && fig
+            ? textWidth(ctx, font, nameOf(s))
+            : undefined,
       strong,
     };
   };
@@ -314,7 +318,7 @@ export function drawLabels(
     ctx.globalAlpha = focus && !focus.has(s.id) ? 0.3 : 1;
     const name = p.short ? s.name : nameOf(s);
     halo(ctx, name, p.x, p.y, p.strong ? TEXT : TEXT_DIM, st.dpr);
-    const fig = figureOf(i);
+    const fig = p.short && layer.longFigure ? null : figureOf(i);
     if (fig)
       halo(ctx, fig.text, p.x + textWidth(ctx, font, name) + 4, p.y, fig.color ?? TEXT, st.dpr);
   }

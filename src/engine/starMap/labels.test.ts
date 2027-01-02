@@ -63,6 +63,15 @@ describe('placeLabels', () => {
     expect(placeLabels([level], blocked)).toMatchObject([{ x: 77, y: 0, short: true }]);
   });
 
+  it('covers a quiet dot with the short label where the full one still fits nowhere', () => {
+    const blocked = [
+      { x: 60, y: -30, w: 50, h: 60 },
+      { x: -10, y: -30, w: 20, h: 60, soft: true },
+    ];
+    const over = { ...label(1, 0, 0, true, 100), shortWidth: 40, overDots: 'last' as const };
+    expect(placeLabels([over], blocked)).toMatchObject([{ id: 1, width: 40, short: true }]);
+  });
+
   it('covers a quiet dot rather than drop a label that may, but never a blocked one', () => {
     const everywhere = [{ x: -200, y: -200, w: 400, h: 400 }];
     const quiet = [{ ...everywhere[0], soft: true }];

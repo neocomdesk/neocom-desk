@@ -19321,7 +19321,8 @@
         "winterNexus": "Winter Nexus",
         "manufacturingCost": "제조 비용 지수",
         "npcJobFee": "NPC 정거장 제조 수수료",
-        "reactionCost": "반응 비용 지수"
+        "reactionCost": "반응 비용 지수",
+        "metaliminalStorms": "메타리미널 폭풍"
       },
       "trip": {
         "jumps_other": "{{jumps}}점프",
@@ -19439,6 +19440,12 @@
         "older": "12~24시간 전",
         "none": "확인된 손실 없음",
         "winterNexusNote": "24시간 동안 폭풍 속 산샤에게 잃은 함선. 폭풍은 중심에서 2점프까지 퍼집니다"
+      },
+      "storms": {
+        "electric": "전기: 클로킹 불가",
+        "weakRing": "고리: 약, 2~3점프",
+        "none": "보고된 폭풍 없음",
+        "source": "마지막 보고, EVE-Scout"
       }
     },
     "pilot": {
@@ -20529,6 +20536,20 @@
       },
       "cardFailed": "불러오지 못했어요",
       "historyFailed": "기록을 불러오지 못했어요"
+    },
+    "storms": {
+      "kind": {
+        "electric": "전기",
+        "exotic": "이상",
+        "gamma": "감마",
+        "plasma": "플라스마"
+      },
+      "strong": "{{type}} 강",
+      "weak": "{{type}} 약",
+      "noCloaking": "{{storm}} · 클로킹 불가",
+      "reported": "{{storm}}: 마지막 보고 {{system}}, {{age}} (EVE-Scout)",
+      "reportedUnplaced": "{{storm}}: EVE-Scout의 마지막 보고",
+      "unavailable": "폭풍 정보를 불러올 수 없음 (EVE-Scout)"
     }
   },
   "stockTargets": {

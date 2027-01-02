@@ -22264,7 +22264,8 @@
         "winterNexus": "Winter Nexus",
         "manufacturingCost": "Индекс стоимости производства",
         "npcJobFee": "Сбор за производство на станции NPC",
-        "reactionCost": "Индекс стоимости реакций"
+        "reactionCost": "Индекс стоимости реакций",
+        "metaliminalStorms": "Металиминальные бури"
       },
       "trip": {
         "jumps_one": "{{jumps}} прыжок",
@@ -22436,6 +22437,12 @@
         "older": "12–24 часа назад",
         "none": "Потерь не замечено",
         "winterNexusNote": "Корабли, уничтоженные Sansha в штормах за 24 часа. Шторм охватывает системы до 2 прыжков от центра"
+      },
+      "storms": {
+        "electric": "Электрическая: нет маскировки",
+        "weakRing": "Кольцо: слабая, 2–3 прыжка",
+        "none": "О бурях не сообщалось",
+        "source": "Последние сообщения, EVE-Scout"
       }
     },
     "pilot": {
@@ -23745,6 +23752,20 @@
       },
       "cardFailed": "Не удалось загрузить",
       "historyFailed": "Не удалось загрузить историю"
+    },
+    "storms": {
+      "kind": {
+        "electric": "Электрическая",
+        "exotic": "Экзотическая",
+        "gamma": "Гамма",
+        "plasma": "Плазменная"
+      },
+      "strong": "{{type}}, сильная",
+      "weak": "{{type}}, слабая",
+      "noCloaking": "{{storm}} · маскировка не работает",
+      "reported": "{{storm}}: последнее сообщение из {{system}}, {{age}} (EVE-Scout)",
+      "reportedUnplaced": "{{storm}}: последнее сообщение EVE-Scout",
+      "unavailable": "Данные о бурях недоступны (EVE-Scout)"
     }
   },
   "stockTargets": {

@@ -1,6 +1,7 @@
 import { clamp } from '../math';
 import { COUNT_STEPS } from './countScale';
 import type { SightingFreshness } from './gameEvents';
+import type { StormKind } from './metaliminalStorms';
 
 export const SOV_HUES = [
   '#4e9cf5',
@@ -35,6 +36,14 @@ export const INCURSION_COLORS: Record<IncursionRole, string> = {
   staging: '#e6e9ef',
   infested: '#f5b94a',
 };
+
+export const STORM_COLORS: Record<StormKind, string> = {
+  electric: '#4fc3ff',
+  exotic: '#b48cff',
+  gamma: '#ffd24a',
+  plasma: '#ff7a4a',
+};
+export const UNKNOWN_STORM_COLOR = '#e6e9ef';
 
 export const SIGHTING_COLORS: Record<SightingFreshness, string> = {
   fresh: '#e6e9ef',

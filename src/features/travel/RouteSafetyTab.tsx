@@ -38,7 +38,7 @@ import { RouteSkeleton } from './RouteSkeleton';
 import { TheraModal } from './TheraModal';
 import { RouteStrip } from './RouteStrip';
 import { TripTimeLine } from './TripTimeLine';
-import { RouteSystemsTable, type HoleRowProps, type KillWindow } from './RouteSystemsTable';
+import { RouteSystemsTable, type RouteFeedProps, type KillWindow } from './RouteSystemsTable';
 import { KILLS_DAY_SECONDS } from '@/lib/zkillboard';
 import { pinFirstLeg } from '@/features/route/routeSafetyLink';
 import { routeSystemName } from './routeSystemName';
@@ -48,6 +48,7 @@ import { useStationLabels } from './useStationLabels';
 import { TripLegs } from './TripLegs';
 import type { RouteHolesState } from '@/features/route/useRouteHoles';
 import { sameSavedRoute, useSavedRoute } from './savedRoute';
+import { useStormReach } from './stormData';
 import { useRouteKills, type RouteKillsCell } from './useRouteKills';
 import { usePreferenceRoutes } from './usePreferenceRoutes';
 import type { RouteSafetyLeg, RouteSafetyState } from './useRouteSafety';
@@ -413,6 +414,7 @@ function RouteBody({
     mass.retrying ? 'busy' : mass.failed ? 'failed' : 'ok',
     'shipMass'
   );
+  const storms = useStormReach(state.kind === 'route');
   switch (state.kind) {
     case 'incomplete':
       return (
@@ -467,9 +469,10 @@ function RouteBody({
           : undefined;
       const jumpLegs = state.legs.filter((leg) => leg.ways.some((way) => way.inUse && way.jump));
       const fuelOnLegOne = jumpLegs.length === 1 && jumpLegs[0] === onlyLeg;
-      const holeRows: HoleRowProps = {
+      const feedRows: RouteFeedProps = {
         holesFetchedAt: holesState.kind === 'ready' ? holesState.fetchedAt : null,
         now: holesState.kind === 'ready' ? holesState.now : 0,
+        storms: storms.data?.values,
       };
       const ways = {
         now: holesState.kind === 'ready' ? holesState.now : 0,
@@ -537,6 +540,16 @@ function RouteBody({
             {holesState.kind === 'unavailable' && (
               <LiveNote className="text-sm text-text-dim">{t('travel.holes.unavailable')}</LiveNote>
             )}
+            {storms.status === 'failed' && (
+              <div className="flex flex-wrap items-center gap-2">
+                <LiveNote className="text-sm text-text-dim">
+                  {t('travel.storms.unavailable')}
+                </LiveNote>
+                <Button size="sm" onClick={storms.retry}>
+                  {t('common.retry')}
+                </Button>
+              </div>
+            )}
             {state.activityLoading && (
               <Spinner
                 size="sm"
@@ -565,7 +578,7 @@ function RouteBody({
                   killWindow={killWindow}
                   avoidAction={(row) => avoidAction(onlyLeg, row)}
                   label={t('travel.tableLabel')}
-                  {...holeRows}
+                  {...feedRows}
                 />
               </LegBody>
             ) : (
@@ -575,7 +588,7 @@ function RouteBody({
                 nameOf={nameOf}
                 killWindow={killWindow}
                 avoidAction={avoidAction}
-                holes={holeRows}
+                feeds={feedRows}
                 ways={ways}
                 onUse={onUse}
               />

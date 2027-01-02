@@ -19321,7 +19321,8 @@
         "winterNexus": "Winter Nexus",
         "manufacturingCost": "製造コスト指数",
         "npcJobFee": "NPCステーション製造手数料",
-        "reactionCost": "リアクションコスト指数"
+        "reactionCost": "リアクションコスト指数",
+        "metaliminalStorms": "メタリミナルストーム"
       },
       "trip": {
         "jumps_other": "{{jumps}}ジャンプ",
@@ -19439,6 +19440,12 @@
         "older": "12～24時間前",
         "none": "損失の記録なし",
         "winterNexusNote": "24時間以内にストームのサンシャに撃沈された艦船。ストームは中心から2ジャンプ以内に広がります"
+      },
+      "storms": {
+        "electric": "電気: 遮蔽不可",
+        "weakRing": "輪: 弱、2～3ジャンプ",
+        "none": "ストームの報告なし",
+        "source": "最後の報告（EVE-Scout）"
       }
     },
     "pilot": {
@@ -20529,6 +20536,20 @@
       },
       "cardFailed": "読み込めませんでした",
       "historyFailed": "履歴を読み込めませんでした"
+    },
+    "storms": {
+      "kind": {
+        "electric": "電気",
+        "exotic": "エキゾチック",
+        "gamma": "ガンマ",
+        "plasma": "プラズマ"
+      },
+      "strong": "{{type}}（強）",
+      "weak": "{{type}}（弱）",
+      "noCloaking": "{{storm}}・遮蔽不可",
+      "reported": "{{storm}}: 最後の報告は{{system}}、{{age}}（EVE-Scout）",
+      "reportedUnplaced": "{{storm}}: EVE-Scoutの最後の報告",
+      "unavailable": "ストーム情報を取得できません（EVE-Scout）"
     }
   },
   "stockTargets": {

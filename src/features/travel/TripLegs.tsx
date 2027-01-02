@@ -7,7 +7,7 @@ import { cx } from '@/lib/cx';
 import type { RouteSafetyRow } from '@/engine/route/routeSafety';
 import { shipBarredFromHighsec, useRouteShipMass } from '@/features/route/routeShip';
 import { LegBody, type LegWaysProps } from './LegWays';
-import { RouteSystemsTable, type HoleRowProps, type KillWindow } from './RouteSystemsTable';
+import { RouteSystemsTable, type RouteFeedProps, type KillWindow } from './RouteSystemsTable';
 import type { RouteSafetyLeg } from './useRouteSafety';
 
 export function TripLegs({
@@ -15,7 +15,7 @@ export function TripLegs({
   nameOf,
   killWindow,
   avoidAction,
-  holes,
+  feeds,
   ways,
   onUse,
 }: {
@@ -23,7 +23,7 @@ export function TripLegs({
   nameOf: (systemId: number) => string;
   killWindow: KillWindow;
   avoidAction: (leg: RouteSafetyLeg, row: RouteSafetyRow) => (() => void) | null;
-  holes?: HoleRowProps;
+  feeds?: RouteFeedProps;
   ways: Pick<LegWaysProps, 'now' | 'holes' | 'bridges' | 'onSetUpBridges' | 'startNote' | 'fuel'>;
   onUse: (index: number, pin: string | null) => void;
 }) {
@@ -109,7 +109,7 @@ export function TripLegs({
                       killWindow={killWindow}
                       avoidAction={(row) => avoidAction(leg, row)}
                       label={t('travel.legs.tableLabel', { number })}
-                      {...holes}
+                      {...feeds}
                     />
                   ) : (
                     <p className="text-text-dim">

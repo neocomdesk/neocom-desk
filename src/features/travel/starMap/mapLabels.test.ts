@@ -26,12 +26,16 @@ function drawn(
     selectedId = null,
     badge = null,
     controls = null,
+    figure = null,
+    longFigure,
   }: {
     exits?: MapExit[];
     hoverExit?: MapExit;
     selectedId?: number | null;
     badge?: { text: string } | null;
     controls?: FrameState['controls'];
+    figure?: { text: string } | null;
+    longFigure?: boolean;
   } = {}
 ) {
   const texts: { text: string; x: number }[] = [];
@@ -65,7 +69,8 @@ function drawn(
   const layer = {
     nameIds: [1],
     badges: [badge, badge],
-    figures: [null, null],
+    figures: [figure, null],
+    longFigure,
     styles: [
       { fill: '#fff', r: 4 },
       { fill: '#fff', r: 4 },
@@ -94,6 +99,15 @@ function drawn(
 }
 
 describe('drawLabels', () => {
+  it('drops a long figure rather than the name when both do not fit', () => {
+    const figure = { text: 'x'.repeat(60) };
+    const names = (longFigure?: boolean) => [...drawn(false, { figure, longFigure }).labels.keys()];
+
+    expect(names()).not.toContain('Hot');
+    expect(names(true)).toContain('Hot');
+    expect(names(true)).not.toContain(figure.text);
+  });
+
   it('names every system on a region map, without the region name, flipping one that would clip', () => {
     const { labels } = drawn(false);
     expect([...labels.keys()].sort()).toEqual(['Hot', 'Quiet']);
