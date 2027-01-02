@@ -97,7 +97,7 @@ async function mockDiscord(page: Page, state: State) {
         read: async () => {
           if (before) return { linked: false };
           if (state === 'unlinked') {
-            return { recipient: null, accounts: [], events: [], refused: false };
+            return { recipient: null, accounts: [], events: [], refused: false, stored: false };
           }
           const name = state === 'different' ? 'arden.alt' : 'arden.k';
           return {
@@ -111,6 +111,7 @@ async function mockDiscord(page: Page, state: State) {
               : [],
             events,
             refused: false,
+            stored: false,
           };
         },
         save: async () => {},

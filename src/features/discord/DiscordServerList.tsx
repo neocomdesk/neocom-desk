@@ -52,7 +52,10 @@ export function DiscordServerList({
           const guildName = guildLabel(link.guildName, t);
           const account = accounts.find((a) => a.guildId === link.guildId);
           return (
-            <li key={link.guildId} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-1.5">
+            <li
+              key={link.guildId}
+              className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2 py-1.5"
+            >
               <span className="min-w-0 truncate">{guildName}</span>
               <span className="text-xs text-text-dim">{t(`discord.links.role.${link.role}`)}</span>
               {differs && account && (
