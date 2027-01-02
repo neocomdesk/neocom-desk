@@ -47,12 +47,12 @@ describe('CCP map tables', () => {
   it('reads regions ordered by id', () => {
     expect(
       mapRegions([
-        { _key: 5, name: { en: 'E' } },
+        { _key: 5, name: { en: 'E' }, factionID: 500004 },
         { _key: 1, name: { en: 'A' } },
       ])
     ).toEqual([
-      { id: 1, name: 'A' },
-      { id: 5, name: 'E' },
+      { id: 1, name: 'A', factionId: null },
+      { id: 5, name: 'E', factionId: 500004 },
     ]);
   });
 
@@ -110,8 +110,8 @@ describe('CCP map tables', () => {
         { _key: 99, name: { en: 'A-C00001' } },
       ],
       [
-        { id: 10, name: 'The Forge' },
-        { id: 11000001, name: 'A-R00001' },
+        { id: 10, name: 'The Forge', factionId: 500001 },
+        { id: 11000001, name: 'A-R00001', factionId: null },
       ]
     );
 
@@ -123,6 +123,10 @@ describe('CCP map tables', () => {
     it('names only the constellations it draws, and every region', () => {
       expect(out.constellations).toEqual({ 20: 'Kimotoro', 21: 'Okomon' });
       expect(out.regions).toEqual({ 10: 'The Forge', 11000001: 'A-R00001' });
+    });
+
+    it('keeps the faction that owns a region, where one does', () => {
+      expect(out.regionFactions).toEqual({ 10: 500001 });
     });
   });
 

@@ -58,6 +58,7 @@ function chain(): StarMapModel {
     ),
     regions: [{ id: 10, name: 'Metropolis', x: 0, y: 0 }],
     regionName: () => 'Metropolis',
+    regionFactionId: () => undefined,
     constellationName: () => '',
   };
 }

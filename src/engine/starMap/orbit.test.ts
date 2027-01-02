@@ -17,6 +17,7 @@ const starMap = {
   size: 1000,
   systems: [1, 100, 200, 20, 2, 300, 400, 20, 3, 900, 800, 21],
   constellations: { 20: 'A', 21: 'B' },
+  regionFactions: {},
   regions: { 10: 'West', 11: 'East' },
 };
 const systems = [

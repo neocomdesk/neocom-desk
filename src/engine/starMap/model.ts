@@ -34,6 +34,7 @@ export interface StarMapModel {
   neighbours: ReadonlyMap<number, readonly number[]>;
   regions: readonly MapRegion[];
   regionName: (id: number) => string;
+  regionFactionId: (id: number) => number | undefined;
   constellationName: (id: number) => string;
   regionView?: boolean;
   extent?: readonly { x: number; y: number }[];
@@ -96,6 +97,7 @@ export function buildStarMapModel(
       .sort(([a], [b]) => a - b)
       .map(([id, { x, y, n }]) => ({ id, name: regionName(id), x: x / n, y: y / n })),
     regionName,
+    regionFactionId: (id) => starMap.regionFactions[id],
     constellationName: (id) => starMap.constellations[id] ?? '',
   };
 }
