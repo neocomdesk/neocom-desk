@@ -182,7 +182,8 @@ here — they go one per file in `docs/context/decisions/`.
   blueprint original or copy the chosen Character(s) own by ISK/hour,
   owned-materials-adjusted, at the default Trade Hub — the same costing a
   hand-made Build Plan gets, run over every owned blueprint. Reaction
-  blueprints are excluded. Selecting rows seeds them into **Build Plan
+  formulas are ranked per run, and the **Reaction mix** dialog picks which to
+  run for a budget, slot count and number of days. Selecting rows seeds them into **Build Plan
   Compare** as ordinary Build Plans. Sits beside **Market-Wide Build
   Opportunities**, the tab's ownership-independent sibling panel. Its panel
   is titled "Build" and has three views: Ranked, All owned and **Corp

@@ -3701,6 +3701,38 @@
     "differingOnlyEmptyHint": "没有差异。这些角色的技能和等级完全相同。"
   },
   "industry": {
+    "reactionMix": {
+      "enterDays": "请输入天数。",
+      "cappedBy": {
+        "budget": "受预算限制",
+        "sales": "受销量限制"
+      },
+      "open": "反应组合",
+      "title": "反应组合",
+      "budget": "预算（ISK）",
+      "slots": "槽位（空闲 {{free}}）",
+      "days": "天数（最多 {{max}}）",
+      "share": "占日销量比例",
+      "reaction": "反应",
+      "runs": "运行次数",
+      "spend": "支出",
+      "profit": "利润",
+      "copy": "复制购物清单",
+      "copied": "已复制",
+      "copyFailed": "复制失败",
+      "buysAll": "按全部材料均需购买计算，不计现有库存。",
+      "enterBudget": "输入预算即可查看应运行哪些反应。",
+      "nothingFits": "在这些限制内，没有任何已拥有的反应能盈利。",
+      "noFreeSlots": "所有反应槽位都在使用中。",
+      "noFormulas": "没有已拥有的反应公式。",
+      "noLocation": "未设置反应地点",
+      "noLocationHint": "反应需要低安或零安的精炼厂。请在反应的建造方案中选择。",
+      "planToSetLocation": "打开反应方案",
+      "needsPrices": "价格已过期。",
+      "unreadable": "缺少 {{names}} 的工作数据，已排除。",
+      "unpriced_one": "{{count}} 个公式因缺少价格或销量数据被排除。",
+      "unpriced_other": "{{count}} 个公式因缺少价格或销量数据被排除。"
+    },
     "visitorAssumptions": "使用公开价格和新手默认值：基础声望、无技能、无蓝图。登录后使用你自己的数据。",
     "visitorOwnedRanking": "登录后，可按你拥有的蓝图和技能对建造方案排名。",
     "visitorJobs": "登录后查看你正在进行的任务和空闲任务槽位。",

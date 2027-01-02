@@ -3851,6 +3851,38 @@
     "differingOnlyEmptyHint": "Keine Unterschiede. Diese Charaktere haben dieselben Skills auf denselben Stufen."
   },
   "industry": {
+    "reactionMix": {
+      "enterDays": "Gib eine Anzahl von Tagen ein.",
+      "cappedBy": {
+        "budget": "Durch Budget begrenzt",
+        "sales": "Durch Absatz begrenzt"
+      },
+      "open": "Reaktionsmix",
+      "title": "Reaktionsmix",
+      "budget": "Budget (ISK)",
+      "slots": "Slots ({{free}} frei)",
+      "days": "Tage (max. {{max}})",
+      "share": "Anteil der Tagesverkäufe",
+      "reaction": "Reaktion",
+      "runs": "Durchläufe",
+      "spend": "Ausgaben",
+      "profit": "Gewinn",
+      "copy": "Einkaufsliste kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "buysAll": "Alle Materialien werden gekauft: Bestände zählen nicht.",
+      "enterBudget": "Gib ein Budget ein, um die Auswahl zu sehen.",
+      "nothingFits": "Keine eigene Reaktion bringt innerhalb dieser Grenzen Gewinn.",
+      "noFreeSlots": "Alle Reaktionsslots sind belegt.",
+      "noFormulas": "Keine eigenen Reaktionsformeln.",
+      "noLocation": "Kein Reaktionsort festgelegt",
+      "noLocationHint": "Reaktionen brauchen eine Raffinerie im Lowsec oder Nullsec. Wähle sie in einem Reaktions-Bauplan.",
+      "planToSetLocation": "Reaktionsplan öffnen",
+      "needsPrices": "Die Preise sind veraltet.",
+      "unreadable": "Keine Auftragsdaten für {{names}}, daher ausgelassen.",
+      "unpriced_one": "{{count}} Formel ausgelassen: keine Preis- oder Verkaufsdaten.",
+      "unpriced_other": "{{count}} Formeln ausgelassen: keine Preis- oder Verkaufsdaten."
+    },
     "visitorAssumptions": "Es gelten öffentliche Preise und Standardwerte für neue Piloten: Basis-Ansehen, keine Skills, keine eigenen Blaupausen. Melden Sie sich an, um Ihre eigenen zu verwenden.",
     "visitorOwnedRanking": "Melden Sie sich an, um Bauvorhaben nach Ihren Blaupausen und Skills zu ordnen.",
     "visitorJobs": "Melden Sie sich an, um Ihre laufenden Jobs und freien Job-Slots zu sehen.",

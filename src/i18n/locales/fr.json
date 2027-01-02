@@ -4001,6 +4001,38 @@
     "differingOnlyEmptyHint": "Aucune différence. Ces personnages ont les mêmes compétences aux mêmes niveaux."
   },
   "industry": {
+    "reactionMix": {
+      "enterDays": "Saisissez un nombre de jours.",
+      "cappedBy": {
+        "budget": "Limité par le budget",
+        "sales": "Limité par les ventes"
+      },
+      "open": "Mix de réactions",
+      "title": "Mix de réactions",
+      "budget": "Budget (ISK)",
+      "slots": "Emplacements ({{free}} libres)",
+      "days": "Jours (max. {{max}})",
+      "share": "Part des ventes quotidiennes",
+      "reaction": "Réaction",
+      "runs": "Cycles",
+      "spend": "Dépense",
+      "profit": "Bénéfice",
+      "copy": "Copier la liste de courses",
+      "copied": "Copié",
+      "copyFailed": "Échec de la copie",
+      "buysAll": "Tous les matériaux sont achetés : le stock possédé ne compte pas.",
+      "enterBudget": "Saisissez un budget pour voir quoi lancer.",
+      "nothingFits": "Aucune réaction possédée n’est rentable dans ces limites.",
+      "noFreeSlots": "Tous les emplacements de réaction sont occupés.",
+      "noFormulas": "Aucune formule de réaction possédée.",
+      "noLocation": "Aucun lieu de réaction défini",
+      "noLocationHint": "Les réactions exigent une raffinerie en lowsec ou nullsec. Choisissez-la dans un plan de production de réaction.",
+      "planToSetLocation": "Ouvrir un plan de réaction",
+      "needsPrices": "Les prix ne sont plus à jour.",
+      "unreadable": "Aucune donnée de tâches pour {{names}} : exclu.",
+      "unpriced_one": "{{count}} formule exclue : prix ou ventes inconnus.",
+      "unpriced_other": "{{count}} formules exclues : prix ou ventes inconnus."
+    },
     "visitorAssumptions": "Prix publics et valeurs par défaut d'un nouveau pilote : relations de base, aucune compétence, aucun blueprint. Connectez-vous pour utiliser les vôtres.",
     "visitorOwnedRanking": "Connectez-vous pour classer les fabrications selon les blueprints et compétences que vous possédez.",
     "visitorJobs": "Connectez-vous pour voir vos tâches en cours et vos emplacements libres.",

@@ -3851,6 +3851,38 @@
     "differingOnlyEmptyHint": "No differences. These characters have the same skills at the same levels."
   },
   "industry": {
+    "reactionMix": {
+      "enterDays": "Enter a number of days.",
+      "cappedBy": {
+        "budget": "Capped by budget",
+        "sales": "Capped by sales"
+      },
+      "open": "Reaction mix",
+      "title": "Reaction mix",
+      "budget": "Budget (ISK)",
+      "slots": "Slots ({{free}} free)",
+      "days": "Days (max {{max}})",
+      "share": "Share of daily sales",
+      "reaction": "Reaction",
+      "runs": "Runs",
+      "spend": "Spend",
+      "profit": "Profit",
+      "copy": "Copy shopping list",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy",
+      "buysAll": "Buys every input: stock on hand isn't counted.",
+      "enterBudget": "Enter a budget to see what to react.",
+      "nothingFits": "No owned reaction makes a profit within these limits.",
+      "noFreeSlots": "All reaction slots are busy.",
+      "noFormulas": "No owned reaction formulas.",
+      "noLocation": "No reaction location set",
+      "noLocationHint": "Reactions need a lowsec or nullsec refinery. Pick one on a reaction Build Plan.",
+      "planToSetLocation": "Open a reaction plan",
+      "needsPrices": "Prices are out of date.",
+      "unreadable": "No job data for {{names}}, so left out.",
+      "unpriced_one": "{{count}} formula left out: no price or sales data.",
+      "unpriced_other": "{{count}} formulas left out: no price or sales data."
+    },
     "visitorAssumptions": "Using public prices and new-pilot defaults: base standings, no skills, no owned blueprints. Log in to use yours.",
     "visitorOwnedRanking": "Log in to rank builds by the blueprints and skills you own.",
     "visitorJobs": "Log in to see your running jobs and free job slots.",

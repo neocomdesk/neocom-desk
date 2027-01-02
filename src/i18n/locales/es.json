@@ -4001,6 +4001,38 @@
     "differingOnlyEmptyHint": "Sin diferencias. Estos personajes tienen las mismas habilidades en los mismos niveles."
   },
   "industry": {
+    "reactionMix": {
+      "enterDays": "Introduce un número de días.",
+      "cappedBy": {
+        "budget": "Limitada por presupuesto",
+        "sales": "Limitada por ventas"
+      },
+      "open": "Mezcla de reacciones",
+      "title": "Mezcla de reacciones",
+      "budget": "Presupuesto (ISK)",
+      "slots": "Ranuras ({{free}} libres)",
+      "days": "Días (máx. {{max}})",
+      "share": "Cuota de ventas diarias",
+      "reaction": "Reacción",
+      "runs": "Ejecuciones",
+      "spend": "Gasto",
+      "profit": "Beneficio",
+      "copy": "Copiar lista de compra",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar",
+      "buysAll": "Se compran todos los materiales: no se cuentan las existencias.",
+      "enterBudget": "Introduce un presupuesto para ver qué reaccionar.",
+      "nothingFits": "Ninguna reacción propia da beneficio dentro de estos límites.",
+      "noFreeSlots": "Todas las ranuras de reacción están ocupadas.",
+      "noFormulas": "No tienes fórmulas de reacción.",
+      "noLocation": "Sin ubicación de reacciones",
+      "noLocationHint": "Las reacciones necesitan una refinería en baja seguridad o sin seguridad. Elígela en un plan de fabricación de una reacción.",
+      "planToSetLocation": "Abrir un plan de reacción",
+      "needsPrices": "Los precios están desactualizados.",
+      "unreadable": "Sin datos de trabajos de {{names}}: se excluye.",
+      "unpriced_one": "{{count}} fórmula excluida: sin datos de precio o ventas.",
+      "unpriced_other": "{{count}} fórmulas excluidas: sin datos de precio o ventas."
+    },
     "visitorAssumptions": "Se usan precios públicos y valores de piloto nuevo: reputaciones base, sin habilidades, sin planos propios. Inicia sesión para usar los tuyos.",
     "visitorOwnedRanking": "Inicia sesión para clasificar las fabricaciones según los planos y habilidades que tienes.",
     "visitorJobs": "Inicia sesión para ver tus trabajos en curso y tus ranuras de trabajo libres.",

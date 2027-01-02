@@ -24,6 +24,7 @@ import {
   STAT_CHIP_TONE_TEXT_CLASS,
   MenuItem,
   CachedNotice,
+  DropdownMenuItem,
 } from '@/components/ui';
 import { touchCheckboxLabelClassName } from '@/components/ui/controlStyles';
 import { DataGate } from '@/components/DataGate';
@@ -75,6 +76,7 @@ import { Vs90dFigure } from './Vs90dFigure';
 import { vs90dTooltip } from './vs90d';
 import { StartPlanButton } from './StartPlanButton';
 import { TotalProfitFigure } from './TotalProfitFigure';
+import { ReactionMixDialog } from './reactionMix/ReactionMixDialog';
 import { COL_ICON, COL_SMALL_NUMBER } from '@/components/ui/dataTableWidths';
 import { opportunitiesCsvColumns, skillGateExport } from './opportunitiesCsv';
 import { TableActionsMenu } from '@/components/ui/TableExport';
@@ -308,6 +310,7 @@ export function OpportunitiesPanel({
     return verdicts;
   }, [rows, accountSkills]);
 
+  const [mixOpen, setMixOpen] = useState(false);
   const [historyItem, setHistoryItem] = useState<{
     typeId: number;
     itemName: string;
@@ -697,6 +700,11 @@ export function OpportunitiesPanel({
       actions={
         <span className="flex items-center gap-2">
           {pricingActions}
+          {isDesktop && ownsReactions && (
+            <Button size="sm" onClick={() => setMixOpen(true)}>
+              {t('industry.reactionMix.open')}
+            </Button>
+          )}
           {isDesktop && selectedRows.length > 1 && (
             <Button size="sm" variant="primary" onClick={() => onAddToCompare(selectedRows)}>
               {t('industry.opportunitiesAddToCompare', { count: selectedRows.length })}
@@ -716,11 +724,17 @@ export function OpportunitiesPanel({
               resetLabel={t('common.resetColumns')}
             />
           )}
-          {rows.length > 0 && (
+          {(rows.length > 0 || (!isDesktop && ownsReactions)) && (
             <TableActionsMenu
               name={t('industry.opportunitiesTableLabel')}
               tableExport={opportunitiesExport}
-            />
+            >
+              {!isDesktop && ownsReactions && (
+                <DropdownMenuItem onSelect={() => setMixOpen(true)}>
+                  {t('industry.reactionMix.open')}
+                </DropdownMenuItem>
+              )}
+            </TableActionsMenu>
           )}
         </span>
       }
@@ -822,6 +836,20 @@ export function OpportunitiesPanel({
           />
         )}
       </DataGate>
+      {mixOpen && (
+        <ReactionMixDialog
+          onClose={() => setMixOpen(false)}
+          rows={allRows.filter((row) => isReaction(row.candidate))}
+          pricing={loading || blueprintsLoading}
+          needsRefresh={needsRefresh}
+          onRefresh={refresh}
+          onStartPlan={(row) => onStartPlan(row.candidate.catalogEntry, row)}
+          catalog={catalog}
+          facilityDefaults={facilityDefaults}
+          ownedByCharacter={ownedByCharacter}
+          characterNames={characterNames}
+        />
+      )}
       {historyItem && (
         <Modal
           open
