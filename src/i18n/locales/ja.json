@@ -26067,9 +26067,6 @@
       }
     },
     "links": {
-      "loading": "Discordの紐付けを読み込み中",
-      "unavailable": "Discordの紐付けを読み込めませんでした。",
-      "empty": "このキャラクターに紐付けられたDiscordサーバーはありません。紐付けるには、コーポレーションのDiscordでLink your characterを押してください。",
       "role": {
         "corpMember": "メンバー",
         "guestMiner": "ゲストマイナー",
@@ -26121,9 +26118,10 @@
       "unlinkBody": "削除するものを選んでください。",
       "removeLink": "DMの通知: /link のアカウントと設定",
       "removeChoices": "DMの通知: 設定",
-      "removeServer": "{{guildName}}: そのサーバーのロールも外れます",
+      "removeServer": "{{guildName}}: そのサーバーでのリンクとロール",
       "removesAlerts": "すべてのサーバーを削除するとDMの通知も止まります。",
-      "nothingChosen": "先に削除するものを選んでください。"
+      "nothingChosen": "先に削除するものを選んでください。",
+      "orServer": "紐付けるには、コーポレーションのDiscordでLink your characterを押してください。"
     }
   },
   "killReport": {

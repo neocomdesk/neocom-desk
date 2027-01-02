@@ -58,8 +58,6 @@ export interface DiscordLink {
   dmOff?: Partial<DmOff>;
 }
 
-export { linkIsCurrent };
-
 export async function linkGroup(db: Firestore, link: DiscordLink): Promise<number[] | null> {
   return linkIsCurrent(link) ? playerCharacterIds(db, [link.characterId], link.ownerHash) : null;
 }
@@ -399,11 +397,14 @@ export async function unlinkDiscordAccount(
   const batch = deps.db.batch();
   mine.forEach(({ ref }) => batch.delete(ref));
   await batch.commit();
-  await dropServerOnlyDms(deps, actor.characterId, actor.claims.ownerHash);
   const install = await installOfGuild(deps.db, input.guildId);
   const app = install ? botFor(deps.apps, install) : null;
-  if (!install || !app) return;
-  await Promise.all(mine.map(({ link }) => setRoles(deps, app, install, link.discordUserId, null)));
+  if (install && app) {
+    await Promise.all(
+      mine.map(({ link }) => setRoles(deps, app, install, link.discordUserId, null))
+    );
+  }
+  await dropServerOnlyDms(deps, actor.characterId, actor.claims.ownerHash);
 }
 
 export interface OfficerDiscordLink {

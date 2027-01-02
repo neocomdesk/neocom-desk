@@ -4,6 +4,7 @@ import { Checkbox } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
+import { toggleInSet } from '@/lib/sets';
 import type { MyDiscordLink } from '../../../functions/src/discordInstallModel';
 import { discordAlertsBackend } from './discordAlertsClient';
 import { discordLinkBackend, guildLabel } from './discordLinkClient';
@@ -27,13 +28,6 @@ export function DiscordUnlinkDialog({
   const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set(alerts ? [ALERTS] : []));
   const nothing = t('discord.panel.nothingChosen');
 
-  const toggle = (id: string) =>
-    setChosen((held) => {
-      const next = new Set(held);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
-
   async function remove() {
     if (chosen.size === 0) throw new Error(nothing);
     const servers = links.filter((link) => chosen.has(link.guildId));
@@ -52,7 +46,10 @@ export function DiscordUnlinkDialog({
       key={id}
       className={cx('mt-2 flex items-center gap-2 text-xs text-text', tappableRowClassName)}
     >
-      <Checkbox checked={chosen.has(id)} onChange={() => toggle(id)} />
+      <Checkbox
+        checked={chosen.has(id)}
+        onChange={() => setChosen((held) => toggleInSet(held, id))}
+      />
       {label}
     </label>
   );

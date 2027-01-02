@@ -2,7 +2,7 @@ import type { DocumentReference } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { verifyCallerToken, type Caller } from './actorAuth.js';
 import { appUrlOf, findDiscordApp, type DiscordApp } from './discordApps.js';
-import { serverAccounts, soleAccount } from './discordDmAccounts.js';
+import { serverAccounts, targetOf } from './discordDmAccounts.js';
 import { sendPersonalDm } from './discordDmPush.js';
 import { cleanName } from './discordFormat.js';
 import type {
@@ -19,6 +19,7 @@ import {
   dmToken,
   personalLinkRef,
   personalLinksOf,
+  personalLinksQuery,
   removeDmRegistration,
   removePersonalData,
   type PersonalLink,
@@ -75,11 +76,13 @@ export async function linkPersonalAccount(
   });
   const docs = await personalLinksOf(deps.db, actor.characterId);
   const serverChoices = docs.filter(({ link }) => link.discordUserId === undefined);
-  const previous = (docs.find((doc) => doc.ref.path === ref.path) ?? serverChoices[0])?.link;
-  const sameAccount =
-    (previous?.discordUserId ?? previous?.serverUserId) === payload.discordUserId &&
-    previous?.ownerHash === actor.claims.ownerHash;
-  if (previous && !sameAccount) await removePersonalData(deps.db, actor.characterId);
+  const previous = (docs.find((doc) => doc.ref.path === ref.path) ?? docs[0])?.link;
+  const sameAccount = docs.every(
+    ({ link }) =>
+      (link.discordUserId ?? link.serverUserId) === payload.discordUserId &&
+      link.ownerHash === actor.claims.ownerHash
+  );
+  if (!sameAccount) await removePersonalData(deps.db, actor.characterId);
   const link: PersonalLink = {
     applicationId: payload.applicationId,
     discordUserId: payload.discordUserId,
@@ -88,7 +91,7 @@ export async function linkPersonalAccount(
     characterName: actor.claims.name,
     ownerHash: actor.claims.ownerHash,
     linkedAt: deps.now(),
-    events: sameAccount ? previous.events : [],
+    events: sameAccount ? (previous?.events ?? []) : [],
   };
   await ref.set(link);
   await Promise.all(
@@ -113,12 +116,10 @@ async function dmView(deps: DiscordLinkDeps, caller: Caller, data: unknown) {
     .filter(({ link }) => link.ownerHash === claims.ownerHash)
     .sort((a, b) => b.link.linkedAt - a.link.linkedAt);
   const personal = docs.find(({ link }) => link.discordUserId !== undefined);
-  const sole = personal ? undefined : soleAccount(accounts);
-  const userId = personal?.link.discordUserId ?? sole?.discordUserId;
-  const app = personal ? findDiscordApp(deps.apps, personal.link.applicationId) : sole?.app;
+  const recipient = targetOf(personal?.link, accounts, deps.apps);
   const held: HeldLink | undefined =
-    personal ?? docs.find(({ link }) => userId !== undefined && link.serverUserId === userId);
-  const recipient = userId !== undefined && app ? { userId, app } : undefined;
+    personal ??
+    docs.find(({ link }) => recipient !== undefined && link.serverUserId === recipient.userId);
   return { actor, docs, accounts, personal, held, recipient };
 }
 
@@ -128,11 +129,11 @@ const notLinked = () =>
 async function accountName(deps: DiscordLinkDeps, app: DiscordApp, userId: string) {
   try {
     const user = await deps.rest(app, 'GET', `/users/${userId}`);
-    return isPlainRecord(user) && typeof user.username === 'string' ? user.username : '';
+    if (isPlainRecord(user) && typeof user.username === 'string') return user.username;
   } catch (err) {
     deps.log('Discord account name not read', { status: statusOf(err) });
-    return '';
   }
+  return `…${userId.slice(-4)}`;
 }
 
 export async function getDiscordAlerts(
@@ -140,7 +141,7 @@ export async function getDiscordAlerts(
   caller: Caller,
   data: unknown
 ): Promise<DiscordAlertsState> {
-  const { accounts, personal, held, recipient } = await dmView(deps, caller, data);
+  const { docs, accounts, personal, held, recipient } = await dmView(deps, caller, data);
   const apps = new Map(accounts.map((a) => [a.discordUserId, a.app]));
   const names = new Map(
     await Promise.all(
@@ -161,6 +162,7 @@ export async function getDiscordAlerts(
     })),
     events: held?.link.events ?? [],
     refused: held?.link.refused !== undefined,
+    stored: docs.length > 0,
   };
 }
 
@@ -220,17 +222,23 @@ async function saveChoices(
   }
   const ref = personalLinkRef(deps.db, recipient.app.id, actor.characterId);
   const kept = held?.ref.path === ref.path ? held.link : undefined;
-  await ref.set({
-    ...kept,
-    applicationId: recipient.app.id,
-    serverUserId: recipient.userId,
-    characterId: actor.characterId,
-    characterName: actor.claims.name,
-    ownerHash: actor.claims.ownerHash,
-    linkedAt: kept?.linkedAt ?? deps.now(),
-    events,
-  } satisfies PersonalLink);
-  await Promise.all(docs.filter((doc) => doc.ref.path !== ref.path).map((doc) => doc.ref.delete()));
+  await deps.db.runTransaction(async (tx) => {
+    const found = await tx.get(personalLinksQuery(deps.db, actor.characterId));
+    if (found.docs.some((doc) => (doc.data() as PersonalLink).discordUserId !== undefined)) {
+      throw notLinked();
+    }
+    found.docs.filter((doc) => doc.ref.path !== ref.path).forEach((doc) => tx.delete(doc.ref));
+    tx.set(ref, {
+      ...kept,
+      applicationId: recipient.app.id,
+      serverUserId: recipient.userId,
+      characterId: actor.characterId,
+      characterName: actor.claims.name,
+      ownerHash: actor.claims.ownerHash,
+      linkedAt: kept?.linkedAt ?? deps.now(),
+      events,
+    } satisfies PersonalLink);
+  });
 }
 
 export async function saveDiscordAlerts(
@@ -242,9 +250,9 @@ export async function saveDiscordAlerts(
   const chosen = body.events === undefined ? undefined : parseEvents(body.events);
   const view = await dmView(deps, caller, data);
   const { actor } = view;
+  const events = chosen ?? view.held?.link.events;
+  if (!events) throw notLinked();
   if (chosen) await saveChoices(deps, view, chosen);
-  else if (!view.held) throw notLinked();
-  const events = chosen ?? view.held!.link.events;
   if (events.length === 0) {
     await removeDmRegistration(deps.db, actor.characterId);
     return { events };

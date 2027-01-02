@@ -27306,9 +27306,6 @@
       }
     },
     "links": {
-      "loading": "Discord-Verknüpfungen werden geladen",
-      "unavailable": "Ihre Discord-Verknüpfungen konnten nicht geladen werden.",
-      "empty": "Mit diesem Charakter ist kein Discord-Server verknüpft. Drücken Sie im Discord Ihrer Corporation auf „Link your character“, um einen zu verknüpfen.",
       "role": {
         "corpMember": "Corp-Mitglied",
         "guestMiner": "Gast-Miner",
@@ -27360,9 +27357,10 @@
       "unlinkBody": "Wähle, was entfernt werden soll.",
       "removeLink": "Alarme per DM: dein /link-Konto und deine Auswahl",
       "removeChoices": "Alarme per DM: deine Auswahl",
-      "removeServer": "{{guildName}}: entfernt dort auch deine Rollen",
+      "removeServer": "{{guildName}}: deine Verknüpfung und Rollen dort",
       "removesAlerts": "Wenn du alle Server entfernst, enden auch die Alarme per DM.",
-      "nothingChosen": "Wähle zuerst, was entfernt werden soll."
+      "nothingChosen": "Wähle zuerst, was entfernt werden soll.",
+      "orServer": "Drücken Sie im Discord Ihrer Corporation auf „Link your character“, um einen zu verknüpfen."
     }
   },
   "killReport": {

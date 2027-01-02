@@ -33,11 +33,11 @@ export const digestId = (value: string): string =>
 export const personalLinkRef = (db: Firestore, applicationId: string, characterId: number) =>
   db.collection(DISCORD_PERSONAL_LINKS).doc(`${applicationId}:${characterId}`);
 
+export const personalLinksQuery = (db: Firestore, characterId: number) =>
+  db.collection(DISCORD_PERSONAL_LINKS).where('characterId', '==', characterId);
+
 export async function personalLinksOf(db: Firestore, characterId: number) {
-  const found = await db
-    .collection(DISCORD_PERSONAL_LINKS)
-    .where('characterId', '==', characterId)
-    .get();
+  const found = await personalLinksQuery(db, characterId).get();
   return found.docs.map((doc) => ({ ref: doc.ref, link: doc.data() as PersonalLink }));
 }
 

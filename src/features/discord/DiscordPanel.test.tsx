@@ -25,7 +25,13 @@ const SERVER: MyDiscordLink = {
   dmOff: { lateNotice: false, srp: true },
 };
 
-const NONE: DiscordAlertsState = { recipient: null, accounts: [], events: [], refused: false };
+const NONE: DiscordAlertsState = {
+  recipient: null,
+  accounts: [],
+  events: [],
+  refused: false,
+  stored: false,
+};
 const PERSONAL: DiscordAlertsState = { ...NONE, recipient: { name: 'kesh', personal: true } };
 const VIA_SERVER: DiscordAlertsState = {
   ...NONE,
@@ -110,12 +116,19 @@ describe('DiscordPanel', () => {
 
   it('removes only the alerts unless a server is ticked', async () => {
     const api = backends(VIA_SERVER, [SERVER]);
+    api.alerts.read = vi
+      .fn<DiscordAlertsBackend['read']>()
+      .mockResolvedValueOnce(VIA_SERVER)
+      .mockResolvedValue({ ...VIA_SERVER, events: [] });
     show();
     const dialog = await openUnlink();
     expect(dialog.getByRole('checkbox', { name: panel.removeChoices })).toBeChecked();
     await userEvent.click(dialog.getByRole('button', { name: t.unlink }));
     expect(api.alerts.unlink).toHaveBeenCalledWith(10);
     expect(api.link.unlink).not.toHaveBeenCalled();
+    const name = i18n.t(eventLabelKey('priceZoneEntered'));
+    await userEvent.click(await screen.findByRole('checkbox', { name }));
+    expect(api.alerts.save).toHaveBeenCalledWith(10, new Set(['priceZoneEntered']));
   });
 
   it('removes a server only when ticked, and refuses an empty choice', async () => {

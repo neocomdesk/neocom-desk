@@ -29748,9 +29748,6 @@
       }
     },
     "links": {
-      "loading": "Загрузка привязок Discord",
-      "unavailable": "Не удалось загрузить ваши привязки Discord.",
-      "empty": "К этому персонажу не привязан ни один Discord-сервер. Нажмите Link your character в Discord корпорации, чтобы привязать.",
       "role": {
         "corpMember": "Участник",
         "guestMiner": "Гостевой шахтёр",
@@ -29802,9 +29799,10 @@
       "unlinkBody": "Выберите, что удалить.",
       "removeLink": "Оповещения в ЛС: аккаунт /link и ваш выбор",
       "removeChoices": "Оповещения в ЛС: ваш выбор",
-      "removeServer": "{{guildName}}: также снимет ваши роли там",
+      "removeServer": "{{guildName}}: ваша привязка и роли там",
       "removesAlerts": "Удаление всех серверов также отключает оповещения в ЛС.",
-      "nothingChosen": "Сначала выберите, что удалить."
+      "nothingChosen": "Сначала выберите, что удалить.",
+      "orServer": "Нажмите Link your character в Discord корпорации, чтобы привязать."
     }
   },
   "killReport": {

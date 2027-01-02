@@ -26067,9 +26067,6 @@
       }
     },
     "links": {
-      "loading": "正在加载 Discord 关联",
-      "unavailable": "无法加载你的 Discord 关联。",
-      "empty": "此角色未关联任何 Discord 服务器。在军团的 Discord 中点击 Link your character 即可关联。",
       "role": {
         "corpMember": "军团成员",
         "guestMiner": "访客矿工",
@@ -26121,9 +26118,10 @@
       "unlinkBody": "选择要移除的内容。",
       "removeLink": "私信提醒：你的 /link 账号和选项",
       "removeChoices": "私信提醒：你的选项",
-      "removeServer": "{{guildName}}：同时移除你在那里的身份组",
+      "removeServer": "{{guildName}}：你在那里的关联和身份组",
       "removesAlerts": "移除所有服务器也会停止私信提醒。",
-      "nothingChosen": "请先选择要移除的内容。"
+      "nothingChosen": "请先选择要移除的内容。",
+      "orServer": "在军团的 Discord 中点击 Link your character 即可关联。"
     }
   },
   "killReport": {

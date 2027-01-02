@@ -12,6 +12,7 @@ import { useCorpAccess } from '@/features/corp/useCorpAccess';
 import { eventApplicability } from '@/features/notifications/eventApplicability';
 import { DM_EVENT_IDS } from '@/features/notifications/discordDmState';
 import type { NotificationEventId } from '@/features/notifications/events';
+import { toggleInSet } from '@/lib/sets';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import type { DiscordAlertsState, MyDiscordLink } from '../../../functions/src/discordInstallModel';
@@ -45,8 +46,9 @@ export function AddDiscordAppLink() {
 
 export function DiscordCharacterPanel({ characterId }: { characterId: number }) {
   const { t } = useTranslation();
+  const [generation, setGeneration] = useState(0);
   const load = useKeyedLoad(
-    String(characterId),
+    `${characterId}:${generation}`,
     useCallback(async () => {
       const [state, links, scopes] = await Promise.all([
         discordAlertsBackend().read(characterId),
@@ -65,7 +67,11 @@ export function DiscordCharacterPanel({ characterId }: { characterId: number }) 
         <LoadFailedState hint={t('discord.alerts.unavailable')} onRetry={load.retry} />
       )}
       {load.status === 'ready' && (
-        <DiscordAccount characterId={characterId} {...load.data} onChanged={load.retry} />
+        <DiscordAccount
+          characterId={characterId}
+          {...load.data}
+          onChanged={() => setGeneration((held) => held + 1)}
+        />
       )}
     </Panel>
   );
@@ -99,13 +105,12 @@ function DiscordAccount({ characterId, state, links, scopes, onChanged }: Accoun
     (id) => eventApplicability(id, scopes, capabilities).rowEnabled
   );
   const personal = recipient?.personal === true;
-  const alerts = personal ? 'link' : events.size > 0 ? 'choices' : null;
+  const alerts = personal ? 'link' : state.stored || events.size > 0 ? 'choices' : null;
   const via = accounts.find((account) => account.receives);
   const viaName = links.find((link) => link.guildId === via?.guildId)?.guildName ?? '';
 
   function toggle(eventId: NotificationEventId) {
-    const next = new Set(latest.current);
-    if (!next.delete(eventId)) next.add(eventId);
+    const next = toggleInSet(latest.current, eventId);
     latest.current = next;
     setEvents(next);
     setMessage(null);
@@ -156,6 +161,7 @@ function DiscordAccount({ characterId, state, links, scopes, onChanged }: Accoun
                 i18nKey={accounts.length > 0 ? 'discord.panel.mismatch' : 'discord.alerts.howTo'}
                 components={{ cmd: <DiscordCommand /> }}
               />
+              {accounts.length === 0 && links.length === 0 && ` ${t('discord.panel.orServer')}`}
             </p>
           )}
         </div>
@@ -177,13 +183,11 @@ function DiscordAccount({ characterId, state, links, scopes, onChanged }: Accoun
       {!recipient && <LinkSteps characterId={characterId} onLinked={onChanged} />}
       {message?.tone === 'error' && <InlineError>{t(message.key)}</InlineError>}
       {message?.tone === 'ok' && <p role="status">{t(message.key)}</p>}
-      {links.length > 0 ? (
+      {links.length > 0 && (
         <section className="space-y-1">
           <h3 className={eyebrowClassName}>{t('discord.panel.servers')}</h3>
           <DiscordServerList characterId={characterId} links={links} accounts={accounts} />
         </section>
-      ) : (
-        !recipient && <p className="text-xs text-text-dim">{t('discord.links.empty')}</p>
       )}
       {recipient && (
         <section className="space-y-2">

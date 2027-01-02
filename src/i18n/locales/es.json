@@ -28493,9 +28493,6 @@
       }
     },
     "links": {
-      "loading": "Cargando vínculos de Discord",
-      "unavailable": "No se pudieron cargar tus vínculos de Discord.",
-      "empty": "No hay ningún servidor de Discord vinculado a este personaje. Pulsa «Link your character» en el Discord de tu corporación para vincular uno.",
       "role": {
         "corpMember": "Miembro de la corp",
         "guestMiner": "Minero invitado",
@@ -28547,9 +28544,10 @@
       "unlinkBody": "Elige qué quitar.",
       "removeLink": "Alertas por MD: tu cuenta de /link y tus opciones",
       "removeChoices": "Alertas por MD: tus opciones",
-      "removeServer": "{{guildName}}: también quita tus roles allí",
+      "removeServer": "{{guildName}}: tu vínculo y tus roles allí",
       "removesAlerts": "Quitar todos los servidores también detiene las alertas por MD.",
-      "nothingChosen": "Elige primero qué quitar."
+      "nothingChosen": "Elige primero qué quitar.",
+      "orServer": "Pulsa «Link your character» en el Discord de tu corporación para vincular uno."
     }
   },
   "killReport": {

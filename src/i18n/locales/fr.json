@@ -28493,9 +28493,6 @@
       }
     },
     "links": {
-      "loading": "Chargement des liaisons Discord",
-      "unavailable": "Impossible de charger vos liaisons Discord.",
-      "empty": "Aucun serveur Discord n'est lié à ce personnage. Appuyez sur Link your character dans le Discord de votre corporation pour en lier un.",
       "role": {
         "corpMember": "Membre de la corp",
         "guestMiner": "Mineur invité",
@@ -28547,9 +28544,10 @@
       "unlinkBody": "Choisissez quoi retirer.",
       "removeLink": "Alertes par MP : votre compte /link et vos choix",
       "removeChoices": "Alertes par MP : vos choix",
-      "removeServer": "{{guildName}} : retire aussi vos rôles là-bas",
+      "removeServer": "{{guildName}} : votre liaison et vos rôles là-bas",
       "removesAlerts": "Retirer tous les serveurs arrête aussi les alertes par MP.",
-      "nothingChosen": "Choisissez d’abord quoi retirer."
+      "nothingChosen": "Choisissez d’abord quoi retirer.",
+      "orServer": "Appuyez sur Link your character dans le Discord de votre corporation pour en lier un."
     }
   },
   "killReport": {

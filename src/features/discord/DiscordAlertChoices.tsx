@@ -8,6 +8,7 @@ import { eventEntry } from '@/features/notifications/eventEntries';
 import { eventLabelKey, type NotificationEventId } from '@/features/notifications/events';
 import { notificationTopics, type TopicId } from '@/features/notifications/topics';
 import { cx } from '@/lib/cx';
+import { toggleInSet } from '@/lib/sets';
 import { useIsPhone } from '@/lib/useIsPhone';
 
 export function DiscordAlertChoices({
@@ -46,7 +47,7 @@ export function DiscordAlertChoices({
               label={t(`settings.notifications.group.${topic.id}`)}
               trailing={`${topic.eventIds.filter((id) => events.has(id)).length}/${topic.eventIds.length}`}
               expanded={openTopics.has(topic.id)}
-              onToggle={() => setOpenTopics((held) => toggled(held, topic.id))}
+              onToggle={() => setOpenTopics((held) => toggleInSet(held, topic.id))}
             >
               {boxes(topic.eventIds)}
             </Disclosure>
@@ -70,10 +71,4 @@ export function DiscordAlertChoices({
       </div>
     </>
   );
-}
-
-function toggled(held: ReadonlySet<TopicId>, id: TopicId): ReadonlySet<TopicId> {
-  const next = new Set(held);
-  if (!next.delete(id)) next.add(id);
-  return next;
 }

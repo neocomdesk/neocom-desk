@@ -1,6 +1,6 @@
 import { FieldValue, type DocumentReference, type Firestore } from 'firebase-admin/firestore';
-import { appUrlOf, findDiscordApp, type DiscordApp } from './discordApps.js';
-import { recipientOf } from './discordDmAccounts.js';
+import { appUrlOf, type DiscordApp } from './discordApps.js';
+import { deliveryTarget } from './discordDmAccounts.js';
 import { cleanText } from './discordFormat.js';
 import {
   DISCORD_DM_SENT,
@@ -32,12 +32,15 @@ export type DmResult = 'sent' | 'refused';
 export async function sendPersonalDm(
   deps: DmPushDeps,
   { app, userId, content }: { app: DiscordApp; userId: string; content: string },
-  link: Pick<PersonalLink, 'characterId' | 'channelId'>,
+  link: Pick<PersonalLink, 'characterId' | 'channelId' | 'discordUserId'>,
   ref: DocumentReference | undefined
 ): Promise<DmResult> {
   try {
     const channelId = await sendDirectMessage(deps, app, userId, content, link.channelId);
-    await ref?.update({ channelId, refused: FieldValue.delete() });
+    await ref?.update({
+      ...(link.discordUserId !== undefined && { channelId }),
+      refused: FieldValue.delete(),
+    });
     return 'sent';
   } catch (err) {
     if (discordFailure(err) !== 'dm-closed') {
@@ -93,21 +96,21 @@ async function deliverDm(deps: DmPushDeps, token: string, data: Record<string, s
   }
   const links = await personalLinksOf(deps.db, characterId);
   if (links.length === 0) throw deadToken();
+  const named = links.some(({ link }) => link.discordUserId !== undefined);
   for (const { ref, link } of links) {
-    const app = findDiscordApp(deps.apps, link.applicationId);
+    if (named && link.discordUserId === undefined) continue;
     if (!link.events.includes(data.eventId ?? '')) continue;
-    if (!app) {
-      deps.log('Discord DM dropped: application not configured', { characterId });
+    if (link.refused && deps.now() - link.refused.at < REFUSED_RETRY_MS) continue;
+    const target = await deliveryTarget(deps, link);
+    if (!target) {
+      deps.log('Discord DM dropped: no account to send to', { characterId });
       continue;
     }
-    if (link.refused && deps.now() - link.refused.at < REFUSED_RETRY_MS) continue;
-    const userId = await recipientOf(deps, link);
-    if (userId === undefined) continue;
     const claim = await claimDm(deps, link, data);
     if (!claim) continue;
     try {
-      const content = dmAlertContent(link, data, appUrlOf(app));
-      await sendPersonalDm(deps, { app, userId, content }, link, ref);
+      const content = dmAlertContent(link, data, appUrlOf(target.app));
+      await sendPersonalDm(deps, { ...target, content }, link, ref);
     } catch (err) {
       await claim.delete();
       throw err;

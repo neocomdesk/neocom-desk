@@ -88,6 +88,7 @@ export interface DiscordAlertsState {
   accounts: { guildId: string; name: string; receives: boolean }[];
   events: string[];
   refused: boolean;
+  stored: boolean;
 }
 
 export interface DiscordDmCheck {

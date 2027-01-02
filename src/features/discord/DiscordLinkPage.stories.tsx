@@ -89,6 +89,7 @@ function DiscordLinkStory({ view }: StoryProps) {
       ],
       events: ['industryJobComplete'],
       refused: false,
+      stored: false,
     }),
     save: async () => undefined,
     test: async () => ({ delivered: true }),

@@ -128,6 +128,7 @@ emulatorSuite('personal Discord alerts', () => {
       accounts: [],
       events: [],
       refused: false,
+      stored: true,
     });
   });
 
@@ -359,5 +360,31 @@ emulatorSuite('personal Discord alerts', () => {
     await save(['industryJobComplete']);
     await noteDiscordOwner(db, PILOT, 'someone-else');
     expect(await personalLinksOf(db, PILOT)).toHaveLength(0);
+  });
+
+  it('sends through the bot of a server still linked', async () => {
+    const OTHER_APP = '1584309525375094999';
+    const used: string[] = [];
+    const two = (): DiscordLinkDeps => ({
+      ...deps(),
+      apps: [APP, { ...APP, id: OTHER_APP }],
+      rest: async (app, method, path, body) => {
+        if (path.endsWith('/messages')) used.push(app.id);
+        return deps().rest(app, method, path, body);
+      },
+    });
+    await serverLink(GUILD, USER);
+    now += 1;
+    await serverLink(SECOND_GUILD, USER, 98000002);
+    await db.doc('corps/98000002/discord/install').update({ applicationId: OTHER_APP });
+    await saveDiscordAlerts(two(), caller(PILOT), {
+      accessToken: 'tok-10',
+      events: ['industryJobComplete'],
+    });
+    await unlinkDiscordAccount(two(), caller(PILOT), { accessToken: 'tok-10', guildId: GUILD });
+    await withDiscordDms({ send: async () => 'fcm' }, two).send(
+      fire('industryJobComplete', '10:job:1')
+    );
+    expect(used).toEqual([OTHER_APP]);
   });
 });
