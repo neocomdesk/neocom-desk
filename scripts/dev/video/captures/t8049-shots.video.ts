@@ -127,7 +127,7 @@ for (const size of ['desktop', 'mobile'] as const) {
     await page.getByRole('radio', { name: 'Arden Kessil' }).waitFor();
     await shot(page, size, 'link-confirm');
     await page.getByRole('button', { name: 'Link', exact: true }).click();
-    await page.getByRole('link', { name: 'Choose alerts' }).waitFor();
+    await page.getByRole('link', { name: 'Send a test in Settings' }).waitFor();
     await shot(page, size, 'link-done-refused');
   });
 }
