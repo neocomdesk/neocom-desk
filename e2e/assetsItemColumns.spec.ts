@@ -160,7 +160,7 @@ for (const width of [1280, 1024, 390]) {
 
     const cells = await rows.evaluateAll((els) =>
       els.map((row) => {
-        const value = row.querySelector<HTMLElement>('.tabular-nums > span:last-child')!;
+        const value = row.querySelectorAll<HTMLElement>('.tabular-nums > span')[4];
         const box = value.getBoundingClientRect();
         return {
           dim: value.classList.contains('text-text-faint'),
