@@ -217,7 +217,7 @@ describe('schema upgrade v6 -> v7', () => {
   });
 
   it('the shipped database is at its current version with v7’s index live', () => {
-    expect(db.verno).toBe(39);
+    expect(db.verno).toBe(40);
     expect(db.characters.schema.indexes.map((i) => i.name)).toContain('corporationId');
   });
 });
@@ -271,6 +271,7 @@ describe('schema upgrade v8 -> v9 (Production Log, issue #525)', () => {
         'fleetPilots',
         'hullFitCache',
         'industryJobHistory',
+        'jobRecords',
         'mailDrafts',
         'miningLedgerHistory',
         'miningTaxAssignments',

@@ -31,7 +31,6 @@ interface PlanResolutionInput {
   buildSystemId: number | undefined;
   reactionBuildSystemId: number | undefined;
   refreshTick: number;
-  jobRuns?: number | null;
 }
 
 export function usePlanResolution({
@@ -47,7 +46,6 @@ export function usePlanResolution({
   buildSystemId,
   reactionBuildSystemId,
   refreshTick,
-  jobRuns,
 }: PlanResolutionInput) {
   const {
     hub,
@@ -94,30 +92,28 @@ export function usePlanResolution({
     craftScopeList
   );
 
-  const { resolved, depth, resolveAt, resolveQuantitiesAt, jobResult, depthPending } =
-    useResolvedPlan({
-      plan,
-      hub,
-      sources: {
-        catalog,
-        pi,
-        ownedBlueprints,
-        corpBlueprints,
-        assumedMe,
-        hauling,
-        modifiers,
-        standing,
-        bpcOffersFor,
-        bpcLastResortOffersFor,
-        blueprintPurchaseOffersFor,
-        inventionMarket,
-        communityOffersFor,
-      },
-      snapshot,
-      reactionSystemCostIndex: reactionSnapshot?.systemCostIndex,
-      fetchedAtMs: fetchedAt?.getTime(),
-      jobRuns,
-    });
+  const { resolved, depth, resolveAt, resolveQuantitiesAt, depthPending } = useResolvedPlan({
+    plan,
+    hub,
+    sources: {
+      catalog,
+      pi,
+      ownedBlueprints,
+      corpBlueprints,
+      assumedMe,
+      hauling,
+      modifiers,
+      standing,
+      bpcOffersFor,
+      bpcLastResortOffersFor,
+      blueprintPurchaseOffersFor,
+      inventionMarket,
+      communityOffersFor,
+    },
+    snapshot,
+    reactionSystemCostIndex: reactionSnapshot?.systemCostIndex,
+    fetchedAtMs: fetchedAt?.getTime(),
+  });
   const { result, makeOrBuyContext, materialPrices } = resolved;
   const costMove = useInputCostMove(
     hub.regionId,
@@ -158,7 +154,6 @@ export function usePlanResolution({
     pricesUnreachable,
     pricesReady,
     materials,
-    jobResult,
     materialCostPending:
       (pricesLoading && snapshot === null) || blueprintOffersPending || depthPending,
   };

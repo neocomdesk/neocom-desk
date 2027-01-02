@@ -61,7 +61,6 @@ interface ProductionRunsPanelProps {
     quantity: number;
     materialCost: number;
     jobFee: number;
-    sourceJobId?: number;
     materials?: readonly BuiltInputLine[];
   } | null;
   nameFor: (typeID: number) => string;
@@ -172,7 +171,6 @@ export function ProductionRunsPanel({
       ...(usedRuns !== undefined && { usedRuns }),
       loggedAt: now,
       updatedAt: now,
-      ...(defaults?.sourceJobId !== undefined && { sourceJobId: defaults.sourceJobId }),
     });
     scheduleSync(characterId, { collections: ['productionRuns'] });
     closeLogProduction();

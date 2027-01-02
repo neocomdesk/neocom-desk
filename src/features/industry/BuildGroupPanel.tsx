@@ -46,6 +46,8 @@ import { cheapestMix } from './groupMixSearch';
 import { GroupCheapestMix } from './GroupCheapestMix';
 import { groupMissing } from './groupMissing';
 import { GroupCostPanel } from './GroupCostPanel';
+import { BuildProgressPanel } from './BuildProgressPanel';
+import { useStartedRuns } from './useJobRecords';
 import { GroupPlansPanel } from './GroupPlansPanel';
 import { GroupVerdictHero } from './GroupVerdictHero';
 import { GroupPlanTierPicker } from './GroupPlanTierPicker';
@@ -223,7 +225,9 @@ export function BuildGroupPanel({
     return hubs;
   }, [members, plans]);
 
+  const startedRuns = useStartedRuns(plans.map((plan) => plan.id));
   const canCopy =
+    startedRuns === 0 &&
     !refreshing &&
     rollup.singleHub &&
     incompleteHubs.size === 0 &&
@@ -263,9 +267,11 @@ export function BuildGroupPanel({
       content={
         refreshing
           ? t('industry.groupUpdating')
-          : !canCopy
-            ? t('industry.copyShoppingListNothing')
-            : null
+          : startedRuns > 0
+            ? t('industry.progress.copyMoved')
+            : !canCopy
+              ? t('industry.copyShoppingListNothing')
+              : null
       }
     >
       <Button
@@ -437,6 +443,7 @@ export function BuildGroupPanel({
             onBoughtChange={(planId, bought) => onBoughtChange(new Map([[planId, bought]]))}
             onChangeTier={setTierPlanId}
           />
+          <BuildProgressPanel plans={plans} group={group} />
           {craftedTypeIds.length > 0 && (
             <GroupCraftedPanel
               craftedTypeIds={craftedTypeIds}
@@ -467,9 +474,11 @@ export function BuildGroupPanel({
             copyBlocked={
               refreshing
                 ? t('industry.groupUpdating')
-                : canCopy
-                  ? null
-                  : t('industry.copyShoppingListNothing')
+                : startedRuns > 0
+                  ? t('industry.progress.copyMoved')
+                  : canCopy
+                    ? null
+                    : t('industry.copyShoppingListNothing')
             }
             onCopy={
               !narrow && rollup.singleHub

@@ -23,8 +23,8 @@ import { offerableStock } from '@/engine/industry/ownedStockOffer';
 import { useVisitorMode } from '@/app/visitorMode';
 import { PlanVerdictHero } from './PlanVerdictHero';
 import { ProductionRunsPanel } from './ProductionRunsPanel';
+import { PlanProgressPanel } from './BuildProgressPanel';
 import type { MaterialsTableHandle } from './MaterialsTable';
-import { productionLogDefaults } from './productionLogDefaults';
 import { planBreakEvenRuns } from './planBreakEven';
 import { reactionCostsUnknown } from './reactionCostsUnknown';
 import { planBreakdownContext } from './planBreakdownContext';
@@ -34,7 +34,6 @@ import { useAutoBuildPlan } from './useAutoBuildPlan';
 import { useCheaperNearbySystems } from './useCheaperNearbySystems';
 import { useDerivedSecurityBand } from './useDerivedSecurityBand';
 import { useFacilityMemoryRecall } from './useFacilityMemoryRecall';
-import { useLogProductionSeed } from './useLogProductionSeed';
 import { useMaterialModals } from './useMaterialModals';
 import { usePlanComputation } from './usePlanComputation';
 import { usePlanEdits } from './usePlanEdits';
@@ -63,17 +62,12 @@ export function BuildPlanDetail({
   group = null,
   groupMembers = NO_GROUP_MEMBERS,
   onSearchBpcSourcing,
-  pendingLogProduction,
-  pendingLogProductionKey,
 }: BuildPlanDetailProps) {
   const { t } = useTranslation();
   const visitor = useVisitorMode();
 
   const [refreshTick, setRefreshTick] = useState(0);
-  const { logRequest, setLogRequest, jobLogSeed } = useLogProductionSeed(
-    pendingLogProduction,
-    pendingLogProductionKey
-  );
+  const [logRequest, setLogRequest] = useState(0);
   const {
     entry,
     blueprint,
@@ -97,7 +91,6 @@ export function BuildPlanDetail({
     ownedBlueprints,
     modifiers,
     refreshTick,
-    jobRuns: jobLogSeed?.runs ?? null,
   });
   const {
     latestPlan,
@@ -161,7 +154,6 @@ export function BuildPlanDetail({
     pricesUnreachable,
     pricesReady,
     materials,
-    jobResult,
     materialCostPending,
   } = resolution;
   useFacilityMemoryRecall(plan, costIndexMissing, latestPlan, latestOnChange);
@@ -450,6 +442,8 @@ export function BuildPlanDetail({
         />
       )}
 
+      {!visitor && <PlanProgressPanel plan={plan} group={group} />}
+
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
         <PlanMaterialsPanel
           pickerSources={{
@@ -543,13 +537,16 @@ export function BuildPlanDetail({
           blueprintTypeId={plan.blueprintTypeID}
           characterId={plan.characterId}
           buildPlanId={plan.id}
-          defaults={productionLogDefaults(
-            jobLogSeed,
-            jobResult,
-            blueprint?.products[0]?.quantity ?? 0,
-            result,
-            productQuantity
-          )}
+          defaults={
+            result
+              ? {
+                  quantity: productQuantity ?? 0,
+                  materialCost: result.materialCost,
+                  materials: result.materials,
+                  jobFee: result.jobFee.total,
+                }
+              : null
+          }
           defaultsPending={materialCostPending}
           nameFor={(typeID) => nameForType(catalog, typeID)}
           productTypeID={entry.productTypeID}

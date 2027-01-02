@@ -7,6 +7,7 @@ import type {
   MiningTaxPaymentLinkRecord,
   MiningTaxRecordChangeRecord,
   PayeeRecord,
+  JobRecord,
   PlanetRichnessRecord,
   ProductionLossRecord,
   ProductionOrderWatchRecord,
@@ -172,6 +173,26 @@ export const FULL_PRODUCTION_LOSS: Required<ProductionLossRecord> = {
   updatedAt: UPDATED_AT,
 };
 
+export const FULL_JOB_RECORD: Required<JobRecord> = {
+  id: 'job-555',
+  characterId: 1,
+  buildPlanId: 'plan1',
+  kind: 'job',
+  jobId: 555,
+  runs: 7,
+  startedAt: UPDATED_AT - 4000,
+  endsAt: UPDATED_AT - 3000,
+  materials: [{ typeID: 34, quantity: 700, unitPrice: 5 }],
+  applied: true,
+  cleared: true,
+  groupId: 'group1',
+  pilotId: 2,
+  blueprintTypeID: 100,
+  productTypeID: 200,
+  fee: 50,
+  updatedAt: UPDATED_AT,
+};
+
 export const FULL_PAYEE: Required<PayeeRecord> = {
   id: 'payee1',
   characterId: 1,
@@ -299,6 +320,7 @@ export const FULL_RECORDS = {
   productionSaleLinks: FULL_PRODUCTION_SALE_LINK,
   productionOrderWatches: FULL_PRODUCTION_ORDER_WATCH,
   productionLosses: FULL_PRODUCTION_LOSS,
+  jobRecords: FULL_JOB_RECORD,
   netWorthSnapshots: FULL_NET_WORTH_SNAPSHOT,
   characterAccelerators: FULL_CHARACTER_ACCELERATOR,
   payees: FULL_PAYEE,

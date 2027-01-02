@@ -20,11 +20,22 @@ import type { BuildGroup } from './buildGroups';
 import type { CorpOwnedStockState } from './corpOwnedStock';
 import type { MaterialTableRow } from './subBuildPlan';
 import type { OwnedStockSnapshot } from './ownedStockDetection';
+import { useMaterialsInJobs } from './useJobRecords';
 import { materialTypeIdKey, ownedStockView, typeIdsFromKey } from './planMaterialsView';
 import { useOwnOreMinerals } from './useOwnOreMinerals';
 import { useDetectedOwnedStock } from './useDetectedOwnedStock';
 
 export type PlanGroup = Pick<BuildGroup, 'id' | 'name'> & { ownedStock?: Record<number, number> };
+
+function withUnitsInJobs<C extends { free: number } | null>(
+  claimsFor: (typeID: number) => C,
+  inJobs: ReadonlyMap<number, number>
+) {
+  return (typeID: number) => {
+    const claims = claimsFor(typeID);
+    return claims && { ...claims, free: claims.free + (inJobs.get(typeID) ?? 0) };
+  };
+}
 
 export function usePlanOwnedStock(
   plan: BuildPlanRecord,
@@ -43,15 +54,19 @@ export function usePlanOwnedStock(
     characterNames,
   } = usePlanStockDetection(plan, materialTypeIds, ownedStockSnapshot, corpOwnedStock);
 
+  const inJobs = useMaterialsInJobs([plan.id]);
   const assetClaimsFor = useMemo(
     () =>
       group !== null && groupMembers.length > 1
-        ? groupStockClaims(plan, groupMembers, detectedStock)
+        ? withUnitsInJobs(groupStockClaims(plan, groupMembers, detectedStock), inJobs)
         : undefined,
-    [group, plan, groupMembers, detectedStock]
+    [group, plan, groupMembers, detectedStock, inJobs]
   );
-
-  const scopedQuantityFor = baseDetection.scopedQuantityFor;
+  const assetQuantityFor = baseDetection.scopedQuantityFor;
+  const scopedQuantityFor = useCallback(
+    (typeID: number) => assetQuantityFor(typeID) + (inJobs.get(typeID) ?? 0),
+    [assetQuantityFor, inJobs]
+  );
   const mineralsOwned = useCallback(
     (typeID: number) => offerableStock(typeID, assetClaimsFor, scopedQuantityFor),
     [assetClaimsFor, scopedQuantityFor]
@@ -64,12 +79,14 @@ export function usePlanOwnedStock(
   );
   const materialClaimsFor = useMemo(
     () =>
-      assetClaimsFor ? groupStockClaims(plan, groupMembers, detectedStock, jobs.units) : undefined,
-    [assetClaimsFor, plan, groupMembers, detectedStock, jobs]
+      assetClaimsFor
+        ? withUnitsInJobs(groupStockClaims(plan, groupMembers, detectedStock, jobs.units), inJobs)
+        : undefined,
+    [assetClaimsFor, plan, groupMembers, detectedStock, jobs, inJobs]
   );
   const detection = useMemo(
-    () => ({ ...baseDetection, fromOreFor, jobs }),
-    [baseDetection, fromOreFor, jobs]
+    () => ({ ...baseDetection, scopedQuantityFor, fromOreFor, jobs }),
+    [baseDetection, scopedQuantityFor, fromOreFor, jobs]
   );
 
   const offerWithJobsFor = (typeID: number) =>

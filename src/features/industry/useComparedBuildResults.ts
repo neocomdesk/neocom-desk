@@ -184,7 +184,7 @@ export function useComparedBuildResults({
   useEffect(() => {
     plansRef.current = plans;
   });
-  const plansKey = plans.map((p) => `${p.id}:${p.updatedAt}:${p.hubId}`).join(',');
+  const plansKey = plans.map((p) => `${p.id}:${p.updatedAt}:${p.hubId}:${p.runs}`).join(',');
   const pricePercent = usePricePercentFor('industry');
   const boughtKey = boughtPlanIds?.join(',') ?? '';
 

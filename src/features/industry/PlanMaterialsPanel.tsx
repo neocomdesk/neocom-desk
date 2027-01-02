@@ -1,3 +1,5 @@
+import { formatCount } from '@/lib/formatCount';
+import { useStartedRuns } from './useJobRecords';
 import { useMemo, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Panel } from '@/components/ui';
@@ -109,6 +111,7 @@ export function PlanMaterialsPanel({
 }: PlanMaterialsPanelProps) {
   const { t } = useTranslation();
   const [phoneSort, setPhoneSort] = useState<PhoneSort>('plan');
+  const startedRuns = useStartedRuns([plan.id]);
   const { visibleMaterials, graph, boughtDepth, anySubBuilds, materialAdvice } = materials;
   const layoutData = useMemo<MaterialsLayoutData | undefined>(() => {
     if (!graph || !result) return undefined;
@@ -133,7 +136,10 @@ export function PlanMaterialsPanel({
         <PlanMaterialsActions
           fetchedAt={fetchedAt}
           copyState={shopping.copyState}
-          copyDisabled={!!error || !result || !hasShoppingList(shopping.shoppingMaterials)}
+          copyDisabled={
+            startedRuns > 0 || !!error || !result || !hasShoppingList(shopping.shoppingMaterials)
+          }
+          copyBlocked={startedRuns > 0 ? t('industry.progress.copyMoved') : null}
           onCopy={() => void shopping.copyShoppingList()}
           compressedGas={
             shopping.hasGas
@@ -157,6 +163,11 @@ export function PlanMaterialsPanel({
         <>
           {activity !== 'reaction' && (
             <ImplantsAssumedNote hint={t('industry.assumesNoImplantsHint')} />
+          )}
+          {startedRuns > 0 && (
+            <p className="mb-2 text-xs text-warning">
+              {t('industry.progress.includesStarted', { started: formatCount(startedRuns) })}
+            </p>
           )}
           <PlanMaterialsControls
             plan={plan}

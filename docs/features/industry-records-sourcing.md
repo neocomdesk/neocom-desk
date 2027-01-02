@@ -21,7 +21,7 @@ Where brief items actually live (code differs from the obvious guess):
 | Blueprints reauth banner | `IndustryHeader.tsx` | GrantBanner for `getCharacterBlueprints`; all tabs |
 | Deep links `?product=` `?material=` + seed | `Industry.tsx`, `planSeed.ts` | Opens/creates plan, redirects to plan page |
 | Jobs panel | header, all tabs `ActiveJobsPanel.tsx` | Personal + corp jobs, filters, CSV, slot readout, Log production |
-| Log production from job | job row button, `LogProductionFromJobDialog.tsx`, `logProductionFromJob.ts` | Finished mfg/reaction personal jobs only; 0/1/many plan resolve |
+| Save finished jobs | job row button and "Log {{count}} finished jobs", `LogJobsDialog.tsx`, `jobRunLog.ts` | Finished mfg/reaction personal jobs only; 0/1/many plan resolve |
 | Production Log (Logs) | `/industry/logs` `ProductionLogPanel.tsx` | Totals, profit chart, By item table, folded All runs table, date range, 2 CSVs |
 | Sold split button + modals | Logs runs table `SaleLinkingControls.tsx`, `useSaleLinking.ts` | Link Past Sale, Watch Open Order, Manual Sale, Delete run |
 | Realized profit breakdown | `RealizedProfitCell` / `RealizedProfitBreakdown.tsx` | Modal per run |
@@ -95,15 +95,15 @@ Controls and states:
 - "Done" = `end_date` passed (`isJobDone`), not ESI `status`; "Completing soon" = 0 < remaining <= 1h (`jobs.ts:171-178`). Log production enabled for activities 1 and 11 only (`jobs.ts:187`).
 - Filters (shown only when meaningful): Activity multiselect (present activities + still-selected), Status multiselect (Completing soon = ends within 1h; Done). URL `jobs.activity` (id list), `jobs.status`. Empty set = no filter.
 - Table columns: Blueprint (ItemInfoLink, badges: Completing soon / Done / Corp / Character link when >1 Character), Activity, Runs, Progress (bar), Ends in, Ends (EVE time), trailing action. Default sort `endsIn` asc; URL `jobs.sort`. Row tint + left stripe warning/success. Compact density, `mobileSort`, stacked on phone. On a phone the list opens on load, on Build Plans only, with its first 5 rows in the current sort (plus a highlighted job) and "Show all N jobs"; History has the same cap; on a Build Plan or Build Group page it stays folded.
-- Row action "Log production" button (finished mfg/reaction personal jobs with `product_type_id`; corp rows never) -> `findMatchingBuildPlans(characterId, job)` -> 1 match: switch active Character to job owner if needed then navigate `/industry/plans/:id` with `location.state.logProductionFromJob` ({runs, jobFee=cost}); 0 or many: `LogProductionFromJobDialog`.
-- `LogProductionFromJobDialog`: 0 plans -> "create a Build Plan for this blueprint" (`createBuildPlanForJob`, defaults via `newBuildPlan`; fails with alert text when blueprint not in catalog); many -> pick list of plan names; Cancel.
+- Row action "Log production" (finished mfg/reaction personal jobs with `product_type_id`; corp rows never) and "Log {{count}} finished jobs" (Active when more than one, History) open `LogJobsDialog` over the list: one row per job with a checkbox, the matching Build Plan (a picker when several, "Create Build Plan" when none), editable material cost and job fee, then one save that writes a Production Run per job. A saved row shows "Logged".
+- `JobRecorder` records every personal job that has a matching plan (`jobRecords`): runs, materials and prices. See `industry-plans.md` "Build progress".
 - Export/Refresh in table toolbar: CSV surface `industry-jobs` (Activity, Blueprint, Blueprint type id, Runs, Start, End, Cost ISK, Status; filtered rows in table order), refresh icon (disabled while loading), `DataAgeBadge` (oldest of personal+corp). Offline/refresh-failed banner `common.offlineTitle`/`refreshFailedTitle`.
 - Empty states: answered + none -> one-line "no active jobs" meta, body hidden; never fetched -> `jobsEmptyTitle` (hint: refresh online); reauth -> `GrantBanner` (single) or per-character ghost banners (multi); filtered empty -> Reset filters button.
 - Countdown tick 30 s (`useTicker`, paused when tab hidden). Result snapshot cached via `useRouteSnapshot` key `industry:active-jobs`.
 
 Observed gaps:
 
-- Job History: header `Active | History` segment (`jobs.view`, shown once a delivered job is stored; History opens unfolded). History lists delivered jobs newest first. Unlogged manufacturing/reaction rows: amber tint + "Log production" (same flow as Active). Logged rows: green "Logged" badge + "View plan" link. Logged = a Production Run with `sourceJobId` = job id (set when logging from a job), else same Character + product type logged after the job ended, each run used once (`jobHistory.ts` `classifyHistoryJobs`). Folded header adds "N delivered, not logged", underlined: it opens History. History has "Dismiss all (N)" while any delivery is not logged: it dismisses those of the Characters in the filter, with one Undo; there is no age cut-off. Build Plan page shows "N delivered jobs not logged" (this blueprint) linking to `/industry/plans?jobs.view=history`. History is device-local, deleted with the Character. Unlogged completed jobs are still not counted in Records (`industry.totalRealizedProfitTooltip`); History is where to find and log them.
+- Job History: header `Active | History` segment (`jobs.view`, shown once a delivered job is stored; History opens unfolded). History lists delivered jobs newest first. Unlogged manufacturing/reaction rows: amber tint + "Log production" (same flow as Active). Logged rows: green "Logged" badge + "View plan" link. Logged = a Production Run with `sourceJobId` = job id (set when saving a job), else same Character + product type logged after the job ended, each run used once (`jobHistory.ts` `classifyHistoryJobs`). Folded header adds "N delivered, not logged", underlined: it opens History. History has "Dismiss all (N)" while any delivery is not logged: it dismisses those of the Characters in the filter, with one Undo; there is no age cut-off. Build Plan page shows "N delivered jobs not logged" (this blueprint) linking to `/industry/plans?jobs.view=history`. History is device-local, deleted with the Character. Unlogged completed jobs are still not counted in Records (`industry.totalRealizedProfitTooltip`); History is where to find and log them.
 - Log production is personal jobs only (comment cites decision `20260905-181537-production-log-row-per-allocation-sync-accept-wallet`); corp job rows have no action.
 - Header ghost-reauth for corp scope is intentionally absent (decision `20260929-184545-no-note-for-corp-jobs-nobody-here-can`).
 - No row context menu or row click on a job; ItemInfoLink only.
@@ -460,6 +460,15 @@ Open Industry. Your running jobs and free job slots are at the top of every tab,
 - Login: needed
 - Also asked as: industry jobs, job slots, when is my job done
 - Answer id: `industry-jobs`
+
+### How do I log a lot of finished jobs at once?
+
+Open Industry. In the jobs panel press **Log {{count}} finished jobs**, check the costs, and save them all in one go.
+
+- Page: `/industry/plans`
+- Login: needed
+- Also asked as: log production in bulk, save completed jobs
+- Answer id: `save-finished-jobs`
 
 ### Can it track real profit on builds?
 

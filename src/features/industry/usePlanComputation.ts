@@ -20,7 +20,6 @@ export interface PlanComputationInput {
   ownedBlueprints: readonly CharacterBlueprint[];
   modifiers: CharacterModifiers;
   refreshTick: number;
-  jobRuns?: number | null;
 }
 
 export function usePlanComputation({
@@ -31,7 +30,6 @@ export function usePlanComputation({
   ownedBlueprints,
   modifiers,
   refreshTick,
-  jobRuns,
 }: PlanComputationInput) {
   const { t } = useTranslation();
   const entry = catalog.byBlueprintTypeID.get(plan.blueprintTypeID) ?? null;
@@ -55,7 +53,6 @@ export function usePlanComputation({
     buildSystemId: locations.buildSystem?.id,
     reactionBuildSystemId: locations.reactionBuildSystem?.id,
     refreshTick,
-    jobRuns,
   });
   return {
     entry,
