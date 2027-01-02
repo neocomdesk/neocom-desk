@@ -1,6 +1,9 @@
+import { haulingCost } from '@/engine/industry/hauling';
 import { materialModifier } from '@/engine/industry/materials';
+import { evaluateSkillGate } from '@/engine/industry/skillGate';
+import { sum } from '@/engine/math';
 import type { ReactionFormula } from '@/engine/industry/reactionMix';
-import { FACILITY_PRESETS, resolveRigFit } from '@/engine/industry/types';
+import { FACILITY_PRESETS, resolveRigFit, type SkillLevels } from '@/engine/industry/types';
 import type { CharacterBlueprint, IndustryJob } from '@/esi/endpoints';
 import { toIndustryBlueprint } from '../blueprintCatalog';
 import type { ActivityFacilityDefaults } from '../facilityDefaults';
@@ -12,6 +15,7 @@ export interface ReactionFormulaData {
   ownedByCharacter: ReadonlyMap<number, readonly CharacterBlueprint[]>;
   runningJobs: ReadonlyMap<number, readonly IndustryJob[]>;
   dailyUnits: ReadonlyMap<string, number | null>;
+  accountSkills: ReadonlyMap<number, SkillLevels>;
 }
 
 export const salesKey = (row: OpportunityRow): string =>
@@ -29,7 +33,7 @@ function freeCopies(row: OpportunityRow, data: ReactionFormulaData): number {
   const busy = (data.runningJobs.get(characterId) ?? []).filter(
     (job) => job.blueprint_id !== undefined && itemIds.has(job.blueprint_id)
   ).length;
-  return Math.max(0, stacks.reduce((sum, b) => sum + ownedBlueprintQuantity(b), 0) - busy);
+  return Math.max(0, sum(stacks.map(ownedBlueprintQuantity)) - busy);
 }
 
 function formulaFor(row: OpportunityRow, data: ReactionFormulaData): ReactionFormula | null {
@@ -62,6 +66,7 @@ function formulaFor(row: OpportunityRow, data: ReactionFormulaData): ReactionFor
     key: formulaKey(row),
     characterId: candidate.characterId,
     productTypeId: product.typeID,
+    marketKey: salesKey(row),
     copies: freeCopies(row, data),
     secondsPerRun: result.seconds,
     maxRunsPerJob: blueprint.maxProductionLimit ?? Number.MAX_SAFE_INTEGER,
@@ -77,22 +82,48 @@ function formulaFor(row: OpportunityRow, data: ReactionFormulaData): ReactionFor
       },
       blueprint.rigScope
     ),
-    feePerRun: result.jobFee.total + (result.hauling?.total ?? 0),
+    feePerRun:
+      result.jobFee.total +
+      (result.hauling
+        ? haulingCost(
+            result.hauling.rate,
+            blueprint.materials.map(({ typeID, quantity }) => ({
+              typeID,
+              remainingQuantity: quantity,
+            })),
+            [product]
+          ).total
+        : 0),
     revenuePerRun: result.netRevenue,
   };
+}
+
+function canRun(row: OpportunityRow, data: ReactionFormulaData): boolean {
+  const { characterId } = row.candidate;
+  const skills = data.accountSkills.get(characterId);
+  if (!skills) return true;
+  return !evaluateSkillGate(
+    row.candidate.catalogEntry.blueprint.skills,
+    new Map([[characterId, skills]])
+  ).gated;
 }
 
 export function reactionFormulas(
   rows: readonly OpportunityRow[],
   data: ReactionFormulaData
-): { formulas: ReactionFormula[]; unpriced: number } {
+): { formulas: ReactionFormula[]; unpriced: number; unskilled: number } {
   const byKey = new Map(rows.map((row) => [formulaKey(row), row]));
   const formulas: ReactionFormula[] = [];
   let unpriced = 0;
+  let unskilled = 0;
   for (const row of byKey.values()) {
+    if (!canRun(row, data)) {
+      unskilled += 1;
+      continue;
+    }
     const formula = formulaFor(row, data);
     if (formula) formulas.push(formula);
     else unpriced += 1;
   }
-  return { formulas, unpriced };
+  return { formulas, unpriced, unskilled };
 }

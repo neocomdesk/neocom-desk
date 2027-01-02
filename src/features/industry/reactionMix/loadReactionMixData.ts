@@ -1,12 +1,10 @@
-import { maxJobSlots, runningJobCountsByCategory } from '@/engine/industry/jobSlots';
+import { maxJobSlots } from '@/engine/industry/jobSlots';
 import { INDUSTRY_ACTIVITY } from '@/engine/industry/types';
 import type { IndustryJob } from '@/esi/endpoints';
-import { toJobSlotJobs } from '@/features/character/jobSlotSkills';
 import { idSetKey } from '@/lib/idSetKey';
 import { loadDailySales } from '../dailySales';
-import { loadCharacterIndustryJobs } from '../jobs';
 import type { OpportunityRow } from '../opportunities';
-import { loadJobSlotSkills } from '../planJobSlots';
+import { loadCharacterJobSlots } from '../planJobSlots';
 import { salesKey } from './reactionFormulas';
 
 export interface ReactionMixData {
@@ -35,20 +33,18 @@ export async function loadReactionMixData(dataKey: string): Promise<ReactionMixD
   };
   await Promise.all([
     ...characterIds.map(Number).map(async (characterId) => {
-      const loaded = await Promise.all([
-        loadCharacterIndustryJobs(characterId),
-        loadJobSlotSkills(characterId, nowMs),
-      ]).catch(() => null);
-      const [jobs, skills] = loaded ?? [null, null];
-      if (!jobs || jobs.needsReauth || !jobs.cached || !skills) {
+      const slots = await loadCharacterJobSlots(characterId, nowMs).catch(() => null);
+      if (!slots) {
         data.unreadable.push(characterId);
         return;
       }
-      const running = jobs.cached.data.filter(
+      const running = slots.jobs.filter(
         (job) => job.activity_id === INDUSTRY_ACTIVITY.reaction && Date.parse(job.end_date) > nowMs
       );
-      const busy = runningJobCountsByCategory(toJobSlotJobs(running), nowMs).reaction;
-      data.freeSlots.set(characterId, Math.max(0, maxJobSlots(skills).reaction - busy));
+      data.freeSlots.set(
+        characterId,
+        Math.max(0, maxJobSlots(slots.skills).reaction - running.length)
+      );
       data.runningJobs.set(characterId, running);
     }),
     ...salesKeys.map(async (key) => {

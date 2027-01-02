@@ -1,6 +1,8 @@
 import { effectiveMaterialQuantity } from '@/engine/industry/materials';
+import { sum } from '@/engine/math';
+import { DAY_MS } from '@/lib/age';
 
-const SECONDS_PER_DAY = 86_400;
+const SECONDS_PER_DAY = DAY_MS / 1000;
 
 export const REACTION_MIX_MAX_DAYS = 30;
 
@@ -8,6 +10,7 @@ export interface ReactionFormula {
   key: string;
   characterId: number;
   productTypeId: number;
+  marketKey: string;
   copies: number;
   secondsPerRun: number;
   maxRunsPerJob: number;
@@ -97,13 +100,13 @@ function fill(input: ReactionMixInput, score: (job: ReactionJob) => number): Rea
   const copiesLeft = new Map(formulas.map((f) => [f.key, f.copies]));
   const slotsLeft = new Map(input.freeSlots);
   const unitsLeft = new Map(
-    formulas.map((f) => [f.productTypeId, Math.floor((f.dailyUnits * input.sharePct * days) / 100)])
+    formulas.map((f) => [f.marketKey, Math.floor((f.dailyUnits * input.sharePct * days) / 100)])
   );
   let budget = input.budget;
   const jobs: ReactionJob[] = [];
 
   while (jobs.length < input.slots) {
-    let best: ReactionJob | null = null;
+    let best: { formula: ReactionFormula; job: ReactionJob } | null = null;
     for (const formula of formulas) {
       if ((copiesLeft.get(formula.key) ?? 0) < 1) continue;
       if ((slotsLeft.get(formula.characterId) ?? 0) < 1) continue;
@@ -113,30 +116,29 @@ function fill(input: ReactionMixInput, score: (job: ReactionJob) => number): Rea
       );
       const maxRuns = Math.min(
         fullRuns,
-        Math.floor((unitsLeft.get(formula.productTypeId) ?? 0) / formula.unitsPerRun)
+        Math.floor((unitsLeft.get(formula.marketKey) ?? 0) / formula.unitsPerRun)
       );
       const job = longestAffordable(formula, maxRuns, budget);
       if (!job || job.profit <= 0) continue;
-      if (best && score(job) <= score(best)) continue;
+      if (best && score(job) <= score(best.job)) continue;
       const cappedBy = job.runs < maxRuns ? 'budget' : maxRuns < fullRuns ? 'sales' : null;
-      best = { ...job, cappedBy };
+      best = { formula, job: { ...job, cappedBy } };
     }
     if (!best) break;
-    jobs.push(best);
-    budget -= best.cost;
-    copiesLeft.set(best.formulaKey, copiesLeft.get(best.formulaKey)! - 1);
-    slotsLeft.set(best.characterId, slotsLeft.get(best.characterId)! - 1);
-    const formula = formulas.find((f) => f.key === best.formulaKey)!;
+    const { formula, job } = best;
+    jobs.push(job);
+    budget -= job.cost;
+    copiesLeft.set(formula.key, copiesLeft.get(formula.key)! - 1);
+    slotsLeft.set(formula.characterId, slotsLeft.get(formula.characterId)! - 1);
     unitsLeft.set(
-      best.productTypeId,
-      unitsLeft.get(best.productTypeId)! - best.runs * formula.unitsPerRun
+      formula.marketKey,
+      unitsLeft.get(formula.marketKey)! - job.runs * formula.unitsPerRun
     );
   }
   return jobs;
 }
 
-const totalProfit = (jobs: readonly ReactionJob[]) =>
-  jobs.reduce((sum, job) => sum + job.profit, 0);
+const totalProfit = (jobs: readonly ReactionJob[]) => sum(jobs.map((job) => job.profit));
 
 export function planReactionMix(input: ReactionMixInput): ReactionMix {
   const bySlot = fill(input, (job) => job.profit);
@@ -151,7 +153,7 @@ export function planReactionMix(input: ReactionMixInput): ReactionMix {
   }
   return {
     jobs,
-    spend: jobs.reduce((sum, job) => sum + job.cost, 0),
+    spend: sum(jobs.map((job) => job.cost)),
     profit: totalProfit(jobs),
     seconds: Math.max(0, ...jobs.map((job) => job.seconds)),
     materials: [...materials].map(([typeId, quantity]) => ({ typeId, quantity })),

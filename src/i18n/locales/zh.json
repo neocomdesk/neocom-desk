@@ -3702,6 +3702,9 @@
   },
   "industry": {
     "reactionMix": {
+      "unplaced": "{{names}} 未设置反应地点，已排除。",
+      "unskilled_one": "{{count}} 个公式因缺少技能被排除。",
+      "unskilled_other": "{{count}} 个公式因缺少技能被排除。",
       "enterDays": "请输入天数。",
       "cappedBy": {
         "budget": "受预算限制",

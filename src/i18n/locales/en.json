@@ -3852,6 +3852,9 @@
   },
   "industry": {
     "reactionMix": {
+      "unplaced": "No reaction location for {{names}}, so left out.",
+      "unskilled_one": "{{count}} formula left out: missing skills.",
+      "unskilled_other": "{{count}} formulas left out: missing skills.",
       "enterDays": "Enter a number of days.",
       "cappedBy": {
         "budget": "Capped by budget",

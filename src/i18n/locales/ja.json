@@ -3702,6 +3702,9 @@
   },
   "industry": {
     "reactionMix": {
+      "unplaced": "{{names}}はリアクション場所がないため除外しました。",
+      "unskilled_one": "スキル不足のため{{count}}件のフォーミュラを除外しました。",
+      "unskilled_other": "スキル不足のため{{count}}件のフォーミュラを除外しました。",
       "enterDays": "日数を入力してください。",
       "cappedBy": {
         "budget": "予算で制限",

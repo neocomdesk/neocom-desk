@@ -8,6 +8,7 @@ function formula(over: Partial<ReactionFormula> = {}): ReactionFormula {
     key: 'a',
     characterId: 1,
     productTypeId: 100,
+    marketKey: '1:100',
     copies: 1,
     secondsPerRun: DAY / 10,
     maxRunsPerJob: 1000,
@@ -75,6 +76,18 @@ describe('planReactionMix', () => {
       input({ sharePct: 10, formulas: [formula({ copies: 3, dailyUnits: 1500 })] })
     );
     expect(mix.jobs.map((job) => job.runs)).toEqual([10, 5]);
+  });
+
+  it('keeps a separate market cap for each region', () => {
+    const mix = planReactionMix(
+      input({
+        formulas: [
+          formula({ key: 'jita', marketKey: '1:100' }),
+          formula({ key: 'quiet', marketKey: '2:100', dailyUnits: 0 }),
+        ],
+      })
+    );
+    expect(mix.jobs.map((job) => job.formulaKey)).toEqual(['jita']);
   });
 
   it('scales the market cap with the days', () => {

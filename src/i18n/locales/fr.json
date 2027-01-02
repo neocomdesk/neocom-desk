@@ -4002,6 +4002,9 @@
   },
   "industry": {
     "reactionMix": {
+      "unplaced": "Aucun lieu de réaction pour {{names}} : exclu.",
+      "unskilled_one": "{{count}} formule exclue : compétences manquantes.",
+      "unskilled_other": "{{count}} formules exclues : compétences manquantes.",
       "enterDays": "Saisissez un nombre de jours.",
       "cappedBy": {
         "budget": "Limité par le budget",

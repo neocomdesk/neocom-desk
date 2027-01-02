@@ -848,6 +848,7 @@ export function OpportunitiesPanel({
           facilityDefaults={facilityDefaults}
           ownedByCharacter={ownedByCharacter}
           characterNames={characterNames}
+          accountSkills={accountSkills}
         />
       )}
       {historyItem && (

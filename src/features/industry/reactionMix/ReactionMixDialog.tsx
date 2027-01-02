@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Button,
   DataTable,
+  LoadFailedState,
   EmptyState,
   Field,
   Fields,
@@ -27,6 +28,9 @@ import {
   type ReactionMix,
 } from '@/engine/industry/reactionMix';
 import { multibuyText } from '@/engine/market/haulingPlan';
+import { DialogFooter } from '@/components/ui/DialogFooter';
+import type { SkillLevels } from '@/engine/industry/types';
+import { sum } from '@/engine/math';
 import type { CharacterBlueprint } from '@/esi/endpoints';
 import { writeToClipboard } from '@/lib/clipboard';
 import { formatDuration } from '@/lib/duration';
@@ -72,6 +76,7 @@ export interface ReactionMixDialogProps {
   facilityDefaults: ActivityFacilityDefaults;
   ownedByCharacter: ReadonlyMap<number, readonly CharacterBlueprint[]>;
   characterNames: ReadonlyMap<number, string>;
+  accountSkills: ReadonlyMap<number, SkillLevels>;
 }
 
 export function ReactionMixDialog({
@@ -85,6 +90,7 @@ export function ReactionMixDialog({
   facilityDefaults,
   ownedByCharacter,
   characterNames,
+  accountSkills,
 }: ReactionMixDialogProps) {
   const { t } = useTranslation();
   const ids = useId();
@@ -99,7 +105,7 @@ export function ReactionMixDialog({
   const load = useReactionMixData(reactionMixDataKey(placed), pricing || placed.length === 0);
 
   const data = load.data;
-  const freeTotal = data ? [...data.freeSlots.values()].reduce((sum, n) => sum + n, 0) : 0;
+  const freeTotal = data ? sum([...data.freeSlots.values()]) : 0;
   const slotsValue = slotsText ?? String(freeTotal);
   const budget = parseIskAmount(budgetText) ?? 0;
   const days = Math.min(wholeNumber(daysText), REACTION_MIX_MAX_DAYS);
@@ -109,6 +115,7 @@ export function ReactionMixDialog({
         ownedByCharacter,
         runningJobs: data.runningJobs,
         dailyUnits: data.dailyUnits,
+        accountSkills,
       })
     : null;
   const mix: ReactionMix | null =
@@ -124,6 +131,18 @@ export function ReactionMixDialog({
       : null;
 
   const nameOf = (typeId: number) => nameForType(catalog, typeId);
+  const unplacedNames = [
+    ...new Set(
+      rows.filter((row) => row.reactionLocation).map((row) => row.candidate.characterName)
+    ),
+  ].join(', ');
+  const copyLabel = t(
+    copied === 'ok'
+      ? 'industry.reactionMix.copied'
+      : copied === 'failed'
+        ? 'industry.reactionMix.copyFailed'
+        : 'industry.reactionMix.copy'
+  );
   const showCharacter = new Set(placed.map((row) => row.candidate.characterId)).size > 1;
   const columns: DataTableColumn<JobGroup>[] = [
     {
@@ -208,14 +227,7 @@ export function ReactionMixDialog({
         />
       );
     }
-    if (load.status === 'failed') {
-      return (
-        <EmptyState
-          title={t('common.couldntLoad')}
-          action={<Button onClick={load.retry}>{t('common.retry')}</Button>}
-        />
-      );
-    }
+    if (load.status === 'failed') return <LoadFailedState onRetry={load.retry} />;
     if (!data || !inputs) return <Spinner block="panel" label={t('common.loading')} />;
 
     return (
@@ -284,6 +296,16 @@ export function ReactionMixDialog({
             })}
           </p>
         )}
+        {unplacedNames !== '' && (
+          <p className="text-xs text-warning">
+            {t('industry.reactionMix.unplaced', { names: unplacedNames })}
+          </p>
+        )}
+        {inputs.unskilled > 0 && (
+          <p className="text-xs text-text-dim">
+            {t('industry.reactionMix.unskilled', { count: inputs.unskilled })}
+          </p>
+        )}
         {inputs.unpriced > 0 && (
           <p className="text-xs text-text-dim">
             {t('industry.reactionMix.unpriced', { count: inputs.unpriced })}
@@ -345,15 +367,8 @@ export function ReactionMixDialog({
       placement="medium"
       footer={
         canCopy ? (
-          <div className="flex justify-end gap-2">
-            <LiveStatus>
-              {copied &&
-                t(
-                  copied === 'ok'
-                    ? 'industry.reactionMix.copied'
-                    : 'industry.reactionMix.copyFailed'
-                )}
-            </LiveStatus>
+          <DialogFooter>
+            <LiveStatus>{copied && copyLabel}</LiveStatus>
             <Button
               variant="primary"
               onClick={() =>
@@ -367,15 +382,9 @@ export function ReactionMixDialog({
                 )
               }
             >
-              {t(
-                copied === 'ok'
-                  ? 'industry.reactionMix.copied'
-                  : copied === 'failed'
-                    ? 'industry.reactionMix.copyFailed'
-                    : 'industry.reactionMix.copy'
-              )}
+              {copyLabel}
             </Button>
-          </div>
+          </DialogFooter>
         ) : undefined
       }
     >

@@ -3702,6 +3702,9 @@
   },
   "industry": {
     "reactionMix": {
+      "unplaced": "{{names}}은(는) 반응 위치가 없어 제외했어요.",
+      "unskilled_one": "스킬이 부족해 공식 {{count}}개를 제외했어요.",
+      "unskilled_other": "스킬이 부족해 공식 {{count}}개를 제외했어요.",
       "enterDays": "일수를 입력해 주세요.",
       "cappedBy": {
         "budget": "예산 제한",
