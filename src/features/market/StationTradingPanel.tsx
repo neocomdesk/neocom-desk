@@ -312,18 +312,18 @@ export function StationTradingPanel() {
           value={hubId}
           onChange={(id) => void setPref({ ...pref, hub: id })}
         />
-        <label className="flex items-center gap-2 text-xs text-text-dim">
+        <label className="flex items-center gap-2 text-xs text-text-dim max-sm:order-1">
           {t('market.stationTrading.budget')}
           <IskInput
             size="sm"
-            className="w-40"
+            className="w-40 max-sm:w-28"
             value={shownBudget}
             placeholder={t('market.stationTrading.noLimit')}
             onChange={changeBudget}
             onBlur={() => setBudgetText(null)}
           />
         </label>
-        <span className="flex items-center gap-2 text-xs text-text-dim">
+        <span className="flex items-center gap-2 text-xs text-text-dim max-sm:order-1">
           {t('market.stationTrading.freeSlots')}
           <span className="text-sm text-text tabular-nums">
             {actualSlots && characterId !== null ? (

@@ -17741,13 +17741,15 @@
     "groups": {
       "browse": "Parcourir",
       "trading": "Mon commerce",
-      "tradingShort": "Commerce",
+      "tradingShort": "Négoce",
       "find": "Trouver des ISK",
       "findShort": "Trouver",
       "views": {
         "orders": "Ordres",
         "station": "Station"
-      }
+      },
+      "browseShort": "Voir",
+      "appraisalShort": "Estimer"
     }
   },
   "error": {

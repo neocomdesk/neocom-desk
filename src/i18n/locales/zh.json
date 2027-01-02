@@ -16060,7 +16060,9 @@
       "views": {
         "orders": "订单",
         "station": "空间站"
-      }
+      },
+      "browseShort": "浏览",
+      "appraisalShort": "估价"
     }
   },
   "error": {

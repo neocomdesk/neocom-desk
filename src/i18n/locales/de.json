@@ -16932,7 +16932,9 @@
       "views": {
         "orders": "Orders",
         "station": "Station"
-      }
+      },
+      "browseShort": "Stöbern",
+      "appraisalShort": "Wert"
     }
   },
   "error": {

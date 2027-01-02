@@ -16060,7 +16060,9 @@
       "views": {
         "orders": "주문",
         "station": "정거장"
-      }
+      },
+      "browseShort": "둘러보기",
+      "appraisalShort": "감정"
     }
   },
   "error": {

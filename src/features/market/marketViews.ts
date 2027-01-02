@@ -13,7 +13,7 @@ export const MARKET_GROUPS: readonly MarketGroup[] = [
   {
     id: 'browse',
     labelKey: 'market.groups.browse',
-    phoneLabelKey: 'market.groups.browse',
+    phoneLabelKey: 'market.groups.browseShort',
     views: ['browser'],
   },
   {
@@ -31,7 +31,7 @@ export const MARKET_GROUPS: readonly MarketGroup[] = [
   {
     id: 'appraisal',
     labelKey: 'market.sections.appraisal',
-    phoneLabelKey: 'market.sections.appraisal',
+    phoneLabelKey: 'market.groups.appraisalShort',
     views: ['appraisal'],
   },
 ];

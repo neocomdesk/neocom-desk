@@ -16060,7 +16060,9 @@
       "views": {
         "orders": "注文",
         "station": "ステーション"
-      }
+      },
+      "browseShort": "閲覧",
+      "appraisalShort": "鑑定"
     }
   },
   "error": {

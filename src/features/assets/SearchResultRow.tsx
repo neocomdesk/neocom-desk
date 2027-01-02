@@ -36,7 +36,7 @@ const JUMPS_CELL = cx(FIGURE_CELL, 'w-20');
 const QUANTITY_CELL = cx(FIGURE_CELL, 'w-20');
 const VOLUME_CELL = cx(FIGURE_CELL, 'w-24');
 const VALUE_CELL = cx(FIGURE_CELL, 'w-20');
-const VS90D_CELL = cx(FIGURE_CELL, 'w-16');
+const VS90D_CELL = cx(FIGURE_CELL, 'w-20');
 const MENU_CELL = 'flex w-7 shrink-0 justify-end';
 
 export function SearchColumnLabels({

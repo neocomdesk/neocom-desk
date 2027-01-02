@@ -17747,7 +17747,9 @@
       "views": {
         "orders": "Órdenes",
         "station": "Estación"
-      }
+      },
+      "browseShort": "Ver",
+      "appraisalShort": "Tasar"
     }
   },
   "error": {

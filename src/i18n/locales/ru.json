@@ -18620,7 +18620,9 @@
       "views": {
         "orders": "Ордера",
         "station": "Станция"
-      }
+      },
+      "browseShort": "Обзор",
+      "appraisalShort": "Оценка"
     }
   },
   "error": {
