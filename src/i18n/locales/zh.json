@@ -10928,8 +10928,8 @@
       "more_other": "再查询{{count}}种",
       "unavailable": "无法查询价格。",
       "retry": "重试",
-      "capped_one": "vs 90d 仅读取价值最高的{{count}}种物品。",
-      "capped_other": "vs 90d 仅读取价值最高的{{count}}种物品。",
+      "capped_one": "“对比90天”仅读取价值最高的{{count}}种物品。",
+      "capped_other": "“对比90天”仅读取价值最高的{{count}}种物品。",
       "failed_one": "{{count}}种读取失败。",
       "failed_other": "{{count}}种读取失败。"
     }

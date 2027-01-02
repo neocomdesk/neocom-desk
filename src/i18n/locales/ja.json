@@ -10928,8 +10928,8 @@
       "more_other": "さらに{{count}}種類を確認",
       "unavailable": "価格を確認できませんでした。",
       "retry": "再試行",
-      "capped_one": "vs 90dは価値の高い{{count}}種類のみ読み込みます。",
-      "capped_other": "vs 90dは価値の高い{{count}}種類のみ読み込みます。",
+      "capped_one": "90日比は価値の高い{{count}}種類のみ読み込みます。",
+      "capped_other": "90日比は価値の高い{{count}}種類のみ読み込みます。",
       "failed_one": "{{count}}種類は読み込めませんでした。",
       "failed_other": "{{count}}種類は読み込めませんでした。"
     }

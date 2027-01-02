@@ -11534,8 +11534,8 @@
       "more_other": "{{count}} weitere prüfen",
       "unavailable": "Die Preise konnten nicht geprüft werden.",
       "retry": "Erneut versuchen",
-      "capped_one": "vs 90d wird nur für Ihren {{count}} wertvollsten Item-Typ gelesen.",
-      "capped_other": "vs 90d wird nur für Ihre {{count}} wertvollsten Item-Typen gelesen.",
+      "capped_one": "vs. 90 T wird nur für Ihren {{count}} wertvollsten Item-Typ gelesen.",
+      "capped_other": "vs. 90 T wird nur für Ihre {{count}} wertvollsten Item-Typen gelesen.",
       "failed_one": "{{count}} konnte nicht gelesen werden.",
       "failed_other": "{{count}} konnten nicht gelesen werden."
     }
@@ -16938,7 +16938,7 @@
         "fills": "Umsätze werden erkannt, indem öffentliche Orderbücher alle 30 Minuten verglichen werden, die echte Zahl ist also oft höher. Ein Gegenstand ohne Umsatz auf einer Seite wird nicht aufgeführt.",
         "slots": "Jeder Gegenstand belegt 2 Auftragsplätze. Ihr Budget wird gleichmäßig auf die Gegenstände verteilt, die Ihre freien Plätze tragen.",
         "limits": "Der Gewinn pro Tag ist eine Obergrenze: Die Umsätze teilen Sie mit allen anderen Händlern. Gegenstände, deren Verkaufspreis mehr als das Zehnfache des Kaufpreises beträgt, gelten als Köder und fehlen, ebenso PLEX, das in ganz New Eden gehandelt wird.",
-        "hubs": "Rens und Hek haben weniger Handel: Dort sind etwa 3 von 10 Zeilen eine Woche später aus der Liste gefallen, in Jita, Amarr und Dodixie etwa 2 von 10."
+        "hubs": "Rens und Hek haben weniger Handel: Dort fallen etwa 3 von 10 Zeilen eine Woche später aus der Liste, in Jita, Amarr und Dodixie etwa 2 von 10."
       },
       "prices": "Preise",
       "thinHub": "Weniger verlässlich in {{hub}}: Etwa 3 von 10 hier gelisteten Items fallen eine Woche später aus der Liste."

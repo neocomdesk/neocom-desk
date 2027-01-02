@@ -12143,9 +12143,9 @@
       "more_many": "Comprobar {{count}} más",
       "unavailable": "No se han podido comprobar los precios.",
       "retry": "Reintentar",
-      "capped_one": "vs 90d solo se lee para tu {{count}} tipo de objeto más valioso.",
-      "capped_many": "vs 90d solo se lee para tus {{count}} tipos de objeto más valiosos.",
-      "capped_other": "vs 90d solo se lee para tus {{count}} tipos de objeto más valiosos.",
+      "capped_one": "vs. 90 d solo se lee para tu {{count}} tipo de objeto más valioso.",
+      "capped_many": "vs. 90 d solo se lee para tus {{count}} tipos de objeto más valiosos.",
+      "capped_other": "vs. 90 d solo se lee para tus {{count}} tipos de objeto más valiosos.",
       "failed_one": "No se ha podido leer {{count}}.",
       "failed_many": "No se han podido leer {{count}}.",
       "failed_other": "No se han podido leer {{count}}."
