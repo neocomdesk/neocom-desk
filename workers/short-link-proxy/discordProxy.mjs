@@ -12,6 +12,8 @@ export const DISCORD_API_URL = 'https://discord.com/api/v10';
 const DISCORD_USER_AGENT = 'DiscordBot (https://neocomdesk.com, 1)';
 
 const PING = 1;
+const AUTOCOMPLETE = 4;
+const NO_CHOICES = { type: 8, data: { choices: [] } };
 const DEFERRED_EPHEMERAL = { type: 5, data: { flags: 64 } };
 const FAILED_CONTENT = {
   content: 'Something went wrong. Try again in a minute.',
@@ -30,7 +32,7 @@ const deferrableInteraction = (body) => {
   try {
     const { type, application_id: app, token } = JSON.parse(body);
     if (type === PING || !/^\d+$/.test(app) || typeof token !== 'string') return null;
-    return { app, token };
+    return { app, token, autocomplete: type === AUTOCOMPLETE };
   } catch {
     return null;
   }
@@ -112,6 +114,10 @@ export async function handleDiscordRequest(
     if (upstream) return await relay(upstream);
   } catch {
     return json(502, { error: 'could not reach the bot' });
+  }
+  if (interaction.autocomplete) {
+    ctx.waitUntil(upstreamCall.catch((err) => console.error('discord choices late', err?.name)));
+    return json(200, NO_CHOICES);
   }
   ctx.waitUntil(editReply(upstreamCall, interaction, fetchFn, retryMs));
   return json(200, DEFERRED_EPHEMERAL);

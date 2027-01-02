@@ -32,6 +32,25 @@ function request(interaction: unknown, overrides: { signature?: string; timestam
 const ping = { type: InteractionType.Ping, application_id: '111' };
 
 describe('answerInteraction', () => {
+  it('routes autocomplete to its command, and answers no choices for an unknown one', async () => {
+    const typed = (name: string) =>
+      request({ type: InteractionType.Autocomplete, application_id: '111', data: { name } });
+    const choices = [{ name: 'Gila', value: 'Gila' }];
+    const handlers: InteractionHandlers = {
+      autocomplete: {
+        price: async () => ({ type: ResponseType.Autocomplete, data: { choices } }),
+      },
+    };
+    expect((await answerInteraction(typed('price'), [APP], handlers)).body).toEqual({
+      type: ResponseType.Autocomplete,
+      data: { choices },
+    });
+    expect((await answerInteraction(typed('nope'), [APP], handlers)).body).toEqual({
+      type: ResponseType.Autocomplete,
+      data: { choices: [] },
+    });
+  });
+
   it('answers a signed PING with PONG', async () => {
     const res = await answerInteraction(request(ping), [APP], {});
     expect(res).toEqual({ status: 200, body: { type: ResponseType.Pong } });

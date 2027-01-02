@@ -18,6 +18,7 @@ import {
   linkButtonHandler,
   postLinkButtonHandler,
 } from './discordLinkInteractions.js';
+import { MARKET_COMMANDS, marketHandlers, type PublicMarket } from './discordMarketCommands.js';
 import {
   OPS_COMMAND,
   POPS_COMMAND,
@@ -77,6 +78,7 @@ export const DISCORD_COMMANDS = [
   memberCommand(SRP_COMMAND, 'Your open SRP claims'),
   memberCommand(POPS_COMMAND, 'Moon pops in the next 7 days'),
   memberCommand(OPS_COMMAND, 'Upcoming Fleet Ops'),
+  ...MARKET_COMMANDS,
 ] as const;
 
 const reply = (content: string): InteractionResponse => ephemeralReply(content);
@@ -189,10 +191,13 @@ export interface DiscordInteractionDeps extends Pick<DiscordBot, 'rest' | 'log'>
   db: Firestore;
   now: () => number;
   linkKey: () => Buffer;
+  market: PublicMarket;
 }
 
 export function discordInteractionHandlers(deps: DiscordInteractionDeps): InteractionHandlers {
+  const market = marketHandlers(deps.market);
   return {
+    autocomplete: market.autocomplete,
     commands: {
       [COMMAND_NAME]: neocomdeskCommandHandler({
         [CONNECT]: connectCommandHandler(deps.db, deps.now),
@@ -200,6 +205,7 @@ export function discordInteractionHandlers(deps: DiscordInteractionDeps): Intera
         [DISCONNECT]: disconnectCommandHandler(deps.db),
       }),
       ...memberCommandHandlers(deps),
+      ...market.commands,
     },
     components: {
       [LINK_BUTTON_ID]: linkButtonHandler(deps),

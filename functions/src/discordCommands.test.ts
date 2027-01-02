@@ -96,7 +96,7 @@ describe('neocomdesk command', () => {
   });
 
   it('registers the member commands for everyone in the server, never in DMs', () => {
-    const member = DISCORD_COMMANDS.slice(1);
+    const member = DISCORD_COMMANDS.slice(1, 5);
     expect(member.map((c) => c.name)).toEqual(['tax', 'srp', 'pops', 'ops']);
     for (const command of member) {
       expect(command).not.toHaveProperty('default_member_permissions');
