@@ -83,8 +83,12 @@ export interface DiscordLinkPreview {
   expiresAt: number;
 }
 
-export type DiscordAlertsState =
-  { linked: false } | { linked: true; discordName: string; events: string[]; refused: boolean };
+export interface DiscordAlertsState {
+  recipient: { name: string; personal: boolean } | null;
+  accounts: { guildId: string; name: string; receives: boolean }[];
+  events: string[];
+  refused: boolean;
+}
 
 export interface DiscordDmCheck {
   delivered: boolean;

@@ -6,8 +6,10 @@ import {
   linkDiscordAccount,
   noteDiscordOwner,
   previewDiscordLink,
+  unlinkDiscordAccount,
   type DiscordLinkDeps,
 } from './discordLinkStore.js';
+import { DISCORD_GUILDS, DISCORD_LINKS } from './discordInstallTypes.js';
 import { discordLinkKey, signDiscordLinkToken } from './discordLinkToken.js';
 import {
   DISCORD_PERSONAL_LINKS,
@@ -36,6 +38,7 @@ const KEY = discordLinkKey(Buffer.alloc(32, 3));
 let now = T0;
 let refuse = false;
 const messages: string[] = [];
+const opened: string[] = [];
 
 const deps = (): DiscordLinkDeps => ({
   db,
@@ -51,7 +54,11 @@ const deps = (): DiscordLinkDeps => ({
   apps: [APP],
   log: () => undefined,
   rest: async (_app, _method, path, body) => {
-    if (path === '/users/@me/channels') return { id: '800000000000000001' };
+    if (path.startsWith('/users/') && !body) return { username: `user-${path.slice(-1)}` };
+    if (path === '/users/@me/channels') {
+      opened.push((body as { recipient_id: string }).recipient_id);
+      return { id: '800000000000000001' };
+    }
     if (refuse) throw new DiscordApiError(403, 50278, 'no mutual guilds');
     messages.push((body as { content: string }).content);
     return null;
@@ -106,6 +113,7 @@ emulatorSuite('personal Discord alerts', () => {
     now = T0;
     refuse = false;
     messages.length = 0;
+    opened.length = 0;
   });
   afterAll(clearEmulator);
 
@@ -115,7 +123,12 @@ emulatorSuite('personal Discord alerts', () => {
     await expect(link(PILOT, token)).resolves.toMatchObject({ personal: { delivered: true } });
     await expect(
       getDiscordAlerts(deps(), caller(PILOT), { accessToken: 'tok-10' })
-    ).resolves.toEqual({ linked: true, discordName: 'kesh', events: [], refused: false });
+    ).resolves.toEqual({
+      recipient: { name: 'kesh', personal: true },
+      accounts: [],
+      events: [],
+      refused: false,
+    });
   });
 
   it('refuses a caller who does not own the Character, and a used address', async () => {
@@ -236,5 +249,115 @@ emulatorSuite('personal Discord alerts', () => {
     await expect(link(PILOT, first)).rejects.toThrow('already used');
     const [held] = await personalLinksOf(db, PILOT);
     expect(held?.link.discordUserId).toBe('700000000000000002');
+  });
+
+  const OTHER = '700000000000000002';
+  const THIRD = '700000000000000003';
+  const GUILD = '900000000000000001';
+  const SECOND_GUILD = '900000000000000002';
+
+  const serverLink = async (guildId: string, discordUserId: string, corporationId = 98000001) => {
+    await db.doc(`${DISCORD_GUILDS}/${guildId}`).set({ corporationId });
+    await db
+      .doc(`corps/${corporationId}/discord/install`)
+      .set({ corporationId, guildId, applicationId: APP.id, roles: {} });
+    await db.doc(`${DISCORD_LINKS}/${guildId}:${discordUserId}`).set({
+      guildId,
+      discordUserId,
+      characterId: PILOT,
+      ownerHash: 'h10',
+      role: 'corpMember',
+      linkedAt: now,
+    });
+  };
+
+  const view = () => getDiscordAlerts(deps(), caller(PILOT), { accessToken: 'tok-10' });
+  const unlinkServer = (guildId: string) =>
+    unlinkDiscordAccount(deps(), caller(PILOT), { accessToken: 'tok-10', guildId });
+
+  it('lets a server-linked Character turn alerts on with no /link', async () => {
+    await serverLink(GUILD, USER);
+    await expect(view()).resolves.toMatchObject({
+      recipient: { personal: false },
+      accounts: [{ guildId: GUILD, receives: true }],
+      events: [],
+    });
+    await save(['industryJobComplete']);
+    await push().send(fire('industryJobComplete', '10:job:1'));
+    expect(opened).toEqual([USER]);
+    expect(messages).toHaveLength(1);
+  });
+
+  it('ignores a Discord account named by the client', async () => {
+    await serverLink(GUILD, USER);
+    await save(['industryJobComplete'], { discordUserId: OTHER, serverUserId: OTHER });
+    await push().send(fire('industryJobComplete', '10:job:1'));
+    expect(opened).toEqual([USER]);
+  });
+
+  it('sends nothing once the server link names another account', async () => {
+    await serverLink(GUILD, USER);
+    await save(['industryJobComplete']);
+    await db.doc(`${DISCORD_LINKS}/${GUILD}:${USER}`).delete();
+    await serverLink(GUILD, OTHER);
+    await push().send(fire('industryJobComplete', '10:job:1'));
+    expect(messages).toHaveLength(0);
+    await expect(view()).resolves.toMatchObject({ events: [] });
+    await expect(
+      saveDiscordAlerts(deps(), caller(PILOT), { accessToken: 'tok-10', rows: [] })
+    ).rejects.toThrow('not linked');
+  });
+
+  it('picks no account when servers disagree, until /link names one', async () => {
+    await serverLink(GUILD, USER);
+    await save(['industryJobComplete']);
+    await serverLink(SECOND_GUILD, OTHER, 98000002);
+    await push().send(fire('industryJobComplete', '10:job:1'));
+    expect(messages).toHaveLength(0);
+    await expect(view()).resolves.toMatchObject({ recipient: null });
+    await expect(save(['newMail'])).rejects.toThrow('not linked');
+    await link(PILOT, personalToken(THIRD));
+    await expect(view()).resolves.toMatchObject({
+      recipient: { personal: true },
+      accounts: [{ receives: false }, { receives: false }],
+      events: [],
+    });
+  });
+
+  it('keeps the choices when /link names the same account as the server', async () => {
+    await serverLink(GUILD, USER);
+    await save(['industryJobComplete']);
+    await link(PILOT);
+    await expect(view()).resolves.toMatchObject({ events: ['industryJobComplete'] });
+  });
+
+  it('turns alerts off without touching the server link', async () => {
+    await serverLink(GUILD, USER);
+    await link(PILOT);
+    await save(['industryJobComplete']);
+    await save([]);
+    await unlinkDiscordAlerts(deps(), caller(PILOT), { accessToken: 'tok-10' });
+    expect((await db.collection(DISCORD_LINKS).get()).size).toBe(1);
+    expect(await personalLinksOf(db, PILOT)).toHaveLength(0);
+  });
+
+  it('drops alerts that depended on a server link the pilot unlinks, and no others', async () => {
+    await serverLink(GUILD, USER);
+    await save(['industryJobComplete']);
+    await unlinkServer(GUILD);
+    expect(await personalLinksOf(db, PILOT)).toHaveLength(0);
+    expect((await registration()).exists).toBe(false);
+
+    await serverLink(GUILD, USER);
+    await link(PILOT);
+    await unlinkServer(GUILD);
+    expect(await personalLinksOf(db, PILOT)).toHaveLength(1);
+  });
+
+  it('forgets server-link choices once the Character has a new owner', async () => {
+    await serverLink(GUILD, USER);
+    await save(['industryJobComplete']);
+    await noteDiscordOwner(db, PILOT, 'someone-else');
+    expect(await personalLinksOf(db, PILOT)).toHaveLength(0);
   });
 });

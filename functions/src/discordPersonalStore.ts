@@ -1,6 +1,8 @@
+import type { DocumentReference } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { verifyCallerToken, type Caller } from './actorAuth.js';
-import { appUrlOf, findDiscordApp } from './discordApps.js';
+import { appUrlOf, findDiscordApp, type DiscordApp } from './discordApps.js';
+import { serverAccounts, soleAccount } from './discordDmAccounts.js';
 import { sendPersonalDm } from './discordDmPush.js';
 import { cleanName } from './discordFormat.js';
 import type {
@@ -21,6 +23,7 @@ import {
   removePersonalData,
   type PersonalLink,
 } from './discordPersonalLink.js';
+import { statusOf } from './discordRest.js';
 import { saveZoneWatch, parseZoneInput } from './discordZoneAlerts.js';
 import { isPlainRecord } from './guards.js';
 import { writeDeviceRegistration } from './projectionStore.js';
@@ -34,17 +37,20 @@ interface Actor {
   claims: { name: string; ownerHash: string };
 }
 
-async function greet(
+type HeldLink = Awaited<ReturnType<typeof personalLinksOf>>[number];
+
+function greet(
   deps: DiscordLinkDeps,
-  ref: ReturnType<typeof personalLinkRef>,
-  link: PersonalLink
+  { app, userId }: { app: DiscordApp; userId: string },
+  link: Pick<PersonalLink, 'characterId' | 'characterName'>,
+  ref: DocumentReference | undefined
 ): Promise<boolean> {
-  const app = findDiscordApp(deps.apps, link.applicationId);
-  if (!app) return false;
   const content =
     `Linked to ${cleanName(link.characterName) || 'your Character'}. ` +
     `Choose which alerts arrive here: ${appUrlOf(app)}/settings/discord`;
-  return (await sendPersonalDm(deps, ref, link, app, content)) === 'sent';
+  return sendPersonalDm(deps, { app, userId, content }, link, ref).then(
+    (result) => result === 'sent'
+  );
 }
 
 export async function linkPersonalAccount(
@@ -53,7 +59,8 @@ export async function linkPersonalAccount(
   payload: DiscordLinkPayload,
   token: string
 ): Promise<boolean> {
-  if (!findDiscordApp(deps.apps, payload.applicationId)) {
+  const app = findDiscordApp(deps.apps, payload.applicationId);
+  if (!app) {
     throw new HttpsError('invalid-argument', 'That link is not right', { reason: 'bad-link' });
   }
   const ref = personalLinkRef(deps.db, payload.applicationId, actor.characterId);
@@ -66,10 +73,12 @@ export async function linkPersonalAccount(
     }
     tx.create(used, { expiresAt: payload.expiresAt });
   });
-  const previous = (await ref.get()).data() as PersonalLink | undefined;
+  const docs = await personalLinksOf(deps.db, actor.characterId);
+  const serverChoices = docs.filter(({ link }) => link.discordUserId === undefined);
+  const previous = (docs.find((doc) => doc.ref.path === ref.path) ?? serverChoices[0])?.link;
   const sameAccount =
-    previous?.discordUserId === payload.discordUserId &&
-    previous.ownerHash === actor.claims.ownerHash;
+    (previous?.discordUserId ?? previous?.serverUserId) === payload.discordUserId &&
+    previous?.ownerHash === actor.claims.ownerHash;
   if (previous && !sameAccount) await removePersonalData(deps.db, actor.characterId);
   const link: PersonalLink = {
     applicationId: payload.applicationId,
@@ -82,7 +91,10 @@ export async function linkPersonalAccount(
     events: sameAccount ? previous.events : [],
   };
   await ref.set(link);
-  return greet(deps, ref, link).catch(() => true);
+  await Promise.all(
+    serverChoices.filter((doc) => doc.ref.path !== ref.path).map((doc) => doc.ref.delete())
+  );
+  return greet(deps, { app, userId: payload.discordUserId }, link, ref).catch(() => true);
 }
 
 const tokenOf = (data: unknown): string | undefined => {
@@ -90,30 +102,65 @@ const tokenOf = (data: unknown): string | undefined => {
   return typeof value === 'string' ? value : undefined;
 };
 
-async function ownLinks(deps: DiscordLinkDeps, caller: Caller, data: unknown) {
+async function dmView(deps: DiscordLinkDeps, caller: Caller, data: unknown) {
   const actor = await verifyCallerToken(deps, caller, tokenOf(data));
-  const links = (await personalLinksOf(deps.db, actor.characterId))
-    .filter(({ link }) => link.ownerHash === actor.claims.ownerHash)
+  const { characterId, claims } = actor;
+  const [all, accounts] = await Promise.all([
+    personalLinksOf(deps.db, characterId),
+    serverAccounts(deps, characterId, claims.ownerHash),
+  ]);
+  const docs = all
+    .filter(({ link }) => link.ownerHash === claims.ownerHash)
     .sort((a, b) => b.link.linkedAt - a.link.linkedAt);
-  return { actor, links };
+  const personal = docs.find(({ link }) => link.discordUserId !== undefined);
+  const sole = personal ? undefined : soleAccount(accounts);
+  const userId = personal?.link.discordUserId ?? sole?.discordUserId;
+  const app = personal ? findDiscordApp(deps.apps, personal.link.applicationId) : sole?.app;
+  const held: HeldLink | undefined =
+    personal ?? docs.find(({ link }) => userId !== undefined && link.serverUserId === userId);
+  const recipient = userId !== undefined && app ? { userId, app } : undefined;
+  return { actor, docs, accounts, personal, held, recipient };
 }
 
 const notLinked = () =>
   new HttpsError('failed-precondition', 'Discord is not linked', { reason: 'not-linked' });
+
+async function accountName(deps: DiscordLinkDeps, app: DiscordApp, userId: string) {
+  try {
+    const user = await deps.rest(app, 'GET', `/users/${userId}`);
+    return isPlainRecord(user) && typeof user.username === 'string' ? user.username : '';
+  } catch (err) {
+    deps.log('Discord account name not read', { status: statusOf(err) });
+    return '';
+  }
+}
 
 export async function getDiscordAlerts(
   deps: DiscordLinkDeps,
   caller: Caller,
   data: unknown
 ): Promise<DiscordAlertsState> {
-  const { links } = await ownLinks(deps, caller, data);
-  const newest = links[0]?.link;
-  if (!newest) return { linked: false };
+  const { accounts, personal, held, recipient } = await dmView(deps, caller, data);
+  const apps = new Map(accounts.map((a) => [a.discordUserId, a.app]));
+  const names = new Map(
+    await Promise.all(
+      [...apps].map(async ([id, app]) => [id, await accountName(deps, app, id)] as const)
+    )
+  );
   return {
-    linked: true,
-    discordName: newest.discordName,
-    events: newest.events,
-    refused: newest.refused !== undefined,
+    recipient: recipient
+      ? {
+          name: personal?.link.discordName ?? names.get(recipient.userId) ?? '',
+          personal: personal !== undefined,
+        }
+      : null,
+    accounts: accounts.map(({ guildId, discordUserId }) => ({
+      guildId,
+      name: names.get(discordUserId) ?? '',
+      receives: discordUserId === recipient?.userId,
+    })),
+    events: held?.link.events ?? [],
+    refused: held?.link.refused !== undefined,
   };
 }
 
@@ -153,6 +200,39 @@ function parseUpload(characterId: number, data: Record<string, unknown>, nowMs: 
   }
 }
 
+async function saveChoices(
+  deps: DiscordLinkDeps,
+  { actor, docs, personal, held, recipient }: Awaited<ReturnType<typeof dmView>>,
+  events: string[]
+): Promise<void> {
+  if (!recipient) throw notLinked();
+  if (personal) {
+    await Promise.all(
+      docs.map(({ ref, link }) =>
+        link.discordUserId === undefined ? ref.delete() : ref.update({ events })
+      )
+    );
+    return;
+  }
+  if (events.length === 0) {
+    await removePersonalData(deps.db, actor.characterId);
+    return;
+  }
+  const ref = personalLinkRef(deps.db, recipient.app.id, actor.characterId);
+  const kept = held?.ref.path === ref.path ? held.link : undefined;
+  await ref.set({
+    ...kept,
+    applicationId: recipient.app.id,
+    serverUserId: recipient.userId,
+    characterId: actor.characterId,
+    characterName: actor.claims.name,
+    ownerHash: actor.claims.ownerHash,
+    linkedAt: kept?.linkedAt ?? deps.now(),
+    events,
+  } satisfies PersonalLink);
+  await Promise.all(docs.filter((doc) => doc.ref.path !== ref.path).map((doc) => doc.ref.delete()));
+}
+
 export async function saveDiscordAlerts(
   deps: DiscordLinkDeps,
   caller: Caller,
@@ -160,11 +240,11 @@ export async function saveDiscordAlerts(
 ): Promise<DiscordAlertsSaved> {
   const body = isPlainRecord(data) ? data : {};
   const chosen = body.events === undefined ? undefined : parseEvents(body.events);
-  const { actor, links } = await ownLinks(deps, caller, data);
-  const newest = links[0];
-  if (!newest) throw notLinked();
-  if (chosen) await Promise.all(links.map(({ ref }) => ref.update({ events: chosen })));
-  const events = chosen ?? newest.link.events;
+  const view = await dmView(deps, caller, data);
+  const { actor } = view;
+  if (chosen) await saveChoices(deps, view, chosen);
+  else if (!view.held) throw notLinked();
+  const events = chosen ?? view.held!.link.events;
   if (events.length === 0) {
     await removeDmRegistration(deps.db, actor.characterId);
     return { events };
@@ -206,10 +286,10 @@ export async function testDiscordDm(
   caller: Caller,
   data: unknown
 ): Promise<DiscordDmCheck> {
-  const { links } = await ownLinks(deps, caller, data);
-  const newest = links[0];
-  if (!newest) throw notLinked();
-  return { delivered: await greet(deps, newest.ref, { ...newest.link, channelId: undefined }) };
+  const { actor, held, recipient } = await dmView(deps, caller, data);
+  if (!recipient) throw notLinked();
+  const link = { characterId: actor.characterId, characterName: actor.claims.name };
+  return { delivered: await greet(deps, recipient, link, held?.ref) };
 }
 
 export async function unlinkDiscordAlerts(

@@ -29,7 +29,12 @@ import { readDiscordLinkToken, type DiscordLinkPayload } from './discordLinkToke
 import { dmOffOf, isDmKind } from './discordDmQueue.js';
 import { cleanName } from './discordFormat.js';
 import { isPersonalPayload } from './discordLinkToken.js';
-import { removeSoldPersonalLinks } from './discordPersonalLink.js';
+import { linkIsCurrent, serverAccounts } from './discordDmAccounts.js';
+import {
+  personalLinksOf,
+  removePersonalData,
+  removeSoldPersonalLinks,
+} from './discordPersonalLink.js';
 import { linkPersonalAccount } from './discordPersonalStore.js';
 import { memberStep, noteOfficers, setRoles } from './discordGuildMember.js';
 import { isPlainRecord } from './guards.js';
@@ -53,8 +58,7 @@ export interface DiscordLink {
   dmOff?: Partial<DmOff>;
 }
 
-export const linkIsCurrent = (link: DiscordLink): link is DiscordLink & { ownerHash: string } =>
-  typeof link.ownerHash === 'string' && link.ownerChanged !== true;
+export { linkIsCurrent };
 
 export async function linkGroup(db: Firestore, link: DiscordLink): Promise<number[] | null> {
   return linkIsCurrent(link) ? playerCharacterIds(db, [link.characterId], link.ownerHash) : null;
@@ -366,6 +370,19 @@ export async function setDiscordDmOff(
   await batch.commit();
 }
 
+async function dropServerOnlyDms(
+  deps: DiscordLinkDeps,
+  characterId: number,
+  ownerHash: string
+): Promise<void> {
+  const [docs, accounts] = await Promise.all([
+    personalLinksOf(deps.db, characterId),
+    serverAccounts(deps, characterId, ownerHash),
+  ]);
+  if (accounts.length > 0 || docs.some(({ link }) => link.discordUserId !== undefined)) return;
+  await removePersonalData(deps.db, characterId);
+}
+
 export async function unlinkDiscordAccount(
   deps: DiscordLinkDeps,
   caller: Caller,
@@ -382,6 +399,7 @@ export async function unlinkDiscordAccount(
   const batch = deps.db.batch();
   mine.forEach(({ ref }) => batch.delete(ref));
   await batch.commit();
+  await dropServerOnlyDms(deps, actor.characterId, actor.claims.ownerHash);
   const install = await installOfGuild(deps.db, input.guildId);
   const app = install ? botFor(deps.apps, install) : null;
   if (!install || !app) return;

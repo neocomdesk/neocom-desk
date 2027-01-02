@@ -12,8 +12,9 @@ export const DISCORD_TOKEN_PREFIX = 'discord:';
 
 export interface PersonalLink {
   applicationId: string;
-  discordUserId: string;
-  discordName: string;
+  discordUserId?: string;
+  discordName?: string;
+  serverUserId?: string;
   characterId: number;
   characterName: string;
   ownerHash: string;

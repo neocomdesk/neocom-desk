@@ -67,33 +67,52 @@ async function clientNavigate(page: Page, path: string) {
 
 const BEFORE = process.env.VIDEO_STAGE === 'before';
 
-type State = 'unlinked' | 'linked' | 'refused';
+type State = 'unlinked' | 'corp' | 'personal' | 'both' | 'different';
+const STATES: State[] = ['unlinked', 'corp', 'personal', 'both', 'different'];
 
 async function mockDiscord(page: Page, state: State) {
   await page.evaluate(
     async ({ state, before }) => {
       const links = await import('/src/features/discord/discordLinkClient.ts' as string);
       const install = await import('/src/features/corp/discord/discordBackend.ts' as string);
+      const alerts = await import('/src/features/discord/discordAlertsClient.ts' as string);
+      const servers = [
+        { guildId: '1', guildName: 'Halcyon Forge', role: 'corpMember', linkedAt: 1 },
+        { guildId: '2', guildName: 'Lonetrek Miners', role: 'guestMiner', linkedAt: 2 },
+      ].map((server) => ({ ...server, dmOff: { lateNotice: false, srp: false } }));
+      const viaServer = state === 'corp' || state === 'both' || state === 'different';
+      const personal = state === 'personal' || state === 'both' || state === 'different';
       links.setDiscordLinkBackend({
-        listMine: async () => [],
+        listMine: async () => (viaServer ? servers : []),
         preview: async () => ({ personal: true, discordName: 'arden.k', guildName: '' }),
-        link: async () => ({ personal: { delivered: state !== 'refused' } }),
+        link: async () => ({ personal: { delivered: false } }),
+        unlink: async () => {},
+        setDmOff: async () => {},
       });
       install.setDiscordBackendOverride({
         get: async () => ({ pending: null, install: null }),
       });
-      if (before) return;
-      const alerts = await import('/src/features/discord/discordAlertsClient.ts' as string);
+      const events = ['industryJobComplete', 'skillQueueEmpty', 'priceZoneEntered'];
       alerts.setDiscordAlertsBackend({
-        read: async () =>
-          state === 'unlinked'
-            ? { linked: false }
-            : {
-                linked: true,
-                discordName: 'arden.k',
-                events: ['industryJobComplete', 'skillQueueEmpty', 'priceZoneEntered'],
-                refused: state === 'refused',
-              },
+        read: async () => {
+          if (before) return { linked: false };
+          if (state === 'unlinked') {
+            return { recipient: null, accounts: [], events: [], refused: false };
+          }
+          const name = state === 'different' ? 'arden.alt' : 'arden.k';
+          return {
+            recipient: { name: 'arden.k', personal },
+            accounts: viaServer
+              ? servers.map(({ guildId }) => ({
+                  guildId,
+                  name,
+                  receives: state !== 'different',
+                }))
+              : [],
+            events,
+            refused: false,
+          };
+        },
         save: async () => {},
         test: async () => ({ delivered: true }),
         unlink: async () => {},
@@ -104,30 +123,18 @@ async function mockDiscord(page: Page, state: State) {
 }
 
 for (const size of ['desktop', 'mobile'] as const) {
-  for (const state of ['unlinked', 'linked', 'refused'] as const) {
+  for (const state of STATES) {
     test(`settings discord ${state} ${size}`, async ({ page }) => {
-      test.skip(BEFORE && state !== 'unlinked', 'nothing to compare before');
+      test.skip(BEFORE && state !== 'corp' && state !== 'unlinked', 'nothing to compare before');
       await open(page, size, './settings/display');
       await visit(page, './settings/display');
       await mockDiscord(page, state);
       await clientNavigate(page, './discord');
-      await shot(page, size, BEFORE ? 'settings-before' : `settings-${state}`);
+      await shot(page, size, BEFORE ? `before-${state}` : `settings-${state}`);
+      if (BEFORE || state !== 'both') return;
+      await page.getByRole('button', { name: 'Unlink', exact: true }).click();
+      await page.getByRole('dialog').waitFor();
+      await shot(page, size, 'unlink-confirm', false);
     });
   }
-
-  test(`link page ${size}`, async ({ page }) => {
-    test.skip(BEFORE, 'new state');
-    await open(page, size, './settings/display');
-    await visit(page, './settings/display');
-    await mockDiscord(page, 'refused');
-    await page.evaluate(() => {
-      window.history.pushState({}, '', './../discord/link/tok');
-      window.dispatchEvent(new PopStateEvent('popstate'));
-    });
-    await page.getByRole('radio', { name: 'Arden Kessil' }).waitFor();
-    await shot(page, size, 'link-confirm');
-    await page.getByRole('button', { name: 'Link', exact: true }).click();
-    await page.getByRole('link', { name: 'Send a test in Settings' }).waitFor();
-    await shot(page, size, 'link-done-refused');
-  });
 }

@@ -37,8 +37,7 @@ import { MarketDefaultsPanel } from '@/features/settings/MarketDefaultsPanel';
 import { MiningTaxDefaultsPanel } from '@/features/settings/MiningTaxDefaultsPanel';
 import { FleetDefaultsPanel } from '@/features/settings/FleetDefaultsPanel';
 import { DefaultCharactersPanel } from '@/features/settings/DefaultCharactersPanel';
-import { DiscordAlertsPanel } from '@/features/discord/DiscordAlertsPanel';
-import { DiscordLinksPanel } from '@/features/discord/DiscordLinksPanel';
+import { DiscordPanel } from '@/features/discord/DiscordPanel';
 import { CorpDefaultsPanel } from '@/features/settings/CorpDefaultsPanel';
 import { CorpWatchlistPanel } from '@/features/settings/CorpWatchlistPanel';
 import { DiscordSettingsPanel } from '@/features/settings/DiscordSettingsPanel';
@@ -252,8 +251,7 @@ export function Settings() {
           )}
           {section === 'discord' && (
             <>
-              <DiscordAlertsPanel />
-              <DiscordLinksPanel />
+              <DiscordPanel />
               <DiscordSettingsPanel />
             </>
           )}

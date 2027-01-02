@@ -1,5 +1,6 @@
 import { FieldValue, type DocumentReference, type Firestore } from 'firebase-admin/firestore';
 import { appUrlOf, findDiscordApp, type DiscordApp } from './discordApps.js';
+import { recipientOf } from './discordDmAccounts.js';
 import { cleanText } from './discordFormat.js';
 import {
   DISCORD_DM_SENT,
@@ -30,20 +31,13 @@ export type DmResult = 'sent' | 'refused';
 
 export async function sendPersonalDm(
   deps: DmPushDeps,
-  ref: DocumentReference,
-  link: PersonalLink,
-  app: DiscordApp,
-  content: string
+  { app, userId, content }: { app: DiscordApp; userId: string; content: string },
+  link: Pick<PersonalLink, 'characterId' | 'channelId'>,
+  ref: DocumentReference | undefined
 ): Promise<DmResult> {
   try {
-    const channelId = await sendDirectMessage(
-      deps,
-      app,
-      link.discordUserId,
-      content,
-      link.channelId
-    );
-    await ref.update({ channelId, refused: FieldValue.delete() });
+    const channelId = await sendDirectMessage(deps, app, userId, content, link.channelId);
+    await ref?.update({ channelId, refused: FieldValue.delete() });
     return 'sent';
   } catch (err) {
     if (discordFailure(err) !== 'dm-closed') {
@@ -51,7 +45,7 @@ export async function sendPersonalDm(
       throw err;
     }
     const code = err instanceof DiscordApiError ? (err.code ?? null) : null;
-    await ref.update({ refused: { at: deps.now(), code } });
+    await ref?.update({ refused: { at: deps.now(), code } });
     return 'refused';
   }
 }
@@ -107,10 +101,13 @@ async function deliverDm(deps: DmPushDeps, token: string, data: Record<string, s
       continue;
     }
     if (link.refused && deps.now() - link.refused.at < REFUSED_RETRY_MS) continue;
+    const userId = await recipientOf(deps, link);
+    if (userId === undefined) continue;
     const claim = await claimDm(deps, link, data);
     if (!claim) continue;
     try {
-      await sendPersonalDm(deps, ref, link, app, dmAlertContent(link, data, appUrlOf(app)));
+      const content = dmAlertContent(link, data, appUrlOf(app));
+      await sendPersonalDm(deps, { app, userId, content }, link, ref);
     } catch (err) {
       await claim.delete();
       throw err;
