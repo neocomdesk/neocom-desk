@@ -821,3 +821,13 @@ Market, then **History**. It lists what you bought and sold, with the real margi
 - Login: needed
 - Also asked as: trade history, transactions, margin, profit
 - Answer id: `trade-history`
+
+### Can I check a price from Discord?
+
+If the server has the Neocom Desk bot, type /price and pick an item. Add a hub, or leave it for Jita. You get sell and buy, with the change over a week and a month. Only you see the answer. Prices come from a daily snapshot, and the reply shows its date.
+
+- Why: Quick price talk happens in chat, and it should not need a login.
+- Page: `/market/browser`
+- Login: not needed
+- Also asked as: discord, bot, slash command, price check
+- Answer id: `discord-price`
