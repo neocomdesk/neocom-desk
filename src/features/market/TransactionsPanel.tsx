@@ -72,6 +72,9 @@ import {
   type PooledTransaction,
 } from './transactionMargins';
 import { summarizeTrading } from './tradingSummary';
+import { feeSkillSavings } from '@/engine/market/feeSkillSavings';
+import { useNow } from '@/lib/useNow';
+import { useOrderFeeSkills } from './useOrderFeeSkills';
 import { summarizeTransactions } from './transactionDays';
 import { StationSortMenu } from './StationSortMenu';
 import { compareStationGroups, distinctLocationIds, stationGroupKey } from './stationGroups';
@@ -213,6 +216,12 @@ export function TransactionsPanel({ headerSlots }: TransactionsPanelProps) {
   const trading = useMemo(
     () => summarizeTrading(filteredTransactions, margins, journal, rowsFilter, archiveSince, gaps),
     [filteredTransactions, margins, gaps, journal, rowsFilter, archiveSince]
+  );
+  const feeSkills = useOrderFeeSkills(allScope ? null : activeCharacterId);
+  const now = useNow();
+  const savings = useMemo(
+    () => (feeSkills ? feeSkillSavings(journal, feeSkills, now) : []),
+    [journal, feeSkills, now]
   );
   const highlightId = useMemo(
     () => highlightedTransactionId(transactions, highlightTypeId),
@@ -566,6 +575,7 @@ export function TransactionsPanel({ headerSlots }: TransactionsPanelProps) {
         <TransactionsSummaryStrip
           transactions={filteredTransactions}
           trading={trading}
+          savings={savings}
           range={rowsFilter}
         />
       )}

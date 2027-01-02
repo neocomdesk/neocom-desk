@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clipOpenPrices,
   joinOpenPrices,
   openPricePoints,
   seriesShows,
@@ -37,16 +36,6 @@ describe('openPricePoints', () => {
         sell: [null, 6],
       })
     ).toEqual([{ date: '2026-10-02', buy: 5, sell: 6 }]);
-  });
-});
-
-describe('clipOpenPrices', () => {
-  it('keeps the days inside the range, like the ESI history does', () => {
-    const points = [
-      { date: '2026-09-01', buy: 1, sell: 2 },
-      { date: '2026-10-15', buy: 3, sell: 4 },
-    ];
-    expect(clipOpenPrices(points, '7d', new Date('2026-10-18T12:00:00Z'))).toEqual([points[1]]);
   });
 });
 

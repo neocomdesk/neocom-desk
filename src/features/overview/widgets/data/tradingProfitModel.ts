@@ -1,4 +1,4 @@
-import { sumBrokerFees, sumMargins, marginsByItem } from '@/engine/market/tradingProfit';
+import { sumFees, sumMargins, marginsByItem } from '@/engine/market/tradingProfit';
 import { pooledTransactionMargins, transactionMargins } from '@/features/market/transactionMargins';
 import type { WalletTransaction } from '@/esi/endpoints';
 import { DAY_MS } from '@/lib/age';
@@ -57,8 +57,9 @@ export function readTrading(
     isBuy: false,
   }));
   const total = sumMargins(saleFills, margins);
-  const brokerFees = sumBrokerFees(
+  const brokerFees = sumFees(
     characters.flatMap((c) => c.journal),
+    'brokers_fee',
     from,
     now
   );

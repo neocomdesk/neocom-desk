@@ -22,6 +22,7 @@ import {
 } from './lib/bakeMap.mjs';
 import { bakeIndustry } from './lib/bakeIndustry.mjs';
 import { bakeMarket } from './lib/bakeMarket.mjs';
+import { refreshMarketStructures } from './lib/marketStructures.mjs';
 import { bakePi } from './lib/bakePi.mjs';
 import { bakeSkills } from './lib/bakeSkills.mjs';
 import { writeOutputs } from './lib/bakeWrite.mjs';
@@ -386,6 +387,7 @@ async function main() {
     ccpRelease: ccpSde.release,
     fuzzwork,
   });
+  await refreshMarketStructures();
   runSanityChecks({
     skills,
     blueprints,
