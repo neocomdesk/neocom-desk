@@ -8,7 +8,8 @@ import { computeOrderFillQuantity } from '@/engine/industry/orderWatch';
 import { realizedProfit, type RealizedProfitResult } from '@/engine/industry/realizedProfit';
 import { SKILL_IDS, type SkillLevels } from '@/engine/industry/types';
 import type { ResolvedStandings } from '@/engine/market/standings';
-import type { RunUsage } from '@/engine/industry/usedRuns';
+import type { BuiltSource, RunUsage } from '@/engine/industry/usedRuns';
+import { sum } from '@/engine/math';
 
 export type ProductionRunStatus = 'new' | 'open' | 'closed';
 
@@ -89,6 +90,18 @@ export function summarizeProductionRun(
     remaining,
     status,
     openInventoryValue: remaining * costPerUnit,
+  };
+}
+
+export function builtSource(summary: ProductionRunSummary): BuiltSource {
+  const { run, remaining, orderWatches } = summary;
+  const listed = sum(orderWatches.filter((w) => !w.closed).map((w) => w.lastKnownVolumeRemain));
+  return {
+    runId: run.id,
+    typeID: run.productTypeID,
+    available: Math.max(0, remaining - listed),
+    unitCost: run.totalCost / run.quantity,
+    loggedAt: run.loggedAt,
   };
 }
 

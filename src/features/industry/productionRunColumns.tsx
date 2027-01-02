@@ -52,8 +52,8 @@ export function totalCostColumn<Row extends ProductionRunSummary>(t: T): DataTab
     stackAffix: { after: ` ${t('industry.productionRunAffixCost')}` },
     align: 'right',
     className: 'tabular-nums',
-    sortValue: (r) => r.run.totalCost,
-    render: (r) => formatIsk(r.run.totalCost),
+    sortValue: (r) => r.netCost,
+    render: (r) => formatIsk(r.netCost),
   };
 }
 

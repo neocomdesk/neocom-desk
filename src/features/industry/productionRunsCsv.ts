@@ -17,7 +17,7 @@ function quantity<Row extends ProductionRunSummary>(t: CsvTranslate): CsvColumn<
   return { header: t('industry.quantity'), value: (r) => r.run.quantity };
 }
 function totalCost<Row extends ProductionRunSummary>(t: CsvTranslate): CsvColumn<Row> {
-  return { header: t('industry.totalCost'), value: (r) => r.run.totalCost };
+  return { header: t('industry.totalCost'), value: (r) => r.netCost };
 }
 function realizedProfit<Row extends ProductionRunSummary>(t: CsvTranslate): CsvColumn<Row> {
   return { header: t('industry.realizedProfit'), value: (r) => r.profit.profit };

@@ -1,4 +1,5 @@
 import type { UsedRun } from '@/db';
+import { sum } from '../math';
 
 export interface RunUsage {
   quantity: number;
@@ -61,8 +62,8 @@ export function builtInputOffers(
       line.quantity
     );
     if (usedRuns.length === 0) return [];
-    const quantity = usedRuns.reduce((sum, used) => sum + used.quantity, 0);
-    const cost = usedRuns.reduce((sum, used) => sum + used.cost, 0);
+    const quantity = sum(usedRuns.map((used) => used.quantity));
+    const cost = sum(usedRuns.map((used) => used.cost));
     const charged = Math.min(
       line.remainingQuantity,
       Math.max(0, quantity - (line.quantity - line.remainingQuantity))

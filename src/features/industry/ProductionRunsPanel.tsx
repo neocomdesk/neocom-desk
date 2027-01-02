@@ -16,6 +16,7 @@ import * as Icon from '@/components/ui/icons';
 import type { SkillLevels } from '@/engine/industry/types';
 import type { ResolvedStandings } from '@/engine/market/standings';
 import {
+  builtSource,
   rollupProductionRuns,
   summarizeProductionRun,
   type ProductionRunSummary,
@@ -134,24 +135,11 @@ export function ProductionRunsPanel({
   const builtInputs = loggingModalOpen
     ? builtInputOffers(
         defaults?.materials ?? [],
-        allRuns.map((run) => {
-          const { remaining } = summarizeProductionRun(
-            run,
-            saleLinks,
-            orderWatches,
-            skills,
-            standing,
-            losses,
-            used
-          );
-          return {
-            runId: run.id,
-            typeID: run.productTypeID,
-            available: remaining,
-            unitCost: run.totalCost / run.quantity,
-            loggedAt: run.loggedAt,
-          };
-        })
+        allRuns.map((run) =>
+          builtSource(
+            summarizeProductionRun(run, saleLinks, orderWatches, skills, standing, losses, used)
+          )
+        )
       ).map((offer) => ({ ...offer, name: nameFor(offer.typeID) }))
     : [];
 

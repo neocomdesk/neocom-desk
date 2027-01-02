@@ -6,3 +6,4 @@ _Recorded 2027-01-01._
 - **Cost moves, it is not copied.** The later run's material cost swaps the plan's charge for those units with the source run's cost, and the source run no longer carries that cost in realized or unsold figures.
 - **Per material, oldest run first.** The pilot ticks a material; there is no per-run picker. Only the plan's direct materials are offered, and only when logging, not when editing a run.
 - **Deleting a source run keeps the later run's cost.** It was paid.
+- **Older app versions drop `usedRuns`.** Sync whitelists run fields, so editing such a run on a version without this feature gives the source run its units back while the later run keeps the cost. Accepted until every version in use has the field.
